@@ -23,6 +23,8 @@ import { socket } from "../socket";
 import { clickSound, playSfx } from "../audio";
 import { requestAttention } from "../attention";
 import { ForecastScreen, OrderCall, TurnCall } from "./BoardScenes";
+import BattleScene from "./BattleScene";
+const P5_HUD = () => typeof document !== "undefined" && document.documentElement.dataset.hud === "p5";
 import { faceStyle } from "./charFace";
 import { preloadIceArt } from "./iceFx";
 import { preloadGyroArt } from "./gyroFx";
@@ -1405,6 +1407,10 @@ export default function BoardStage({ state, me, onRtSelect, lowQ, vp, pick, onIn
 
       {/* ป้ายโบนัสในฉากตี (ฝั่งผู้ตี / ฝั่งเป้า) */}
       {phase === "ATTACKING" && state.attack && <AttackTags key={`tags-${state.attack.id}`} a={state.attack} byId={byId} />}
+      {/* ฉากต่อสู้เต็มจอแบบ SoV (UI_PLAN.md · ทุกครั้งที่ตีปกติใส่ผู้เล่น — เป้าเป็นของบนกระดาน/ป้อม = ไม่ตัดฉาก) · เฉพาะสกิน P5 · จอคอม */}
+      {phase === "ATTACKING" && state.attack && state.attack.byId && byId[state.attack.byId] && byId[state.attack.targetId] && P5_HUD() && (!vp || vp.w >= 768) && (
+        <BattleScene key={`bt-${state.attack.id}`} k={sk} a={state.attack} byId={byId} meId={me && me.id} area={state.board && state.board.area} />
+      )}
 
       {/* หน้าคาดการณ์ผลการตี (แทน HUD ทั้งจอ) */}
       {fcPlan && me && createPortal(

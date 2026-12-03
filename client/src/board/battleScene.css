@@ -1,0 +1,81 @@
+/* ฉากต่อสู้เต็มจอ (BattleScene.jsx) — เวที 1920×1080 ของ Stage · จังหวะด้วย animation-delay: พุ่ง .38s · ปะทะ .9s · สวน 1.9s · ปิด --out */
+.bt-screen { z-index: 56; pointer-events: none; }
+.bt-root { position: absolute; inset: 0; animation: btIn .32s cubic-bezier(.2,.9,.3,1) both, btOut .36s ease var(--out) forwards; }
+@keyframes btIn { from { clip-path: polygon(47% 0, 53% 0, 53% 100%, 47% 100%); } to { clip-path: polygon(-10% 0, 110% 0, 110% 100%, -10% 100%); } }
+@keyframes btOut { to { opacity: 0; transform: scale(1.04); } }
+.bt-bg { position: absolute; left: -600px; right: -600px; top: -300px; bottom: -300px;
+  background: linear-gradient(180deg, var(--sky0) 0 36%, var(--sky1) 60%, var(--gnd) 60.2% 100%); }
+.bt-bg::before { content: ""; position: absolute; left: 0; right: 0; top: 60%; height: 16px; margin-top: -8px; background: #10213f; }
+.bt-bg::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 34px; margin-left: -17px; background: #fff; box-shadow: 0 0 0 8px #10213f; transform: skewX(-14deg); }
+
+/* นักสู้: แผ่นรูปเฉียงครึ่งจอ + การ์ดเลือดด้านล่าง */
+.bt-fighter { position: absolute; top: 0; bottom: 0; width: 960px; }
+.bt-fighter.l { left: 0; animation: btSlideL .36s cubic-bezier(.2,.9,.3,1) .08s both; }
+.bt-fighter.r { right: 0; animation: btSlideR .36s cubic-bezier(.2,.9,.3,1) .08s both; }
+@keyframes btSlideL { from { transform: translateX(-320px); } }
+@keyframes btSlideR { from { transform: translateX(320px); } }
+.bt-panel { position: absolute; top: 60px; bottom: 210px; width: 820px; background: #10213f; filter: drop-shadow(12px 12px 0 var(--c)); }
+.bt-fighter.l .bt-panel { left: 40px; clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%); }
+.bt-fighter.r .bt-panel { right: 40px; clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%); }
+.bt-art { position: absolute; inset: 8px; overflow: hidden; background: #24406e; }
+.bt-fighter.l .bt-art { clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%); }
+.bt-fighter.r .bt-art { clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%); }
+.bt-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; }
+.bt-fighter.r .bt-art img { transform: scaleX(-1); } /* ฝั่งขวา (เรา) หันซ้ายเข้าหาศัตรู */
+/* พุ่งเข้าตี (ผู้ตี .38s → กลับ) · สวนกลับ (1.9s) */
+.bt-fighter.r[data-lunge="atk"] .bt-panel { animation: btLungeR .62s cubic-bezier(.5,0,.2,1) .38s both; }
+.bt-fighter.l[data-lunge="atk"] .bt-panel { animation: btLungeL .62s cubic-bezier(.5,0,.2,1) .38s both; }
+.bt-fighter.r[data-lunge="ctr"] .bt-panel { animation: btLungeR .62s cubic-bezier(.5,0,.2,1) 1.4s both; }
+.bt-fighter.l[data-lunge="ctr"] .bt-panel { animation: btLungeL .62s cubic-bezier(.5,0,.2,1) 1.4s both; }
+@keyframes btLungeR { 40% { transform: translateX(-260px) rotate(-2deg); } 100% { transform: none; } }
+@keyframes btLungeL { 40% { transform: translateX(260px) rotate(2deg); } 100% { transform: none; } }
+/* โดน: เขย่า + เงาแดง */
+.bt-fighter[data-hit="hit"] .bt-art { animation: btShake .44s ease .9s both; }
+.bt-fighter[data-hit="ctr"] .bt-art { animation: btShake .44s ease 1.9s both; }
+@keyframes btShake { 0% { filter: none; } 10% { transform: translateX(-22px); filter: brightness(1.6) saturate(.4); } 30% { transform: translateX(18px); } 55% { transform: translateX(-10px); filter: none; } 75% { transform: translateX(6px); } 100% { transform: none; } }
+
+/* การ์ดชื่อ + เลือด/เกราะ */
+.bt-card { position: absolute; bottom: 40px; width: 700px; padding: 58px 30px 24px; background: #fff; color: #10213f;
+  box-shadow: 12px 12px 0 var(--c), inset 0 0 0 4px #10213f; transform: rotate(-2deg); }
+.bt-fighter.l .bt-card { left: 50px; }
+.bt-fighter.r .bt-card { right: 50px; }
+.bt-name { position: absolute; top: -30px; left: 22px; padding: 4px 26px 8px; background: #10213f; color: #fff; font: italic 800 44px/1.1 Kanit, sans-serif; transform: skewX(-12deg); box-shadow: 6px 6px 0 var(--c); max-width: 620px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bt-fighter.r .bt-name { left: auto; right: 22px; }
+.bt-bar { display: flex; align-items: center; gap: 4px; height: 28px; margin-top: 8px; }
+.bt-bar.ar { height: 18px; }
+.bt-bar i { flex: 1 1 0; min-width: 0; height: 100%; transform: skewX(-20deg); background: #d5e0ec; }
+.bt-bar i[data-on="true"] { background: #ff4d66; }
+.bt-bar.ar i[data-on="true"] { background: #3d8bd9; }
+.bt-bar i[data-lose="true"] { animation: btLose .5s ease var(--lose-at, .9s) both; }
+.bt-fighter[data-hit="ctr"] .bt-bar i[data-lose="true"] { --lose-at: 1.9s; }
+@keyframes btLose { 0% { background: #ff4d66; } 40% { background: #fff; transform: skewX(-20deg) scaleY(1.4); } 100% { background: #d5e0ec; } }
+.bt-bar.ar i[data-lose="true"] { animation-name: btLoseAr; }
+@keyframes btLoseAr { 0% { background: #3d8bd9; } 40% { background: #fff; } 100% { background: #d5e0ec; } }
+.bt-bar b { position: relative; flex: none; min-width: 74px; height: 46px; text-align: right; font: italic 700 44px/1 "Chakra Petch", sans-serif; color: #10213f; text-shadow: 3px 3px 0 var(--c); }
+.bt-bar.ar b { font-size: 28px; height: 30px; }
+.bt-bar b span { position: absolute; right: 0; top: 0; }
+.bt-bar b .was { animation: btHide 0s linear var(--lose-at, .9s) forwards; }
+.bt-bar b .now { opacity: 0; animation: btShow 0s linear var(--lose-at, .9s) forwards; }
+.bt-fighter[data-hit="ctr"] .bt-bar b span { --lose-at: 1.9s; }
+.bt-fighter:not([data-hit]) .bt-bar b .was { display: none; }
+.bt-fighter:not([data-hit]) .bt-bar b .now { opacity: 1; animation: none; }
+.bt-fighter:not([data-hit]) .bt-bar i[data-lose="true"] { animation: none; background: #d5e0ec; }
+@keyframes btHide { to { opacity: 0; } }
+@keyframes btShow { to { opacity: 1; } }
+
+/* ดาเมจ / หลบ (ลอยกลางแผ่นรูปของคนที่โดน) */
+.bt-pop { position: absolute; top: 300px; left: 50%; transform: translateX(-50%); opacity: 0;
+  font: italic 700 220px/1 "Chakra Petch", sans-serif; color: #fff; -webkit-text-stroke: 14px #10213f; paint-order: stroke fill; text-shadow: 10px 10px 0 #ff4d66; }
+.bt-pop[data-at="hit"] { animation: btPop .5s cubic-bezier(.2,1.6,.4,1) .9s both; }
+.bt-pop[data-at="ctr"] { animation: btPop .5s cubic-bezier(.2,1.6,.4,1) 1.9s both; }
+.bt-pop.kill { color: #ff4d66; text-shadow: 10px 10px 0 #10213f; }
+.bt-pop.miss { font-size: 120px; top: 360px; text-shadow: 8px 8px 0 #3ec5ff; }
+@keyframes btPop { from { opacity: 0; transform: translateX(-50%) scale(2.2) rotate(-8deg); } to { opacity: 1; transform: translateX(-50%); } }
+/* รอยฟันเฉียงกลางจอ */
+.bt-slash { position: absolute; left: 50%; top: 50%; width: 1700px; height: 30px; margin: -15px 0 0 -850px; background: #fff; box-shadow: 0 0 0 7px #10213f; transform: rotate(-22deg) scaleX(0); opacity: 0; }
+.bt-slash.back { transform: rotate(22deg) scaleX(0); }
+.bt-slash[data-at="hit"] { animation: btSlash .4s cubic-bezier(.2,.9,.3,1) .86s both; }
+.bt-slash[data-at="ctr"] { animation: btSlashB .4s cubic-bezier(.2,.9,.3,1) 1.86s both; }
+@keyframes btSlash { 0% { opacity: 1; } 45% { opacity: 1; transform: rotate(-22deg) scaleX(1); } 100% { opacity: 0; transform: rotate(-22deg) scaleX(1); } }
+@keyframes btSlashB { 0% { opacity: 1; } 45% { opacity: 1; transform: rotate(22deg) scaleX(1); } 100% { opacity: 0; transform: rotate(22deg) scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .bt-root, .bt-fighter, .bt-panel, .bt-art, .bt-slash { animation-duration: 0s !important; } }

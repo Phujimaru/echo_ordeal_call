@@ -13,7 +13,7 @@ const hideBroken = (e) => { e.currentTarget.style.visibility = "hidden"; };
 const HEX_PTS = "50,0 100,28.5 100,85.5 50,114 0,85.5 0,28.5";
 
 // เวทีออกแบบ 1920 × 1080 ย่อพอดีจอ
-function Stage({ k, className = "", children, style }) {
+export function Stage({ k, className = "", children, style }) {
   return (
     <div className={`bsx ${className}`} style={{ "--k": k, ...style }}>
       <div className="bsx-in">{children}</div>

@@ -62,32 +62,6 @@ function cover(g, img, x, y, w, h, fy = 0.12) {
 
 
 // =================================================================== units
-
-// ---------- หมากรูปปั้น: ลำตัวหินสวมเสื้อคลุม (กว้างล่าง แคบไหล่) + สายสะพายสีประจำตัว · ป้ายรูปหกเหลี่ยม = หน้า ----------
-const STONE = { top: "#ece8de", side: "#9a9386", hi: "#f7f4ec", lo: "#8b8476", line: "#6f695d" };
-function statueBody(g, u, bx, baseY, hy, hexR, s, K) {
-  const topY = hy + hexR * 0.5, h = baseY - topY;
-  if (h <= 2) return;
-  const w0 = s * 0.27 * K, w1 = hexR * 0.66;
-  g.save();
-  g.beginPath();
-  g.moveTo(bx - w0, baseY);
-  g.bezierCurveTo(bx - w0 * 0.62, baseY - h * 0.45, bx - w1 * 1.12, topY + h * 0.32, bx - w1, topY);
-  g.quadraticCurveTo(bx, topY - hexR * 0.18, bx + w1, topY);
-  g.bezierCurveTo(bx + w1 * 1.12, topY + h * 0.32, bx + w0 * 0.62, baseY - h * 0.45, bx + w0, baseY);
-  g.closePath();
-  const sg = g.createLinearGradient(bx - w0, 0, bx + w0, 0);
-  sg.addColorStop(0, STONE.hi); sg.addColorStop(0.55, STONE.top); sg.addColorStop(1, STONE.lo);
-  g.fillStyle = sg; g.fill();
-  g.strokeStyle = STONE.line; g.lineWidth = 1.5; g.stroke();
-  g.clip();
-  // รอยจีบเสื้อคลุม 2 เส้น + สายสะพายเฉียงสีประจำตัว
-  g.strokeStyle = "rgba(111,105,93,.45)"; g.lineWidth = 1.2;
-  g.beginPath(); g.moveTo(bx - w0 * 0.35, baseY); g.lineTo(bx - w1 * 0.3, topY + h * 0.3); g.moveTo(bx + w0 * 0.4, baseY); g.lineTo(bx + w1 * 0.35, topY + h * 0.35); g.stroke();
-  g.fillStyle = u.color;
-  g.beginPath(); g.moveTo(bx - w1, topY + h * 0.12); g.lineTo(bx - w1 + h * 0.16, topY + h * 0.02); g.lineTo(bx + w0, baseY - h * 0.32); g.lineTo(bx + w0, baseY - h * 0.16); g.closePath(); g.fill();
-  g.restore();
-}
 export function unitHex(g, u, cx, cy, r, alpha = 1) {
   const q = UNIT_FRAME.uiPiece ? Math.min(1, r / 26) : 1;
   g.save(); g.globalAlpha *= alpha;
@@ -378,11 +352,11 @@ function drawUnit(g, u, now, boxes) {
   if (UNIT_FRAME.piece3d) hexCoin(g, u, wx, wy, K, now);
   else if (u.inCar) { /* สนาม Eos: นั่งในรถ — ไม่มีฐานบนพื้น (รถวาดแทน · board/fodlan/stage6.js) */ }
   else {
-  // หมากรูปปั้น (UI_PLAN.md — ผู้ใช้เลือก 2026-12-03): ฐานหินทรงกระบอก + แถบสีประจำตัวรอบขอบบน
+  // ฐานหินทรงกระบอก + แถบสีประจำตัว (ผู้ใช้ 2026-12-03: ปรับหมากได้ แต่ไม่เอาเสา)
   gEllipse(g, wx + 0.05, wy + 0.07, 0.36 * K, 0, 28); g.fillStyle = "rgba(0,0,0,.22)"; g.fill();
-  gEllipse(g, wx, wy, 0.32 * K, 0, 28); g.fillStyle = STONE.side; g.fill();
+  gEllipse(g, wx, wy, 0.32 * K, 0, 28); g.fillStyle = "#9a9386"; g.fill();
   gEllipse(g, wx, wy, 0.32 * K, 0.05, 28); g.fillStyle = shadeHex(u.color, -0.15); g.fill();
-  gEllipse(g, wx, wy, 0.32 * K, 0.12, 28); g.fillStyle = STONE.top; g.fill();
+  gEllipse(g, wx, wy, 0.32 * K, 0.12, 28); g.fillStyle = "#ece8de"; g.fill();
   g.strokeStyle = u.color; g.lineWidth = 3; g.stroke();
   if (u.isMe) {
     // ตัวเรา: วงทองคู่รอบฐาน
@@ -403,8 +377,7 @@ function drawUnit(g, u, now, boxes) {
   const hexR = s * 0.4 * K;
   // สนาม Eos มองจากด้านบน: หกเหลี่ยมวางตรงกลางช่องของตัวเอง (ไม่ลอยขึ้นไปทับช่องข้างบน — ผู้ใช้แจ้ง 2026-11-09)
   // นั่งในรถ (สนาม Eos — ผู้ใช้สั่ง 2026-11-09 "ให้เป็น 1 เดียวกับรถ ไม่ต้องมีขาหมาก"): รูปอยู่ระดับห้องโดยสาร ไม่ลอย
-  const statue = !UNIT_FRAME.piece3d && !UNIT_FRAME.uiPiece && !u.fly && !u.inCar && pitchOf() < 80; // หมากรูปปั้น: รูปสูงขึ้นให้มีลำตัว · แถบเลือดย้ายลงใต้ฐาน
-  let hy = (UNIT_FRAME.uiPiece && pitchOf() >= 80 ? by : u.inCar ? by - s * 0.5 * K : by - s * (statue ? 1.12 : 0.86) * K) + (u.isActor ? Math.sin(now / 280) * s * 0.04 : 0) - (u.hz || 0) * s * 0.85;
+  let hy = (UNIT_FRAME.uiPiece && pitchOf() >= 80 ? by : u.inCar ? by - s * 0.5 * K : by - s * (UNIT_FRAME.piece3d ? 0.86 : 0.66) * K) + (u.isActor ? Math.sin(now / 280) * s * 0.04 : 0) - (u.hz || 0) * s * 0.85;
   // ร่างรถ (รถบรรทุกเก่า / รถบรรทุก): รถทั้งคัน ไม่มีคนขี่ — ไม่มีเสา/หกเหลี่ยม เหลือหลอดพลังเหนือรถ · กล่องคลิกเท่ารูปรถ
   //  เฟรดดี้ ฟาซแบร์ (freddyFx.js): ภาพตัวเต็มแทนหมาก — ไม่มีเสา/หกเหลี่ยม เหมือนร่างรถ
   const tb = otRides(u) ? otTruck(g, u, now, wx, wy, (u.hz || 0) - OT_RIDE_Z) : hasStandee(u) ? (u.jbird ? drawPhoenixBird(g, u, now, wx, wy, u.hz || 0) : u.master ? drawMasterUnit(g, u, now, wx, wy, u.hz || 0) : isDinoStandee(u) ? drawDinoStandee(g, u, now, wx, wy, u.hz || 0) : drawStandee(g, u, now, wx, wy, u.hz || 0)) : null;
@@ -415,7 +388,7 @@ function drawUnit(g, u, now, boxes) {
     sg.addColorStop(0, "#f4f7fb"); sg.addColorStop(0.45, "#b9c3cf"); sg.addColorStop(1, "#5d6876");
     g.fillStyle = sg; g.fillRect(bx - pw / 2, hy, pw, P1[1] - hy);
     g.fillStyle = hexA(u.color, 0.55); g.fillRect(bx - pw / 2, hy, pw, (P1[1] - hy) * 0.35);
-  } else if (!u.fly && !tb && !u.inCar && pitchOf() < 80) statueBody(g, u, bx, P1[1], hy, hexR, s, K); // รูปปั้นหิน (fly = บินอยู่ — ไม่มีตัวต่อลงพื้น · มองบน = ไม่มีตัว)
+  } // ไม่มีเสา/ลำแสงต่อลงฐาน (ผู้ใช้ 2026-12-03) — รูปลอยเหนือฐานหิน
   if (u.isActor && !tb) {
     const gl = g.createRadialGradient(bx, hy, hexR * 0.6, bx, hy, hexR * 1.7);
     gl.addColorStop(0, "rgba(255,255,255,.35)"); gl.addColorStop(1, "rgba(255,255,255,0)");
@@ -458,7 +431,7 @@ function drawUnit(g, u, now, boxes) {
     return;
   }
   const UK = UNIT_FRAME.uiPiece ? hexR / 40 : UNIT_FRAME.uiK;
-  const py = statue && !tb ? by + s * 0.2 * K : hy + hexR * 0.87 + 4 * UK;
+  const py = hy + hexR * 0.87 + 4 * UK;
   const pw = vitalBig(u) ? Math.max(hexR * 2.5, 70 * UK) : Math.max(hexR * 1.9, 48 * UK);
   const ph = drawVitalBar(g, bx, py, pw, u, UK) - py;
   // ชื่อ (ตอนชี้)
