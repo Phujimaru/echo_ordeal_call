@@ -29,7 +29,10 @@ export default function ChaikaFxDev({ units, setUnits, pushFx, setFocus }) {
   const nextClip = () => { const n = queue.current.shift(); if (typeof n === "function") { n(); nextClip(); } else setClip(n || null); };
   const runSeq = (seq) => { queue.current = seq; nextClip(); };
   // ไจกะเป็นภาพเต็มตัวตั้งแต่เปิดหน้า (เหมือนเกมจริง)
+  const dressed = useRef(false); // setUnits ของหน้า preview ไม่คงที่ — ตั้งภาพครั้งเดียว (กันวนอัปเดต)
   useEffect(() => {
+    if (dressed.current) return;
+    dressed.current = true;
     setUnits((us) => us.map((u) => (u.id === "me" ? { ...u, name: "ไจกะ ทราบัน", img: `${DIR}/chaika.jpg`, standee: `${DIR}/chaika_model.webp` } : u)));
   }, [setUnits]);
   const me = () => { const u = CUR.units.find((x) => x.id === "me"); return { x: u.x, y: u.y }; };
