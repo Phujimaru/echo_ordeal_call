@@ -162,11 +162,20 @@
 .p5 .p5-hand[aria-expanded="true"] .p5-total { background: var(--p5-red, #ff4d66); box-shadow: 4px 4px 0 var(--ink); }
 .p5 .p5-hand[aria-expanded="true"] .p5-total b { color: #fff; }
 .p5 .hand-pop {
-  position: absolute; left: 150px; top: 26px; z-index: 30;
+  position: absolute; left: 190px; top: -84px; z-index: 30;
   transform: translateY(-100%) translateY(24px) scale(.94); transform-origin: 170px 100%; opacity: 0; visibility: hidden; pointer-events: none;
   filter: drop-shadow(6px 6px 0 var(--sky));
   transition: transform .2s cubic-bezier(.2,.9,.3,1.2), opacity .14s, visibility 0s .2s;
 }
 .p5 .hand-pop[data-open="true"] { transform: translateY(-100%); opacity: 1; visibility: visible; pointer-events: auto; transition: transform .22s cubic-bezier(.2,.9,.3,1.2), opacity .14s; }
 /* หางชี้ลงหาพัด */
-.p5 .hand-pop::after { content: ""; position: absolute; left: 236px; bottom: -16px; width: 34px; height: 18px; background: var(--p5-on, #10213f); clip-path: polygon(0 0, 100% 0, 40% 100%); }
+.p5 .hand-pop::after { content: ""; position: absolute; right: 40px; bottom: -16px; width: 34px; height: 18px; background: var(--p5-on, #10213f); clip-path: polygon(0 0, 100% 0, 40% 100%); }
+
+/* ---------- ไพ่จริงบนแผง (HandDock portal · ผู้ใช้ 2026-12-03 "การ์ดที่กางออกต้องหาย แล้วมารวมกับการ์ดบนแผงแทน") ---------- */
+.p5 .p5-hand-live { left: 206px; top: -34px; width: auto; height: auto; display: flex; align-items: flex-start; gap: 10px; z-index: 4; }
+.p5 .p5-slot { position: relative; }
+.p5 .p5-slot .hd-cards { height: 100px; }
+.p5 .p5-hand-live button.p5-total { position: relative; left: auto; top: 22px; border: 0; cursor: pointer; flex: none; background: #fff; padding: 0 8px; }
+.p5 .p5-hand-live .p5-total:hover { transform: rotate(-8deg) skewX(-10deg) translateY(-2px); }
+.p5 .p5-hand-live[data-open="true"] button.p5-total { background: var(--p5-red, #ff4d66); box-shadow: 4px 4px 0 var(--ink); }
+.p5 .p5-hand-live[data-open="true"] .p5-total b { color: #fff; }

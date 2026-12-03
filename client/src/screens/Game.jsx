@@ -170,6 +170,7 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
   const [eosMapOpen, setEosMapOpen] = useState(false); // สนาม Eos: แผนที่ภาพรวม (eos/EosMap.jsx)
   const [deckOpen, setDeckOpen] = useState(false);   // สมุดการ์ดกองกลาง: กดที่กองการ์ดกลางเพื่อดู
   const [deckTab, setDeckTab] = useState(false);     // แถบกองการ์ดกลาง (จอคอม): หุบไว้เป็นค่าเริ่ม
+  const [handSlot, setHandSlot] = useState(null);   // ช่องพัดบนแผงตัวเรา (P5) — HandDock ส่งไพ่เข้ามาวางที่นี่
   const [handOpen, setHandOpen] = useState(false);   // สกิน P5: เมนูมือการ์ด (กดพัดการ์ดบนแผงตัวเรา = กาง/หุบ · ผู้ใช้ 2026-12-03)
   // Road Trip: จุดพัก (phase stop) = ช่วงเดินทาง → ไม่มีการ์ด/สกิล/ปุ่มตัวละคร (มีเฉพาะตอนต่อสู้) · อู่เปิดจากแถบจุดพัก หรือ fx { k: "garage", pid }
   const rtOn = state.gameMode === "roadtrip" && !!state.roadtrip;
@@ -1089,6 +1090,7 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
         onCancel: () => { clickSound(); setColorPick(null); },
       } : null}
       compact={!!ch?.basic?.book}
+      cardsPortal={NEW_HUD ? handSlot : null}
     />
   ) : null;
   return (
@@ -1196,6 +1198,7 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
               handOpen={handOpen || pickLive}
               onCards={dockEl ? () => { clickSound(); setHandOpen((v) => !v); } : undefined}
               handPop={dockEl}
+              cardSlot={dockEl ? setHandSlot : null}
               statuses={meStatuses}
               rawStatuses={me.statuses || {}}
               onStatus={() => { clickSound(); setStatusViewId(me.id); }}

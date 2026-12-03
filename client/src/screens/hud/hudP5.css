@@ -172,3 +172,6 @@
 :root[data-hud="p5"] .hd-buff { border-radius: 0; clip-path: none; transform: skewX(-10deg); box-shadow: 2px 2px 0 var(--p5-on); }
 :root[data-hud="p5"] .hd-buff > * { transform: skewX(10deg); }
 :root[data-hud="p5"] .hd-act { border-radius: 0; clip-path: none; transform: skewX(-10deg); box-shadow: 2px 2px 0 var(--p5-on); }
+/* ปุ่มรับ (เปิด): ตัวอักษรขาวบนพื้นน้ำเงินทั้งสองโหมด (ผู้ใช้ 2026-12-03 "ต้องฟ้อนขาว") */
+:root[data-hud="p5"] .hd-take[data-on="true"], :root[data-hud="p5"][data-ui="dark"] .hd-take[data-on="true"] { background: #1c5fc4; box-shadow: 3px 3px 0 var(--p5-ink); }
+:root[data-hud="p5"] .hd-take[data-on="true"] b { color: #fff; }

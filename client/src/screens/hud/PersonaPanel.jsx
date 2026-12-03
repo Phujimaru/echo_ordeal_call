@@ -7,7 +7,7 @@ import "./personaPanel.css";
 const CARD_FILL = { red: "#e8344a", blue: "#2f8cf0", yellow: "#ffc531", green: "#22c07a" };
 const CARD_INK = { red: "#fff", blue: "#fff", yellow: "#10213f", green: "#fff" };
 
-export default function PersonaPanel({ portrait, name, onName, hp = 0, maxHp = 0, tempHp = 0, armor = 0, maxArmor = 0, sp = 0, spMax = 0, gold = 0, cards = [], handOpen = false, onCards, handPop = null, statuses = [], rawStatuses, onStatus }) {
+export default function PersonaPanel({ portrait, name, onName, hp = 0, maxHp = 0, tempHp = 0, armor = 0, maxArmor = 0, sp = 0, spMax = 0, gold = 0, cards = [], handOpen = false, onCards, handPop = null, cardSlot = null, statuses = [], rawStatuses, onStatus }) {
   const { res, list } = splitEntries(statuses, rawStatuses);
   const n = cards.length;
   const total = cards.reduce((s, c) => s + (c.special ? 0 : Number(c.value) || 0), 0);
@@ -21,17 +21,25 @@ export default function PersonaPanel({ portrait, name, onName, hp = 0, maxHp = 0
       <span className="p5-slab" aria-hidden="true" />
 
       {/* มือการ์ด — พัดอยู่หลังรูป */}
-      <button type="button" className="p5-hand" aria-label={`การ์ด ${n} ใบ รวม ${total}`} aria-expanded={onCards ? handOpen : undefined} disabled={!onCards} onClick={onCards}>
-        {cards.map((c, i) => {
-          const off = i - (n - 1) / 2;
-          return (
-            <span key={i} className="p5-card" style={{ "--i": off, "--fill": c.special ? "#10213f" : CARD_FILL[c.color] || "#fff", "--ink": c.special ? "#fff" : CARD_INK[c.color] || "#10213f" }}>
-              <b>{c.special ? ({ king: "K", queen: "Q", joker: "J" }[c.special] || "?") : c.value}</b>
-            </span>
-          );
-        })}
-        {n > 0 && <span className="p5-total"><b>{total}</b></span>}
-      </button>
+      {cardSlot ? (
+        // ไพ่จริงของ HandDock (portal) วางตรงนี้ — กดเลือก/ทิ้ง/ชุดสีได้บนแผง · ป้ายผลรวม = ปุ่มกาง/หุบเมนู (ผู้ใช้ 2026-12-03)
+        <div className="p5-hand p5-hand-live" data-open={handOpen ? "true" : "false"}>
+          <div ref={cardSlot} className="p5-slot" />
+          {n > 0 && <button type="button" className="p5-total" aria-label={`การ์ด ${n} ใบ รวม ${total}`} aria-expanded={handOpen} onClick={onCards}><b>{total}</b></button>}
+        </div>
+      ) : (
+        <button type="button" className="p5-hand" aria-label={`การ์ด ${n} ใบ รวม ${total}`} aria-expanded={onCards ? handOpen : undefined} disabled={!onCards} onClick={onCards}>
+          {cards.map((c, i) => {
+            const off = i - (n - 1) / 2;
+            return (
+              <span key={i} className="p5-card" style={{ "--i": off, "--fill": c.special ? "#10213f" : CARD_FILL[c.color] || "#fff", "--ink": c.special ? "#fff" : CARD_INK[c.color] || "#10213f" }}>
+                <b>{c.special ? ({ king: "K", queen: "Q", joker: "J" }[c.special] || "?") : c.value}</b>
+              </span>
+            );
+          })}
+          {n > 0 && <span className="p5-total"><b>{total}</b></span>}
+        </button>
+      )}
       {/* เมนูมือการ์ด (HandDock) — กางเมื่อกดพัด · ซ่อนไว้แต่ยังอยู่ในหน้า (การ์ดบินเข้ามือได้) */}
       {handPop && <div className="hand-pop" data-open={handOpen ? "true" : "false"}>{handPop}</div>}
 
