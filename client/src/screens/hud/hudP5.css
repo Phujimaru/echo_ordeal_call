@@ -191,3 +191,6 @@
 :root[data-hud="p5"] .p5 .hand-pop .hd-speed-cells i:nth-child(7n) { margin-right: 3px; }
 :root[data-hud="p5"] .p5 .hand-pop .hd-take { height: 30px; min-width: 0; margin: 0; padding: 0 8px; font-size: 12px; }
 :root[data-hud="p5"] .p5 .hand-pop .hd-strip { min-height: 0; gap: 4px; transform: scale(.85); transform-origin: left center; }
+/* ไม่มีแถบความเร็วในเมนูกาง — ป้ายผลรวมบนพัดบอกแต้มแล้ว (ผู้ใช้ 2026-12-03) · เหลือเฉพาะตอนไพ่แตก (ป้าย "แตก" สีแดง) */
+:root[data-hud="p5"] .p5 .hand-pop .hd-speed:not([data-bust="true"]) { display: none; }
+:root[data-hud="p5"] .p5 .hand-pop .hd-speed[data-bust="true"] .hd-speed-cells, :root[data-hud="p5"] .p5 .hand-pop .hd-speed[data-bust="true"] .hd-speed-cap { display: none; }
