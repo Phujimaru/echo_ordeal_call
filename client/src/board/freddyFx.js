@@ -34,7 +34,7 @@ export const hasStandee = (u) => !!(u && u.standee);
 function animPose(u, now, moving) {
   const a = u.standeeAnim, ps = a && a.poses;
   if (!ps) return null;
-  if (u.hitT && now - u.hitT < 450 && ps.hit) return ps.hit;
+  if (u.hitT && now >= u.hitT && now - u.hitT < 450 && ps.hit) return ps.hit;
   if (Math.hypot(u.ox || 0, u.oy || 0) > 0.08 && ps.atk) return ps.atk;
   if (moving && ps.move) return ps.move;
   return null;
