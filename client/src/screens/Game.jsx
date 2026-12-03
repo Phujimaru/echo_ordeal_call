@@ -685,12 +685,12 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
       const label = `${pickReq.name || s?.name || ""} · ${areaText(a)}`;
       const tier = pickReq.tier;
       const f = pickReq.form ? { form: pickReq.form } : {};
-      // area.cells (วาเลนไทน์ "รู้จักตัวเองอย่างแท้จริง") = เลือกศัตรูที่ยืนบนช่องตามรูป
+      // area.cells (วาเลนไทน์ "รู้จักตัวเองอย่างแท้จริง") = เลือกศัตรูที่ยืนบนช่องตามรูป · มี self (Kim ฟาดฟันลง) = ตัวเองหรือใครก็ได้บนช่องตามรูป
       const cells = Array.isArray(a.cells) && a.cells.length ? a.cells : null;
       // area.count (เซลิน: จับคู่สลับ 2 คน) = เลือกให้ครบก่อนส่ง (onPick ได้ array) · เซลินสลับ/จับคู่ = ไม่ใช่ตัวเอง ไม่ใช่ตัว 2×2 ขึ้นไป
       const count = Math.max(1, a.count | 0);
       const small = ch?.id === "celine" && (pickReq.form === "swap" || pickReq.form === "pair") ? { allow: (p) => p.id !== me.id && (p.size || 1) <= 1 } : {};
-      if (a.kind === "target") boardPick = { kind: "target", range: [1, a.range || 0], self: !!a.self, count, ...(cells ? { cells, allow: enemyOf } : {}), ...small, label, onPick: (id) => { emitSkill({ tier, targets: Array.isArray(id) ? id : [id], ...f }); done(); }, onCancel: done };
+      if (a.kind === "target") boardPick = { kind: "target", range: [1, a.range || 0], self: !!a.self, count, ...(cells ? { cells, allow: a.self ? (p) => p.id === me.id || sameDim(p) : enemyOf } : {}), ...small, label, onPick: (id) => { emitSkill({ tier, targets: Array.isArray(id) ? id : [id], ...f }); done(); }, onCancel: done };
       else if (a.kind === "aoe") boardPick = { kind: "aoe", radius: a.range || 0, square: !!a.square, label, onConfirm: () => { emitSkill({ tier, ...f }); done(); }, onCancel: done };
       else if (a.kind === "line") boardPick = { kind: "line", len: a.len || 1, width: a.width || 1, arc: a.arc || 0, cone: !!a.cone, fan: Number.isFinite(a.fan) ? a.fan : undefined, pad: a.pad | 0, boxes: Array.isArray(a.boxes) ? a.boxes : undefined, label, onPick: (dir) => { emitSkill({ tier, dir, ...f }); done(); }, onCancel: done };
       // เลือกช่องบนกระดาน (Ice Spike — วางน้ำแข็ง/หนาม/คุก) · dir = ทิศผลักเฉพาะวางหนามทับคน
