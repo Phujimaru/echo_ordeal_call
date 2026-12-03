@@ -398,6 +398,15 @@ export function statusEntries(p, full) {
   if (p.yuki && p.yuki.left > 0) out.push({ key: "yukiCharge", v: p.yuki.left | 0, turns: true, showV: true, icon: "🚪", label: "เกิดใหม่เป็นประตู", cls: "bg-sky-300 text-gray-900", desc: "" });
   if (full && (p.shield || 0) > 0) out.push({ key: "shield", v: p.shield, icon: "🛡️", label: "โล่", cls: "bg-echo-armor", desc: "กันความเสียหายได้ตามจำนวนโล่" });
   if (full && (p.tempHp || 0) > 0) out.push({ key: "tempHp", v: p.tempHp, icon: "💛", label: "เลือดชั่วคราว", cls: "bg-echo-ice text-gray-900", desc: "รับความเสียหายก่อนพลังชีวิต หายเองใน 2 เทิร์น" });
+  // Bamboo-hatted Kim (GRID_PLAN §7.47): Poise x/50 = ป้ายเฉพาะตัวบนแผง P5 · หน้าเหรียญ · ตั้งท่าฟาดฟันลง · Mark · โหมดคนสุดท้าย
+  if (p.kim && p.kim.poise != null) {
+    const k = p.kim;
+    out.push({ key: "kimPoise", v: 1, icon: "⚖️", label: `Poise ${k.poise}/${k.max || 50}`, cls: k.last ? "bg-red-600 text-white" : "bg-amber-200 text-gray-900", desc: "" });
+    out.push({ key: "kimCoin", v: 1, icon: "🪙", label: k.coin === "heads" ? "หัว" : "ก้อย", cls: k.coin === "heads" ? "bg-amber-400 text-gray-900" : "bg-slate-300 text-gray-900", desc: "" });
+    if (k.stance) out.push({ key: "kimStance", v: 1, icon: "🗡️", label: "ฟาดฟันลง", cls: "bg-slate-700 text-white", desc: "" });
+    if (k.mark) out.push({ key: "kimMark", v: k.mark.left, turns: true, icon: "🩸", label: `Mark ${k.mark.pct}%`, cls: "bg-red-800 text-white", desc: "" });
+    if (k.last) out.push({ key: "kimLast", v: 1, icon: "⚔️", label: "คนสุดท้าย", cls: "bg-red-600 text-white", desc: "" });
+  }
   return out;
 }
 // compact = ไอคอนล้วน ไม่มีข้อความชื่อ + จำกัดจำนวนแถวด้วย max แล้วยุบที่เหลือเป็นป้าย "+N"

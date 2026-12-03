@@ -1546,7 +1546,7 @@ Claude ตัดสินเอง (ยังไม่ได้ถาม): ส�
     ขี่ Vesper "Vesper! How about right there!?"/"Forward, my flies!" · ฆ่าได้ "It suits you just perfectly!"/"…Fall forever." · ตีปกติ: ขี่ = extra · เคียว = buster · ปกติ สุ่ม quick/arts
 - Claude ตัดสินเอง: นาฬิกาโลกหยุด = เลื่อน legStart/cycleShift/รอบร้านตอนออกสนาม (GAME_SYSTEM §69) · สนธยาให้เฉพาะศัตรู (เพื่อนไม่โดน Lie อยู่แล้ว — กันอ่อนแอใส่เพื่อน) · เพดานสนธยา 5 · หลับอยู่ = สนธยาลด 1/เทิร์นแทนเพิ่ม · คูลดาวน์ไม้ตายทั้งสองช่อง 6 เทิร์นนับจากเทิร์นหลังสนามหาย · Lie ใช้ได้ครั้งเดียวต่อสนาม · เคียวกดซ้ำไม่ได้ระหว่างผลยังอยู่ · ผนึกพลังงานตั้ง 2 (= กันการฟื้นแต้มจบเทิร์น 1 ครั้งจริง) · ก็แค่เศษขยะ = เลือก 1 ชิ้น หรือทั้งหมด · Echo ลอกคราบได้ตอนสวมฤดูร้อน · Echo สวมได้ทั้งสองร่าง (ไม่เข้า `BLOCKED`) · เสียง/คลิป: ยังไม่มี รอผู้ใช้ส่ง
 
-### 7.47 Bamboo-hatted Kim (`bamboo_kim` · unique — ผู้ใช้ส่งสเปก + ตอบ 2026-12-03 · `characters/bamboo_kim.js` · HUD `client/src/screens/hud/KimHud.jsx` · เอฟเฟกต์ `client/src/board/kimFx.js` · เทสต์ `tests/characters/bamboo_kim.test.js` · GAME_SYSTEM §70)
+### 7.47 Bamboo-hatted Kim (`bamboo_kim` · unique — ผู้ใช้ส่งสเปก + ตอบ 2026-12-03 · `characters/bamboo_kim.js` · HUD = ป้าย Poise x/50 + เหรียญ/ท่า/Mark ในรายการสถานะ (`statusData.js` → แผง P5 `p5-res` · ผู้ใช้สั่งเลิกแถบดำกลางจอ 2026-12-03) · เอฟเฟกต์ `client/src/board/kimFx.js` · เทสต์ `tests/characters/bamboo_kim.test.js` · GAME_SYSTEM §70)
 - ค่าสถานะ (สเปก): พลังชีวิต 13 · เกราะ 2 (ไม่บวกโบนัส `STAT_BONUS`) · แต้มสกิล 0/8 · พลังโจมตีพื้นฐาน 2 · Poise 0/50 · เดิน 4 · ตีประชิด · มนุษย์ · กายภาพ · ธาตุปกติ (ผู้ใช้เลือก)
 - **ผู้ใช้ตัดสิน 2026-12-03**:
   - Poise = คริติคอล 1% ต่อหน่วย ทั้งตีปกติและสกิล (สูงสุด 50%) · ไม่หายเมื่อติดคริ

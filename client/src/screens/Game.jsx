@@ -24,7 +24,6 @@ import { StatRow, VitalExtras } from "./hud/StatRow";
 import { SkillSlot } from "./hud/SkillSlot";
 import { DioGauge, DioInterrupt, LastStandDuel } from "./hud/DioHud";
 import { ShinraEmber } from "./hud/ShinraHud";
-import { KimPoise } from "./hud/KimHud";
 import { RolandEgo } from "./hud/RolandHud";
 import { YugiHand } from "./hud/YugiHud";
 import OphyPocket from "./hud/OphyPocket";
@@ -96,7 +95,7 @@ import { QtePanel, BoardTimer, DeckPile, DeckLedgerModal, FlyingCardsLayer } fro
 //  ไม่งั้นฉากจะถูกถอดออกกลางคัน แล้วฉากถัดไปในคิวจะเด้งมาทับตอนอันเก่ายังจางไม่หมด
 const SCENE_MS = { cycle: 3500, draw: 2000, atk: 2200, shop: 3700 };
 // ระบบการ์ดใหม่: ทุกการใช้สกิลแนบใบที่เลือกทิ้งไว้ (cardPick.js) — สกิลที่ไม่ทำความเสียหาย server ไม่สนค่านี้
-const emitSkill = (payload) => emitSkill(withCard(payload));
+const emitSkill = (payload) => socket.emit("useSkill", withCard(payload)); // ผูกการ์ดที่เลือกไว้ (ทิ้งตอนสกิลทำความเสียหาย)
 
 // Road Trip: เลือกจอตามเฟสของโหมด — ช่วงขับไม่ mount กระดาน (ไม่มีการ์ด/สกิล/ปุ่มตัวละครเลย — ผู้ใช้สั่ง 2026-11-14)
 //  ภาพที่โชว์ (drive/board/over) ตามหลังเฟสจริงเล็กน้อยเพื่อเล่นฉากเปลี่ยน (roadtrip/RtTransitions.jsx useRtView) — ระหว่างค้างภาพกระดานเดิมใช้ state ชุดสุดท้ายของกระดาน
@@ -1448,7 +1447,6 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
       {/* คุซาคาเบะ ชินระ: แถบเปลวเพลง */}
       {me?.shinra && !hudAway && !rtTravel && <ShinraEmber shinra={me.shinra} lowQ={lowQ} />}
       {/* Bamboo-hatted Kim: Poise · เหรียญ · Mark */}
-      {me?.kim && !hudAway && !rtTravel && <KimPoise kim={me.kim} />}
       {/* โรลันด์: แถบ EGO Page — Emotion + บัฟที่เลือกแล้ว (×ซ้อน) */}
       {me?.roland && !hudAway && !rtTravel && <RolandEgo roland={me.roland} lowQ={lowQ} />}
       {/* ยูกิ มุโต้: การ์ดบนมือ + เด็ค (เจ้าตัวเห็นเท่านั้น — server ส่ง hand ให้เจ้าตัว)

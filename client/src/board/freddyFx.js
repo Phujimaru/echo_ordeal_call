@@ -30,13 +30,13 @@ function faceOf(u, wx, wy, now) {
 }
 export const hasStandee = (u) => !!(u && u.standee);
 // วาดภาพแทนหมาก → { cx, top, bottom, left, right } (ยังโหลดไม่เสร็จ = undefined → drawUnit วาดหกเหลี่ยมแทนชั่วคราว)
-// ภาพท่าทาง (u.standeeAnim — Bamboo-hatted Kim): โดนตี > พุ่ง/ตี (ตัวเลื่อนจากช่อง) > เดิน > ยืน (แผ่นเฟรม)
+// ภาพท่าทาง (u.standeeAnim — Bamboo-hatted Kim): โดนตี > ตี (ตัวเลื่อนจากช่อง) > เดิน/พุ่ง > ยืน (แผ่นเฟรม)
 function animPose(u, now, moving) {
   const a = u.standeeAnim, ps = a && a.poses;
   if (!ps) return null;
   if (u.hitT && now >= u.hitT && now - u.hitT < 450 && ps.hit) return ps.hit;
   if (Math.hypot(u.ox || 0, u.oy || 0) > 0.08 && ps.atk) return ps.atk;
-  if (moving && ps.move) return ps.move;
+  if ((moving || u.dash) && ps.move) return ps.move; // ภาพเคลื่อนที่ (ไฟล์ "เคลื่อนที่_Sprite" ของผู้ใช้) ทั้งเดินและท่าพุ่ง · สเกลพิกเซลเท่าภาพยืน
   return null;
 }
 export function drawStandee(g, u, now, wx, wy, liftZ = 0) {
@@ -47,7 +47,10 @@ export function drawStandee(g, u, now, wx, wy, liftZ = 0) {
   const frames = !pose && u.standeeAnim && u.standeeAnim.frames > 1 ? u.standeeAnim.frames : 1;
   const fw = img.naturalWidth / frames, fi = frames > 1 ? Math.floor(now / (1000 / Math.max(1, u.standeeAnim.fps || 10))) % frames : 0;
   const [bx, by, s] = P(wx, wy, Math.max(0, liftZ));
-  const H = s * STANDEE_H * (u.k || 1), W = (H * fw) / img.naturalHeight;
+  // standeeAnim: ภาพท่าทางใช้สเกลพิกเซลเดียวกับภาพยืน (ภาพพุ่ง 180×87 ไม่ถูกยืดเป็นสูงเต็มตัว) · scale = ย่อทั้งตัว
+  const ref = u.standeeAnim && pose ? standeeImg(u.standee) : null;
+  const k = (u.k || 1) * (u.standeeAnim && u.standeeAnim.scale > 0 ? u.standeeAnim.scale : 1) * (ref && ref.naturalHeight ? img.naturalHeight / ref.naturalHeight : 1);
+  const H = s * STANDEE_H * k, W = (H * fw) / img.naturalHeight;
   const sway = REDUCED || !moving || u.standeeAnim ? 0 : Math.sin(now / 90) * 0.05;
   g.save();
   if (liftZ <= 0.05) { gEllipse(g, wx + 0.03, wy + 0.05, 0.38, 0, 28, 0.32); g.fillStyle = "rgba(0,0,0,.32)"; g.fill(); }

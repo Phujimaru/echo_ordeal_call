@@ -41,7 +41,7 @@ const IMG = {
   atk: `${DIR}/counter.webp`,
   move: `${DIR}/move.webp`,
 };
-const IDLE = { frames: 20, fps: 10 };
+const IDLE = { frames: 20, fps: 10, scale: 0.8 }; // scale = ขนาดหมากบนกระดาน (1 = สูง 1.55 ช่อง · ผู้ใช้ว่าตัวใหญ่ไป 2026-12-03)
 // เสียงผู้ใช้: kim_attack / kim_skill / kim_counter · เสียงเสริม Mixkit (Free License — ผู้ใช้อนุญาต 2026-12-03): sfx/*.mp3
 const SFX = {
   attack: "kim_attack", skill: "kim_skill", counter: "kim_counter",
@@ -362,7 +362,7 @@ function pub(engine, p) {
     stance: s.stance ? s.stance.ward : null,
     mark: markOn(p) ? { left: Math.max(1, s.mark.until - r + 1), pct: markPct(p) } : null,
     last: lastStand(engine, p), yieldUsed: !!s.yieldUsed, freeUlt: !!s.freeUlt,
-    standee: IMG.idle, frames: IDLE.frames, fps: IDLE.fps, poses: { hit: IMG.hit, atk: IMG.atk, move: IMG.move },
+    standee: IMG.idle, frames: IDLE.frames, fps: IDLE.fps, scale: IDLE.scale, poses: { hit: IMG.hit, atk: IMG.atk, move: IMG.move },
   };
 }
 
