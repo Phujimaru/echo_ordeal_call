@@ -402,7 +402,7 @@ io.on('connection', (socket) => {
   onUnitEvent(socket, 'giveItem', (id, { uid, toId } = {}) => shop.giveItem(id, uid, toId), 8);
   onUnitEvent(socket, 'swapItem', (id, { uid, toId, theirUid } = {}) => shop.swapItem(id, uid, toId, theirUid), 8);
   // กระดาน (GRID_PLAN.md): ตาเดินของตัวเอง — เดิน / ย้อน / โจมตี (ในระยะ) / รอ (จบตา)
-  onUnitEvent(socket, 'move', (id, { x, y, step } = {}) => action.moveTo(id, x, y, { step: step === true }), 12);
+  onUnitEvent(socket, 'move', (id, { x, y, step, cardIndex } = {}) => action.moveTo(id, x, y, { step: step === true, cardIndex: Number.isInteger(cardIndex) ? cardIndex : undefined }), 12); // cardIndex = ใบที่เลือกทิ้งถ้าเดินแล้วไถลชน (Ice Spike)
   onUnitEvent(socket, 'undoMove', (id) => action.undoMove(id), 8);
   onUnitEvent(socket, 'attack', combatOnly((id, { targetId, cardIndex } = {}) => action.attackTarget(id, targetId, Number.isInteger(cardIndex) ? cardIndex : undefined)), 6);
   // ระบบการ์ดใหม่ (server/deck.js): ชุดสีเดียวกัน 3 ใบ (ตาตัวเอง) · ปุ่มสลับรับการ์ดตอนจบตา (ได้ทุกเมื่อ)
@@ -415,7 +415,7 @@ io.on('connection', (socket) => {
   onUnitEvent(socket, 'rideDrop', (id) => Ride.drop(id), 6); // ตัวที่ถูกขี่สั่งให้ลง (ตาของตัวเอง)
   // ปุ่มพิเศษบน HUD ของตัวละคร (ไม่ใช่ช่องสกิล — state.players[].actions จากฮุค hudActions) → ฮุค charAction(engine, p, key, { tile })
   //  ไจโร: ขึ้น/ลงม้า · ปุ่มที่มี tiles = client ให้เลือกช่องแล้วส่ง tile · ฮุคเช็คตาเดินเอง (engine.canAct) และบรอดแคสต์เอง
-  onUnitEvent(socket, 'charAction', combatOnly((id, { key, tile } = {}) => {
+  onUnitEvent(socket, 'charAction', combatOnly((id, { key, tile, cardIndex } = {}) => {
     const p = match.players[id];
     if (key === 'colonyJump') { Colony.jump(id); return; } // สนาม Colony: ปุ่มกระโดด (ทุกตัวละคร)
     if (typeof key === 'string' && key.startsWith('fd:')) { // Fodlan: ปุ่มกิมมิกของด่าน (server/fodlan/stageN.js charAction)
@@ -432,7 +432,7 @@ io.on('connection', (socket) => {
     if (!hook || !hook.charAction || typeof key !== 'string') return;
     if (require('./soulChain').actionBlocked(p, key)) return; // โซ่ Soul Chain: ปุ่มเคลื่อนที่ (พุ่ง/วาร์ป) ใช้ไม่ได้
     const t = tile && Number.isInteger(tile.x) && Number.isInteger(tile.y) ? { x: tile.x, y: tile.y } : null;
-    combat.withEffectSource(p, () => combat.runHook(hook, 'charAction', engine, p, key, { tile: t }));
+    combat.withEffectSource(p, () => combat.runHook(hook, 'charAction', engine, p, key, { tile: t, cardIndex: Number.isInteger(cardIndex) ? cardIndex : undefined })); // cardIndex = ใบที่เลือกทิ้ง (Ophy: ยิงยา)
   }), 8);
   // Last Stand ของดิโอ: จั่ว/พอ ของสองฝ่ายที่ดวลกัน (characters/dio_brando.js)
   onUnitEvent(socket, 'dioDuel', combatOnly((id, { action: act } = {}) => {

@@ -712,7 +712,7 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
       // ปุ่มพิเศษที่มี tiles (actions[].tiles): เลือกช่องบนกระดาน (มุมบนซ้ายของตัว) → charAction { key, tile }
       const act = (me.actions || []).find((x) => x.key === pickReq.key);
       const tiles = act && Array.isArray(act.tiles) ? act.tiles : [];
-      boardPick = { kind: "tile", place: "list", tiles, foot: Math.max(1, me.size | 0), square: act && act.square > 1 ? act.square : 0, label: act ? act.name : pickReq.key, onPick: (tile) => { socket.emit("charAction", { key: pickReq.key, tile }); done(); }, onCancel: done };
+      boardPick = { kind: "tile", place: "list", tiles, foot: Math.max(1, me.size | 0), square: act && act.square > 1 ? act.square : 0, label: act ? act.name : pickReq.key, onPick: (tile) => { socket.emit("charAction", withCard({ key: pickReq.key, tile })); done(); }, onCancel: done };
     } else if (pickReq.kind === "ophyWarp") {
       // น้ำยาวาร์ป (Ophy · ดื่มเอง/ไอเทมที่ได้รับ): ช่องว่างในระยะ 4 (แมนฮัตตัน) → ดื่ม
       const tiles = [];

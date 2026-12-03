@@ -8,7 +8,8 @@
 //    แล้วเป้ากระเด็นตามทิศ 1 ช่อง · ไถลชนตอนเดินในตาตัวเอง = นับเป็นการโจมตี จบตา
 //  ติดตัว 3 การฟื้นฟูแห่งเหมันต์: ดาเมจที่ได้รับสะสมครบ 3 = ระเบิดผลักศัตรู 8 ช่องรอบตัว 2 ช่อง + เชื่องช้า 1 เทิร์น (server/ice.js burst)
 //    ไถลครั้งเดียว: ครบทุก 4 ช่อง = ฟื้นพลังชีวิต +1 · ครบทุก 2 ช่อง = แต้มสกิล +1
-//  ติดตัว 4 ย่างก้าวเหนือหิมะ (2026-11-08): ไม่โดนผลลดระยะเดิน (ไพ่แตก/เชื่องช้า/โทษระยะเดิน/สภาพอากาศ — ฮุค movCutImmune)
+//  ติดตัว 4 ย่างก้าวเหนือหิมะ (2026-11-08): ไม่โดนผลลดระยะเดิน (เชื่องช้า/โทษระยะเดิน/สภาพอากาศ — ฮุค movCutImmune) · เผ่าภูต ต้านตรึง (unitType spirit — 2026-12-03)
+//  ระบบการ์ดใหม่ (ผู้ใช้ 2026-12-03 · GRID_PLAN §7.9): ไถลชนตอนเดินในตาตัวเอง = ทิ้งการ์ด 1 ใบ · มือว่าง = หยุดหน้าเป้า ไม่มีดาเมจ · เลือด 13 เกราะ 2
 //  ติดตัว 5 ร่างแห่งเหมันต์ (2026-11-08): ไม่โดนน้ำแข็งกัด/สตั้นจากแผนที่ (Fodlan ด่าน IV — ฮุค mapEffectImmune)
 //  พื้นฐาน Glacial Path (1 แต้ม · ไม่จำกัดครั้ง · ก่อน/หลังเดิน): ธารน้ำแข็ง 1 ช่องในระยะ 8
 //  รอง หนามน้ำแข็ง (2 แต้ม · เทิร์นละ 2 ครั้ง · ก่อน/หลังเดิน): หนาม Lv1 ในระยะ 8 (บนน้ำแข็ง = Lv2 · เกราะ 1 ทุก Lv)
@@ -124,8 +125,9 @@ module.exports = {
   // ธาตุ (server/element.js · GRID_PLAN §8.7): ทุกการกระทำเป็นน้ำแข็ง ❄️ — ไถลชน (= ตีปกติ) หนาม ระเบิดติดตัว Shock Wave
   defaultElement(engine, p) { return isIceSpike(p) ? "ice" : null; },
 
-  // เลือด 8 / เกราะ 2 · พลังโจมตีพื้นฐาน 0
-  maxHp(p) { return isIceSpike(p) ? 8 : undefined; },
+  // เลือด 13 / เกราะ 2 (ผู้ใช้ 2026-12-03 · เดิม 8/2 + โบนัส) · พลังโจมตีพื้นฐาน 0
+  maxHp(p) { return isIceSpike(p) ? 13 : undefined; }, // 13 / 2 (ผู้ใช้ 2026-12-03 — ไม่บวกโบนัส STAT_BONUS)
+  unitType(p) { return isIceSpike(p) ? "spirit" : null; }, // เผ่าภูต: ต้านตรึง (server/element.js TYPE_IMMUNE)
   maxArmor(p, base) { return isIceSpike(p) ? 2 : base; },
   attackBaseOverride(engine, p) { return isIceSpike(p) ? 0 : 1; },
   // ติดตัว 4: ไม่โดนผลลดระยะเดิน (action.movOf · Ice.applySlow) · ติดตัว 5: ไม่โดนน้ำแข็งกัด/สตั้นจากแผนที่ (server/fodlan/stage4.js)
@@ -272,9 +274,19 @@ module.exports = {
   slideStrikes(engine, p) { return PassiveSeal.on(p); },
   //  หลบได้ (ทุกสกิลหลบได้ — ผู้ใช้สั่ง 2026-11-15 · แม่นยำเจาะ) · หลบพ้น = ไม่โดนทั้งดาเมจ/กระเด็น/Shock Wave รอบเป้า
   //   (ยังนับเป็นการโจมตี จบตาตามเดิม · เหตุการณ์ "hit" ใน ctx ติด dodge: true — ใส่ใน afterSlideStrike)
-  slideStrike(engine, p, u, n) {
+  slideStrike(engine, p, u, n, ctx) {
     slideDodged = null;
     if (!isIceSpike(p)) return 0;
+    // ระบบการ์ดใหม่ (ผู้ใช้ 2026-12-03 · ข้อเสนอข้อ 1 ก): ไถลชนตอนเดินในตาตัวเอง = การโจมตี → ทิ้งการ์ด 1 ใบ (ใบที่เลือก · ไม่เลือก = แต้มน้อยสุด)
+    //  มือว่าง = ไถลไปหยุดหน้าเป้า ไม่มีดาเมจ ไม่กระเด็น ไม่จบตา · ถูกผลักด้วยหนามตัวเอง / ไม่ใช่ตาตัวเอง = ไม่ต้องทิ้ง
+    if (ctx && ctx.walkBy === p.id) {
+      const Deck = require("../server/deck");
+      if (Deck.needsCardToStrike(p)) {
+        const h = Deck.holderOf(p);
+        if (!(h && (h.cards || []).length)) { engine.log(`🧊 ${p.name} ไถลไปหยุดหน้า ${u.name} (ไม่มีการ์ด)`); return { noHit: true }; }
+        Deck.discardForAttack(p, Number.isInteger(ctx.cardIndex) ? ctx.cardIndex : undefined, "attack");
+      }
+    }
     const lv = eosLv();
     const dmg = Math.min(lv ? EOS_STACK[lv] : STRIKE_MAX, n); // Eos: +1 ต่อช่องที่ไถล ซ้อนได้ถึง 6/12/18/24/30 ตาม LV
     u.wasAttacked = true;

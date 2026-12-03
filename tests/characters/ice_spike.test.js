@@ -53,7 +53,7 @@ test.after(() => { Object.assign(engine, saved); for (const id of Object.keys(en
 test.beforeEach(() => { calls.fx = []; });
 test.afterEach(() => { engine.setGameMode('ffa'); engine.setCycleShift(0); engine.clearPhaseTimer(); });
 
-test('ข้อมูล: ระดับยาก · เลือด 8 เกราะ 2 · เดิน 3 · ตีปกติไม่ได้ · สกิลเลือกช่อง ระยะ 8 · ราคา 1/2/4 · ท่าไม้ตายใช้กับตัวเอง', () => {
+test('ข้อมูล: ระดับยาก · เลือด 13 เกราะ 2 (ผู้ใช้ 2026-12-03) · เดิน 3 · ตีปกติไม่ได้ · สกิลเลือกช่อง ระยะ 8 · ราคา 1/2/4 · ท่าไม้ตายใช้กับตัวเอง', () => {
   const ch = CHAR_BY_ID.ice_spike;
   assert.equal(ch.difficulty, 'hard');
   assert.equal(ch.mov, 3);
@@ -64,8 +64,8 @@ test('ข้อมูล: ระดับยาก · เลือด 8 เก�
   assert.equal(ch.secondary.area.range, 8);
   assert.deepEqual(ch.ultimate.area, { kind: 'self' });
   const P = setup([['I', 'ice_spike', 3, 5], ['B', 'dummy', 4, 5]]);
-  assert.equal(P.I.hp, 8 + 3);
-  assert.equal(P.I.armor, 2 + 2);
+  assert.equal(P.I.hp, 13);
+  assert.equal(P.I.armor, 2);
   engine.setActor('I');
   assert.equal(engine.attackTarget('I', 'B'), false, 'ยืนติดก็ตีปกติไม่ได้');
   const st = engine.buildStateFor('I');
@@ -354,8 +354,8 @@ test('Ice Spike สองคน: ไถลชนหนามของอีก�
   engine.setActor('I');
   engine.moveTo('I', 3, 5);
   assert.deepEqual(P.I.pos, { x: 3, y: 5 });
-  assert.equal(vit(P.I), (8 + 3) + (2 + 2) - 1, 'เสียเท่า Lv (เกราะก่อน)');
-  assert.equal(P.I.armor, 2 + 2 - 1);
+  assert.equal(vit(P.I), 13 + 2 - 1, 'เสียเท่า Lv (เกราะก่อน)');
+  assert.equal(P.I.armor, 2 - 1);
   assert.ok(!(P.I.statuses.slow > 0), 'Ice Spike ไม่ติดเชื่องช้า (ติดตัว 4)');
   assert.equal(P.I.skillPoints, 1 + 1, 'ไถล 2 ช่อง +1 เท่านั้น');
   assert.equal(terrainAt(4, 5), undefined, 'Lv1 แตก');

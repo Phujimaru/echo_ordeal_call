@@ -123,6 +123,12 @@ function holderOf(u) {
   const o = Duo.ownerOf(u);
   return o && !o.summon ? o : null;
 }
+// การ์ดเข้ามือ 1 ใบ (ไม่ใช่การ์ดพิเศษ) → ฮุค onCardReceived(engine, ผู้ถือ, card) ของตัวละครผู้ถือ (Ophy: ใบละวัตถุดิบ 1 ชิ้น)
+function received(p, card) {
+  if (!p || !card || card.special) return;
+  const h = CHAR_HOOKS[p.characterId];
+  if (h && typeof h.onCardReceived === "function") combat.runHook(h, "onCardReceived", require("./engine").engine, p, card);
+}
 // ฮุค noCards(p) → true = ไม่ถือการ์ดเลย (Master · โจชัวร่างนกฟีนิกซ์)
 function holdsCards(p) {
   if (!p || p.summon || Duo.isPartner(p)) return false;
@@ -166,6 +172,7 @@ function takeCard(p) {
     if (card.special) { applySpecial(p, card); return; }
     p.cards.push(card);
     match.lastLog.push(`🃏 ${p.name} รับการ์ด`);
+    received(p, card);
   };
   // ยาโชคลาภ: ปรับใบที่รับให้แต้มรวมตก 19–21 (ใช้ 1 หน่วย) — ไม่มีใบพอดีเป้าไหนเลย = สุ่มตามปกติ
   if ((unit.statuses.fortune || 0) > 0) {
@@ -181,6 +188,7 @@ function takeCard(p) {
     }
     if (picked) {
       p.cards.push(picked.card);
+      received(p, picked.card);
       got++;
       match.lastLog.push(`🍀 ${p.name} โชคลาภทำงาน — แต้มรวมเป็น ${picked.target}`);
     } else {
@@ -388,7 +396,7 @@ function dealStartHand(p) {
   clearHand(p);
   if (!holdsCards(p)) return;
   const c = drawInitialCard();
-  if (c) p.cards.push(c);
+  if (c) { p.cards.push(c); received(p, c); }
 }
 // ตกรอบทั้งฝ่าย: การ์ดในมือลงกองทิ้ง
 function dropHand(p) {
@@ -419,7 +427,7 @@ function ensureHand(p) {
   if (!Array.isArray(p.cards)) p.cards = [];
   if (p.cards.length || p.bustPending) return;
   const c = drawInitialCard();
-  if (c) p.cards.push(c);
+  if (c) { p.cards.push(c); received(p, c); }
 }
 // ต้นเทิร์น (dealRound): ไพ่แตกเมื่อเทิร์นก่อน = ได้การ์ดใหม่ 1 ใบ + สตันทั้งเทิร์นนี้ · คืนค่า true ถ้าสตัน
 function roundStartFor(p) {
@@ -432,7 +440,7 @@ function roundStartFor(p) {
   p.bustPending = false;
   p.bustStunRound = match.roundNumber; // เทิร์นที่สตันจากไพ่แตก (Ophy: วัตถุดิบวิญญาณ)
   const c = drawInitialCard();
-  if (c) p.cards.push(c);
+  if (c) { p.cards.push(c); received(p, c); }
   for (const u of aliveUnits(p)) u.statuses.stun = Math.max(1, u.statuses.stun || 0);
   return true;
 }
@@ -478,6 +486,7 @@ function drawToScore(p, target) {
     if (!c) break;
     if (c.special) { applySpecial(p, c); continue; }
     p.cards.push(c);
+    received(p, c);
   }
   resolveHand(p);
 }
@@ -486,6 +495,7 @@ function checkBlueTrigger() {}
 function applyLockColorTriggers() {}
 function onCardDrawn(p, card) {
   if (card && card.special) { const i = p.cards.indexOf(card); if (i >= 0) p.cards.splice(i, 1); applySpecial(p, card); }
+  else received(p, card);
   resolveHand(p);
 }
 // ยาโชคลาภ: ลำดับแต้มเป้าหมาย (19/20/21)

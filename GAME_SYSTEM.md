@@ -149,7 +149,8 @@ endTurn()              phases/endTurn.js ลดเทิร์นสถานะ
 - **ชุดสีเดียวกัน 3 ใบ** `action.useCardSet` → `deck.useColorSet(p, color, indices)` (ตาตัวเองเท่านั้น · ไม่กินโควตา · ไม่ล็อกเดิน): ฟ้า ต้านสถานะ 2 เทิร์น · เขียว ฟื้นเลือด 1 (3 ใบลงกองทิ้งทันที) · เหลือง/แดง 3 ใบติดป้าย `c.set` ค้างในมือ (ยังนับแต้ม) 3 เทิร์น — เหลือง แต้มสกิล +1 ทุกจบเทิร์น · แดง พลังโจมตี +1 · ครบเวลา (`deck.onEndTurn` ใน endTurn) = 3 ใบลงกองทิ้ง · พลังโจมตีจากการ์ด = `statusAmt.cardAtkBonus` (`syncCardAtk`)
 - **ไอเทมการ์ด** (ยาโชคลาภ / ยาเปลี่ยนสี / กรรไกรตัดไพ่ — `shop.useDrawItem`) ใช้ในตาเดินของฝ่ายตัวเอง · ไม่ล็อกเดิน · กรรไกรตัดใบล่าสุดลงกองทิ้ง
 - **state ฝั่ง client** (`view.js`): `players[].speed` (ทุกคนเห็น) · `cards` (เจ้าของเท่านั้น) · `cardCount` · `bustNext` · `jokerNext` · `cardSets` · ของตัวเอง: `takeCard` `canTake` `cardTaken` `setOptions` `strikeTiers` · ทั้งห้อง: `deckCount` `discardCount` `cardFx {seq, id, kind}`
-- Ophy (`characters/ophy.js` onOrderBegin): การ์ดใบหนึ่งนับเป็นคู่สีให้วัตถุดิบได้ครั้งเดียว (`c.ophy`) · เทิร์นที่สตันจากไพ่แตก = วิญญาณ
+- **ฮุค `onCardReceived(engine, ผู้ถือ, card)`** (`deck.received` — ทุกทางที่การ์ดธรรมดาเข้ามือ: รับตอนจบตา · ยาโชคลาภ · มือเริ่ม · ไพ่แตกต้นเทิร์น · ฟื้นคืนชีพ · ผลจั่ว) — Ophy: ใบละวัตถุดิบ 1 ชิ้นตามสี (ผู้ใช้ 2026-12-03 · แทนคู่สี `c.ophy`) · เทิร์นที่สตันจากไพ่แตก = วิญญาณ
+- **ทิ้งการ์ดนอกปุ่มโจมตี/สกิล** (ผู้ใช้ 2026-12-03): Ice Spike ไถลชนตอนเดิน (`move { cardIndex }` → `Ice.begin({ walkBy, cardIndex })` → `slideStrike` เรียก `deck.discardForAttack` · มือว่าง `{ noHit }`) · Ophy ยิงยา (`charAction { cardIndex }`) — client ห่อ `move`/`charAction` ด้วย `withCard`
 - เทสต์เดิม: `tests/cardHelper.js` `stockHands(n, value)` เติมมือหลัง `startMatch` (+ ล้างลำดับให้ `setActor` ใช้ได้แบบเดิม)
 
 ---
@@ -789,6 +790,8 @@ board/boardRules.js            สำเนากติกาจาก server/bo
     ตัวที่ผ่าน `impact(..., { pass: true })` ด้วย n = ช่องที่ไถลมาถึงตัวนั้น (ชน + afterSlideStrike ไม่กระเด็น) แล้วตัวขวางปลายทางชนปกติ · slide event มี `pierce: true`
 - **เหตุการณ์ให้ client**: `Ice.begin()` → ใส่ `ctx.events` → `Ice.flush(ctx)` = socket `iceFx { seq, events }` (ชนิดเหตุการณ์: contract §4) ·
   client ค้างตำแหน่งคนในชุดไว้จนแอนิเมชันของคนนั้นเล่นถึง — **ทุกการขยับตัวที่อยู่ในชุดต้องมีเหตุการณ์ walk/slide/knock** ไม่งั้นตัวค้างที่เดิมจนจบชุด
+- ระบบการ์ดใหม่ (2026-12-03 · GRID_PLAN §7.9): ไถลชนตอนเดินในตาตัวเองทิ้งการ์ด (`ctx.walkBy`) · `slideStrike` คืน `{ noHit: true }` = แค่หยุดหน้าเป้า (เหตุการณ์ `bump`) · Ice Spike = ประเภท `spirit` ต้านตรึง · 13/2
+
 
 ## 20. ระบบคู่ / ม่านแดง / พื้นเปียก (`server/duo.js` · `server/soot.js` — เคท & เอมิลิโกะ · GRID_PLAN §7.10)
 - **ระบบคู่** (ตัวละครที่มี `duo: "<id ตัวที่สอง>"` ใน characters.js): `Duo.setup()` ตอน `startMatch` สร้างระเบียน `<id>~duo` ใน `match.players` (`duoOf` = เจ้าของ · เจ้าของได้ `duoWith`) · `Duo.teardown()` ตอนกลับห้องรอ
@@ -1519,6 +1522,8 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 - **โซ่ Soul Chain**: `ACTIONS` รับฟังก์ชัน `(p, key)` แล้ว (Ophy: ดื่มน้ำยาวาร์ป `ophy.drinkMoves`)
 - **เดิน/ของบนพื้น**: วัตถุดิบที่ตก + ช่องพลังงานเก็บที่ `p.ophy.drops/nodes` (ทุกคนเห็น — `useCharLayers` → `ophyGround` → `ophyGroundItems`) · เก็บใน `afterWalk` คืนบันทึก `{ undo }` (ย้อนเดิน = ของกลับ/พลังงานคืน)
 - **เครื่องมือ dev**: `ECHO_DEV_OPHY=1` = เริ่มพร้อมวัตถุดิบทุกชนิด 9 + ยาครบทุกขวด · launch `server-ophy` / `client-ophy` · หน้าทดสอบ `?board=1&ophy=1` (`OphyFxDev.jsx` · `window.__ophyFx(kind)`)
+- ระบบการ์ดใหม่ (2026-12-03 · GRID_PLAN §7.43): ยิงยาทิ้งการ์ด 1 ใบทุกครั้ง (calculated เฉพาะนัดแรก · `throwState().card`) · Lock in สวนได้ 2 ครั้ง/เทิร์น · วัตถุดิบจากการ์ดผ่าน `onCardReceived`
+
 
 ## 68. ธาตุหิน (ตกผลึก) / ยูนิต AI ตัวใหญ่ / สิงร่างยูนิตของตัวเอง (ไอเซ็น มาโคโตะ `characters/aizen_makoto.js` · GRID_PLAN §7.44)
 - **ธาตุหิน** `rock` 🪨 (`server/element.js`): ไม่มีคราบ (ไม่อยู่ใน `AURA_KEYS`) · `apply(t, "rock")` เจอคราบใดก็ได้ → `crystallize` = คราบหาย · ไม่มีดาเมจ · `rooted` 1 เทิร์น (+1 ถ้าเป้าเดินแล้ว แบบเยือกแข็ง) · ไม่ลามลูกโซ่ · เหตุการณ์ `elemReact` key `crystal` (client `elementReactFx.js` case `crystal`) · เสียงยืม `elem_freeze`

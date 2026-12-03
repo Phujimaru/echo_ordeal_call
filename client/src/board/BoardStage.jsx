@@ -756,7 +756,7 @@ export default function BoardStage({ state, me, onRtSelect, lowQ, vp, pick, onIn
       const cur = byIdRef.current[me.id];
       if (cur && cur.pos && from && samePos(cur.pos, from) && !samePos(from, stand)) pendingAttack.current = null;
     }, 1500));
-    socket.emit("move", { x: stand.x, y: stand.y });
+    socket.emit("move", withCard({ x: stand.x, y: stand.y })); // ใบที่เลือก = ทิ้งถ้าไถลชน (Ice Spike)
   }, [me]);
   // เดินจบทั้งชุดแล้วค่อยตี (รวมไถลน้ำแข็งต่อจากเดิน — ชุด iceFx จบ = iceHold ถูกล้าง)
   useEffect(() => {
@@ -1029,7 +1029,7 @@ export default function BoardStage({ state, me, onRtSelect, lowQ, vp, pick, onIn
     const n = anchorFor({ x, y });
     if (!n) return;
     clickSound();
-    socket.emit("move", { x: n.x, y: n.y });
+    socket.emit("move", withCard({ x: n.x, y: n.y }));
   };
   // ยืนยันโจมตีจากหน้าคาดการณ์: ยืนติดเป้าแล้ว = ตีเลย · ยังไม่ติด = เดินไปช่องยืนก่อน แล้วตีเมื่อแอนิเมชันเดินจบ
   const confirmAttack = useCallback(() => {
@@ -1082,7 +1082,7 @@ export default function BoardStage({ state, me, onRtSelect, lowQ, vp, pick, onIn
       if (!stepOf(startMap, originUnit, me.mov || 0, ruleUnits, action.trail, to, optsOf(me))) return;
       stepSent.current = { to, t: performance.now() };
       look(to);
-      socket.emit("move", { x: to.x, y: to.y, step: true });
+      socket.emit("move", withCard({ x: to.x, y: to.y, step: true }));
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

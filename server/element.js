@@ -623,8 +623,9 @@ const TYPE_RULES = {
   holy: { light: 0.5, dark: 2.5 },
   metal: { ice: 0.75, bolt: 0.75, fire: 1.5 },
 };
-const TYPE_IMMUNE = { zombie: ["poison"], holy: ["weak", "slow"] };
-const TYPE_NAMES = { zombie: "Zombie", holy: "Holy", metal: "Metal" };
+// spirit = เผ่าภูต (UPGRADE_PLAN ตารางเผ่า: ต้านตรึง) — Ice Spike (ผู้ใช้ 2026-12-03 ข้อ 7 ข) · ยังไม่ลงตัวคูณธาตุของเผ่า
+const TYPE_IMMUNE = { zombie: ["poison"], holy: ["weak", "slow"], spirit: ["rooted"] };
+const TYPE_NAMES = { zombie: "Zombie", holy: "Holy", metal: "Metal", spirit: "ภูต" };
 function typeOf(p) {
   if (!p) return null;
   if (p.summon && p.summon.utype) return p.summon.utype;

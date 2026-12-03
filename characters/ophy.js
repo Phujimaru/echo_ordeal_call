@@ -71,6 +71,7 @@ const MATS = {
   spirit: { name: "สสารวิญญาณ", icon: "👻" },
 };
 const MAT_KEYS = Object.keys(MATS);
+const CARD_MAT = { green: "herb", blue: "orb", red: "orb", yellow: "crystal" }; // สีการ์ด → วัตถุดิบ (ใบละ 1)
 // สีของน้ำยา (RGB) ตามภาพขวดของเพื่อนผู้ใช้ PT_01–PT_11
 const POTIONS = {
   base: { n: 1, name: "น้ำยาตั้งต้น", icon: "⚗️", el: "water", rgb: "58,120,230" },
@@ -332,16 +333,23 @@ function throwTiles(engine, p) {
   return out;
 }
 const calcOn = (engine, p) => { const c = st(p).calc; return !!c && c.round === roundOf(engine); };
-// ยิงได้ไหมตอนนี้ → { ok, cost }
+// ระบบการ์ดใหม่ (ผู้ใช้ 2026-12-03 · ข้อเสนอ Ophy ข้อ 1 ข / 2): ยิงยาทุกครั้งทิ้งการ์ด 1 ใบ (รวมยิงใส่เพื่อน/ช่องว่าง · มือว่างยิงไม่ได้)
+//  calculated: ทิ้งเฉพาะนัดแรก นัดต่อไปจ่ายพลังงานอย่างเดียว · ยูนิตที่ไม่ถือการ์ดไม่ต้องทิ้ง
+const Deck = () => require("../server/deck");
+const handEmpty = (p) => { const h = Deck().holderOf(p); return !(h && (h.cards || []).length); };
+// ยิงได้ไหมตอนนี้ → { ok, cost, card }
 function throwState(engine, p) {
   const s = st(p);
-  if (!isOphy(p) || !p.alive || require("../server/morph").of(p)) return { ok: false, cost: 0 };
-  if (!nextShot(s)) return { ok: false, cost: 0 };
+  if (!isOphy(p) || !p.alive || require("../server/morph").of(p)) return { ok: false, cost: 0, card: false };
+  if (!nextShot(s)) return { ok: false, cost: 0, card: false };
   if (calcOn(engine, p)) {
-    const cost = s.calc.n > 0 ? CALC_COST : 0;
-    return { ok: (p.skillPoints || 0) >= cost, cost };
+    const first = s.calc.n === 0;
+    const cost = first ? 0 : CALC_COST;
+    const card = first && Deck().needsCardToStrike(p);
+    return { ok: (p.skillPoints || 0) >= cost && !(card && handEmpty(p)), cost, card };
   }
-  return { ok: s.throwRound !== roundOf(engine), cost: 0 };
+  const card = Deck().needsCardToStrike(p);
+  return { ok: s.throwRound !== roundOf(engine) && !(card && handEmpty(p)), cost: 0, card };
 }
 // โยนขวด k ลงวง 3×3 ที่ช่อง tile (ผู้ใช้ p) → ลงผลทันที (คืนรายชื่อที่โดน)
 function landPotion(engine, p, k, tile, { counter = false } = {}) {
@@ -362,7 +370,7 @@ function landPotion(engine, p, k, tile, { counter = false } = {}) {
   engine.log(`🧪 ${p.name}${counter ? " สวนกลับด้วย" : " ยิง"}${POTIONS[k].name}${hits.length ? ` — โดน ${hits.map((id) => engine.players[id].name).join(", ")}` : ""}`);
   return { tiles, hits, dodged };
 }
-function doThrow(engine, p, tile) {
+function doThrow(engine, p, tile, cardIndex) {
   if (!engine.canAct(p) || !tile) return false;
   const s = st(p);
   const ts = throwState(engine, p);
@@ -371,6 +379,7 @@ function doThrow(engine, p, tile) {
   const shot = nextShot(s);
   if (!shot) return false;
   consumeShot(s, shot);
+  if (ts.card) Deck().discardForAttack(p, Number.isInteger(cardIndex) ? cardIndex : undefined, "attack");
   if (calcOn(engine, p)) {
     if (ts.cost > 0) p.skillPoints = Math.max(0, (p.skillPoints || 0) - ts.cost); // calculated: 2 ตายตัว (ไม่ผ่านตัวปรับราคา)
     s.calc.n++;
@@ -407,10 +416,16 @@ function afterOwnAction(engine, p) {
 
 // ---------- สวนกลับ (Lock in) ----------
 const lockOn = (p) => isOphy(p) && p.alive && !!st(p).lockIn;
+// Lock in โยนสวนได้ไม่เกิน LOCK_MAX ครั้งต่อเทิร์น (ผู้ใช้ 2026-12-03 · ข้อเสนอ Ophy ข้อ 3 ก)
+const LOCK_MAX = 2;
 function queueCounter(engine, p, attacker) {
   const s = st(p);
   const key = `${attacker.id}:${engine.commandSeq || 0}:${engine.cmdSeq || 0}`;
   if (s.lockIn.seen === key) return;
+  const r = roundOf(engine);
+  if (s.lockIn.useRound !== r) { s.lockIn.useRound = r; s.lockIn.uses = 0; }
+  if (s.lockIn.uses >= LOCK_MAX) return;
+  s.lockIn.uses += 1;
   s.lockIn.seen = key;
   s.counterQ.push(attacker.id);
   if (!s.counterTimer) s.counterTimer = setImmediate(() => { s.counterTimer = null; flushCounters(engine, p); });
@@ -762,12 +777,12 @@ module.exports = {
     }];
     return out;
   },
-  charAction(engine, p, key, { tile } = {}) {
+  charAction(engine, p, key, { tile, cardIndex } = {}) {
     if (!isOphy(p)) return false;
     const parts = String(key).split(":");
     if (parts[0] !== "ophy") return false;
     const cmd = parts[1];
-    if (cmd === "throw") return doThrow(engine, p, tile);
+    if (cmd === "throw") return doThrow(engine, p, tile, cardIndex);
     if (cmd === "drink") return doDrink(engine, p, parts[2], tile);
     if (cmd === "give") return doGive(engine, p, parts[2], parts[3]);
     if (!engine.canAct(p)) return false;
@@ -845,25 +860,23 @@ module.exports = {
   onOrderBegin(engine) {
     for (const p of Object.values(engine.players)) {
       if (!passiveOn(p) || !p.alive) continue;
-      const cards = (Array.isArray(p.cards) ? p.cards : []).filter((x) => x && !x.special && !x.ophy);
+      // วัตถุดิบจากการ์ด = ใบละ 1 ชิ้นตอนรับเข้ามือ (onCardReceived · ผู้ใช้ 2026-12-03 ข้อ 5 ก — แทนระบบคู่สี)
       const got = {};
       const add = (m, n) => { const g = addMat(st(p), m, n); if (g) got[m] = (got[m] || 0) + g; };
-      const pairs = (color) => {
-        const list = cards.filter((x) => x.color === color);
-        const n = Math.floor(list.length / 2);
-        for (const c of list.slice(0, n * 2)) c.ophy = true;
-        return n;
-      };
-      for (let i = 0, n = pairs("green"); i < n; i++) add("herb", 1);
-      // ไพ่ฟ้า 2 ใบ หรือ ไพ่แดง 2 ใบ = ลูกแก้วธาตุ 1 ชิ้น (ปรับสมดุล 2026-11-24 · เดิมฟ้าอย่างเดียว 1–2)
-      for (let i = 0, n = pairs("blue") + pairs("red"); i < n; i++) add("orb", 1);
-      for (let i = 0, n = pairs("yellow"); i < n; i++) add("crystal", rand(1, 2));
       if (roll(85)) add(p.bustStunRound === engine.roundNumber ? "spirit" : "water", rand(1, 2));
       if (Object.keys(got).length) {
         markFx(p, { kind: "gain", mats: got });
         engine.log(`🎴 ${p.name} ได้วัตถุดิบจากไพ่ ${Object.entries(got).map(([m, c]) => `${MATS[m].icon}×${c}`).join(" ")}`);
       }
     }
+  },
+  // การ์ดทุกใบที่รับเข้ามือ = วัตถุดิบ 1 ชิ้นตามสีทันที (เขียว สมุนไพร · ฟ้า/แดง ลูกแก้ว · เหลือง ผลึก) · K/Q/J ไม่ให้ (server/deck.js received)
+  onCardReceived(engine, p, card) {
+    if (!isOphy(p) || !p.alive || !passiveOn(p) || !card || card.special) return;
+    const m = CARD_MAT[card.color];
+    if (!m || !addMat(st(p), m, 1)) return;
+    markFx(p, { kind: "gain", mats: { [m]: 1 } });
+    engine.log(`🎴 ${p.name} ได้วัตถุดิบจากการ์ด ${MATS[m].icon}×1`);
   },
   onEndTurn(engine) {
     const r = roundOf(engine);
