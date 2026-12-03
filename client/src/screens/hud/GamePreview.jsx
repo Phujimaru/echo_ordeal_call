@@ -192,6 +192,7 @@ export default function GamePreview() {
     const timers = [];
     if (q.get("drawer") === "1") timers.push(setTimeout(() => document.querySelector(".hud-drawer-tab")?.click(), 600));
     if (q.get("fc") === "1") timers.push(setTimeout(() => document.querySelector(".atkb")?.click(), 900)); // ?fc=1 = กดโจมตี (ดูหน้าคาดการณ์)
+    if (q.get("hand") === "1") timers.push(setTimeout(() => document.querySelector(".p5-hand")?.click(), 700)); // ?hand=1 = กดพัดการ์ด (กางเมนูมือการ์ด)
     if (q.get("deck") === "1") timers.push(setTimeout(() => document.querySelector(".deck-drawer-tab")?.click(), 600)); // ?deck=1 = กางถาดกองการ์ดกลาง
     if (q.get("measure") === "1") timers.push(setTimeout(measureHud, 8000));
     return () => timers.forEach(clearTimeout);

@@ -151,3 +151,18 @@
   --off: #24406e; --off-b: #3b5788; --rim: #fff;
   --bar-on: #fff; --bar-in: var(--hp);
 }
+
+/* ---------- พัดการ์ด = ปุ่มกางเมนูมือการ์ด (HandDock) เหนือแผง (ผู้ใช้ 2026-12-03) ---------- */
+.p5 .p5-hand { border: 0; padding: 0; background: none; cursor: pointer; z-index: 3; }
+.p5 .p5-hand:disabled { cursor: default; }
+.p5 .p5-hand:not(:disabled):hover .p5-card { transform: translateX(calc(var(--i) * 38px)) translateY(-10px) rotate(calc(var(--i) * 9deg + 4deg)); }
+.p5 .p5-hand[aria-expanded="true"] .p5-card { transform: translateX(calc(var(--i) * 38px)) translateY(-14px) rotate(calc(var(--i) * 9deg + 4deg)); box-shadow: 4px 4px 0 var(--p5-red, #ff4d66); }
+.p5 .hand-pop {
+  position: absolute; left: 150px; top: -22px; z-index: 30;
+  transform: translateY(-100%) translateY(24px) scale(.94); transform-origin: 170px 100%; opacity: 0; visibility: hidden; pointer-events: none;
+  filter: drop-shadow(6px 6px 0 var(--sky));
+  transition: transform .2s cubic-bezier(.2,.9,.3,1.2), opacity .14s, visibility 0s .2s;
+}
+.p5 .hand-pop[data-open="true"] { transform: translateY(-100%); opacity: 1; visibility: visible; pointer-events: auto; transition: transform .22s cubic-bezier(.2,.9,.3,1.2), opacity .14s; }
+/* หางชี้ลงหาพัด */
+.p5 .hand-pop::after { content: ""; position: absolute; left: 150px; bottom: -16px; width: 34px; height: 18px; background: var(--p5-on, #10213f); clip-path: polygon(0 0, 100% 0, 40% 100%); }

@@ -83,6 +83,23 @@ function SpeedDial({ speed, bust, joker }) {
   );
 }
 
+// ---------- แถบความเร็ว (สกิน P5 — แทนหน้าปัด · ผู้ใช้ 2026-12-03 "ไม่ชอบหน้าปัด") ----------
+//  ตัวเลขใหญ่ + ช่องเฉียง 21 ช่อง · 17–21 = โซนทอง · แตก = แดงทั้งแถบ · สกินเดิมซ่อนแถบนี้ (handDock.css)
+function SpeedBar({ speed, bust, joker }) {
+  const known = Number.isFinite(speed), val = known ? Math.max(0, Math.min(CAP, speed)) : 0;
+  return (
+    <div className="hd-speed" data-bust={bust ? "true" : "false"} data-max={!bust && val >= CAP ? "true" : "false"}>
+      <b className="hd-speed-n" key={bust ? "bust" : val}>{bust ? "แตก" : known ? speed : "?"}</b>
+      <span className="hd-speed-cap">/{CAP}</span>
+      <span className="hd-speed-cells" aria-hidden="true">
+        {Array.from({ length: CAP }, (_, i) => <i key={i} data-on={bust || i < val ? "true" : "false"} data-zone={i >= 16 ? "true" : "false"} />)}
+      </span>
+      {bust && <span className="hd-speed-tag" title="สตัน">💫</span>}
+      {joker && !bust && <span className="hd-speed-tag" title="Joker">🃏</span>}
+    </div>
+  );
+}
+
 // ---------- ไอคอน ----------
 const TAKE_ICO = (
   <svg viewBox="0 0 32 32" aria-hidden="true">
@@ -142,6 +159,7 @@ export function HandDock({
     <div className="hd" data-compact={compact ? "true" : "false"} data-mode={mode}>
       <div className="hd-col hd-col-l">
         <SpeedDial speed={speed} bust={bustNext} joker={jokerNext} />
+        <SpeedBar speed={speed} bust={bustNext} joker={jokerNext} />
         <button type="button" className="hd-take" data-on={takeCard ? "true" : "false"} data-done={cardTaken ? "true" : "false"}
           disabled={!canTake || !onTake} aria-pressed={takeCard} onClick={() => onTake && onTake(!takeCard)}>
           <span className="hd-take-ico">{TAKE_ICO}</span>

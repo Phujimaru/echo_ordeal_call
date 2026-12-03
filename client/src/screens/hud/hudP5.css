@@ -108,22 +108,37 @@
 :root[data-hud="p5"] .hud-skill > kbd.hk-skill { top: auto; bottom: 40px; left: -4px; right: auto; }
 
 /* ================= มือการ์ด (ระบบการ์ดใหม่ · HandDock) ================= */
-:root[data-hud="p5"] .hd { filter: none; padding: 14px 18px 12px 14px; color: var(--p5-on); }
+/* ออกแบบใหม่ 2026-12-03 (ผู้ใช้: ไม่ชอบหน้าปัด): หัวแถบหมึกเฉียง = ความเร็ว (เลขใหญ่ + ช่อง 21 ช่อง) + สวิตช์รับ · ล่าง = การ์ดบนแผ่นขาว */
+:root[data-hud="p5"] .hd { filter: none; flex-direction: column; align-items: stretch; gap: 4px; padding: 0 16px 10px 12px; color: var(--p5-on); }
 :root[data-hud="p5"] .hd::after { background: var(--p5-plate); clip-path: none; box-shadow: 6px 6px 0 var(--p5-shade), inset 0 0 0 3px var(--p5-on); transform: skewX(-6deg); }
-/* หน้าปัดความเร็ว: วงแผ่นทึบ เลขเอียงตัวโต */
-:root[data-hud="p5"] .hd-dial .disc { fill: var(--p5-on); }
-:root[data-hud="p5"] .hd-dial .trk { stroke: color-mix(in srgb, var(--p5-on) 25%, var(--p5-plate)); }
-:root[data-hud="p5"] .hd-dial .zone { stroke: #ffd65a; }
-:root[data-hud="p5"] .hd-dial .val { stroke: var(--p5-sky); filter: none; }
-:root[data-hud="p5"] .hd-dial .tick line { stroke: var(--p5-plate); }
-:root[data-hud="p5"] .hd-dial .dd-num b { font-style: italic; color: var(--p5-plate); text-shadow: 3px 3px 0 var(--p5-red); }
-:root[data-hud="p5"] .hd-dial .dd-num small, :root[data-hud="p5"] .hd-dial .dd-num span { color: var(--p5-sky); }
-:root[data-hud="p5"] .hd-dial[data-max="true"] .val { stroke: #ffd65a; filter: none; }
-:root[data-hud="p5"] .hd-dial[data-max="true"] .dd-num b { color: #ffd65a; text-shadow: 3px 3px 0 var(--p5-red); animation: none; }
-:root[data-hud="p5"] .hd-dial-burst { display: none; }
-:root[data-hud="p5"] .hd-dial-tag { background: var(--p5-plate); box-shadow: inset 0 0 0 3px var(--p5-on); }
-:root[data-hud="p5"] .hd-dial-tag.stun { background: var(--p5-red); }
-/* รับ / ไม่รับ */
+:root[data-hud="p5"] .hd-col-l { width: auto; flex-direction: row; align-items: center; gap: 12px; margin: -14px 0 0 -14px; }
+:root[data-hud="p5"] .hd-dial { display: none; }
+:root[data-hud="p5"] .hd-speed {
+  position: relative; flex: 1; display: flex; align-items: center; gap: 8px; height: 50px; padding: 0 16px 0 14px;
+  background: var(--p5-ink, #10213f); transform: skewX(-12deg) rotate(-1.5deg); box-shadow: 5px 5px 0 var(--p5-sky);
+}
+:root[data-hud="p5"][data-ui="dark"] .hd-speed { background: #fff; }
+:root[data-hud="p5"] .hd-speed > * { transform: skewX(12deg); }
+:root[data-hud="p5"] .hd-speed-n {
+  min-width: 46px; text-align: right; font: italic 900 42px/1 "Chakra Petch", sans-serif; color: #fff; text-shadow: 3px 3px 0 var(--p5-red);
+  animation: hdSpeedPop .28s cubic-bezier(.2,.9,.3,1.4);
+}
+:root[data-hud="p5"][data-ui="dark"] .hd-speed-n { color: #10213f; }
+:root[data-hud="p5"] .hd-speed-cap { align-self: flex-end; margin: 0 4px 9px -4px; font: italic 800 14px/1 "Chakra Petch", sans-serif; color: var(--p5-sky); }
+:root[data-hud="p5"] .hd-speed-cells { display: flex; gap: 2px; transform: none; }
+:root[data-hud="p5"] .hd-speed-cells i { width: 9px; height: 22px; background: rgba(255,255,255,.18); transform: skewX(-12deg); }
+:root[data-hud="p5"][data-ui="dark"] .hd-speed-cells i { background: rgba(16,33,63,.15); }
+:root[data-hud="p5"] .hd-speed-cells i[data-zone="true"] { box-shadow: inset 0 0 0 2px #ffd65a; background: transparent; }
+:root[data-hud="p5"] .hd-speed-cells i:nth-child(7n) { margin-right: 4px; }
+:root[data-hud="p5"] .hd-speed-cells i[data-on="true"] { background: var(--p5-sky); box-shadow: none; }
+:root[data-hud="p5"] .hd-speed-cells i[data-on="true"][data-zone="true"] { background: #ffd65a; }
+:root[data-hud="p5"] .hd-speed[data-max="true"] .hd-speed-n { color: #ffd65a; }
+:root[data-hud="p5"] .hd-speed[data-bust="true"] { background: var(--p5-red); box-shadow: 5px 5px 0 var(--p5-ink, #10213f); }
+:root[data-hud="p5"] .hd-speed[data-bust="true"] .hd-speed-n { font-size: 30px; text-shadow: 3px 3px 0 #10213f; color: #fff; }
+:root[data-hud="p5"] .hd-speed[data-bust="true"] .hd-speed-cells i { background: rgba(255,255,255,.85); box-shadow: none; }
+:root[data-hud="p5"] .hd-speed-tag { position: absolute; right: -10px; top: -14px; width: 28px; height: 28px; display: grid; place-items: center; font-size: 16px; background: #fff; box-shadow: 2px 2px 0 var(--p5-red); }
+@keyframes hdSpeedPop { 0% { transform: skewX(12deg) scale(1.5); } 100% { transform: skewX(12deg) scale(1); } }
+:root[data-hud="p5"] .hd-take { height: 40px; margin-top: 4px; flex: none; min-width: 84px; justify-content: center; white-space: nowrap; }
 :root[data-hud="p5"] .hd-take { clip-path: none; background: var(--p5-plate); color: var(--p5-on); box-shadow: 3px 3px 0 var(--p5-shade), inset 0 0 0 2px var(--p5-on); transform: skewX(-10deg); }
 :root[data-hud="p5"] .hd-take > * { transform: skewX(10deg); }
 :root[data-hud="p5"] .hd-take[data-on="true"] { background: var(--p5-on); color: var(--p5-plate); box-shadow: 3px 3px 0 var(--p5-sky); }

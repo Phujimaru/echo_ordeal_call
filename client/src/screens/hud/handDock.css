@@ -235,3 +235,5 @@
 .deck-discard { position: absolute; right: -8px; bottom: -6px; z-index: 5; height: 20px; padding: 0 6px 0 4px; display: inline-flex; align-items: center; gap: 3px; pointer-events: none;
   font: 700 12px/1 "Chakra Petch", sans-serif; color: #fff; background: #3a2a44; border-radius: 10px; box-shadow: 0 0 0 1.5px #c99ad6; }
 .deck-discard i { width: 9px; height: 12px; border-radius: 2px; background: #c99ad6; transform: rotate(-14deg); }
+/* แถบความเร็วแบบ P5 — ใช้เฉพาะสกิน P5 (hudP5.css) */
+.hd-speed { display: none; }

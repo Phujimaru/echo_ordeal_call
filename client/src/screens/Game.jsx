@@ -170,6 +170,7 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
   const [eosMapOpen, setEosMapOpen] = useState(false); // สนาม Eos: แผนที่ภาพรวม (eos/EosMap.jsx)
   const [deckOpen, setDeckOpen] = useState(false);   // สมุดการ์ดกองกลาง: กดที่กองการ์ดกลางเพื่อดู
   const [deckTab, setDeckTab] = useState(false);     // แถบกองการ์ดกลาง (จอคอม): หุบไว้เป็นค่าเริ่ม
+  const [handOpen, setHandOpen] = useState(false);   // สกิน P5: เมนูมือการ์ด (กดพัดการ์ดบนแผงตัวเรา = กาง/หุบ · ผู้ใช้ 2026-12-03)
   // Road Trip: จุดพัก (phase stop) = ช่วงเดินทาง → ไม่มีการ์ด/สกิล/ปุ่มตัวละคร (มีเฉพาะตอนต่อสู้) · อู่เปิดจากแถบจุดพัก หรือ fx { k: "garage", pid }
   const rtOn = state.gameMode === "roadtrip" && !!state.roadtrip;
   const rtTravel = rtOn && state.roadtrip.phase !== "combat";
@@ -1063,6 +1064,33 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
     return (me.skillUsed && !giftFree(tier)) || noTargetInRange(s?.area);
   };
 
+  // มือการ์ด (ระบบการ์ดใหม่) — HUD เดิมวางกลางล่าง · สกิน P5 วางในแผงที่กางจากปุ่มการ์ดหกเหลี่ยมขอบซ้าย
+  const dockEl = hand && hand.holdsCards !== false ? (
+    <HandDock
+      cards={hand.cards}
+      speed={hand.speed != null ? hand.speed : hand.score}
+      bustNext={!!hand.bustNext}
+      jokerNext={!!hand.jokerNext}
+      cardSets={hand.cardSets}
+      takeCard={hand.takeCard !== false}
+      canTake={hand.canTake !== false && handAlive}
+      cardTaken={!!hand.cardTaken}
+      setOptions={Array.isArray(hand.setOptions) ? hand.setOptions : []}
+      myTurn={cardTurn}
+      handRef={selfHandRef}
+      sel={cardSel}
+      onSelect={(i) => { clickSound(); setCardSel(i); }}
+      onTake={(on) => { clickSound(); socket.emit("setTakeCard", { on }); }}
+      onSet={(color, indices) => { clickSound(); socket.emit("useCardSet", { color, indices }); }}
+      paint={pickLive ? {
+        card: colorPick.card,
+        onCard: (i) => { clickSound(); setColorPick((cp) => cp && { ...cp, card: cp.card === i ? null : i }); },
+        onColor: (color) => { clickSound(); socket.emit("useDrawItem", { uid: colorPick.uid, cardIndex: colorPick.card, color }); setColorPick(null); },
+        onCancel: () => { clickSound(); setColorPick(null); },
+      } : null}
+      compact={!!ch?.basic?.book}
+    />
+  ) : null;
   return (
     <div className="fixed inset-0 overflow-hidden" style={{ background: nightNow ? "#0b1830" : "#dfeaf6" }}>
       {state.board ? (
@@ -1164,7 +1192,10 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
               armor={me.armor} maxArmor={me.maxArmor}
               sp={me.skillPoints} spMax={me.maxSkill}
               gold={me.gold || 0}
-              cards={[]} // ระบบการ์ดใหม่: มือการ์ดจริง (กดเลือกทิ้ง/ชุดสี) อยู่ที่ HandDock กลางล่าง — แผงไม่แสดงพัดซ้ำ
+              cards={dockEl ? hand.cards || [] : []} // พัดการ์ดบนแผง = ที่อยู่ของมือ · กดพัด = กางเมนูมือการ์ด (HandDock) เหนือแผง (ผู้ใช้ 2026-12-03)
+              handOpen={handOpen || pickLive}
+              onCards={dockEl ? () => { clickSound(); setHandOpen((v) => !v); } : undefined}
+              handPop={dockEl}
               statuses={meStatuses}
               rawStatuses={me.statuses || {}}
               onStatus={() => { clickSound(); setStatusViewId(me.id); }}
@@ -1206,32 +1237,7 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
           mode={hudMode}
           center={rtTravel ? <span /> : (() => {
             // ระบบการ์ดใหม่: มือการ์ดถาวร (hud/HandDock.jsx) · เจ้าหญิง Echo = สมุดไดอารี่วางคู่ข้างมือ
-            const dock = hand && hand.holdsCards !== false ? (
-              <HandDock
-                cards={hand.cards}
-                speed={hand.speed != null ? hand.speed : hand.score}
-                bustNext={!!hand.bustNext}
-                jokerNext={!!hand.jokerNext}
-                cardSets={hand.cardSets}
-                takeCard={hand.takeCard !== false}
-                canTake={hand.canTake !== false && handAlive}
-                cardTaken={!!hand.cardTaken}
-                setOptions={Array.isArray(hand.setOptions) ? hand.setOptions : []}
-                myTurn={cardTurn}
-                handRef={selfHandRef}
-                sel={cardSel}
-                onSelect={(i) => { clickSound(); setCardSel(i); }}
-                onTake={(on) => { clickSound(); socket.emit("setTakeCard", { on }); }}
-                onSet={(color, indices) => { clickSound(); socket.emit("useCardSet", { color, indices }); }}
-                paint={pickLive ? {
-                  card: colorPick.card,
-                  onCard: (i) => { clickSound(); setColorPick((cp) => cp && { ...cp, card: cp.card === i ? null : i }); },
-                  onColor: (color) => { clickSound(); socket.emit("useDrawItem", { uid: colorPick.uid, cardIndex: colorPick.card, color }); setColorPick(null); },
-                  onCancel: () => { clickSound(); setColorPick(null); },
-                } : null}
-                compact={!!ch?.basic?.book}
-              />
-            ) : null;
+            const dock = NEW_HUD ? null : dockEl; // สกิน P5: มือการ์ดอยู่ในแผงที่กางจากปุ่มการ์ดหกเหลี่ยม (ผู้ใช้ 2026-12-03)
             const diary = ch?.basic?.book ? (
               <DiaryCenter skill={ch.basic} disabled={hudMode !== "turn" || slotOff("basic")} cooldown={giftCd("basic")} onOpen={() => requestSkillUse("basic", ch.basic, "พื้นฐาน", ch.basic.cost)} />
             ) : null;

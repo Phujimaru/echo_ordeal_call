@@ -7,7 +7,7 @@ import "./personaPanel.css";
 const CARD_FILL = { red: "#e8344a", blue: "#2f8cf0", yellow: "#ffc531", green: "#22c07a" };
 const CARD_INK = { red: "#fff", blue: "#fff", yellow: "#10213f", green: "#fff" };
 
-export default function PersonaPanel({ portrait, name, onName, hp = 0, maxHp = 0, tempHp = 0, armor = 0, maxArmor = 0, sp = 0, spMax = 0, gold = 0, cards = [], statuses = [], rawStatuses, onStatus }) {
+export default function PersonaPanel({ portrait, name, onName, hp = 0, maxHp = 0, tempHp = 0, armor = 0, maxArmor = 0, sp = 0, spMax = 0, gold = 0, cards = [], handOpen = false, onCards, handPop = null, statuses = [], rawStatuses, onStatus }) {
   const { res, list } = splitEntries(statuses, rawStatuses);
   const n = cards.length;
   const total = cards.reduce((s, c) => s + (c.special ? 0 : Number(c.value) || 0), 0);
@@ -21,7 +21,7 @@ export default function PersonaPanel({ portrait, name, onName, hp = 0, maxHp = 0
       <span className="p5-slab" aria-hidden="true" />
 
       {/* มือการ์ด — พัดอยู่หลังรูป */}
-      <div className="p5-hand" aria-label={`การ์ด ${n} ใบ รวม ${total}`}>
+      <button type="button" className="p5-hand" aria-label={`การ์ด ${n} ใบ รวม ${total}`} aria-expanded={onCards ? handOpen : undefined} disabled={!onCards} onClick={onCards}>
         {cards.map((c, i) => {
           const off = i - (n - 1) / 2;
           return (
@@ -31,7 +31,9 @@ export default function PersonaPanel({ portrait, name, onName, hp = 0, maxHp = 0
           );
         })}
         {n > 0 && <span className="p5-total"><b>{total}</b></span>}
-      </div>
+      </button>
+      {/* เมนูมือการ์ด (HandDock) — กางเมื่อกดพัด · ซ่อนไว้แต่ยังอยู่ในหน้า (การ์ดบินเข้ามือได้) */}
+      {handPop && <div className="hand-pop" data-open={handOpen ? "true" : "false"}>{handPop}</div>}
 
       {/* รูปตัวละคร: กรอบตัดเฉียง ขอบขาว + เงาทึบสีฟ้า */}
       <button type="button" className="p5-portrait" onClick={onName} aria-label="รายละเอียดตัวละคร">
