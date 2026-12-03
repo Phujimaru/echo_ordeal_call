@@ -1055,7 +1055,7 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
       : canSwitchTo(u) ? () => { clickSound(); emitSkill({ tier: "basic" }); } : null,
   })) : null;
   // ปุ่มหลายตัวเลือก: ตัวเลือกนี้ใช้ได้ตอนนี้ไหม (แต้ม · โควตา · มีเป้าในระยะ · ล็อก)
-  const choiceOk = (c) => !c.locked && !c.active && ((me?.skillPoints || 0) >= (c.cost || 0) || !!c.payable) && (!(c.ember > 0) || (me?.shinra?.ember || 0) >= c.ember) && (!me?.skillUsed || choiceFree(c)) && !noTargetInRange(c.area);
+  const choiceOk = (c) => !c.locked && !c.active && ((me?.skillPoints ?? 0) < 0 || (me?.skillPoints || 0) >= (c.cost || 0) || !!c.payable) && (!(c.ember > 0) || (me?.shinra?.ember || 0) >= c.ember) && (!me?.skillUsed || choiceFree(c)) && !noTargetInRange(c.area);
   const slotOff = (tier) => {
     const s = ch?.[tier];
     if (!myTurn || (noSkill && !me?.skillLocks?.[tier]?.ignoresNoSkill) || giftLocked(tier)) return true;

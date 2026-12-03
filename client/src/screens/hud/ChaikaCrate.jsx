@@ -78,7 +78,7 @@ export default function ChaikaCrate({ chaika, loadChoices = [], craftChoices = [
             {c.reserve ? <Cartridge k={c.reserve} icon={iconOf(c.reserve)} size="sm" /> : <span className="ck-reserve-empty" />}
             {c.reserve && <span className="ck-badge">◆0</span>}
           </button>
-          <span className="ck-sp">◆{points}</span>
+          <span className="ck-sp">◆{points < 0 ? "?" : points}</span>
           {bloodAct && (
             <button type="button" className="ck-blood" data-on={bloodAct.on ? "true" : "false"} onClick={() => { clickSound(); onBlood(); }} aria-label={bloodAct.name}>🩸</button>
           )}
@@ -107,7 +107,7 @@ export default function ChaikaCrate({ chaika, loadChoices = [], craftChoices = [
                     <span className="ck-recess" />
                     {has && !flying ? <Cartridge k={k} icon={iconOf(k)} /> : <Cartridge k={k} icon={iconOf(k)} ghost />}
                     <span className="ck-plate">{nameOf(k) ? nameOf(k).replace(/^The /, "") : ""}</span>
-                    {has && lc && <span className="ck-badge">{lc.cost > 0 ? `◆${lc.cost}` : "◆0"}{lc.payable && (points < lc.cost || bloodAct?.on) ? " 🩸" : ""}</span>}
+                    {has && lc && <span className="ck-badge">{lc.cost > 0 ? `◆${lc.cost}` : "◆0"}{lc.payable && ((points >= 0 && points < lc.cost) || bloodAct?.on) ? " 🩸" : ""}</span>}
                     {!has && <span className="ck-badge ck-badge-blood">🩸1</span>}
                   </button>
                 );

@@ -98,7 +98,7 @@ export function BladeRouzerPanel({ kazuma, choices = [], points = 0, isOk = () =
         <div className="kz-head">
           {!king && <span className="kz-title">Blay Rouzer</span>}
           {!king && <Pips left={k.picksLeft ?? PICKS} max={k.picksMax || PICKS} />}
-          <span className="kz-sp">◆{points}</span>
+          <span className="kz-sp">◆{points < 0 ? "?" : points}</span>
         </div>
         {king ? (
           <div className="kz-king-top">

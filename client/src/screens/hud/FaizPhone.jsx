@@ -85,7 +85,7 @@ export default function FaizPhone({ inui, points, skillUsed, onDial, onClose }) 
   }, []);
   useEffect(() => () => clearTimeout(errTimer.current), []);
 
-  const canExceed = inui.faiz && !inui.exceed && (!inui.axel || !!inui.startUp) && (inui.knuckle || inui.pointer) && points >= EXCEED && (!skillUsed || !!inui.startUp);
+  const canExceed = inui.faiz && !inui.exceed && (!inui.axel || !!inui.startUp) && (inui.knuckle || inui.pointer) && (points < 0 || points >= EXCEED) && (!skillUsed || !!inui.startUp);
   const press = useCallback((k) => {
     if (k === "clear") { playSfx(keySfx(0)); setText(""); return; }
     if (k === "call") { playSfx(keySfx(0)); return; }
@@ -107,7 +107,7 @@ export default function FaizPhone({ inui, points, skillUsed, onDial, onClose }) 
       const ok = code === "555" ? !inui.faiz
         : code === "103" ? inui.ammo >= 1 && !inui.exceed
           : code === "106" ? inui.ammo >= 2 && !inui.exceed
-            : code === "279" ? inui.ammo < (inui.ammoMax || 4) && points >= RELOAD && !skillUsed
+            : code === "279" ? inui.ammo < (inui.ammoMax || 4) && (points < 0 || points >= RELOAD) && !skillUsed
               : false;
       if (!ok) { playSfx("inui_enter"); fail(); return; }
       if (!(code === "555" && !inui.henshinShown)) playSfx("inui_enter"); // แปลงร่างครั้งแรกมีคลิป

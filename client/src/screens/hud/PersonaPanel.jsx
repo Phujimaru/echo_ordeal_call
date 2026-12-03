@@ -93,7 +93,7 @@ export default function PersonaPanel({ portrait, name, onName, hp = 0, maxHp = 0
           <span className="p5-sp-gems">
             {Array.from({ length: Math.min(spMax, 12) }, (_, i) => <i key={i} data-on={i < sp ? "true" : "false"} />)}
           </span>
-          <span className="p5-sp-n">{sp}</span>
+          <span className="p5-sp-n">{sp < 0 ? "?" : sp}</span>
         </div>
       )}
 
