@@ -34,6 +34,9 @@ import { ClockUpButton, ClockDuel } from "./hud/ZectHud";
 import ArmstrongMash from "./hud/ArmstrongMash";
 import VergilCombo, { vergilQuickTarget } from "./hud/VergilCombo";
 import { SelfHud, HudPanel, HudStatusDrawer, HudTopBar } from "./hud/SelfHud";
+import PersonaPanel from "./hud/PersonaPanel";
+// พรีวิวแผงตัวเราแบบใหม่ (UI_PLAN.md รอบ 3) — เฉพาะ dev: ?newhud=1
+const NEW_HUD = import.meta.env.DEV && new URLSearchParams(location.search).get("newhud") === "1";
 import { DrawDock, HudCommand, BagButton, PhaseCall } from "./hud/HudPhases";
 import CampPanel from "../roadtrip/CampPanel"; // Road Trip: หน้าแคมป์ (กองไฟ — ทำอาหาร/กิจกรรมกลางคืน)
 import CampSpot from "../roadtrip/CampSpot"; // Road Trip แคมป์: แผงเล็กของแต่ละจุด (ขอนเล่าเรื่อง/เรือ/ปิ้ง/กล้อง/ฟืน/ท่าเรือ/แม่แรง)
@@ -1123,7 +1126,21 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
           noPeek={fcOpen || (!!state.board && phase === "ATTACKING")}
           lowQ={lowQ}
           zoom={hudZ}
-          panel={
+          panel={NEW_HUD ? (
+            <PersonaPanel
+              portrait={<Portrait key={me.id} p={me} className="w-full h-full" rounded="" />}
+              name={me.character?.name || me.name}
+              onName={() => { clickSound(); setShowChar(true); }}
+              hp={me.hp} maxHp={me.maxHp} tempHp={me.tempHp || 0}
+              armor={me.armor} maxArmor={me.maxArmor}
+              sp={me.skillPoints} spMax={me.maxSkill}
+              gold={me.gold || 0}
+              cards={(hand && hand.cards) || []}
+              statuses={meStatuses}
+              rawStatuses={me.statuses || {}}
+              onStatus={() => { clickSound(); setStatusViewId(me.id); }}
+            />
+          ) : (
             <HudPanel
               // ระบบคู่ (เคท & เอมิลิโกะ): รูปหลัก = ภาพปกเดียวกับหน้าเลือกตัว (รูปแต่ละตัวอยู่ที่ปุ่มเลือกตัวด้านบน)
               portrait={<Portrait key={me.id} p={duoUnits && hand?.character?.cover ? { ...me, img: hand.character.cover } : me} className="w-full h-full" rounded="" />}
@@ -1145,8 +1162,8 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
               statuses={meStatuses}
               rawStatuses={me.statuses || {}}
             />
-          }
-          drawer={
+          )}
+          drawer={NEW_HUD ? null :
             <HudStatusDrawer
               statuses={meStatuses}
               rawStatuses={me.statuses || {}}

@@ -114,6 +114,17 @@ function yugiPatch(state) {
   return { ...state, players };
 }
 
+// ?demo=echo = ตัวเราเป็นเจ้าหญิง Echo ค่าครบ (ดูแผงตัวเราแบบใหม่ ?newhud=1 — UI_PLAN.md รอบ 3)
+function echoDemoPatch(state) {
+  if (NARU_Q.get("demo") !== "echo" || !state || !state.players) return state;
+  const meId = state.youId, img = "/characters/echo/echo_cover.webp";
+  const players = state.players.map((p) => (p.id === meId ? { ...p, img, hp: 8, maxHp: 10, armor: 3, maxArmor: 5, skillPoints: 5, maxSkill: 8, gold: 9,
+    cards: [{ value: 7, color: "red" }, { value: 3, color: "blue" }, { value: 2, color: "yellow" }, { value: 1, color: "green" }], score: 13,
+    statuses: { hburn: 2, elWater: 2, shock: 1, immHigh: 3 }, character: { ...(p.character || {}), name: "เจ้าหญิง Echo", img },
+    sora: { calm: 2, calmMax: 3 }, diego: { ammo: 2, ammoMax: 6, cunning: 3, cunningMax: 5 } } : p));
+  return { ...state, players };
+}
+
 export default function GamePreview() {
   const showBar = new URLSearchParams(location.search).get("bar") !== "0";
   const [opts, setOpts] = useState(readOpts);
@@ -177,7 +188,7 @@ export default function GamePreview() {
 
   return (
     <>
-      <Game key={remount} state={yugiPatch(naruPatch(state))} lowQ={opts.lowQ} skillConfirmOn />
+      <Game key={remount} state={echoDemoPatch(yugiPatch(naruPatch(state)))} lowQ={opts.lowQ} skillConfirmOn />
       {showBar && (
         <div style={BAR}>
           <button type="button" style={HEAD} onClick={() => setOpen((v) => !v)}>

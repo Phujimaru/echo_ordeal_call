@@ -16,7 +16,7 @@ const TONES = [
   ["bg-orange-500", "#f7a14a"],
   ["bg-purple-700", "#c084fc"],
 ];
-function toneOf(cls = "") {
+export function toneOf(cls = "") {
   const hit = TONES.find(([k]) => cls.split(" ").includes(k));
   return hit ? hit[1] : "#a9bcd6";
 }
@@ -36,7 +36,7 @@ const LABEL_TH = [
   ["[Armor]", "อาร์เมอร์"],
   ["Poise", "พอยส์"],
 ];
-function thLabel(label = "") {
+export function thLabel(label = "") {
   let out = String(label);
   for (const [en, th] of LABEL_TH) out = out.split(en).join(th);
   return out;
@@ -44,7 +44,7 @@ function thLabel(label = "") {
 
 // ทรัพยากรตัวละคร = รายการที่ไม่ได้มาจาก p.statuses และมีตัวนับ "x/y" ในชื่อ (Energy 4/16, กระสุน 2/3 …)
 const COUNTER_RE = /(\d+)\s*\/\s*(\d+)/;
-function splitEntries(entries, raw) {
+export function splitEntries(entries, raw) {
   const res = [];
   const list = [];
   for (const it of entries) {
