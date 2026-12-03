@@ -93,3 +93,4 @@
 /* ป้ายปุ่มลัด */
 :root[data-hud="p5"] .hud-dock kbd.hk { background: var(--p5-ink); color: #fff; border: 0; border-radius: 0; box-shadow: 2px 2px 0 var(--p5-sky); font-style: italic; transform: skewX(-10deg); }
 :root[data-hud="p5"] .hud-skill > kbd.hk-skill { top: auto; bottom: 40px; left: -4px; right: auto; }
+:root[data-hud="p5"][data-ui="dark"] .bb-hex, :root[data-hud="p5"][data-ui="dark"] .atkb-hex { background: #fff; }
