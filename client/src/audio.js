@@ -760,7 +760,8 @@ const FILES = {
   ui_tick: "/effect_sound/ui/tick.ogg",
   trun_change: "/effect_sound/trun_change.wav",
   attack: "/effect_sound/attack.wav",
-  death_boom: "/effect_sound/death_boom.mp3", // ตกรอบบนกระดาน: ระเบิด (Mixkit ฟรี — Fire spell with explosion)
+  death_boom: "/effect_sound/death_boom.mp3", // (เลิกใช้ 2026-12-03 — แทนด้วย death_pipe) ตกรอบบนกระดาน: ระเบิด (Mixkit ฟรี — Fire spell with explosion)
+  death_pipe: "/effect_sound/death_pipe.mp3", // ตกรอบบนกระดาน: เสียงท่อเหล็กตก (ไฟล์จากผู้ใช้ 2026-12-03 — ผู้ใช้สั่ง "ให้ดังๆ" · ดันที่ตัวไฟล์ -8.9 LUFS + limiter · เอฟเฟกต์อื่น -14)
   notificate: "/effect_sound/notificate.mp3", // ฉากตาเดินของคนอื่น (ระบบกระดาน)
   notificate_mine: "/effect_sound/notificate_mine.mp3", // ฉากตาเดินของเรา (ระบบกระดาน)
 };
