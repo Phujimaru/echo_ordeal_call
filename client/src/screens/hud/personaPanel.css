@@ -181,5 +181,5 @@
 .p5 .p5-hand-live[data-open="true"] .p5-total b { color: #fff; }
 /* เมนูกาง = แถบเดียวใต้ไพ่ เหนือป้ายชื่อ (ผู้ใช้ 2026-12-03) · ไพ่ยกขึ้นเว้นที่ให้แถบ */
 .p5 .p5-hand-live { top: -70px; }
-.p5 .hand-pop { left: 200px; top: 44px; transform: translateY(-6px); transform-origin: left top; }
+.p5 .hand-pop { left: 204px; top: 64px; transform: translateY(-6px); transform-origin: left top; }
 .p5 .hand-pop[data-open="true"] { transform: none; }

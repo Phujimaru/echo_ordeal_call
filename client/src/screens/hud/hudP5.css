@@ -194,3 +194,28 @@
 /* ไม่มีแถบความเร็วในเมนูกาง — ป้ายผลรวมบนพัดบอกแต้มแล้ว (ผู้ใช้ 2026-12-03) · เหลือเฉพาะตอนไพ่แตก (ป้าย "แตก" สีแดง) */
 :root[data-hud="p5"] .p5 .hand-pop .hd-speed:not([data-bust="true"]) { display: none; }
 :root[data-hud="p5"] .p5 .hand-pop .hd-speed[data-bust="true"] .hd-speed-cells, :root[data-hud="p5"] .p5 .hand-pop .hd-speed[data-bust="true"] .hd-speed-cap { display: none; }
+
+/* ---------- ขัดเกลาแถบใต้ไพ่ (ผู้ใช้ 2026-12-03 "ที่เหลือก็ขัดเกลา") — ทุกชิ้นสูงเท่ากัน เฉียงเท่ากัน เงาหมึกเดียวกัน ---------- */
+:root[data-hud="p5"] .p5 .hand-pop .hd-strip { transform: none; gap: 6px; }
+:root[data-hud="p5"] .p5 .hand-pop .hd-take,
+:root[data-hud="p5"] .p5 .hand-pop .hd-buff,
+:root[data-hud="p5"] .p5 .hand-pop .hd-set,
+:root[data-hud="p5"] .p5 .hand-pop .hd-act,
+:root[data-hud="p5"] .p5 .hand-pop .hd-setpick {
+  height: 28px; min-width: 0; margin: 0; padding: 0 9px; gap: 4px; border: 0; border-radius: 0;
+  transform: skewX(-12deg); box-shadow: 3px 3px 0 var(--p5-ink); animation: none; filter: none; clip-path: none;
+}
+:root[data-hud="p5"][data-ui="dark"] .p5 .hand-pop :is(.hd-take, .hd-buff, .hd-set, .hd-act, .hd-setpick) { box-shadow: 3px 3px 0 var(--p5-sky); }
+:root[data-hud="p5"] .p5 .hand-pop :is(.hd-take, .hd-buff, .hd-set, .hd-act, .hd-setpick) > * { transform: skewX(12deg); }
+:root[data-hud="p5"] .p5 .hand-pop .hd-take { background: #fff; color: var(--p5-ink); }
+:root[data-hud="p5"] .p5 .hand-pop .hd-take[data-on="true"] { background: #1c5fc4; color: #fff; }
+:root[data-hud="p5"] .p5 .hand-pop .hd-take b { font: italic 800 13px/1 Kanit, sans-serif; }
+:root[data-hud="p5"] .p5 .hand-pop .hd-take-ico, :root[data-hud="p5"] .p5 .hand-pop .hd-take-ico svg { width: 18px; height: 18px; }
+:root[data-hud="p5"] .p5 .hand-pop .hd-buff b, :root[data-hud="p5"] .p5 .hand-pop .hd-set b { font: italic 800 13px/1 "Chakra Petch", sans-serif; text-shadow: none; }
+:root[data-hud="p5"] .p5 .hand-pop .hd-buff i { min-width: 15px; height: 15px; font-size: 11px; border-radius: 0; background: rgba(0,0,0,.3); }
+:root[data-hud="p5"] .p5 .hand-pop .hd-set svg { width: 18px; height: 18px; }
+:root[data-hud="p5"] .p5 .hand-pop .hd-set:hover:not(:disabled), :root[data-hud="p5"] .p5 .hand-pop .hd-take:hover:not(:disabled) { transform: skewX(-12deg) translateY(-2px); }
+:root[data-hud="p5"] .p5 .hand-pop .hd-strip-div { width: 3px; height: 20px; background: var(--p5-ink); transform: skewX(-12deg); opacity: .5; }
+/* หุบเมนู: ไพ่ลดลงมาชิดแผง · กาง: ยกขึ้นเว้นที่ให้แถบ */
+.p5 .p5-hand-live { transition: top .2s cubic-bezier(.2,.9,.3,1.2); }
+.p5 .p5-hand-live[data-open="false"] { top: -40px; }
