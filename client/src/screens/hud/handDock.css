@@ -240,7 +240,7 @@
 .hd-p5face { display: none; }
 
 /* ===== หน้าต่างถามรับการ์ดตอนจบตา (TakeCardAsk · ผู้ใช้สั่ง 2026-12-03) — แผ่นหมึกเฉียงแบบแผง P5 · กลางจอค่อนล่าง เหนือ HUD ===== */
-.tca { position: fixed; left: 50%; bottom: calc(210px * var(--hud-k, 1)); transform: translateX(-50%); z-index: 70; pointer-events: auto;
+.tca { position: fixed; left: 50%; bottom: calc(210px * var(--hud-k, 1)); transform: translateX(-50%); z-index: 1800; /* เหนือฉากประกาศ/คลิปทุกชั้น — คนที่ถูกถามต้องเห็นเสมอ ไม่งั้นหมดเวลา = ไม่ได้การ์ด */ pointer-events: auto;
   font-family: Kanit, "Chakra Petch", sans-serif; animation: tca-in .22s cubic-bezier(.2,1.4,.4,1) both; }
 .tca-in { position: relative; min-width: 300px; padding: 14px 18px 16px; color: #fff; background: #10213f;
   clip-path: polygon(3% 0, 100% 0, 97% 100%, 0 100%); box-shadow: 6px 6px 0 #2f8cf0; }
