@@ -400,6 +400,8 @@ function impact(p, hit, dir, n, ctx, { pass = false } = {}) {
       const before = (u.hp || 0) + (u.armor || 0);
       let res = null;
       combat.withEffectSource(p, () => { res = hook.slideStrike(engine, p, u, n, ctx) || null; });
+      // { noHit: true } = แค่ไถลไปหยุดหน้าเป้า (Ice Spike มือว่าง — ผู้ใช้ 2026-12-03): ไม่ใช่การโจมตี ไม่มีดาเมจ ไม่กระเด็น
+      if (res && res.noHit) { if (!pass) ctx.events.push({ kind: "bump", id: u.id, by: p.id, x: hit.x, y: hit.y }); return; }
       const dmg = Math.max(0, before - ((u.hp || 0) + (u.armor || 0)));
       if (u.alive && u.hp <= 0) combat.instantDeath(u);
       const kill = !u.alive;

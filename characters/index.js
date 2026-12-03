@@ -58,6 +58,7 @@ const chaika = require("./chaika"); // ไจกะ ทราบัน — ก�
 const aizen_makoto = require("./aizen_makoto"); // ไอเซ็น มาโคโตะ — ระดับง่าย (อัญเชิญไคจู 3×3 AI · เข้าสิงไคจู · อุลตร้าแมนออร์บ ดาร์ก)
 const oberon_vortigern = require("./oberon_vortigern"); // โอเบรอน (วอร์ติเกิร์น) — ร่างที่สองของการ์ดโอเบรอน (Vesper · เคียวยมทูต · สนธยายามค่ำคืน สนามกลืนกิน 10×10 — GRID_PLAN §7.46)
 const kenzo_suga = require("./kenzo_suga"); // เค็นโซ ซุกะ (Kamen Rider Bake) — ง่าย (Bake Magnum แปลงร่าง/คืนร่าง · การกัดกิน — GRID_PLAN §7.45)
+const bamboo_kim = require("./bamboo_kim"); // Bamboo-hatted Kim — unique (Poise · ทอยลูกเต๋าแข่ง · ฟาดฟันลงตั้งท่า · Yield My Flesh — GRID_PLAN §7.47)
 const magna = require("./magna"); // แม็กน่า สวิง — ยาก (OverHeat · บอลไฟ/ไม้เบสบอล · Soul Chain Deathmatch โซ่ server/soulChain.js · Finisher) // คุเรไน โอโตยะ — ยาก (ปากหวาน / ดนตรีในหัวใจ / Dark Kiva 3 ครั้ง · หลุมพราง · Wake Up)
 
 const CHARACTER_MODULES = [
@@ -113,6 +114,7 @@ const CHARACTER_MODULES = [
   kenzo_suga,
   oberon_vortigern,
   chaika,
+  bamboo_kim,
 ];
 
 const CHAR_HOOKS = {};

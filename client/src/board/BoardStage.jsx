@@ -758,7 +758,7 @@ export default function BoardStage({ state, me, onRtSelect, lowQ, vp, pick, onIn
       const cur = byIdRef.current[me.id];
       if (cur && cur.pos && from && samePos(cur.pos, from) && !samePos(from, stand)) pendingAttack.current = null;
     }, 1500));
-    socket.emit("move", { x: stand.x, y: stand.y });
+    socket.emit("move", withCard({ x: stand.x, y: stand.y })); // ใบที่เลือก = ทิ้งถ้าไถลชน (Ice Spike)
   }, [me]);
   // เดินจบทั้งชุดแล้วค่อยตี (รวมไถลน้ำแข็งต่อจากเดิน — ชุด iceFx จบ = iceHold ถูกล้าง)
   useEffect(() => {
@@ -918,7 +918,9 @@ export default function BoardStage({ state, me, onRtSelect, lowQ, vp, pick, onIn
       // ไก่ / นก (น้ำยาแปลงร่างของ Ophy — ใครก็ติดได้ · server/morph.js) ทับทุกภาพ · Ophy เอง = ภาพตัวเต็มแทนหมาก
       standee: !mk && p.morph === "chicken" ? "/characters/ophy/chicken.webp" : !mk && p.morph === "bird" ? "/characters/ophy/bird.webp"
         : !mk && p.ophy && (p.characterId || (p.character && p.character.id)) === "ophy" ? "/characters/ophy/standee.webp"
-        : !mk && p.joshua && p.joshua.bird ? "/characters/joshua_rosfield/phoenix.webp" : !mk && p.freddy ? p.freddy.standee || null : !mk && p.foxy ? p.foxy.standee || null : !mk && p.master ? p.master.standee || null : !mk && p.dino ? p.dino.standee || null : !mk && p.aizen ? p.aizen.standee || null : null, // ไอเซ็น มาโคโตะ: ไคจู/ร่างที่สิง/ออร์บ ดาร์ก · เฟรดดี้ / Master + ตัวอัญเชิญ / ดิเอโก้ อสูรกายดึกดำบรรพ์ (ร่างคน/ไดโนเสาร์ · ขี่ม้า = หกเหลี่ยม): ภาพตัวเต็มแทนหมาก
+        : !mk && p.joshua && p.joshua.bird ? "/characters/joshua_rosfield/phoenix.webp" : !mk && p.freddy ? p.freddy.standee || null : !mk && p.foxy ? p.foxy.standee || null : !mk && p.master ? p.master.standee || null : !mk && p.dino ? p.dino.standee || null : !mk && p.aizen ? p.aizen.standee || null : !mk && p.kim ? p.kim.standee || null : null, // ไอเซ็น มาโคโตะ: ไคจู/ร่างที่สิง/ออร์บ ดาร์ก · เฟรดดี้ / Master + ตัวอัญเชิญ / ดิเอโก้ อสูรกายดึกดำบรรพ์ (ร่างคน/ไดโนเสาร์ · ขี่ม้า = หกเหลี่ยม): ภาพตัวเต็มแทนหมาก
+      // Bamboo-hatted Kim: ภาพยืนเป็นแผ่นเฟรม (frames × fps) · ท่าโดนตี / พุ่งตี / เดิน สลับภาพ (freddyFx.drawStandee)
+      standeeAnim: !mk && p.kim && p.kim.standee ? { frames: p.kim.frames | 0, fps: p.kim.fps | 0, poses: p.kim.poses || null } : null,
       // ดิเอโก้ อสูรกายดึกดำบรรพ์ (dinoFx.js): ร่าง/ความบ้าคลั่ง · ไวรัสบนตัว (ใครก็ติดได้) · กำลังถูกควบคุมร่าง (server/possess.js)
       dino: !mk && p.dino ? { form: p.dino.form, frenzy: p.dino.frenzy | 0 } : null,
       aizenEl: !mk && p.aizen && p.aizen.orb > 0 ? p.aizen.el || "dark" : null, // ไอเซ็น ร่างออร์บ ดาร์ก: สีออร่าตามธาตุ (aizenFx.aizenAuraBack)
@@ -1029,7 +1031,7 @@ export default function BoardStage({ state, me, onRtSelect, lowQ, vp, pick, onIn
     const n = anchorFor({ x, y });
     if (!n) return;
     clickSound();
-    socket.emit("move", { x: n.x, y: n.y });
+    socket.emit("move", withCard({ x: n.x, y: n.y }));
   };
   // ยืนยันโจมตีจากหน้าคาดการณ์: ยืนติดเป้าแล้ว = ตีเลย · ยังไม่ติด = เดินไปช่องยืนก่อน แล้วตีเมื่อแอนิเมชันเดินจบ
   const confirmAttack = useCallback(() => {
@@ -1082,7 +1084,7 @@ export default function BoardStage({ state, me, onRtSelect, lowQ, vp, pick, onIn
       if (!stepOf(startMap, originUnit, me.mov || 0, ruleUnits, action.trail, to, optsOf(me))) return;
       stepSent.current = { to, t: performance.now() };
       look(to);
-      socket.emit("move", { x: to.x, y: to.y, step: true });
+      socket.emit("move", withCard({ x: to.x, y: to.y, step: true }));
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

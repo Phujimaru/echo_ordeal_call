@@ -34,7 +34,8 @@ description: เพิ่มตัวละครใหม่หรือรื�
 - **ตัวละครใหม่ต้องลงทะเบียนทุกช่องใน `characters/_strikeSkills.js`** (`true` / `false` / `(p, opts, targets) => boolean`) — `tests/card-system.test.js` เช็คว่าครบทุก id
   · ทำความเสียหายตรงจากผลของสกิลเอง = `true` · บัฟ/ฮีล/สถานะล้วน/วางของ/เรียกยูนิต/เสริมตีปกติครั้งถัดไป = `false`
   · ขึ้นกับร่าง/ตัวเลือก/เพดานดาเมจ = ฟังก์ชัน (ตัวอย่าง: เวอจิล — เป้าทุกตัวครบเพดานแล้ว = ไม่กินการ์ด)
-- ทำความเสียหายผ่านทางอื่นที่ไม่ใช่ `attackTarget`/`useSkill` (ปุ่ม HUD · ไถลชน ฯลฯ) ยังไม่ทิ้งการ์ด — ถามผู้ใช้ก่อน (เอกสารแผนปรับ Ice Spike/Ophy)
+- ทำความเสียหายผ่านทางอื่นที่ไม่ใช่ `attackTarget`/`useSkill` (ปุ่ม HUD · ไถลชน ฯลฯ) ต้องเรียก `deck.discardForAttack(p, cardIndex, "attack")` เอง + มือว่างทำไม่ได้ (`deck.needsCardToStrike` / `holderOf`) — ต้นแบบ Ice Spike ไถลชน (`move { cardIndex }`) · Ophy ยิงยา (`charAction { cardIndex }` · client ห่อ `withCard`) · ถามผู้ใช้ก่อนว่าการกระทำนั้นนับเป็นการโจมตีไหม
+- การ์ดเข้ามือ = ฮุค `onCardReceived(engine, ผู้ถือ, card)` (Ophy: วัตถุดิบ) · เผ่าต้านสถานะ = `unitType` + `server/element.js TYPE_IMMUNE` (Ice Spike `spirit` ต้านตรึง)
 
 ## Echo ต้องสวมร่างตัวใหม่ได้ (กฎผู้ใช้ 2026-11-12)
 
@@ -201,6 +202,8 @@ description: เพิ่มตัวละครใหม่หรือรื�
 | ตีปกติทะลุเกราะ (เข้าเลือดตรง · โล่ยังกัน) | `strikePierces(engine, attacker, target)` → true (ทุกคนในแนวถูกถามแยก — เฟิร์น: Zoltraak ครั้งที่ 6) · ป้ายใต้ฉากตีใช้ `attackFxNames` | `attack.strike` (`dealDirect` แทน `dealMixed`) |
 | ผลหลังฉากตีปกติ 1 ครั้ง (ทุกเป้า: คน/ผนึก/หนาม/ศพ · ก่อน `extraStrike`/จบตา) | `afterStrike(engine, p)` (เฟิร์น: นับ Zoltraak · ใช้เพิ่มระยะ · รีเซ็ทคูลดาวน์ · เอมิลิโกะ: เครื่องดูดฝุ่นหัก) | `action.strikeTarget` (`done`) |
 | รับช่วงการตีปกติทั้งก้อน (มินิเกม/ฉากก่อนตีลง) | `interceptStrike(engine, p, target)` → `{ after }` (คิวฉากด้วย `engine.skillBeat(วิ, fn, { open: true })` + `engine.releaseBeat()`) · `after()` คืน `"strike"` = ตีลงต่อโดยข้ามด่านหลบ (`match.strikeSure`) · ตัวเลข = วินาทีพักก่อนจบตา (เฟรดดี้: มินิเกมประตู — GAME_SYSTEM §52) | `action.strikeTarget` |
+| รับการ์ดตอนจบตาไม่ได้เฉพาะเทิร์น | `blocksTakeCard(p)` → true (Bamboo-hatted Kim: Yield My Flesh — GAME_SYSTEM §70) | `deck.canTake` |
+| หมากภาพท่าทาง (แผ่นเฟรมยืน + ภาพโดนตี/ตี/เดิน) | state `standee` + BoardStage `standeeAnim { frames, fps, poses }` (ต้นแบบ Kim) | `freddyFx.drawStandee` |
 | ภาพตัวเต็มแทนหมากหกเหลี่ยม | state ตัวละคร `standee: url` → BoardStage `units[].standee` → `freddyFx.js drawStandee` (ไม่มีเสา/หกเหลี่ยม แบบร่างรถออพติมัส) | `boardDraw.drawUnit` |
 | ตีปกติแล้วไม่จบตา (ตีเพิ่มที่ตุนไว้) | `extraStrike(engine, p)` → true (ฮุคหักเอง) = กลับเข้าตาเดินด้วยเวลาที่เหลือ (เฟิร์น: ร่ายต่อเนื่อง) | `action.strikeTarget` (`done`) |
 | รู้ว่าถูกศัตรูโจมตี (รวมหลบพ้น) / กันการโจมตีทั้งก้อน | `onAttacked(engine, p, attacker, kind)` (`strike` ก่อนทอยหลบ · `skillDodge` · `gunAttack` · ดาเมจจากศัตรู — เรียกซ้ำได้ในการโจมตีเดียว แยกด้วย `engine.commandSeq`) + `blocksAttack(engine, p, attacker)` → `{ name, img }` = 0 ทั้งก้อน (ฉากตีขึ้น 0) — ต้นแบบ ผู้เชี่ยวชาญเวทมนต์พื้นฐานของเฟิร์น (GAME_SYSTEM §25) | `combat.notifyAttacked` / `attackBlocked` |

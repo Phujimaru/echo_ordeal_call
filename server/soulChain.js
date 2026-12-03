@@ -158,6 +158,7 @@ const MOVES = {
   dio_brando: { ultimate: (p) => !!(p.dio && p.dio.stopping) },
   armstrong: { basic: () => true }, // อาร์มสตรอง: ขอสักหมัดเถอะ (พุ่งไปต่อยผู้โจมตี)
   foxy: { basic: () => true }, // ฟ็อกซี่: ขอสักทีนะ ที่หน้า (พุ่งแนวตรง 7)
+  bamboo_kim: { basic: () => true, secondary: () => true, ultimate: () => true }, // Bamboo-hatted Kim: ชักดาบ/แทงหมุด/ท่าไม้ตาย พุ่ง 4×1 · ฟาดฟันลง พุ่งไปฟันผู้โจมตี
   vergil: { ultimate: () => true }, // เวอจิล: Doppelganger พุ่งแนวตรง 4
   giorno_giovanna: { ultimate: (p) => !!(p.giorno && p.giorno.requiem) },
   kate: { secondary: (p, o) => o.form === "whip" || o.form === "wings" },

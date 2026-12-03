@@ -24,6 +24,7 @@ import { StatRow, VitalExtras } from "./hud/StatRow";
 import { SkillSlot } from "./hud/SkillSlot";
 import { DioGauge, DioInterrupt, LastStandDuel } from "./hud/DioHud";
 import { ShinraEmber } from "./hud/ShinraHud";
+import { KimPoise } from "./hud/KimHud";
 import { RolandEgo } from "./hud/RolandHud";
 import { YugiHand } from "./hud/YugiHud";
 import OphyPocket from "./hud/OphyPocket";
@@ -730,7 +731,7 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
       // ปุ่มพิเศษที่มี tiles (actions[].tiles): เลือกช่องบนกระดาน (มุมบนซ้ายของตัว) → charAction { key, tile }
       const act = (me.actions || []).find((x) => x.key === pickReq.key);
       const tiles = act && Array.isArray(act.tiles) ? act.tiles : [];
-      boardPick = { kind: "tile", place: "list", tiles, foot: Math.max(1, me.size | 0), square: act && act.square > 1 ? act.square : 0, label: act ? act.name : pickReq.key, onPick: (tile) => { socket.emit("charAction", { key: pickReq.key, tile }); done(); }, onCancel: done };
+      boardPick = { kind: "tile", place: "list", tiles, foot: Math.max(1, me.size | 0), square: act && act.square > 1 ? act.square : 0, label: act ? act.name : pickReq.key, onPick: (tile) => { socket.emit("charAction", withCard({ key: pickReq.key, tile })); done(); }, onCancel: done };
     } else if (pickReq.kind === "ophyWarp") {
       // น้ำยาวาร์ป (Ophy · ดื่มเอง/ไอเทมที่ได้รับ): ช่องว่างในระยะ 4 (แมนฮัตตัน) → ดื่ม
       const tiles = [];
@@ -1446,6 +1447,8 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
       {me?.dio && !hudAway && !rtTravel && <DioGauge dio={me.dio} />}
       {/* คุซาคาเบะ ชินระ: แถบเปลวเพลง */}
       {me?.shinra && !hudAway && !rtTravel && <ShinraEmber shinra={me.shinra} lowQ={lowQ} />}
+      {/* Bamboo-hatted Kim: Poise · เหรียญ · Mark */}
+      {me?.kim && !hudAway && !rtTravel && <KimPoise kim={me.kim} />}
       {/* โรลันด์: แถบ EGO Page — Emotion + บัฟที่เลือกแล้ว (×ซ้อน) */}
       {me?.roland && !hudAway && !rtTravel && <RolandEgo roland={me.roland} lowQ={lowQ} />}
       {/* ยูกิ มุโต้: การ์ดบนมือ + เด็ค (เจ้าตัวเห็นเท่านั้น — server ส่ง hand ให้เจ้าตัว)

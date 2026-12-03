@@ -173,7 +173,7 @@ function boardBlocked(selfId = null) {
 }
 // เดินตามช่องดอกไม้ไม่เสียก้าว (Board.reachable opts.flowerWalk — ฮุค flowerWalk(p) · เซลิน: ราชาดอกไม้) · ถูกตรึง = ไม่ได้
 function flowerWalk(p) {
-  if (!p || ((p.statuses && p.statuses.rooted) || 0) > 0) return false;
+  if (!p || (((p.statuses && p.statuses.rooted) || 0) > 0 && !require("../element").typeBlocks(p, "rooted"))) return false;
   const hook = CHAR_HOOKS[p.characterId];
   return !!(hook && hook.flowerWalk && hook.flowerWalk(p));
 }
@@ -247,7 +247,7 @@ function baseMovOf(p) {
 //  เดินต่อหลังจบตา (canto — ฮุค cantoMov · เอมิลิโกะ) = ค่าของฮุคตรงๆ
 //  ระยะที่เหลือหลังเดินแล้วสลับตัวออก (action.movLeft — rebaseMove) = ไม่เกินค่านี้
 function movOf(p) {
-  if (((p && p.statuses && p.statuses.rooted) || 0) > 0) return 0; // ถูกตรึง (กิระ: คลื่นความมืด)
+  if (((p && p.statuses && p.statuses.rooted) || 0) > 0 && !require("../element").typeBlocks(p, "rooted")) return 0; // ถูกตรึง (กิระ: คลื่นความมืด) · เผ่าภูตต้านตรึง (Ice Spike)
   if (p && combat.firstHook("movBlocked", engine, p)) return 0; // เดินไม่ได้จากผลของคนอื่น (โจรุโน่: ลอยบนต้นไม้)
   const a = match.action && match.actorId === p.id ? match.action : null;
   if (a && a.canto) return a.cantoMov || 0;
@@ -932,7 +932,7 @@ function planWalk(p, x, y, step) {
 function moveTo(id, x, y, opts = {}) {
   return TimeStop.guard(() => walkTo(id, x, y, opts));
 }
-function walkTo(id, x, y, { step = false } = {}) {
+function walkTo(id, x, y, { step = false, cardIndex } = {}) {
   const p = match.players[id];
   // ช่วง Clock Up (เรียลไทม์): เดินต่อจากช่องที่ยืนด้วยระยะเต็มเสมอ — ไม่ย้อนกลับไปเริ่มที่จุดเริ่มตา (ภาพไม่วาร์ปกลับ)
   if (canAct(p, { move: true })) clockFresh(p);
@@ -1025,7 +1025,8 @@ function walkTo(id, x, y, { step = false } = {}) {
     return true;
   }
   // ไถล → จบการเดิน (ย้อน/เดินต่อไม่ได้ · ยังใช้สกิล/โจมตีได้) · ไถลชนศัตรูด้วยฮุค slideStrike (Ice Spike) = นับเป็นการโจมตี จบตา
-  const ctx = Ice.begin();
+  //  walkBy = ไถลจากการเดินในตาตัวเอง (Ice Spike: ไถลชนแบบนี้ต้องทิ้งการ์ด · cardIndex = ใบที่เลือก — ผู้ใช้ 2026-12-03)
+  const ctx = Ice.begin({ walkBy: p.id, cardIndex });
   ctx.events.push({ kind: "walk", id: p.id, path: act.path.map((t) => ({ x: t.x, y: t.y })) });
   const a = walk[walk.length - 2];
   combat.withEffectSource(p, () => Ice.resolveEntry(p, { x: end.x - a.x, y: end.y - a.y }, ctx));
