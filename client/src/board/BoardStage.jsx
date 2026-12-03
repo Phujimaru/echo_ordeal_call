@@ -673,7 +673,7 @@ export default function BoardStage({ state, me, onRtSelect, lowQ, vp, pick, onIn
   const myIdRef = useRef(null); // ตัวที่เราคุมอยู่ (onClockWalk: วิ่งจบแล้วส่งตีที่รอไว้)
   const pendingAttack = useRef(null); // เดินแล้วตีต่อ: เป้าที่รอตีหลังเดินถึงช่องยืน
   useLayoutEffect(() => { myIdRef.current = me ? me.id : null; });
-  useIceFx({ boardRef, byIdRef, finishIceRef, fxSeq, iceRun, iceSeen, isShadowBusy, later, look, lowQ, prevPlayers, pushFx, setAnimQ, setFaces, setIceGhosts, setIceHold, setIceLv, setIceMask, setShake });
+  useIceFx({ boardRef, byIdRef, finishIceRef, fxSeq, hitFx, iceRun, iceSeen, isShadowBusy, later, look, lowQ, prevPlayers, pushFx, setAnimQ, setFaces, setIceGhosts, setIceHold, setIceLv, setIceMask, setShake });
 
   useCharSocketFx({ boardRef, byIdRef, celineHitAt, dashSkip, diegoDefer, hitFx, lawHitAt, look, lowQ, mapRef, myIdRef, pendingAttack, prevPlayers, pushFx, ryougiHitAt, ryougiSlain, setDiegoGhosts, setFaces, setGlides, setShake, shadowBusy, timers, wallClaim });
   // สนาม Colony (GRID_PLAN §8.3): เหตุการณ์ของสนาม → ฉาก 3D ใน BoardCanvas (colony3d.js onEvent) · ค้างไว้ 24 อันล่าสุด (key กันเล่นซ้ำ)

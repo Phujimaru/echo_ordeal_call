@@ -12,7 +12,7 @@ import { dryTileFx, wetTileFx } from "../shadowFx";
 import { key, samePos, sizeOfP, BIG_ART, boardSpikeLv, ENERGY_C } from "./stageRules";
 
 export default function useIceFx(ctx) {
-  const { boardRef, byIdRef, finishIceRef, fxSeq, iceRun, iceSeen, isShadowBusy, later, look, lowQ, prevPlayers, pushFx, setAnimQ, setFaces, setIceGhosts, setIceHold, setIceLv, setIceMask, setShake } = ctx;
+  const { boardRef, byIdRef, finishIceRef, fxSeq, hitFx, iceRun, iceSeen, isShadowBusy, later, look, lowQ, prevPlayers, pushFx, setAnimQ, setFaces, setIceGhosts, setIceHold, setIceLv, setIceMask, setShake } = ctx;
   const finishIce = (run) => {
     if (!run || run.done) return;
     run.done = true; run.active = false;
@@ -304,6 +304,7 @@ export default function useIceFx(ctx) {
       startIceRef.current(m.events);
     };
     socket.on("iceFx", onIce);
+    if (hitFx) hitFx.current.iceFx = onIce; // เกิดระหว่างคิดผลตีปกติ (ผลัก/ไถล/ตกรอบ) = เล่นตรงจังหวะปะทะ (server engine.boardFx → card.hitFx)
     return () => socket.off("iceFx", onIce);
   }, []);
 }

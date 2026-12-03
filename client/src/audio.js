@@ -1256,7 +1256,12 @@ function playQueued(group, name, opts) {
   a.addEventListener("pause", done);
   return a;
 }
+// กฎผู้ใช้ 2026-11-03 (ย้ำ 2026-12-03): ระหว่างคลิปวีดีโอเล่น ห้ามเสียงเอฟเฟกต์/เสียงพากย์ใดๆ ซ้อน — ทุกตัวละคร
+//  เสียงที่ server ส่งตอนคิดผล (ปฏิกิริยาธาตุ/สถานะ/ตีโดน) มักมาถึงก่อนหรือระหว่างคลิป → กันที่นี่ที่เดียว
+//  opts.duringClip = ข้ามด่าน (ไม่มีใครใช้ตอนนี้)
+const clipGate = (opts) => activeClips.size > 0 && !(opts && opts.duringClip);
 export function playSfx(name, opts) {
+  if (clipGate(opts)) return null;
   const pre = typeof name === "string" && Object.keys(SFX_QUEUED).find((g) => name.startsWith(g));
   const group = pre ? SFX_QUEUED[pre] : null;
   if (group) return playQueued(group, name, opts);
@@ -1276,6 +1281,7 @@ function beginFocus(name, ms) {
 const focusGain = (name) => (focusUntil > Date.now() && name !== focusName ? FOCUS_OTHER : 1);
 function playSfxNow(name, opts) {
   if (!FILES[name]) return null;
+  if (clipGate(opts)) return null; // เสียงในคิว (SFX_QUEUED) ที่ถึงคิวตอนคลิปเล่น = ไม่เล่น
   if (FOCUS_SFX[name]) beginFocus(name, FOCUS_SFX[name]);
   const v = sfxVariant(name);
   if (missingSfx.has(v.path)) return null;
@@ -1480,6 +1486,8 @@ export function stopCombatMedia() {
 }
 export function playCutsceneVideo(video) {
   const releaseMusic = suspendMusic();
+  // เสียงเอฟเฟกต์/พากย์ที่ยังดังค้างอยู่ตอนคลิปเริ่ม = ตัดทิ้ง (ไม่ให้ซ้อนวีดีโอ) · ลูปเสียงพื้นหลังมีตัวพักของตัวเอง
+  for (const a of Array.from(activeSfx.keys())) { activeSfx.delete(a); try { a.pause(); } catch { /* element ถูกทิ้งแล้ว */ } }
   let disposed = false;
   let awaitingGesture = false;
   const updateVolume = () => { video.volume = videoVolume(video.getAttribute("src")); };

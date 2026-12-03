@@ -271,6 +271,11 @@ export default function useBoardEventFx(ctx) {
     socket.on("elemAura", onAura);
     socket.on("elemReact", onReact);
     socket.on("elemBomb", onBomb);
+    // เกิดระหว่างคิดผลตีปกติ = เล่นตรงจังหวะปะทะ (server engine.boardFx/sfx → card.hitFx) — ไม่ไปเล่นใต้คลิปก่อนฉากตี
+    hitFx.current.elemAura = onAura;
+    hitFx.current.elemReact = onReact;
+    hitFx.current.elemBomb = onBomb;
+    hitFx.current.sfx = (f) => { if (f && f.sound) playSfx(f.sound, f.voice ? { voice: true } : undefined); };
     return () => { socket.off("elemAura", onAura); socket.off("elemReact", onReact); socket.off("elemBomb", onBomb); };
   }, [pushFx, look, lowQ]);
   // มหาเทพอรชุน: socket "arjunaFx" { kind, id, at, size } → arjunaBoardFx.js · จุติเล่นกับทุกคนที่ติดสถานะ

@@ -160,7 +160,7 @@ test('every sound source scales by the same master curve', () => {
   api.playCutsceneVideo(video);
   api.playMusic('new_morning');
   const music = instances.at(-1);
-  const effect = api.playSfx('attack');
+  const effect = api.playSfx('attack', { duringClip: true }); // ระหว่างคลิปเสียงเอฟเฟกต์ถูกกัน (กฎผู้ใช้) — เทสต์นี้ดูแค่ระดับเสียง จึงข้ามด่าน
   api.startLoopSfx('change_cutscene');
   const loop = instances.at(-1);
 
@@ -237,4 +237,17 @@ test('effects sit above background music and loud files are evened out per file'
   const loudVideo = new Audio('/characters/muimi/muimi_skill3_short.mp4');
   api.playCutsceneVideo(loudVideo);
   assert.ok(loudVideo.volume < 1, 'วีดีโอที่ดังเกินต้องถูกลด');
+});
+
+// กฎผู้ใช้ 2026-11-03 (ย้ำ 2026-12-03): ระหว่างคลิปวีดีโอ ห้ามเสียงเอฟเฟกต์/พากย์ซ้อน — เสียงที่ค้างอยู่ตอนคลิปเริ่มถูกตัด · เสียงใหม่ไม่เล่น · คลิปจบแล้วเล่นได้
+test('sound effects never overlap a cutscene video', () => {
+  const { api, Audio } = audioHarness();
+  const before = api.playSfx('attack');
+  assert.ok(before, 'ก่อนคลิปเล่นได้');
+  const video = new Audio('cutscene.mp4');
+  const stop = api.playCutsceneVideo(video);
+  assert.equal(before.paused, true, 'เสียงที่ค้างอยู่ถูกตัดตอนคลิปเริ่ม');
+  assert.equal(api.playSfx('attack'), null, 'ระหว่างคลิปไม่เล่น');
+  stop();
+  assert.ok(api.playSfx('attack'), 'คลิปจบแล้วเล่นได้');
 });

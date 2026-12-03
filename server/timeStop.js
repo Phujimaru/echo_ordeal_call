@@ -72,6 +72,7 @@ function restore(snap) {
   // ของที่พักไว้ของฉากตีที่ถูกตัด — จุดย้อนอาจจดก่อนมีฟิลด์นี้ · ค้างไว้ = เอฟเฟกต์ถัดไปถูกพักหาย (Return to Zero ครั้งที่ 2 ไม่ขึ้นบนกระดาน)
   match.voiceHold = null;
   match.hitFxHold = null;
+  match.fxHold = null; // เสียง/เอฟเฟกต์ระหว่างคิดผลตีปกติ (attack.flushFxHold)
   match.cutsceneQueue = [];
   match.skillBeats = [];
   match.afterCutscene = [];
