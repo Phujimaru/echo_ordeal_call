@@ -2261,7 +2261,6 @@ const CHARACTERS = [
     avatar: 0,
     difficulty: "medium",
     img: "/characters/chaika/chaika.jpg",
-    cover: "/characters/chaika/chaika_model.webp",
     mov: 3,
     range: [1, 4],
     passive: {
