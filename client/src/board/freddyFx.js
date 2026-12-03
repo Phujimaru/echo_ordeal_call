@@ -30,19 +30,32 @@ function faceOf(u, wx, wy, now) {
 }
 export const hasStandee = (u) => !!(u && u.standee);
 // วาดภาพแทนหมาก → { cx, top, bottom, left, right } (ยังโหลดไม่เสร็จ = undefined → drawUnit วาดหกเหลี่ยมแทนชั่วคราว)
+// ภาพท่าทาง (u.standeeAnim — Bamboo-hatted Kim): โดนตี > พุ่ง/ตี (ตัวเลื่อนจากช่อง) > เดิน > ยืน (แผ่นเฟรม)
+function animPose(u, now, moving) {
+  const a = u.standeeAnim, ps = a && a.poses;
+  if (!ps) return null;
+  if (u.hitT && now - u.hitT < 450 && ps.hit) return ps.hit;
+  if (Math.hypot(u.ox || 0, u.oy || 0) > 0.08 && ps.atk) return ps.atk;
+  if (moving && ps.move) return ps.move;
+  return null;
+}
 export function drawStandee(g, u, now, wx, wy, liftZ = 0) {
-  const img = standeeImg(u.standee);
-  if (!img) return undefined;
   const tr = faceOf(u, wx, wy, now), moving = now - tr.moveT < 160;
+  const pose = animPose(u, now, moving);
+  const img = standeeImg(pose || u.standee);
+  if (!img) return undefined;
+  const frames = !pose && u.standeeAnim && u.standeeAnim.frames > 1 ? u.standeeAnim.frames : 1;
+  const fw = img.naturalWidth / frames, fi = frames > 1 ? Math.floor(now / (1000 / Math.max(1, u.standeeAnim.fps || 10))) % frames : 0;
   const [bx, by, s] = P(wx, wy, Math.max(0, liftZ));
-  const H = s * STANDEE_H * (u.k || 1), W = (H * img.naturalWidth) / img.naturalHeight;
-  const sway = REDUCED || !moving ? 0 : Math.sin(now / 90) * 0.05;
+  const H = s * STANDEE_H * (u.k || 1), W = (H * fw) / img.naturalHeight;
+  const sway = REDUCED || !moving || u.standeeAnim ? 0 : Math.sin(now / 90) * 0.05;
   g.save();
   if (liftZ <= 0.05) { gEllipse(g, wx + 0.03, wy + 0.05, 0.38, 0, 28, 0.32); g.fillStyle = "rgba(0,0,0,.32)"; g.fill(); }
   const foot = by + s * 0.12;
   g.translate(bx, foot); g.rotate(sway); g.scale(tr.face > 0 ? 1 : -1, 1);
   if (u.isActor) { g.shadowColor = "rgba(255,255,255,.55)"; g.shadowBlur = 14; }
-  g.drawImage(img, -W * 0.5, -H, W, H);
+  if (frames > 1) g.drawImage(img, fi * fw, 0, fw, img.naturalHeight, -W * 0.5, -H, W, H);
+  else g.drawImage(img, -W * 0.5, -H, W, H);
   g.restore();
   return { cx: bx, top: foot - H, bottom: foot, left: bx - W * 0.5, right: bx + W * 0.5 };
 }

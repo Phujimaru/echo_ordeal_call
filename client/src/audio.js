@@ -445,6 +445,15 @@ const FILES = {
   gray_ult: "/characters/gray/gray_skill3_contro.m4a",
   // อาร์มสตรอง: เพลงระหว่างเปิด Nanomachines (state.skillMusic · ไฟล์ผู้ใช้ theme.mp3 loudnorm -14 LUFS)
   armstrong_nano: "/characters/armstrong/theme.mp3",
+  // Bamboo-hatted Kim (GRID_PLAN §7.47 · ไฟล์ผู้ใช้): ตีปกติ / ฟันโดนของสกิล / ฟาดฟันลงสวนกลับ · เพลงตอนเหลือศัตรูคนเดียว (state.skillMusic · loudnorm -14 LUFS)
+  kim_attack: "/characters/bamboo_kim/attack.mp3",
+  kim_skill: "/characters/bamboo_kim/skill.mp3",
+  kim_counter: "/characters/bamboo_kim/counter.mp3",
+  kim_theme: "/characters/bamboo_kim/theme.mp3",
+  // เสียงเสริมจาก Mixkit (Free License — ผู้ใช้อนุญาตให้โหลด 2026-12-03): พุ่ง "Fast whoosh transition" #1490 · ชักดาบ "Quick saber cut" #2158 ·
+  //  แทงหมุด "Knife fast hit" #2184 ×3 · เฉือนเนื้อ "Sword gore slash hit" #2796 · ผ่าอัฐิ "Heavy sword hit" #2794 + "Gore video game blood splash" #263 ·
+  //  เหรียญ "Fluttering coin" #3183 · ลูกเต๋า = "Wood hard hit" #2182 ซ้อน 5 ครั้งไล่ระดับ (loudnorm −15)
+  ...Object.fromEntries(["dash", "draw", "pin", "flay", "bones", "coin", "dice"].map((k) => [`kim_${k}`, `/characters/bamboo_kim/sfx/${k}.mp3`])),
   // เวอจิล: กล่องเพลง (ปุ่ม HUD เปิด/ปิด · ไฟล์ผู้ใช้ theme_music_box.m4a loudnorm -14 LUFS · state.skillMusic)
   vergil_theme: "/characters/vergil/theme.m4a",
   // เวอจิล (vergilFx.js VG_SFX): ผสมจากเสียง Mixkit (Free License — ผู้ใช้สั่งหาเสียงภายนอก 2026-11-21) ซ้อน 2–3 ชั้น + เสียงก้องสั้น · จุดปะทะอยู่ราว 50–110 ms (ต้นไฟล์)

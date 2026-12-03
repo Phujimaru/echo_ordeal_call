@@ -47,6 +47,7 @@ const STAT_BONUS_OF = {
   ophy: { hp: 0, armor: 0 }, // Ophy: พลังชีวิต 13 / เกราะ 2 ตามสเปก (ฮุค maxHp/maxArmor · GRID_PLAN §7.43)
   oberon_vortigern: { hp: 0, armor: 0 }, // โอเบรอน (วอร์ติเกิร์น): 7 / 3 ตามสเปก (ผู้ใช้คิดรวมแล้ว · ฮุค maxHp/maxArmor · GRID_PLAN §7.46)
   aizen_makoto: { hp: 0, armor: 0 }, // ไอเซ็น มาโคโตะ: พลังชีวิต 7 / เกราะ 3 ตามสเปก · ร่างไคจูที่สิง 5 / 5 (GRID_PLAN §7.44)
+  bamboo_kim: { hp: 0, armor: 0 }, // Bamboo-hatted Kim: พลังชีวิต 13 / เกราะ 2 ตามสเปก (ฮุค maxHp/maxArmor · GRID_PLAN §7.47)
   master: { hp: 0, armor: 0 }, // Master: พลังชีวิต 25 (patch 1 · ฮุค maxHp) · เกราะ 0 ตามสเปก (GRID_PLAN §7.34)
 };
 const statBonusOf = (p) => (p && STAT_BONUS_OF[statId(p)]) || STAT_BONUS;

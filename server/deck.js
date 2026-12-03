@@ -151,6 +151,8 @@ function aliveUnits(p) { return Duo.unitsOf(p).filter((u) => u.alive); }
 function canTake(p) {
   if (!p || !Duo.inGame(p) || !holdsCards(p)) return false;
   if (aliveUnits(p).some((u) => (u.statuses.nodraw || 0) > 0)) return false;
+  // ฮุค blocksTakeCard(p) → true = เทิร์นนี้รับการ์ดไม่ได้ (Bamboo-hatted Kim: Yield My Flesh — เดินลำดับแรกแทน)
+  if (aliveUnits(p).some((u) => { const h = CHAR_HOOKS[u.characterId]; return !!(h && typeof h.blocksTakeCard === "function" && combat.runHook(h, "blocksTakeCard", u)); })) return false;
   return scoreOf(p) < CAP;
 }
 // รับการ์ด 1 ครั้ง (ยาโชคลาภ · สภาพชา = ได้ 2 ใบ) → คืนจำนวนใบที่ได้ (การ์ดพิเศษนับด้วย)

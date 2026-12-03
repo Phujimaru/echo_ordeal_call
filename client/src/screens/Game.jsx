@@ -24,6 +24,7 @@ import { StatRow, VitalExtras } from "./hud/StatRow";
 import { SkillSlot } from "./hud/SkillSlot";
 import { DioGauge, DioInterrupt, LastStandDuel } from "./hud/DioHud";
 import { ShinraEmber } from "./hud/ShinraHud";
+import { KimPoise } from "./hud/KimHud";
 import { RolandEgo } from "./hud/RolandHud";
 import { YugiHand } from "./hud/YugiHud";
 import OphyPocket from "./hud/OphyPocket";
@@ -1382,6 +1383,8 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
       {me?.dio && !hudAway && !rtTravel && <DioGauge dio={me.dio} />}
       {/* คุซาคาเบะ ชินระ: แถบเปลวเพลง */}
       {me?.shinra && !hudAway && !rtTravel && <ShinraEmber shinra={me.shinra} lowQ={lowQ} />}
+      {/* Bamboo-hatted Kim: Poise · เหรียญ · Mark */}
+      {me?.kim && !hudAway && !rtTravel && <KimPoise kim={me.kim} />}
       {/* โรลันด์: แถบ EGO Page — Emotion + บัฟที่เลือกแล้ว (×ซ้อน) */}
       {me?.roland && !hudAway && !rtTravel && <RolandEgo roland={me.roland} lowQ={lowQ} />}
       {/* ยูกิ มุโต้: การ์ดบนมือ + เด็ค (เจ้าตัวเห็นเท่านั้น — server ส่ง hand ให้เจ้าตัว)

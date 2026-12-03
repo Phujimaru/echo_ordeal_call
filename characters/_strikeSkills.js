@@ -284,6 +284,11 @@ module.exports = {
     secondary: false,
     ultimate: false,
   },
+  bamboo_kim: {
+    basic: true, // ชักดาบ / แทงหมุด — พุ่งชนแล้วทอยแข่ง (แพ้ก็ยังทำดาเมจ)
+    secondary: false, // ฟาดฟันลง — ตั้งท่าสวนกลับ
+    ultimate: true, // เฉือนเนื้อหนังมังสา / ผ่าอัฐิศัตรู
+  },
 };
 
 // แม็กน่า: ติดโซ่ Soul Chain อยู่ (แบบเดียวกับ chained() ใน characters/magna.js)

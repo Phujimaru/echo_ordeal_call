@@ -32,6 +32,7 @@ import { ryougiEventFx } from "../ryougiFx";
 import { emiyaEventFx } from "../emiyaFx";
 import { kazumaEventFx } from "../kazumaFx";
 import { rolandEventFx } from "../rolandFx";
+import { kimEventFx } from "../kimFx";
 import { LAW_ON_HIT, lawEventFx } from "../lawFx";
 import { moonEventFx } from "../moonFx";
 import { divineEventFx } from "../divineFx";
@@ -519,9 +520,17 @@ export default function useCharSocketFx(ctx) {
       for (const [pos, ms] of out.look) at(ms, () => look(pos));
       if (!lowQ) for (const ms of out.shake) at(ms, () => setShake((n) => n + 1));
     };
+    // Bamboo-hatted Kim: socket "kimFx" → kimFx.js (GRID_PLAN §7.47) · เสียงส่งจาก server (engine.sfx)
+    const onKim = (ev) => {
+      const out = kimEventFx(ev, { sizeOf });
+      if (out.fx.length) pushFx(z(out.fx));
+      for (const [pos, ms] of out.look) at(ms, () => look(pos));
+      if (!lowQ) for (const ms of out.shake) at(ms, () => setShake((n) => n + 1));
+    };
     socket.on("kazumaFx", onKazuma);
     socket.on("rolandFx", onRoland);
-    return () => { socket.off("kazumaFx", onKazuma); socket.off("rolandFx", onRoland); };
+    socket.on("kimFx", onKim);
+    return () => { socket.off("kazumaFx", onKazuma); socket.off("rolandFx", onRoland); socket.off("kimFx", onKim); };
   }, [pushFx, look, lowQ]);
   // ทราฟาก้า ลอว์: socket "lawFx" { kind, id, color, at, size, ... } → lawFx.js (GRID_PLAN §7.20 · .claude/plans/law-contract.md §4) · ยังไม่มีเสียง
   //  shuffle = วาร์ปทันที (จดไว้ใน shadowBusy — ไม่เลื่อนเดินตอน state มาถึง) · gamma / mess / mark = รอถึงจังหวะปะทะของฉากตีลอว์ (lawHitAt)
