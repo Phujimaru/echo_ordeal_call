@@ -364,7 +364,7 @@ function startMatch() {
   Duo.setup(); // ระบบคู่ (เคท & เอมิลิโกะ): สร้างตัวที่สองของผู้เล่นที่เลือกตัวละครแบบคู่
   for (const p of Object.values(match.players)) combat.resetCombat(p);
   // ระบบการ์ดใหม่ (server/deck.js): กองกลาง + กองทิ้งใหม่ทั้งแมตช์ · ทุกคนเริ่มด้วยการ์ด 1 ใบ (ไม่ใช่การ์ดพิเศษ) · ตัวที่สองของระบบคู่ใช้มือเจ้าของ
-  { const cardDeck = require("./deck"); cardDeck.resetMatchDeck(); for (const p of Object.values(match.players)) if (!p.duoOf && !p.summon) cardDeck.dealStartHand(p); }
+  { const cardDeck = require("./deck"); cardDeck.resetMatchDeck(); match.cardAsk = null; for (const p of Object.values(match.players)) if (!p.duoOf && !p.summon) cardDeck.dealStartHand(p); }
   // เครื่องมือ dev: ECHO_DEV_RICH=1 = เริ่มแมตช์ด้วยเหรียญเต็มเพดาน + แต้มสกิลเต็ม (ทดสอบร้าน/ท่าไม้ตายได้ทันที) · ไม่ตั้ง = ปกติ
   if (process.env.ECHO_DEV_RICH === "1") {
     for (const p of Object.values(match.players)) { p.gold = shop.goldCapOf(p); p.skillPoints = combat.maxSkillOf(p); }
@@ -466,6 +466,7 @@ function rematchVote(playerId) {
 function backToLobby() {
   view.endSpectators(); // ผู้ชมกลับไปหน้าเลือกที่นั่ง (เข้าร่วมรอบใหม่ได้)
   match.gameState = "LOBBY";
+  match.cardAsk = null; // หน้าต่างถามรับการ์ดที่ค้าง
   resetTeamAssignments(true);
   timers.clearPhaseTimer();
   match.timeLeft = 0;

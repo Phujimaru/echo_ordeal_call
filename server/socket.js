@@ -408,6 +408,7 @@ io.on('connection', (socket) => {
   // ระบบการ์ดใหม่ (server/deck.js): ชุดสีเดียวกัน 3 ใบ (ตาตัวเอง) · ปุ่มสลับรับการ์ดตอนจบตา (ได้ทุกเมื่อ)
   onUnitEvent(socket, 'useCardSet', combatOnly((id, { color, indices } = {}) => action.useCardSet(id, color, Array.isArray(indices) ? indices.slice(0, 3).map(Number) : undefined)), 6);
   onPlayerEvent(socket, 'setTakeCard', (id, { on } = {}) => action.setTakeCard(id, on === true), 8);
+  onPlayerEvent(socket, 'answerTakeCard', (id, { take } = {}) => action.answerTakeCard(id, take === true), 6); // หน้าต่างถามรับการ์ดตอนจบตา
   onUnitEvent(socket, 'endAction', (id) => action.waitAction(id), 4);
   // ขี่ผู้เล่นอื่น (server/ride.js — ยูนะ): ขอขี่คนที่อยู่ติดกัน · เจ้าของตัวที่ถูกขอกดตอบ
   onUnitEvent(socket, 'rideAsk', (id, { targetId } = {}) => Ride.ask(id, targetId), 6);

@@ -48,7 +48,7 @@ if (NEW_HUD) {
   if (ui) setTimeout(() => { root.dataset.ui = ui; }, 0);
 }
 import { HudCommand, BagButton } from "./hud/HudPhases";
-import { HandDock, CardFxLayer, useHandSelection } from "./hud/HandDock";
+import { HandDock, CardFxLayer, TakeCardAsk, useHandSelection } from "./hud/HandDock";
 import { withCard } from "../cardPick";
 import CampPanel from "../roadtrip/CampPanel"; // Road Trip: หน้าแคมป์ (กองไฟ — ทำอาหาร/กิจกรรมกลางคืน)
 import CampSpot from "../roadtrip/CampSpot"; // Road Trip แคมป์: แผงเล็กของแต่ละจุด (ขอนเล่าเรื่อง/เรือ/ปิ้ง/กล้อง/ฟืน/ท่าเรือ/แม่แรง)
@@ -1305,6 +1305,11 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
       )}
 
       {/* ---------- ระบบการ์ดใหม่: เอฟเฟกต์การ์ด (ไพ่แตก · 21 · ชุดสี · K/Q/Joker) ---------- */}
+      {/* จบตาแล้วถามรับการ์ด (server action.askTakeCard · ผู้ใช้สั่ง 2026-12-03) — เฉพาะเจ้าของฝ่ายที่ถูกถาม */}
+      {state.cardAsk && hand && state.cardAsk.id === hand.id && (
+        <TakeCardAsk key={state.cardAsk.until} until={state.cardAsk.until} speed={hand.speed} cards={hand.cards || []}
+          onAnswer={(take) => { clickSound(); socket.emit("answerTakeCard", { take }); }} />
+      )}
       {!rtTravel && <CardFxLayer fx={state.cardFx} mine={!!state.cardFx && !!hand && (state.cardFx.id === hand.id || (() => { const u = state.players.find((q) => q.id === state.cardFx.id); return !!u && sameSide(u, hand); })())}
         who={state.cardFx ? state.players.find((q) => q.id === state.cardFx.id) || null : null} lowQ={lowQ} />}
 

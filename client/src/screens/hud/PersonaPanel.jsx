@@ -25,7 +25,8 @@ export default function PersonaPanel({ portrait, name, onName, hp = 0, maxHp = 0
         // ไพ่จริงของ HandDock (portal) วางตรงนี้ — กดเลือก/ทิ้ง/ชุดสีได้บนแผง · ป้ายผลรวม = ปุ่มกาง/หุบเมนู (ผู้ใช้ 2026-12-03)
         <div className="p5-hand p5-hand-live" data-open={handOpen ? "true" : "false"}>
           <div ref={cardSlot} className="p5-slot" />
-          {n > 0 && <button type="button" className="p5-total" aria-label={`การ์ด ${n} ใบ รวม ${total}`} aria-expanded={handOpen} onClick={onCards}><b>{total}</b></button>}
+          {/* แสดงเสมอแม้มือว่าง — มือว่างยังต้องกางเมนูไปสลับ รับ/ไม่รับ ได้ (ผู้ใช้แจ้ง 2026-12-03: ตีจนการ์ดหมดแล้วปุ่มหาย รับการ์ดไม่ได้อีก) */}
+          {onCards && <button type="button" className="p5-total" data-empty={n === 0 ? "true" : "false"} aria-label={`การ์ด ${n} ใบ รวม ${total}`} aria-expanded={handOpen} onClick={onCards}><b>{total}</b></button>}
         </div>
       ) : (
         <button type="button" className="p5-hand" aria-label={`การ์ด ${n} ใบ รวม ${total}`} aria-expanded={onCards ? handOpen : undefined} disabled={!onCards} onClick={onCards}>

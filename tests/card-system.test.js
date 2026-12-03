@@ -238,3 +238,84 @@ test('ตารางสกิลที่ทำความเสียหา�
     }
   }
 });
+
+// ---------- หน้าต่างถามรับการ์ดตอนจบตา (ผู้ใช้สั่ง 2026-12-03 แทนปุ่มสลับ) ----------
+function myTurnOrder(id) {
+  match.turnOrder = [id]; match.actorIndex = 0; engine.setActor(id);
+}
+test('จบตา (มีการ์ดในมือ) = ถามรับการ์ด 8 วิ · ตอบ "รับ" = ได้การ์ด แล้วไปคนถัดไป', () => {
+  const { A } = setup();
+  A.takeCard = true; A.cards = [c(2)];
+  setDeck([c(5, 'blue')]);
+  myTurnOrder('A');
+  engine.waitAction('A');
+  assert.equal(engine.gameState, 'ATTACKING');
+  assert.deepEqual(engine.buildStateFor('A').cardAsk.id, 'A');
+  assert.equal(engine.buildStateFor('B').cardAsk.id, 'A', 'คนอื่นเห็นว่าใครกำลังตัดสิน');
+  assert.equal(require('../server/phases/action').answerTakeCard('B', true), false, 'คนอื่นตอบแทนไม่ได้');
+  assert.equal(require('../server/phases/action').answerTakeCard('A', true), true);
+  assert.equal(A.cards.length, 2);
+  assert.equal(match.cardAsk, null);
+  assert.notEqual(engine.gameState, 'ATTACKING');
+});
+
+test('ถามรับการ์ด: หมดเวลา = ไม่รับ', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'] });
+  const { A } = setup();
+  A.takeCard = true; A.cards = [c(2)];
+  setDeck([c(5, 'blue')]);
+  myTurnOrder('A');
+  engine.waitAction('A');
+  assert.ok(match.cardAsk);
+  for (let i = 0; i < 81; i++) t.mock.timers.tick(100);
+  assert.equal(match.cardAsk, null);
+  assert.deepEqual(A.cards, [c(2)], 'หมดเวลา = ไม่รับ');
+  assert.equal(A.cardTakenRound, match.roundNumber, 'ถามครั้งเดียวต่อเทิร์น');
+});
+
+test('ถามรับการ์ด: ตอบ "ไม่รับ" = ไม่ได้การ์ด · มือว่าง = รับเลยไม่ถาม · ถึง 21 = ไม่ถาม', () => {
+  const action = require('../server/phases/action');
+  const { A } = setup();
+  A.takeCard = true; A.cards = [c(2)];
+  setDeck([c(5, 'blue'), c(6, 'green')]);
+  myTurnOrder('A');
+  engine.waitAction('A');
+  action.answerTakeCard('A', false);
+  assert.deepEqual(A.cards, [c(2)]);
+  // มือว่าง (ตีจนหมด) = ได้การ์ดเลย ไม่ค้างหน้าต่าง
+  match.roundNumber++;
+  A.cards = [];
+  myTurnOrder('A');
+  engine.waitAction('A');
+  assert.equal(match.cardAsk, null);
+  assert.equal(A.cards.length, 1, 'มือว่าง = รับเสมอ');
+  // 21 = รับไม่ได้ = ไม่ถาม
+  match.roundNumber++;
+  A.cards = [c(10), c(10, 'blue'), c(1, 'green')]; A.at21 = true;
+  myTurnOrder('A');
+  engine.waitAction('A');
+  assert.equal(match.cardAsk, null);
+  assert.equal(A.cards.length, 3);
+});
+
+test('ถามรับการ์ด: ผู้เล่นหลุด = ไม่ถาม (ไม่รับ) · ตีแล้วจบตา = ทิ้งการ์ดก่อนแล้วค่อยถาม', () => {
+  const action = require('../server/phases/action');
+  const { A, B } = setup();
+  A.takeCard = true; A.connected = false; A.cards = [c(2)];
+  myTurnOrder('A');
+  engine.waitAction('A');
+  assert.equal(match.cardAsk, null);
+  assert.deepEqual(A.cards, [c(2)]);
+  match.roundNumber++;
+  A.connected = true; A.cards = [c(3), c(4, 'blue')];
+  setDeck([c(5, 'green')]);
+  myTurnOrder('A');
+  assert.equal(engine.attackTarget('A', 'B', 0), true);
+  engine.clearPhaseTimer();
+  engine.finishActor(); // ฉากตีจบ → จบตา
+  assert.ok(match.cardAsk, 'ตีจบตาแล้วถาม');
+  assert.deepEqual(A.cards, [c(4, 'blue')], 'ทิ้งใบที่เลือกก่อนถาม');
+  action.answerTakeCard('A', true);
+  assert.equal(A.cards.length, 2);
+  assert.ok(B);
+});
