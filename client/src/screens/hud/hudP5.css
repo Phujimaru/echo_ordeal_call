@@ -109,24 +109,26 @@
 
 /* ================= มือการ์ด (ระบบการ์ดใหม่ · HandDock) ================= */
 /* ออกแบบใหม่ 2026-12-03 (ผู้ใช้: ไม่ชอบหน้าปัด): หัวแถบหมึกเฉียง = ความเร็ว (เลขใหญ่ + ช่อง 21 ช่อง) + สวิตช์รับ · ล่าง = การ์ดบนแผ่นขาว */
-:root[data-hud="p5"] .hd { filter: none; flex-direction: column; align-items: stretch; gap: 4px; padding: 0 16px 10px 12px; color: var(--p5-on); }
+:root[data-hud="p5"] .hd { filter: none; flex-direction: column; align-items: stretch; gap: 0; padding: 0 10px 4px 10px; color: var(--p5-on); }
+/* กระชับ (ผู้ใช้ 2026-12-03 "รกมาก ใหญ่เฉยๆ"): การ์ด 70% · แถบความเร็วบาง */
+:root[data-hud="p5"] .hd-col-r { zoom: .7; gap: 2px; }
 :root[data-hud="p5"] .hd::after { background: var(--p5-plate); clip-path: none; box-shadow: 6px 6px 0 var(--p5-shade), inset 0 0 0 3px var(--p5-on); transform: skewX(-6deg); }
-:root[data-hud="p5"] .hd-col-l { width: auto; flex-direction: row; align-items: center; gap: 12px; margin: -14px 0 0 -14px; }
+:root[data-hud="p5"] .hd-col-l { width: auto; flex-direction: row; align-items: center; gap: 10px; margin: -12px 0 0 -12px; }
 :root[data-hud="p5"] .hd-dial { display: none; }
 :root[data-hud="p5"] .hd-speed {
-  position: relative; flex: 1; display: flex; align-items: center; gap: 8px; height: 50px; padding: 0 16px 0 14px;
+  position: relative; flex: 1; display: flex; align-items: center; gap: 6px; height: 38px; padding: 0 12px 0 10px;
   background: var(--p5-ink, #10213f); transform: skewX(-12deg) rotate(-1.5deg); box-shadow: 5px 5px 0 var(--p5-sky);
 }
 :root[data-hud="p5"][data-ui="dark"] .hd-speed { background: #fff; }
 :root[data-hud="p5"] .hd-speed > * { transform: skewX(12deg); }
 :root[data-hud="p5"] .hd-speed-n {
-  min-width: 46px; text-align: right; font: italic 900 42px/1 "Chakra Petch", sans-serif; color: #fff; text-shadow: 3px 3px 0 var(--p5-red);
+  min-width: 34px; text-align: right; font: italic 900 30px/1 "Chakra Petch", sans-serif; color: #fff; text-shadow: 3px 3px 0 var(--p5-red);
   animation: hdSpeedPop .28s cubic-bezier(.2,.9,.3,1.4);
 }
 :root[data-hud="p5"][data-ui="dark"] .hd-speed-n { color: #10213f; }
-:root[data-hud="p5"] .hd-speed-cap { align-self: flex-end; margin: 0 4px 9px -4px; font: italic 800 14px/1 "Chakra Petch", sans-serif; color: var(--p5-sky); }
+:root[data-hud="p5"] .hd-speed-cap { align-self: flex-end; margin: 0 2px 7px -3px; font: italic 800 11px/1 "Chakra Petch", sans-serif; color: var(--p5-sky); }
 :root[data-hud="p5"] .hd-speed-cells { display: flex; gap: 2px; transform: none; }
-:root[data-hud="p5"] .hd-speed-cells i { width: 9px; height: 22px; background: rgba(255,255,255,.18); transform: skewX(-12deg); }
+:root[data-hud="p5"] .hd-speed-cells i { width: 6px; height: 15px; background: rgba(255,255,255,.18); transform: skewX(-12deg); }
 :root[data-hud="p5"][data-ui="dark"] .hd-speed-cells i { background: rgba(16,33,63,.15); }
 :root[data-hud="p5"] .hd-speed-cells i[data-zone="true"] { box-shadow: inset 0 0 0 2px #ffd65a; background: transparent; }
 :root[data-hud="p5"] .hd-speed-cells i:nth-child(7n) { margin-right: 4px; }
@@ -138,7 +140,7 @@
 :root[data-hud="p5"] .hd-speed[data-bust="true"] .hd-speed-cells i { background: rgba(255,255,255,.85); box-shadow: none; }
 :root[data-hud="p5"] .hd-speed-tag { position: absolute; right: -10px; top: -14px; width: 28px; height: 28px; display: grid; place-items: center; font-size: 16px; background: #fff; box-shadow: 2px 2px 0 var(--p5-red); }
 @keyframes hdSpeedPop { 0% { transform: skewX(12deg) scale(1.5); } 100% { transform: skewX(12deg) scale(1); } }
-:root[data-hud="p5"] .hd-take { height: 40px; margin-top: 4px; flex: none; min-width: 84px; justify-content: center; white-space: nowrap; }
+:root[data-hud="p5"] .hd-take { height: 32px; margin-top: 2px; flex: none; min-width: 64px; padding: 0 8px; justify-content: center; white-space: nowrap; font-size: 13px; }
 :root[data-hud="p5"] .hd-take { clip-path: none; background: var(--p5-plate); color: var(--p5-on); box-shadow: 3px 3px 0 var(--p5-shade), inset 0 0 0 2px var(--p5-on); transform: skewX(-10deg); }
 :root[data-hud="p5"] .hd-take > * { transform: skewX(10deg); }
 :root[data-hud="p5"] .hd-take[data-on="true"] { background: var(--p5-on); color: var(--p5-plate); box-shadow: 3px 3px 0 var(--p5-sky); }
