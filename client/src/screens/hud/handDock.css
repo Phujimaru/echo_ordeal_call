@@ -237,3 +237,4 @@
 .deck-discard i { width: 9px; height: 12px; border-radius: 2px; background: #c99ad6; transform: rotate(-14deg); }
 /* แถบความเร็วแบบ P5 — ใช้เฉพาะสกิน P5 (hudP5.css) */
 .hd-speed { display: none; }
+.hd-p5face { display: none; }

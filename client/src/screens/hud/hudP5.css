@@ -111,7 +111,22 @@
 /* ออกแบบใหม่ 2026-12-03 (ผู้ใช้: ไม่ชอบหน้าปัด): หัวแถบหมึกเฉียง = ความเร็ว (เลขใหญ่ + ช่อง 21 ช่อง) + สวิตช์รับ · ล่าง = การ์ดบนแผ่นขาว */
 :root[data-hud="p5"] .hd { filter: none; flex-direction: column; align-items: stretch; gap: 0; padding: 0 10px 4px 10px; color: var(--p5-on); }
 /* กระชับ (ผู้ใช้ 2026-12-03 "รกมาก ใหญ่เฉยๆ"): การ์ด 70% · แถบความเร็วบาง */
-:root[data-hud="p5"] .hd-col-r { zoom: .7; gap: 2px; }
+:root[data-hud="p5"] .hd-col-r { gap: 4px; padding: 14px 4px 0; }
+/* การ์ดหน้าแบบ P5: สีเรียบ ขอบขาว เงาหมึกเยื้อง เลขเอียงตัวใหญ่ — ชุดเดียวกับพัดบนแผง */
+:root[data-hud="p5"] .hd-cards { height: 96px; }
+:root[data-hud="p5"] .hd-card-in { transform: none; filter: none; }
+:root[data-hud="p5"] .hd-card-in > div { display: none !important; }
+:root[data-hud="p5"] .hd-p5face {
+  display: grid; place-items: center; width: 52px; height: 76px; background: var(--fill);
+  border: 3px solid #fff; box-shadow: 4px 4px 0 var(--p5-ink); transform: skewX(-4deg);
+}
+:root[data-hud="p5"][data-ui="dark"] .hd-p5face { box-shadow: 4px 4px 0 var(--p5-sky); }
+:root[data-hud="p5"] .hd-p5face b { font: italic 900 38px/1 "Chakra Petch", sans-serif; color: var(--ink); transform: skewX(-6deg); }
+:root[data-hud="p5"] .hd-card:hover:not(:disabled) .hd-card-in { transform: translateY(-8px); filter: none; }
+:root[data-hud="p5"] .hd-card[data-sel="true"] .hd-card-in { filter: none; transform: translateY(-4px); }
+:root[data-hud="p5"] .hd-card[data-sel="true"] .hd-p5face { box-shadow: 5px 5px 0 var(--p5-red); outline: 3px solid var(--p5-red); outline-offset: 2px; }
+:root[data-hud="p5"] .hd-card[data-pick="off"] .hd-p5face { opacity: .4; }
+:root[data-hud="p5"] .hd-card[data-pick="sel"] .hd-p5face { outline: 3px solid #1f9a5c; outline-offset: 2px; }
 :root[data-hud="p5"] .hd::after { background: var(--p5-plate); clip-path: none; box-shadow: 6px 6px 0 var(--p5-shade), inset 0 0 0 3px var(--p5-on); transform: skewX(-6deg); }
 :root[data-hud="p5"] .hd-col-l { width: auto; flex-direction: row; align-items: center; gap: 10px; margin: -12px 0 0 -12px; }
 :root[data-hud="p5"] .hd-dial { display: none; }
@@ -148,8 +163,6 @@
 :root[data-hud="p5"] .hd-take[data-on="true"] .hd-ico-arrow { stroke: #ffd65a; }
 :root[data-hud="p5"] .hd-take:hover:not(:disabled) { filter: none; transform: skewX(-10deg) translateY(-2px); }
 /* การ์ด: ใบที่เลือกทิ้ง = ยกขึ้น + กรอบแดงทึบ (ไม่เรือง) */
-:root[data-hud="p5"] .hd-card-in { filter: drop-shadow(3px 3px 0 var(--p5-ink)); }
-:root[data-hud="p5"] .hd-card[data-sel="true"] .hd-card-in { filter: drop-shadow(0 0 0 var(--p5-red)) drop-shadow(4px 4px 0 var(--p5-red)); }
 :root[data-hud="p5"] .hd-card-mark { background: var(--p5-red); color: #fff; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); box-shadow: none; }
 :root[data-hud="p5"] .hd-card-mark.ok { background: #1f9a5c; }
 /* ชุดสี / บัฟ / ปุ่มยืนยัน */

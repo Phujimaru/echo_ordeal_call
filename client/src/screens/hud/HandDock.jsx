@@ -83,6 +83,9 @@ function SpeedDial({ speed, bust, joker }) {
   );
 }
 
+const P5_FILL = { red: "#e8344a", blue: "#2f8cf0", yellow: "#ffc531", green: "#22c07a" };
+const P5_INK = { red: "#fff", blue: "#fff", yellow: "#10213f", green: "#fff" };
+
 // ---------- แถบความเร็ว (สกิน P5 — แทนหน้าปัด · ผู้ใช้ 2026-12-03 "ไม่ชอบหน้าปัด") ----------
 //  ตัวเลขใหญ่ + ช่องเฉียง 21 ช่อง · 17–21 = โซนทอง · แตก = แดงทั้งแถบ · สกินเดิมซ่อนแถบนี้ (handDock.css)
 function SpeedBar({ speed, bust, joker }) {
@@ -194,6 +197,10 @@ export function HandDock({
                     onClick={click}>
                     <span className="hd-card-in">
                       <Card value={c.value} color={c.color} special={c.special} size="md" />
+                      {/* หน้าการ์ดสกิน P5 (เหมือนพัดบนแผงตัวเรา — ผู้ใช้ 2026-12-03) · สกินเดิมซ่อน (handDock.css) */}
+                      <span className="hd-p5face" aria-hidden="true" style={{ "--fill": c.special ? "#10213f" : P5_FILL[c.color] || "#fff", "--ink": c.special ? "#fff" : P5_INK[c.color] || "#10213f" }}>
+                        <b>{c.special ? ({ king: "K", queen: "Q", joker: "J" }[c.special] || "?") : c.value}</b>
+                      </span>
                       {c.set && <i className="hd-card-gem" aria-hidden="true" />}
                     </span>
                     {isSel && <i className="hd-card-mark" aria-hidden="true">⚔</i>}
