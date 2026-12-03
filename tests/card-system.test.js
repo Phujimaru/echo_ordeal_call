@@ -319,3 +319,19 @@ test('ถามรับการ์ด: ผู้เล่นหลุด = ไ
   assert.equal(A.cards.length, 2);
   assert.ok(B);
 });
+
+test('ถูกข้ามตา (สตัน) = ยังถามรับการ์ดตอนถึงคิว · ตอบแล้วไปคนถัดไป', () => {
+  const action = require('../server/phases/action');
+  const { A, B } = setup();
+  A.takeCard = true; A.cards = [c(2)]; A.statuses.stun = 1;
+  B.takeCard = false;
+  setDeck([c(5, 'blue')]);
+  match.turnOrder = ['A', 'B']; match.actorIndex = -1;
+  action.nextActor();
+  assert.ok(match.cardAsk, 'สตันแต่ถามรับการ์ด');
+  assert.equal(match.cardAsk.id, 'A');
+  action.answerTakeCard('A', true);
+  assert.equal(A.cards.length, 2);
+  assert.equal(engine.actorId, 'B', 'ไปคนถัดไป');
+  assert.equal(engine.gameState, 'ACTION');
+});

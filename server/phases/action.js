@@ -744,7 +744,15 @@ function nextActor() {
       const skipHook = CHAR_HOOKS[u.characterId];
       return !(skipHook && skipHook.skipsTurn && combat.runHook(skipHook, "skipsTurn", engine, u));
     });
-    if (!units.length) continue;
+    // ถูกข้ามทั้งตา (สตัน/หลับ/Clock Up/ฮุค skipsTurn) = ยังถามรับการ์ดตอนถึงคิว (ผู้ใช้สั่ง 2026-12-03 "ถามเหมือนปกติ")
+    //  ตอบแล้ว resolveCardAsk → nextActor ไปคนถัดไปต่อ
+    if (!units.length) {
+      match.actorId = null;
+      match.action = null;
+      match.duo = null;
+      if (askTakeCard(owner)) return;
+      continue;
+    }
     let secs = units[0].summon ? Summon.CONTROL_SECONDS : turnSecondsOf(units[0], actionSeconds());
     // ผู้เล่นหลุดอยู่ (socket.js — รอกลับเข้าเกมได้ตลอด) = ตาเดินสั้นลง ไม่ต้องรอเต็มเวลา · บอส AI / ยูนิตที่ถูกเรียกไม่นับ
     if (owner.connected === false && !owner.summon) secs = Math.min(secs, OFFLINE_TURN_SECONDS);
@@ -1431,6 +1439,7 @@ function finishActor() {
 }
 // ---------- ถามรับการ์ดตอนจบตา (ผู้ใช้สั่ง 2026-12-03 แทนปุ่มสลับ รับ/ไม่รับ) ----------
 //  หน้าต่างถาม 8 วิ (CARD_ASK_SECONDS) · หมดเวลา = ไม่รับ · มือว่าง = รับเลยไม่ถาม (มือว่างตี/ใช้สกิลทำความเสียหายไม่ได้ — กันค้าง)
+//  ถามทั้งตอนจบตาเอง (finishActor) และตอนถูกข้ามตา (nextActor — สตัน/หลับ/Clock Up/skipsTurn)
 //  ไม่ถาม (ไปคนถัดไปเลย): ไม่ถือการ์ด · รับไปแล้วเทิร์นนี้ · รับไม่ได้ (21 / ห้ามจั่ว) · หลุดอยู่ (= ไม่รับ เว้นมือว่าง) · takeCard === false (เทสต์/ไม่มีคนกด)
 //  ระหว่างถาม: gameState "ATTACKING" (กดอะไรบนกระดานไม่ได้) + match.cardAsk { id, until } · socket answerTakeCard → resolveCardAsk
 const CARD_ASK_SECONDS = 8;
