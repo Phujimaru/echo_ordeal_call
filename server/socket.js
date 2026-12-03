@@ -380,7 +380,7 @@ io.on('connection', (socket) => {
   // ไอเทมช่วงจั่วไพ่ (ยาโชคลาภ / ยาเปลี่ยนสีการ์ด) — ผู้ถือไพ่ = เจ้าของ (ระบบคู่)
   onPlayerEvent(socket, 'useDrawItem', (id, { uid, cardIndex, color } = {}) => shop.useDrawItem(id, uid, { cardIndex, color }), 8);
   for (const [name, limit] of Object.entries(RT_COMMANDS)) onPlayerEvent(socket, `rt:${name}`, (id, payload) => RT.command(id, name, payload), limit);
-  onUnitEvent(socket, 'useSkill', combatOnly((id, { tier, targets, dir, form, tile, tiles, orient } = {}) => {
+  onUnitEvent(socket, 'useSkill', combatOnly((id, { tier, targets, dir, form, tile, tiles, orient, cardIndex } = {}) => {
     const okTile = (t) => !!t && Number.isInteger(t.x) && Number.isInteger(t.y);
     // เลือกหลายช่อง (area tile place "list" + count — ลอว์: Shambles / Shamble เลือก 2 อย่าง) · ช่องแรกใช้เป็น tile ของด่านระยะ
     const list = Array.isArray(tiles) ? tiles.slice(0, 4).filter(okTile).map((t) => ({ x: t.x, y: t.y })) : undefined;
@@ -390,6 +390,7 @@ io.on('connection', (socket) => {
       tile: one, // สกิลเลือกช่อง (Ice Spike)
       tiles: list,
       orient: orient === 'h' || orient === 'v' ? orient : undefined, // แนวของพื้นที่ rect (เซลิน: กำแพงน้ำแข็ง 3×1 / 1×3)
+      cardIndex: Number.isInteger(cardIndex) ? cardIndex : undefined, // ระบบการ์ดใหม่: ใบที่ทิ้งเมื่อสกิลทำความเสียหาย (server/deck.js skillNeedsCard)
     });
   }), 12);
   onUnitEvent(socket, 'viewShop', (id, { shopId } = {}) => shop.viewShop(id, shopId), 8); // เปิดดูร้าน = ล็อกการเดิน
@@ -403,7 +404,10 @@ io.on('connection', (socket) => {
   // กระดาน (GRID_PLAN.md): ตาเดินของตัวเอง — เดิน / ย้อน / โจมตี (ในระยะ) / รอ (จบตา)
   onUnitEvent(socket, 'move', (id, { x, y, step } = {}) => action.moveTo(id, x, y, { step: step === true }), 12);
   onUnitEvent(socket, 'undoMove', (id) => action.undoMove(id), 8);
-  onUnitEvent(socket, 'attack', combatOnly((id, { targetId } = {}) => action.attackTarget(id, targetId)), 6);
+  onUnitEvent(socket, 'attack', combatOnly((id, { targetId, cardIndex } = {}) => action.attackTarget(id, targetId, Number.isInteger(cardIndex) ? cardIndex : undefined)), 6);
+  // ระบบการ์ดใหม่ (server/deck.js): ชุดสีเดียวกัน 3 ใบ (ตาตัวเอง) · ปุ่มสลับรับการ์ดตอนจบตา (ได้ทุกเมื่อ)
+  onUnitEvent(socket, 'useCardSet', combatOnly((id, { color, indices } = {}) => action.useCardSet(id, color, Array.isArray(indices) ? indices.slice(0, 3).map(Number) : undefined)), 6);
+  onPlayerEvent(socket, 'setTakeCard', (id, { on } = {}) => action.setTakeCard(id, on === true), 8);
   onUnitEvent(socket, 'endAction', (id) => action.waitAction(id), 4);
   // ขี่ผู้เล่นอื่น (server/ride.js — ยูนะ): ขอขี่คนที่อยู่ติดกัน · เจ้าของตัวที่ถูกขอกดตอบ
   onUnitEvent(socket, 'rideAsk', (id, { targetId } = {}) => Ride.ask(id, targetId), 6);

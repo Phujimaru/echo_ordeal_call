@@ -47,7 +47,9 @@ if (NEW_HUD) {
   const ui = import.meta.env.DEV && new URLSearchParams(location.search).get("ui");
   if (ui) setTimeout(() => { root.dataset.ui = ui; }, 0);
 }
-import { DrawDock, HudCommand, BagButton, PhaseCall } from "./hud/HudPhases";
+import { HudCommand, BagButton } from "./hud/HudPhases";
+import { HandDock, CardFxLayer, useHandSelection } from "./hud/HandDock";
+import { withCard } from "../cardPick";
 import CampPanel from "../roadtrip/CampPanel"; // Road Trip: หน้าแคมป์ (กองไฟ — ทำอาหาร/กิจกรรมกลางคืน)
 import CampSpot from "../roadtrip/CampSpot"; // Road Trip แคมป์: แผงเล็กของแต่ละจุด (ขอนเล่าเรื่อง/เรือ/ปิ้ง/กล้อง/ฟืน/ท่าเรือ/แม่แรง)
 import { ELEMENTS } from "../data/elements";
@@ -91,6 +93,8 @@ import { QtePanel, BoardTimer, DeckPile, DeckLedgerModal, FlyingCardsLayer } fro
 // ระยะเวลาของแต่ละฉากประกาศ (มิลลิวินาที) — ต้องยาวพอให้อนิเมชันใน css เล่นจบ
 //  ไม่งั้นฉากจะถูกถอดออกกลางคัน แล้วฉากถัดไปในคิวจะเด้งมาทับตอนอันเก่ายังจางไม่หมด
 const SCENE_MS = { cycle: 3500, draw: 2000, atk: 2200, shop: 3700 };
+// ระบบการ์ดใหม่: ทุกการใช้สกิลแนบใบที่เลือกทิ้งไว้ (cardPick.js) — สกิลที่ไม่ทำความเสียหาย server ไม่สนค่านี้
+const emitSkill = (payload) => emitSkill(withCard(payload));
 
 // Road Trip: เลือกจอตามเฟสของโหมด — ช่วงขับไม่ mount กระดาน (ไม่มีการ์ด/สกิล/ปุ่มตัวละครเลย — ผู้ใช้สั่ง 2026-11-14)
 //  ภาพที่โชว์ (drive/board/over) ตามหลังเฟสจริงเล็กน้อยเพื่อเล่นฉากเปลี่ยน (roadtrip/RtTransitions.jsx useRtView) — ระหว่างค้างภาพกระดานเดิมใช้ state ชุดสุดท้ายของกระดาน
@@ -270,27 +274,8 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
   const summaryWinners = rankedTiers[0]?.players || [];
   const summaryLosers = rankedTiers.slice(1).flatMap((t) => t.players);
   const done = hand && (hand.locked || !handAlive);
-  // ---------- ไอเทมช่วงจั่ว (ยาโชคลาภ · ยาเปลี่ยนสีการ์ด · กรรไกรตัดไพ่) — เปิดกระเป๋าใช้ได้ก่อนกด "พอ" (ผู้ใช้สั่ง 2026-11-08) ----------
-  const drawOpen = phase === "PLAYING" && handAlive && !done;
-  const handNumberCards = Array.isArray(hand?.cards) && hand.cards.some((c) => !c.special);
-  const drawBag = drawOpen ? { fortuneFull: (hand.statuses?.fortune || 0) >= 3, hasNumber: handNumberCards, cardCount: (hand.cards || []).length } : null;
-  // ใช้ไอเทมช่วงจั่วจากกระเป๋า: ยาเปลี่ยนสี = ปิดกระเป๋าแล้วเลือกไพ่ → สีบนมือ · อย่างอื่นส่งทันที
-  const useDrawFromBag = (it) => {
-    if (it.type === "cardColor") { setBagOpen(false); setColorPick({ uid: it.uid, card: null }); return; }
-    setColorPick(null);
-    socket.emit("useDrawItem", { uid: it.uid });
-  };
-  const pickLive = !!colorPick && drawOpen && (hand?.inventory || []).some((it) => it.uid === colorPick.uid);
-  // ปุ่มกระเป๋า: มีของที่กดใช้ได้ตอนนี้ = แสงเต้น (ช่วงจั่ว: ไอเทมช่วงจั่ว · ตาเดิน: วงจรพลังงานที่ถอนได้ — คิดต่อด้านล่างหลังรู้ myTurn)
-  const drawHot = !!drawBag && (hand?.inventory || []).some((it) => DRAW_ITEM_TYPES.includes(it.type)
-    && (it.type === "fortune" ? !drawBag.fortuneFull : it.type === "cardColor" ? drawBag.hasNumber : drawBag.cardCount > 0));
-  useEffect(() => { if (colorPick && !pickLive) setColorPick(null); }, [colorPick, pickLive]);
-  useEffect(() => {
-    if (!colorPick) return undefined;
-    const on = (e) => { if (e.key === "Escape") setColorPick(null); };
-    window.addEventListener("keydown", on);
-    return () => window.removeEventListener("keydown", on);
-  }, [colorPick]);
+  // ---------- ระบบการ์ดใหม่: ใบที่เลือกทิ้งตอนโจมตี/ใช้สกิลที่ทำความเสียหาย (ค่าเริ่ม = ใบแต้มน้อยสุด · มือเปลี่ยน = เลือกใหม่เอง) ----------
+  const [cardSel, setCardSel] = useHandSelection(hand?.cards);
   const ch = me?.character;
   const meStatuses = me ? statusEntries(me) : []; // รายการสถานะของตัวเอง — ใช้ในกล่อง "สถานะ" ของแผง HUD (เรียงลงล่างเรื่อยๆ ตามลำดับที่ติด)
   // ---------- ระบบกระดาน (GRID_PLAN.md): ตาเดินของเรา · ร้านบนแผนที่ · กระเป๋า ----------
@@ -326,6 +311,32 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
   const canto = myTurn && !!state.action.canto;
   // ปุ่มสกิลที่กดได้ระหว่างเดินต่อ (ตรงกับฮุค cantoSkill ฝั่ง server): พื้นฐาน · เอมิลิโกะ สลับอาวุธ (ตีแจกันแล้วถือไม้ถูพื้นไถลชนต่อ)
   const cantoTier = (tier) => (tier === "basic" && !me?.celine) || (tier === "secondary" && me?.character?.id === "emiliko");
+  // ---------- ระบบการ์ดใหม่ (server/deck.js): ไอเทมการ์ด (ยาโชคลาภ · ยาเปลี่ยนสีการ์ด · กรรไกรตัดไพ่) ใช้ในตาตัวเอง ----------
+  //  ไม่มีช่วงจั่วแล้ว — server shop.useDrawItem รับเฉพาะตาเดินของฝ่ายเรา (ไม่ใช่ช่วงเดินต่อ)
+  const cardTurn = myTurn && !canto && !!hand && hand.holdsCards !== false;
+  const handNumberCards = Array.isArray(hand?.cards) && hand.cards.some((c) => !c.special);
+  const drawBag = cardTurn ? { fortuneFull: (hand.statuses?.fortune || 0) >= 3, hasNumber: handNumberCards, cardCount: (hand.cards || []).length } : null;
+  // ใช้ไอเทมการ์ดจากกระเป๋า: ยาเปลี่ยนสี = ปิดกระเป๋าแล้วเลือกการ์ด → สีบนมือ · อย่างอื่นส่งทันที
+  const useDrawFromBag = (it) => {
+    if (it.type === "cardColor") { setBagOpen(false); setColorPick({ uid: it.uid, card: null }); return; }
+    setColorPick(null);
+    socket.emit("useDrawItem", { uid: it.uid });
+  };
+  const pickLive = !!colorPick && cardTurn && (hand?.inventory || []).some((it) => it.uid === colorPick.uid);
+  // ปุ่มกระเป๋า: มีไอเทมการ์ดที่กดใช้ได้ตอนนี้ = แสงเต้น
+  const drawHot = !!drawBag && (hand?.inventory || []).some((it) => DRAW_ITEM_TYPES.includes(it.type)
+    && (it.type === "fortune" ? !drawBag.fortuneFull : it.type === "cardColor" ? drawBag.hasNumber : drawBag.cardCount > 0));
+  useEffect(() => { if (colorPick && !pickLive) setColorPick(null); }, [colorPick, pickLive]);
+  useEffect(() => {
+    if (!colorPick) return undefined;
+    const on = (e) => { if (e.key === "Escape") setColorPick(null); };
+    window.addEventListener("keydown", on);
+    return () => window.removeEventListener("keydown", on);
+  }, [colorPick]);
+  // มือว่าง = โจมตี/สกิลที่ทิ้งการ์ดไม่ได้ (ยูนิตที่ถูกเรียก/ผู้ไม่ถือการ์ดไม่ต้องทิ้ง)
+  const needsCard = !!hand && hand.holdsCards !== false && !me?.summon;
+  const handEmpty = needsCard && !(Array.isArray(hand?.cards) ? hand.cards.length : hand?.cardCount || 0);
+  const strikeTier = (tier) => !!hand?.strikeTiers?.[tier] && needsCard;
   const teamMode = state.gameMode === "duo" || state.gameMode === "trio" || state.gameMode === "eos"; // eos = PVE ทุกคนทีมเดียว
   // ยืนติดร้าน (ระยะ 1) — ตัวใหญ่ (Echo / ร่างใหญ่ของไรโด ฮิคารุ) นับจากขอบตัวทุกช่อง ตรงกับ server Board.nearShop(boxOf)
   const boxOfP = (p) => ({ x: p.pos.x, y: p.pos.y, size: p.size || 1 }); // ตัวใหญ่ = กล่อง (ระยะนับจากขอบตัว)
@@ -509,15 +520,15 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
     // จอคอม (ระบบกระดาน): สกิลที่มีระยะ → เลือกเป้า/ทิศบนกระดานก่อน · self → ใช้ทันที (GRID_PLAN §7.2)
     if (vp.w >= 768) {
       // ปุ่มที่ "ทำงานอยู่" (skillPub active — วาเลนไทน์ในมิติหลบสายตา: กด = ออก) ใช้ทันที ไม่เลือกเป้า
-      if (ch?.[tier]?.active) { socket.emit("useSkill", { tier }); return; }
+      if (ch?.[tier]?.active) { emitSkill({ tier }); return; }
       const kind = ch?.[tier]?.area?.kind || "self";
       if (kind === "target" || kind === "aoe" || kind === "line" || kind === "tile") { setPickReq({ kind: "skill", tier }); return; }
-      socket.emit("useSkill", { tier });
+      emitSkill({ tier });
       return;
     }
     // โอเบรอน (ฤดูร้อน) สกิลรอง/ท่าไม้ตาย: เข้าโหมดเลือกเป้าหมายกลาง (เลือกตัวเองได้)
     if (ch?.id === "oberon_summer" && (tier === "secondary" || tier === "ultimate")) { setGiftSel({ tier, anyone: true, name: ch[tier]?.name }); return; }
-    socket.emit("useSkill", { tier });
+    emitSkill({ tier });
   };
   // ป๊อปอัปยืนยันก่อนใช้สกิล (patch UX): กดช่องสกิล -> ถามยืนยันก่อนเสมอ ค่อยเรียก skill(tier) จริงตอนกด "ใช้งาน"
   //  เก็บข้อมูลสกิล/ลำดับ/แต้มที่ใช้จริง (หลังหักส่วนลด) ไว้โชว์ในป๊อปอัป — ยกเลิกแล้วไม่มีอะไรเกิดขึ้น
@@ -549,7 +560,7 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
     setChoiceOpen(null);
     const a = c.area || { kind: "self" };
     if (a.kind === "target" || a.kind === "aoe" || a.kind === "line" || a.kind === "tile") { setPickReq({ kind: "skill", tier, form: c.key, area: a, name: c.name }); return; }
-    socket.emit("useSkill", { tier, form: c.key });
+    emitSkill({ tier, form: c.key });
   };
   //  ถ้าผู้เล่นปิด "ยืนยันสกิล" จากหน้าโต๊ะรวมผู้เล่น -> ข้ามป๊อปอัป ใช้สกิลทันทีที่กดช่อง
   // อินุอิ Start Up: เสียง axel_startUp_soundeffect เริ่มพร้อมเพลงตอนนับ 10 วิ (ทุกคนได้ยิน) · พักพร้อมนาฬิกา (ฉากตี/คลิป)
@@ -612,7 +623,7 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
     // เวอจิล: ฟันรัว — ฟันเป้าเดิม/ศัตรูคนเดียวที่ติดตัวทันที ไม่ยืนยัน ไม่เลือกเป้า (หน้าต่างเวลาคอมโบสั้น)
     if (me?.vergil && (tier === "basic" || tier === "secondary") && vp.w >= 768) {
       const tid = vergilQuickTarget(me, state.players);
-      if (tid) { clickSound(); socket.emit("useSkill", { tier, targets: [tid] }); return; }
+      if (tid) { clickSound(); emitSkill({ tier, targets: [tid] }); return; }
     }
     // Ophy: ปรุงยา = เปิดกระเป๋าวิเศษ (ปรุง/เรียง/ดื่ม/ให้ ทำในกระเป๋า)
     if (me?.ophy?.call && tier === "basic" && vp.w >= 768) { setOphyOpen(true); return; }
@@ -673,14 +684,14 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
       // area.count (เซลิน: จับคู่สลับ 2 คน) = เลือกให้ครบก่อนส่ง (onPick ได้ array) · เซลินสลับ/จับคู่ = ไม่ใช่ตัวเอง ไม่ใช่ตัว 2×2 ขึ้นไป
       const count = Math.max(1, a.count | 0);
       const small = ch?.id === "celine" && (pickReq.form === "swap" || pickReq.form === "pair") ? { allow: (p) => p.id !== me.id && (p.size || 1) <= 1 } : {};
-      if (a.kind === "target") boardPick = { kind: "target", range: [1, a.range || 0], self: !!a.self, count, ...(cells ? { cells, allow: enemyOf } : {}), ...small, label, onPick: (id) => { socket.emit("useSkill", { tier, targets: Array.isArray(id) ? id : [id], ...f }); done(); }, onCancel: done };
-      else if (a.kind === "aoe") boardPick = { kind: "aoe", radius: a.range || 0, square: !!a.square, label, onConfirm: () => { socket.emit("useSkill", { tier, ...f }); done(); }, onCancel: done };
-      else if (a.kind === "line") boardPick = { kind: "line", len: a.len || 1, width: a.width || 1, arc: a.arc || 0, cone: !!a.cone, fan: Number.isFinite(a.fan) ? a.fan : undefined, pad: a.pad | 0, boxes: Array.isArray(a.boxes) ? a.boxes : undefined, label, onPick: (dir) => { socket.emit("useSkill", { tier, dir, ...f }); done(); }, onCancel: done };
+      if (a.kind === "target") boardPick = { kind: "target", range: [1, a.range || 0], self: !!a.self, count, ...(cells ? { cells, allow: enemyOf } : {}), ...small, label, onPick: (id) => { emitSkill({ tier, targets: Array.isArray(id) ? id : [id], ...f }); done(); }, onCancel: done };
+      else if (a.kind === "aoe") boardPick = { kind: "aoe", radius: a.range || 0, square: !!a.square, label, onConfirm: () => { emitSkill({ tier, ...f }); done(); }, onCancel: done };
+      else if (a.kind === "line") boardPick = { kind: "line", len: a.len || 1, width: a.width || 1, arc: a.arc || 0, cone: !!a.cone, fan: Number.isFinite(a.fan) ? a.fan : undefined, pad: a.pad | 0, boxes: Array.isArray(a.boxes) ? a.boxes : undefined, label, onPick: (dir) => { emitSkill({ tier, dir, ...f }); done(); }, onCancel: done };
       // เลือกช่องบนกระดาน (Ice Spike — วางน้ำแข็ง/หนาม/คุก) · dir = ทิศผลักเฉพาะวางหนามทับคน
       //  orient = แนวกำแพงน้ำแข็งของเซลิน (place "wall" · "h" | "v")
       //  place "list" = ช่องที่เลือกได้มาจาก server (area.tiles มุมบนซ้าย · foot = ขนาดกรอบ — กล่องของลาพลัส 2×2)
       //  place "list" + count (ลอว์: Shambles / Shamble เลือก 2 อย่าง) = เลือกครบแล้วส่ง tiles ทีเดียว
-      else if (a.kind === "tile") boardPick = { kind: "tile", range: a.range || 0, place: a.place || "any", square: a.square || 0, rect: a.rect || null, band: a.band || 0, blast: a.blast || 0, ...(a.place === "list" ? { tiles: Array.isArray(a.tiles) ? a.tiles : [], foot: Math.max(1, a.foot | 0), count } : {}), label, onPick: (tile, dir, orient) => { socket.emit("useSkill", { tier, ...(Array.isArray(tile) ? { tiles: tile } : { tile }), ...(dir ? { dir } : {}), ...(orient ? { orient } : {}), ...f }); done(); }, onCancel: done };
+      else if (a.kind === "tile") boardPick = { kind: "tile", range: a.range || 0, place: a.place || "any", square: a.square || 0, rect: a.rect || null, band: a.band || 0, blast: a.blast || 0, ...(a.place === "list" ? { tiles: Array.isArray(a.tiles) ? a.tiles : [], foot: Math.max(1, a.foot | 0), count } : {}), label, onPick: (tile, dir, orient) => { emitSkill({ tier, ...(Array.isArray(tile) ? { tiles: tile } : { tile }), ...(dir ? { dir } : {}), ...(orient ? { orient } : {}), ...f }); done(); }, onCancel: done };
     } else if (pickReq.kind === "ride") {
       // ยูนะ: ขอขี่คนที่อยู่ติดกัน (server/ride.js) — เจ้าของคนนั้นต้องกดยินยอม
       boardPick = { kind: "target", range: [1, 1], allow: (p) => p.id !== me.id && !p.ride && !p.summon && (p.size || 1) <= 1 && !(state.players || []).some((o) => o.ride === p.id), label: "ขี่", onPick: (id) => { socket.emit("rideAsk", { targetId: id }); done(); }, onCancel: done };
@@ -734,7 +745,7 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
     }
   }
   const pickGift = (id) => {
-    socket.emit("useSkill", { tier: giftSel.tier, targets: [id], item: giftSel.item });
+    emitSkill({ tier: giftSel.tier, targets: [id], item: giftSel.item });
     setGiftSel(null);
   };
   useEffect(() => {
@@ -1020,8 +1031,9 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
   //  ความกว้างฐานขั้นต่ำ 1376 = ซ้าย+กลาง+ขวาเรียงได้ไม่ชนกัน (จอแคบ/4:3 จึงย่อตามความกว้าง)
   const hudZ = Math.min(1.6, Math.max(0.6, Math.min(vp.h / 810, vp.w / 1376)));
   const inBoardTurn = phase === "ORDER" || phase === "ACTION" || phase === "ATTACKING";
-  // HUD แยกตามช่วง: ช่วงจั่ว = เหลือแค่ไพ่/แต้ม/จั่ว-พอ · ตาเรา = สกิล + ช่องคำสั่ง · อื่นๆ = ดูอย่างเดียว (คนที่กำลังเดินแสดงที่บนกลางแล้ว — ไม่ซ้ำข้างล่าง)
-  const hudMode = phase === "PLAYING" ? "draw" : myTurn ? "turn" : "watch";
+  // HUD แยกตามช่วง: ตาเรา = สกิล + ช่องคำสั่ง · อื่นๆ = ดูอย่างเดียว (คนที่กำลังเดินแสดงที่บนกลางแล้ว — ไม่ซ้ำข้างล่าง)
+  //  ระบบการ์ดใหม่: ไม่มีช่วงจั่ว — มือการ์ด (HandDock) อยู่กลาง HUD ตลอด
+  const hudMode = myTurn ? "turn" : "watch";
   // ---------- ระบบคู่: ปุ่มเลือกตัว (รูปเล็ก 2 ตัวเหนือรูปหลัก) · กดอีกตัว = กระจกเงา (useSkill basic) ----------
   const duoDone = new Set((state.duo && state.duo.done) || []);
   const mirrorLocked = !!(me?.skillLocks?.basic?.locked);
@@ -1034,7 +1046,7 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
     done: duoDone.has(u.id),
     dead: !u.alive,
     onClick: rtStop ? (u.id !== me?.id && u.alive && u.pos ? () => { clickSound(); setRtSel(u.id); } : null) // จุดพัก: สลับตัวได้เลย ไม่ใช่สกิล
-      : canSwitchTo(u) ? () => { clickSound(); socket.emit("useSkill", { tier: "basic" }); } : null,
+      : canSwitchTo(u) ? () => { clickSound(); emitSkill({ tier: "basic" }); } : null,
   })) : null;
   // ปุ่มหลายตัวเลือก: ตัวเลือกนี้ใช้ได้ตอนนี้ไหม (แต้ม · โควตา · มีเป้าในระยะ · ล็อก)
   const choiceOk = (c) => !c.locked && !c.active && (me?.skillPoints || 0) >= (c.cost || 0) && (!(c.ember > 0) || (me?.shinra?.ember || 0) >= c.ember) && (!me?.skillUsed || choiceFree(c)) && !noTargetInRange(c.area);
@@ -1044,6 +1056,7 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
     if (canto && !cantoTier(tier)) return true; // เดินต่อหลังจบตา: เหลือแค่ปุ่มพื้นฐาน (เซลิน ดาบเล็ก: เดินกับรออย่างเดียว · เอมิลิโกะ: สลับอาวุธได้)
     if (me?.inui?.opened && tier === "basic") return false; // Faiz Phone: เปิดเครื่องได้เสมอในตาตัวเอง · รหัสตรวจในเครื่อง
     if (s?.active) return false; // ทำงานอยู่ (กด = ออก · ไม่กินโควตา)
+    if (strikeTier(tier) && handEmpty) return true; // ระบบการ์ดใหม่: สกิลที่ทิ้งการ์ด + มือว่าง = กดไม่ได้
     if (s?.choices) return s.browse ? !s.choices.length : !s.choices.some(choiceOk); // browse = เปิดดูตัวเลือกได้เสมอ (โรลันด์: มือการ์ด) · ตัวที่ใช้ไม่ได้จางอยู่ในแผง
     if (tier === "basic") return (me.skillUsed && !basicFree && !giftFree("basic") && !duoMirror) || muimiBasicLocked || noTargetInRange(s?.area);
     if (tier === "ultimate") return (me.skillUsed && !giftFree("ultimate")) || muimiUltLocked || noTargetInRange(s?.area);
@@ -1071,7 +1084,7 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
         </button>
       </div>}
       {!rtTravel && !(NEW_HUD && !(state.world === "eos" && state.board)) && <div className="deck-drawer" data-eos={state.world === "eos" && state.board ? "true" : undefined} data-open={deckTab ? "true" : "false"} data-away={fcOpen || (!!state.board && phase === "ATTACKING") ? "true" : "false"}>
-        <div className="deck-drawer-pile"><DeckPile hostRef={deckRef} size="md" onClick={() => setDeckOpen(true)} /></div>
+        <div className="deck-drawer-pile"><DeckPile hostRef={deckRef} size="md" count={state.deckCount} discard={state.discardCount} onClick={() => setDeckOpen(true)} /></div>
         {state.world === "eos" && state.board && (
           <div className="deck-drawer-extra">
             <button type="button" aria-label="แผนที่" tabIndex={deckTab ? 0 : -1} onClick={() => { clickSound(); setEosMapOpen(true); }}>
@@ -1084,7 +1097,7 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
           <span className="deck-drawer-ico" aria-hidden="true" /><span className="deck-drawer-arrow" aria-hidden="true">{deckTab ? "◂" : "▸"}</span>
         </button>
       </div>}
-      {deckOpen && <DeckLedgerModal ledger={state.deckLedger || []} onClose={() => setDeckOpen(false)} />}
+      {deckOpen && <DeckLedgerModal ledger={state.deckLedger || []} deckCount={state.deckCount} discardCount={state.discardCount} onClose={() => setDeckOpen(false)} />}
       {eosMapOpen && state.world === "eos" && <EosMap state={state} onClose={() => setEosMapOpen(false)} />}
       {eosGuideOpen && state.world === "eos" && <EosGuide onClose={() => setEosGuideOpen(false)} />}
       {eosSitOpen && state.world === "eos" && <EosSituation state={state} onClose={() => setEosSitOpen(false)} />}
@@ -1191,43 +1204,51 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
             />
           }
           mode={hudMode}
-          center={rtTravel ? <span /> : hudMode !== "draw" && ch?.basic?.book ? (
-            // เจ้าหญิง Echo: สมุดไดอารี่กลาง HUD แทนช่องสกิลพื้นฐาน
-            <DiaryCenter skill={ch.basic} disabled={hudMode !== "turn" || slotOff("basic")} cooldown={giftCd("basic")} onOpen={() => requestSkillUse("basic", ch.basic, "พื้นฐาน", ch.basic.cost)} />
-          ) : hudMode === "draw" ? (
-            <DrawDock
-              cards={hand.cards}
-              score={hand.score}
-              busted={hand.busted}
-              handRef={selfHandRef}
-              draw={{
-                disabled: state.deckEmpty || !(phase === "PLAYING" && handAlive && !done) || hand.atCap || noDraw,
-                onClick: () => { clickSound(); socket.emit("hit"); },
-              }}
-              stand={{
-                done: !!hand.locked,
-                disabled: !(phase === "PLAYING" && handAlive && !done),
-                onClick: () => { clickSound(); setColorPick(null); socket.emit("lock"); },
-              }}
-              bag={{ items: hand?.inventory || [], slots: hand?.bagSlots || me?.bagSlots || state.bagSlots || 5, hot: drawHot, onClick: () => { clickSound(); setColorPick(null); setBagOpen(true); } }}
-              pick={pickLive ? {
-                card: colorPick.card,
-                onCard: (i) => { clickSound(); setColorPick((cp) => cp && { ...cp, card: cp.card === i ? null : i }); },
-                onColor: (color) => { clickSound(); socket.emit("useDrawItem", { uid: colorPick.uid, cardIndex: colorPick.card, color }); setColorPick(null); },
-              } : null}
-            />
-          ) : <span />}
+          center={rtTravel ? <span /> : (() => {
+            // ระบบการ์ดใหม่: มือการ์ดถาวร (hud/HandDock.jsx) · เจ้าหญิง Echo = สมุดไดอารี่วางคู่ข้างมือ
+            const dock = hand && hand.holdsCards !== false ? (
+              <HandDock
+                cards={hand.cards}
+                speed={hand.speed != null ? hand.speed : hand.score}
+                bustNext={!!hand.bustNext}
+                jokerNext={!!hand.jokerNext}
+                cardSets={hand.cardSets}
+                takeCard={hand.takeCard !== false}
+                canTake={hand.canTake !== false && handAlive}
+                cardTaken={!!hand.cardTaken}
+                setOptions={Array.isArray(hand.setOptions) ? hand.setOptions : []}
+                myTurn={cardTurn}
+                handRef={selfHandRef}
+                sel={cardSel}
+                onSelect={(i) => { clickSound(); setCardSel(i); }}
+                onTake={(on) => { clickSound(); socket.emit("setTakeCard", { on }); }}
+                onSet={(color, indices) => { clickSound(); socket.emit("useCardSet", { color, indices }); }}
+                paint={pickLive ? {
+                  card: colorPick.card,
+                  onCard: (i) => { clickSound(); setColorPick((cp) => cp && { ...cp, card: cp.card === i ? null : i }); },
+                  onColor: (color) => { clickSound(); socket.emit("useDrawItem", { uid: colorPick.uid, cardIndex: colorPick.card, color }); setColorPick(null); },
+                  onCancel: () => { clickSound(); setColorPick(null); },
+                } : null}
+                compact={!!ch?.basic?.book}
+              />
+            ) : null;
+            const diary = ch?.basic?.book ? (
+              <DiaryCenter skill={ch.basic} disabled={hudMode !== "turn" || slotOff("basic")} cooldown={giftCd("basic")} onOpen={() => requestSkillUse("basic", ch.basic, "พื้นฐาน", ch.basic.cost)} />
+            ) : null;
+            if (diary && dock) return <div className="hd-pair">{diary}{dock}</div>;
+            return diary || dock || <span />;
+          })()}
           // ตาแทรก รอเดี๋ยว!!! ของนารุโฮโดะ (state.holdIt): แถบ 待った! วางแทนแถวสกิล/คำสั่ง — เหลือปุ่มกระเป๋า
           right={hudMode === "turn" && !state.holdIt ? (
             <HudCommand
               skills={
                 <>
                   {/* ยูกิ มุโต้: ช่องพื้นฐาน/รองย้ายไปอยู่ในมือการ์ด (YugiHand — กองเด็ค = ดรอว์ · การ์ด = เปิดใช้/ทิ้ง) */}
-                  {ch?.basic && !ch.basic.book && !me.yugi?.hand && <SkillSlot variant="hud" label="พื้นฐาน" tier="basic" skill={ch?.basic} points={me.skillPoints} rangeLabel={areaText(ch?.basic?.area)} disabled={slotOff("basic")} onUse={requestSkillUse} cooldown={giftCd("basic")} ammo={isMuimi ? me.muimiEmergencyUses : me.inui?.opened ? me.inui.ammo : undefined} />}
+                  {ch?.basic && !ch.basic.book && !me.yugi?.hand && <SkillSlot variant="hud" label="พื้นฐาน" tier="basic" skill={ch?.basic} points={me.skillPoints} rangeLabel={areaText(ch?.basic?.area)} card={strikeTier("basic")} disabled={slotOff("basic")} onUse={requestSkillUse} cooldown={giftCd("basic")} ammo={isMuimi ? me.muimiEmergencyUses : me.inui?.opened ? me.inui.ammo : undefined} />}
                   {me.kazuma
                     ? <BladeRouzerSlot kazuma={me.kazuma} skill={ch?.secondary} disabled={slotOff("secondary")} onOpen={() => requestSkillUse("secondary", ch?.secondary, "รอง", ch?.secondary?.cost)} />
-                    : ch?.secondary && !me.yugi?.hand && <SkillSlot variant="hud" label="รอง" tier="secondary" skill={ch?.secondary} points={me.skillPoints} rangeLabel={areaText(ch?.secondary?.area)} disabled={slotOff("secondary")} onUse={requestSkillUse} cooldown={giftCd("secondary")} ammo={me.sliver?.form === "banagher" && !me.sliver.unicornLeft ? me.sliver.ammo : undefined} />}
-                  {ch?.ultimate && <SkillSlot variant="hud" label="ท่าไม้ตาย" tier="ultimate" skill={ch?.ultimate} points={me.skillPoints} rangeLabel={areaText(ch?.ultimate?.area)} disabled={slotOff("ultimate")} onUse={requestSkillUse} cooldown={muimiUltCd || giftCd("ultimate")} />}
+                    : ch?.secondary && !me.yugi?.hand && <SkillSlot variant="hud" label="รอง" tier="secondary" skill={ch?.secondary} points={me.skillPoints} rangeLabel={areaText(ch?.secondary?.area)} card={strikeTier("secondary")} disabled={slotOff("secondary")} onUse={requestSkillUse} cooldown={giftCd("secondary")} ammo={me.sliver?.form === "banagher" && !me.sliver.unicornLeft ? me.sliver.ammo : undefined} />}
+                  {ch?.ultimate && <SkillSlot variant="hud" label="ท่าไม้ตาย" tier="ultimate" skill={ch?.ultimate} points={me.skillPoints} rangeLabel={areaText(ch?.ultimate?.area)} card={strikeTier("ultimate")} disabled={slotOff("ultimate")} onUse={requestSkillUse} cooldown={muimiUltCd || giftCd("ultimate")} />}
                 </>
               }
               attack={me?.ophy?.call
@@ -1240,7 +1261,7 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
                     if (me.ophy.calc) { const on = !ophyAuto; setOphyAuto(on); setPickReq(on && ok ? { kind: "action", key: "ophy:throw" } : null); return; }
                     setPickReq(picking ? null : { kind: "action", key: "ophy:throw" });
                   } }; })()
-                : { disabled: canto || !!state.action?.noStrike || !attackables.length, targets: attackables.length, onClick: () => { clickSound(); setAtkSignal((n) => n + 1); } }}
+                : { disabled: canto || !!state.action?.noStrike || !attackables.length || handEmpty, targets: attackables.length, onClick: () => { clickSound(); setAtkSignal((n) => n + 1); } }}
               shops={canto ? null : nearShops.map((sh) => ({ id: sh.id, kind: sh.kind, name: sh.name || shopName(sh.kind), onClick: () => viewShop(sh) }))}
               ride={rideNear && !canto ? { disabled: !!state.action?.locked || !!state.rideAsk, onClick: () => { clickSound(); setPickReq({ kind: "ride" }); } } : null}
               drop={me && (state.players || []).some((p) => p.alive && p.ride === me.id) ? { onClick: () => { clickSound(); socket.emit("rideDrop"); } } : null}
@@ -1261,7 +1282,7 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
               bag={{
                 onClick: () => { clickSound(); setBagOpen(true); },
                 items: me?.inventory || [], slots: me?.bagSlots || state.bagSlots || 5,
-                hot: !canto && (me?.inventory || []).some((it) => it.type === "battery" && (it.charge || 0) > 0) && (me?.skillPoints || 0) < (me?.maxSkill || 0),
+                hot: drawHot || (!canto && (me?.inventory || []).some((it) => it.type === "battery" && (it.charge || 0) > 0) && (me?.skillPoints || 0) < (me?.maxSkill || 0)),
               }}
               undo={{ disabled: !(state.action && state.action.moved && !state.action.locked), onClick: () => { clickSound(); socket.emit("undoMove"); } }}
               end={{ disabled: false, onClick: () => { clickSound(); setPickReq(null); socket.emit("endAction"); } }}
@@ -1270,8 +1291,9 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
         />
       )}
 
-      {/* ---------- อนิเมชันเปลี่ยนเฟส ---------- */}
-      {scene?.kind === "draw" && (state.board ? <PhaseCall key={scene.id} round={state.roundNumber} /> : <DrawCall key={scene.id} />)}
+      {/* ---------- ระบบการ์ดใหม่: เอฟเฟกต์การ์ด (ไพ่แตก · 21 · ชุดสี · K/Q/Joker) ---------- */}
+      {!rtTravel && <CardFxLayer fx={state.cardFx} mine={!!state.cardFx && !!hand && (state.cardFx.id === hand.id || (() => { const u = state.players.find((q) => q.id === state.cardFx.id); return !!u && sameSide(u, hand); })())}
+        who={state.cardFx ? state.players.find((q) => q.id === state.cardFx.id) || null : null} lowQ={lowQ} />}
 
       {/* ---------- overlay ที่ใช้ร่วมกับมือถือ (ฉากตีวาดบนกระดานแทน AttackFx) ---------- */}
       <OverlayLayer boardFx phase={phase} attack={state.attack} csSkipped={csSkipped} flash={flash} notice={notice} cycleFx={scene?.kind === "cycle" ? { ...scene.data, id: scene.id } : null} />
@@ -1318,7 +1340,7 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
         </div>
       )}
       {hkForms && me?.hikaru && (
-        <HikaruForms hikaru={me.hikaru} onClose={() => setHkForms(false)} onPick={(form) => { setHkForms(false); socket.emit("useSkill", { tier: "basic", form }); }} />
+        <HikaruForms hikaru={me.hikaru} onClose={() => setHkForms(false)} onPick={(form) => { setHkForms(false); emitSkill({ tier: "basic", form }); }} />
       )}
       {kzOpen && me?.kazuma && ch?.secondary?.choices && (
         <BladeRouzerPanel
@@ -1327,7 +1349,7 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
           points={me.skillPoints}
           isOk={choiceOk}
           onClose={() => setKzOpen(false)}
-          onPick={(c) => socket.emit("useSkill", { tier: "secondary", form: c.key })}
+          onPick={(c) => emitSkill({ tier: "secondary", form: c.key })}
         />
       )}
       {/* Ophy: เปิดกระเป๋าวิเศษดูช่วงจั่ว/ตาคนอื่น (ตาตัวเองเปิดจากช่องปรุงยา) */}
@@ -1344,7 +1366,7 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
           teamMode={state.gameMode === "duo" || state.gameMode === "trio" || state.gameMode === "eos" || !!state.roadtrip}
           canAct={myTurn && !canto}
           onClose={() => setOphyOpen(false)}
-          onBrew={(refs) => socket.emit("useSkill", { tier: "basic", form: `brew:${refs.join(",")}` })}
+          onBrew={(refs) => emitSkill({ tier: "basic", form: `brew:${refs.join(",")}` })}
           onSort={(arr) => socket.emit("charAction", { key: `ophy:sort:${arr}` })}
           onDrink={(ref, k) => { if (k === "warp") { setOphyOpen(false); setPickReq({ kind: "ophyWarp", ref }); } else socket.emit("charAction", { key: `ophy:drink:${ref}` }); }}
           onGive={(ref, mateId) => socket.emit("charAction", { key: `ophy:give:${ref}:${mateId}` })}
@@ -1352,13 +1374,13 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
         />
       )}
       {phoneOpen && me?.inui && (
-        <FaizPhone inui={me.inui} points={me.skillPoints || 0} skillUsed={!!me.skillUsed} onClose={() => setPhoneOpen(false)} onDial={(form) => socket.emit("useSkill", { tier: "basic", form })} />
+        <FaizPhone inui={me.inui} points={me.skillPoints || 0} skillUsed={!!me.skillUsed} onClose={() => setPhoneOpen(false)} onDial={(form) => emitSkill({ tier: "basic", form })} />
       )}
       {bakeOpen && me?.kenzo && (
-        <BakeMagnum kenzo={me.kenzo} onClose={() => setBakeOpen(false)} onFire={(form) => socket.emit("useSkill", { tier: "basic", form })} />
+        <BakeMagnum kenzo={me.kenzo} onClose={() => setBakeOpen(false)} onFire={(form) => emitSkill({ tier: "basic", form })} />
       )}
       {kzEvolve && me?.kazuma && (
-        <EvolutionScene onClose={() => setKzEvolve(false)} onDone={() => socket.emit("useSkill", { tier: "basic", form: "evolution" })} />
+        <EvolutionScene onClose={() => setKzEvolve(false)} onDone={() => emitSkill({ tier: "basic", form: "evolution" })} />
       )}
       {/* เจ้าหญิง Echo: ไดอารี่ความทรงจำ = สมุดเลือกตัวละคร (skill.book จาก characters/echo.js) */}
       {choiceOpen && ch?.[choiceOpen.tier]?.choices && ch[choiceOpen.tier].book && (

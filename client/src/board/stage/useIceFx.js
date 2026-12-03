@@ -72,7 +72,7 @@ export default function useIceFx(ctx) {
         { kind: "float", x: at.x, y: at.y - 0.6, text: "ตกรอบ", color: "#ff8f8f", size: 24, z: lowQ ? 2.4 : 1.5 },
         { kind: "deathBoom", x: at.x, y: at.y, size: sizeOfP(t), img: t.img, color: t.color, name: t.name },
       ]);
-      playSfx("death_boom");
+      playSfx("death_pipe"); // ตกรอบ = เสียงท่อเหล็กตก (ผู้ใช้สั่ง 2026-12-03 แทนเสียงระเบิด)
       if (!lowQ) setShake((n) => n + 1);
       setIceGhosts((g) => { if (!g[id]) return g; const n = { ...g }; delete n[id]; return n; });
     };

@@ -17,7 +17,7 @@ function makePlayer(overrides = {}) {
     teamId: null,
     modeVote: null,
     position: uid,
-    cards: [],
+    cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false,
     locked: false,
     busted: false,
     result: null,

@@ -36,7 +36,7 @@ function player(characterId, over = {}) {
   const id = `dup${++uid}`;
   const p = Object.assign({
     id, name: id, characterId, alive: true, position: uid, hp: 20, armor: 0, shield: 0, gold: 0,
-    skillPoints: 4, gainedSkill: 0, cards: [], statuses: {}, statusAmt: {}, cutsceneShown: {}, seen: {},
+    skillPoints: 4, gainedSkill: 0, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {}, cutsceneShown: {}, seen: {},
     inventory: [], wasAttacked: false, busted: false,
   });
   if (characterId === 'muimi') muimi.resetCombat(p);
@@ -117,12 +117,12 @@ function board(list, mode = 'ffa') {
   for (const id of Object.keys(engine.players)) delete engine.players[id];
   list.forEach(([id, characterId, , , teamId], i) => {
     engine.players[id] = {
-      id, name: id, position: i + 1, characterId, alive: true, connected: true, cards: [], statuses: {}, statusAmt: {},
+      id, name: id, position: i + 1, characterId, alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {},
       seen: {}, cutsceneShown: {}, inventory: [], teamId: teamId || null,
     };
   });
   engine.setGameMode(mode);
-  engine.startMatch();
+  engine.startMatch(); require("../cardHelper").stockHands();
   engine.clearPhaseTimer();
   engine.setJourneyArea(1);
   engine.setCycleShift(0);

@@ -3,12 +3,12 @@
 //  แถบ dev ลอยซ้ายกลางจอ (ไม่บังแถบบน/แถบลำดับเดิน/HUD ล่าง) ใช้สลับฉาก — ทุกค่าเขียนกลับลง URL ให้รีโหลดแล้วได้ฉากเดิม
 //
 //  พารามิเตอร์ URL:
-//   scn = playing | order | my | moved | other | attack | collide | region
+//   scn = order | my | moved | other | attack | collide | region
 //         (region = ตาเรา ที่ภูมิภาค area (ค่าเริ่ม VI) กลางคืน)
 //   area = 1..7 · night=1 · lowq=1 · team=1 (โหมด duo) · shop=1 (ร้านอยู่ติดเรา) · bar=0 (ซ่อนแถบ dev)
-//   drawer=1 = กดเปิดลิ้นชักสถานะให้หลังโหลด · measure=1 = วัดกล่อง HUD
+//   drawer=1 = กดเปิดลิ้นชักสถานะให้หลังโหลด · measure=1 = วัดกล่อง HUD · cardfx=21/bust/red/…/joker (&fxwho=p1) = เอฟเฟกต์การ์ด
 //
-//  socket.emit ถูกแทนชั่วคราว (คืนของเดิมตอน unmount): hit / lock / move / undoMove / endAction / attack /
+//  socket.emit ถูกแทนชั่วคราว (คืนของเดิมตอน unmount): setTakeCard / useCardSet / useDrawItem / move / undoMove / endAction / attack /
 //   useSkill / buyShopItem / dropItem / useInventoryItem จำลองผลในหน้า · ตัวอื่นแค่ log ลง console ไม่ส่งไป server
 import { useEffect, useRef, useState } from "react";
 import Game from "../Game";
@@ -21,7 +21,7 @@ const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"];
 
 function readOpts() {
   const q = new URLSearchParams(location.search);
-  const raw = q.get("scn") || "playing";
+  const raw = q.get("scn") || "my";
   const region = raw === "region";
   const area = Math.min(7, Math.max(1, Number(q.get("area")) || (region ? 6 : 1)));
   return {
@@ -172,6 +172,15 @@ export default function GamePreview() {
     return () => clearTimeout(t);
   }, [atkId, atkMs]);
 
+  // ?cardfx=21|bust|red|blue|green|yellow|king|queen|joker (&fxwho=p1 = ของคนอื่น) = เล่นเอฟเฟกต์การ์ด (state.cardFx) ทุก 3 วิ
+  useEffect(() => {
+    const kind = NARU_Q.get("cardfx");
+    if (!kind) return undefined;
+    const who = NARU_Q.get("fxwho") || "p0";
+    const fire = () => setState((s) => ({ ...s, cardFx: { seq: ((s.cardFx && s.cardFx.seq) || 0) + 1, id: who, kind } }));
+    const t = setTimeout(fire, 1500), iv = setInterval(fire, 3000);
+    return () => { clearTimeout(t); clearInterval(iv); };
+  }, []);
   useEffect(() => {
     if (NARU_Q.get("toast") !== "1") return undefined;
     const t = setTimeout(() => setState((s) => ({ ...s, _naruNew: true })), 3000);

@@ -28,13 +28,13 @@ function setup(n = 2) {
   for (let i = 0; i < n; i++) {
     engine.players['p' + i] = {
       id: 'p' + i, name: 'P' + i, position: i + 1, characterId: 'dummy', alive: true, connected: true,
-      cards: [], statuses: {}, statusAmt: {}, seen: {}, inventory: [], teamId: 'A', teamConfirmed: true,
+      cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {}, seen: {}, inventory: [], teamId: 'A', teamConfirmed: true,
     };
   }
   engine.setGameMode('moon');
   match.world = 'moon';
   Moon.setAiDelay(0);
-  engine.startMatch();
+  engine.startMatch(); require("./cardHelper").stockHands();
   engine.clearPhaseTimer();
   return engine.players;
 }
@@ -55,7 +55,7 @@ test.after(() => {
 
 test('โหวตสนามดวงจันทร์: มีโหมดเดียว moon · ไม่ข้ามสนาม · โหวตครบ = เข้าแมตช์ทีม A ทันที', () => {
   for (const id of Object.keys(engine.players)) delete engine.players[id];
-  engine.players.p0 = { id: 'p0', name: 'P0', position: 1, characterId: 'dummy', alive: true, connected: true, cards: [], statuses: {}, statusAmt: {}, seen: {}, inventory: [], ready: true };
+  engine.players.p0 = { id: 'p0', name: 'P0', position: 1, characterId: 'dummy', alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {}, seen: {}, inventory: [], ready: true };
   const opts = lobby.modeVoteSummary();
   assert.deepEqual(opts.filter((o) => o.world === 'moon').map((o) => o.mode), ['moon']);
   assert.ok(!opts.some((o) => o.world !== 'moon' && o.mode === 'moon'));

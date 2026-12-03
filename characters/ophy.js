@@ -840,20 +840,25 @@ module.exports = {
   },
   // ต้นเทิร์น: ช่องพลังงานธาตุใหม่ 2 จุด
   onRoundStartTick(engine, p) { if (isOphy(p)) rollNodes(engine, p); },
-  // เปิดไพ่แล้ว (ต้นลำดับเดิน): ไพ่สีของเทิร์นนี้ → วัตถุดิบ
+  // ต้นลำดับเดิน: คู่สีในมือ → วัตถุดิบ
+  //  ระบบการ์ดใหม่ (มือสะสมข้ามเทิร์น — ผู้ใช้ตัดสิน 2026-12-03): การ์ดใบหนึ่งนับเป็นคู่ได้ครั้งเดียว (ป้าย c.ophy) · เทิร์นหลังไพ่แตก (รอสตัน) = วิญญาณ
   onOrderBegin(engine) {
     for (const p of Object.values(engine.players)) {
       if (!passiveOn(p) || !p.alive) continue;
-      const cards = Array.isArray(p.cards) ? p.cards : [];
-      if (!cards.length) continue;
-      const count = (c) => cards.filter((x) => x && x.color === c).length;
+      const cards = (Array.isArray(p.cards) ? p.cards : []).filter((x) => x && !x.special && !x.ophy);
       const got = {};
       const add = (m, n) => { const g = addMat(st(p), m, n); if (g) got[m] = (got[m] || 0) + g; };
-      for (let i = 0; i < Math.floor(count("green") / 2); i++) add("herb", 1);
+      const pairs = (color) => {
+        const list = cards.filter((x) => x.color === color);
+        const n = Math.floor(list.length / 2);
+        for (const c of list.slice(0, n * 2)) c.ophy = true;
+        return n;
+      };
+      for (let i = 0, n = pairs("green"); i < n; i++) add("herb", 1);
       // ไพ่ฟ้า 2 ใบ หรือ ไพ่แดง 2 ใบ = ลูกแก้วธาตุ 1 ชิ้น (ปรับสมดุล 2026-11-24 · เดิมฟ้าอย่างเดียว 1–2)
-      for (let i = 0; i < Math.floor(count("blue") / 2) + Math.floor(count("red") / 2); i++) add("orb", 1);
-      for (let i = 0; i < Math.floor(count("yellow") / 2); i++) add("crystal", rand(1, 2));
-      if (roll(85)) add(engine.bustedOf(p) ? "spirit" : "water", rand(1, 2));
+      for (let i = 0, n = pairs("blue") + pairs("red"); i < n; i++) add("orb", 1);
+      for (let i = 0, n = pairs("yellow"); i < n; i++) add("crystal", rand(1, 2));
+      if (roll(85)) add(p.bustStunRound === engine.roundNumber ? "spirit" : "water", rand(1, 2));
       if (Object.keys(got).length) {
         markFx(p, { kind: "gain", mats: got });
         engine.log(`🎴 ${p.name} ได้วัตถุดิบจากไพ่ ${Object.entries(got).map(([m, c]) => `${MATS[m].icon}×${c}`).join(" ")}`);

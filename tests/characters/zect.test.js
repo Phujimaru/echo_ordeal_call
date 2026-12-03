@@ -26,10 +26,10 @@ function setup(chars = ["daisuke", "dummy", "dummy"]) {
   chars.forEach((characterId, i) => {
     engine.players[ids[i]] = {
       id: ids[i], name: ids[i], characterId, avatar: 0, ready: true, skillPoints: 0, alive: true, statuses: {}, statusAmt: {},
-      cards: [], inventory: [], cutsceneShown: {}, gold: 0, img: "",
+      cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, inventory: [], cutsceneShown: {}, gold: 0, img: "",
     };
   });
-  engine.startMatch();
+  engine.startMatch(); require("../cardHelper").stockHands();
   engine.clearPhaseTimer();
   const ps = ids.slice(0, chars.length).map((id) => engine.players[id]);
   ps.forEach((p, i) => { p.pos = { x: 2 + i * 3, y: 2 }; p.hp = 7; p.armor = 3; p.skillPoints = 8; });

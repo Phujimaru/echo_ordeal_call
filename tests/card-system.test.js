@@ -1,0 +1,240 @@
+// ระบบการ์ดใหม่ (ผู้ใช้สั่ง 2026-12-03 — UPGRADE_PLAN.md "ระบบการ์ดใหม่ — สเปกลงโค้ด" · server/deck.js)
+//  มือสะสมข้ามเทิร์น · รับการ์ดตอนจบตา · ความเร็ว = แต้มรวม · 21 พอดี = โบนัส · เกิน 21 = แตก · ตี/สกิลทำความเสียหาย = ทิ้งการ์ด
+//  ชุดสี 3 ใบ · K/Q/Joker · กองกลาง + กองทิ้ง
+process.env.JOURNEY_START_SECONDS = '0';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { engine } = require('../server.js');
+const match = require('../server/match');
+const deck = require('../server/deck');
+const { CHAR_BY_ID } = require('../characters');
+
+const blank = (id, characterId, position) => ({
+  id, name: id, position, characterId, alive: true, connected: true, cards: [], statuses: {}, statusAmt: {},
+  seen: {}, cutsceneShown: {}, inventory: [], teamId: null,
+});
+function setup(list = [['A', 'dummy', 3, 7], ['B', 'dummy', 4, 7]]) {
+  for (const id of Object.keys(engine.players)) delete engine.players[id];
+  list.forEach(([id, ch], i) => { engine.players[id] = blank(id, ch, i + 1); });
+  engine.setGameMode('ffa');
+  engine.startMatch();
+  engine.clearPhaseTimer();
+  match.turnOrder = []; match.actorIndex = -1;
+  for (const [id, , x, y] of list) {
+    const p = engine.players[id];
+    p.pos = { x, y }; p.skillPoints = 8; p.skillUsedRound = false; p.shield = 0; p.statuses = {}; p.statusAmt = {};
+    p.hp = engine.maxHpOf(p); p.armor = 0; p.takeCard = false;
+    p.cardSets = { red: 0, yellow: 0, b21: 0 };
+  }
+  match.discardPile = [];
+  return engine.players;
+}
+const c = (value, color = 'red') => ({ value, color });
+const setDeck = (cards) => { match.centralDeck = cards.map((x) => ({ ...x })); };
+
+const saved = { triggerCutscene: engine.triggerCutscene, queueCutscene: engine.queueCutscene, skillFlash: engine.skillFlash };
+test.before(() => { engine.triggerCutscene = () => {}; engine.queueCutscene = () => {}; engine.skillFlash = () => {}; });
+test.after(() => { Object.assign(engine, saved); engine.clearPhaseTimer(); for (const id of Object.keys(engine.players)) delete engine.players[id]; });
+test.afterEach(() => engine.clearPhaseTimer());
+
+test('เริ่มแมตช์: กองกลางใหม่ · ทุกคนได้การ์ด 1 ใบ (ไม่ใช่การ์ดพิเศษ) · เข้าลำดับเดินทันที (ไม่มีช่วงจั่ว)', () => {
+  for (const id of Object.keys(engine.players)) delete engine.players[id];
+  engine.players.A = blank('A', 'dummy', 1);
+  engine.players.B = blank('B', 'dummy', 2);
+  engine.setGameMode('ffa');
+  engine.startMatch();
+  assert.equal(engine.gameState, 'ORDER');
+  for (const p of Object.values(engine.players)) {
+    assert.equal(p.cards.length, 1);
+    assert.ok(!p.cards[0].special);
+  }
+  assert.equal(match.centralDeck.length + match.discardPile.length, 41);
+});
+
+test('รับการ์ดตอนจบตา: ปุ่มสลับ รับ/ไม่รับ · ครั้งเดียวต่อเทิร์น · มือสะสมข้ามเทิร์น', () => {
+  const { A } = setup();
+  A.cards = [c(2)];
+  setDeck([c(3, 'blue'), c(4, 'green')]);
+  A.takeCard = false;
+  deck.endOfOwnTurn(A);
+  assert.equal(A.cards.length, 1, 'ไม่รับ');
+  match.roundNumber++;
+  A.takeCard = true;
+  deck.endOfOwnTurn(A);
+  assert.equal(A.cards.length, 2, 'รับ 1 ใบ');
+  deck.endOfOwnTurn(A);
+  assert.equal(A.cards.length, 2, 'ครั้งเดียวต่อเทิร์น');
+  require('../server/phases/draw.js').dealRound();
+  engine.clearPhaseTimer();
+  assert.equal(A.cards.length, 2, 'ต้นเทิร์นไม่ล้างมือ');
+});
+
+test('ความเร็ว = แต้มรวม · Joker = 21 เทิร์นที่จอง', () => {
+  const { A } = setup();
+  A.cards = [c(5), c(7, 'blue')];
+  assert.equal(deck.speedOf(A), 12);
+  A.jokerRound = match.roundNumber;
+  assert.equal(deck.speedOf(A), 21);
+});
+
+test('21 พอดี: โบนัสทุกสี (พลังโจมตี +1 · ต้านสถานะ 2 · ฟื้นเลือด 1 · แต้มสกิล +2) · มือค้างที่ 21 · รับเพิ่มไม่ได้ · ขึ้นมาใหม่ได้โบนัสอีก', () => {
+  const { A } = setup();
+  A.hp = 3; A.skillPoints = 0;
+  A.cards = [c(10), c(5, 'blue')];
+  A.takeCard = true;
+  setDeck([c(6, 'green')]);
+  deck.endOfOwnTurn(A);
+  assert.equal(deck.scoreOf(A), 21);
+  assert.equal(A.cards.length, 3, 'มือค้างไว้');
+  assert.equal(A.hp, 4);
+  assert.equal(A.skillPoints, 2);
+  assert.equal(A.statuses.resist, 2);
+  assert.equal(A.statusAmt.cardAtkBonus, 1);
+  assert.equal(deck.canTake(A), false, 'ถึง 21 = รับเพิ่มไม่ได้');
+  // ลงจาก 21 แล้วขึ้นใหม่ = โบนัสอีกครั้ง
+  deck.discardCard(A, 2);
+  assert.equal(A.at21, false);
+  A.cards.push(c(6, 'yellow'));
+  deck.resolveHand(A);
+  assert.equal(A.skillPoints, 4);
+});
+
+test('เกิน 21 = แตก: การ์ดลงกองทิ้ง · บัฟเหลือง/แดงหาย · ต้นเทิร์นหน้าสตัน + การ์ดใหม่ 1 ใบ', () => {
+  const { A } = setup();
+  A.cards = [c(10), c(9, 'red'), c(1, 'red')];
+  deck.useColorSet(A, 'red', [0, 1, 2]);
+  assert.equal(A.cardSets.red, 3);
+  A.takeCard = true;
+  setDeck([c(5, 'blue')]);
+  deck.endOfOwnTurn(A);
+  assert.equal(A.cards.length, 0);
+  assert.equal(A.cardSets.red, 0, 'บัฟแดงหาย');
+  assert.equal(A.statusAmt.cardAtkBonus, 0);
+  assert.equal(match.discardPile.length, 4);
+  require('../server/phases/draw.js').dealRound();
+  engine.clearPhaseTimer();
+  assert.equal(A.cards.length, 1, 'ได้การ์ดใหม่');
+  assert.ok(A.statuses.stun >= 1);
+  assert.notEqual(engine.turnOrder.indexOf('A'), -1);
+});
+
+test('โจมตีปกติ: ทิ้งการ์ดใบที่เลือก · มือว่างตีไม่ได้', () => {
+  const { A, B } = setup();
+  A.cards = [c(3), c(8, 'blue')];
+  engine.setActor('A');
+  assert.equal(engine.attackTarget('A', 'B', 1), true);
+  engine.clearPhaseTimer();
+  assert.deepEqual(A.cards, [c(3)], 'ทิ้งใบที่เลือก (8)');
+  A.cards = [];
+  engine.setActor('A');
+  assert.equal(engine.attackTarget('A', 'B'), false, 'มือว่าง');
+  assert.ok(B.alive);
+});
+
+test('สกิลที่ทำความเสียหาย: ทิ้งการ์ด 1 ใบ · มือว่างใช้ไม่ได้ · สกิลไม่ทำความเสียหายไม่ต้องทิ้ง', () => {
+  const { M, B } = setup([['M', 'midoriya_izuku', 3, 7], ['B', 'dummy', 4, 7]]);
+  const strikeTier = ['basic', 'secondary', 'ultimate'].find((t) => deck.isStrikeSkill(M, t));
+  assert.ok(strikeTier, 'มิโดริยะมีสกิลทำความเสียหาย');
+  M.cards = [];
+  engine.setActor('M');
+  const sp = M.skillPoints;
+  engine.useSkill('M', strikeTier, ['B'], { dir: 'right' });
+  assert.equal(M.skillPoints, sp, 'มือว่าง = ใช้ไม่ได้ ไม่เสียแต้ม');
+  assert.ok(B.alive);
+});
+
+test('เวอจิล: เป้าทุกตัวรับความเสียหายครบเพดานเทิร์นนี้แล้ว = สกิลไม่กินการ์ด (ผู้ใช้ยืนยัน 2026-12-03)', () => {
+  const { V, B } = setup([['V', 'vergil', 3, 7], ['B', 'dummy', 4, 7]]);
+  const CAP = require('../characters/vergil').CAP;
+  assert.equal(deck.isStrikeSkill(V, 'basic', {}, ['B']), true);
+  V.vergil = V.vergil || {};
+  V.vergil.dealtRound = match.roundNumber;
+  V.vergil.dealt = { B: CAP };
+  assert.equal(deck.isStrikeSkill(V, 'basic', {}, ['B']), false, 'ครบเพดาน = ไม่กินการ์ด');
+  V.vergil.dealt = { B: CAP - 1 };
+  assert.equal(deck.isStrikeSkill(V, 'basic', {}, ['B']), true);
+  assert.equal(deck.isStrikeSkill(V, 'basic', {}, []), true, 'ยังไม่รู้เป้า = ถือว่าทำความเสียหาย');
+  assert.ok(B);
+});
+
+test('ชุดฟ้า: ต้านสถานะ 2 เทิร์น · 3 ใบลงกองทิ้ง · ชุดเขียว: ฟื้นเลือด 1', () => {
+  const { A } = setup();
+  A.hp = 3;
+  A.cards = [c(1, 'blue'), c(2, 'blue'), c(3, 'blue'), c(4, 'green'), c(5, 'green'), c(6, 'green')];
+  assert.deepEqual(deck.setOptions(A).sort(), ['blue', 'green']);
+  assert.equal(deck.useColorSet(A, 'blue'), true);
+  assert.equal(A.statuses.resist, 2);
+  assert.equal(A.cards.length, 3);
+  assert.equal(match.discardPile.length, 3);
+  assert.equal(deck.useColorSet(A, 'green'), true);
+  assert.equal(A.hp, 4);
+  assert.equal(A.cards.length, 0);
+});
+
+test('ชุดเหลือง/แดง: การ์ด 3 ใบค้างในมือ (ติดป้าย) · 3 เทิร์น · เหลือง แต้มสกิล +1 ทุกจบเทิร์น · ครบเวลา 3 ใบลงกองทิ้ง · ไม่ซ้อน', () => {
+  const { A } = setup();
+  A.skillPoints = 0;
+  A.cards = [c(1, 'yellow'), c(2, 'yellow'), c(3, 'yellow'), c(4, 'yellow')];
+  assert.equal(deck.useColorSet(A, 'yellow', [0, 1, 2]), true);
+  assert.equal(A.cards.length, 4, 'การ์ดยังอยู่');
+  assert.equal(A.cards.filter((x) => x.set === 'yellow').length, 3);
+  assert.equal(deck.useColorSet(A, 'yellow'), false, 'ไม่ซ้อน');
+  for (let i = 0; i < 3; i++) deck.onEndTurn();
+  assert.equal(A.skillPoints, 3);
+  assert.equal(A.cardSets.yellow, 0);
+  assert.deepEqual(A.cards.map((x) => x.value), [4], 'ครบเวลา 3 ใบที่ติดป้ายลงกองทิ้ง');
+});
+
+test('ชุดแดง: ทิ้งการ์ดจนสีนั้นเหลือไม่ครบ 3 = บัฟหาย · ทิ้งใบที่ติดป้ายแต่ยังครบ 3 = ป้ายย้าย', () => {
+  const { A } = setup();
+  A.cards = [c(1, 'red'), c(2, 'red'), c(3, 'red'), c(4, 'red')];
+  deck.useColorSet(A, 'red', [0, 1, 2]);
+  assert.equal(A.statusAmt.cardAtkBonus, 1);
+  deck.discardCard(A, 0);
+  assert.equal(A.cardSets.red, 3, 'ยังครบ 3');
+  assert.equal(A.cards.filter((x) => x.set === 'red').length, 3, 'ป้ายย้ายไปใบที่เหลือ');
+  deck.discardCard(A, 0);
+  assert.equal(A.cardSets.red, 0, 'เหลือ 2 = บัฟหาย');
+  assert.equal(A.statusAmt.cardAtkBonus, 0);
+});
+
+test('การ์ดพิเศษ: K เงิน +10 · Q ใช้สกิลฟรีค้างจนใช้ · Joker โบนัส 21 + ความเร็ว 21 เทิร์นหน้า · ทั้งหมดกลับกองกลาง ไม่อยู่ในมือ', () => {
+  const { A } = setup();
+  A.gold = 0; A.cards = [c(2)]; A.skillPoints = 0;
+  for (const special of ['king', 'queen', 'joker']) {
+    setDeck([{ special }]);
+    A.takeCard = true; A.cardTakenRound = null;
+    deck.endOfOwnTurn(A);
+    assert.ok(match.centralDeck.some((x) => x.special === special), `${special} กลับกองกลาง`);
+  }
+  assert.equal(A.gold, 10);
+  assert.equal(A.statuses.freecast, 1);
+  assert.equal(A.jokerRound, match.roundNumber + 1);
+  assert.equal(A.skillPoints, 2, 'โบนัส 21 จาก Joker');
+  assert.deepEqual(A.cards, [c(2)]);
+  engine.endTurn();
+  engine.clearPhaseTimer();
+  assert.equal(A.statuses.freecast, 1, 'การ์ดราชินีไม่หายตอนจบเทิร์น');
+});
+
+test('กองกลางหมด = สับกองทิ้งกลับ', () => {
+  const { A } = setup();
+  A.cards = [];
+  match.centralDeck = [];
+  match.discardPile = [c(4, 'blue')];
+  A.takeCard = true;
+  deck.endOfOwnTurn(A);
+  assert.deepEqual(A.cards, [c(4, 'blue')]);
+  assert.equal(match.discardPile.length, 0);
+});
+
+test('ตารางสกิลที่ทำความเสียหายครบทุกตัวละคร (characters/_strikeSkills.js)', () => {
+  const table = require('../characters/_strikeSkills');
+  for (const id of Object.keys(CHAR_BY_ID)) {
+    assert.ok(table[id], `ไม่มี ${id}`);
+    for (const tier of ['basic', 'secondary', 'ultimate']) {
+      const v = table[id][tier];
+      assert.ok(typeof v === 'boolean' || typeof v === 'function', `${id}.${tier}`);
+    }
+  }
+});

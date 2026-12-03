@@ -29,13 +29,13 @@ function setup(n = 2, diff = 'normal') {
   for (let i = 0; i < n; i++) {
     engine.players['p' + i] = {
       id: 'p' + i, name: 'P' + i, position: i + 1, characterId: 'muimi', alive: true, connected: true,
-      cards: [], statuses: {}, statusAmt: {}, seen: {}, inventory: [], teamId: 'A', teamConfirmed: true,
+      cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {}, seen: {}, inventory: [], teamId: 'A', teamConfirmed: true,
     };
   }
   engine.setGameMode('roadtrip');
   match.world = 'roadtrip';
   match.rtDiff = diff;
-  engine.startMatch();
+  engine.startMatch(); require("./cardHelper").stockHands();
   D.stopTick();
 }
 const P = (i) => match.players['p' + i];

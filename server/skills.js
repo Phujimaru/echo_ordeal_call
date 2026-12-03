@@ -102,7 +102,14 @@ function runSkill(id, tier, targets, opts = {}) {
   // ฮุค endsTurn = ใช้แล้วจบตาเดินทันที (หลังผลลงครบ) — ตีปกติ/ใช้ไอเทม/ใช้สกิลต่อไม่ได้ (มุยมิ: ท่าไม้ตาย)
   const endsTurn = !!(hook && hook.endsTurn && hook.endsTurn(engine, p, tier, opts));
 
+  // ระบบการ์ดใหม่ (ผู้ใช้สั่ง 2026-12-03): สกิลที่ทำความเสียหาย (characters/_strikeSkills.js) = ทิ้งการ์ด 1 ใบ · มือว่าง = ใช้ไม่ได้
+  //  opts.cardIndex = ใบที่เลือก (ไม่ส่ง = ใบแต้มน้อยสุด) · ยูนิตที่ไม่ถือการ์ดไม่ต้องทิ้ง
+  const cardDeck = require("./deck");
+  const strikeCard = cardDeck.skillNeedsCard(p, tier, opts, targets);
+  if (strikeCard && !((cardDeck.holderOf(p).cards || []).length)) return;
+
   p.skillPoints -= cost;
+  if (strikeCard) cardDeck.discardForAttack(p, Number.isInteger(opts.cardIndex) ? opts.cardIndex : undefined, "skill");
   // ใช้สกิลแล้วเดินไม่ได้อีก — ฮุค keepsMove = สกิลที่ใช้ก่อนเดินแล้วยังเดินได้ (Ice Spike: ธารน้ำแข็ง/หนามน้ำแข็ง ก่อนขยับ)
   if (!(hook && hook.keepsMove && hook.keepsMove(engine, p, tier, opts))) action.lockMove(p);
   if (blessFree) {

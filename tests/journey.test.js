@@ -28,11 +28,11 @@ function setup(chars = ['dummy', 'dummy', 'dummy'], mode = 'ffa') {
   chars.forEach((ch, i) => {
     engine.players['p' + i] = {
       id: 'p' + i, name: 'P' + i, position: i + 1, characterId: ch, alive: true, connected: true,
-      cards: [], statuses: {}, statusAmt: {}, seen: {}, inventory: [], teamId: null,
+      cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {}, seen: {}, inventory: [], teamId: null,
     };
   });
   engine.setGameMode(mode);
-  engine.startMatch();
+  engine.startMatch(); require("./cardHelper").stockHands();
   engine.clearPhaseTimer();
   return engine.players;
 }
@@ -82,18 +82,18 @@ test('สุ่มภูมิภาคถัดไป: ได้แค่ 2–7
   }
 });
 
-test('เริ่มเกม: พักรอฉากเปิดตัว + ฉากแผนที่ "start" แล้วค่อยแจกไพ่เทิร์น 1', async () => {
+test('เริ่มเกม: พักรอฉากเปิดตัว + ฉากแผนที่ "start" แล้วค่อยเริ่มเทิร์น 1 (ลำดับเดิน)', async () => {
   for (const id of Object.keys(engine.players)) delete engine.players[id];
   ['dummy', 'dummy'].forEach((ch, i) => {
-    engine.players['p' + i] = { id: 'p' + i, name: 'P' + i, position: i + 1, characterId: ch, alive: true, connected: true, cards: [], statuses: {}, statusAmt: {}, seen: {}, inventory: [], teamId: null };
+    engine.players['p' + i] = { id: 'p' + i, name: 'P' + i, position: i + 1, characterId: ch, alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {}, seen: {}, inventory: [], teamId: null };
   });
   engine.setGameMode('ffa');
-  engine.startMatch();
+  engine.startMatch(); require("./cardHelper").stockHands();
   assert.equal(engine.gameState, 'CUTSCENE');
   const scene = engine.buildStateFor('p0').journey.scene;
   assert.equal(scene.active, true);
   assert.equal(scene.mode, 'start');
-  assert.ok(await waitState(() => engine.gameState === 'PLAYING' && engine.roundNumber === 1, 15000), 'เทิร์น 1 เริ่มหลังฉากจบ');
+  assert.ok(await waitState(() => engine.gameState === 'ORDER' && engine.roundNumber === 1, 15000), 'เทิร์น 1 เริ่มหลังฉากจบ');
   assert.equal(engine.buildStateFor('p0').journey.scene.active, false);
 });
 
@@ -117,7 +117,7 @@ test('ข้ามเข้าภูมิภาคใหม่: สุ่มป
   assert.deepEqual(engine.journeyRoute, [1, 7]);
   assert.equal(j.area, 7, 'ระหว่างฉาก client เห็นภูมิภาคปลายทางแล้ว (ฉากหลัง/เพลงเปลี่ยนใต้แผนที่)');
   assert.equal(j.night, false, 'เทิร์น 7 เป็นกลางวัน — ทุกภูมิภาคเริ่มด้วยกลางวัน');
-  assert.ok(await waitState(() => engine.gameState === 'PLAYING' && engine.roundNumber === 7));
+  assert.ok(await waitState(() => engine.gameState === 'ORDER' && engine.roundNumber === 7));
 });
 
 test('1 อาณาจักรแห่งจุดเริ่มต้น: กลางวันแต้มโบนัสเฉพาะเทิร์นเลขคู่ · กลางคืนมีภาษีสกิล — ภูมิภาคอื่นไม่มีทั้งสองอย่าง', () => {

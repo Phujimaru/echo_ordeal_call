@@ -49,8 +49,11 @@ test("แต่ละฉากถูกเรนเดอร์จากหั�
   // ฉาก "atk" (เฟส ATTACK แบบเดิม) เหลือแค่โค้ดมือถือ — ระบบกระดานไม่มีเฟสนี้แล้ว
   // ฉาก shop เรนเดอร์ผ่าน shopShowing (= scene?.kind === "shop" และคิวไม่ถูกกั้น — ป้ายเข้าพื้นที่ Eos ขึ้นอยู่ = รอ)
   assert.match(game, /const shopShowing = scene\?\.kind === "shop" && !sceneBlocked;/, "shopShowing ต้องมาจากหัวคิว");
-  const MARK = { draw: 'scene?.kind === "draw"', shop: "shopShowing && <ShopHerald" };
-  for (const kind of ["draw", "shop"]) {
+  // ฉาก "draw" (ช่วงจั่วไพ่) เลิกใช้แล้ว — ระบบการ์ดใหม่ 2026-12-03 ไม่มีช่วงจั่ว: จอคอมไม่เรนเดอร์แล้ว (โค้ดมือถือเดิมปล่อยไว้ตามกฎโปรเจกต์)
+  const drawAt = lines.reduce((acc, l, i) => (l.includes('scene?.kind === "draw"') ? [...acc, i] : acc), []);
+  assert.ok(drawAt.every((i) => i < desktopAt), 'จอคอมต้องไม่มีฉากช่วงจั่วไพ่แล้ว');
+  const MARK = { shop: "shopShowing && <ShopHerald" };
+  for (const kind of ["shop"]) {
     const at = lines.reduce((acc, l, i) => (l.includes(MARK[kind]) ? [...acc, i] : acc), []);
     assert.equal(at.length, 2, `ฉาก ${kind} ถูกเรนเดอร์ ${at.length} จุด (ต้องเป็น 2: มือถือ + จอคอม)`);
     assert.ok(at.some((i) => i < desktopAt) && at.some((i) => i > desktopAt), `ฉาก ${kind} ขาดไปกระดานหนึ่ง`);

@@ -11,7 +11,7 @@ const combat = require('../../server/combat.js');
 
 const realRandom = Math.random;
 const blank = (id, characterId, position) => ({
-  id, name: id, position, characterId, alive: true, connected: true, cards: [], statuses: {}, statusAmt: {},
+  id, name: id, position, characterId, alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {},
   seen: {}, cutsceneShown: {}, inventory: [], teamId: null,
 });
 function drain(fn, max = 30) {
@@ -50,7 +50,7 @@ function setup() {
   for (const id of Object.keys(engine.players)) delete engine.players[id];
   ['K', 'T', 'U'].forEach((id, i) => { engine.players[id] = blank(id, id === 'K' ? 'kensaki_kazuma' : 'dummy', i + 1); });
   engine.setGameMode('ffa');
-  engine.startMatch();
+  engine.startMatch(); require("../cardHelper").stockHands();
   engine.clearPhaseTimer();
   engine.setCycleShift(0);
   engine.setRoundNumber(4);

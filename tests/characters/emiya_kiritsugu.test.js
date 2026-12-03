@@ -30,14 +30,14 @@ function setup({ points = 8 } = {}) {
   const mk = (id, characterId) => {
     engine.players[id] = {
       id, name: id, characterId, avatar: 0, ready: true, skillPoints: 0, alive: true, statuses: {}, statusAmt: {},
-      cards: [], inventory: [], cutsceneShown: {}, gold: 0, img: "",
+      cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, inventory: [], cutsceneShown: {}, gold: 0, img: "",
     };
     return engine.players[id];
   };
   mk("a", "emiya_kiritsugu");
   mk("b", "dummy");
   mk("c", "dummy");
-  engine.startMatch();
+  engine.startMatch(); require("../cardHelper").stockHands();
   engine.clearPhaseTimer();
   const p = engine.players.a, t = engine.players.b, u = engine.players.c;
   p.skillPoints = points;

@@ -18,12 +18,12 @@ const realRandom = Math.random;
 const realStart = timers.startPhaseTimer;
 function setup({ whale = false } = {}) {
   for (const id of Object.keys(engine.players)) delete engine.players[id];
-  for (let i = 0; i < 3; i++) engine.players['p' + i] = { id: 'p' + i, name: 'P' + i, position: i + 1, characterId: 'dummy', alive: true, connected: true, cards: [], statuses: {}, statusAmt: {}, seen: {}, inventory: [] };
+  for (let i = 0; i < 3; i++) engine.players['p' + i] = { id: 'p' + i, name: 'P' + i, position: i + 1, characterId: 'dummy', alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {}, seen: {}, inventory: [] };
   engine.setGameMode('ffa');
   match.world = 'nautilus';
   match.nautilusWhale = whale;
   Math.random = () => 0.99;
-  engine.startMatch();
+  engine.startMatch(); require("./cardHelper").stockHands();
   engine.clearPhaseTimer();
   return Object.values(match.players);
 }

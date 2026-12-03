@@ -27,14 +27,14 @@ function setup(n = 3, { whale = true, world = 'nautilus' } = {}) {
   for (let i = 0; i < n; i++) {
     engine.players['p' + i] = {
       id: 'p' + i, name: 'P' + i, position: i + 1, characterId: 'dummy', alive: true, connected: true,
-      cards: [], statuses: {}, statusAmt: {}, seen: {}, inventory: [],
+      cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {}, seen: {}, inventory: [],
     };
   }
   engine.setGameMode('ffa');
   match.world = world;
   match.nautilusWhale = world === 'nautilus' ? whale : null;
   Math.random = () => 0.99;
-  engine.startMatch();
+  engine.startMatch(); require("./cardHelper").stockHands();
   Math.random = realRandom;
   engine.clearPhaseTimer();
 }

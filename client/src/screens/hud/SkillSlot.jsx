@@ -17,8 +17,15 @@ export function HexFrame({ gold = false, className = "", children }) {
 
 // ปุ่มลัดคีย์บอร์ด (Game.jsx — กดปุ่มที่มี data-hotkey ตรงกัน)
 const HOTKEY = { basic: "1", secondary: "2", ultimate: "3" };
+// ระบบการ์ดใหม่: สกิลช่องนี้ทิ้งการ์ด 1 ใบ (players[].strikeTiers — server/deck.js isStrikeSkill) — ไอคอนการ์ดบนตรา
+const CARD_ICO = (
+  <svg viewBox="0 0 24 30" aria-hidden="true">
+    <rect x="2" y="2" width="20" height="26" rx="3" />
+    <path d="M12 8 L16 15 L12 22 L8 15 Z" />
+  </svg>
+);
 
-export function SkillSlot({ label, tier, skill, points, disabled: disabledProp, onUse, ammo, cost, size, cooldown, variant, rangeLabel }) {
+export function SkillSlot({ label, tier, skill, points, disabled: disabledProp, onUse, ammo, cost, size, cooldown, variant, rangeLabel, card = false }) {
   const [broken, setBroken] = useState(false);
   const disabled = disabledProp;
   const hasAmmo = skill && skill.ammo != null;
@@ -57,6 +64,7 @@ export function SkillSlot({ label, tier, skill, points, disabled: disabledProp, 
           )}
           {cd > 0 && <span className="hud-skill-cd">{cd}</span>}
         </HexFrame>
+        {skill && card && <span className="hud-skill-card">{CARD_ICO}</span>}
         {hasAmmo && (
           <span className="hud-skill-ammo">
             {Array.from({ length: skill.ammo }, (_, i) => <span key={i} data-on={i < ammoLeft ? "true" : "false"} />)}

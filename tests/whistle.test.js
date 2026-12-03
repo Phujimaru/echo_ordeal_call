@@ -25,7 +25,7 @@ function mk(pos, over = {}) {
   const id = `w${++uid}`;
   const p = Object.assign({
     id, name: id, alive: true, characterId: 'dummy', hp: 7, armor: 2, skillPoints: 0,
-    gold: 0, inventory: [], cards: [], locked: false, statuses: {}, statusAmt: {}, cutsceneShown: {}, seen: {},
+    gold: 0, inventory: [], cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, locked: false, statuses: {}, statusAmt: {}, cutsceneShown: {}, seen: {},
     dmgHp: 0, dmgArmor: 0, whistleReady: 0, pos: pos ? { ...pos } : null,
   }, over);
   engine.players[id] = p;

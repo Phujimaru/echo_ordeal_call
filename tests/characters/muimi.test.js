@@ -43,7 +43,7 @@ function mk(id, characterId, position, teamId = null) {
   return {
     id, name: id, characterId, position, teamId, alive: true, connected: true,
     hp: 4, armor: 0, shield: 0, skillPoints: 4, statuses: {}, statusAmt: {},
-    seen: {}, cutsceneShown: {}, cards: [], inventory: [],
+    seen: {}, cutsceneShown: {}, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, inventory: [],
     locked: false, busted: false, result: null,
     dmgArmor: 0, dmgHp: 0, gainedSkill: 0, skillUsedRound: false,
     transformAt: 0,
@@ -69,7 +69,7 @@ function boardSetup(list) {
   for (const key of Object.keys(engine.players)) delete engine.players[key];
   list.forEach(([id, ch], i) => { engine.players[id] = mk(id, ch, i + 1); });
   engine.setGameMode('ffa');
-  engine.startMatch();
+  engine.startMatch(); require("../cardHelper").stockHands();
   engine.clearPhaseTimer();
   for (const [id, , x, y] of list) {
     const p = engine.players[id];

@@ -6,14 +6,14 @@ const assert = require('node:assert/strict');
 const { engine } = require('../server.js');
 
 const blank = (id, position) => ({
-  id, name: id, position, characterId: 'dummy', alive: true, connected: true, cards: [], statuses: {}, statusAmt: {},
+  id, name: id, position, characterId: 'dummy', alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {},
   seen: {}, cutsceneShown: {}, inventory: [], teamId: null,
 });
 function start() {
   for (const id of Object.keys(engine.players)) delete engine.players[id];
   ['A', 'B'].forEach((id, i) => { engine.players[id] = blank(id, i + 1); });
   engine.setGameMode('ffa');
-  engine.startMatch();
+  engine.startMatch(); require("./cardHelper").stockHands();
   engine.clearPhaseTimer();
   return engine.players;
 }
@@ -32,7 +32,8 @@ test('ไม่ตั้ง env: เริ่มเทิร์น 1 บนก�
   const { A } = start();
   assert.equal(engine.roundNumber, 1);
   assert.equal(engine.buildStateFor('A').board.area, 1);
-  assert.equal(A.gold, 0);
+  // ระบบการ์ดใหม่: เริ่มแมตช์เข้าลำดับเดินทันที — คนเดินลำดับแรกได้เหรียญ +1 แล้ว
+  assert.deepEqual(Object.values(engine.players).map((p) => p.gold).sort(), [0, 1]);
 });
 
 test('ECHO_DEV_START_ROUND=13 + ECHO_DEV_START_AREA=3: เทิร์นแรกคือ 13 บนกระดานภูมิภาค III · ECHO_DEV_RICH=1 เหรียญ/แต้มเต็ม', () => {

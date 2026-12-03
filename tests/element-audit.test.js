@@ -9,7 +9,7 @@ const CHAR_HOOKS = require('../characters/index.js');
 const { CHAR_BY_ID } = require('../characters.js');
 
 const blank = (id, characterId, position) => ({
-  id, name: id, position, characterId, alive: true, connected: true, cards: [], statuses: {}, statusAmt: {},
+  id, name: id, position, characterId, alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {},
   seen: {}, cutsceneShown: {}, inventory: [], teamId: null,
 });
 function setup(attackerChar) {
@@ -17,7 +17,7 @@ function setup(attackerChar) {
   engine.players.a = blank('a', attackerChar, 1);
   engine.players.t = blank('t', 'muimi', 2);
   engine.setGameMode('ffa');
-  engine.startMatch();
+  engine.startMatch(); require("./cardHelper").stockHands();
   engine.clearPhaseTimer();
   engine.setJourneyArea(1);
   engine.setRoundNumber(4);

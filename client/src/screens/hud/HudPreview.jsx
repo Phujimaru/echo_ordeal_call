@@ -5,8 +5,8 @@ import { useEffect, useMemo, useState } from "react";
 import ArenaScene from "../../journey/arena/ArenaScene";
 import { arenaLayout, ARENA_CARD_SCALE } from "../../journey/arena/arenaData";
 import { journeyArea } from "../../journey/areas";
-import Card from "../../components/Card";
-import { SelfHud, HudPanel, HudStatusDrawer, HudCenter, HudRight, HudTopBar } from "./SelfHud";
+import { SelfHud, HudPanel, HudStatusDrawer, HudRight, HudTopBar } from "./SelfHud";
+import { HandDock, useHandSelection } from "./HandDock";
 import { SkillSlot } from "./SkillSlot";
 import { StatRow, VitalExtras } from "./StatRow";
 import { measureHud } from "./hudMeasure";
@@ -46,7 +46,19 @@ const SKILLS = {
   secondary: { name: "ดาบสนิม", cost: 4, desc: "ได้สถานะดาบเก่าๆ", img: "/characters/muimi/muimi_skill2.png" },
   ultimate: { name: "ดาบสะบั้นหอคอยสวรรค์", cost: 8, desc: "ได้สถานะดาบสะบั้น", img: "/characters/muimi/muimi_skill3.webp" },
 };
-const HAND = [{ value: 7, color: "red" }, { special: "king" }, { value: 4, color: "blue" }];
+const HAND = [{ value: 2, color: "red", set: "red" }, { value: 3, color: "blue" }, { value: 3, color: "red", set: "red" }, { value: 1, color: "blue" }, { value: 4, color: "red", set: "red" }, { value: 4, color: "blue" }];
+const HAND21 = [{ value: 10, color: "green" }, { value: 4, color: "yellow" }, { value: 7, color: "blue" }];
+function PreviewHand({ cards, busted }) {
+  const hand = busted ? [] : cards;
+  const [sel, setSel] = useHandSelection(hand);
+  const [take, setTake] = useState(true);
+  const sum = hand.reduce((n, c) => n + (c.value || 0), 0);
+  const opts = ["red", "blue", "green", "yellow"].filter((col) => hand.filter((c) => c.color === col && !c.set).length >= 3);
+  return (
+    <HandDock cards={hand} speed={sum} bustNext={busted} cardSets={{ red: hand.some((c) => c.set === "red") ? 2 : 0, yellow: 0, b21: sum === 21 ? 2 : 0 }}
+      takeCard={take} canTake={sum < 21} setOptions={opts} myTurn sel={sel} onSelect={setSel} onTake={setTake} onSet={() => {}} />
+  );
+}
 
 function MockTimer() {
   const circ = 2 * Math.PI * 20;
@@ -71,7 +83,7 @@ export default function HudPreview() {
   const stN = Math.min(MOCK_STATUS.length, Math.max(0, num("st", 8)));
   const withRes = q.get("res") !== "0";
   const busted = q.get("bust") === "1";
-  const nCards = Math.min(6, Math.max(0, num("cards", 3)));
+  const nCards = Math.min(6, Math.max(0, num("cards", 6)));
   const [target, setTarget] = useState(q.get("target") === "1");
   const [ntGuide, setNtGuide] = useState(q.get("ntguide") != null ? Number(q.get("ntguide")) || 11 : 0); // ?ntguide=7..11 แผงลูกเล่น Nautilus
   const [vp, setVp] = useState({ w: window.innerWidth, h: window.innerHeight });
@@ -181,27 +193,8 @@ export default function HudPreview() {
               />
             }
             center={
-              <HudCenter
-                score={busted ? 23 : 18}
-                busted={busted}
-                hand={cards.length ? (
-                  <div className="flex items-center pl-1 pr-4">
-                    {cards.map((c, i) => {
-                      const step = cards.length > 1 ? Math.max(16, Math.min(80, 150 / (cards.length - 1))) : 0;
-                      const off = i - (cards.length - 1) / 2;
-                      return (
-                        <div key={i} className="relative shrink-0 group hover:z-30" style={{ marginLeft: i === 0 ? 0 : -(80 - step), transform: `rotate(${off * 6}deg) translateY(${Math.abs(off) * 4}px)` }}>
-                          <div className={`transition-transform duration-150 group-hover:-translate-y-6 group-hover:scale-110 ${busted ? "grayscale opacity-60" : ""}`}>
-                            <Card value={c.value} color={c.color} special={c.special} size="lg" />
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                ) : <span className="hud-hand-note">ยังไม่จั่วไพ่</span>}
-                draw={{ disabled: false, onClick: () => setTarget(true) }}
-                reveal={{ disabled: busted, onClick: () => {} }}
-              />
+              // ระบบการ์ดใหม่: มือการ์ดถาวร (HandDock) — ?cards=0..6 · bust=1 (ไพ่แตก รอสตัน) · max=1 (ความเร็ว 21)
+              <PreviewHand cards={q.get("max") === "1" ? HAND21 : cards} busted={busted} />
             }
             right={
               <HudRight

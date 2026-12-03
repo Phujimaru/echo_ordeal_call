@@ -42,7 +42,8 @@ function dealRound() {
   if (Fodlan.preRound(dealRound)) return;
   match.roundNumber++;
   require("../soloDummy").ensure(); // เล่นคนเดียว (ทดสอบ): หุ่นยืนเฉย 1 ตัว (server/soloDummy.js)
-  match.centralDeck = cardDeck.buildCentralDeck(); // กองกลาง 43 ใบ สับใหม่ทุกรอบ
+  // ระบบการ์ดใหม่ (server/deck.js): กองกลาง + กองทิ้งอยู่ทั้งแมตช์ (สับใหม่ตอนเริ่มแมตช์ใน lobby.startMatch) — ไม่มีกอง = สร้างให้ (เทสต์/โหมดที่เรียก dealRound ตรงๆ)
+  if (!Array.isArray(match.centralDeck) || (!match.centralDeck.length && !(match.discardPile || []).length && !Object.values(match.players).some((q) => (q.cards || []).length))) cardDeck.resetMatchDeck();
   match.lastLog = Moon.takeLog(); // บันทึกต้นเทิร์นของ Moon Cell (ไม่มี = ว่าง)
   match.turnOrder = [];
   match.actorIndex = -1;
@@ -72,7 +73,7 @@ function dealRound() {
     const cardHolder = !Duo.isPartner(p) && !p.summon; // ยูนิตที่ถูกเรียก (server/summon.js) ไม่ถือไพ่
     if (!p.alive) {
       if (Duo.inGame(p)) dealHand(p);
-      else if (cardHolder) { p.cards = []; p.locked = true; p.busted = false; }
+      else if (cardHolder) cardDeck.dropHand(p);
       continue;
     }
 
@@ -152,9 +153,9 @@ function dealRound() {
     if (!p.alive) { skipFallen(p, cardHolder); continue; } // ตกรอบจากผลต้นเทิร์น = ไม่ได้ไพ่/ผลที่เหลือ
     // ช็อต (สถานะ Universal): โรล 15% ติดสตั้น — ต้องอยู่ก่อนบล็อกเช็คสตั้นด้านล่าง ไม่งั้นสตั้นจะเลื่อนไปมีผลเทิร์นถัดไป
     if (!dotShrug(p, "shock")) tickShock(engine, p);
-    p.statusAmt.cardAtkBonus = 0; // พลังโจมตีจากการ์ดแดง — รีเซ็ตทุกรอบ
+    // ระบบการ์ดใหม่: มือสะสมข้ามเทิร์น · ไพ่แตกเทิร์นก่อน = ได้การ์ดใหม่ 1 ใบ + สตันเทิร์นนี้ (บล็อกสตั้นด้านล่างบันทึกให้)
     if (cardHolder) dealHand(p);
-    else { p.locked = true; p.busted = false; p.colorTrigger = { red: 0, blue: 0, green: 0, yellow: 0 }; }
+    else { p.locked = true; p.busted = false; p.colorTrigger = { red: 0, blue: 0, green: 0, yellow: 0 }; if (!Duo.isPartner(p)) { p.statusAmt.cardAtkBonus = 0; p.cards = []; } }
     p.result = null;
 
     // หลับไหล (สถานะพื้นฐาน): ออกการกระทำใดๆ ไม่ได้ทั้งเทิร์น
@@ -199,19 +200,15 @@ function dealRound() {
   // ผลต้นเทิร์นฆ่าศัตรูคนสุดท้าย = จบเกมทันที (ด่านเดียวกับ nextActor)
   if (endTurnPhase.gameOver()) return;
 
-  match.gameState = "PLAYING";
-  timers.startPhaseTimer(timers.cardPhaseSeconds(), summary.resolveRound);
-  // คัตซีนที่ถูกคิวไว้ระหว่างเอฟเฟกต์ต้นเทิร์น เล่นก่อนแล้วค่อยเริ่มช่วงจั่วไพ่
-  if (match.cutsceneQueue.length) { cutscene.pausePlayingForCutscene(); return; }
-  view.broadcastState();
-  checkAllLocked();
+  // ระบบการ์ดใหม่: ไม่มีช่วงจั่วไพ่ — ต้นเทิร์นจบแล้วเข้าลำดับเดินทันที (คัตซีนที่คิวไว้ระหว่างผลต้นเทิร์นเล่นก่อน — summary.resolveRound)
+  summary.resolveRound();
 }
 
 // ตกรอบระหว่างผลต้นเทิร์น: หายจากกระดาน · ไม่ได้ไพ่ (ระบบคู่: อีกตัวยังรอด = เจ้าของยังจั่วได้)
 function skipFallen(p, cardHolder) {
   if (!p.alive) p.pos = null;
   if (Duo.inGame(p)) dealHand(p);
-  else if (cardHolder) { p.cards = []; p.locked = true; p.busted = false; }
+  else if (cardHolder) cardDeck.dropHand(p);
 }
 
 // ระบบคู่: ม่านแดง (หลังแจกไพ่แล้ว แต่ยังไม่ PLAYING) ฆ่าเจ้าของที่อีกตัวยังรอด —
@@ -237,80 +234,12 @@ function dotShrug(p, kind) {
   const h = CHAR_HOOKS[p.characterId];
   return !!(h && typeof h.dotShrug === "function" && combat.runHook(h, "dotShrug", engine, p, kind));
 }
-// แจกไพ่ใบแรกของเทิร์น + เปิดรับการจั่ว (ระบบคู่: เรียกกับเจ้าของเท่านั้น)
+// ต้นเทิร์นของผู้ถือการ์ด (ระบบคู่: เรียกกับเจ้าของเท่านั้น) — มือไม่ล้างแล้ว (server/deck.js roundStartFor)
 function dealHand(p) {
-  p.cards = [];
-  // ฮุค noCards(p) → true = ไม่ถือไพ่เลย (Master — GRID_PLAN §7.34): ล็อกทันที · ลำดับเดินใช้ orderLast
-  { const h = CHAR_HOOKS[p.characterId]; if (h && h.noCards && h.noCards(p)) { p.colorTrigger = { red: 0, blue: 0, green: 0, yellow: 0 }; p.statusAmt.cardAtkBonus = 0; p.locked = true; p.busted = false; return; } }
-  p.colorTrigger = { red: 0, blue: 0, green: 0, yellow: 0 }; // นับจำนวนครั้งที่ทริกเกอร์สีนั้นทำงานไปแล้วในรอบนี้
-  p.statusAmt.cardAtkBonus = 0;
-  { const c = cardDeck.drawInitialCard(p); if (c) { p.cards.push(c); cardDeck.onCardDrawn(p, c); } }
-  p.locked = false;
-  p.busted = false;
+  cardDeck.roundStartFor(p);
+  cardDeck.syncCardAtk(p);
 }
-function hit(id) {
-  const p = match.players[id];
-  if (match.gameState !== "PLAYING" || !p || !Duo.inGame(p) || p.locked) return;
-  if (match.centralDeck.length === 0) return; // กองร่วมหมดแล้ว ทุกคนจั่วเพิ่มไม่ได้
-  if ((p.statuses.nodraw || 0) > 0) return; // ห้ามจั่ว: เทิร์นนี้จั่วเพิ่มไม่ได้
-  if (cardDeck.scoreOf(p) >= cardDeck.scoreCap(p)) return; // แต้มเต็มเพดาน (เช่น 21 พอดี) = จั่วไม่ได้ รอผู้ใช้ใช้สกิล/เปิดไพ่เอง
-  // โชคลาภ (patch 2.2 new): จั่วปุ๊ป ถ้ามีบัฟสะสมอยู่ ใช้ 1 หน่วยทันทีแล้วหน่วยนั้นหายไป
-  //  ปรับไพ่ที่จั่วให้แต้มรวมตกอยู่ 19-21 (สุ่มถ่วงน้ำหนัก มีเคสพิเศษถ้าแต้มปัจจุบันเป็น 19/20 อยู่แล้ว)
-  //  ถ้าเป้าที่สุ่มได้ไม่มีไพ่ให้จั่วพอดี จะลองเป้าที่เหลือก่อน — ไม่มีไพ่ให้ตรงเป้าไหนเลยจริงๆ ค่อยจั่วแบบสุ่มตามปกติ (แตกได้ตามปกติ)
-  let drawn = null;
-  if ((p.statuses.fortune || 0) > 0) {
-    p.statuses.fortune--;
-    if (p.statuses.fortune <= 0) delete p.statuses.fortune;
-    const cur = cardDeck.calculateScore(p.cards);
-    let picked = null;
-    for (const target of cardDeck.fortuneTargetList(cur)) {
-      const need = target - cur;
-      if (need < 1 || need > 10) continue;
-      const c = cardDeck.drawFromCentralDeck((card) => !card.special && card.value === need);
-      if (c) { picked = { target, card: c }; break; }
-    }
-    if (picked) {
-      drawn = picked.card;
-      p.cards.push(drawn);
-      match.lastLog.push(`🍀 ${p.name} โชคลาภทำงาน — ได้ไพ่ที่ทำให้แต้มรวมเป็น ${picked.target}!`);
-    } else {
-      drawn = cardDeck.drawCardFor(p);
-      if (drawn) p.cards.push(drawn);
-      match.lastLog.push(`🍀 ${p.name} โชคลาภทำงาน แต่ไม่มีไพ่ที่ทำให้ถึงเป้าไหนได้เลย — จั่วแบบสุ่มตามปกติ`);
-    }
-  } else {
-    drawn = cardDeck.drawCardFor(p);
-    if (drawn) p.cards.push(drawn);
-  }
-  if (drawn) cardDeck.onCardDrawn(p, drawn);
-  // สภาพชา (ดีบัฟ Universal — Thunder Bullet): กดจั่ว 1 ครั้ง ได้ไพ่ 2 ใบ
-  //  ใบที่ 2 จั่วแบบสุ่มปกติเสมอ (โชคลาภช่วยแค่ใบแรก) และไม่เช็คเพดานแต้มซ้ำ — แตกได้ตามสภาพ
-  if ((p.statuses.chaa || 0) > 0) {
-    const extra = cardDeck.drawCardFor(p);
-    if (extra) {
-      p.cards.push(extra);
-      cardDeck.onCardDrawn(p, extra);
-      match.lastLog.push(`🌀 ${p.name} อยู่ในสภาพชา — จั่วติดมาอีกใบ (${shop.cardLabel(extra)})`);
-    }
-  }
-  p.busted = cardDeck.bustedOf(p);
-  if (p.busted) combat.voidUltimateOnBust(p);
-  // ไพ่แตก: ไม่ล็อกอัตโนมัติ — ยังกดสกิล/ใช้ไอเทมได้ต่อไป จนกว่าจะกดเปิดไพ่เอง หรือทุกคนเปิดไพ่ครบ
-  view.broadcastState();
-  checkAllLocked();
-}
-function lock(id) {
-  const p = match.players[id];
-  if (match.gameState !== "PLAYING" || !p || !Duo.inGame(p) || p.locked) return;
-  cardDeck.applyLockColorTriggers(p);
-  p.locked = true;
-  view.broadcastState();
-  checkAllLocked();
-}
-function checkAllLocked() {
-  if (match.gameState !== "PLAYING") return;
-  // QTE ที่ยังเล่นไม่จบ — คนอื่นจั่ว/เปิดไพ่ได้ตามปกติ แค่ยังไม่สรุปรอบให้
-  // ถ้าไม่เหลือใครรอดเลยก็ต้องสรุปผลด้วยเช่นกัน ไม่งั้นเกมค้าง
-  //  ผู้เล่นที่หลุดอยู่ (socket.js) ไม่ต้องรอ — นับเหมือนกด "พอ" ด้วยไพ่ที่มี (ผลเท่าหมดเวลาช่วงจั่ว)
-  if (Duo.cardHolders().every((p) => p.locked || Duo.ownerOf(p).connected === false) && !qteSystem.qtePending()) summary.resolveRound();
-}
+// ช่วงจั่วไพ่เลิกใช้แล้ว (ระบบการ์ดใหม่ 2026-12-03 — รับการ์ดตอนจบตาตัวเอง: server/deck.js endOfOwnTurn) · คงชื่อไว้ให้ socket/engine เดิม
+function hit() {}
+function lock() {}
+function checkAllLocked() {}

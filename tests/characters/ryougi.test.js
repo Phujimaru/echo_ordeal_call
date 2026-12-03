@@ -12,7 +12,7 @@ const timers = require('../../server/timers.js');
 
 const realRandom = Math.random;
 const blank = (id, characterId, position, teamId = null) => ({
-  id, name: id, position, characterId, alive: true, connected: true, cards: [], statuses: {}, statusAmt: {},
+  id, name: id, position, characterId, alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {},
   seen: {}, cutsceneShown: {}, inventory: [], teamId,
 });
 // ตัวจับเวลาของเฟส = เก็บ callback แล้วเรียกเองจนฉากจบ (ฉากตี / จังหวะพักของสกิล) — หยุดเมื่อกลับเข้าตาเดินหรือตาของคนนั้นจบ
@@ -49,7 +49,7 @@ function setup(list, { mode = 'ffa', teams = {} } = {}) {
   for (const id of Object.keys(engine.players)) delete engine.players[id];
   list.forEach(([id, ch], i) => { engine.players[id] = blank(id, ch, i + 1, teams[id] || null); });
   engine.setGameMode(mode);
-  engine.startMatch();
+  engine.startMatch(); require("../cardHelper").stockHands();
   engine.clearPhaseTimer();
   engine.setCycleShift(0);
   engine.setRoundNumber(4);

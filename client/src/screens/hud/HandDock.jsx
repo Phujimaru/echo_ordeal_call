@@ -1,0 +1,269 @@
+// ระบบการ์ดใหม่ (UPGRADE_PLAN "ระบบการ์ดใหม่ — สเปกลงโค้ด" · server/deck.js) — มือการ์ดถาวรกลาง HUD (จอคอม/แท็บเล็ต)
+//  · หน้าปัดความเร็ว /21 (โซน 17–21 · ถึง 21 = เรืองทอง · ไพ่แตก = แดง + 💫 สตันเทิร์นหน้า · 🃏 = Joker เทิร์นหน้า)
+//  · การ์ดในมือเรียงพัด: กดเลือกใบที่จะทิ้งตอนโจมตี/ใช้สกิลที่ทำความเสียหาย (ยกขึ้น + ⚔) · ค่าเริ่ม = ใบแต้มน้อยสุด (ไม่ติดชุดสีก่อน)
+//  · ปุ่มสลับ รับ / ไม่รับ (รับการ์ดตอนจบตา) · ชิปชุดสี 3 ใบ (setOptions — กดได้เฉพาะตาตัวเอง) → โหมดเลือก 3 ใบ ✓/✕
+//  · ป้ายบัฟการ์ดที่ทำงาน (แดง ⚔ · เหลือง ✦ · 21) + เทิร์นที่เหลือ · การ์ดที่ติดชุด = ขอบสี + เม็ดสี
+//  · ยาเปลี่ยนสีการ์ด (paint): เลือกการ์ดเลข → แถบสี 4 สีเหนือใบนั้น
+//  กฎผู้ใช้: ไม่มีข้อความอธิบาย — ชื่อ ตัวเลข ไอคอนเท่านั้น · หน่วยออกแบบ = ฐาน 1440 × 810 (ขยายด้วย --hud-k ของ SelfHud)
+import { useLayoutEffect, useState } from "react";
+import Card from "../../components/Card";
+import { setCardPick } from "../../cardPick";
+import "./handDock.css";
+
+const CAP = 21;
+const SET_SIZE = 3;
+const CARD_COLORS = ["red", "blue", "green", "yellow"];
+const COLOR_TH = { red: "แดง", blue: "ฟ้า", green: "เขียว", yellow: "เหลือง" };
+
+// ---------- ใบที่เลือกทิ้ง ----------
+const sigOf = (cards) => (Array.isArray(cards) ? cards.map((c) => `${c.special || c.value}${c.color || ""}${c.set ? `*${c.set}` : ""}`).join("|") : "");
+export function lowestCardIndex(cards) {
+  if (!Array.isArray(cards) || !cards.length) return null;
+  let best = null;
+  for (let pass = 0; pass < 2 && best == null; pass++) {
+    for (let i = 0; i < cards.length; i++) {
+      const c = cards[i];
+      if (!c || (pass === 0 && c.set)) continue;
+      if (best == null || (c.value || 0) < (cards[best].value || 0)) best = i;
+    }
+  }
+  return best;
+}
+// เลือกใบที่จะทิ้ง: มือเปลี่ยน (ได้/ทิ้ง/เปลี่ยนสี/ติดชุด) = กลับไปใบแต้มน้อยสุดเอง · เขียนค่าลง cardPick.js ให้ทุกจุดที่ emit ใช้
+export function useHandSelection(cards) {
+  const sig = sigOf(cards);
+  const [pick, setPick] = useState({ sig: "", i: null });
+  const valid = pick.sig === sig && Number.isInteger(pick.i) && Array.isArray(cards) && pick.i < cards.length;
+  const sel = valid ? pick.i : lowestCardIndex(cards);
+  useLayoutEffect(() => { setCardPick(sel); }, [sel]);
+  useLayoutEffect(() => () => setCardPick(null), []);
+  return [sel, (i) => setPick({ sig, i })];
+}
+
+// ---------- หน้าปัดความเร็ว (ภาพเดียวกับหน้าปัดช่วงจั่วเดิม) ----------
+const P = (cx, cy, r, a) => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+const A0 = Math.PI * 0.75, A1 = Math.PI * 2.25;
+function arc(r, a0, a1) {
+  const [x0, y0] = P(150, 150, r, a0), [x1, y1] = P(150, 150, r, a1);
+  return `M${x0} ${y0} A${r} ${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${x1} ${y1}`;
+}
+const TICKS = Array.from({ length: CAP + 1 }, (_, i) => {
+  const a = A0 + (A1 - A0) * i / CAP, [x0, y0] = P(150, 150, 117, a), [x1, y1] = P(150, 150, i % 7 === 0 ? 104 : 110, a);
+  return <line key={i} x1={x0} y1={y0} x2={x1} y2={y1} />;
+});
+const ARC_L = 2 * Math.PI * 130 * 0.75;
+function SpeedDial({ speed, bust, joker }) {
+  const known = Number.isFinite(speed);
+  const val = known ? speed : 0;
+  const max = !bust && val >= CAP;
+  const zone = !bust && val >= 17 && val <= CAP;
+  const frac = bust ? 1 : Math.max(0, Math.min(CAP, val)) / CAP;
+  return (
+    <div className="dd-dial hd-dial" data-bust={bust ? "true" : "false"} data-zone={zone ? "true" : "false"} data-max={max ? "true" : "false"}>
+      <svg viewBox="0 0 300 300" aria-hidden="true">
+        <defs>
+          <linearGradient id="ddg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stopColor="#7fb8e6" /><stop offset=".6" stopColor="#c99ad6" /><stop offset="1" stopColor="#fff" /></linearGradient>
+          <linearGradient id="hdgold" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stopColor="#e0a526" /><stop offset=".55" stopColor="#ffe08a" /><stop offset="1" stopColor="#fff" /></linearGradient>
+        </defs>
+        <circle className="disc" cx="150" cy="150" r="118" />
+        <path className="trk" d={arc(130, A0, A1)} />
+        <path className="zone" d={arc(130, A0 + (A1 - A0) * 17 / CAP, A1)} />
+        <path className="val" d={arc(130, A0, A1)} style={{ strokeDasharray: ARC_L, strokeDashoffset: ARC_L * (1 - frac) }} />
+        <g className="tick">{TICKS}</g>
+      </svg>
+      {max && <span className="hd-dial-burst" aria-hidden="true" />}
+      <div className="dd-num">
+        <small aria-hidden="true">⚡</small>
+        <b key={bust ? "bust" : val}>{bust ? "แตก" : known ? val : "?"}</b>
+        <span>/ {CAP}</span>
+      </div>
+      {bust && <span className="hd-dial-tag stun" title="สตัน">💫</span>}
+      {joker && !bust && <span className="hd-dial-tag joker" title="Joker">🃏</span>}
+    </div>
+  );
+}
+
+// ---------- ไอคอน ----------
+const TAKE_ICO = (
+  <svg viewBox="0 0 32 32" aria-hidden="true">
+    <rect x="9" y="3" width="14" height="19" rx="2.5" className="hd-ico-card" />
+    <path d="M16 15 V29 M10.5 23.5 L16 29 L21.5 23.5" className="hd-ico-arrow" />
+  </svg>
+);
+const SET_ICO = (
+  <svg viewBox="0 0 32 32" aria-hidden="true">
+    <rect x="3" y="7" width="12" height="17" rx="2" transform="rotate(-14 9 15)" />
+    <rect x="10" y="5" width="12" height="17" rx="2" />
+    <rect x="17" y="7" width="12" height="17" rx="2" transform="rotate(14 23 15)" />
+  </svg>
+);
+const BUFF = {
+  red: { ico: "⚔", name: "แดง" },
+  yellow: { ico: "✦", name: "เหลือง" },
+  b21: { ico: "21", name: "21" },
+};
+
+// ---------- มือการ์ด ----------
+//  cards = มือของเรา (null = ตาบอด) · sel/onSelect = ใบที่จะทิ้ง · myTurn = ตาตัวเอง (ชุดสีกดได้)
+//  paint = ยาเปลี่ยนสี { card, onCard(i), onColor(color), onCancel } · compact = วางคู่สมุดไดอารี่ของเจ้าหญิง Echo
+export function HandDock({
+  cards, speed, bustNext = false, jokerNext = false, cardSets = null, takeCard = true, canTake = true, cardTaken = false,
+  setOptions = [], myTurn = false, handRef, sel = null, onSelect, onTake, onSet, paint = null, compact = false,
+}) {
+  const list = Array.isArray(cards) ? cards : [];
+  const n = list.length;
+  const blind = cards == null;
+  // โหมดเลือกชุดสี: { color, picked: [index…] } · ออกเองเมื่อหมดตา / สีนั้นใช้ไม่ได้แล้ว / มือเปลี่ยน
+  const [setPick, setSetPick] = useState(null);
+  const sig = sigOf(cards);
+  const pickLive = !!setPick && !paint && myTurn && setOptions.includes(setPick.color) && setPick.sig === sig;
+  if (setPick && !pickLive) setSetPick(null);
+  const freeOf = (color) => list.map((c, i) => ({ c, i })).filter((o) => o.c && o.c.color === color && !o.c.set && !o.c.special);
+  const openSet = (color) => {
+    const pre = freeOf(color).sort((a, b) => (a.c.value || 0) - (b.c.value || 0)).slice(0, SET_SIZE).map((o) => o.i);
+    setSetPick({ color, picked: pre, sig });
+  };
+  const toggleSetCard = (i) => setSetPick((sp) => {
+    if (!sp) return sp;
+    if (sp.picked.includes(i)) return { ...sp, picked: sp.picked.filter((x) => x !== i) };
+    const next = [...sp.picked, i];
+    return { ...sp, picked: next.length > SET_SIZE ? next.slice(next.length - SET_SIZE) : next };
+  });
+  const sets = cardSets || {};
+  const buffs = ["red", "yellow", "b21"].filter((k) => (sets[k] || 0) > 0);
+
+  // ความกว้างพัด
+  const W = compact ? 196 : 244;
+  const step = n > 1 ? Math.min(52, (W - 64) / (n - 1)) : 0;
+  const mode = pickLive ? "set" : paint ? "paint" : "sel";
+  const paintCard = paint && Number.isInteger(paint.card) ? paint.card : null;
+
+  return (
+    <div className="hd" data-compact={compact ? "true" : "false"} data-mode={mode}>
+      <div className="hd-col hd-col-l">
+        <SpeedDial speed={speed} bust={bustNext} joker={jokerNext} />
+        <button type="button" className="hd-take" data-on={takeCard ? "true" : "false"} data-done={cardTaken ? "true" : "false"}
+          disabled={!canTake || !onTake} aria-pressed={takeCard} onClick={() => onTake && onTake(!takeCard)}>
+          <span className="hd-take-ico">{TAKE_ICO}</span>
+          <b>{!canTake ? (list.reduce((s, c) => s + (c.value || 0), 0) >= CAP ? CAP : "🚫") : takeCard ? "รับ" : "ไม่รับ"}</b>
+          {cardTaken && <i className="hd-take-done" aria-hidden="true">✓</i>}
+        </button>
+      </div>
+
+      <div className="hd-col hd-col-r">
+        <div ref={handRef} className="hd-cards" style={{ width: W }} data-n={n}>
+          {blind ? <span className="hd-blind" aria-hidden="true">🌑</span>
+            : n === 0 ? <span className="hd-ghost" aria-hidden="true" />
+              : list.map((c, i) => {
+                const off = i - (n - 1) / 2;
+                const isSel = mode === "sel" && sel === i;
+                let pickState;
+                if (mode === "set") pickState = setPick.picked.includes(i) ? "sel" : c.color === setPick.color && !c.set && !c.special ? "on" : "off";
+                else if (mode === "paint") pickState = c.special ? "off" : paintCard === i ? "sel" : "on";
+                const can = mode === "sel" ? !!onSelect : pickState !== "off";
+                const click = () => {
+                  if (!can) return;
+                  if (mode === "set") toggleSetCard(i);
+                  else if (mode === "paint") paint.onCard(i);
+                  else onSelect(i);
+                };
+                return (
+                  <button key={`${i}-${c.special || c.value}${c.color || ""}`} type="button" className="hd-card"
+                    data-sel={isSel ? "true" : "false"} data-pick={pickState} data-set={c.set || undefined}
+                    aria-pressed={mode === "sel" ? isSel : pickState === "sel"} aria-label={`${c.value ?? c.special ?? ""} ${COLOR_TH[c.color] || ""}`}
+                    disabled={!can}
+                    style={{ left: `calc(50% + ${off * step}px)`, "--r": `${off * 5}deg`, "--y": `${Math.abs(off) * 4}px`, zIndex: isSel || pickState === "sel" ? 20 : i + 1 }}
+                    onClick={click}>
+                    <span className="hd-card-in">
+                      <Card value={c.value} color={c.color} special={c.special} size="md" />
+                      {c.set && <i className="hd-card-gem" aria-hidden="true" />}
+                    </span>
+                    {isSel && <i className="hd-card-mark" aria-hidden="true">⚔</i>}
+                    {pickState === "sel" && mode === "set" && <i className="hd-card-mark ok" aria-hidden="true">✓</i>}
+                  </button>
+                );
+              })}
+          {mode === "paint" && paintCard != null && list[paintCard] && (
+            <div className="dd-swatches hd-swatches" style={{ left: `calc(50% + ${(paintCard - (n - 1) / 2) * step}px)` }}>
+              {CARD_COLORS.map((col) => (
+                <button key={col} type="button" className={`dd-sw ${col}`} aria-label={COLOR_TH[col]} disabled={list[paintCard].color === col} onClick={() => paint.onColor(col)} />
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="hd-strip">
+          {mode === "set" ? (
+            <>
+              <span className="hd-setpick" data-c={setPick.color}>{SET_ICO}<b>{setPick.picked.length}/{SET_SIZE}</b></span>
+              <button type="button" className="hd-act ok" aria-label="ยืนยัน" disabled={setPick.picked.length !== SET_SIZE}
+                onClick={() => { const sp = setPick; setSetPick(null); onSet && onSet(sp.color, sp.picked); }}>✓</button>
+              <button type="button" className="hd-act no" aria-label="ยกเลิก" onClick={() => setSetPick(null)}>✕</button>
+            </>
+          ) : mode === "paint" ? (
+            <>
+              <span className="hd-setpick" data-c="paint">🎨</span>
+              <button type="button" className="hd-act no" aria-label="ยกเลิก" onClick={paint.onCancel}>✕</button>
+            </>
+          ) : (
+            <>
+              {buffs.map((k) => (
+                <span key={k} className="hd-buff" data-c={k} title={BUFF[k].name}>
+                  <b>{BUFF[k].ico}</b><i>{sets[k]}</i>
+                </span>
+              ))}
+              {setOptions.length > 0 && buffs.length > 0 && <span className="hd-strip-div" aria-hidden="true" />}
+              {setOptions.map((color) => (
+                <button key={color} type="button" className="hd-set" data-c={color} disabled={!myTurn || !onSet}
+                  aria-label={COLOR_TH[color]} title={COLOR_TH[color]} onClick={() => openSet(color)}>
+                  {SET_ICO}<b>3</b>
+                </button>
+              ))}
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ---------- เอฟเฟกต์การ์ด (state.cardFx — seq เปลี่ยน = เล่นสั้นๆ ครั้งเดียว) ----------
+//  ของเรา = ฉากกลางล่างเหนือมือ (21 = แรงสุด · แตก = แตกกระจาย + แดงวาบ · สี = ระเบิดสี · K/Q/Joker = การ์ดพลิกเรือง)
+//  ของคนอื่น = ป้ายเล็กบนกลางจอ (รูป + สัญลักษณ์)
+const FX_MS = { "21": 1500, bust: 1150, king: 1100, queen: 1100, joker: 1300, red: 950, blue: 950, green: 950, yellow: 950 };
+const FX_GLYPH = { "21": "21", bust: "แตก", king: "K", queen: "Q", joker: "🃏", red: "⚔", blue: "✧", green: "✚", yellow: "✦" };
+export function CardFxLayer({ fx, mine, who, lowQ = false }) {
+  const seq = fx && Number.isFinite(fx.seq) ? fx.seq : null;
+  const [seen, setSeen] = useState(seq); // ค่าแรกตอน mount = ของเก่า ไม่เล่น
+  const [show, setShow] = useState(null);
+  if (seq !== seen) {
+    setSeen(seq);
+    if (seq != null && FX_GLYPH[fx.kind]) setShow({ seq, kind: fx.kind, mine: !!mine, who });
+  }
+  useLayoutEffect(() => {
+    if (!show) return undefined;
+    const t = setTimeout(() => setShow((s) => (s && s.seq === show.seq ? null : s)), (FX_MS[show.kind] || 1000) + 80);
+    return () => clearTimeout(t);
+  }, [show]);
+  if (!show) return null;
+  const k = show.kind;
+  const cls = k === "21" ? "x21" : k === "bust" ? "xbust" : k === "king" || k === "queen" || k === "joker" ? "xface" : "xcolor";
+  if (!show.mine) {
+    return (
+      <div key={show.seq} className="hfx-chip" data-k={k} aria-hidden="true" style={{ "--hfx-ms": `${FX_MS[k] || 1000}ms` }}>
+        {show.who && show.who.img && <span className="hfx-chip-face"><img src={show.who.img} alt="" /></span>}
+        <b>{FX_GLYPH[k]}</b>
+      </div>
+    );
+  }
+  return (
+    <div key={show.seq} className={`hfx ${cls}`} data-k={k} data-low={lowQ ? "true" : "false"} aria-hidden="true" style={{ "--hfx-ms": `${FX_MS[k] || 1000}ms` }}>
+      <span className="hfx-flash" />
+      {cls === "x21" && <><span className="hfx-rays" /><span className="hfx-ring" /><span className="hfx-ring r2" /></>}
+      {cls === "xbust" && <span className="hfx-shards">{Array.from({ length: 8 }, (_, i) => <i key={i} style={{ "--a": `${i * 45 + 12}deg` }} />)}</span>}
+      {cls === "xcolor" && <span className="hfx-burst">{Array.from({ length: 3 }, (_, i) => <i key={i} style={{ "--i": i - 1 }} />)}</span>}
+      {cls === "xface" && <span className="hfx-face"><Card value={null} special={k} size="lg" /></span>}
+      {cls !== "xface" && <b className="hfx-glyph">{FX_GLYPH[k]}</b>}
+    </div>
+  );
+}

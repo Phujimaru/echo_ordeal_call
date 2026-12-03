@@ -136,19 +136,43 @@ const POSITION_COLORS = { 1: "#9B4F96", 2: "#9B2D3A", 3: "#3B82C4", 4: "#E5B33B"
 //  ทีม (โหมด duo): A = เรา + ต้นกล้า · B = ฟ้าใส + มิวมิว · C = บอส
 const ROSTER = [
   { id: "p0", name: "เรา", char: "muimi", position: 1, pos: { x: 5, y: 7 }, hp: 5, armor: 2, sp: 5, gold: 9, team: "A",
-    cards: [{ value: 7, color: "red" }, { value: 9, color: "blue" }], score: 16, statuses: { atkUp: 2 }, statusAmt: { atkUp: 1 } },
+    cards: [{ value: 2, color: "red" }, { value: 1, color: "blue" }, { value: 3, color: "red" }, { value: 4, color: "blue" }, { value: 6, color: "red" }, { value: 3, color: "blue" }], score: 19, statuses: { atkUp: 2 }, statusAmt: { atkUp: 1 } },
   { id: "p1", name: "ฟ้าใส", char: "oberon_summer", position: 2, pos: { x: 9, y: 7 }, hp: 6, armor: 1, sp: 3, gold: 6, team: "B",
     cards: [{ value: 10, color: "green" }, { value: 9, color: "yellow" }], score: 19, statuses: { burn: 1, elWater: 2 }, statusAmt: {} }, // คราบน้ำ (ระบบธาตุ — ดูเอฟเฟกต์บนหมาก)
   { id: "p2", name: "ต้นกล้า", char: "muimi", position: 3, pos: { x: 3, y: 4 }, hp: 7, armor: 3, sp: 2, gold: 4, team: "A",
     cards: [{ value: 6, color: "yellow" }, { value: 8, color: "red" }], score: 14, statuses: {}, statusAmt: {} },
   { id: "p3", name: "มิวมิว", char: "oberon_summer", position: 4, pos: { x: 12, y: 9 }, hp: 3, armor: 0, sp: 7, gold: 12, team: "B",
-    cards: [{ value: 10, color: "blue" }, { value: 5, color: "green" }, { value: 8, color: "blue" }], score: 23, statuses: { poison: 2, elFire: 2 }, statusAmt: {} }, // คราบไฟ
+    cards: [{ value: 10, color: "blue" }, { value: 3, color: "green" }, { value: 8, color: "blue" }], score: 21, statuses: { poison: 2, elFire: 2 }, statusAmt: {} }, // คราบไฟ
   { id: "p4", name: "บอส", char: "muimi", position: 5, pos: { x: 10, y: 4 }, hp: 4, armor: 2, sp: 1, gold: 2, team: "C",
     cards: [{ value: 4, color: "red" }, { value: 8, color: "green" }], score: 12, statuses: {}, statusAmt: {} },
 ];
 const ME = "p0";
-// ช่วงจั่ว: ใครกด "พอ" แล้ว
-const LOCKED_IN_PLAYING = new Set(["p1", "p3"]);
+// ระบบการ์ดใหม่ (server/deck.js): ชุดสีของแต่ละคน { red, yellow, b21 } (เทิร์นที่เหลือ) · บอส = ไพ่แตกเทิร์นก่อน (สตันเทิร์นนี้)
+const CARD_SETS = { p0: { red: 2, yellow: 0, b21: 1 }, p3: { red: 0, yellow: 0, b21: 2 } };
+const STUNNED = new Set(["p4"]);
+const CAP = 21;
+const sumOf = (cards) => (cards || []).reduce((n, c) => n + (c.value || 0), 0);
+// ชุดสีที่กดได้ (deck.setOptions): สีที่มีการ์ดไม่ติดชุด ≥ 3 ใบ · แดง/เหลืองที่ทำงานอยู่ = กดซ้ำไม่ได้
+function setOptionsOf(cards, sets) {
+  return ["red", "blue", "green", "yellow"].filter((color) => {
+    if ((color === "red" || color === "yellow") && (sets[color] || 0) > 0) return false;
+    return (cards || []).filter((c) => c.color === color && !c.set).length >= 3;
+  });
+}
+// มือเปลี่ยนแล้วคำนวณช่องที่ server ส่งใหม่ (view.js): ความเร็ว · รับได้ไหม · ชุดสีที่กดได้
+export function syncHand(p) {
+  if (!p || !Array.isArray(p.cards)) return p;
+  const sets = p.cardSets || (p.cardSets = { red: 0, yellow: 0, b21: 0 });
+  for (const color of ["red", "yellow"]) {
+    if (sets[color] > 0 && p.cards.filter((c) => c.set === color).length < 3) { sets[color] = 0; for (const c of p.cards) if (c.set === color) delete c.set; }
+  }
+  p.cardCount = p.cards.length;
+  p.score = sumOf(p.cards);
+  p.speed = p.score;
+  p.canTake = p.score < CAP;
+  p.setOptions = setOptionsOf(p.cards, sets);
+  return p;
+}
 
 // ร้านค้ามายา: ของทุกชนิดช่องละ 1 · จำนวนที่ซื้อได้ต่อช่อง 2–5 (รูปเดียวกับ server/shop.js openShop + id/stock/sold)
 // ร้าน 3 ร้าน (state.shops) — ของตามชนิดร้าน · SOLD = "kind:i" ที่ขายหมดแล้ว (ซื้อครบ stockBase)
@@ -186,7 +210,6 @@ const MY_BAG = [
 // ---------- ฉาก ----------
 // key ใน URL (?scn=) → คำอธิบายบนแถบ dev
 export const SCENARIOS = [
-  { id: "playing", label: "จั่วไพ่" },
   { id: "order", label: "ลำดับเดิน" },
   { id: "my", label: "ตาเรา (ยังไม่เดิน)" },
   { id: "moved", label: "ตาเรา (เดินแล้ว)" },
@@ -310,7 +333,7 @@ function freeNeighbor(s, pos) {
 // ผู้เล่น 1 คนในรูปของ view.js
 function playerPublic(r, o) {
   const mine = r.id === ME;
-  const revealAll = o.gameState !== "PLAYING";
+  const revealAll = true; // ระบบการ์ดใหม่: ไม่มีช่วงจั่ว — ความเร็วเห็นทุกคน
   const teamReveal = o.team && r.team === "A"; // เพื่อนร่วมทีมเห็นแต้มกันตลอด
   const show = mine || revealAll || teamReveal;
   const ch = clone(CHARS[r.char]);
@@ -321,17 +344,36 @@ function playerPublic(r, o) {
     if (o.area === 1 && o.night && tier === "secondary") c += 1;
     ch[tier].cost = Math.min(SKILL_COST_MAX, c);
   }
-  const bust = r.score > 21;
+  const bust = false; // ไพ่แตกทันทีตอนเกิน 21 — มือที่ค้างเกินไม่มีแล้ว
+  const sets = clone(CARD_SETS[r.id] || { red: 0, yellow: 0, b21: 0 });
+  const myCards = clone(r.cards);
+  for (const color of ["red", "yellow"]) {
+    if (!mine || !(sets[color] > 0)) continue;
+    let k = 0;
+    for (const c of myCards) if (k < 3 && c.color === color) { c.set = color; k++; }
+    if (k < 3) sets[color] = 0;
+  }
   return {
     id: r.id, name: r.name, avatar: 0, img: IMG[r.char], position: r.position,
     color: POSITION_COLORS[r.position], teamId: o.team ? r.team : null, teamConfirmed: !!o.team,
     skillLocks: undefined, modeVote: null,
-    locked: o.gameState === "PLAYING" ? (LOCKED_IN_PLAYING.has(r.id) || bust) : true,
+    locked: true,
     busted: show ? bust : false,
     result: null,
     cardCount: r.cards.length,
-    cards: mine ? clone(r.cards) : null,
+    cards: mine ? myCards : null,
     score: show ? r.score : null,
+    // ระบบการ์ดใหม่ (view.js): ความเร็ว · ไพ่แตกรอสตัน · Joker · ชุดสี · ปุ่มรับการ์ด (ของเราเท่านั้น)
+    speed: r.score,
+    bustNext: false,
+    jokerNext: false,
+    cardSets: sets,
+    holdsCards: true,
+    takeCard: mine ? true : undefined,
+    canTake: mine ? r.score < CAP : undefined,
+    cardTaken: mine ? false : undefined,
+    setOptions: mine ? setOptionsOf(myCards, sets) : undefined,
+    strikeTiers: mine ? { basic: false, secondary: false, ultimate: true } : undefined,
     hp: r.hp, maxHp: 7, armor: r.armor, maxArmor: 3,
     shield: 0, tempHp: 0, skillPoints: r.sp, qte: undefined, maxSkill: 8,
     gold: r.gold, goldMax: 30,
@@ -344,18 +386,16 @@ function playerPublic(r, o) {
     muimiUltCd: mine ? 0 : undefined,
     atCap: r.score >= 21,
     skillUsed: false, ready: false, connected: true, alive: true,
-    statuses: { ...r.statuses }, statusAmt: { ...r.statusAmt },
+    statuses: { ...r.statuses, ...(STUNNED.has(r.id) ? { stun: 1 } : {}) }, statusAmt: { ...r.statusAmt },
     character: ch,
     dmgHp: 0, dmgArmor: 0, gainedSkill: 0, wasAttacked: false,
-    pos: { ...r.pos }, mov: BASE_MOV - (bust && o.gameState !== "PLAYING" ? 1 : 0), baseMov: BASE_MOV, range: [1, 1],
+    pos: { ...r.pos }, mov: BASE_MOV, baseMov: BASE_MOV, range: [1, 1],
   };
 }
 
-// ลำดับเดิน: แต้มมากก่อน · ไพ่แตกไปท้ายแถว
+// ลำดับเดิน (ระบบการ์ดใหม่ — action.turnOrderOf): ความเร็วมากก่อน · เท่ากัน = การ์ดน้อยใบกว่าก่อน
 function orderOf(players) {
-  const ok = players.filter((p) => !p.busted && p.score <= 21).sort((a, b) => b.score - a.score);
-  const bust = players.filter((p) => p.busted || p.score > 21);
-  return [...ok, ...bust].map((p) => p.id);
+  return [...players].filter((p) => !p.duoOf && !p.summon).sort((a, b) => (b.speed || 0) - (a.speed || 0) || (a.cardCount || 0) - (b.cardCount || 0)).map((p) => p.id);
 }
 
 // สมุดการ์ด 43 ใบ + ใบไหนถูกจั่วไปแล้ว (= การ์ดในมือทุกคน)
@@ -522,25 +562,28 @@ export function nextTurn(prev) {
     const p = s.players.find((x) => x.id === order[i]);
     if (p && p.alive && p.pos) return startTurn(s, p.id);
   }
-  s.gameState = "PLAYING";
-  s.actorId = null;
-  s.action = null;
-  s.forecast = null;
-  s.attack = null;
-  s.turnOrder = null;
-  s.timeLeft = 60;
+  // ระบบการ์ดใหม่: ไม่มีช่วงจั่ว — เทิร์นใหม่ = ลำดับเดิน (ORDER) แล้วเริ่มตาแรกเลย (หน้า preview ข้ามฉากลำดับ)
   s.roundNumber += 1;
-  // เทิร์นใหม่: ล้างมือ/พอ/แต้มของทุกคน
+  s.attack = null;
   for (const p of s.players) {
-    p.locked = false;
-    p.busted = false;
-    p.cardCount = 0;
-    p.score = p.id === s.youId ? 0 : null;
+    if (p.cardSets && p.cardSets.yellow > 0) p.skillPoints = Math.min(p.maxSkill || 8, (p.skillPoints || 0) + 1);
+    for (const k of ["red", "yellow", "b21"]) if (p.cardSets && p.cardSets[k] > 0) p.cardSets[k] -= 1;
+    if (p.cardSets) for (const color of ["red", "yellow"]) if (!p.cardSets[color] && p.cards) p.cards = p.cards.filter((c) => c.set !== color);
+    if (p.statuses && p.statuses.stun) delete p.statuses.stun;
+    // ไพ่แตกเทิร์นก่อน: ได้การ์ด 1 ใบ + สตันทั้งเทิร์นนี้ (deck.roundStartFor)
+    if (p.bustNext && Array.isArray(p.cards)) {
+      p.bustNext = false;
+      const c = s.deckLedger.find((x) => !x.drawn && !x.special);
+      if (c) { c.drawn = true; p.cards.push({ value: c.value, color: c.color }); }
+      p.statuses = { ...(p.statuses || {}), stun: 1 };
+    }
+    if (p.cards) syncHand(p);
+    if (p.cardTaken !== undefined) p.cardTaken = false;
     p.mov = p.baseMov;
-    if (p.cards) p.cards = [];
   }
-  for (const c of s.deckLedger) c.drawn = false;
-  return s;
+  s.turnOrder = orderOf(s.players);
+  const first = s.turnOrder.map((id) => s.players.find((x) => x.id === id)).find((p) => p && p.alive && p.pos);
+  return first ? startTurn(s, first.id) : s;
 }
 
 // dev: ?ntarea=46..51 = กระดานชั้นของ Nautilus (51 = ชั้น 6 ทะเลข้อมูล) · &attr=alpha..zeta · ปลาวาฬร่างข้อมูล + เรือ — ตัวละครย้ายไปจุดเกิดของแผนที่นั้น
@@ -568,10 +611,10 @@ function ntArea(s) {
 
 // opts = { scn, area (1..7), night, team, shopNear }
 export function buildMockState(opts) {
-  const scn = SCENARIOS.some((x) => x.id === opts.scn) ? opts.scn : "playing";
+  const scn = SCENARIOS.some((x) => x.id === opts.scn) ? opts.scn : "my";
   const area = Math.min(7, Math.max(1, Number(opts.area) || 1));
   const night = !!opts.night;
-  const gameState = scn === "playing" ? "PLAYING" : scn === "order" ? "ORDER" : "ACTION";
+  const gameState = scn === "order" ? "ORDER" : "ACTION";
   const o = { gameState, area, night, team: !!opts.team };
   const a = AREAS[area - 1];
   const valScn = scn === "valentine" || scn === "valclone";
@@ -587,9 +630,12 @@ export function buildMockState(opts) {
     teamCount: o.team ? 3 : null,
     teamOptions: [], modeOptions: [], modeVotes: {},
     winningTeamId: null,
-    timeLeft: gameState === "PLAYING" ? 42 : gameState === "ORDER" ? 2 : 48,
+    timeLeft: gameState === "ORDER" ? 2 : 48,
     roundNumber: round,
     deckEmpty: false,
+    deckCount: 43 - ROSTER.reduce((n, r) => n + r.cards.length, 0) - 6,
+    discardCount: 6,
+    cardFx: null,
     cycle: night ? "night" : "day",
     journey: {
       area, night, name: a.name, passive: a.passive, day: a.day, nightDesc: a.night,
@@ -599,7 +645,7 @@ export function buildMockState(opts) {
     maxPlayers: 7,
     youId: ME,
     board: boardPublic(area),
-    turnOrder: gameState === "PLAYING" ? null : orderOf(players),
+    turnOrder: orderOf(players),
     forecast: null,
     actorId: null,
     action: null,
@@ -626,11 +672,11 @@ export function buildMockState(opts) {
   if (gameState === "ORDER") {
     const names = s.turnOrder.map((id) => byId(id).name);
     s.log = [
-      `🎴 เปิดแต้ม: ${s.players.map((p) => `${p.name} ${p.busted ? "แตก" : p.score}`).join(" · ")}`,
+      `⚡ ความเร็ว: ${s.players.map((p) => `${p.name} ${p.speed}`).join(" · ")}`,
       `🟥 ${byId("p0").name} การ์ดแดง: โจมตี +1`,
       `🧭 ลำดับเดิน: ${names.join(" → ")}`,
       `🪙 ทุกคนได้เหรียญ +1 · ${names[0]} เดินลำดับแรก +2`,
-      `⚠️ ${byId("p3").name} ไพ่แตก — เดินท้ายแถว และเดินได้ −1 เทิร์นนี้`,
+      `💫 ${byId("p4").name} ไพ่แตกเทิร์นก่อน — สตันเทิร์นนี้`,
     ];
   }
   // เรา = ลำดับ 2 (ฟ้าใส 19 แต้มเดินก่อน) · ตาคนอื่น = ตาของฟ้าใส
@@ -679,26 +725,12 @@ export function simulateEmit(prev, ev, payload = {}) {
   const ctl = prev.controlId || prev.youId; // ระบบคู่: ตัวที่คุมอยู่ (ไพ่ยังอยู่กับ youId)
   const myTurn = prev.gameState === "ACTION" && prev.actorId === ctl && !!prev.action;
   const s = clone(prev);
-  const me = s.players.find((p) => p.id === (ev === "hit" || ev === "lock" || ev === "useDrawItem" ? s.youId : ctl));
+  const me = s.players.find((p) => p.id === (ev === "useDrawItem" || ev === "setTakeCard" || ev === "useCardSet" ? s.youId : ctl));
   const map = Rules.mapOf(s.board.area);
   const lockMove = () => { if (s.action) s.action.locked = true; };
   switch (ev) {
-    case "hit": { // จั่วการ์ด
-      if (s.gameState !== "PLAYING" || me.locked) return { state: prev };
-      const pool = s.deckLedger.filter((c) => !c.drawn && !c.special);
-      const c = pool[Math.floor(Math.random() * pool.length)];
-      if (!c) return { state: prev };
-      c.drawn = true;
-      me.cards.push({ value: c.value, color: c.color });
-      me.cardCount = me.cards.length;
-      me.score = me.cards.reduce((n, x) => n + (x.value || 0), 0);
-      me.busted = me.score > 21;
-      me.atCap = me.score >= 21;
-      if (me.busted) me.locked = true;
-      return { state: s };
-    }
-    case "useDrawItem": { // ไอเทมช่วงจั่ว (server/shop.js useDrawItem)
-      const it = s.gameState === "PLAYING" && !me.locked && (me.inventory || []).find((x) => x.uid === payload.uid);
+    case "useDrawItem": { // ไอเทมการ์ด (server/shop.js useDrawItem — ตาเดินของฝ่ายเรา)
+      const it = myTurn && !(prev.action && prev.action.canto) && (me.inventory || []).find((x) => x.uid === payload.uid);
       if (!it) return { state: prev };
       if (it.type === "fortune") {
         if ((me.statuses.fortune || 0) >= 3) return { state: prev };
@@ -707,17 +739,36 @@ export function simulateEmit(prev, ev, payload = {}) {
         const c = me.cards[payload.cardIndex];
         if (!c || c.special || c.color === payload.color) return { state: prev };
         c.color = payload.color;
+        delete c.set;
       } else if (it.type === "cardCut") {
         if (!me.cards.length) return { state: prev };
         me.cards.pop();
+        s.discardCount = (s.discardCount || 0) + 1;
       } else return { state: prev };
       me.inventory = me.inventory.filter((x) => x.uid !== payload.uid);
+      syncHand(me);
       return { state: s };
     }
-    case "lock": // พอ
-      if (s.gameState !== "PLAYING") return { state: prev };
-      me.locked = true;
+    case "setTakeCard": // ปุ่มสลับ รับ / ไม่รับ (กดได้ทุกเมื่อ)
+      me.takeCard = payload.on === true;
       return { state: s };
+    case "useCardSet": { // ชุดสี 3 ใบ (deck.useColorSet) — ตาตัวเองเท่านั้น
+      if (!myTurn || !(me.setOptions || []).includes(payload.color)) return { state: prev };
+      const idx = Array.isArray(payload.indices) ? [...new Set(payload.indices)] : [];
+      if (idx.length !== 3 || !idx.every((i) => me.cards[i] && me.cards[i].color === payload.color && !me.cards[i].set)) return { state: prev };
+      const sets = me.cardSets || (me.cardSets = { red: 0, yellow: 0, b21: 0 });
+      if (payload.color === "red" || payload.color === "yellow") {
+        sets[payload.color] = 3;
+        for (const i of idx) me.cards[i].set = payload.color;
+      } else {
+        if (payload.color === "green") me.hp = Math.min(me.maxHp, me.hp + 1);
+        me.cards = me.cards.filter((_, i) => !idx.includes(i));
+        s.discardCount = (s.discardCount || 0) + 3;
+      }
+      s.cardFx = { seq: ((prev.cardFx && prev.cardFx.seq) || 0) + 1, id: me.id, kind: payload.color };
+      syncHand(me);
+      return { state: s };
+    }
     case "move": {
       // step = เดินทีละช่องด้วย W A S D (เหมือน server/phases/action.js moveTo)
       const step = payload.step === true;
@@ -753,12 +804,45 @@ export function simulateEmit(prev, ev, payload = {}) {
         if (next) { s.controlId = next.id; s.actorId = next.id; s.action = { from: { ...next.pos }, moved: false, locked: false, path: null }; return { state: s }; }
         s.controlId = s.duo.ownerId; s.actorId = s.duo.ownerId; s.duo = null;
       }
+      // จบตา: รับการ์ดตามปุ่มสลับ (deck.endOfOwnTurn) — สุ่มจากสมุดการ์ดที่ยังอยู่ในกองกลาง · เกิน 21 = แตก · ถึง 21 = โบนัส
+      const owner = s.players.find((p) => p.id === s.youId);
+      if (owner && owner.takeCard !== false && owner.canTake && !owner.cardTaken && Array.isArray(owner.cards)) {
+        const pool = s.deckLedger.filter((c) => !c.drawn && !c.special);
+        const c = pool[Math.floor(Math.random() * pool.length)];
+        if (c) {
+          c.drawn = true;
+          owner.cards.push({ value: c.value, color: c.color });
+          s.deckCount = Math.max(0, (s.deckCount || 0) - 1);
+          const sum = sumOf(owner.cards);
+          const seq = ((prev.cardFx && prev.cardFx.seq) || 0) + 1;
+          if (sum > CAP) {
+            s.discardCount = (s.discardCount || 0) + owner.cards.length;
+            owner.cards = [];
+            owner.bustNext = true;
+            owner.cardSets = { red: 0, yellow: 0, b21: owner.cardSets ? owner.cardSets.b21 : 0 };
+            s.cardFx = { seq, id: owner.id, kind: "bust" };
+          } else if (sum === CAP) {
+            owner.cardSets = { ...(owner.cardSets || {}), b21: 2 };
+            s.cardFx = { seq, id: owner.id, kind: "21" };
+          }
+          syncHand(owner);
+        }
+        owner.cardTaken = true;
+      }
       return { state: nextTurn(s) };
     }
     case "attack": {
       if (!myTurn) return { state: prev };
       const t = s.players.find((p) => p.id === payload.targetId);
       if (!t || !t.alive || !t.pos || isAlly(s, me, t) || !Rules.inRange(me.range, Rules.dist(me.pos, t.pos))) return { state: prev };
+      const owner = s.players.find((p) => p.id === s.youId);
+      if (!me.summon && owner && Array.isArray(owner.cards)) {
+        if (!owner.cards.length) return { state: prev }; // มือว่าง = ตีไม่ได้
+        const i = Number.isInteger(payload.cardIndex) && owner.cards[payload.cardIndex] ? payload.cardIndex : 0;
+        owner.cards.splice(i, 1);
+        s.discardCount = (s.discardCount || 0) + 1;
+        syncHand(owner);
+      }
       return { state: simulateAttack(s, me.id, t.id), after: "attack" };
     }
     case "useSkill": {
@@ -794,6 +878,13 @@ export function simulateEmit(prev, ev, payload = {}) {
       }
       me.skillPoints -= sk.cost;
       if (payload.tier !== "basic") me.skillUsed = true;
+      // สกิลที่ทิ้งการ์ด (strikeTiers): ทิ้งใบที่เลือก
+      if (me.strikeTiers && me.strikeTiers[payload.tier] && Array.isArray(me.cards) && me.cards.length) {
+        const i = Number.isInteger(payload.cardIndex) && me.cards[payload.cardIndex] ? payload.cardIndex : 0;
+        me.cards.splice(i, 1);
+        s.discardCount = (s.discardCount || 0) + 1;
+        syncHand(me);
+      }
       lockMove();
       return { state: s };
     }

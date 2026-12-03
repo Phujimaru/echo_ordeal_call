@@ -8,7 +8,7 @@ const Duo = require('../../server/duo.js');
 const { CHAR_BY_ID, publicRoster } = require('../../characters.js');
 
 const blank = (id, characterId, position, teamId = null) => ({
-  id, name: id, position, characterId, alive: true, connected: true, cards: [], statuses: {}, statusAmt: {},
+  id, name: id, position, characterId, alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {},
   seen: {}, cutsceneShown: {}, inventory: [], teamId,
 });
 const E = 'K~duo';
@@ -18,7 +18,7 @@ function setup(list, mode = 'ffa') {
   for (const id of Object.keys(engine.players)) delete engine.players[id];
   list.filter(([, ch]) => ch).forEach(([id, ch, , , team], i) => { engine.players[id] = blank(id, ch, i + 1, team || null); });
   engine.setGameMode(mode);
-  engine.startMatch();
+  engine.startMatch(); require("../cardHelper").stockHands();
   engine.clearPhaseTimer();
   engine.setJourneyArea(1);
   engine.setCycleShift(0);
@@ -79,7 +79,7 @@ test('เริ่มแมตช์: ได้ตัวที่สองข้
   engine.players.K = blank('K', 'kate', 1);
   engine.players.B = blank('B', 'dummy', 2);
   engine.setGameMode('ffa');
-  engine.startMatch();
+  engine.startMatch(); require("../cardHelper").stockHands();
   engine.clearPhaseTimer();
   const K = engine.players.K, M = engine.players[E];
   assert.ok(M, 'มีเอมิลิโกะ');
@@ -231,21 +231,16 @@ test('ตื่นขึ้นอีกครั้ง: ร่างในระ
   assert.equal(P.K.statuses.weak || 0, 0);
 });
 
-test('ไพ่: เคทล้มแต่เอมิลิโกะอยู่ = ผู้เล่นยังจั่ว/เปิดไพ่ · ตาของฝ่ายนี้ยังอยู่ในลำดับเดิน', () => {
+test('ไพ่: เคทล้มแต่เอมิลิโกะอยู่ = มือการ์ดยังอยู่ · ตาของฝ่ายนี้ยังอยู่ในลำดับเดิน', () => {
   const P = setup([['K', 'kate', 3, 5], [E, null, 4, 5], ['B', 'dummy', 12, 5]]);
   P.K.hp = 0; P.K.alive = false; P.K.corpse = { x: 3, y: 5 }; P.K.pos = null;
   require('../../server/phases/draw.js').dealRound();
   engine.clearPhaseTimer();
-  assert.equal(P.K.locked, false, 'ยังจั่วได้');
-  assert.equal(P.K.cards.length, 1);
-  assert.equal(P[E].locked, true, 'ตัวที่สองไม่จั่ว');
+  // ระบบการ์ดใหม่: มือสะสมข้ามเทิร์น · ฝ่ายที่ยังมีตัวรอด = มือยังอยู่ · รับการ์ดตอนจบตาได้
+  assert.equal(P.K.cards.length, 4, 'มือไม่หาย');
   assert.equal(P[E].cards, P.K.cards, 'ไพ่ใช้ร่วมกัน');
-  engine.hit('K');
-  assert.equal(P.K.cards.length, 2);
-  engine.lock('B');
-  assert.equal(engine.gameState, 'PLAYING', 'ยังรอเคทเปิดไพ่');
-  engine.lock('K');
-  engine.clearPhaseTimer();
+  assert.ok(require('../../server/deck').canTake(P.K), 'ยังรับการ์ดได้');
+  assert.equal(engine.gameState, 'ORDER');
   assert.ok(engine.turnOrder.includes('K'));
   assert.ok(!engine.turnOrder.includes(E));
 });
@@ -717,7 +712,7 @@ test('แส้เขม่า: เพื่อนร่วมทีม (โห�
   assert.equal(P.K.skillPoints, 7, '8 − 2 + 1');
 });
 
-test('ต้นเทิร์น: ม่านแดงฆ่าเคทหลังแจกไพ่ (เอมิลิโกะยังอยู่) = ผู้เล่นยังจั่ว/เปิดไพ่ได้', () => {
+test('ต้นเทิร์น: ม่านแดงฆ่าเคทหลังแจกไพ่ (เอมิลิโกะยังอยู่) = มือการ์ดยังอยู่', () => {
   const P = setup([['K', 'kate', 4, 5], [E, null, 12, 5], ['B', 'dummy', 5, 5], ['C', 'dummy', 12, 12]]);
   enemyCurtain(P);
   P.K.hp = 1; P.K.armor = 0;
@@ -726,11 +721,9 @@ test('ต้นเทิร์น: ม่านแดงฆ่าเคทหล
   draw.dealRound();
   engine.clearPhaseTimer();
   assert.equal(P.K.alive, false, 'พายุฆ่าเคท');
-  assert.equal(engine.gameState, 'PLAYING');
-  assert.equal(P.K.locked, false, 'ยังจั่วได้');
-  assert.equal(P.K.cards.length, 1);
-  engine.hit('K');
-  assert.equal(P.K.cards.length, 2);
+  assert.equal(engine.gameState, 'ORDER');
+  assert.equal(P.K.cards.length, 4, 'มือยังอยู่ (เอมิลิโกะรอด)');
+  assert.ok(require('../../server/deck').canTake(P.K), 'ยังรับการ์ดได้');
 });
 
 // ---------- ม่านแดงในโหมดทีม (ผู้ใช้ตัดสิน 2026-10-14): เพื่อนร่วมทีมของเคท = ฝ่ายผู้ร่าย ----------
@@ -781,10 +774,7 @@ test('ระบบคู่: เคทติดสตั้น เอมิล�
   const P = setup([['K', 'kate', 3, 5], [E, null, 4, 5], ['B', 'dummy', 12, 5]]);
   P.K.statuses.stun = 2;
   dealNow();
-  assert.equal(P.K.locked, false, 'ยังจั่วได้');
-  assert.equal(P.K.cards.length, 1);
-  engine.hit('K');
-  assert.equal(P.K.cards.length, 2);
+  assert.ok(require('../../server/deck').canTake(P.K), 'ยังรับการ์ดได้');
   startTurn('K');
   assert.equal(engine.actorId, E, 'ข้ามเคท');
   assert.equal(Duo.canSwitchTo(P.K), false);
@@ -797,21 +787,22 @@ test('ระบบคู่: เอมิลิโกะหลับ เคท�
   const P = setup([['K', 'kate', 3, 5], [E, null, 4, 5], ['B', 'dummy', 12, 5]]);
   P[E].statuses.sleep = 2;
   dealNow();
-  assert.equal(P.K.locked, false);
+  assert.ok(require('../../server/deck').canTake(P.K));
   startTurn('K');
   assert.equal(engine.actorId, 'K');
   assert.equal(Duo.canSwitchTo(P[E]), false);
   assert.equal(Duo.nextUnit(), null, 'จบตาเคทแล้วไม่มีตัวต่อ');
 });
 
-test('ระบบคู่: ติดทั้งคู่ (สตั้น + หลับ) = ไม่ได้จั่ว เหมือนผู้เล่นที่ติดสตั้น', () => {
+test('ระบบคู่: ติดทั้งคู่ (สตั้น + หลับ) = ข้ามตาทั้งฝ่าย', () => {
   const P = setup([['K', 'kate', 3, 5], [E, null, 4, 5], ['B', 'dummy', 12, 5]]);
   P.K.statuses.stun = 2;
   P[E].statuses.stun = 2;
   dealNow();
   assert.equal(P.K.locked, true, 'สตั้นทั้งคู่');
-  engine.hit('K');
-  assert.equal(P.K.cards.length, 1, 'จั่วเพิ่มไม่ได้');
+  startTurn('K');
+  assert.ok(engine.actorId !== 'K' && engine.actorId !== E, 'ข้ามทั้งฝ่าย = ไม่ได้จบตา ไม่ได้รับการ์ด');
+  assert.equal(P.K.cards.length, 4);
   // สตั้น + หลับ
   const Q = setup([['K', 'kate', 3, 5], [E, null, 4, 5], ['B', 'dummy', 12, 5]]);
   Q.K.statuses.sleep = 2;

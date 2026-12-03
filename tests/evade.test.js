@@ -12,7 +12,7 @@ const Status = require('../characters/_universal_status.js');
 
 const realRandom = Math.random;
 const blank = (id, position) => ({
-  id, name: id, position, characterId: 'dummy', alive: true, connected: true, cards: [], statuses: {}, statusAmt: {},
+  id, name: id, position, characterId: 'dummy', alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {},
   seen: {}, cutsceneShown: {}, inventory: [], teamId: null,
 });
 // ภูมิภาค II: (7,3) กับ (6,3) เป็นพื้นธรรมดา (ไม่มีช่องหลบมาทอยแทรก)
@@ -21,7 +21,7 @@ function setup() {
   engine.players.A = blank('A', 1);
   engine.players.B = blank('B', 2);
   engine.setGameMode('ffa');
-  engine.startMatch();
+  engine.startMatch(); require("./cardHelper").stockHands();
   engine.clearPhaseTimer();
   engine.placeOnBoard(2);
   const pos = { A: { x: 7, y: 3 }, B: { x: 6, y: 3 } };

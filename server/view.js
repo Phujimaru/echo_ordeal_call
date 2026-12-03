@@ -189,7 +189,7 @@ function buildStateInner(viewerId) {
   const controlId = viewer ? Duo.controlledId(viewerId) : null;
   const unit = (controlId && match.players[controlId]) || viewer;
   // สมุดการ์ดกองกลาง: การ์ดทั้ง 43 ใบตามลำดับคงที่ + ใบไหนถูกจั่วไปแล้วในรอบนี้ (centralDeck สับใหม่ทุกรอบ — สมุดนี้จึงนับเฉพาะรอบปัจจุบัน)
-  const remainingCardKeys = new Set(match.centralDeck.map(cardDeck.cardKey));
+  const remainingCardKeys = new Set((match.centralDeck || []).map(cardDeck.cardKey));
   const deckLedger = cardDeck.canonicalDeckCards().map((c) => ({ ...c, drawn: !remainingCardKeys.has(cardDeck.cardKey(c)) }));
   // คนที่กำลังเดินซึ่งผู้ชมคนนี้มองไม่เห็น (ล่องหน/พุ่มหญ้า) — ไม่ส่งเส้นทาง/ช่องเริ่มตา (server/visibility.js)
   const actorUnseen = Visibility.hiddenFrom(viewer, match.players[match.actorId]);
@@ -211,7 +211,7 @@ function buildStateInner(viewerId) {
     winningTeamId: match.winningTeamId,
     timeLeft: match.timeLeft,
     roundNumber: match.roundNumber,
-    deckEmpty: match.centralDeck.length === 0,
+    deckEmpty: (match.centralDeck || []).length === 0 && (match.discardPile || []).length === 0,
     cycle: nightNow ? "night" : "day", // กลางวัน/กลางคืน
     oberonField: require("./oberonField").publicInfo(), // สนธยายามค่ำคืน — สนามกลืนกิน 10×10 ของโอเบรอน (client board/oberonFx.js)
     bloodMoon: dayNight.forcedNightAt(match.roundNumber), // กลางคืนบังคับจันทร์แดง (Wake Up 1 ของคุเรไน โอโตยะ — client otoyaFx.js)
@@ -262,6 +262,9 @@ function buildStateInner(viewerId) {
     log: masked ? [] : ((match.gameState === "ORDER" || match.gameState === "TRANSITION" || match.gameState === "GAMEOVER") ? Visibility.filterLog(match.lastLog, viewer) : []),
     shops: shop.publicShops(), // ร้านค้าบนแผนที่ 2×2 (ร้านยาเจริญชัย / โรงช่างลุงเริง / พ่อค้าเร่ · Colony แคปซูล 1×1): { id, kind, name, x, y, size, turnsLeft, items }
     bagSlots: BAG_SLOTS,
+    deckCount: (match.centralDeck || []).length, // ระบบการ์ดใหม่: ใบที่เหลือในกองกลาง · กองทิ้ง
+    discardCount: (match.discardPile || []).length,
+    cardFx: match.cardFx || null, // เหตุการณ์การ์ดล่าสุด { seq, id, kind: bust | 21 | king | queen | joker | red | blue | green | yellow }
     deckLedger, // สมุดการ์ด 43 ใบ + สถานะจั่วแล้ว/ยัง (ของรอบปัจจุบัน) — กดที่กองการ์ดกลางเพื่อดู
     // ยูนิตที่ถูกเรียก (server/summon.js) ที่ตาย/หมดเวลาแล้ว = ไม่ส่ง (ระเบียนรอลบตอนจบเทิร์น)
     players: Object.values(match.players).filter((p) => !(p.summon && !p.alive)).map((p) => {
@@ -359,8 +362,19 @@ function buildStateInner(viewerId) {
         locked: p.locked,
         busted: (show || promoShow || teamReveal) ? cardDeck.bustedOf(p) : false,
         result: p.result,
-        cardCount: p.cards.length,
+        cardCount: (p.cards || []).length,
         cards: blackout ? null : (mine ? p.cards : null),
+        // ระบบการ์ดใหม่ (server/deck.js): ความเร็ว = แต้มรวม (Joker = 21 เทิร์นที่จอง) · ไพ่แตกรอสตัน · ปุ่มสลับรับการ์ด · ชุดสี
+        speed: blackout ? null : cardDeck.speedOf(p),
+        bustNext: !!p.bustPending,
+        jokerNext: p.jokerRound != null && p.jokerRound > match.roundNumber,
+        cardSets: p.cardSets ? { red: p.cardSets.red | 0, yellow: p.cardSets.yellow | 0, b21: p.cardSets.b21 | 0 } : null,
+        takeCard: mine ? p.takeCard !== false : undefined,
+        canTake: mine ? cardDeck.canTake(p) : undefined,
+        cardTaken: mine ? p.cardTakenRound === match.roundNumber : undefined,
+        setOptions: mine ? cardDeck.setOptions(p) : undefined,
+        holdsCards: cardDeck.holdsCards(p),
+        strikeTiers: mine ? { basic: cardDeck.isStrikeSkill(p, "basic"), secondary: cardDeck.isStrikeSkill(p, "secondary"), ultimate: cardDeck.isStrikeSkill(p, "ultimate") } : undefined, // สกิลช่องไหนต้องทิ้งการ์ด (characters/_strikeSkills.js)
         score: blackout ? null : ((show || promoShow || teamReveal) ? cardDeck.scoreOf(p) : null),
         // ตาบอด: null = ซ่อนทั้งแถบ
         hp: blackout ? null : p.hp,

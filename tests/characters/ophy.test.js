@@ -9,14 +9,14 @@ const combat = require('../../server/combat.js');
 const { CHAR_BY_ID } = require('../../characters.js');
 
 const blank = (id, characterId, position, teamId = null) => ({
-  id, name: id, position, characterId, alive: true, connected: true, cards: [], statuses: {}, statusAmt: {},
+  id, name: id, position, characterId, alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {},
   seen: {}, cutsceneShown: {}, inventory: [], teamId,
 });
 function setup(list, mode = 'ffa') {
   for (const id of Object.keys(engine.players)) delete engine.players[id];
   list.forEach(([id, ch, , , team], i) => { engine.players[id] = blank(id, ch, i + 1, team || null); });
   engine.setGameMode(mode);
-  engine.startMatch();
+  engine.startMatch(); require("../cardHelper").stockHands();
   engine.clearPhaseTimer();
   engine.setJourneyArea(1);
   engine.setCycleShift(0);
@@ -24,6 +24,7 @@ function setup(list, mode = 'ffa') {
     const p = engine.players[id];
     p.pos = { x, y }; p.skillPoints = 8; p.skillUsedRound = false; p.shield = 0;
     p.statuses = {}; p.statusAmt = {};
+    if (p.ophy) p.ophy.mats = Array(6).fill(null); // ระบบการ์ดใหม่: startMatch เข้าลำดับเดินทันที (ได้วัตถุดิบต้นลำดับ) — เทสต์เริ่มจากว่าง
   }
   match.skillBeats = []; match.afterCutscene = []; match.cutsceneQueue.length = 0;
   return engine.players;

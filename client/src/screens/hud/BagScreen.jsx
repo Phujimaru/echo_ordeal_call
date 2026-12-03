@@ -42,7 +42,7 @@ function Icon({ info, className = "" }) {
   return <span className={`bag-emoji ${className}`}>{info.icon}</span>;
 }
 
-// draw = ช่วงจั่ว (ยังไม่กด "พอ"): { fortuneFull, hasNumber, cardCount } — ใช้ได้เฉพาะไอเทมช่วงจั่ว (ผู้ใช้สั่ง 2026-11-08) · null = ไม่ใช่ช่วงจั่ว
+// draw = ไอเทมการ์ดใช้ได้ตอนนี้ (ระบบการ์ดใหม่: ตาเดินของฝ่ายเรา — ไม่มีช่วงจั่วแล้ว): { fortuneFull, hasNumber, cardCount } · null = ใช้ไม่ได้
 //  onDrawUse(item) = Game.jsx จัดการต่อ (ยาเปลี่ยนสี = ปิดกระเป๋าแล้วเลือกไพ่/สีบนมือ)
 // statusOf(p) = รายการสถานะ (Game.jsx forecastStatusItems: { key, icon, label, cls, n }) — ใช้กับตัวเลือกของยาล้างสถานะ
 // shops = ร้านบนแผนที่ที่ซื้อจากระยะไกลได้ (Gate of Babylon ของกิลกาเมช — me.remoteShop) · null = ไม่มีปุ่มร้าน · onShop(ร้าน) = เปิดร้านนั้น
@@ -105,7 +105,7 @@ export default function BagScreen({ me, players, myTurn: turnProp, rtFree = fals
   if (sel) {
     const type = sel.type;
     if (DRAW_ITEM_TYPES.includes(type)) {
-      // ไอเทมช่วงจั่ว: กดใช้ได้เฉพาะช่วงจั่วก่อนกด "พอ"
+      // ไอเทมการ์ด (ยาโชคลาภ · ยาเปลี่ยนสี · กรรไกรตัดไพ่): กดใช้ได้ในตาตัวเอง
       const ok = !!draw && (type === "fortune" ? !draw.fortuneFull : type === "cardColor" ? draw.hasNumber : draw.cardCount > 0);
       actions = <button type="button" className="bag-btn primary" disabled={!ok} onClick={() => { clickSound(); onDrawUse(sel); }}>ใช้</button>;
     } else if (type === "battery") {

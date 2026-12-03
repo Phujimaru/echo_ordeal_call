@@ -2,6 +2,7 @@
 //  แยกออกจาก screens/Game.jsx
 import { useCallback, useEffect, useRef, useState } from "react";
 import { socket } from "../../socket";
+import { withCard } from "../../cardPick";
 
 export const P_DISPLAY = "var(--font-p-display)";
 const TEAM_COLORS = { A: "#22d3ee", B: "#f97316", C: "#a3e635" };
@@ -46,7 +47,7 @@ export function isTargetable(p, iAmAttacker, c) {
 // แตะ/คลิกการ์ดคู่ต่อสู้แล้วต้องทำอะไร — ไล่ตามโหมดเลือกเป้าหมายที่เปิดอยู่ ไม่มีเลยก็โจมตีปกติ
 export function resolveAttackPick(id, c) {
   if (c.giftSel) return c.pickGift(id);
-  return socket.emit("attack", { targetId: id });
+  return socket.emit("attack", withCard({ targetId: id }));
 }
 
 // ชื่อเฟส (โชว์อนิเมชันตอนเปลี่ยนเฟส)
@@ -97,8 +98,8 @@ export function useCardFlights(state) {
     for (const p of state.players) {
       const prev = prevCounts.current[p.id] || 0;
       const cur = counts[p.id] || 0;
-      // แจกรอบใหม่: มือถูกรีเซ็ตแล้วแจกใหม่ในสเตตเดียวกัน (cur < prev) — ถือว่าทุกใบที่มีตอนนี้ "เพิ่งจั่ว" ทั้งหมด
-      const delta = cur > prev ? cur - prev : cur < prev ? cur : 0;
+      // ระบบการ์ดใหม่: มือลด = ทิ้งการ์ด (ตี/สกิล/ชุดสี/แตก) ไม่ใช่แจกใหม่ — บินเฉพาะใบที่เพิ่มขึ้น
+      const delta = cur > prev ? cur - prev : 0;
       if (delta <= 0) continue;
       const isSelf = p.id === state.youId;
       const targetEl = isSelf ? selfHandRef.current : otherRefs.current[p.id];

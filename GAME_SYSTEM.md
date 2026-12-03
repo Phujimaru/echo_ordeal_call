@@ -82,7 +82,7 @@ tests/                           node --test (ไม่มี dep เพิ่�
 ## 2. State machine (`gameState`)
 
 ```
-LOBBY → TEAM_MODE → CUTSCENE (ฉากเปิดแมตช์ + การเดินทางเริ่ม) → PLAYING (จั่ว/พอ)
+LOBBY → TEAM_MODE → CUTSCENE (ฉากเปิดแมตช์ + การเดินทางเริ่ม) → (ต้นเทิร์น dealRound)
       → ORDER (ลำดับเดิน) → ACTION ⇄ ATTACKING / CUTSCENE (ตาเดินทีละคน) → TRANSITION (หรือ CUTSCENE ฉากเปลี่ยนภูมิภาค)
       → (วน PLAYING) → GAMEOVER → LOBBY
 ```
@@ -92,7 +92,7 @@ LOBBY → TEAM_MODE → CUTSCENE (ฉากเปิดแมตช์ + กา�
 | `LOBBY` | ห้องรอ กดพร้อม — ทุกคนพร้อม (1 คนก็ได้ = เล่นทดสอบคนเดียว) → `enterModeSelect()` · ปุ่ม "เล่นคนเดียว" = socket `startGame` (`startSoloTest`) | – |
 | `TEAM_MODE` | โหวตโหมด ffa / duo / trio (ปุ่มเทาเมื่อจำนวนคนไม่ผ่าน `validGameMode`) · โหวตครบและมีอันดับหนึ่งเดี่ยว → `startTeamSetup` (ffa เข้า `startMatch` ทันที) · `modeBackToLobby` ถอยกลับห้องรอ | – |
 | `TEAM_SETUP` | ไม่ใช้แล้ว (2026-11-02) — duo/trio สุ่มทีมเอง (`randomTeams`) แล้ว `startMatch()` ทันที · โค้ดหน้าเลือกทีมยังอยู่ | – |
-| `PLAYING` | เฟสจั่วไพ่ — **จั่ว/พอ เท่านั้น** (สกิล/ไอเทม/ร้านค้าย้ายไปตาเดิน) | `cardPhaseSeconds()` = `CARD_TIME` 60s |
+| `PLAYING` | ~~เฟสจั่วไพ่~~ **เลิกใช้แล้ว** (ระบบการ์ดใหม่ 2026-12-03 — §4) · ต้นเทิร์นเข้า `ORDER` ทันที | – |
 | `CUTSCENE` | เล่นวีดีโอในคิว (พัก state เดิมไว้) **หรือ** พักเกมให้ client เล่นฉากที่ไม่มีคลิป (`cutsceneInfo = null`): ฉากเปิดแมตช์ `gameIntroHoldSeconds() + JOURNEY_START_SECONDS` · ฉากเปลี่ยนภูมิภาค `JOURNEY_ADVANCE_SECONDS` · ฉากโลกแตกของ Echo `REBIRTH_SECONDS` 18 (ในตาเดินของ Echo — จบฉากแล้ว `finishActor`) | ตาม `seconds` ของแต่ละคลิป/ฉาก |
 | `ORDER` | เปิดแต้มแล้วเรียงลำดับเดิน (`match.turnOrder`) · คนแรกได้เหรียญ +1 | `ORDER_TIME` 6.5s (`ORDER_TIME_MS` 6500) → `nextActor` |
 | `ACTION` | ตาเดินของ `match.actorId`: เดิน 1 ครั้ง (ย้อนได้) · สกิล/ไอเทม/ซื้อของ (ทำแล้วเดินไม่ได้อีก) · โจมตีหรือ "รอ" = จบตา | `ACTION_TIME` 60s → `finishActor` |
@@ -113,24 +113,19 @@ dealRound()            phases/draw.js    เริ่มรอบ: roundNumber++
                                          ลูปต่อผู้เล่น: ภาษีกลางคืน → broadcastHook("onRoundStartTick") (ทุกตัวละครตาม CHAR_HOOKS.MODULES) → oblada/energy → ฟื้นเกราะ (ห่วงเวลา = ไม่ฟื้น)
                                          → awaken/passive roundStart → tickBurn/tickBleed/tickPoison/tickShock → แจกไพ่ใบแรก
                                          → หลับไหล → tickMend → สตั้น
-                                         หลังลูป → PLAYING (+ เล่นคิวคัตซีนถ้ามี)
-   ↓ (ผู้เล่นกด)
-hit(id)                phases/draw.js    จั่ว 1 ใบ (เช็ค nodraw/เพดานแต้ม/โชคลาภ/สภาพชา) → checkAllLocked()
-lock(id)               phases/draw.js    "เปิดไพ่" = พร้อม — ยิง applyLockColorTriggers() ก่อนล็อก
-   ↓
-checkAllLocked()       phases/draw.js    ผู้รอดทุกคน locked && ไม่มี QTE ค้าง → resolveRound()
-resolveRound()         phases/summary.js ล็อกทุกคน → sweepQte() → (ไม่มีผู้ชนะ/ผู้แพ้ · แต้มต่ำสุดไม่เสียเลือด) → afterResolve()
-afterResolve()         phases/summary.js คัตซีน afterReveal ที่ค้าง (TRANSFORMS) → runCutsceneQueue(action.beginOrder)
-beginOrder()           phases/action.js  turnOrderOf(): แต้มมากก่อน · เท่ากันสุ่ม · ไพ่แตกท้ายแถว → คนแรกเหรียญ +1 → ORDER 6.5s → nextActor
+                                         (ระบบการ์ดใหม่ §4: ไม่แจกไพ่ใหม่ — roundStartFor: ไพ่แตกเทิร์นก่อน = การ์ด 1 ใบ + สตัน)
+                                         หลังลูป → resolveRound() ทันที (ไม่มีช่วงจั่ว)
+resolveRound()         phases/summary.js sweepQte() → runCutsceneQueue(action.beginOrder)
+beginOrder()           phases/action.js  turnOrderOf(): ความเร็วมากก่อน · เท่ากัน = การ์ดน้อยใบก่อน · ยังเท่าสุ่ม → คนแรกเหรียญ +1 → ORDER 6.5s → nextActor
 nextActor()            phases/action.js  คนถัดไปในแถว (ข้ามคนตาย/สตั้น/หลับ) → ACTION 60s · หมดแถว → endTurn()
    ↓ (คนที่กำลังเดินกด — ทุกอย่างเช็ค canAct(p))
-moveTo / undoMove      phases/action.js  BFS ใน board.js (เดิน movOf(p) = mov − ไพ่แตก) · ย้อนได้จนกว่า action.locked
+moveTo / undoMove      phases/action.js  BFS ใน board.js (เดิน movOf(p) — ไพ่แตกไม่ลดแล้ว §4) · ย้อนได้จนกว่า action.locked
                                          · ทุกการเดินคิดจาก action.from บน startMap() (ถอดน้ำแข็ง/ของพังจากการเดินตานี้ — walkUndoPatch)
                                          · เดินแล้วคลิกใหม่ = rewindWalk แล้วเดินใหม่จากจุดเริ่ม · คีย์บอร์ด = Board.stepPath (ลูกศร FE ต่อ action.trail)
 useSkill / useInventoryItem / buyShopItem   ทำแล้ว lockMove(p) = เดินไม่ได้อีก
-attackTarget(id,t)     phases/action.js  เป้าในระยะ rangeOf(p) → attack.boardAttack(): strike → (เป้ารอด+ตีถึง) ตีสวน
+attackTarget(id,t,card) phases/action.js  มือว่าง = ไม่ได้ · ทิ้งการ์ด (§4) · เป้าในระยะ rangeOf(p) → attack.boardAttack(): strike → (เป้ารอด+ตีถึง) ตีสวน
                                          → pushback ถอย 1 ช่อง/ชน −1 → ATTACKING → runCutsceneQueue(finishActor)
-waitAction / หมดเวลา    phases/action.js  finishActor(): จุดฟื้นฟู +1 → tileEndEffect → nextActor()
+waitAction / หมดเวลา    phases/action.js  finishActor(): จุดฟื้นฟู +1 → tileEndEffect → (ทิ้งการ์ดของการตี) → deck.endOfOwnTurn (รับการ์ดตามปุ่มสลับ) → nextActor()
 endTurn()              phases/endTurn.js ลดเทิร์นสถานะทั้งหมด, แต้มสกิล+เหรียญ, chargeBatteries, Journey.onEndTurn, broadcastHook("onEndTurn"),
                                          กวาดคนเลือดหมด (หายจากกระดาน) → runCutsceneQueue → gameOver() / maybeJourneyAdvance()
                                          (เปลี่ยนภูมิภาค = placeOnBoard แผนที่ใหม่)
@@ -141,21 +136,21 @@ endTurn()              phases/endTurn.js ลดเทิร์นสถานะ
 
 ---
 
-## 4. การ์ดและแต้ม
+## 4. การ์ด = ความเร็ว (ระบบการ์ดใหม่ — ผู้ใช้สั่ง 2026-12-03 · `server/deck.js` · สเปก UPGRADE_PLAN.md "ระบบการ์ดใหม่ — สเปกลงโค้ด" · เทสต์ `tests/card-system.test.js`)
 
-- **กองกลางร่วม 43 ใบ** สับใหม่ทุกรอบใน `dealRound()` (ทุกคนจั่วจากกองเดียวกัน — ไพ่หมดกอง = จั่วไม่ได้)
-  - เลข 1–10 × 4 สี (red/blue/green/yellow) = 40 ใบ + `king` + `queen` + `joker`
-  - `state.deckLedger` = การ์ดทั้ง 43 ใบตามลำดับคงที่ + ใบไหนถูกจั่วไปแล้วในรอบนี้ (กดกองกลางเพื่อดู)
-- `drawFromCentralDeck(predicate)` (`server/deck.js`) — สุ่มจาก index ที่ผ่าน predicate (ใช้ทำ "โชคลาภ")
-- `drawInitialCard()` ห้ามได้การ์ดพิเศษ
-- **การ์ดพิเศษ**: King = เหรียญ +10 ทันที (ผ่าน `addGold`) · Queen = `freecast` ใช้สกิลฟรี 1 ครั้ง (หายจบเทิร์น) · Joker = `+min(12, 21-base)`
-- **ทริกเกอร์สี ครบ 3 ใบ/ชุด**
-  - 🔵 ฟ้า → ทำงาน **ทันทีตอนจั่ว** (`checkBlueTrigger`): ต้านสถานะผิดปกติ 1 เทิร์น
-  - 🔴 แดง / 🟢 เขียว / 🟡 เหลือง → ประเมิน **ตอนกด lock** (`applyLockColorTriggers`): แดง = ATK รอบนี้ +n (`statusAmt.cardAtkBonus`) · เขียว = ฟื้นเลือด +n · เหลือง = แต้มสกิล +2n
-- **แต้ม**: `calculateScore()` (raw) → `scoreOf(p)` → `bustedOf(p)`
-- **เพดาน** `scoreCap(p)`: 21 (แต้มถึงเพดาน = ปุ่มจั่วปิด `atCap`)
-- **ตอนนี้ไม่มีความสามารถที่ทำให้ไพ่แตก** (ผู้ใช้ตัดสิน — GRID_PLAN §7) · `bustedOf(p)` = แต้มเกิน 21
-- **ไพ่แตกแล้วไม่ล็อกอัตโนมัติ** — ยังกดสกิล/ไอเทมได้จนกว่าจะกดเปิดไพ่เอง แต่ท่าไม้ตายแบบ afterReveal ที่กดไปเป็นโมฆะ (`voidUltimateOnBust` ใน `server/combat.js`)
+- **ไม่มีช่วงจั่วไพ่ (`PLAYING`) แล้วทุกโหมด** — `dealRound` จบต้นเทิร์นแล้วเรียก `summary.resolveRound` (เล่นคัตซีนที่คิว → `action.beginOrder`) ทันที · `hit`/`lock`/`checkAllLocked` เหลือเป็นฟังก์ชันว่าง
+- **กองกลาง 43 ใบ + กองทิ้ง** ใช้ร่วมกันทั้งแมตช์ (`match.centralDeck` / `match.discardPile`) · สับใหม่ตอน `lobby.startMatch` (`resetMatchDeck` + `dealStartHand` = มือเริ่ม 1 ใบ ไม่ใช่การ์ดพิเศษ) · กองกลางหมด = สับกองทิ้งกลับ (`drawFromCentralDeck`)
+- **มือสะสมข้ามเทิร์น** (`p.cards` ของผู้ถือการ์ด = เจ้าของฝ่าย · ตัวที่สองระบบคู่ใช้ร่วมผ่าน `Duo.SHARED`) · ตกรอบทั้งฝ่าย = มือลงกองทิ้ง (`dropHand`) · ฟื้นคืนชีพมือว่าง = ได้ 1 ใบ (`combat.respawnReset` → `ensureHand`)
+- **ความเร็ว** `speedOf(p)` = แต้มรวม (Joker = 21 ในเทิร์น `p.jokerRound`) · `action.turnOrderOf`: orderFirst → ความเร็วมาก → การ์ดน้อยใบ → สุ่ม → orderLast · คนแรกเหรียญ +1 · **ไพ่แตกไม่ไปท้ายแถว/ไม่ลดระยะเดินแล้ว**
+- **รับการ์ดตอนจบตา**: `action.finishActor` (ตาปกติของฝ่าย ไม่ใช่ตาพิเศษที่แทรก) → `deck.endOfOwnTurn(owner)` ครั้งเดียวต่อเทิร์น (`p.cardTakenRound`) ตามปุ่มสลับ `p.takeCard` (socket `setTakeCard`) · `canTake`: ไม่ติด `nodraw` · แต้ม < 21 · ยาโชคลาภ (`fortune`) = ใบที่รับทำให้แต้มตก 19–21 · สภาพชา (`chaa`) = ได้ 2 ใบ
+- **`resolveHand(p)`** หลังมือเปลี่ยนทุกครั้ง: > 21 = แตก (`bust`: มือลงกองทิ้ง · ชุดเหลือง/แดงหาย · `p.bustPending` → ต้นเทิร์นถัดไป `roundStartFor` ให้การ์ดสุ่ม 1 ใบ + สตันทั้งเทิร์น · `p.bustStunRound`) · ขึ้นมาถึง 21 ใหม่ (`p.at21`) = **โบนัส 21** `bonus21`: พลังโจมตี +1 (`cardSets.b21` 2 เทิร์น) · ต้านสถานะ 2 · ฟื้นเลือด 1 · แต้มสกิล +2 — มือค้างที่ 21 · ชุดสีที่เหลือไม่ครบ = บัฟหาย (`checkSets`)
+- **การ์ดพิเศษ** (`applySpecial` — ทำงานทันทีแล้วสอดกลับกองกลาง ไม่อยู่ในมือ): King เหรียญ +10 · Queen `freecast` (ค้างจนใช้ — อยู่ใน `NO_TICK_STATUS` · ใช้ได้แม้แต้มไม่พอ) · Joker = โบนัส 21 + ความเร็ว 21 เทิร์นหน้า
+- **ทิ้งการ์ดเพื่อโจมตี**: `action.attackTarget(id, targetId, cardIndex)` — มือว่าง = ตีไม่ได้ · ทิ้งเมื่อการตีเริ่มจริง (`match.strikeCard` → `flushStrikeCard` ใน attackTarget หรือ finishActor) · **สกิลที่ทำความเสียหาย** (`characters/_strikeSkills.js` — `deck.isStrikeSkill(p, tier, opts, targets)`) ทิ้งใน `skills.useSkill` หลังหักแต้ม (`opts.cardIndex`) · ยูนิตที่ไม่ถือการ์ด (ยูนิตที่ถูกเรียก · ฮุค `noCards`) ไม่ต้องทิ้ง
+- **ชุดสีเดียวกัน 3 ใบ** `action.useCardSet` → `deck.useColorSet(p, color, indices)` (ตาตัวเองเท่านั้น · ไม่กินโควตา · ไม่ล็อกเดิน): ฟ้า ต้านสถานะ 2 เทิร์น · เขียว ฟื้นเลือด 1 (3 ใบลงกองทิ้งทันที) · เหลือง/แดง 3 ใบติดป้าย `c.set` ค้างในมือ (ยังนับแต้ม) 3 เทิร์น — เหลือง แต้มสกิล +1 ทุกจบเทิร์น · แดง พลังโจมตี +1 · ครบเวลา (`deck.onEndTurn` ใน endTurn) = 3 ใบลงกองทิ้ง · พลังโจมตีจากการ์ด = `statusAmt.cardAtkBonus` (`syncCardAtk`)
+- **ไอเทมการ์ด** (ยาโชคลาภ / ยาเปลี่ยนสี / กรรไกรตัดไพ่ — `shop.useDrawItem`) ใช้ในตาเดินของฝ่ายตัวเอง · ไม่ล็อกเดิน · กรรไกรตัดใบล่าสุดลงกองทิ้ง
+- **state ฝั่ง client** (`view.js`): `players[].speed` (ทุกคนเห็น) · `cards` (เจ้าของเท่านั้น) · `cardCount` · `bustNext` · `jokerNext` · `cardSets` · ของตัวเอง: `takeCard` `canTake` `cardTaken` `setOptions` `strikeTiers` · ทั้งห้อง: `deckCount` `discardCount` `cardFx {seq, id, kind}`
+- Ophy (`characters/ophy.js` onOrderBegin): การ์ดใบหนึ่งนับเป็นคู่สีให้วัตถุดิบได้ครั้งเดียว (`c.ophy`) · เทิร์นที่สตันจากไพ่แตก = วิญญาณ
+- เทสต์เดิม: `tests/cardHelper.js` `stockHands(n, value)` เติมมือหลัง `startMatch` (+ ล้างลำดับให้ `setActor` ใช้ได้แบบเดิม)
 
 ---
 

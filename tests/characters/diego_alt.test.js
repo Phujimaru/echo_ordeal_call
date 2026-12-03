@@ -9,7 +9,7 @@ const { CHAR_BY_ID } = require('../../characters.js');
 
 const realRandom = Math.random;
 const blank = (id, characterId, position, teamId = null) => ({
-  id, name: id, position, characterId, alive: true, connected: true, cards: [], statuses: {}, statusAmt: {},
+  id, name: id, position, characterId, alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {},
   seen: {}, cutsceneShown: {}, inventory: [], teamId,
 });
 // list = [[id, characterId, x, y, teamId?], ...] — แถว y = 7 / 8 ของภูมิภาค I โล่ง (จุดฟื้นฟู x = 6, 7 แถว 6–7)
@@ -17,7 +17,7 @@ function setup(list, mode = 'ffa') {
   for (const id of Object.keys(engine.players)) delete engine.players[id];
   list.forEach(([id, ch, , , team], i) => { engine.players[id] = blank(id, ch, i + 1, team || null); });
   engine.setGameMode(mode);
-  engine.startMatch();
+  engine.startMatch(); require("../cardHelper").stockHands();
   engine.clearPhaseTimer();
   engine.setJourneyArea(1);
   engine.setCycleShift(0);
@@ -360,10 +360,9 @@ test('เดอะเวิลด์ ปกติ: ไม่ถูกตี = �
   engine.useSkill('D', 'ultimate', []);
   flush(t, 2000);
   engine.finishActor();
-  flush(t, 15000); // จบเทิร์น → เทิร์นใหม่ (ช่วงจั่วไพ่)
-  for (const p of Object.values(engine.players)) p.locked = true;
-  engine.clearPhaseTimer();
-  engine.beginOrder();
+  // จบเทิร์น → เทิร์นใหม่ (ระบบการ์ดใหม่: ไม่มีช่วงจั่ว — ต้นเทิร์นเข้าลำดับเดินเอง)
+  for (let i = 0; i < 200 && engine.gameState !== 'ORDER'; i++) t.mock.timers.tick(100);
+  assert.equal(engine.gameState, 'ORDER');
   engine.turnOrder.splice(0, engine.turnOrder.length, 'B', 'D');
   flush(t, 6600);
   assert.equal(engine.actorId, 'D', 'ตาหยุดเวลาก่อนทุกคน');
@@ -468,6 +467,7 @@ const evade100 = (u) => { u.statuses.evade = 3; u.statusAmt.evade = 100; };
 test('หลบได้: มีด/ปืน/ระเบิด/ไม้ขีด/ชุ่มน้ำมัน — หลบหลีก 100% ไม่เสีย ไม่ติดผล (fx dodgeId/dodged) · แม่นยำโดนเสมอ', (t) => {
   t.mock.timers.enable({ apis: ['setInterval', 'setTimeout'] });
   const P = setup([['D', 'diego_alt', 2, 8], ['B', 'dummy', 4, 8], ['C', 'dummy', 12, 2]]);
+  P.D.cards = Array.from({ length: 8 }, (_, i) => ({ value: 1, color: ['red', 'blue', 'green', 'yellow'][i % 4] })); // ใช้เครื่องมือที่ทำความเสียหาย 5 ครั้ง = ทิ้งการ์ด 5 ใบ
   engine.setActor('D');
   evade100(P.B);
   const b0 = vit(P.B);

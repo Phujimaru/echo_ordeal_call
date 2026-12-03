@@ -68,7 +68,10 @@ const match = {
   merchantCycle: null, // รอบร้าน (shopCycleRound) ที่พ่อค้าเร่มาแล้ว — มาได้ครั้งเดียวต่อรอบภูมิภาค (server/shop.js tickMerchant)
   shopCycleRound: null, // เทิร์นที่ร้านยา/โรงช่างปรากฏรอบล่าสุด — ครบ SHOP_INTERVAL_TURNS แล้วปรากฏจุดใหม่
   roundNumber: 0,
-  centralDeck: [], // กองกลาง 43 ใบ (สับใหม่ทุกรอบใน dealRound())
+  centralDeck: [], // กองกลาง 43 ใบ — อยู่ทั้งแมตช์ (ระบบการ์ดใหม่ server/deck.js · สับใหม่ตอนเริ่มแมตช์)
+  discardPile: [], // กองทิ้ง (กองกลางหมด = สับกลับ)
+  strikeCard: null, // การ์ดที่รอทิ้งของการตีที่กำลังเริ่ม (action.attackTarget)
+  cardFx: null, // เหตุการณ์การ์ดล่าสุด (client)
   lastLog: [],
   reservations: {},
   cutsceneQueue: [],

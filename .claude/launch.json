@@ -1468,6 +1468,40 @@
       "env": {
         "ECHO_SERVER_PORT": "3090"
       }
+    },
+    {
+      "name": "server-cards",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "server.js"
+      ],
+      "port": 3093,
+      "env": {
+        "PORT": "3093",
+        "ECHO_DEV_ACTION_TIME": "600",
+        "JOURNEY_START_SECONDS": "0",
+        "NODE_PATH": "C:/Echo/node_modules"
+      }
+    },
+    {
+      "name": "client-cards",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "client",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5293",
+        "--strictPort",
+        "--host",
+        "127.0.0.1"
+      ],
+      "port": 5293,
+      "env": {
+        "ECHO_SERVER_PORT": "3093"
+      }
     }
   ]
 }

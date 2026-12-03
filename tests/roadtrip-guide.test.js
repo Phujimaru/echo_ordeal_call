@@ -111,12 +111,12 @@ test('การ์ดมอน: view.js ส่ง summon.side/mobType/rtMob ข�
   const RT = require('../server/roadtrip');
   const Summon = require('../server/summon.js');
   for (const id of Object.keys(engine.players)) delete engine.players[id];
-  engine.players.p0 = { id: 'p0', name: 'P0', position: 1, characterId: 'muimi', alive: true, connected: true, cards: [], statuses: {}, statusAmt: {}, seen: {}, inventory: [], teamId: 'A', teamConfirmed: true };
+  engine.players.p0 = { id: 'p0', name: 'P0', position: 1, characterId: 'muimi', alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {}, seen: {}, inventory: [], teamId: 'A', teamConfirmed: true };
   engine.setGameMode('roadtrip');
   match.world = 'roadtrip';
   match.rtDiff = 'normal';
   try {
-    engine.startMatch();
+    engine.startMatch(); require("./cardHelper").stockHands();
     Drive.stopTick();
     engine.clearPhaseTimer();
     const rt = match.roadtrip;

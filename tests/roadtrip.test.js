@@ -36,13 +36,13 @@ function setup(n = 2, diff = 'normal') {
   for (let i = 0; i < n; i++) {
     engine.players['p' + i] = {
       id: 'p' + i, name: 'P' + i, position: i + 1, characterId: 'muimi', alive: true, connected: true,
-      cards: [], statuses: {}, statusAmt: {}, seen: {}, inventory: [], teamId: 'A', teamConfirmed: true,
+      cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {}, seen: {}, inventory: [], teamId: 'A', teamConfirmed: true,
     };
   }
   engine.setGameMode('roadtrip');
   match.world = 'roadtrip';
   match.rtDiff = diff;
-  engine.startMatch();
+  engine.startMatch(); require("./cardHelper").stockHands();
   D.stopTick();
 }
 const P = (i) => match.players['p' + i];
@@ -78,7 +78,7 @@ test('ห้องรอ: โหมด roadtrip เฉพาะโลก roadtri
   assert.equal(lobby.rtDiffOf([{ rtDiff: 'hard' }, { rtDiff: 'easy' }]), 'normal');
   assert.equal(lobby.rtDiffOf([{ rtDiff: 'hard' }, { rtDiff: 'hard' }, { rtDiff: 'easy' }]), 'hard');
   for (const id of Object.keys(engine.players)) delete engine.players[id];
-  for (let i = 0; i < 3; i++) engine.players['p' + i] = { id: 'p' + i, name: 'P' + i, position: i + 1, characterId: 'muimi', alive: true, connected: true, cards: [], statuses: {}, statusAmt: {}, seen: {}, inventory: [] };
+  for (let i = 0; i < 3; i++) engine.players['p' + i] = { id: 'p' + i, name: 'P' + i, position: i + 1, characterId: 'muimi', alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {}, seen: {}, inventory: [] };
   match.gameState = 'TEAM_MODE'; match.modeVotes = {};
   lobby.voteGameMode('p0', 'roadtrip', 'earth', 'hard'); // โลกผิด = ไม่นับ
   assert.equal(match.modeVotes.p0, undefined);
@@ -185,7 +185,7 @@ test('เหตุการณ์: โหวต → ผลลัพธ์ → �
 });
 
 // ---------------------------------------------------------------- การต่อสู้
-test('สู้ดักทาง: ฉากเตือน → แจกไพ่ (PLAYING) · ฆ่ามอนหมด = จบสู้ + เหรียญ + fx combatEnd → ขับต่อ', () => {
+test('สู้ดักทาง: ฉากเตือน → ลำดับเดิน (ORDER) · ฆ่ามอนหมด = จบสู้ + เหรียญ + fx combatEnd → ขับต่อ', () => {
   setup(2);
   F.begin('ambush');
   assert.equal(match.gameState, 'CUTSCENE');
@@ -195,9 +195,9 @@ test('สู้ดักทาง: ฉากเตือน → แจกไพ�
   for (const p of [P(0), P(1)]) assert.ok(p.pos);
   const r0 = match.roundNumber;
   fire();
-  assert.equal(match.gameState, 'PLAYING');
+  assert.equal(match.gameState, 'ORDER', 'ระบบการ์ดใหม่: เข้าลำดับเดินทันที');
   assert.equal(match.roundNumber, r0 + 1);
-  assert.ok(P(0).cards.length > 0, 'จั่วการ์ดตอนสู้');
+  assert.ok(P(0).cards.length > 0, 'มือการ์ดตอนสู้');
   const g0 = P(0).gold;
   killAllMobs();
   assert.equal(endTurn.gameOver(), true);

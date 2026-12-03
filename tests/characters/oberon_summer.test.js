@@ -8,7 +8,7 @@ const CHARACTERS = require('../../characters.js');
 const draw = require('../../server/phases/draw.js');
 
 const blank = (id, characterId, position, teamId = null) => ({
-  id, name: id, position, characterId, alive: true, connected: true, cards: [], statuses: {}, statusAmt: {},
+  id, name: id, position, characterId, alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {},
   seen: {}, cutsceneShown: {}, inventory: [], teamId,
 });
 // จบเทิร์นแล้วขึ้นเทิร์นใหม่ทันที (ไม่รอตัวจับเวลาจริงของ TRANSITION/ฉากเปลี่ยนภูมิภาค) — ลูปลดเทิร์น/onEndTurn/onRoundStartTick ครบ
@@ -27,7 +27,7 @@ function setup({ mode = 'ffa', teams = null } = {}) {
   engine.players.M = blank('M', 'dummy', 2, teams && 'A');
   engine.players.T = blank('T', 'dummy', 3, teams && 'B');
   engine.setGameMode(mode);
-  engine.startMatch();
+  engine.startMatch(); require("../cardHelper").stockHands();
   engine.clearPhaseTimer();
   engine.setGameState('PLAYING');
   for (const p of Object.values(engine.players)) {

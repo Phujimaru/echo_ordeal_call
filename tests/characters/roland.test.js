@@ -11,13 +11,13 @@ let queue = [];
 const runBeats = () => { while (queue.length) queue.shift()(); };
 
 function player(id, characterId) {
-  return { id, name: id, avatar: 0, color: "#fff", characterId, hp: 7, armor: 3, skillPoints: 0, alive: true, shield: 0, cards: [], statuses: {}, statusAmt: {}, inventory: [], gold: 0 };
+  return { id, name: id, avatar: 0, color: "#fff", characterId, hp: 7, armor: 3, skillPoints: 0, alive: true, shield: 0, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {}, inventory: [], gold: 0 };
 }
 function setup(far) {
   for (const k of Object.keys(engine.players)) delete engine.players[k];
   engine.players[R] = player(R, "roland");
   engine.players[E] = player(E, "dummy");
-  engine.startMatch();
+  engine.startMatch(); require("../cardHelper").stockHands(40, 0);
   engine.clearPhaseTimer();
   queue = [];
   const r = engine.players[R], e = engine.players[E];

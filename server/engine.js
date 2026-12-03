@@ -181,6 +181,8 @@ Object.defineProperties(engine, Object.getOwnPropertyDescriptors({
     match.gameState = "ACTION";
     match.actorId = id;
     match.action = { from: p && p.pos ? { ...p.pos } : null, moved: false, locked: false, path: null };
+    // เวลาตาเดินที่เหลือ (ฉากคลิประหว่างตากลับมาด้วยเวลานี้ — cutscene.pausePlayingForCutscene) · เดิมได้จากตัวจับเวลาช่วงจั่ว 60 วิที่ค้างอยู่
+    match.timeLeft = ACTION_TIME;
   },
   get court() { return require("./court"); }, // ศาล/บันทึกเหตุการณ์/รอเดี๋ยว!!! ของนารุโฮโดะ (server/court.js)
   get lastAttack() { return match.lastAttack; },
