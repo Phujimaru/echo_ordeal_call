@@ -284,6 +284,11 @@ module.exports = {
     secondary: false,
     ultimate: false,
   },
+  chaika: {
+    basic: false, // ประจำตำแหน่งกันโดะ — สลับท่า (ยิงด้วยตีปกติ)
+    secondary: false, // ร่ายเวทย์ — บรรจุกระสุน (ยิงด้วยตีปกติ = ทิ้งการ์ดตอนยิง)
+    ultimate: false, // ลังเพลิง — สร้างกระสุน
+  },
 };
 
 // แม็กน่า: ติดโซ่ Soul Chain อยู่ (แบบเดียวกับ chained() ใน characters/magna.js)

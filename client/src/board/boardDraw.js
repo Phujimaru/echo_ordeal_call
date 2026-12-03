@@ -57,6 +57,7 @@ import { isAizenFx, aizenFx } from "./aizenFx";
 import { OBV_FX_DUR, isObvFx, oberonFx } from "./oberonFx";
 import { OPHY_FX_DUR, isOphyFx, ophyFx, ophyGroundItems } from "./ophyFx";
 import { MAGNA_FX_DUR, isMagnaFx, magnaFx, magnaChains } from "./magnaFx";
+import { CHAIKA_FX_DUR, chaikaFx, isChaikaFx } from "./chaikaFx";
 import { NARU_FX_DUR, drawNaruSight, isNaruFx, naruhodoFx } from "./naruhodoFx";
 import { DINO_FX_DUR, isDinoFx, dinoFx } from "./dinoFx";
 import { MASTER_FX_DUR, isMasterFx, masterFx, drawElemFields } from "./masterFx";
@@ -98,7 +99,7 @@ export const FX_DUR = {
   darkWave: 3000, emote: 2600, teamPing: 3200,
   slash: 420, float: 1300, burst: 560, beam: BEAM_T.charge + BEAM_T.extend + BEAM_T.hold + BEAM_T.fade + 40, quake: 2200, grow: GROW_MS, smash: SMASH_MS,
   mythSlash: SORA_T.slash2 + SL_LIFE + 40, soraWheel: SORA_T.wheel, soraBoom: SORA_T.boom, soraDash: SORA_T.wheel + 2000, ...SORA_FRAME_FX_DUR, deathBoom: DEATH_BOOM_MS, ...STYLE_MS, ...HK_FX_DUR, ...ICE_FX_DUR, ...SH_FX_DUR,
-  ...FAIZ_FX_DUR, ...BAKE_FX_DUR, ...ZECT_FX_DUR, ...SHIP_FX_DUR, ...ROLAND_FX_DUR, ...KIRA_FX_DUR, ...YUNA_FX_DUR, ...GRAY_FX_DUR, ...GYRO_FX_DUR, ...DIEGO_FX_DUR, ...VAL_FX_DUR, ...FERN_FX_DUR, ...CELINE_FX_DUR, ...RYOUGI_FX_DUR, ...EMIYA_FX_DUR, ...KAZUMA_FX_DUR, ...MOON_FX_DUR, ...LAW_FX_DUR, ...DIVINE_FX_DUR, ...OT_FX_DUR, ...GIO_FX_DUR, ...ARJ_FX_DUR, ...DIO_FX_DUR, ...VG_FX_DUR, ...OTOYA_FX_DUR, ...GIL_FX_DUR, ...KIRI_FX_DUR, ...SHINRA_FX_DUR, ...MIDORIYA_FX_DUR, ...JOSHUA_FX_DUR, ...OPHY_FX_DUR, ...MAGNA_FX_DUR, ...NARU_FX_DUR, ...DINO_FX_DUR, ...MASTER_FX_DUR, ...ELEM_FX_DUR, ...OBV_FX_DUR,
+  ...FAIZ_FX_DUR, ...BAKE_FX_DUR, ...ZECT_FX_DUR, ...SHIP_FX_DUR, ...ROLAND_FX_DUR, ...KIRA_FX_DUR, ...YUNA_FX_DUR, ...GRAY_FX_DUR, ...GYRO_FX_DUR, ...DIEGO_FX_DUR, ...VAL_FX_DUR, ...FERN_FX_DUR, ...CELINE_FX_DUR, ...RYOUGI_FX_DUR, ...EMIYA_FX_DUR, ...KAZUMA_FX_DUR, ...MOON_FX_DUR, ...LAW_FX_DUR, ...DIVINE_FX_DUR, ...OT_FX_DUR, ...GIO_FX_DUR, ...ARJ_FX_DUR, ...DIO_FX_DUR, ...VG_FX_DUR, ...OTOYA_FX_DUR, ...GIL_FX_DUR, ...KIRI_FX_DUR, ...SHINRA_FX_DUR, ...MIDORIYA_FX_DUR, ...JOSHUA_FX_DUR, ...OPHY_FX_DUR, ...MAGNA_FX_DUR, ...CHAIKA_FX_DUR, ...NARU_FX_DUR, ...DINO_FX_DUR, ...MASTER_FX_DUR, ...ELEM_FX_DUR, ...OBV_FX_DUR,
 };
 
 
@@ -586,6 +587,7 @@ export function drawFrame(g, st, now) {
     else if (isOphyFx(e.kind)) ophyFx(g, e, now, lowQ, units); // Ophy นักเล่นแร่แปรธาตุ (ophyFx.js)
     else if (isMidoriyaFx(e.kind)) midoriyaFx(g, e, now, lowQ); // มิโดริยะ อิซึคุ (midoriyaFx.js)
     else if (isMagnaFx(e.kind)) magnaFx(g, e, now, lowQ); // แม็กน่า สวิง (magnaFx.js)
+    else if (isChaikaFx(e.kind)) chaikaFx(g, e, now, lowQ); // ไจกะ ทราบัน (chaikaFx.js)
     else if (isNaruFx(e.kind)) naruhodoFx(g, e, now, lowQ); // นารุโฮโดะ ริวอิจิ (naruhodoFx.js)
     else if (isDinoFx(e.kind)) dinoFx(g, e, now, lowQ); // ดิเอโก้ อสูรกายดึกดำบรรพ์ (dinoFx.js)
     else if (isMasterFx(e.kind)) masterFx(g, e, now, lowQ); // Master (masterFx.js)

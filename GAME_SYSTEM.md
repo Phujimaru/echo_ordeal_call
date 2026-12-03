@@ -1553,3 +1553,10 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 - แนวยิง = ช่องเรือแต่ละช่อง × ทิศที่ไม่ใช่เรือ ไกล 7 (หยุดที่สิ่งกีดขวาง) · ทุกคนในแนว (ยกเว้นคนยิง) ดาเมจ 3 ลงเกราะก่อน + กระเด็น 1 · หลบได้ (หลบหลีก/ช่องกำบัง)
 - กราบ (ทิศ) ที่ยิงแล้วบรรจุใหม่ 2 เทิร์น (`match.originShip.cd`) · ตัวเลขเดียวกับปืนใหญ่ Nautilus ชั้น 2 (ผู้ใช้เลือก)
 - เฉพาะ `match.world === "earth"` + area 4 · ฉาก = socket `shipFx` → client `board/shipFx.js` · เทสต์ `tests/origin-ship-cannon.test.js`
+
+## 70. จ่ายสกิลด้วยเลือด / มองไม่เห็นเฉพาะคน / เผยทุกคนที่ซ่อน / กระสุนแทนตีปกติ (ไจกะ ทราบัน `characters/chaika.js` · GRID_PLAN §7.48)
+- **จ่ายด้วยเลือด** (ฮุคกลางใน `skills.useSkill`): `bloodPay(engine, p, tier, cost, opts)` → จำนวนแต้มที่จ่ายด้วยเลือด (0 = ปกติ) · ด่านแต้มเช็ค `cost − blood` · หักจริงหลังผ่านทุกด่านด้วย `payBlood(engine, p, n, tier)` (ใต้ `withEffectSource(null)`) · ป่าพลาดเป้าคืนเฉพาะแต้ม · ตัวเลือกที่จ่ายด้วยเลือดได้ส่ง `choices[].payable` → client `choiceOk` ไม่เช็คแต้ม
+- **มองไม่เห็นเฉพาะคน**: ฮุค broadcast `blindsViewer(engine, viewer, target)` → true = viewer มองไม่เห็น target (หลังเช็คทีมใน `visibility.hiddenFromOne`) · ไจกะ: ดีบัฟ `chaikaBlind` (+ `viewer.chaikaBlindBy`) ซ่อนไจกะและทีม
+- **เผยทุกคนที่ซ่อน**: ฮุค broadcast `exposesAll(engine, viewer, target)` → true = เห็น (ทะลุล่องหน/หายตัว/พุ่ม/หมอก · ชั้นมิติยังบัง) · ไจกะ: `flareRound === roundNumber`
+- **กระสุนแทนตีปกติ**: `attackBaseOverride` (ดาเมจกระสุน แทนพลังโจมตีพื้นฐาน 1 · บัฟอื่นบวกต่อ) · `attackElement` · `beforeStrikeHit` (Boiler แปะไฟก่อน) · `onStrikeLanded` ผล · `afterBoardAttack` ใช้กระสุน + ผลหลังฉาก (ผลัก/ฟื้น) · `preAttackClip` คิวคลิป hit ไว้หลังฉากยิง แล้วคืนคลิป shoot (`preAttackClip` คืน array ได้แล้ว = หลายคลิปก่อนฉาก)
+- คลิปครั้งเดียวต่อเกม: จดที่ `p.chaikaSeen` (นอก `p.chaika` — ฟื้นคืนชีพไม่เล่นซ้ำ) · เหตุการณ์ `chaikaFx` ส่ง `clip` ให้ client เล่นเสียงเฉพาะตอนไม่มีคลิป
