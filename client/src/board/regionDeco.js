@@ -542,6 +542,40 @@ function shards(g, info, R, n, light, dark) {
   }
 }
 
+// ทรายเปียกเป็นแผ่นใหญ่ (ด่าน IV — ผู้ใช้ 2026-12-03 "ทะเลอะไรแห้งแล้งจัง") · ขอบฟองบาง + เงามัน + ลายน้ำไหลกลับ
+function wetSand(g, info, R, night, n) {
+  // แผ่นทรายเปียกขอบโค้งเรียบ (รัศมีแกว่งด้วยไซน์ — ไม่เป็นก้อนเมฆ) · เงามันกลางแผ่น
+  const shape = (x, y, r, ph, k) => {
+    g.beginPath();
+    for (let q = 0; q <= 48; q++) {
+      const t = q / 48 * TAU, rr = r * k * (1 + 0.22 * Math.sin(3 * t + ph) + 0.12 * Math.sin(5 * t + ph * 2));
+      const p = P(x + Math.cos(t) * rr, y + Math.sin(t) * rr * 0.75);
+      if (q) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]);
+    }
+    g.closePath();
+  };
+  for (let i = 0; i < n; i++) {
+    const x = R() * info.cols, y = R() * info.rows, r = 0.9 + R() * 1.3, ph = R() * TAU;
+    shape(x, y, r, ph, 1); g.fillStyle = night ? "rgba(25,45,85,.3)" : "rgba(150,118,72,.26)"; g.fill();
+    g.strokeStyle = night ? "rgba(200,230,255,.18)" : "rgba(255,255,255,.55)"; g.lineWidth = 1.4; g.stroke();
+    shape(x - 0.1, y - 0.05, r, ph, 0.55); g.fillStyle = night ? "rgba(120,170,230,.1)" : "rgba(130,205,228,.2)"; g.fill();
+    gPoly(g, [[x - r * 0.4, y - r * 0.15], [x + r * 0.1, y - r * 0.3]], false); g.strokeStyle = night ? "rgba(220,240,255,.25)" : "rgba(255,255,255,.65)"; g.lineWidth = 1.3; g.stroke();
+  }
+  // ลายน้ำที่ไหลกลับลงทะเล (เส้นโค้งฟองขาวบางยาว)
+  for (let i = 0; i < Math.round(info.cols * info.rows / 12); i++) {
+    const pts = walk(R, R() * info.cols, R() * info.rows, 5, 0.3, info);
+    line(g, pts, night ? "rgba(200,230,255,.25)" : "rgba(255,255,255,.6)", 1.1);
+  }
+}
+// สาหร่ายเกยหาด
+function seaweed(g, info, R, n, night) {
+  for (let i = 0; i < n; i++) {
+    const x = R() * info.cols, y = R() * info.rows, pts = walk(R, x, y, 4, 0.12, info);
+    line(g, pts, night ? "rgba(30,70,60,.8)" : "rgba(60,120,70,.85)", 2.2);
+    line(g, pts.map(([u, v]) => [u + 0.05, v + 0.03]), night ? "rgba(40,90,70,.6)" : "rgba(110,160,80,.7)", 1.2);
+  }
+}
+
 export function richBoard(c) {
   const { g, info, night } = c, a = info.area, A = info.cols * info.rows, R = rng(a * 977 + A);
   if (a === 1) {
@@ -559,7 +593,9 @@ export function richBoard(c) {
     pebbles(g, info, R, Math.round(A / 8), night ? "#46524e" : "#8f9585", night ? "#2c3532" : "#5f6658");
     runeRings(g, info, R, Math.max(1, Math.round(A / 90)), night ? "rgba(190,140,255,.4)" : "rgba(120,80,170,.3)");
   } else if (a === 4) {
-    puddles(g, info, R, Math.round(A / 40), night ? "rgba(40,90,140,.6)" : "rgba(120,200,220,.45)", night ? "rgba(60,70,100,.5)" : "rgba(170,140,95,.35)", "rgba(255,255,255,.5)", 0.6); // แอ่งน้ำทะเลเล็กจาง (ไม่ให้ดูเหมือนช่องน้ำ)
+    wetSand(g, info, R, night, Math.round(A / 12));
+    seaweed(g, info, R, Math.round(A / 14), night);
+    puddles(g, info, R, Math.round(A / 16), night ? "rgba(40,90,140,.6)" : "rgba(120,200,220,.45)", night ? "rgba(60,70,100,.5)" : "rgba(170,140,95,.35)", "rgba(255,255,255,.5)", 0.6); // แอ่งน้ำทะเลเล็กจาง (ไม่ให้ดูเหมือนช่องน้ำ)
     footprints(g, info, R, 3, night ? "rgba(20,30,60,.3)" : "rgba(150,110,60,.3)");
     pebbles(g, info, R, Math.round(A / 10), night ? "#7a809a" : "#f6efe2", night ? "#565c76" : "#c4b496");
   } else if (a === 5) {
