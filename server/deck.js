@@ -61,6 +61,7 @@ function bare(c) {
 function toDiscard(cards) {
   if (!Array.isArray(match.discardPile)) match.discardPile = [];
   for (const c of cards) if (c) match.discardPile.push(bare(c));
+  refillIfOnlySpecials();
 }
 // การ์ดพิเศษทำงานแล้ว: สอดกลับกองกลางตำแหน่งสุ่ม
 function returnToDeck(c) {
@@ -72,9 +73,16 @@ function returnToDeck(c) {
 function refillFromDiscard() {
   if (!Array.isArray(match.discardPile) || !match.discardPile.length) return false;
   if (!Array.isArray(match.centralDeck)) match.centralDeck = [];
-  match.centralDeck.push(...shuffle(match.discardPile.splice(0)));
-  match.lastLog.push("🔄 กองกลางหมด — สับกองทิ้งกลับเข้ากองกลาง");
+  match.centralDeck.push(...match.discardPile.splice(0));
+  shuffle(match.centralDeck);
+  if (Array.isArray(match.lastLog)) match.lastLog.push("🔄 สับกองทิ้งกลับเข้ากองกลาง");
   return true;
+}
+// กองกลางไม่เหลือการ์ดตัวเลข (เหลือแต่ K/Q/Joker หรือว่าง) = สับกองทิ้งรวมกลับทันที (ผู้ใช้ 2026-12-04 — ไม่ให้คนรับถัดไปได้การ์ดพิเศษแน่นอน)
+function refillIfOnlySpecials() {
+  if (!Array.isArray(match.centralDeck)) match.centralDeck = [];
+  if (match.centralDeck.some((c) => c && !c.special)) return false;
+  return refillFromDiscard();
 }
 // สุ่มดึง 1 ใบออกจากกองกลาง โดยเลือกจาก index ที่ผ่าน predicate (คืน null ถ้าไม่มีใบให้จั่วแม้สับกองทิ้งแล้ว)
 function drawFromCentralDeck(predicate) {
@@ -85,7 +93,10 @@ function drawFromCentralDeck(predicate) {
     if (!idxPool.length) return null;
     return match.centralDeck.splice(idxPool[Math.floor(Math.random() * idxPool.length)], 1)[0];
   };
-  return pick() || (refillFromDiscard() ? pick() : null);
+  refillIfOnlySpecials();
+  const c = pick() || (refillFromDiscard() ? pick() : null);
+  refillIfOnlySpecials();
+  return c;
 }
 function drawCardFor(p) {
   if (!p || !(p.alive || Duo.inGame(p))) return null; // ระบบคู่: เจ้าของที่ล้มขณะคู่ยังอยู่ยังรับการ์ดได้

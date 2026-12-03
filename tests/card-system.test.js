@@ -110,7 +110,8 @@ test('เกิน 21 = แตก: การ์ดลงกองทิ้ง ·
   assert.equal(A.cards.length, 0);
   assert.equal(A.cardSets.red, 0, 'บัฟแดงหาย');
   assert.equal(A.statusAmt.cardAtkBonus, 0);
-  assert.equal(match.discardPile.length, 4);
+  // กองกลางว่าง → การ์ดที่แตก 4 ใบสับกลับเข้ากองกลางทันที (กองกลางเหลือแต่ใบพิเศษ/ว่าง = รีกอง · ผู้ใช้ 2026-12-04)
+  assert.equal(match.discardPile.length + match.centralDeck.length, 4);
   require('../server/phases/draw.js').dealRound();
   engine.clearPhaseTimer();
   assert.equal(A.cards.length, 1, 'ได้การ์ดใหม่');
@@ -334,4 +335,21 @@ test('ถูกข้ามตา (สตัน) = ยังถามรับ�
   assert.equal(A.cards.length, 2);
   assert.equal(engine.actorId, 'B', 'ไปคนถัดไป');
   assert.equal(engine.gameState, 'ACTION');
+});
+
+test('กองกลางเหลือแต่การ์ดพิเศษ = สับกองทิ้งรวมกลับทันที (ผู้ใช้ 2026-12-04)', () => {
+  const m = require('../server/match');
+  const d = require('../server/deck.js');
+  m.lastLog = [];
+  m.centralDeck = [{ special: 'king' }, { special: 'queen' }, { special: 'joker' }];
+  m.discardPile = Array.from({ length: 10 }, (_, i) => ({ value: i + 1, color: 'blue' }));
+  d.drawCardFor({ id: 'x', alive: true, cards: [] });
+  assert.equal(m.discardPile.length, 0, 'กองทิ้งถูกสับกลับหมด');
+  assert.equal(m.centralDeck.length, 12, '13 ใบ − ที่จั่วไป 1');
+  // ทิ้งการ์ดตอนกองกลางเหลือแต่ใบพิเศษ = สับกลับทันทีเช่นกัน
+  m.centralDeck = [{ special: 'king' }];
+  m.discardPile = [];
+  d.discardCard({ cards: [{ value: 4, color: 'red' }] }, 0);
+  assert.equal(m.discardPile.length, 0);
+  assert.equal(m.centralDeck.length, 2);
 });

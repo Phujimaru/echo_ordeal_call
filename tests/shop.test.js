@@ -228,6 +228,7 @@ test('useDrawItem: กรรไกรตัดไพ่ตัดใบล่า�
   const p = mkPlayer({ inventory: [{ uid: 'k1', type: 'cardCut' }, { uid: 'k2', type: 'cardCut' }], cards: [{ value: 10, color: 'red' }, { value: 9, color: 'blue' }, { value: 1, color: 'green' }] });
   const other = mkPlayer();
   require('../server/match').discardPile = [];
+  require('../server/match').centralDeck = [{ value: 5, color: 'red' }]; // กองกลางมีการ์ดตัวเลข — ไม่งั้นกองทิ้งถูกสับกลับทันที
   myTurn(p);
   engine.useDrawItem(p.id, 'k1');
   assert.equal(p.cards.length, 2);
