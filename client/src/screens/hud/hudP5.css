@@ -1,12 +1,24 @@
-/* สกิน Persona 5 ของ HUD ส่วนอื่น (ช่องสกิล · ปุ่มโจมตี/กระเป๋า · ย้อน/จบตา) — UI_PLAN.md รอบ 4
-   เปิดด้วย <html data-hud="p5"> (พรีวิว ?newhud=1) · ทับ hud.css เฉพาะหน้าตา ไม่แตะโครง/พฤติกรรม
-   สีทึบ + เงาทึบเยื้อง (drop-shadow ไม่เบลอ) · ไม่มีแสงวาบ/เรือง */
+/* สกิน Persona 5 ของ HUD ส่วนอื่น (ช่องสกิล · ปุ่มโจมตี/กระเป๋า · ย้อน/จบตา · ป้ายปุ่มลัด) — UI_PLAN.md รอบ 4
+   เปิดด้วย <html data-hud="p5"> (พรีวิว ?newhud=1) · ทับหน้าตาอย่างเดียว ไม่แตะโครง/พฤติกรรม
+   สีทึบ + เงาทึบเยื้อง · ไม่มีแสงวาบ/เรือง · โหมดสว่าง = แผ่นขาวตัวหมึก · โหมดมืด (data-ui="dark") = แผ่นหมึกตัวขาว */
 :root[data-hud="p5"] {
   --p5-ink: #10213f;
   --p5-ink2: #24406e;
   --p5-sky: #3ec5ff;
   --p5-vio: #b48cff;
   --p5-red: #ff4d66;
+  --p5-plate: #fbfdff;
+  --p5-on: var(--p5-ink);
+  --p5-sub: #1d8fd8;
+  --p5-vio-t: #7a4cc9;
+  --p5-shade: var(--p5-ink);
+}
+:root[data-hud="p5"][data-ui="dark"] {
+  --p5-plate: #10213f;
+  --p5-on: #ffffff;
+  --p5-sub: #9fc4ec;
+  --p5-vio-t: var(--p5-vio);
+  --p5-shade: var(--p5-sky);
 }
 
 /* ================= ช่องสกิล ================= */
@@ -18,37 +30,39 @@
 :root[data-hud="p5"] .hud-skill .hud-hexframe-dark,
 :root[data-hud="p5"] .hud-skill .hud-hexframe-in { clip-path: polygon(50% 0, 100% 23%, 100% 77%, 50% 100%, 0 77%, 0 23%); }
 :root[data-hud="p5"] .hud-skill .hud-hexframe,
-:root[data-hud="p5"] .hud-skill[data-state] .hud-skill-hex { background: #fff; }
-:root[data-hud="p5"] .hud-skill .hud-hexframe-dark { inset: 5px; background: var(--p5-ink); }
+:root[data-hud="p5"] .hud-skill[data-state] .hud-skill-hex { background: var(--p5-on); }
+:root[data-hud="p5"] .hud-skill .hud-hexframe-dark { inset: 5px; background: var(--p5-plate); }
 :root[data-hud="p5"] .hud-skill .hud-hexframe-in { inset: 9px; background: var(--p5-ink2); }
 :root[data-hud="p5"] .hud-skill[data-state="ready"] .hud-skill-hex::after { display: none; }
 :root[data-hud="p5"] .hud-skill[data-state="ready"]:hover { transform: translateY(-5px); filter: none; }
 :root[data-hud="p5"] .hud-skill[data-state="ready"]:hover .hud-skill-hex { filter: drop-shadow(8px 8px 0 var(--p5-sky)); }
 :root[data-hud="p5"] .hud-skill[data-tier="ultimate"][data-state="ready"]:hover .hud-skill-hex { filter: drop-shadow(8px 8px 0 var(--p5-vio)); }
 :root[data-hud="p5"] .hud-skill[data-state="active"] .hud-skill-hex { background: var(--p5-red); animation: none; }
-:root[data-hud="p5"] .hud-skill-blank { color: #3b5788; }
+:root[data-hud="p5"] .hud-skill-blank { color: #6f8fbf; }
 :root[data-hud="p5"] .hud-skill-cd { background: var(--p5-ink); color: #fff; font-style: italic; }
 
-/* ป้ายชื่อสกิล: แผ่นหมึกเฉียง */
-:root[data-hud="p5"] .hud-skill-label {
-  margin-top: -8px; padding: 3px 14px 5px; border: 0; background: var(--p5-ink); color: #fff;
-  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); transform: rotate(-4deg);
+/* ป้ายชื่อสกิล: แผ่นเฉียง + เงาเยื้อง */
+:root[data-hud="p5"] .hud-skill-label,
+:root[data-hud="p5"] .hud-skill[data-tier="ultimate"] .hud-skill-label {
+  margin-top: -8px; padding: 3px 14px 5px; border: 0; clip-path: none;
+  background: var(--p5-plate); color: var(--p5-on); box-shadow: 4px 4px 0 var(--p5-shade);
+  transform: rotate(-4deg) skewX(-12deg);
 }
-:root[data-hud="p5"] .hud-skill-tier { color: #fff; font-weight: 700; }
-:root[data-hud="p5"] .hud-skill[data-tier="ultimate"] .hud-skill-tier { color: var(--p5-vio); }
-:root[data-hud="p5"] .hud-skill-name { color: #9fc4ec; }
-:root[data-hud="p5"] .hud-skill[data-tier="ultimate"] .hud-skill-label { border: 0; }
+:root[data-hud="p5"] .hud-skill-label > * { transform: skewX(12deg); }
+:root[data-hud="p5"] .hud-skill-tier { color: var(--p5-on); font-weight: 700; }
+:root[data-hud="p5"] .hud-skill[data-tier="ultimate"] .hud-skill-tier { color: var(--p5-vio-t); }
+:root[data-hud="p5"] .hud-skill-name { color: var(--p5-sub); }
 
 /* ป้ายแต้ม (ขวาบน) + ระยะ (ซ้ายบน) */
 :root[data-hud="p5"] .hud-skill-cost {
-  border: 0; border-radius: 0; background: #fff; color: var(--p5-ink);
+  border: 0; border-radius: 0; background: var(--p5-on); color: var(--p5-plate);
   font-family: "Chakra Petch", Kanit, sans-serif; font-style: italic; font-weight: 700;
-  box-shadow: 3px 3px 0 var(--p5-ink); transform: rotate(-4deg) skewX(-10deg);
+  box-shadow: 3px 3px 0 var(--p5-sky); transform: rotate(-4deg) skewX(-10deg);
 }
 :root[data-hud="p5"] .hud-skill-cost[data-cheap="true"] { background: #ffd65a; color: var(--p5-ink); }
 :root[data-hud="p5"] .hud-skill-range {
-  border: 0; border-radius: 0; background: var(--p5-ink); color: var(--p5-sky);
-  box-shadow: 3px 3px 0 var(--p5-sky); transform: rotate(-4deg) skewX(-10deg);
+  border: 0; border-radius: 0; background: var(--p5-plate); color: var(--p5-sub);
+  box-shadow: 3px 3px 0 var(--p5-shade); transform: rotate(-4deg) skewX(-10deg);
 }
 :root[data-hud="p5"] .hud-skill-ammo { background: var(--p5-ink); box-shadow: none; }
 :root[data-hud="p5"] .hud-skill-ammo > span[data-on="true"] { background: var(--p5-sky); }
@@ -56,41 +70,39 @@
 /* ================= ปุ่มโจมตี ================= */
 :root[data-hud="p5"] .atkb { filter: drop-shadow(6px 6px 0 var(--p5-red)); transform: rotate(-3deg); }
 :root[data-hud="p5"] .atkb:hover:not(:disabled) { transform: rotate(-3deg) translateX(-4px); filter: drop-shadow(9px 7px 0 var(--p5-red)); }
-:root[data-hud="p5"] .atkb-bg { background: var(--p5-ink); clip-path: polygon(22px 0, 100% 0, calc(100% - 14px) 100%, 0 100%); box-shadow: none; }
-:root[data-hud="p5"] .atkb-bg::before { inset: 4px 6px 4px 10px; border: 0; border-top: 3px solid #fff; border-bottom: 3px solid #fff; clip-path: none; }
+:root[data-hud="p5"] .atkb-bg { background: var(--p5-plate); clip-path: polygon(22px 0, 100% 0, calc(100% - 14px) 100%, 0 100%); box-shadow: none; }
+:root[data-hud="p5"] .atkb-bg::before { inset: 4px 6px 4px 10px; border: 0; border-top: 3px solid var(--p5-on); border-bottom: 3px solid var(--p5-on); clip-path: none; }
 :root[data-hud="p5"] .atkb-bg::after, :root[data-hud="p5"] .atkb-slash { display: none; }
-:root[data-hud="p5"] .atkb > b { color: #fff; font-style: italic; font-size: 34px; transform: skewX(-6deg); }
-:root[data-hud="p5"] .atkb-hex { background: #fff; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+:root[data-hud="p5"] .atkb > b { color: var(--p5-on); font-style: italic; font-size: 34px; transform: skewX(-6deg); }
+:root[data-hud="p5"] .atkb-hex, :root[data-hud="p5"][data-ui="dark"] .atkb-hex { background: var(--p5-on); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
 :root[data-hud="p5"] .atkb-hex::after { background: var(--p5-red); }
 :root[data-hud="p5"] .atkb-blade { fill: #fff; stroke: var(--p5-ink); }
 :root[data-hud="p5"] .atkb-guard { stroke: var(--p5-ink); }
 :root[data-hud="p5"] .atkb-grip { stroke: var(--p5-ink); }
-:root[data-hud="p5"] .atkb-count { background: #fff; color: var(--p5-ink); border-radius: 0; box-shadow: 2px 2px 0 var(--p5-ink); font-style: italic; }
+:root[data-hud="p5"] .atkb-count { background: var(--p5-on); color: var(--p5-plate); border-radius: 0; box-shadow: 2px 2px 0 var(--p5-red); font-style: italic; }
 :root[data-hud="p5"] .atkb-chev i { background: var(--p5-red); }
-:root[data-hud="p5"] .atkb[data-off="true"] { filter: drop-shadow(6px 6px 0 #3b5788); }
-:root[data-hud="p5"] .atkb[data-off="true"] .atkb-bg { background: var(--p5-ink2); }
+:root[data-hud="p5"] .atkb[data-off="true"] { filter: drop-shadow(6px 6px 0 #8aa2c4); }
+:root[data-hud="p5"] .atkb[data-off="true"] .atkb-bg { background: var(--p5-plate); opacity: .7; }
 
 /* ================= ปุ่มกระเป๋า ================= */
 :root[data-hud="p5"] .bb { filter: drop-shadow(6px 6px 0 var(--p5-vio)); transform: rotate(-3deg); }
 :root[data-hud="p5"] .bb:hover { transform: rotate(-3deg) translateX(-4px); filter: drop-shadow(9px 7px 0 var(--p5-vio)); }
-:root[data-hud="p5"] .bb-bg { background: var(--p5-ink); clip-path: polygon(18px 0, 100% 0, calc(100% - 12px) 100%, 0 100%); box-shadow: none; }
-:root[data-hud="p5"] .bb-bg::before { display: none; }
-:root[data-hud="p5"] .bb-bg::after { display: none; }
-:root[data-hud="p5"] .bb-hex { background: #fff; }
-:root[data-hud="p5"] .bb-txt, :root[data-hud="p5"] .bb-txt b, :root[data-hud="p5"] .bb > b { color: #fff; }
-:root[data-hud="p5"] .bb-count { background: var(--p5-vio); color: var(--p5-ink); border-radius: 0; box-shadow: 2px 2px 0 #fff; font-style: italic; }
+:root[data-hud="p5"] .bb-bg { background: var(--p5-plate); clip-path: polygon(18px 0, 100% 0, calc(100% - 12px) 100%, 0 100%); box-shadow: none; }
+:root[data-hud="p5"] .bb-bg::before, :root[data-hud="p5"] .bb-bg::after { display: none; }
+:root[data-hud="p5"] .bb-hex, :root[data-hud="p5"][data-ui="dark"] .bb-hex { background: var(--p5-on); }
+:root[data-hud="p5"] .bb-txt, :root[data-hud="p5"] .bb-txt b, :root[data-hud="p5"] .bb > b { color: var(--p5-on); }
+:root[data-hud="p5"] .bb-count { background: var(--p5-vio); color: var(--p5-ink); border-radius: 0; box-shadow: 2px 2px 0 var(--p5-on); font-style: italic; }
 
 /* ================= ย้อน / จบตา / ปุ่มอื่นแถวล่าง ================= */
-:root[data-hud="p5"] .hc-btn { background: var(--p5-ink); color: #fff; box-shadow: 5px 5px 0 var(--p5-sky); clip-path: none; filter: none; transform: rotate(-3deg) skewX(-10deg); }
+:root[data-hud="p5"] .hc-btn { background: var(--p5-plate); color: var(--p5-on); box-shadow: 5px 5px 0 var(--p5-shade); clip-path: none; filter: none; transform: rotate(-3deg) skewX(-10deg); }
 :root[data-hud="p5"] .hc-btn > * { transform: skewX(10deg); }
 :root[data-hud="p5"] .hc-btn::before, :root[data-hud="p5"] .hc-btn::after { display: none; }
-:root[data-hud="p5"] .hc-btn b { font-style: italic; color: #fff; }
-:root[data-hud="p5"] .hc-btn:hover:not(:disabled) { transform: rotate(-3deg) skewX(-10deg) translateX(-3px); box-shadow: 7px 6px 0 var(--p5-sky); filter: none; }
-:root[data-hud="p5"] .hc-btn.end { background: #fff; color: var(--p5-ink); box-shadow: 5px 5px 0 var(--p5-sky), inset 0 0 0 3px var(--p5-ink); }
-:root[data-hud="p5"] .hc-btn.end b { color: var(--p5-ink); text-shadow: none; }
-:root[data-hud="p5"] .hc-btn:disabled { background: var(--p5-ink2); opacity: .7; filter: none; }
+:root[data-hud="p5"] .hc-btn b { font-style: italic; color: var(--p5-on); }
+:root[data-hud="p5"] .hc-btn:hover:not(:disabled) { transform: rotate(-3deg) skewX(-10deg) translateX(-3px); box-shadow: 7px 6px 0 var(--p5-shade); filter: none; }
+:root[data-hud="p5"] .hc-btn.end { background: var(--p5-on); color: var(--p5-plate); box-shadow: 5px 5px 0 var(--p5-sky); }
+:root[data-hud="p5"] .hc-btn.end b { color: var(--p5-plate); text-shadow: none; }
+:root[data-hud="p5"] .hc-btn:disabled { opacity: .6; filter: none; }
 
 /* ป้ายปุ่มลัด */
-:root[data-hud="p5"] .hud-dock kbd.hk { background: var(--p5-ink); color: #fff; border: 0; border-radius: 0; box-shadow: 2px 2px 0 var(--p5-sky); font-style: italic; transform: skewX(-10deg); }
+:root[data-hud="p5"] .hud-dock kbd.hk { background: var(--p5-on); color: var(--p5-plate); border: 0; border-radius: 0; box-shadow: 2px 2px 0 var(--p5-sky); font-style: italic; transform: skewX(-10deg); }
 :root[data-hud="p5"] .hud-skill > kbd.hk-skill { top: auto; bottom: 40px; left: -4px; right: auto; }
-:root[data-hud="p5"][data-ui="dark"] .bb-hex, :root[data-hud="p5"][data-ui="dark"] .atkb-hex { background: #fff; }
