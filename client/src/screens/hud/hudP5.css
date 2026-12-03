@@ -106,3 +106,39 @@
 /* ป้ายปุ่มลัด */
 :root[data-hud="p5"] .hud-dock kbd.hk { background: var(--p5-on); color: var(--p5-plate); border: 0; border-radius: 0; box-shadow: 2px 2px 0 var(--p5-sky); font-style: italic; transform: skewX(-10deg); }
 :root[data-hud="p5"] .hud-skill > kbd.hk-skill { top: auto; bottom: 40px; left: -4px; right: auto; }
+
+/* ================= มือการ์ด (ระบบการ์ดใหม่ · HandDock) ================= */
+:root[data-hud="p5"] .hd { filter: none; padding: 14px 18px 12px 14px; color: var(--p5-on); }
+:root[data-hud="p5"] .hd::after { background: var(--p5-plate); clip-path: none; box-shadow: 6px 6px 0 var(--p5-shade), inset 0 0 0 3px var(--p5-on); transform: skewX(-6deg); }
+/* หน้าปัดความเร็ว: วงแผ่นทึบ เลขเอียงตัวโต */
+:root[data-hud="p5"] .hd-dial .disc { fill: var(--p5-on); }
+:root[data-hud="p5"] .hd-dial .trk { stroke: color-mix(in srgb, var(--p5-on) 25%, var(--p5-plate)); }
+:root[data-hud="p5"] .hd-dial .zone { stroke: #ffd65a; }
+:root[data-hud="p5"] .hd-dial .val { stroke: var(--p5-sky); filter: none; }
+:root[data-hud="p5"] .hd-dial .tick line { stroke: var(--p5-plate); }
+:root[data-hud="p5"] .hd-dial .dd-num b { font-style: italic; color: var(--p5-plate); text-shadow: 3px 3px 0 var(--p5-red); }
+:root[data-hud="p5"] .hd-dial .dd-num small, :root[data-hud="p5"] .hd-dial .dd-num span { color: var(--p5-sky); }
+:root[data-hud="p5"] .hd-dial[data-max="true"] .val { stroke: #ffd65a; filter: none; }
+:root[data-hud="p5"] .hd-dial[data-max="true"] .dd-num b { color: #ffd65a; text-shadow: 3px 3px 0 var(--p5-red); animation: none; }
+:root[data-hud="p5"] .hd-dial-burst { display: none; }
+:root[data-hud="p5"] .hd-dial-tag { background: var(--p5-plate); box-shadow: inset 0 0 0 3px var(--p5-on); }
+:root[data-hud="p5"] .hd-dial-tag.stun { background: var(--p5-red); }
+/* รับ / ไม่รับ */
+:root[data-hud="p5"] .hd-take { clip-path: none; background: var(--p5-plate); color: var(--p5-on); box-shadow: 3px 3px 0 var(--p5-shade), inset 0 0 0 2px var(--p5-on); transform: skewX(-10deg); }
+:root[data-hud="p5"] .hd-take > * { transform: skewX(10deg); }
+:root[data-hud="p5"] .hd-take[data-on="true"] { background: var(--p5-on); color: var(--p5-plate); box-shadow: 3px 3px 0 var(--p5-sky); }
+:root[data-hud="p5"] .hd-take[data-on="true"] .hd-ico-card { fill: var(--p5-sky); stroke: var(--p5-plate); }
+:root[data-hud="p5"] .hd-take[data-on="true"] .hd-ico-arrow { stroke: #ffd65a; }
+:root[data-hud="p5"] .hd-take:hover:not(:disabled) { filter: none; transform: skewX(-10deg) translateY(-2px); }
+/* การ์ด: ใบที่เลือกทิ้ง = ยกขึ้น + กรอบแดงทึบ (ไม่เรือง) */
+:root[data-hud="p5"] .hd-card-in { filter: drop-shadow(3px 3px 0 var(--p5-ink)); }
+:root[data-hud="p5"] .hd-card[data-sel="true"] .hd-card-in { filter: drop-shadow(0 0 0 var(--p5-red)) drop-shadow(4px 4px 0 var(--p5-red)); }
+:root[data-hud="p5"] .hd-card-mark { background: var(--p5-red); color: #fff; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); box-shadow: none; }
+:root[data-hud="p5"] .hd-card-mark.ok { background: #1f9a5c; }
+/* ชุดสี / บัฟ / ปุ่มยืนยัน */
+:root[data-hud="p5"] .hd-set { border-radius: 0; background: var(--c); color: #fff; box-shadow: 3px 3px 0 var(--p5-on); transform: skewX(-10deg); animation: none; clip-path: none; }
+:root[data-hud="p5"] .hd-set > * { transform: skewX(10deg); }
+:root[data-hud="p5"] .hd-set:hover:not(:disabled) { filter: none; transform: skewX(-10deg) translateY(-2px); }
+:root[data-hud="p5"] .hd-buff { border-radius: 0; clip-path: none; transform: skewX(-10deg); box-shadow: 2px 2px 0 var(--p5-on); }
+:root[data-hud="p5"] .hd-buff > * { transform: skewX(10deg); }
+:root[data-hud="p5"] .hd-act { border-radius: 0; clip-path: none; transform: skewX(-10deg); box-shadow: 2px 2px 0 var(--p5-on); }

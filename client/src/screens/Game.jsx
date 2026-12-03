@@ -1164,7 +1164,7 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
               armor={me.armor} maxArmor={me.maxArmor}
               sp={me.skillPoints} spMax={me.maxSkill}
               gold={me.gold || 0}
-              cards={(hand && hand.cards) || []}
+              cards={[]} // ระบบการ์ดใหม่: มือการ์ดจริง (กดเลือกทิ้ง/ชุดสี) อยู่ที่ HandDock กลางล่าง — แผงไม่แสดงพัดซ้ำ
               statuses={meStatuses}
               rawStatuses={me.statuses || {}}
               onStatus={() => { clickSound(); setStatusViewId(me.id); }}
