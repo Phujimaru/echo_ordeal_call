@@ -40,6 +40,7 @@
 .bs-q { position: absolute; right: 0; top: calc(var(--slot) * 112px); display: flex; align-items: center; justify-content: flex-end;
   transition: top .55s cubic-bezier(.3,1.1,.4,1), opacity .45s; animation: bsQIn .5s cubic-bezier(.2,1.2,.4,1) both; }
 .bs-q[data-out="true"] { opacity: 0; }
+.bs-q-n, .bs-q-spd { display: none; } /* ใช้ในสกิน P5 เท่านั้น (hud/hudP5.css) */
 @keyframes bsQIn { from { opacity: 0; transform: translateY(40px); } }
 .bs-q-hexw { position: relative; z-index: 2; width: 84px; height: 96px; flex: none;
   filter: drop-shadow(0 0 10px color-mix(in srgb, var(--bs-c) 65%, transparent)) drop-shadow(0 6px 10px rgba(10,24,48,.5)); }
