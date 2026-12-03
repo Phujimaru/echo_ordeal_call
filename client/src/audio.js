@@ -664,6 +664,9 @@ const FILES = {
   obv_theme: "/characters/oberon_vortigern/theme.mp3",
   // Mixkit เน้นเบส (.claude/plans/oberon-sfx-sources.md · -14 LUFS)
   ...Object.fromEntries(["scythe_on", "scrap", "vesper_on", "vesper_off", "vesper_die", "twilight", "rot", "release"].map((k) => [`obv_${k}`, `/characters/oberon_vortigern/sfx/obv_${k}.mp3`])),
+  // ไจกะ ทราบัน: Mixkit (ใช้ฟรี ไม่ต้องให้เครดิต · -16 LUFS) — shot = "Gun explosion with long echo" (1700) · load = "Shotgun long pump" (1666) ·
+  //  bipod = "Handgun movement" (1668) · bipod_off = "Handgun click" (1660) · craft = "Scary wooden door opening" (190) — เล่นเฉพาะตอนไม่มีคลิป · ยังไม่มีคนฟัง
+  ...Object.fromEntries(["shot", "load", "bipod", "bipod_off", "craft"].map((k) => [`chaika_${k}`, `/characters/chaika/sfx/chaika_${k}.mp3`])),
   // เอมิยะ คริซุงุ: kiri_alter = time_altersong ของผู้ใช้ (ตลอด Time Alter) · smg/smoke/place สังเคราะห์ด้วย ffmpeg — ยังไม่มีคนฟัง
   kiri_alter: "/characters/emiya_kiritsugu/kiri_alter_theme.m4a",
   kiri_smg: "/characters/emiya_kiritsugu/sfx/kiri_smg.mp3",

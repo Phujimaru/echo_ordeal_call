@@ -618,7 +618,8 @@ function playAttackCard(card, attacker, target, done) {
   if (!clips.length) { show(); return; }
   const held = match.cutsceneQueue.splice(0);
   //  คีย์เป็น { key, onlyFor } ได้ = คลิปที่เห็นเฉพาะบางคน (เฟรดดี้: จัมป์สแกร์ไม่เล่นบนจอของเฟรดดี้เอง)
-  for (const [p, k] of clips) cutscene.queueCutscene(p, typeof k === "object" ? k.key : k, typeof k === "object" ? k.onlyFor : undefined);
+  //  คืน array = หลายคลิปต่อกัน (ไจกะ: shoot ก่อนฉาก)
+  for (const [p, k] of clips) for (const c of [].concat(k)) cutscene.queueCutscene(p, typeof c === "object" ? c.key : c, typeof c === "object" ? c.onlyFor : undefined);
   if (!match.cutsceneQueue.length) { match.cutsceneQueue.push(...held); show(); return; }
   cutscene.runCutsceneQueue(() => { match.cutsceneQueue.push(...held); show(); });
 }

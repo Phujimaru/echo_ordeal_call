@@ -474,6 +474,7 @@ function buildStateInner(viewerId) {
         kenzo: hook && hook.kenzoState ? hook.kenzoState(engine, p) : undefined, // เค็นโซ ซุกะ: ร่างไรเดอร์ / เคยเล่นคลิปแปลงร่าง — GRID_PLAN §7.45
         inui: hook && hook.inuiState ? hook.inuiState(engine, p) : undefined, // อินุอิ: เปิดกระเป๋า / ร่าง / กระสุน / อุปกรณ์ / Exceed / Start Up — GRID_PLAN §7.27
         kazuma: hook && hook.kazumaState ? hook.kazumaState(engine, p) : undefined, // คาซุมะ: ร่าง / กองการ์ด / ท่าที่เซ็ต / เลือกได้อีก / ผล Rouze ที่รอตี / METAL — GRID_PLAN §7.19
+        chaika: hook && hook.chaikaState ? hook.chaikaState(engine, p, mine) : undefined, // ไจกะ: ตั้งปืน/กระสุนที่บรรจุ (ทุกคน) · ลังเพลิง/นัดสำรอง/จ่ายด้วยเลือด (เจ้าตัว) — GRID_PLAN §7.48
         ophy: hook && hook.ophyState ? hook.ophyState(engine, p, mine) : undefined, // Ophy: ยา 4 ขวดถัดไป/วัตถุดิบที่ตก/ช่องพลังงาน (ทุกคน) · กระเป๋าวิเศษทั้งใบ (เจ้าตัว) — GRID_PLAN §7.43
         yugi: hook && hook.yugiState ? hook.yugiState(engine, p, mine) || undefined : undefined, // ยูกิ มุโต้: มือ/เด็ค/ป้องกัน (เจ้าตัวเห็นการ์ด · คนอื่นเห็นจำนวน) — GRID_PLAN §7.42
         yuki: hook && hook.yukiState ? hook.yukiState(engine, p) || undefined : undefined, // ยูกิ มาโคโตะ: นับถอยหลังระเบิด { left, at } (มืดลง + ออร่ารวมที่ตัว — yukiFx.js) — GRID_PLAN §7.21
@@ -548,7 +549,7 @@ function unseenPub(o, p) {
     gyro: o.gyro ? { balls: o.gyro.balls, hand: null, golden: null, mounted: null, horseHp: null, horseCd: null, empowered: false, ultCd: null } : undefined,
     diego: undefined, celine: undefined, emiya: undefined, kazuma: undefined, inui: undefined, zect: undefined, law: undefined, giorno: undefined, otoya: undefined,
     // Ophy: วัตถุดิบที่ตก/ช่องพลังงานยังเห็น (อยู่บนพื้น) · ลำดับยาบนหัว/สถานะซ่อน
-    ophy: o.ophy ? { queue: [], drops: o.ophy.drops, nodes: o.ophy.nodes } : undefined, morph: undefined,
+    ophy: o.ophy ? { queue: [], drops: o.ophy.drops, nodes: o.ophy.nodes } : undefined, morph: undefined, chaika: undefined,
     // กิลกาเมช: อาวุธที่ปักค้าง/ช่องที่สายฟ้าเล็ง/แนว Enuma Elish ยังเห็น (อยู่บนพื้น ไม่บอกตำแหน่งตัว) · ค่าอื่นซ่อน
     gil: o.gil ? { ea: false, wealth: null, wealthMax: o.gil.wealthMax, ammo: null, storm: o.gil.storm, warns: o.gil.warns, weapons: o.gil.weapons, charge: o.gil.charge ? { ...o.gil.charge } : null } : undefined,
     // เฟิร์น: คนที่มองไม่เห็นไม่รู้อะไรเลย (ไม่บอกว่าซ่อนเร้นอยู่ · ตัวนับ/คูลดาวน์ว่าง)

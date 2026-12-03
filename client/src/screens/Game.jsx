@@ -45,6 +45,7 @@ import HikaruForms from "./hud/HikaruForms";
 import SkillChoices from "./hud/SkillChoices";
 import DiaryBook, { DiaryCenter } from "./hud/DiaryBook";
 import { BladeRouzerSlot, EvolutionScene, BladeRouzerPanel } from "./hud/BladeRouzer";
+import ChaikaCrate from "./hud/ChaikaCrate";
 import FaizPhone, { AxelClock } from "./hud/FaizPhone";
 import BakeMagnum from "./hud/BakeMagnum";
 import { rosterOf, rosterAlive, sameSide, sideAlive, unitsOfSide } from "../duo";
@@ -526,6 +527,7 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
   const [choiceOpen, setChoiceOpen] = useState(null); // { tier, unit }
   // เคนซากิ คาซุมะ: แผงการ์ด Blay Rouzer (ช่องสกิลรองเฉพาะตัว) · หมดตา/คืนร่าง = ปิด
   const [kzOpen, setKzOpen] = useState(false);
+  const [crateOpen, setCrateOpen] = useState(false); // ไจกะ: แผงลังเพลิง (ร่ายเวทย์ / ลังเพลิง)
   if (kzOpen && (!myTurn || canto || !me?.kazuma?.blade)) setKzOpen(false);
   // ฉากใส่การ์ด Evolution (Rouze Absorber) · หมดตา/เข้าร่างแล้ว = ปิด
   const [kzEvolve, setKzEvolve] = useState(false);
@@ -607,6 +609,8 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
     if (me?.kenzo && tier === "basic" && vp.w >= 768) { setBakeOpen(true); return; }
     // เคนซากิ คาซุมะ: เปิดแผงการ์ด Blay Rouzer — เสียงเปิดแผงทุกครั้ง (เฉพาะคนกด · ผู้ใช้สั่ง 2026-10-25)
     if (me?.kazuma && tier === "secondary" && vp.w >= 768) { playSfx("kazuma_open"); setKzOpen(true); return; }
+    // ไจกะ: ร่ายเวทย์ / ลังเพลิง = เปิดแผงโลงศพบรรจุกระสุน (กดกระสุน = บรรจุ · กดช่องว่าง = สร้าง)
+    if (me?.chaika && (tier === "secondary" || tier === "ultimate") && vp.w >= 768) { clickSound(); setCrateOpen(true); return; }
     // เวอจิล: ฟันรัว — ฟันเป้าเดิม/ศัตรูคนเดียวที่ติดตัวทันที ไม่ยืนยัน ไม่เลือกเป้า (หน้าต่างเวลาคอมโบสั้น)
     if (me?.vergil && (tier === "basic" || tier === "secondary") && vp.w >= 768) {
       const tid = vergilQuickTarget(me, state.players);
@@ -1036,7 +1040,7 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
       : canSwitchTo(u) ? () => { clickSound(); emitSkill({ tier: "basic" }); } : null,
   })) : null;
   // ปุ่มหลายตัวเลือก: ตัวเลือกนี้ใช้ได้ตอนนี้ไหม (แต้ม · โควตา · มีเป้าในระยะ · ล็อก)
-  const choiceOk = (c) => !c.locked && !c.active && (me?.skillPoints || 0) >= (c.cost || 0) && (!(c.ember > 0) || (me?.shinra?.ember || 0) >= c.ember) && (!me?.skillUsed || choiceFree(c)) && !noTargetInRange(c.area);
+  const choiceOk = (c) => !c.locked && !c.active && ((me?.skillPoints || 0) >= (c.cost || 0) || !!c.payable) && (!(c.ember > 0) || (me?.shinra?.ember || 0) >= c.ember) && (!me?.skillUsed || choiceFree(c)) && !noTargetInRange(c.area);
   const slotOff = (tier) => {
     const s = ch?.[tier];
     if (!myTurn || (noSkill && !me?.skillLocks?.[tier]?.ignoresNoSkill) || giftLocked(tier)) return true;
@@ -1317,6 +1321,24 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
           isOk={choiceOk}
           onClose={() => setKzOpen(false)}
           onPick={(c) => emitSkill({ tier: "secondary", form: c.key })}
+        />
+      )}
+      {crateOpen && me?.chaika && myTurn && !canto && vp.w >= 768 && (
+        <ChaikaCrate
+          chaika={me.chaika}
+          loadChoices={ch?.secondary?.choices || []}
+          craftChoices={ch?.ultimate?.choices || []}
+          points={me.skillPoints || 0}
+          isOk={choiceOk}
+          canLoad={!slotOff("secondary")}
+          canCraft={!slotOff("ultimate")}
+          unloadAct={(me.actions || []).find((x) => x.key === "chaika:unload")}
+          bloodAct={(me.actions || []).find((x) => x.key === "chaika:blood")}
+          onLoad={(c) => { setCrateOpen(false); emitSkill({ tier: "secondary", form: c.key }); }}
+          onCraft={(c) => emitSkill({ tier: "ultimate", form: c.key })}
+          onUnload={() => socket.emit("charAction", { key: "chaika:unload" })}
+          onBlood={() => socket.emit("charAction", { key: "chaika:blood" })}
+          onClose={() => setCrateOpen(false)}
         />
       )}
       {/* Ophy: เปิดกระเป๋าวิเศษดูช่วงจั่ว/ตาคนอื่น (ตาตัวเองเปิดจากช่องปรุงยา) */}

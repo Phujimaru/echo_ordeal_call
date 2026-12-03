@@ -21,6 +21,7 @@ import { SHINRA_FX_DUR, SHINRA_T, latomBoomStart, latomFxDur } from "../shinraFx
 import { MIDORIYA_T, smashDur } from "../midoriyaFx";
 import { HELL_T, JOSHUA_FX_DUR, JOSHUA_T } from "../joshuaFx";
 import { ophyEventFx } from "../ophyFx";
+import { chaikaEventFx } from "../chaikaFx";
 import { aizenEventFx } from "../aizenFx";
 import { SORA_FRAME_T, shellThrowDur } from "../soraFrameFx";
 import { MASTER_T, masterPose } from "../masterFx";
@@ -237,6 +238,15 @@ export default function useCharSocketFx(ctx) {
       if (!lowQ) for (const ms of out.shake) at(ms, () => setShake((n) => n + 1));
     };
     socket.on("ophyFx", onOphy);
+    // ไจกะ ทราบัน (chaikaFx.js): Blinder / Locator / ตั้งปืน / บรรจุ / สร้างกระสุน — เสียงเฉพาะตอนไม่มีคลิป
+    const onChaika = (ev) => {
+      const out = chaikaEventFx(ev);
+      const at = (ms, fn) => (ms > 0 ? timers.current.push(setTimeout(fn, ms)) : fn());
+      pushFx(out.fx);
+      for (const [name, ms] of out.sfx) at(ms, () => playSfx(name));
+      if (!lowQ) for (const ms of out.shake) at(ms, () => setShake((n) => n + 1));
+    };
+    socket.on("chaikaFx", onChaika);
     // ไอเซ็น มาโคโตะ (aizenFx.js): ไคจูปรากฏ · เข้าสิง/ลงร่าง · ออร์บ ดาร์ก · คลื่นดาบ · ลำแสง · ผลักชน — เสียง/จอสั่นตามจังหวะภาพ
     const onAizen = (ev) => {
       const out = aizenEventFx(ev);
@@ -344,7 +354,7 @@ export default function useCharSocketFx(ctx) {
     };
     socket.on("soraFx", onSora);
     hitFx.current.shinraFx = onShinra; // มอดไหม้จากภายใน: engine.boardFxAtHit — ระเบิดตรงจังหวะปะทะ
-    return () => { socket.off("diegoFx", onDiego); socket.off("dioFx", onDio); socket.off("vergilFx", onVergil); socket.off("zectFx", onZect); socket.off("kiriFx", onKiri); socket.off("shinraFx", onShinra); socket.off("midoriyaFx", onMidoriya); socket.off("joshuaFx", onJoshua); socket.off("ophyFx", onOphy); socket.off("aizenFx", onAizen); socket.off("magnaFx", onMagna); socket.off("armFx", onArm); socket.off("dinoFx", onDino); socket.off("soraFx", onSora); socket.off("clockWalk", onClockWalk); };
+    return () => { socket.off("diegoFx", onDiego); socket.off("dioFx", onDio); socket.off("vergilFx", onVergil); socket.off("zectFx", onZect); socket.off("kiriFx", onKiri); socket.off("shinraFx", onShinra); socket.off("midoriyaFx", onMidoriya); socket.off("joshuaFx", onJoshua); socket.off("ophyFx", onOphy); socket.off("chaikaFx", onChaika); socket.off("aizenFx", onAizen); socket.off("magnaFx", onMagna); socket.off("armFx", onArm); socket.off("dinoFx", onDino); socket.off("soraFx", onSora); socket.off("clockWalk", onClockWalk); };
   }, [pushFx, look, lowQ]);
 
   // นักบินปริศนา / บานาจ ลิงซ์ (GRID_PLAN §7.5.1): socket "sliverFx" { kind, id, ... } — แสงแตก/จอสั่นตามเหตุการณ์ (ตำแหน่งใหม่มากับ state)

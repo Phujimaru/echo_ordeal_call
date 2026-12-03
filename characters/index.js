@@ -53,7 +53,8 @@ const vergil = require("./vergil"); // เวอจิล — พิเศษ (�
 const armstrong = require("./armstrong"); // อาร์มสตรอง — กลาง (ขอสักหมัดเถอะ สวนกลับ/ช่วยเหลือ · Nanomachines เปิดปิด · QTE กดรัว ยืนวัดกันบลูกผู้ชาย/ไปคุยกับรากมะม่วง — GRID_PLAN §7.39)
 const joshua_rosfield = require("./joshua_rosfield"); // โจชัว รอสฟิลด์ — Boss (เทพไฟ FFXVI · กรวยไฟ/พรของนกเพลิง/สวมร่างนกเพลิง · ลุกไหม้ = ฟื้น — GRID_PLAN §7.41)
 const yugi_muto = require("./yugi_muto"); // ยูกิ มุโต้ — เอาฮา (เด็ค 40 ใบ เอ็กโซเดีย 5 + ไหจอมละโมบ 35 · ดรอว์/ทิ้ง · เปิดใช้ = ดรอว์ 2 / หลบแน่นอน · ครบ 5 ชิ้นชนะเกม)
-const ophy = require("./ophy"); // Ophy นักเล่นแร่แปรธาตุ — ยาก (กระเป๋าวิเศษ 6×3 · ปรุงยา 11 สูตร · ปืนยิงยา 3×3 · Lock in สวนกลับ · calculated — GRID_PLAN §7.43)
+const ophy = require("./ophy");
+const chaika = require("./chaika"); // ไจกะ ทราบัน — กลาง (ตั้งปืนประจำตำแหน่ง · กระสุนเวทย์ 7 แบบ · ลังเพลิง · จ่ายด้วยเลือด — GRID_PLAN §7.48) // Ophy นักเล่นแร่แปรธาตุ — ยาก (กระเป๋าวิเศษ 6×3 · ปรุงยา 11 สูตร · ปืนยิงยา 3×3 · Lock in สวนกลับ · calculated — GRID_PLAN §7.43)
 const aizen_makoto = require("./aizen_makoto"); // ไอเซ็น มาโคโตะ — ระดับง่าย (อัญเชิญไคจู 3×3 AI · เข้าสิงไคจู · อุลตร้าแมนออร์บ ดาร์ก)
 const oberon_vortigern = require("./oberon_vortigern"); // โอเบรอน (วอร์ติเกิร์น) — ร่างที่สองของการ์ดโอเบรอน (Vesper · เคียวยมทูต · สนธยายามค่ำคืน สนามกลืนกิน 10×10 — GRID_PLAN §7.46)
 const kenzo_suga = require("./kenzo_suga"); // เค็นโซ ซุกะ (Kamen Rider Bake) — ง่าย (Bake Magnum แปลงร่าง/คืนร่าง · การกัดกิน — GRID_PLAN §7.45)
@@ -111,6 +112,7 @@ const CHARACTER_MODULES = [
   aizen_makoto,
   kenzo_suga,
   oberon_vortigern,
+  chaika,
 ];
 
 const CHAR_HOOKS = {};

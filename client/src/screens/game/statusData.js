@@ -55,6 +55,7 @@ const STATUS_INFO = {
   spellburden: { icon: "⛓️", label: "ภาระเวท", cls: "bg-echo-hp", desc: "สกิลทุกช่องแพงขึ้นตามจำนวนที่ระบุ สูงสุด 2 และไม่เกิน 8 แต้ม" },
   manaSeal:  { icon: "⛔", label: "ผนึกพลังงาน", cls: "bg-echo-hp", desc: "ฟื้นแต้มสกิลไม่ได้ทุกช่องทาง" },
   noPassive: { icon: "🚫", label: "ลบสกิลติดตัว", cls: "bg-echo-hp", desc: "สกิลติดตัวไม่ทำงาน" },
+  chaikaBlind: { icon: "✨", label: "The Blinder", cls: "bg-echo-hp", desc: "มองไม่เห็นไจกะและทีม" },
   manaLeech: { icon: "🩸", label: "ดูดซับเวท", cls: "bg-echo-magenta", desc: "ใช้สกิลหรือได้แต้มสกิล มีโอกาส 35% ถูกขโมยแต้มสกิล 1" },
   manaRupture: { icon: "💥", label: "ระเบิดมานา", cls: "bg-echo-hp", desc: "ครบ 2 เทิร์นแล้วระเบิด แต้มสกิลยิ่งน้อยยิ่งเสียหายมาก" },
   drunk: { icon: "🍷", label: "มึนเมา", cls: "bg-echo-magenta", desc: "ใช้สกิลหรือจั่วไพ่มีโอกาสติดห้ามจั่ว ห้ามสกิล หรือสตั้น" },

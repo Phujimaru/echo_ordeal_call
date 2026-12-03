@@ -157,7 +157,8 @@ const BASIC_DEBUFF_CLEAR = ["discord", "sleep", "stun", "nodraw", "noskill", "we
   "diegoNet",     // ติดตาข่าย (ดิเอโก้): ป้ายคู่กับถูกตรึง — โดนไม้ขีด = ลุกไหม้ 3
   "stirred",      // กระตุ้น (ปฏิกิริยาพิษ+สายฟ้า — server/element.js): ดาเมจต่อเทิร์นทุกแบบ ×2
   "kenzoCorrode", // การกัดกิน (เค็นโซ ซุกะ): พลังโจมตี −N สะสม — ล้าง = หายทั้งก้อน
-  "noPassive"];   // ลบสกิลติดตัว (server/passiveSeal.js — Rule Breaker ของชิโร่ระหว่าง UBW)
+  "noPassive",    // ลบสกิลติดตัว (server/passiveSeal.js — Rule Breaker ของชิโร่ระหว่าง UBW)
+  "chaikaBlind"]; // มองไม่เห็นไจกะ (The Blinder — characters/chaika.js): ไจกะและทีมหายจากสายตา
 // ดีบัฟที่ล้างได้ทีละขั้น (คำสาป / ช็อต): โดนล้าง = ลดลงทีละ 1 หน่วย ไม่หายทั้งหมด
 const SOFT_DEBUFF_STEP = ["curse", "shock", "twilight"]; // twilight = สนธยา (โอเบรอน วอร์ติเกิร์น): สแตค ต้านไม่ได้ ล้างได้ทีละ 1
 
