@@ -498,8 +498,9 @@ function buildStateInner(viewerId) {
         actions: mine ? (() => { // + ปุ่มกระโดดของสนาม Colony (ทุกตัวละคร)
           const own = [...(hook && hook.hudActions ? hook.hudActions(engine, p) || [] : []), ...CHAR_HOOKS.echo.queenActions(engine, p)]; // + ไดอารี่คืนร่างของเจ้าหญิง Echo
           const cj = Colony.hudAction(p);
+          const sc = require("./originShip").hudAction(p); // ด่าน Origin IV: ปืนใหญ่บนเรือกลางกระดาน (ยืนติดเรือ)
           const fd = Fodlan.hudActions(p); // Fodlan: ปุ่มกิมมิกของด่าน (ตกปลา · ขับเรือ · เครื่องยิงหิน · วางคบเพลิง … — key "fd:…")
-          const all = [...own, ...(cj ? [cj] : []), ...fd];
+          const all = [...own, ...(cj ? [cj] : []), ...(sc ? [sc] : []), ...fd];
           return all.length ? all : undefined;
         })() : undefined,
         //  ระยะเดินเทิร์นนี้หักไพ่แตก −1 → ส่งค่าจริงเฉพาะคนที่เห็นแต้มอยู่แล้ว ไม่งั้นค่า mov บอกใบ้ว่าไพ่แตกตั้งแต่ช่วงจั่ว

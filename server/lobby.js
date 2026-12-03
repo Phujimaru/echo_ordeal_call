@@ -384,6 +384,7 @@ function startMatch() {
   match.colony = null;
   match.moon = null;
   match.fodlan = null;
+  match.originShip = null; // ปืนใหญ่บนเรือด่าน IV (server/originShip.js)
   RT.reset(); // Road Trip: สถานะเก่า + ตัวจับเวลาขับ (เริ่มใหม่ด้านล่างถ้าเป็นโหมดนี้)
   if (RT.inWorld()) {
     // Road Trip (GRID_PLAN §8.8): ไม่มีการจั่วการ์ดนอกการต่อสู้ — ตัวคุมของโหมดดูแลทุกช่วงเอง (ฉากเปิด → ขับ …)
@@ -484,6 +485,7 @@ function backToLobby() {
   match.colony = null;
   match.moon = null;
   match.fodlan = null;
+  match.originShip = null;
   RT.reset(); // Road Trip: หยุดตัวจับเวลาขับ + ล้างสถานะ
   Board.setWrap(0);
   match.lastLog = [];

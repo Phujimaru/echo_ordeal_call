@@ -1546,3 +1546,10 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 - **สกิลเน่าเปื่อย** (ล็อกช่องสกิลของคนอื่นเฉพาะเทิร์น): `p.skillRot = { tier, round, by }` → `oberonField.rotBlocks(p, tier)` ด่านใน `skills.useSkill` · view `chainLocks` ใส่ `locked: true, rot: true` ให้ช่องนั้น (ทุกตัวละคร แม้ไม่มีฮุค `skillLocks`)
 - **แปลงร่างข้ามตัวละครกลางเกม** (ลอกคราบ ฤดูร้อน → วอร์ติเกิร์น): ตั้ง `p.characterId` ใหม่ + สถานะ/ฮุค `resetCombat` ใหม่ · Echo ที่สวมอยู่ = แก้ `p.echoQ.mimic` ตาม · ฮุค `resetCombat` ถูกเรียกกับทุกคน — **ห้ามสร้างอ็อบเจกต์ `{ mounted, horseHp }` ให้คนอื่น** (Eos `eosRide.onHorse` สแกนทุกฟิลด์ = ขี่โชโกโบะไม่ได้)
 - client: ธีม `board/oberonTheme.js` (area 90 — ภาพ `characters/oberon_vortigern/abyss_bg.webp` จาก `.claude/plans/oberon-abyss-bg.py` (อุโมงค์ชั้นหิน "คล้ายตัวเอง" รอบหลุม) · `animBack` วาด 2 ชั้นซูม 1/q + หมุน ROT_STEP ไขว้กัน = พุ่งเข้าหลุมไม่มีรอยต่อ · กระดานโปร่ง (`base` ว่าง · ช่องจาง) · ฝุ่นเกลียว `ambient` · แก้ q/ROT_STEP/ตำแหน่งหลุมต้องแก้ทั้งสคริปต์และ `BG` ในธีม) · เอฟเฟกต์ `board/oberonFx.js` (socket `oberonFx` → `useBoardEventFx` · ท่าตี `obvScythe`/`obvCharge` ใน STYLE_MS) · Vesper ใต้หมาก `oberonVesper` (`units[].obv`) · หน้าทดสอบ `?board=1&oberon=1&area=90` (`window.__obvFx(kind)` · `window.__obvSlow = N` เล่นช้า)
+
+## ปืนใหญ่บนเรือ ด่าน Origin IV (server/originShip.js · 2026-12-03)
+- เรือ = ช่อง `wreck` 2×2 กลางด่าน IV (ช่องกีดขวางเท่าเดิม · client วาดเป็นเรือใบลำเดียว `boardProps.drawBigShip`)
+- ยืนติดเรือ → ปุ่ม HUD `shipCannon` "ยิงปืนใหญ่" (view.js actions · socket charAction) ใช้แทนการตีของตา → เลือกช่องในแนวยิง
+- แนวยิง = ช่องเรือแต่ละช่อง × ทิศที่ไม่ใช่เรือ ไกล 7 (หยุดที่สิ่งกีดขวาง) · ทุกคนในแนว (ยกเว้นคนยิง) ดาเมจ 3 ลงเกราะก่อน + กระเด็น 1 · หลบได้ (หลบหลีก/ช่องกำบัง)
+- กราบ (ทิศ) ที่ยิงแล้วบรรจุใหม่ 2 เทิร์น (`match.originShip.cd`) · ตัวเลขเดียวกับปืนใหญ่ Nautilus ชั้น 2 (ผู้ใช้เลือก)
+- เฉพาะ `match.world === "earth"` + area 4 · ฉาก = socket `shipFx` → client `board/shipFx.js` · เทสต์ `tests/origin-ship-cannon.test.js`
