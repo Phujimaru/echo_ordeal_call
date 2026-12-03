@@ -150,7 +150,7 @@ test('จุดจบของความฝัน: +4 เฉพาะเทิ
 
 test('หน้าไหว้หลังหลอก: จบเทิร์นที่ไม่ถูกโจมตี ได้แต้มสกิล +1 และเหรียญ +1', () => {
   const { O, T } = setup();
-  O.skillPoints = 3; O.gold = 0; O.wasAttacked = false;
+  O.skillPoints = 3; O.gold = 0; T.gold = 0; O.wasAttacked = false; // ล้างโบนัสคนเดินลำดับแรก (สุ่มตามไพ่)
   ob.onEndTurn(engine);
   assert.equal(O.skillPoints, 4);
   assert.equal(O.gold, 1);
