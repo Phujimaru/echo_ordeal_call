@@ -175,3 +175,19 @@
 /* ปุ่มรับ (เปิด): ตัวอักษรขาวบนพื้นน้ำเงินทั้งสองโหมด (ผู้ใช้ 2026-12-03 "ต้องฟ้อนขาว") */
 :root[data-hud="p5"] .hd-take[data-on="true"], :root[data-hud="p5"][data-ui="dark"] .hd-take[data-on="true"] { background: #1c5fc4; box-shadow: 3px 3px 0 var(--p5-ink); }
 :root[data-hud="p5"] .hd-take[data-on="true"] b { color: #fff; }
+
+/* ---------- เมนูกาง (ไม่มีไพ่แล้ว) = แถบเดียวบาง ไม่มีกล่อง (ผู้ใช้ 2026-12-03 "เยอะ ใหญ่ เกะกะ") ---------- */
+:root[data-hud="p5"] .p5 .hand-pop { filter: none; }
+:root[data-hud="p5"] .p5 .hand-pop::after { display: none; }
+:root[data-hud="p5"] .p5 .hand-pop .hd { flex-direction: row; align-items: center; gap: 8px; padding: 0; }
+:root[data-hud="p5"] .p5 .hand-pop .hd::after { display: none; }
+:root[data-hud="p5"] .p5 .hand-pop .hd-col-l { margin: 0; gap: 6px; }
+:root[data-hud="p5"] .p5 .hand-pop .hd-col-r { padding: 0; }
+:root[data-hud="p5"] .p5 .hand-pop .hd-speed { flex: none; height: 30px; gap: 4px; padding: 0 10px 0 8px; box-shadow: 3px 3px 0 var(--p5-sky); }
+:root[data-hud="p5"] .p5 .hand-pop .hd-speed-n { min-width: 0; font-size: 22px; text-shadow: 2px 2px 0 var(--p5-red); }
+:root[data-hud="p5"] .p5 .hand-pop .hd-speed-cap { font-size: 9px; margin: 0 2px 5px -2px; }
+:root[data-hud="p5"] .p5 .hand-pop .hd-speed-cells { gap: 1px; }
+:root[data-hud="p5"] .p5 .hand-pop .hd-speed-cells i { width: 4px; height: 11px; }
+:root[data-hud="p5"] .p5 .hand-pop .hd-speed-cells i:nth-child(7n) { margin-right: 3px; }
+:root[data-hud="p5"] .p5 .hand-pop .hd-take { height: 30px; min-width: 0; margin: 0; padding: 0 8px; font-size: 12px; }
+:root[data-hud="p5"] .p5 .hand-pop .hd-strip { min-height: 0; gap: 4px; transform: scale(.85); transform-origin: left center; }

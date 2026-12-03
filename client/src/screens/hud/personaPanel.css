@@ -162,7 +162,7 @@
 .p5 .p5-hand[aria-expanded="true"] .p5-total { background: var(--p5-red, #ff4d66); box-shadow: 4px 4px 0 var(--ink); }
 .p5 .p5-hand[aria-expanded="true"] .p5-total b { color: #fff; }
 .p5 .hand-pop {
-  position: absolute; left: 190px; top: -84px; z-index: 30;
+  position: absolute; left: 196px; top: -52px; z-index: 30;
   transform: translateY(-100%) translateY(24px) scale(.94); transform-origin: 170px 100%; opacity: 0; visibility: hidden; pointer-events: none;
   filter: drop-shadow(6px 6px 0 var(--sky));
   transition: transform .2s cubic-bezier(.2,.9,.3,1.2), opacity .14s, visibility 0s .2s;
