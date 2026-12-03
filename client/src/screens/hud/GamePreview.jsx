@@ -182,6 +182,7 @@ export default function GamePreview() {
     const q = new URLSearchParams(location.search);
     const timers = [];
     if (q.get("drawer") === "1") timers.push(setTimeout(() => document.querySelector(".hud-drawer-tab")?.click(), 600));
+    if (q.get("deck") === "1") timers.push(setTimeout(() => document.querySelector(".deck-drawer-tab")?.click(), 600)); // ?deck=1 = กางถาดกองการ์ดกลาง
     if (q.get("measure") === "1") timers.push(setTimeout(measureHud, 8000));
     return () => timers.forEach(clearTimeout);
   }, []);
