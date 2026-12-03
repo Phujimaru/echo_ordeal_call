@@ -38,8 +38,10 @@ export default function PersonaPanel({ portrait, name, onName, hp = 0, maxHp = 0
         <span className="p5-portrait-shadow" aria-hidden="true" />
         <span className="p5-portrait-rim" aria-hidden="true" />
         <span className="p5-portrait-img">{portrait}</span>
-        <em className="p5-gold" title={`เหรียญ ${gold}`}><CoinIcon size={20} /><b>{gold}</b></em>
       </button>
+
+      {/* เหรียญ (มุมซ้ายล่างของแผ่นพื้น ใต้รูป) */}
+      <em className="p5-gold" title={`เหรียญ ${gold}`}><CoinIcon size={20} /><b>{gold}</b></em>
 
       {/* สถานะ (ฟองตัดเฉียงซ้ายบนของรูป) */}
       <button type="button" className="p5-status" onClick={onStatus} aria-label={`สถานะ ${list.length}`}>
