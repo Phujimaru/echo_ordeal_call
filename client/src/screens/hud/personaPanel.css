@@ -108,7 +108,7 @@
 .p5-hpbar > span[data-temp="true"] { background: #ffd65a; }
 
 /* ---------- เกราะ ---------- */
-.p5-ar { position: absolute; left: 358px; top: 168px; display: flex; align-items: center; transform: rotate(-4deg); }
+.p5-ar { position: absolute; left: 348px; top: 168px; display: flex; align-items: center; transform: rotate(-4deg); }
 .p5-ar svg { width: 30px; height: 33px; margin-right: 4px; }
 .p5-ar svg path { fill: var(--sky); stroke: #fff; stroke-width: 2.5; stroke-linejoin: round; }
 .p5-ar-n { font-size: 34px; line-height: 1; color: #fff; }
