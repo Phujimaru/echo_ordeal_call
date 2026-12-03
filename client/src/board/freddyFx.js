@@ -39,6 +39,9 @@ function animPose(u, now, moving) {
   if (moving && ps.move) return ps.move;
   return null;
 }
+// จุดยึดเท้าตามแนวนอนของภาพยืน (สัดส่วนความกว้างภาพ · ปกติ 0.5 = กลางภาพ) — ภาพที่ตัวไม่อยู่กลาง (ปืนยาวยื่นออกข้าง)
+//  ไจกะ: ตัว+โลงศพอยู่ซ้ายของภาพ ลำกล้องยาวไปทางขวา (ผู้ใช้สั่ง 2026-12-03 ให้ตัวตรงฐาน)
+const STANDEE_ANCHOR = { "/characters/chaika/chaika_model.webp": 0.27 };
 export function drawStandee(g, u, now, wx, wy, liftZ = 0) {
   const tr = faceOf(u, wx, wy, now), moving = now - tr.moveT < 160;
   const pose = animPose(u, now, moving);
@@ -54,8 +57,10 @@ export function drawStandee(g, u, now, wx, wy, liftZ = 0) {
   const foot = by + s * 0.12;
   g.translate(bx, foot); g.rotate(sway); g.scale(tr.face > 0 ? 1 : -1, 1);
   if (u.isActor) { g.shadowColor = "rgba(255,255,255,.55)"; g.shadowBlur = 14; }
-  if (frames > 1) g.drawImage(img, fi * fw, 0, fw, img.naturalHeight, -W * 0.5, -H, W, H);
-  else g.drawImage(img, -W * 0.5, -H, W, H);
+  const ax = (!pose && STANDEE_ANCHOR[u.standee]) || 0.5;
+  if (frames > 1) g.drawImage(img, fi * fw, 0, fw, img.naturalHeight, -W * ax, -H, W, H);
+  else g.drawImage(img, -W * ax, -H, W, H);
   g.restore();
-  return { cx: bx, top: foot - H, bottom: foot, left: bx - W * 0.5, right: bx + W * 0.5 };
+  const l = tr.face > 0 ? bx - W * ax : bx - W * (1 - ax);
+  return { cx: bx, top: foot - H, bottom: foot, left: l, right: l + W };
 }
