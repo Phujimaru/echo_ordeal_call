@@ -369,3 +369,82 @@ h2 { font: 600 26px/1.15 var(--f-ui); margin: 0; }
 :root[data-ui="dark"] .ocm-item.is-danger { color: #ff8a9c; }
 :root[data-ui="dark"] .ocv-switch { background: rgba(255, 255, 255, 0.16); }
 :root[data-ui="dark"] .oct-moon { fill: #ffd76a; }
+
+/* =====================================================================
+   สกิน P5 (ผู้ใช้ 2026-12-03 "ออกแบบใหม่แบบ P5" — ชุดเดียวกับ HUD ในเกม hudP5*.css)
+   แผ่นเฉียงสีทึบ · เงาเยื้องทึบ (ไม่เรือง/ไม่โปร่ง) · ตัวเอียงหนา · หมึก #10213f / ขาว / ฟ้า #3ec5ff / แดง #ff4d66
+   ชื่อเกมเหลือ "ECHO" อย่างเดียว (ผู้ใช้สั่งตัด RISING RESONANCE)
+   ===================================================================== */
+:root { --p5-ink: #10213f; --p5-sky: #3ec5ff; --p5-red: #ff4d66; --p5-plate: #fbfdff; --p5-on: #10213f; --p5-on-t: #fff; }
+:root[data-ui="dark"] { --p5-plate: #10213f; --p5-on: #fbfdff; --p5-on-t: #10213f; }
+
+/* มุมซ้ายบน: ECHO + เลขเวอร์ชัน เป็นป้ายหมึกเฉียง */
+.mark { top: 20px; left: 48px; padding: 6px 12px 6px 10px; background: var(--p5-on); color: var(--p5-on-t); font: italic 800 12px/1 var(--f-ui); letter-spacing: .18em; transform: skewX(-14deg); box-shadow: 3px 3px 0 var(--p5-sky); }
+.mark b { color: var(--p5-sky); font-weight: 800; }
+.foot { font: italic 700 12px/1 var(--f-ui); color: var(--ink-2); }
+
+/* ---------- บูต ---------- */
+.boot-bar { width: min(340px, 70vw); height: 10px; background: var(--p5-on); transform: skewX(-20deg); box-shadow: 3px 3px 0 var(--p5-sky); }
+.boot-bar i { background: repeating-linear-gradient(-60deg, var(--p5-red) 0 10px, #ff7a8c 10px 14px); }
+.boot-status { font: italic 700 14px/1.4 var(--f-ui); color: var(--p5-on); }
+.tap { display: inline-block; padding: 10px 26px; background: var(--p5-on); color: var(--p5-on-t); font: italic 900 20px/1 var(--f-ui); transform: skewX(-14deg) rotate(-2deg); box-shadow: 5px 5px 0 var(--p5-red); animation: p5Tap 1.4s ease-in-out infinite; }
+:root[data-ui="dark"] .tap { color: var(--p5-on-t); }
+@keyframes p5Tap { 0%, 100% { transform: skewX(-14deg) rotate(-2deg) scale(1); } 50% { transform: skewX(-14deg) rotate(-2deg) scale(1.06); box-shadow: 8px 8px 0 var(--p5-red); } }
+.boot-error { font: italic 700 14px/1.5 var(--f-ui); color: var(--p5-red); }
+
+/* ---------- เมนูหน้าแรก: แผ่นหมึกเฉียงเรียงเป็นขั้นบันได ---------- */
+.home-col { gap: 34px; }
+.menu { gap: 14px; background: none !important; box-shadow: none !important; padding: 0 !important; border: 0 !important; }
+.menu button { height: 66px; padding: 0 26px 0 14px; gap: 16px; color: var(--p5-on-t); filter: none !important; transform: rotate(-3deg); transition: transform .14s cubic-bezier(.2,.9,.3,1.4); }
+.menu button:nth-child(2) { margin-left: 34px; }
+.menu button:nth-child(3) { margin-left: 68px; }
+.menu .mb-bg { background: var(--p5-on) !important; transform: skewX(-14deg); box-shadow: 6px 6px 0 var(--p5-sky); border: 0; clip-path: none; overflow: visible; }
+.menu .mb-bg::before, .menu .mb-bg::after { display: none; }
+.menu .t { font: italic 900 30px/1 var(--f-ui); letter-spacing: 0; color: var(--p5-on-t); }
+.menu button.main { height: 84px; }
+.menu button.main .t { font-size: 38px; }
+.menu button.main .mb-bg { background: var(--p5-red) !important; box-shadow: 7px 7px 0 var(--p5-on); }
+.menu button.main .t, .menu button.main .mb-emb svg * { color: #fff; stroke: #fff; }
+.menu .mb-emb { width: 44px; height: 50px; }
+.menu .mb-hex, .menu button.quiet .mb-hex { background: var(--p5-on-t) !important; animation: none !important; filter: none !important; }
+.menu .mb-hex::after { inset: 4px; background: var(--p5-on) !important; }
+.menu button.main .mb-hex { background: #fff !important; }
+.menu button.main .mb-hex::after { background: var(--p5-red) !important; }
+.menu .mb-emb svg * { stroke: var(--p5-on-t); stroke-width: 3.2; }
+.menu .mb-chev i { background: var(--p5-on-t); opacity: .5; }
+.menu button.quiet { height: 54px; }
+.menu button.quiet .t { font-size: 22px; }
+.menu button.quiet .mb-bg { box-shadow: 5px 5px 0 color-mix(in srgb, var(--p5-on) 35%, transparent); }
+.menu button:hover { transform: rotate(-3deg) translateX(12px) scale(1.03); }
+.menu button:hover .mb-bg { background: var(--p5-red) !important; box-shadow: 8px 8px 0 var(--p5-on); }
+.menu button.main:hover .mb-bg { background: var(--p5-on) !important; box-shadow: 9px 9px 0 var(--p5-red); }
+.menu button:hover .t { color: #fff; }
+.menu button:active { transform: rotate(-3deg) translateX(8px) scale(.98); }
+.menu button:focus-visible { outline: none; }
+.menu button:focus-visible .mb-bg { box-shadow: 8px 8px 0 var(--p5-sky), 0 0 0 3px var(--p5-sky); }
+.notice { font: italic 700 14px/1.4 var(--f-ui); background: var(--p5-on); color: var(--p5-on-t); border: 0; transform: skewX(-8deg); box-shadow: 4px 4px 0 var(--p5-red); }
+
+/* ---------- แผง สร้างห้อง / เข้าร่วม ---------- */
+.panel { background: var(--p5-plate); backdrop-filter: none; border: 3px solid var(--p5-on); box-shadow: 10px 10px 0 var(--p5-sky); padding: 46px 28px 26px; transform: rotate(-1.5deg); margin-top: 26px; }
+.panel::before, .panel::after { display: none; }
+.panel h2 { position: absolute; left: -14px; top: -26px; padding: 10px 26px 10px 18px; background: var(--p5-on); color: var(--p5-on-t); font: italic 900 30px/1 var(--f-ui); transform: skewX(-14deg) rotate(-2deg); box-shadow: 5px 5px 0 var(--p5-red); }
+.conn { font: italic 700 14px/1.5 var(--f-ui); color: var(--p5-on); }
+.btn { border: 0; border-radius: 0; clip-path: none; font: italic 900 18px/1 var(--f-ui); padding: 14px 26px; background: var(--p5-plate); color: var(--p5-on); box-shadow: inset 0 0 0 3px var(--p5-on), 4px 4px 0 var(--p5-on); transform: skewX(-12deg); transition: transform .12s, box-shadow .12s; }
+.btn:hover { background: var(--p5-plate); transform: skewX(-12deg) translateY(-2px); box-shadow: inset 0 0 0 3px var(--p5-on), 6px 6px 0 var(--p5-on); }
+.btn.primary { background: var(--p5-red); color: #fff; box-shadow: 5px 5px 0 var(--p5-on); }
+.btn.primary:hover { background: var(--p5-red); box-shadow: 7px 7px 0 var(--p5-on); }
+.btn.primary:disabled { filter: none; background: color-mix(in srgb, var(--p5-on) 30%, var(--p5-plate)); color: var(--p5-plate); box-shadow: 4px 4px 0 color-mix(in srgb, var(--p5-on) 40%, transparent); }
+.btn.ghost { background: none; box-shadow: none; color: var(--p5-on); text-decoration: underline 3px var(--p5-sky); text-underline-offset: 5px; }
+.btn.ghost:hover { background: none; box-shadow: none; color: var(--p5-red); }
+.ip { background: var(--p5-plate); border: 0; box-shadow: inset 0 0 0 3px var(--p5-on), 5px 5px 0 var(--p5-on); transform: skewX(-6deg); }
+.ip > * { transform: skewX(6deg); }
+.ip .k { display: inline-block; padding: 4px 8px; background: var(--p5-on); color: var(--p5-on-t); font: italic 800 12px/1 var(--f-ui); }
+.ip .v { font: italic 900 30px/1.1 var(--f-ui); color: var(--p5-on); }
+.ip.dim { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--p5-on) 40%, transparent); }
+.ip.dim .k { background: color-mix(in srgb, var(--p5-on) 45%, var(--p5-plate)); color: var(--p5-plate); }
+.copy { border: 0; background: var(--p5-sky); color: var(--p5-ink); font: italic 900 13px/1 var(--f-ui); padding: 9px 14px; transform: skewX(-12deg); box-shadow: 3px 3px 0 var(--p5-on); }
+.copy:hover { background: var(--p5-red); color: #fff; }
+.badge { border: 0; background: var(--p5-red); color: #fff; font: italic 800 13px/1 var(--f-ui); transform: skewX(-12deg); box-shadow: 3px 3px 0 var(--p5-on); }
+.field label { display: inline-block; align-self: flex-start; padding: 5px 10px; background: var(--p5-on); color: var(--p5-on-t); font: italic 800 13px/1 var(--f-ui); transform: skewX(-12deg); }
+.input { border: 0; border-radius: 0; box-shadow: inset 0 0 0 3px var(--p5-on), 5px 5px 0 var(--p5-sky); background: var(--p5-plate); color: var(--p5-on); font: italic 900 26px/1 var(--f-ui); }
+.input:focus { outline: none; box-shadow: inset 0 0 0 3px var(--p5-red), 6px 6px 0 var(--p5-red); }
