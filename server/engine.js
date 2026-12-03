@@ -197,7 +197,12 @@ Object.defineProperties(engine, Object.getOwnPropertyDescriptors({
   hiddenFrom(viewer, target) { return Visibility.hiddenFrom(viewer, target); },
   hiddenFromUnit(viewer, target) { return Visibility.hiddenFromUnit(viewer, target); },
   // เอฟเฟกต์บนกระดานที่ทุกคนเห็น (เช่น beamFx ลำแสง Beam Magnum) — client วาดเองตาม event
-  boardFx(event, payload) { view.emitBoardFx(event, payload); }, // ม่านแดง: ตัดเหตุการณ์ที่ผู้ชมมองไม่เห็น (view.emitBoardFx)
+  // ระหว่างคิดผลตีปกติ (attack.boardAttack ตั้ง match.fxHold) = พักไว้ปล่อยตอนฉากตีเริ่ม (หลังคลิปก่อนฉาก — กฎผู้ใช้: ไม่มีเสียงซ้อนวีดีโอ)
+  //  ยังคิดผลอยู่ (ก่อนส่งการ์ดฉากตี) = เข้า card.hitFx เล่นตรงจังหวะปะทะ (ปฏิกิริยาธาตุ/ตกรอบ เห็นตอนกระสุน/ดาบโดน — ไม่ไปเล่นใต้คลิป)
+  boardFx(event, payload) {
+    if (match.fxHold) { if (match.hitFxHold) match.hitFxHold.push({ event, payload }); else match.fxHold.push(["fx", event, payload]); return; }
+    view.emitBoardFx(event, payload);
+  }, // ม่านแดง: ตัดเหตุการณ์ที่ผู้ชมมองไม่เห็น (view.emitBoardFx)
   // เอฟเฟกต์ที่เกิดระหว่างลงผลตีปกติ: ผลลงก่อนฉากตี (และก่อนคลิปก่อนฉากตี) → รอเล่นตรงจังหวะปะทะ (card.hitFx — BoardStage) · นอกฉากตี = ส่งทันที
   boardFxAtHit(event, payload) {
     if (match.hitFxHold) match.hitFxHold.push({ event, payload });
@@ -221,6 +226,11 @@ Object.defineProperties(engine, Object.getOwnPropertyDescriptors({
   //  extra (ไม่บังคับ): ฟิลด์เพิ่มใน payload — { voice: playerId } = เสียงพากย์ (server/voice.js — client ตัดเสียงพากย์เก่าของคนนั้น)
   sfx(sound, onlyFor, extra) {
     if (!sound) return;
+    if (match.fxHold) { // พักระหว่างคิดผลตีปกติ (ดู boardFx) — เสียงที่ทุกคนได้ยิน = เล่นตรงจังหวะปะทะ (client hitFx.sfx)
+      if (match.hitFxHold && !Array.isArray(onlyFor)) match.hitFxHold.push({ event: "sfx", payload: extra ? { ...extra, sound } : { sound } });
+      else match.fxHold.push(["sfx", sound, onlyFor, extra]);
+      return;
+    }
     const payload = extra ? { ...extra, sound } : { sound };
     if (Array.isArray(onlyFor)) { for (const id of onlyFor) io.to(id).emit("sfx", payload); return; }
     io.emit("sfx", payload);

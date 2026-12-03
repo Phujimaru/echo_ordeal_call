@@ -108,6 +108,19 @@ test("ตั้งปืน: เดินไม่ได้ · ยิงแน�
   assert.deepEqual(clips, [], "คลิปตั้งปืนไม่เล่นซ้ำ");
 });
 
+test("คลิปครั้งเดียวต่อเกม: เริ่มเกมใหม่ = คลิปตั้งปืน/start เล่นอีก", () => {
+  setup();
+  engine.useSkill("a", "basic");
+  assert.deepEqual(clips, [ck.CUT.stance]);
+  clips.length = 0;
+  setup(); // เกมใหม่ (startMatch)
+  engine.useSkill("a", "basic");
+  assert.deepEqual(clips, [ck.CUT.stance], "เกมใหม่เล่นคลิปอีก");
+  clips.length = 0;
+  load("ripper");
+  assert.deepEqual(clips, [ck.CUT.ripper_start]);
+});
+
 test("ตั้งปืน: ยิงโดนศัตรูทุกคนในแนว 7", (t) => {
   t.mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
   const { p, t: b, u } = setup();
@@ -141,6 +154,18 @@ test("ร่ายเวทย์ The Ripper: 3 แต้ม · ออกจา�
   clips.length = 0;
   load("ripper");
   assert.ok(!clips.includes(ck.CUT.ripper_start));
+});
+
+test("ฉากยิงกระสุน: มีคลิป hit = ตัดเข้าคลิปหลังระเบิด (1.4 วิ) · ไม่มี = 2.2 วิ · ยิงธรรมดา = ฉากปกติ", () => {
+  const { p } = setup();
+  p.chaika.firing = { k: "ripper", hit: true };
+  assert.equal(ck.attackFxTotal(engine, p), 1.4);
+  p.chaika.firing = { k: "ripper", hit: false };
+  assert.equal(ck.attackFxTotal(engine, p), 2.2);
+  p.chaika.firing = { k: "slugger", hit: true };
+  assert.equal(ck.attackFxTotal(engine, p), 2.2);
+  p.chaika.firing = null;
+  assert.equal(ck.attackFxTotal(engine, p), 0);
 });
 
 test("เจ้าหญิง: แต้มไม่พอจ่ายส่วนต่างด้วยเกราะ→เลือด · ห้ามจ่ายจนตาย · ปุ่มจ่ายด้วยเลือดทั้งหมด", () => {
@@ -275,4 +300,73 @@ test("ลบสกิลติดตัว: จ่ายด้วยเลือ
   load("ripper");
   engine.attackTarget("a", "b");
   assert.ok(!(b.statuses.hbleed > 0));
+});
+
+test("ลำดับ: กระสุนถึง → คลิป hit → แล้วค่อยเกิดเอฟเฟกต์ปฏิกิริยา (ไม่เล่นใต้คลิป)", (t) => {
+  t.mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
+  const { t: b } = setup();
+  b.statuses = {};
+  const view = require("../../server/view");
+  const real = view.emitBoardFx;
+  const seen = [];
+  view.emitBoardFx = (ev, payload) => { seen.push({ ev, during: engine.gameState === "CUTSCENE" }); return real(ev, payload); };
+  const stubQ = engine.queueCutscene;
+  const states = [];
+  try {
+    load("boiler"); // ไม่มีคราบ → แปะไฟ แล้วดาเมจน้ำ = ระเหย
+    match.cutsceneQueue.length = 0;
+    engine.queueCutscene = realQueue; // ใช้คิวคลิปจริงตอนยิง (shoot → hit เล่นตามเวลา)
+    seen.length = 0;
+    engine.attackTarget("a", "b");
+    assert.ok(!seen.some((x) => x.ev === "elemReact"), "ยังไม่เกิดตอนคลิป shoot");
+    for (let i = 0; i < 60 && !seen.some((x) => x.ev === "elemReact"); i++) {
+      t.mock.timers.tick(500);
+      const k = match.cutsceneInfo && match.cutsceneInfo.video ? match.cutsceneInfo.video.split("/").pop() : engine.gameState;
+      if (states[states.length - 1] !== k) states.push(k);
+    }
+    const r = seen.find((x) => x.ev === "elemReact");
+    assert.ok(r, "เกิดหลังคลิป");
+    assert.ok(!r.during, `ไม่ได้เกิดระหว่างคลิป (${states.join(" → ")} · ${seen.map((x) => x.ev + (x.during ? "*" : "")).join(",")})`);
+    assert.ok(states.includes("boiler_hit.mp4"), `คลิป hit เล่นก่อน (${states.join(" → ")})`);
+  } finally { view.emitBoardFx = real; engine.queueCutscene = stubQ; }
+});
+
+test("นัดสังหาร: นับว่าโดน = คลิป hit เล่น · Intruder ฟื้นเลือด", (t) => {
+  t.mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
+  const { p, t: b } = setup();
+  b.hp = 1; b.armor = 0;
+  p.hp = 5;
+  load("intruder");
+  clips.length = 0;
+  engine.attackTarget("a", "b");
+  assert.equal(b.alive, false, "เป้าตาย");
+  assert.ok(clips.includes(ck.CUT.intruder_hit), "คลิป hit ของนัดสังหาร");
+});
+
+test("สถานะที่ใส่ให้เป้า นับแบบเกม: เป้าเดินไปแล้ว = อยู่ถึงจบเทิร์นหน้า (+1)", () => {
+  const { t: b } = setup();
+  const real = engine.hasActed;
+  engine.hasActed = (id) => id === "b";
+  try {
+    load("intruder");
+    engine.attackTarget("a", "b");
+    assert.equal(b.statuses.shock, 2);
+    assert.equal(b.statuses.poison, 3);
+  } finally { engine.hasActed = real; }
+});
+
+test("กลางคืน: นัดสำรองยังฟรีจริง (ไม่โดนภาษี) · ป้ายราคาในแผงตรงกับที่หักจริง", () => {
+  const { p } = setup();
+  p.nightTaxTier = "secondary";
+  const c = ck.skillPub(p, "secondary").choices.find((x) => x.key === "ripper");
+  assert.equal(c.cost, 4, "ป้ายราคา = 3 + ภาษีกลางคืน");
+  load("ripper");
+  assert.equal(p.skillPoints, 4);
+  ck.charAction(engine, p, "chaika:unload");
+  nextRound();
+  p.nightTaxTier = "secondary";
+  assert.equal(ck.skillPub(p, "secondary").choices.find((x) => x.key === "ripper").cost, 0);
+  const sp = p.skillPoints;
+  load("ripper");
+  assert.equal(p.skillPoints, sp, "นัดสำรองไม่เสียแต้มแม้กลางคืน");
 });

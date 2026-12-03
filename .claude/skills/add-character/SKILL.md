@@ -267,6 +267,9 @@ description: เพิ่มตัวละครใหม่หรือรื�
 | เส้นทแยงแตะทุกช่อง / กระเด็นถึงขอบ+ข้ามสิ่งกีดขวาง+ดันคนออกข้าง | `touchLine` / `dir8` / `planFlight` ใน `characters/gyro_zeppeli.js` (วางแผนบนสำเนา → ใช้คิดดาเมจล่วงหน้าได้) | – |
 | เสียงตอนใช้สกิล | `skillSound(p, tier)` | `server/skills.js` |
 | เสียงหลายตัวต่อกัน (ไม่ซ้อน) / เสียงเฉพาะคนกด | server `engine.sfx()` ตามลำดับ + client เพิ่มคีย์ขึ้นต้นใน `SFX_QUEUED` (`client/src/audio.js` — ชื่อที่ขึ้นต้นตรง = คิวเดียวกัน เล่นทีละตัว) · เสียงเฉพาะคนกด = client `playSfx` เอง (คาซุมะ: การ์ด → ชื่อท่า · `kazuma_open` — GAME_SYSTEM §33) | `audio.playSfx` |
+| ความยาวฉากตีปกติทั้งก้อน (สั้นกว่าปกติได้ — ตัดเข้าคลิปหลังปะทะ) | `attackFxTotal(engine, p, card)` → วินาที (ไจกะ: 1.4 ก่อนคลิป hit) | `attack.playAttackCard` |
+| จ่ายสกิลด้วยเลือดแทนแต้ม | `bloodPay(engine, p, tier, cost, opts)` → แต้มที่จ่ายด้วยเลือด + `payBlood(engine, p, n, tier)` หักจริง · ตัวเลือกส่ง `payable` (ไจกะ — GAME_SYSTEM §70) | `skills.useSkill` |
+| มองไม่เห็นเฉพาะคน / เผยทุกคนที่ซ่อน | broadcast `blindsViewer(engine, viewer, target)` / `exposesAll(engine, viewer, target)` (ไจกะ Blinder / Locator) | `visibility.hiddenFromOne` |
 | ท่าตีปกติยาวกว่าฉากตีปกติ (ร่าย/ชาร์จก่อนปะทะ) | `attackFxExtra(p)` → วินาทีที่ยืดฉาก ATTACKING · client เล่นเสียงก่อนปะทะเอง (เฟิร์น: `FERN_SFX_LEAD` ใน fernFx.js + `fernZ` ใน BoardStage) | `attack.playAttackCard` |
 | ล็อก/คูลดาวน์รายช่องให้ client | `skillLocks(engine, p)` | `server/view.js` |
 | สนามเฉพาะตัว (กลืนทุกคนเข้ากระดานชั่วคราว แล้วคืนกระดานเดิม) · หยุดนาฬิกาโลก | `engine.oberonField.enter(p, until)` / `exit(reason)` / `extend(n)` — ตอนนี้ผูก area 90 ของโอเบรอน (ตัวใหม่ที่อยากได้สนามของตัวเองต้องเพิ่ม area + ธีม + ขยายโมดูล) · GAME_SYSTEM §69 | `server/oberonField.js` |
@@ -492,7 +495,7 @@ description: เพิ่มตัวละครใหม่หรือรื�
 
 **15. ยูนิตที่ถูกเรียกเป็นระเบียนใน `match.players`** — ลูปที่ไล่ผู้เล่นทุกคนเพื่อ "นับคน/ส่ง socket/แจกของ" ต้องข้าม `p.summon` (ดู GAME_SYSTEM §26) · ร่างแยกที่ใช้ `characterId` ของตัวละครเองจะโดนฮุคของตัวละครทุกตัว — เช็ค `!p.summon` ก่อนอ่านสถานะเฉพาะตัว
 
-**16. action ที่ขึ้นวีดีโอ ห้ามมีเสียงเอฟเฟกต์/พากย์ตัดหน้าก่อนเล่นหรือซ้อนกับวีดีโอ** (กฎผู้ใช้ 2026-11-03) — `skillSound` คืน null เมื่อคิวคลิป (ธง `clipNow`) ·
+**16. action ที่ขึ้นวีดีโอ ห้ามมีเสียงเอฟเฟกต์/พากย์ตัดหน้าก่อนเล่นหรือซ้อนกับวีดีโอ** (กฎผู้ใช้ 2026-11-03) — ตั้งแต่ 2026-12-03 มีตัวกันกลางแล้ว (GAME_SYSTEM §71: client ไม่เล่นเสียงระหว่างคลิป · เสียง/เอฟเฟกต์ระหว่างคิดผลตีปกติไปเล่นตอนปะทะ) แต่ยังต้องระวังเอง: `skillSound` คืน null เมื่อคิวคลิป (ธง `clipNow`) ·
 เสียงพากย์ตอนตีเล่นเองใน `preAttackClip` เฉพาะตอนไม่มีคลิป (อย่าใส่ `voiceLines.strike` ถ้าตีแล้วอาจมีคลิป) · `engine.sfx` ในผลที่ลงก่อนคลิปต้องเงียบ (ต้นแบบ `characters/giorno_giovanna.js`)
 
 **13. ไม่ต้องทำหน้าจอมือถือ** (CLAUDE.md) — โมดัล/ฉากใหม่เสียบเฉพาะจอคอม/แท็บเล็ต

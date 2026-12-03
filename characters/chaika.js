@@ -32,11 +32,18 @@ const DIR = "/characters/chaika";
 
 const RANGE = 4, STANCE_RANGE = 7, WIDE = 3;
 const CRAFT_HP = 1;
+const SECONDARY_COST = 3; // ราคาร่ายเวทย์ใน characters.js
 const BLIND_RADIUS = 4, BLIND_TURNS = 2;
 const BLEED = 2, SHOCK_TURNS = 1, POISON_TURNS = 2, HEAL_PER = 2, HEAL_MAX = 4;
 const SLUG_MAX = 4;
 const LOCATOR_CLEANSE = 2;
-const BLAST_BEAT = 1.4;   // วินาที: กระสุนวิ่ง/ระเบิดบนกระดานก่อนผลลง (ยิงจากปุ่ม HUD)
+const BLAST_BEAT = 1.4;
+const BLIND_BEAT = 1.1;   // Blinder: กระสุนโค้งลงแล้วแสงจ้าสุด → ตัดเข้าคลิป hit
+const HIT_CUT_SEC = 1.4;  // ฉากยิงก่อนตัดเข้าคลิป hit (หลังกระสุนระเบิดที่เป้า)
+const SHOT_FX_SEC = 2.2;
+const AFTER_CLIP_FX_SEC = 1.6; // หลังคลิป hit: พักให้เอฟเฟกต์ปฏิกิริยา/ตกรอบเล่นก่อนไปตาถัดไป
+const AFTER_CLIP_GAP = 0.2;     // รอให้ client ปิดคลิปก่อนส่งเอฟเฟกต์/เสียง
+const SLUG_FX_SEC = 1.4;        // ผลัก Slugger (ไถล + ชน)  // ฉากยิงที่ไม่มีคลิป hit / ยิงพลาด — ให้เอฟเฟกต์เล่นจบ   // วินาที: กระสุนวิ่ง/ระเบิดบนกระดานก่อนผลลง (ยิงจากปุ่ม HUD)
 
 const IMG = {
   base: `${DIR}/chaika.jpg`, cover: `${DIR}/chaika_model.webp`,
@@ -77,6 +84,8 @@ const Element = () => lazy.el || (lazy.el = require("../server/element"));
 const isChaika = (p) => !!p && p.characterId === ID && !p.summon;
 const passiveOn = (p) => isChaika(p) && PassiveSeal.on(p);
 const roundOf = (engine) => engine.roundNumber || 0;
+// "N เทิร์น" ของสถานะที่ใส่ให้คนอื่น = นับแบบเกม: เป้าเดินไปแล้ว/กำลังเดินในเทิร์นนี้ = อยู่ถึงจบเทิร์นหน้า (แบบ Ophy · GRID_PLAN §7.4)
+const turnsFor = (engine, t, n) => n + (engine.hasActed(t.id) || engine.actorId === t.id ? 1 : 0);
 function fresh() {
   return {
     stance: null, stanceReady: 0, loaded: null, reserve: null,
@@ -90,11 +99,12 @@ const loadedKey = (p) => (isChaika(p) && p.chaika && p.chaika.loaded ? p.chaika.
 const shotRange = (p) => (isChaika(p) && p.chaika && p.chaika.stance ? STANCE_RANGE : RANGE);
 const dist = (a, b) => Math.abs(Board().wdx(a.x, b.x)) + Math.abs(b.y - a.y);
 
-// คลิปเล่นครั้งเดียวต่อเกม (ผู้ใช้สั่ง 2026-12-03: ตั้งปืน + start ของกระสุน) — จดนอก p.chaika (ตายแล้วฟื้นไม่เล่นซ้ำ)
+// คลิปเล่นครั้งเดียวต่อเกม (ผู้ใช้สั่ง 2026-12-03: ตั้งปืน + start ของกระสุน) — จดใน p.cutsceneShown ของระบบกลาง
+//  (combat.resetCombat ล้างทุกต้นเกม = เกมใหม่เล่นอีก · respawnReset คงไว้ = ตายแล้วฟื้นไม่เล่นซ้ำ)
 function onceClip(engine, p, key) {
-  p.chaikaSeen = p.chaikaSeen || [];
-  if (p.chaikaSeen.includes(key)) return false;
-  p.chaikaSeen.push(key);
+  p.cutsceneShown = p.cutsceneShown || {};
+  if (p.cutsceneShown[CUT[key]]) return false;
+  p.cutsceneShown[CUT[key]] = true;
   engine.queueCutscene(p, CUT[key]);
   return true;
 }
@@ -145,9 +155,14 @@ function hudFire(engine, p, tile) {
     if (k === "blinder") {
       const tiles = diamond(engine, center, BLIND_RADIUS);
       boardFx(engine, "blinder", { id: p.id, from: p.pos ? { ...p.pos } : null, at: center, tiles, clip: true });
-      engine.skillBeat(BLAST_BEAT, () => {
-        const hit = landBlinder(engine, p, tiles);
-        if (hit.length && b.clip.hit) engine.queueCutscene(p, CUT.blinder_hit);
+      // กระสุนถึง → คลิป hit → แล้วค่อยเกิดผล (ผู้ใช้สั่ง 2026-12-03) · ไม่มีใครโดน = ไม่มีคลิป ผลลงทันที
+      engine.skillBeat(BLIND_BEAT, () => {
+        const hit = rollBlinder(engine, p, tiles);
+        if (hit.length && b.clip.hit) {
+          engine.queueCutscene(p, CUT.blinder_hit);
+          // หลังคลิป: ออกจากฉากคลิปก่อน (จังหวะพัก) แล้วผลลง + พักให้เห็นเอฟเฟกต์
+          engine.deferAfterCutscene(() => engine.skillBeat(AFTER_CLIP_GAP, () => { landBlinder(engine, p, hit); engine.skillBeat(AFTER_CLIP_FX_SEC, () => {}); }));
+        } else landBlinder(engine, p, hit);
       });
     } else {
       boardFx(engine, "locator", { id: p.id, at: center, clip: true });
@@ -158,19 +173,25 @@ function hudFire(engine, p, tile) {
   engine.broadcastState();
   return true;
 }
-function landBlinder(engine, p, tiles) {
+// ตอนกระสุนระเบิด: ใครในวงบ้าง (ศัตรู) · ทอยหลบรายคน → คนที่โดน (ผลยังไม่ลง)
+function rollBlinder(engine, p, tiles) {
   const keys = new Set(tiles.map((t) => `${t.x},${t.y}`));
   const B = Board();
   const victims = Object.values(engine.players).filter((t) => t.alive && t.pos && t.id !== p.id && !engine.sameTeam(p, t)
     && B.footprint(t.pos.x, t.pos.y, engine.sizeOf(t)).some((c) => keys.has(`${c.x},${c.y}`)));
   require("../server/visibility").onAreaHit(p, victims.map((t) => t.id));
+  return victims.filter((t) => !engine.skillDodge(p, t, "The Blinder")).map((t) => t.id);
+}
+// ผลของ Blinder กับคนที่โดน (หลังคลิป hit): คราบแสง + มองไม่เห็นไจกะและทีม
+function landBlinder(engine, p, ids) {
   const hit = [];
-  for (const t of victims) {
-    if (engine.skillDodge(p, t, "The Blinder")) continue;
+  for (const id of ids) {
+    const t = engine.players[id];
+    if (!t || !t.alive) continue;
     t.wasAttacked = true;
     engine.elementApply(t, "light", p);
     if (!passiveOn(p)) continue;
-    if (engine.applyDebuff(t, "chaikaBlind", null, BLIND_TURNS)) {
+    if (engine.applyDebuff(t, "chaikaBlind", null, turnsFor(engine, t, BLIND_TURNS))) {
       t.chaikaBlindBy = p.id;
       hit.push(t.id);
       engine.log(`✨ ${t.name} มองไม่เห็น ${p.name} ${BLIND_TURNS} เทิร์น`);
@@ -219,6 +240,16 @@ function slugPush(engine, p, ids) {
   return engine.ice.fxSeconds ? engine.ice.fxSeconds(ctx) : 0.6;
 }
 
+// เอฟเฟกต์/เสียงตอนปะทะที่เลื่อนไปหลังคลิป hit (preAttackClip) — ปล่อยแล้วพักฉากให้เห็น
+function releaseHitFx(engine, a) {
+  const list = (a.chaika && a.chaika.afterClipFx) || [];
+  if (a.chaika) a.chaika.afterClipFx = null;
+  for (const h of list) {
+    if (h.event === "sfx") { const { sound, ...extra } = h.payload || {}; engine.sfx(sound, undefined, Object.keys(extra).length ? extra : undefined); }
+    else engine.boardFx(h.event, h.payload);
+  }
+}
+
 // ---------- ปุ่มหลายตัวเลือก ----------
 function loadChoices(p) {
   const s = st(p);
@@ -226,7 +257,8 @@ function loadChoices(p) {
   return KEYS.map((k) => {
     const b = BULLETS[k];
     const reserve = s.reserve === k;
-    const cost = reserve || q ? 0 : 3;
+    // ราคาจริงสูตรเดียวกับที่ useSkill หัก (ภาษีกลางคืน/การเดินทาง/ภาระเวท) · นัดสำรอง/การ์ดราชินี = 0
+    const cost = reserve || q ? 0 : require("../server/skills").skillCostOf(p, "secondary", SECONDARY_COST, { form: k });
     const have = !!s.crate[k] || reserve;
     return {
       key: k, name: b.name, icon: b.icon, desc: DESC[k], cost, free: false, // ร่ายเวทย์กินโควตาสกิลเสมอ (นัดสำรอง/การ์ดราชินีแค่ไม่เสียแต้ม)
@@ -270,9 +302,13 @@ module.exports = {
     if (k === "boiler") return p.chaika.boilPre ? "water" : "fire";
     return BULLETS[k].el;
   },
+  // หลังด่านหลบ ก่อนดาเมจ = นับว่ากระสุนโดน (นัดสังหารด้วย — onStrikeLanded ไม่ถูกเรียกเมื่อเป้าตาย → คลิป hit/ฟื้นเลือดต้องนับตรงนี้)
   beforeStrikeHit(engine, a, t, { counter } = {}) {
-    if (counter || loadedKey(a) !== "boiler") return null;
+    const k = loadedKey(a);
+    if (counter || !k) return null;
     const s = st(a);
+    s.hits.push(t.id);
+    if (k !== "boiler") return null;
     s.boilPre = false;
     if (!passiveOn(a) || Element().auraOf(t)) return null;
     Element().apply(t, "fire", a); // ไม่มีคราบ: แปะไฟก่อน → ดาเมจเป็นน้ำ (ปฏิกิริยาพร้อมดาเมจ)
@@ -283,11 +319,10 @@ module.exports = {
     const k = loadedKey(a);
     if (!k || counter) return null;
     const s = st(a);
-    s.hits.push(t.id);
     if (!passiveOn(a)) return [BULLETS[k].name];
     if (k === "ripper") engine.applyBleed(t, BLEED);
     else if (k === "boiler" && !s.boilPre && t.alive) engine.elementApply(t, "water", a);
-    else if (k === "intruder") { engine.applyShock(t, SHOCK_TURNS); engine.applyPoison(t, POISON_TURNS); }
+    else if (k === "intruder") { engine.applyShock(t, turnsFor(engine, t, SHOCK_TURNS)); engine.applyPoison(t, turnsFor(engine, t, POISON_TURNS)); }
     s.boilPre = false;
     return [BULLETS[k].name];
   },
@@ -300,22 +335,38 @@ module.exports = {
     s.loaded = null;
     s.firing = { k, hit: ids.length > 0 };
     engine.log(`🔫 ${a.name} ยิง ${BULLETS[k].name}`);
-    if (!passiveOn(a)) return null;
-    if (k === "intruder" && ids.length) {
-      const n = Math.min(HEAL_MAX, HEAL_PER * ids.length);
-      return () => { engine.healHp(a, n); engine.log(`☠️ ${a.name} ฟื้นเลือด +${n}`); };
-    }
-    if (k === "slugger" && ids.length) return () => slugPush(engine, a, ids);
-    return null;
+    // ผลหลังฉาก (ต่อจากคลิป hit ถ้ามี): ปล่อยเอฟเฟกต์ปะทะที่เลื่อนไว้ → ฟื้นเลือด (Intruder) / ผลัก (Slugger)
+    //  ปล่อยหลังออกจากฉากคลิปแล้ว (AFTER_CLIP_GAP) — ส่งตอนคลิปยังค้างบนจอ = client ตัดเสียงทิ้ง (ตัวกันเสียงระหว่างคลิป)
+    const on = passiveOn(a);
+    return () => {
+      const hasFx = !!(a.chaika && a.chaika.afterClipFx && a.chaika.afterClipFx.length);
+      const push = on && k === "slugger" && ids.length > 0;
+      setTimeout(() => engine.withEffectSource(a, () => {
+        releaseHitFx(engine, a);
+        if (on && k === "intruder" && ids.length) {
+          const n = Math.min(HEAL_MAX, HEAL_PER * ids.length);
+          engine.healHp(a, n);
+          engine.log(`☠️ ${a.name} ฟื้นเลือด +${n}`);
+        }
+        if (push) slugPush(engine, a, ids);
+        engine.broadcastState();
+      }), AFTER_CLIP_GAP * 1000);
+      return AFTER_CLIP_GAP + Math.max(hasFx ? AFTER_CLIP_FX_SEC : 0, push ? SLUG_FX_SEC : 0, 0.3);
+    };
   },
-  preAttackClip(engine, a) {
+  preAttackClip(engine, a, card) {
     if (!isChaika(a)) return null;
     const s = st(a);
     const f = s.firing;
     s.firing = null;
     if (!f) return null;
     const b = BULLETS[f.k];
-    if (f.hit && b.clip.hit) engine.queueCutscene(a, CUT[`${f.k}_hit`]); // เล่นหลังฉากยิงบนกระดาน (คิวค้างต่อท้าย)
+    if (f.hit && b.clip.hit) {
+      engine.queueCutscene(a, CUT[`${f.k}_hit`]); // เล่นหลังฉากยิงบนกระดาน (คิวค้างต่อท้าย)
+      // กระสุนถึง → คลิป hit → แล้วค่อยเกิดเอฟเฟกต์ (ผู้ใช้สั่ง 2026-12-03): เอฟเฟกต์/เสียงตอนปะทะ (ปฏิกิริยา · ติดคราบ · ตกรอบ)
+      //  ย้ายจาก card.hitFx ไปปล่อยหลังคลิป (ผลหลังฉากของ afterBoardAttack — releaseHitFx)
+      if (card && Array.isArray(card.hitFx) && card.hitFx.length) s.afterClipFx = card.hitFx.splice(0);
+    }
     return b.clip.shoot ? CUT[`${f.k}_shoot`] : null;
   },
   attackStyle(p) {
@@ -324,13 +375,21 @@ module.exports = {
     return k ? STYLE[k] || "chaikaShot" : "chaikaShot";
   },
   attackSound(p) { return loadedKey(p) ? "chaika_mute" : "chaika_shot"; }, // กระสุนมีคลิป = ไม่มีเสียงเอฟเฟกต์
-  attackFxExtra(p) { return loadedKey(p) ? 0.8 : 0; },
+  // ฉากยิงกระสุน: ซูม 0.48 + กระสุนวิ่งถึงเป้า ~0.5 + ระเบิด → มีคลิป hit = ตัดเข้าคลิปทันทีหลังระเบิด (ผู้ใช้ 2026-12-03 "เว้นนานเกิน")
+  //  ไม่มีคลิป hit = รอเอฟเฟกต์จบ (ผลัก Slugger เล่นต่อหลังฉาก)
+  attackFxTotal(engine, p) {
+    const f = isChaika(p) && p.chaika && p.chaika.firing;
+    if (!f) return 0;
+    return f.hit && BULLETS[f.k].clip.hit ? HIT_CUT_SEC : SHOT_FX_SEC;
+  },
 
   // ---------- สกิล ----------
   skillCost(p, tier, base, opts = {}) {
     if (!isChaika(p) || tier !== "secondary") return base;
     return opts && opts.form && st(p).reserve === opts.form ? 0 : base;
   },
+  // นัดสำรอง = ฟรีจริง (ไม่คิดภาษีกลางคืน/การเดินทาง — สเปก "ยิงรอบหน้าไม่ใช้แต้ม")
+  skillFree(p, tier, opts) { return isChaika(p) && tier === "secondary" && !!(opts && opts.form) && !!p.chaika && p.chaika.reserve === opts.form; },
   bloodPay(engine, p, tier, cost) { return bloodNeed(p, cost); },
   payBlood(engine, p, n) {
     for (let i = 0; i < n && p.alive; i++) {

@@ -173,6 +173,17 @@ function flushVoices() {
   const list = match.voiceHold || [];
   match.voiceHold = null;
   for (const [p, event] of list) Voice.play(p, event);
+  flushFxHold();
+}
+// เสียง/เอฟเฟกต์บนกระดานที่เกิดระหว่างคิดผลตีปกติ (ปฏิกิริยาธาตุ · ตกรอบ ฯลฯ) — พักไว้ตั้งแต่ boardAttack ปล่อยตอนฉากตีเริ่ม (show)
+//  มีคลิปก่อนฉาก (preAttackClip — ไจกะ: shoot) = ปล่อยหลังคลิปจบ ไม่ซ้อนวีดีโอ (กฎผู้ใช้ 2026-11-03 · ย้ำ 2026-12-03)
+function flushFxHold() {
+  const list = match.fxHold || [];
+  match.fxHold = null;
+  for (const [kind, a, b, c] of list) {
+    if (kind === "sfx") engine.sfx(a, b, c);
+    else engine.boardFx(a, b);
+  }
 }
 // ลงผลการตีปกติ 1 ครั้ง (ใช้ทั้งตีและตีสวน) — คืน { dmg, dodge, kill, skills }
 //  ไม่แตะ gameState/ตัวจับเวลา (คนเรียกจัดฉากเอง) · counter = ตีสวน (ข้อความ log ต่างกันเท่านั้น)
@@ -493,6 +504,7 @@ function doAttack(byId, targetId) {
 //   — ไจโร: ใช้ลูกเหล็ก (ลูกตกช่องเป้า) · ส่ง gyroFx "throw"
 function boardAttack(attacker, target, done) {
   match.voiceHold = [];
+  match.fxHold = []; // เสียง/เอฟเฟกต์ระหว่างคิดผล — ปล่อยใน show() (flushVoices)
   match.hitFxHold = []; // เอฟเฟกต์ที่รอจังหวะปะทะ (engine.boardFxAtHit) — ส่งไปกับการ์ด (card.hitFx)
   const lane = action.laneVictims(attacker, target);
   const first = strike(attacker, target);
@@ -600,7 +612,9 @@ function playAttackCard(card, attacker, target, done) {
   //  ฮุค attackFxExtra(p) → วินาทีที่ท่าตีของตัวนี้ยาวกว่าปกติ (เฟิร์น: ร่าย/ชาร์จ Zoltraak ก่อนลำแสงปะทะ)
   const aHook = CHAR_HOOKS[attacker.characterId];
   const extraFx = aHook && aHook.attackFxExtra ? Number(combat.runHook(aHook, "attackFxExtra", attacker)) || 0 : 0;
-  const fxSeconds = ATTACKFX_TIME + (card.skills.length ? 2 : 0) + (card.counter ? 2 : 0) + extraFx + (card.repeat ? 0.5 * card.repeat.length : 0); // ตีซ้ำ (strikeRepeat) +0.5 วิ/ฮิต
+  //  ฮุค attackFxTotal(engine, p, card) → วินาทีของฉากทั้งก้อน (แทนสูตรปกติ · ไม่มีตีสวน) — ไจกะ: ตัดเข้าคลิป hit ทันทีหลังกระสุนระเบิด
+  const ownTotal = aHook && aHook.attackFxTotal && !card.counter ? Number(combat.runHook(aHook, "attackFxTotal", engine, attacker, card)) || 0 : 0;
+  const fxSeconds = ownTotal > 0 ? ownTotal : ATTACKFX_TIME + (card.skills.length ? 2 : 0) + (card.counter ? 2 : 0) + extraFx + (card.repeat ? 0.5 * card.repeat.length : 0); // ตีซ้ำ (strikeRepeat) +0.5 วิ/ฮิต
   card.fxMs = fxSeconds * 1000;
   card.hitFx = match.hitFxHold || [];
   match.hitFxHold = null;

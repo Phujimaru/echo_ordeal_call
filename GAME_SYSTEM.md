@@ -1564,7 +1564,7 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 - **มองไม่เห็นเฉพาะคน**: ฮุค broadcast `blindsViewer(engine, viewer, target)` → true = viewer มองไม่เห็น target (หลังเช็คทีมใน `visibility.hiddenFromOne`) · ไจกะ: ดีบัฟ `chaikaBlind` (+ `viewer.chaikaBlindBy`) ซ่อนไจกะและทีม
 - **เผยทุกคนที่ซ่อน**: ฮุค broadcast `exposesAll(engine, viewer, target)` → true = เห็น (ทะลุล่องหน/หายตัว/พุ่ม/หมอก · ชั้นมิติยังบัง) · ไจกะ: `flareRound === roundNumber`
 - **กระสุนแทนตีปกติ**: `attackBaseOverride` (ดาเมจกระสุน แทนพลังโจมตีพื้นฐาน 1 · บัฟอื่นบวกต่อ) · `attackElement` · `beforeStrikeHit` (Boiler แปะไฟก่อน) · `onStrikeLanded` ผล · `afterBoardAttack` ใช้กระสุน + ผลหลังฉาก (ผลัก/ฟื้น) · `preAttackClip` คิวคลิป hit ไว้หลังฉากยิง แล้วคืนคลิป shoot (`preAttackClip` คืน array ได้แล้ว = หลายคลิปก่อนฉาก)
-- คลิปครั้งเดียวต่อเกม: จดที่ `p.chaikaSeen` (นอก `p.chaika` — ฟื้นคืนชีพไม่เล่นซ้ำ) · เหตุการณ์ `chaikaFx` ส่ง `clip` ให้ client เล่นเสียงเฉพาะตอนไม่มีคลิป
+- คลิปครั้งเดียวต่อเกม: จดที่ `p.cutsceneShown` ของระบบกลาง (ล้างทุกต้นเกม · ฟื้นคืนชีพไม่เล่นซ้ำ) · เหตุการณ์ `chaikaFx` ส่ง `clip` ให้ client เล่นเสียงเฉพาะตอนไม่มีคลิป
 
 ## 71. ทอยลูกเต๋าแข่ง / Poise / ห้ามรับการ์ดเฉพาะเทิร์น / หมากภาพท่าทางเป็นแผ่นเฟรม (Bamboo-hatted Kim `characters/bamboo_kim.js` · GRID_PLAN §7.47)
 - **ทอยแข่ง** (`clash(engine, p, foe, mod)` ในโมดูล — ยังไม่ใช่ระบบกลาง): d20 + mod vs d20 · เสมอทอยใหม่ · สุ่มผ่าน `DICE.d20/heads` (เทสต์แทนค่าได้)
@@ -1572,3 +1572,13 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 - **หมากภาพท่าทาง**: state `kim.standee` + BoardStage `standeeAnim { frames, fps, poses: { hit, atk, move } }` → `freddyFx.drawStandee` ตัดแผ่นเฟรมแนวนอน · โดนตี (`u.hitT` < 450 ms) > พุ่ง/ตี (`u.ox/oy` เลื่อน) > เดิน > ยืน · ตัวอื่นใช้ซ้ำได้แค่ส่ง `standeeAnim`
 - เอฟเฟกต์ socket `kimFx` (`dice` / `swing` / `impact` / `coin` / `stance` / `mark`) → `client/src/board/kimFx.js` · จังหวะ server `BEAT { dice 0.75, swing 0.32 }` ตรงกับ `KIM_FX`
 - ตั้งท่ากันการโจมตีใช้ `blocksAttack` (ตัวเอง) + `shieldsFrom` (คนอื่น) — `combat.adjustIncomingDamage` เรียก `attackBlocked` กับทุกดาเมจจากศัตรูในตาเดินอยู่แล้ว ไม่ต้องดักซ้ำ
+- **ลำดับยิงกระสุน (ผู้ใช้สั่ง 2026-12-03)**: คลิป shoot → ฉากกระสุนบนกระดาน (ฮุค `attackFxTotal` = 1.4 วิ ถ้ามีคลิป hit) → คลิป hit → ออกจากคลิป 0.2 วิ → เอฟเฟกต์/เสียงตอนปะทะ (ปฏิกิริยา · ติดคราบ · ตกรอบ) → พัก 1.6 วิ
+  · `preAttackClip(engine, ผู้ตี, card)` ย้าย `card.hitFx` ไป `p.chaika.afterClipFx` แล้ว `afterBoardAttack` ปล่อยหลังคลิป (setTimeout หลังสถานะออกจาก CUTSCENE — ส่งตอนคลิปยังค้าง = client ตัดเสียง)
+  · Blinder (ปุ่ม HUD): ทอยหลบตอนระเบิด → คลิป hit → `skillBeat` แล้วผลลง
+
+## 71. เสียง/เอฟเฟกต์ไม่ซ้อนคลิปวีดีโอ (ระบบกลาง — กฎผู้ใช้ 2026-11-03 · ย้ำ 2026-12-03 จาก QA ไจกะ)
+- **client `audio.js`**: ระหว่าง `playCutsceneVideo` เล่นอยู่ (`activeClips`) `playSfx`/`playSfxNow` คืน `null` (รวมเสียงพากย์และเสียงในคิว `SFX_QUEUED`) · คลิปเริ่ม = เสียงเอฟเฟกต์ที่ยังดังอยู่ถูกตัด · ข้ามด่านได้ด้วย `opts.duringClip` (ตอนนี้ใช้แค่ในเทสต์ระดับเสียง)
+- **server ตีปกติ**: `attack.boardAttack` ตั้ง `match.fxHold` — `engine.sfx`/`engine.boardFx` ที่เกิดระหว่างคิดผล (ปฏิกิริยาธาตุ · `iceFx` ตกรอบ/ผลัก) เข้า `card.hitFx` = เล่นตรงจังหวะปะทะ (client `hitFx.current` รู้จัก `elemAura`/`elemReact`/`elemBomb`/`iceFx`/`sfx`) · เสียงเฉพาะบางคน (`onlyFor`) / ของที่เกิดหลังส่งการ์ด = พักไว้ปล่อยตอนฉากตีเริ่ม (`flushFxHold` ใน `flushVoices`) · กันค้าง: `nextActor` และการย้อนเวลา (`timeStop`) ล้าง `match.fxHold`
+- เดิมเสียงปฏิกิริยา (เช่น `elem_crystal` = ไฟล์ของไอเซ็น) ดังทันทีตอนคิดผล ก่อนคลิปก่อนฉากตี (ไจกะ shoot · เซลินคริ · ฯลฯ) และเอฟเฟกต์ไปเล่นใต้วีดีโอ
+- ฮุค `attackFxTotal(engine, p, card)` → วินาทีของฉากตีทั้งก้อน (แทนสูตร 3 วิ + ป้าย 2 วิ · ไม่ใช้เมื่อมีตีสวน)
+

@@ -702,6 +702,7 @@ function turnSecondsOf(u, secs) {
 // ไปคนถัดไปในลำดับ · หมดแถว = จบเทิร์น
 function nextActor() {
   timers.clearPhaseTimer();
+  match.fxHold = null; // กันค้าง: เสียง/เอฟเฟกต์ที่พักระหว่างคิดผลตีปกติ (attack.flushFxHold) ต้องไม่พักข้ามตาเดิน
   // ศัตรูคนสุดท้ายตายกลางเทิร์น = จบเกมทันที ไม่ต้องรอคนที่เหลือเดิน (ผู้ใช้ตัดสิน 2026-10-09)
   if (endTurnPhase.gameOver()) return;
   TimeStop.clearMark();
