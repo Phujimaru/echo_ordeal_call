@@ -35,13 +35,17 @@ import ArmstrongMash from "./hud/ArmstrongMash";
 import VergilCombo, { vergilQuickTarget } from "./hud/VergilCombo";
 import { SelfHud, HudPanel, HudStatusDrawer, HudTopBar } from "./hud/SelfHud";
 import PersonaPanel from "./hud/PersonaPanel";
-// พรีวิวแผงตัวเราแบบใหม่ (UI_PLAN.md รอบ 3) — เฉพาะ dev: ?newhud=1
-const NEW_HUD = import.meta.env.DEV && new URLSearchParams(location.search).get("newhud") === "1";
+import "./hud/hudP5.css";
+import "./hud/hudP5top.css";
+import "./hud/hudP5scenes.css";
+// HUD แนว Persona 5 (UI_PLAN.md รอบ 4) — ค่าเริ่มตั้งแต่ 2026-12-03 (ผู้ใช้สั่งเปิดใช้) · ?newhud=0 = ดู HUD เดิม
+//  สกินทั้งหมดผูกกับ <html data-hud="p5"> · dev: ?ui=dark|light ดูโหมดโดยไม่บันทึกค่า
+const NEW_HUD = new URLSearchParams(location.search).get("newhud") !== "0";
 if (NEW_HUD) {
-  import("./hud/hudP5.css"); import("./hud/hudP5top.css"); import("./hud/hudP5scenes.css");
-  const q = new URLSearchParams(location.search), root = document.documentElement;
+  const root = document.documentElement;
   root.dataset.hud = "p5";
-  if (q.get("ui")) setTimeout(() => { root.dataset.ui = q.get("ui"); }, 0);
+  const ui = import.meta.env.DEV && new URLSearchParams(location.search).get("ui");
+  if (ui) setTimeout(() => { root.dataset.ui = ui; }, 0);
 }
 import { DrawDock, HudCommand, BagButton, PhaseCall } from "./hud/HudPhases";
 import CampPanel from "../roadtrip/CampPanel"; // Road Trip: หน้าแคมป์ (กองไฟ — ทำอาหาร/กิจกรรมกลางคืน)

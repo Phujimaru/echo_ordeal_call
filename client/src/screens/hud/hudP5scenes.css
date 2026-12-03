@@ -1,11 +1,7 @@
 /* สกิน P5 ของฉากเต็มจอ — ORDER (ลำดับเดิน) · ฉากขึ้นตา (TurnCall) · หน้าคาดการณ์ (Forecast) · ป้ายร้านค้าปรากฏ
    เปิดด้วย <html data-hud="p5"> · แถบเฉียงสีทึบ เงาเยื้อง ตัวเลขเอียงขอบหนา · ตัดแสงเรือง/วงหมุน/ฉากหลังจาง */
 
-/* ================= ORDER ================= */
-:root[data-hud="p5"] .toc-bg::before { background: linear-gradient(160deg, var(--p5-plate) 0 46%, var(--p5-sky) 46% 52%, var(--p5-plate) 52% 100%); }
-:root[data-hud="p5"][data-ui="dark"] .toc-bg::before { background: linear-gradient(160deg, var(--p5-ink) 0 46%, var(--p5-sky) 46% 52%, var(--p5-ink) 52% 100%); }
-:root[data-hud="p5"] .toc-bg::after { background: repeating-linear-gradient(-60deg, transparent 0 22px, color-mix(in srgb, var(--p5-on) 6%, transparent) 22px 24px); }
-:root[data-hud="p5"] .toc-globe, :root[data-hud="p5"] .toc-scan, :root[data-hud="p5"] .toc-orbit, :root[data-hud="p5"] .toc-ring, :root[data-hud="p5"] .toc-flash { display: none; }
+/* ================= ORDER (พื้นหลังโลก/ลูกโลก/เส้นโคจรเดิมคงไว้ — ผู้ใช้ 2026-12-03 "สวยอยู่แล้ว") ================= */
 :root[data-hud="p5"] .toc-head { color: var(--p5-on); }
 :root[data-hud="p5"] .toc-lat { color: var(--p5-sub); font-style: italic; font-weight: 700; }
 :root[data-hud="p5"] .toc-head h1 { margin-top: 16px; padding: 4px 46px 10px; background: var(--p5-on); color: var(--p5-plate); transform: rotate(-3deg) skewX(-12deg); box-shadow: 10px 10px 0 var(--p5-sky); }
@@ -40,31 +36,75 @@
 :root[data-hud="p5"] .tc-eq { color: #fff; }
 :root[data-hud="p5"] .tc-pts b { font-family: "Chakra Petch", sans-serif; font-style: italic; text-shadow: 5px 5px 0 var(--pc, var(--p5-sky)); }
 
-/* ================= หน้าคาดการณ์ ================= */
-:root[data-hud="p5"] .fd-fade { background: linear-gradient(177deg, transparent 0 6%, var(--p5-sky) 6% 7.4%, var(--p5-ink) 7.4%); }
-:root[data-hud="p5"] .fd-nm { font-family: Kanit, sans-serif; font-weight: 800; font-style: italic; text-shadow: 5px 5px 0 var(--c); }
-:root[data-hud="p5"] .fd-nm small { color: #9fc4ec; font-style: normal; }
-:root[data-hud="p5"] .fd-rule { height: 6px; background: var(--c); transform: skewX(-30deg); }
-:root[data-hud="p5"] .fd-side.r .fd-rule { background: var(--c); }
-:root[data-hud="p5"] .fd-hp .n, :root[data-hud="p5"] .fd-ar .n { font-family: "Chakra Petch", sans-serif; font-style: italic; text-shadow: 5px 5px 0 var(--c); }
-:root[data-hud="p5"] .fd-hp .n.ko { color: var(--p5-red); text-shadow: 5px 5px 0 #fff; }
-:root[data-hud="p5"] .fd-hp .to, :root[data-hud="p5"] .fd-ar .to { font-style: italic; }
-:root[data-hud="p5"] .fd-pips i { background: #24406e; }
-:root[data-hud="p5"] .fd-pips i.on { background: #fff; box-shadow: inset 0 -6px 0 var(--p5-red); }
-:root[data-hud="p5"] .fd-pips.fd-pips-ar i.on { background: var(--p5-sky); box-shadow: none; }
-:root[data-hud="p5"] .fd-pips i.lose { background: var(--p5-red) !important; box-shadow: none !important; }
-:root[data-hud="p5"] .fd-row .acc { text-shadow: 3px 3px 0 var(--p5-ink); }
-:root[data-hud="p5"] .fd-skull { box-shadow: 0 0 0 4px #fff, 6px 6px 0 4px var(--p5-ink); }
-:root[data-hud="p5"] .fd-go .y { background: var(--p5-red) !important; clip-path: none !important; border-radius: 0; transform: rotate(-3deg) skewX(-14deg); box-shadow: 8px 8px 0 #fff; }
-:root[data-hud="p5"] .fd-go .y > * { transform: skewX(14deg); }
-:root[data-hud="p5"] .fd-go .y:hover { filter: none; box-shadow: 10px 10px 0 var(--p5-sky); }
-:root[data-hud="p5"] .fd-go .n { border-bottom: 4px solid var(--p5-sky); font-style: italic; }
-:root[data-hud="p5"] .fd-arr .ln { background: #fff; height: 6px; }
-:root[data-hud="p5"] .fd-arr b, :root[data-hud="p5"] .fd-arr.back b { font-family: "Chakra Petch", sans-serif; font-style: italic; text-shadow: 4px 4px 0 var(--p5-red); }
-:root[data-hud="p5"] .fd-arr.heal b { text-shadow: 4px 4px 0 #1f9a5c; }
+/* ================= หน้าคาดการณ์ (ออกแบบใหม่ทั้งหมด 2026-12-03) =================
+   จอแบ่งสองฝั่งด้วยรอยฟันเฉียงกลางจอ · เป้า = ซ้าย (แดงเลือดหมู) · เรา = ขวา (หมึก) ตามกฎฉากต่อสู้ "ผู้เล่นอยู่ขวา"
+   รูปใหญ่ตัดเป็นแผ่นเฉียงแต่ละฝั่ง · การ์ดค่าสถานะขาวมุมล่าง (ชื่อเป็นป้ายหมึกเกาะขอบบน) · กลางจอ = ดาเมจตัวโต + ลูกศรชี้เป้า + ปุ่มโจมตี */
+:root[data-hud="p5"] .fd-fade {
+  left: -600px; right: -600px; top: -400px; bottom: -400px; height: auto; z-index: 0;
+  background: linear-gradient(104deg, #2a0e1c 0 49.2%, #fff 49.2% 49.9%, var(--p5-red) 49.9% 50.5%, #fff 50.5% 50.8%, #10213f 50.8%);
+}
+:root[data-hud="p5"] .fd-screen.lethal .fd-fade { background: linear-gradient(104deg, #6e0f22 0 49.2%, #fff 49.2% 49.9%, var(--p5-red) 49.9% 50.5%, #fff 50.5% 50.8%, #10213f 50.8%); }
+:root[data-hud="p5"] .fd-art { z-index: 1; width: 960px; top: -60px; bottom: -60px; height: auto; -webkit-mask-image: none; mask-image: none; }
+:root[data-hud="p5"] .fd-art img { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; max-width: none !important; transform: none !important; object-fit: cover; object-position: 50% 8%; }
+:root[data-hud="p5"] .fd-art.bleed img { -webkit-mask-image: none; mask-image: none; }
+:root[data-hud="p5"] .fd-art.l { left: auto; right: 0; clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%); animation-name: fdArtR; }
+:root[data-hud="p5"] .fd-art.r { right: auto; left: 0; clip-path: polygon(0 0, 100% 0, 86% 100%, 0 100%); animation-name: fdArtL; }
+:root[data-hud="p5"] .fd-screen.lethal .fd-art.r img { filter: grayscale(.6) contrast(1.1); }
+
+/* การ์ดค่าสถานะ (ฝั่งละใบ · เนื้อหาหันเข้ากลางจอ) */
+:root[data-hud="p5"] .fd-side {
+  z-index: 3; bottom: 56px; width: 620px; padding: 30px 32px 24px; color: var(--p5-ink);
+  background: #fff; box-shadow: 12px 12px 0 var(--c), inset 0 0 0 4px var(--p5-ink); transform: rotate(-2deg);
+}
+:root[data-hud="p5"] .fd-side.l { left: auto; right: 64px; }
+:root[data-hud="p5"] .fd-side.r { right: auto; left: 64px; }
+:root[data-hud="p5"] .fd-nm {
+  position: absolute; top: -58px; padding: 4px 26px 8px; font: italic 800 46px/1.1 Kanit, sans-serif; color: #fff; text-shadow: none;
+  background: var(--p5-ink); box-shadow: 6px 6px 0 var(--c); transform: skewX(-12deg); max-width: 560px;
+}
+:root[data-hud="p5"] .fd-side.l .fd-nm { left: 18px; }
+:root[data-hud="p5"] .fd-side.r .fd-nm { right: 18px; }
+:root[data-hud="p5"] .fd-nm small { color: var(--p5-sky); font-style: normal; font-size: 20px; }
+:root[data-hud="p5"] .fd-rule { display: none; }
+:root[data-hud="p5"] .fd-hp .n, :root[data-hud="p5"] .fd-ar .n { font-family: "Chakra Petch", sans-serif; font-style: italic; color: var(--p5-ink); text-shadow: 4px 4px 0 var(--c); }
+:root[data-hud="p5"] .fd-hp .n { font-size: 88px; }
+:root[data-hud="p5"] .fd-hp .n.ko { color: var(--p5-red); text-shadow: 4px 4px 0 var(--p5-ink); }
+:root[data-hud="p5"] .fd-hp .to, :root[data-hud="p5"] .fd-ar .to { font-family: "Chakra Petch", sans-serif; font-style: italic; color: var(--p5-red); }
+:root[data-hud="p5"] .fd-ar .ic { color: #3d8bd9; }
+:root[data-hud="p5"] .fd-pips i { background: #d5e0ec; }
+:root[data-hud="p5"] .fd-pips i.on { background: var(--p5-red); box-shadow: none; }
+:root[data-hud="p5"] .fd-pips.fd-pips-ar i.on { background: #3d8bd9; box-shadow: none; }
+:root[data-hud="p5"] .fd-pips i.lose { background: var(--p5-ink) !important; box-shadow: none !important; }
+:root[data-hud="p5"] .fd-row { color: var(--p5-ink); }
+:root[data-hud="p5"] .fd-row .acc { color: #c8902a; text-shadow: none; }
+:root[data-hud="p5"] .fd-skull { box-shadow: 0 0 0 4px #fff, 5px 5px 0 4px var(--p5-ink); }
 :root[data-hud="p5"] .fd-st-chip { border-radius: 0; transform: skewX(-10deg); }
 :root[data-hud="p5"] .fd-st-chip:hover, :root[data-hud="p5"] .fd-st-chip[data-on="true"] { filter: none; transform: skewX(-10deg) translateY(-4px); }
-:root[data-hud="p5"] .fd-go .y { animation: none; }
+:root[data-hud="p5"] .fd-st-tip { border-radius: 0; }
+
+/* กลางจอ: ดาเมจตัวโต + ลูกศรชี้ไปทางเป้า (ซ้าย) · สวนกลับ = ลูกศรชี้กลับ (ขวา) */
+:root[data-hud="p5"] .fd-arr {
+  z-index: 4; top: 300px !important; bottom: auto !important; width: 360px; flex-direction: column; gap: 4px; color: #fff;
+}
+:root[data-hud="p5"] .fd-arr .ln { flex: none; width: 300px; height: 0; background: none; border-top: 26px solid transparent; border-bottom: 26px solid transparent; border-right: 300px solid var(--p5-red); animation: none; }
+:root[data-hud="p5"] .fd-arr .ln::after { display: none; }
+:root[data-hud="p5"] .fd-arr b {
+  order: -1; font: italic 700 150px/1 "Chakra Petch", sans-serif; color: #fff; -webkit-text-stroke: 12px var(--p5-ink); paint-order: stroke fill; text-shadow: 8px 8px 0 var(--p5-red);
+}
+:root[data-hud="p5"] .fd-arr small { order: 2; padding: 2px 14px; background: #fff; color: var(--p5-ink); font: italic 700 28px/1.2 "Chakra Petch", sans-serif; transform: skewX(-12deg); box-shadow: 4px 4px 0 var(--p5-ink); }
+:root[data-hud="p5"] .fd-arr.heal b { text-shadow: 8px 8px 0 #1f9a5c; }
+:root[data-hud="p5"] .fd-arr.heal .ln { border-right-color: #1f9a5c; }
+:root[data-hud="p5"] .fd-arr.back { top: 560px !important; flex-direction: row; justify-content: center; }
+:root[data-hud="p5"] .fd-arr.back .ln { width: 140px; border-right: 0; border-left: 140px solid #fff; border-top-width: 14px; border-bottom-width: 14px; }
+:root[data-hud="p5"] .fd-arr.back b { order: 0; font-size: 60px; -webkit-text-stroke-width: 8px; text-shadow: 4px 4px 0 var(--p5-red); }
+:root[data-hud="p5"] .fd-arr.back small { order: 0; font-size: 20px; }
+
+/* ปุ่มโจมตี / ย้อน */
+:root[data-hud="p5"] .fd-go { z-index: 5; bottom: 330px; }
+:root[data-hud="p5"] .fd-go .y { width: 320px; height: 84px; font: italic 800 40px Kanit, sans-serif; background: var(--p5-red) !important; clip-path: none !important; border-radius: 0; transform: rotate(-3deg) skewX(-14deg); box-shadow: 8px 8px 0 #fff, 8px 8px 0 4px var(--p5-ink); animation: none; }
+:root[data-hud="p5"] .fd-go .y > * { transform: skewX(14deg); }
+:root[data-hud="p5"] .fd-go .y:hover { filter: none; box-shadow: 10px 10px 0 var(--p5-sky); }
+:root[data-hud="p5"] .fd-go .n { border-bottom: 4px solid var(--p5-sky); font-style: italic; font-size: 26px; }
 
 /* ================= ป้ายร้านค้าปรากฏ: ป้ายแขวนแบบเดิม → แผ่นเฉียง P5 (ชื่อร้านบนแผ่น · ตราประทับ "ปรากฏ" แดงเอียง) ================= */
 :root[data-hud="p5"] .shh-chain { background: var(--p5-on); box-shadow: none; width: 4px; }
