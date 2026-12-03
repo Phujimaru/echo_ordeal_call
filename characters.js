@@ -2344,7 +2344,8 @@ function publicRoster() {
     img: c.cover || c.img, // ภาพปก (เคท & เอมิลิโกะ) ใช้แทนบนหน้าเลือกตัวละคร
     locked: !!c.locked,
     hidden: !!c.hidden || !!c.modeOf, // modeOf = โหมดของตัวอื่น (ดิเอโก้ อสูรกายดึกดำบรรพ์) — ไม่ขึ้นเป็นการ์ดแยก
-    difficulty: c.difficulty || "easy", // ความยากในการเล่น (ใช้แบ่งหน้าเลือกตัวละคร)
+    difficulty: c.difficulty || "easy", // ความยากเดิม (ยังใช้กติกาหมวด Boss ได้ทีละตัว) — หน้าเลือกตัวแบ่งตามเผ่าแล้ว
+    race: require("./characters/_race").raceOf(c.id), // เผ่าพันธุ์ (characters/_race.js) — หน้าเลือกตัวแบ่งหมวดตามนี้ (ผู้ใช้ 2026-12-03)
     passive: c.passive ? { name: c.passive.name, desc: c.passive.desc } : null,
     passive2: c.passive2 ? { name: c.passive2.name, desc: c.passive2.desc } : null,
     passive3: c.passive3 ? { name: c.passive3.name, desc: c.passive3.desc } : null, // Ice Spike
