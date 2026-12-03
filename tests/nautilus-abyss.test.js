@@ -17,12 +17,12 @@ const realRandom = Math.random;
 const realStart = timers.startPhaseTimer;
 function setup() {
   for (const id of Object.keys(engine.players)) delete engine.players[id];
-  for (let i = 0; i < 3; i++) engine.players['p' + i] = { id: 'p' + i, name: 'P' + i, position: i + 1, characterId: 'dummy', alive: true, connected: true, cards: [], statuses: {}, statusAmt: {}, seen: {}, inventory: [] };
+  for (let i = 0; i < 3; i++) engine.players['p' + i] = { id: 'p' + i, name: 'P' + i, position: i + 1, characterId: 'dummy', alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {}, seen: {}, inventory: [] };
   engine.setGameMode('ffa');
   match.world = 'nautilus';
   match.nautilusWhale = false;
   Math.random = () => 0.99; // ไม่หลบ (เทสต์ดาเมจตรงตัว)
-  engine.startMatch();
+  engine.startMatch(); require("./cardHelper").stockHands();
   engine.clearPhaseTimer();
   // ดิ่งลงชั้น 5 (ด่าน 11)
   match.legStart = 1; match.fodlan.stage = 10; match.roundNumber = 24;

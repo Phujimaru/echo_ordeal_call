@@ -21,7 +21,7 @@ function mkPlayer(pos, over = {}) {
   const id = `b${++uid}`;
   const p = Object.assign({
     id, name: id, alive: true, characterId: 'dummy', hp: 5, armor: 2, skillPoints: 0,
-    gold: 0, inventory: [], cards: [], locked: false, busted: false,
+    gold: 0, inventory: [], cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, locked: false, busted: false,
     statuses: {}, statusAmt: {}, cutsceneShown: {}, seen: {},
     colorTrigger: { blue: 0, red: 0, green: 0, yellow: 0 },
     dmgHp: 0, dmgArmor: 0, pos: { ...pos },

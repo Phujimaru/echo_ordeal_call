@@ -598,6 +598,8 @@ function respawnReset(p) {
   broadcastHook("resetCombat", p);
   const added = (Array.isArray(p.inventory) ? p.inventory : []).filter((it) => it && !inv.includes(it) && !inv.some((o) => o && o.type === it.type));
   p.inventory = [...inv, ...added];
+  // ระบบการ์ดใหม่ (server/deck.js): ฟื้นด้วยมือว่าง = ได้การ์ด 1 ใบ · พลังโจมตีจากการ์ดกลับมาตามบัฟการ์ดที่ยังอยู่
+  if (!p.duoOf) { const cardDeck = require("./deck"); cardDeck.ensureHand(p); cardDeck.syncCardAtk(p); }
   p.gold = gold; // กิลกาเมช: เงินตั้งต้นไม่แจกซ้ำ
   p.cutsceneShown = shown || {};
 }

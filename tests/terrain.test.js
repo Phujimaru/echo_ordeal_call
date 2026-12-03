@@ -383,7 +383,7 @@ test('endTurnTile: หนามพิษ/ลาวา/น้ำวน · พื�
 // ---------- ต่อกับ engine (แผนที่จริง) ----------
 const realRandom = Math.random;
 const blank = (id, position) => ({
-  id, name: id, position, characterId: 'dummy', alive: true, connected: true, cards: [], statuses: {}, statusAmt: {},
+  id, name: id, position, characterId: 'dummy', alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {},
   seen: {}, cutsceneShown: {}, inventory: [], teamId: null,
 });
 // เริ่มแมตช์ (ภูมิภาค I) แล้วย้ายไปกระดานภูมิภาค area · ตั้งตำแหน่งตาม pos
@@ -391,7 +391,7 @@ function setup(area, pos) {
   for (const id of Object.keys(engine.players)) delete engine.players[id];
   Object.keys(pos).forEach((id, i) => { engine.players[id] = blank(id, i + 1); });
   engine.setGameMode('ffa');
-  engine.startMatch();
+  engine.startMatch(); require("./cardHelper").stockHands();
   engine.clearPhaseTimer();
   engine.placeOnBoard(area);
   for (const p of Object.values(engine.players)) {

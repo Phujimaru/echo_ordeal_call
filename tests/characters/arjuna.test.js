@@ -7,7 +7,7 @@ const A = require("../../characters/arjuna");
 
 function mk(id, characterId, x, y, extra = {}) {
   return {
-    id, name: id, characterId, hp: 7, armor: 3, skillPoints: 8, alive: true, cards: [], result: null, pos: { x, y }, position: 1,
+    id, name: id, characterId, hp: 7, armor: 3, skillPoints: 8, alive: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, result: null, pos: { x, y }, position: 1,
     statuses: {}, statusAmt: {}, inventory: [], ...extra,
   };
 }
@@ -16,7 +16,7 @@ function setup(rest = []) {
   engine.players.a = mk("a", "arjuna", 0, 0);
   engine.players.b = mk("b", "dummy", 1, 0);
   for (const u of rest) engine.players[u.id] = u;
-  engine.startMatch();
+  engine.startMatch(); require("../cardHelper").stockHands();
   engine.clearPhaseTimer();
   const map = engine.boardMap();
   map.terrain = {}; map.special = map.special || {};

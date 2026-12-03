@@ -50,7 +50,7 @@ function setup({ others = ["muimi"], extra = 0, police = 0, bonus = 0 } = {}) {
   const mk = (id, characterId, position) => {
     engine.players[id] = {
       id, name: id, characterId, avatar: 0, position, ready: true, connected: true, skillPoints: 0, alive: true, statuses: {}, statusAmt: {},
-      cards: [], inventory: [], cutsceneShown: {}, seen: {}, gold: 0, img: "", teamId: null,
+      cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, inventory: [], cutsceneShown: {}, seen: {}, gold: 0, img: "", teamId: null,
     };
     return engine.players[id];
   };
@@ -59,7 +59,7 @@ function setup({ others = ["muimi"], extra = 0, police = 0, bonus = 0 } = {}) {
   const ids = ["C", "D", "E", "F", "G"];
   for (let i = 0; i < extra; i++) mk(ids[i], "muimi", 3 + i);
   engine.setGameMode("ffa");
-  engine.startMatch();
+  engine.startMatch(); require("../cardHelper").stockHands();
   engine.clearPhaseTimer();
   engine.placeOnBoard(1);
   clear(6, 6);

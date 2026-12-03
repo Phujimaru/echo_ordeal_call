@@ -9,14 +9,14 @@ const ice = require('../characters/ice_spike.js');
 const ZECT = ['daisuke', 'yaguruma', 'kagami', 'tsurugi'].map((id) => require(`../characters/${id}`));
 
 const blank = (id, characterId, position, teamId = null) => ({
-  id, name: id, position, characterId, alive: true, connected: true, cards: [], statuses: {}, statusAmt: {},
+  id, name: id, position, characterId, alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {},
   seen: {}, cutsceneShown: {}, inventory: [], teamId, skillPoints: 0, gold: 0, img: '', ready: true, avatar: 0,
 });
 function setup(list, mode = 'ffa') {
   for (const id of Object.keys(engine.players)) delete engine.players[id];
   list.forEach(([id, ch, , , team], i) => { engine.players[id] = blank(id, ch, i + 1, team || null); });
   engine.setGameMode(mode);
-  engine.startMatch();
+  engine.startMatch(); require("./cardHelper").stockHands();
   engine.clearPhaseTimer();
   engine.setJourneyArea(1);
   engine.setCycleShift(0);
@@ -132,7 +132,7 @@ test('Ice Spike ติดตัว 4+5: ลบสกิลติดตัว →
   assert.equal(ice.mapEffectImmune(P.I, 'frostbite'), false);
   assert.equal(ice.mapEffectImmune(P.I, 'stun'), false);
   P.I.cards = [{ value: 10 }, { value: 10 }, { value: 5 }];
-  assert.equal(engine.movOf(P.I), 2, 'ไพ่แตก −1');
+  assert.equal(engine.movOf(P.I), 3, 'ระบบการ์ดใหม่: ไพ่แตกไม่ลดระยะเดิน');
   P.I.cards = [];
   assert.equal(Ice.applySlow(P.I, 3), true, 'ติดเชื่องช้าได้');
 });

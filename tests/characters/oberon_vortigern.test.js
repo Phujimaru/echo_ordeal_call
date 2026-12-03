@@ -8,7 +8,7 @@ const draw = require('../../server/phases/draw.js');
 const Board = require('../../server/board.js');
 
 const blank = (id, characterId, teamId = null) => ({
-  id, name: id, characterId, alive: true, connected: true, cards: [], statuses: {}, statusAmt: {},
+  id, name: id, characterId, alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {},
   seen: {}, cutsceneShown: {}, inventory: [], teamId, avatar: 0, ready: true, gold: 0, img: '',
 });
 let realFlash, realQueue, realRandom;
@@ -31,7 +31,7 @@ function setup({ ids = ['O', 'T', 'U'], char = 'oberon_vortigern' } = {}) {
   for (const id of Object.keys(engine.players)) delete engine.players[id];
   for (const id of ids) engine.players[id] = blank(id, id === 'O' ? char : 'dummy');
   engine.setGameMode('ffa');
-  engine.startMatch();
+  engine.startMatch(); require("../cardHelper").stockHands();
   engine.clearPhaseTimer();
   engine.setGameState('PLAYING');
   for (const p of Object.values(engine.players)) {
@@ -270,7 +270,7 @@ test('Moon Cell: เปิดสนามกลืนกินแล้วเก
   engine.setGameMode('moon');
   match.world = 'moon';
   Moon.setAiDelay(0);
-  engine.startMatch();
+  engine.startMatch(); require("../cardHelper").stockHands();
   engine.clearPhaseTimer();
   const O = engine.players.O;
   O.skillPoints = 8; O.skillUsedRound = false;

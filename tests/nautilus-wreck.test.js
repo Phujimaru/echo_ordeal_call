@@ -17,12 +17,12 @@ const realRandom = Math.random;
 const realStart = timers.startPhaseTimer;
 function setup(n = 3) {
   for (const id of Object.keys(engine.players)) delete engine.players[id];
-  for (let i = 0; i < n; i++) engine.players['p' + i] = { id: 'p' + i, name: 'P' + i, position: i + 1, characterId: 'dummy', alive: true, connected: true, cards: [], statuses: {}, statusAmt: {}, seen: {}, inventory: [] };
+  for (let i = 0; i < n; i++) engine.players['p' + i] = { id: 'p' + i, name: 'P' + i, position: i + 1, characterId: 'dummy', alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {}, seen: {}, inventory: [] };
   engine.setGameMode('ffa');
   match.world = 'nautilus';
   match.nautilusWhale = false;
   Math.random = () => 0.99; // ไม่หลบ (เทสต์ดาเมจตรงตัว)
-  engine.startMatch();
+  engine.startMatch(); require("./cardHelper").stockHands();
   engine.clearPhaseTimer();
   match.legStart = 1;
   match.roundNumber = 6;

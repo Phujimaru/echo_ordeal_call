@@ -8,7 +8,7 @@ const muimi = require('../characters/muimi.js');
 
 const realRandom = Math.random;
 const blank = (id, characterId, position, teamId = null) => ({
-  id, name: id, position, characterId, alive: true, connected: true, cards: [], statuses: {}, statusAmt: {},
+  id, name: id, position, characterId, alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {},
   seen: {}, cutsceneShown: {}, inventory: [], teamId,
 });
 // list = [[id, characterId, x, y, teamId?], ...]
@@ -16,7 +16,7 @@ function setup(list, mode = 'ffa') {
   for (const id of Object.keys(engine.players)) delete engine.players[id];
   list.forEach(([id, ch, , , team], i) => { engine.players[id] = blank(id, ch, i + 1, team || null); });
   engine.setGameMode(mode);
-  engine.startMatch();
+  engine.startMatch(); require("./cardHelper").stockHands();
   engine.clearPhaseTimer();
   for (const [id, , x, y] of list) {
     const p = engine.players[id];

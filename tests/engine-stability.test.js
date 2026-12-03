@@ -13,11 +13,11 @@ function setup(n = 3, chars = []) {
   for (let i = 0; i < n; i++) {
     engine.players['p' + i] = {
       id: 'p' + i, name: 'P' + i, position: i + 1, characterId: chars[i] || 'dummy', alive: true, connected: true,
-      cards: [], statuses: {}, statusAmt: {}, seen: {}, cutsceneShown: {}, inventory: [], teamId: null,
+      cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {}, seen: {}, cutsceneShown: {}, inventory: [], teamId: null,
     };
   }
   engine.setGameMode('ffa');
-  engine.startMatch();
+  engine.startMatch(); require("./cardHelper").stockHands();
   engine.clearPhaseTimer();
   const spots = [{ x: 7, y: 9 }, { x: 7, y: 8 }, { x: 8, y: 9 }, { x: 6, y: 9 }];
   Object.values(engine.players).forEach((p, i) => { p.pos = { ...spots[i] }; p.statuses = {}; p.statusAmt = {}; });
@@ -63,7 +63,7 @@ test('ฮุค onEndTurn ที่โยน error: ตัวถัดไปย�
   }
 });
 
-test('ฮุค onRoundStartTick ที่โยน error: แจกรอบต่อจนเข้าช่วงจั่วไพ่', () => {
+test('ฮุค onRoundStartTick ที่โยน error: ต้นเทิร์นต่อจนเข้าลำดับเดิน · มือการ์ดไม่หาย', () => {
   setup(3);
   const echo = CHAR_HOOKS.echo;
   const saved = echo.onRoundStartTick;
@@ -71,8 +71,8 @@ test('ฮุค onRoundStartTick ที่โยน error: แจกรอบต
   try {
     const errs = captureErrors(() => draw.dealRound());
     assert.ok(errs.some((l) => l.includes('echo.onRoundStartTick')));
-    assert.equal(engine.gameState, 'PLAYING');
-    for (const p of Object.values(engine.players)) assert.equal(p.cards.length, 1);
+    assert.equal(engine.gameState, 'ORDER');
+    for (const p of Object.values(engine.players)) assert.equal(p.cards.length, 4, 'ระบบการ์ดใหม่: มือสะสมข้ามเทิร์น');
   } finally {
     echo.onRoundStartTick = saved;
   }
@@ -116,8 +116,8 @@ test('ตายจากผลต้นเทิร์น (ฮุคตัวล
   assert.equal(p0.locked, true);
   assert.equal(p0.pos, null);
   assert.equal(p1.armor, 1);
-  assert.equal(p1.cards.length, 1);
-  assert.equal(engine.gameState, 'PLAYING');
+  assert.equal(p1.cards.length, 4, 'ระบบการ์ดใหม่: มือสะสมข้ามเทิร์น');
+  assert.equal(engine.gameState, 'ORDER');
 });
 
 test('ตายจากลุกไหม้ตอนต้นเทิร์น: ไม่ได้ไพ่ · ล็อก · หายจากกระดาน', () => {

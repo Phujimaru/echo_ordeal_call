@@ -25,7 +25,7 @@ const NO_SEVERABLES = new Set(['echo', 'ryougi']);
 const DODGE_PENDING = new Set([]);
 
 const blank = (id, characterId, position) => ({
-  id, name: id, position, characterId, alive: true, connected: true, cards: [], statuses: {}, statusAmt: {},
+  id, name: id, position, characterId, alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {},
   seen: {}, cutsceneShown: {}, inventory: [], teamId: null,
 });
 function duel(charId) {
@@ -33,7 +33,7 @@ function duel(charId) {
   engine.players.A = blank('A', charId, 1);
   engine.players.B = blank('B', 'muimi', 2);
   engine.setGameMode('ffa');
-  engine.startMatch();
+  engine.startMatch(); require("./cardHelper").stockHands();
   engine.clearPhaseTimer();
   engine.placeOnBoard(1);
   const A = engine.players.A, B = engine.players.B;

@@ -11,11 +11,11 @@ function setup(chars, mode = 'ffa') {
   chars.forEach((ch, i) => {
     engine.players['p' + i] = {
       id: 'p' + i, name: 'P' + i, position: i + 1, characterId: ch, alive: true, connected: true,
-      cards: [], statuses: {}, statusAmt: {}, seen: {}, cutsceneShown: {}, inventory: [], teamId: null,
+      cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {}, seen: {}, cutsceneShown: {}, inventory: [], teamId: null,
     };
   });
   engine.setGameMode(mode);
-  engine.startMatch();
+  engine.startMatch(); require("./cardHelper").stockHands();
   engine.clearPhaseTimer();
   match.gameState = 'GAMEOVER';
   return Object.values(engine.players);
@@ -74,6 +74,6 @@ test('สรุปผลแมตช์: ดาเมจที่ทำ/รั�
   assert.equal(s[b.id].taken, 2);
   assert.equal(s[a.id].kills, 1);
   assert.equal(s[a.id].skills, 1);
-  engine.startMatch(); engine.clearPhaseTimer();
+  engine.startMatch(); require("./cardHelper").stockHands(); engine.clearPhaseTimer();
   assert.deepEqual(Stats.publicStats(), {});
 });

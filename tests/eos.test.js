@@ -31,12 +31,12 @@ function setup(n = 3) {
   for (let i = 0; i < n; i++) {
     engine.players['p' + i] = {
       id: 'p' + i, name: 'P' + i, position: i + 1, characterId: 'dummy', alive: true, connected: true,
-      cards: [], statuses: {}, statusAmt: {}, seen: {}, inventory: [], teamId: 'A', teamConfirmed: true,
+      cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {}, seen: {}, inventory: [], teamId: 'A', teamConfirmed: true,
     };
   }
   engine.setGameMode('eos');
   match.world = 'eos';
-  engine.startMatch();
+  engine.startMatch(); require("./cardHelper").stockHands();
   engine.clearPhaseTimer();
   match.gameState = 'PLAYING'; match.actorId = null; match.action = null; match.forcedWinnerId = null;
   Object.values(match.players).forEach((p, i) => { p.pos = { x: PARK[i][0], y: PARK[i][1] }; });
@@ -1096,7 +1096,7 @@ test('ความยาก: โหวตในหน้าเลือก (เ�
   setup(1);
   assert.ok(EV.scaleCount(ctx(), 10) < n3, 'คนน้อย = มอนน้อย');
   for (const id of Object.keys(engine.players)) delete engine.players[id];
-  for (let i = 0; i < 3; i++) engine.players['v' + i] = { id: 'v' + i, name: 'V' + i, position: i + 1, characterId: 'dummy', alive: true, connected: true, cards: [], statuses: {}, statusAmt: {}, seen: {}, inventory: [] };
+  for (let i = 0; i < 3; i++) engine.players['v' + i] = { id: 'v' + i, name: 'V' + i, position: i + 1, characterId: 'dummy', alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {}, seen: {}, inventory: [] };
   match.gameState = 'TEAM_MODE';
   lobby.voteGameMode('v0', 'eos', 'eos', 'hard');
   lobby.voteGameMode('v1', 'eos', 'eos', 'hard');

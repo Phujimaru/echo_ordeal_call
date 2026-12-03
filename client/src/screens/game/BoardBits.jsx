@@ -93,7 +93,8 @@ export function BoardTimer({ phaseKey, mine = false }) {
   );
 }
 
-export function DeckPile({ hostRef, size = "md", onClick }) {
+// count / discard (ระบบการ์ดใหม่ — state.deckCount / discardCount): ป้ายตัวเลขบนกอง (ไม่ส่ง = ไม่แสดง)
+export function DeckPile({ hostRef, size = "md", onClick, count, discard }) {
   const dims = { sm: { w: 36, h: 48 }, md: { w: 48, h: 64 }, lg: { w: 80, h: 112 } };
   const dim = dims[size] || dims.md;
   return (
@@ -102,20 +103,23 @@ export function DeckPile({ hostRef, size = "md", onClick }) {
       className={`relative ${onClick ? "pointer-events-auto cursor-pointer active:scale-95 transition" : "pointer-events-none"}`}
       style={{ width: dim.w + 10, height: dim.h + 10 }}
       onClick={onClick}
-      title={onClick ? "ดูสมุดการ์ดกองกลาง" : undefined}
+      title={onClick ? "กองการ์ด" : undefined}
     >
       {[0, 1, 2, 3].map((i) => (
         <div key={i} className="absolute" style={{ left: 5 - i * 2, top: 5 - i * 2, transform: `rotate(${(i - 1.5) * -3}deg)` }}>
           <Card back size={size} />
         </div>
       ))}
+      {Number.isFinite(count) && <span className="deck-count" data-empty={count <= 0 ? "true" : "false"}>{count}</span>}
+      {Number.isFinite(discard) && <span className="deck-discard" aria-label={`กองทิ้ง ${discard}`}><i aria-hidden="true" />{discard}</span>}
     </div>
   );
 }
 
-// ---------- สมุดการ์ดกองกลาง: กดที่กองการ์ดกลางเพื่อดูการ์ดทั้ง 43 ใบ ใบไหนถูกจั่วไปแล้ว (รอบนี้) จะเป็นสีเทา ----------
-export function DeckLedgerModal({ ledger, onClose }) {
+// ---------- กองการ์ด: การ์ด 43 ใบ — ใบที่ไม่อยู่ในกองกลาง (อยู่ในมือ/กองทิ้ง) เป็นสีเทา · ตัวเลขกองกลาง / กองทิ้ง ----------
+export function DeckLedgerModal({ ledger, deckCount, discardCount, onClose }) {
   const drawnCount = ledger.filter((c) => c.drawn).length;
+  const left = Number.isFinite(deckCount) ? deckCount : ledger.length - drawnCount;
   return (
     <div className="fixed inset-0 z-50 bg-black/80 grid place-items-center p-4" onClick={onClose}>
       <div
@@ -123,9 +127,10 @@ export function DeckLedgerModal({ ledger, onClose }) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-3 gap-3">
-          <div>
-            <div className="text-lg sm:text-xl font-black">สมุดการ์ดกองกลาง</div>
-            <div className="text-xs sm:text-sm text-white/60">จั่วไปแล้ว {drawnCount}/{ledger.length} ใบ (รอบปัจจุบัน — สับใหม่ทุกรอบ)</div>
+          <div className="flex items-center gap-3 flex-wrap">
+            <div className="text-lg sm:text-xl font-black">กองการ์ด</div>
+            <span className="text-sm font-bold rounded-full px-3 py-0.5 bg-white/10 border border-white/20">กองกลาง <b className="text-echo-ice">{left}</b>/{ledger.length}</span>
+            {Number.isFinite(discardCount) && <span className="text-sm font-bold rounded-full px-3 py-0.5 bg-white/10 border border-white/20">กองทิ้ง <b className="text-echo-hp">{discardCount}</b></span>}
           </div>
           <button onClick={onClose} className="shrink-0 text-sm font-bold bg-black/40 hover:bg-black/60 rounded-full px-3 py-1 border border-white/25">ปิด</button>
         </div>

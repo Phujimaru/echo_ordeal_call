@@ -9,7 +9,7 @@ const action = require('../../server/phases/action.js');
 const match = require('../../server/match.js');
 
 const blank = (id, characterId, position) => ({
-  id, name: id, position, characterId, alive: true, connected: true, cards: [], statuses: {}, statusAmt: {},
+  id, name: id, position, characterId, alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {},
   seen: {}, cutsceneShown: {}, inventory: [], teamId: null,
 });
 const CLONE = 'E~duo';
@@ -18,7 +18,7 @@ function setup() {
   engine.players.E = blank('E', 'echo', 1);
   engine.players.B = blank('B', 'dummy', 2);
   engine.setGameMode('ffa');
-  engine.startMatch();
+  engine.startMatch(); require("../cardHelper").stockHands();
   engine.clearPhaseTimer();
   engine.setJourneyArea(1);
   engine.setShopPos(null);

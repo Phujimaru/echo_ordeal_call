@@ -27,13 +27,13 @@ function setup(n = 2, diff = 'normal') {
   for (let i = 0; i < n; i++) {
     engine.players['p' + i] = {
       id: 'p' + i, name: 'P' + i, position: i + 1, characterId: 'muimi', alive: true, connected: true,
-      cards: [], statuses: {}, statusAmt: {}, seen: {}, inventory: [], teamId: 'A', teamConfirmed: true,
+      cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {}, seen: {}, inventory: [], teamId: 'A', teamConfirmed: true,
     };
   }
   engine.setGameMode('roadtrip');
   match.world = 'roadtrip';
   match.rtDiff = diff;
-  engine.startMatch();
+  engine.startMatch(); require("./cardHelper").stockHands();
   D.stopTick();
 }
 const P = (i) => match.players['p' + i];
@@ -484,10 +484,10 @@ test('FIX ระบบคู่ที่จุดพัก: เอมิลิ�
   const shop = require('../server/shop.js');
   const combat = require('../server/combat.js');
   for (const id of Object.keys(engine.players)) delete engine.players[id];
-  engine.players.p0 = { id: 'p0', name: 'K', position: 1, characterId: 'kate', alive: true, connected: true, cards: [], statuses: {}, statusAmt: {}, seen: {}, inventory: [], teamId: 'A', teamConfirmed: true };
-  engine.players.p1 = { id: 'p1', name: 'M', position: 2, characterId: 'muimi', alive: true, connected: true, cards: [], statuses: {}, statusAmt: {}, seen: {}, inventory: [], teamId: 'A', teamConfirmed: true };
+  engine.players.p0 = { id: 'p0', name: 'K', position: 1, characterId: 'kate', alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {}, seen: {}, inventory: [], teamId: 'A', teamConfirmed: true };
+  engine.players.p1 = { id: 'p1', name: 'M', position: 2, characterId: 'muimi', alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {}, seen: {}, inventory: [], teamId: 'A', teamConfirmed: true };
   engine.setGameMode('roadtrip'); match.world = 'roadtrip'; match.rtDiff = 'normal';
-  engine.startMatch(); D.stopTick();
+  engine.startMatch(); require("./cardHelper").stockHands(); D.stopTick();
   enterGas(72);
   const kate = P(0), emi = match.players['p0~duo'];
   assert.ok(emi && emi.pos, 'เอมิลิโกะอยู่บนกระดานจุดพัก');

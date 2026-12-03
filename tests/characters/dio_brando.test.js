@@ -11,14 +11,14 @@ const { CHAR_BY_ID } = require('../../characters.js');
 const realRandom = Math.random;
 const real = {};
 const blank = (id, characterId, position, teamId = null) => ({
-  id, name: id, position, characterId, alive: true, connected: true, cards: [], statuses: {}, statusAmt: {},
+  id, name: id, position, characterId, alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {},
   seen: {}, cutsceneShown: {}, inventory: [], teamId,
 });
 function setup(list, { round = 2, shift = 0, mode = 'ffa' } = {}) {
   for (const id of Object.keys(engine.players)) delete engine.players[id];
   list.forEach(([id, ch, , , team], i) => { engine.players[id] = blank(id, ch, i + 1, team || null); });
   engine.setGameMode(mode);
-  engine.startMatch();
+  engine.startMatch(); require("../cardHelper").stockHands();
   engine.clearPhaseTimer();
   engine.setJourneyArea(1);
   engine.setCycleShift(shift);
@@ -27,6 +27,7 @@ function setup(list, { round = 2, shift = 0, mode = 'ffa' } = {}) {
   for (const [id, , x, y] of list) {
     const p = engine.players[id];
     p.pos = { x, y }; p.skillPoints = 8; p.skillUsedRound = false; p.shield = 0;
+    if (p.dio) p.dio.meter = 0; // ระบบการ์ดใหม่: startMatch เข้าลำดับเดินทันที (คนแรก Time Meter +) — เทสต์เริ่มจาก 0
     p.statuses = {}; p.statusAmt = {};
   }
   return list.map(([id]) => engine.players[id]);

@@ -1,84 +1,10 @@
 // HUD แยกตามช่วง (ดีไซน์ที่ผู้ใช้อนุมัติ 2026-10-09 — ต้นแบบ .claude/plans/game-ui-redesign.html)
-//  · DrawDock   — ช่วงจั่ว: เห็นแค่ไพ่ในมือ · หน้าปัดแต้ม 0–21 · ปุ่ม จั่ว / พอ (ชิดขอบล่างจอ ไพ่จมขอบจอเหมือนถือในมือ)
-//                 + ปุ่มกระเป๋า (ไอเทมช่วงจั่วใช้ผ่านกระเป๋า — ผู้ใช้สั่ง 2026-11-08 แทนกล่องหกเหลี่ยมเดิม)
+//  · มือการ์ด/หน้าปัดความเร็ว — ระบบการ์ดใหม่ไม่มีช่วงจั่วแล้ว: HandDock.jsx (กลาง HUD ถาวร)
 //  · HudCommand — ตาของเรา: สกิล 3 ช่อง + ช่องคำสั่ง (โจมตี · ร้านค้า [เฉพาะยืนติดร้าน] · กระเป๋า · ย้อน / จบตา)
-//  · BagButton  — ช่วงจั่ว / ตาคนอื่น: เปิดกระเป๋า (คนที่กำลังเดินแสดงที่บนกลางของกระดาน)
-//  · PhaseCall  — ฉากเปิดช่วงจั่วไพ่ (หกเหลี่ยมขยาย + ไพ่ 3 ใบ)
+//  · BagButton  — ตาคนอื่น: เปิดกระเป๋า (คนที่กำลังเดินแสดงที่บนกลางของกระดาน)
 //  กฎผู้ใช้: ไม่มีข้อความอธิบาย — ชื่อ ตัวเลข ไอคอนเท่านั้น · หน่วยออกแบบ = ฐาน 1440 × 810 (ขยายด้วย --hud-k ของ SelfHud)
 import { useState } from "react";
-import Card from "../../components/Card";
 import { shopInfoOf } from "../../data/shop";
-
-const CAP = 21;
-const P = (cx, cy, r, a) => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
-const A0 = Math.PI * 0.75, A1 = Math.PI * 2.25; // หน้าปัด 270°
-function arc(r, a0, a1) {
-  const [x0, y0] = P(150, 150, r, a0), [x1, y1] = P(150, 150, r, a1);
-  return `M${x0} ${y0} A${r} ${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${x1} ${y1}`;
-}
-const TICKS = Array.from({ length: CAP + 1 }, (_, i) => {
-  const a = A0 + (A1 - A0) * i / CAP, [x0, y0] = P(150, 150, 117, a), [x1, y1] = P(150, 150, i % 7 === 0 ? 104 : 110, a);
-  return <line key={i} x1={x0} y1={y0} x2={x1} y2={y1} />;
-});
-
-// ---------- ช่วงจั่ว ----------
-//  pick = โหมดยาเปลี่ยนสี { card, onCard(i), onColor(color) } หรือ null
-const CARD_COLORS = ["red", "blue", "green", "yellow"];
-export function DrawDock({ cards, score, busted, handRef, draw, stand, pick, bag }) {
-  const n = Array.isArray(cards) ? cards.length : 0;
-  const val = Number.isFinite(score) ? score : 0;
-  const frac = Math.max(0, Math.min(CAP, val)) / CAP;
-  const L = 2 * Math.PI * 130 * 0.75; // ความยาวโค้ง 270°
-  const zone = val >= 17 && val <= CAP && !busted;
-  return (
-    <div className="dd">
-      <div ref={handRef} className="dd-cards" data-n={n}>
-        {cards === null ? <span className="dd-blind">🌑</span> : (cards || []).map((c, i) => {
-          const off = i - (n - 1) / 2;
-          const left = `calc(50% + ${off * Math.min(74, 300 / Math.max(1, n))}px)`;
-          const can = !!pick && !c.special;
-          return (
-            <div key={i} className="dd-card" data-pick={pick ? (can ? (pick.card === i ? "sel" : "on") : "off") : undefined}
-              style={{ left, transform: `translateX(-50%) translateY(${Math.abs(off) * 6}px) rotate(${off * 6}deg)` }}
-              onClick={can ? () => pick.onCard(i) : undefined}>
-              <div className={busted ? "dd-card-bust" : ""}><Card value={c.value} color={c.color} special={c.special} size="lg" /></div>
-            </div>
-          );
-        })}
-        {pick && Number.isInteger(pick.card) && cards && cards[pick.card] && (
-          <div className="dd-swatches" style={{ left: `calc(50% + ${(pick.card - (n - 1) / 2) * Math.min(74, 300 / Math.max(1, n))}px)` }}>
-            {CARD_COLORS.map((col) => (
-              <button key={col} type="button" className={`dd-sw ${col}`} aria-label={col} disabled={cards[pick.card].color === col} onClick={() => pick.onColor(col)} />
-            ))}
-          </div>
-        )}
-      </div>
-      <div className="dd-dial" data-bust={busted ? "true" : "false"} data-zone={zone ? "true" : "false"}>
-        <svg viewBox="0 0 300 300" aria-hidden="true">
-          <defs>
-            <linearGradient id="ddg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stopColor="#7fb8e6" /><stop offset=".6" stopColor="#c99ad6" /><stop offset="1" stopColor="#fff" /></linearGradient>
-            <radialGradient id="ddd" cx=".5" cy=".4" r=".6"><stop offset="0" stopColor="#27508f" /><stop offset="1" stopColor="#0d1f40" /></radialGradient>
-          </defs>
-          <circle className="disc" cx="150" cy="150" r="118" />
-          <path className="trk" d={arc(130, A0, A1)} />
-          <path className="zone" d={arc(130, A0 + (A1 - A0) * 17 / CAP, A1)} />
-          <path className="val" d={arc(130, A0, A1)} style={{ strokeDasharray: L, strokeDashoffset: L * (1 - (busted ? 1 : frac)) }} />
-          <g className="tick">{TICKS}</g>
-        </svg>
-        <div className="dd-num">
-          <small>แต้ม</small>
-          <b>{busted ? "แตก" : (score != null ? score : "?")}</b>
-          <span>/ {CAP}</span>
-        </div>
-      </div>
-      <div className="dd-btns">
-        <button type="button" className="dd-btn draw" data-hotkey="F" aria-keyshortcuts="F" disabled={draw.disabled} onClick={draw.onClick}><kbd className="hk" aria-hidden="true">F</kbd><span className="ico">＋</span><span><b>จั่ว</b><span className="lat">Draw</span></span></button>
-        <button type="button" className="dd-btn stand" data-hotkey="Enter" aria-keyshortcuts="Enter" disabled={stand.disabled} onClick={stand.onClick}><kbd className="hk" aria-hidden="true">↵</kbd><span className="ico">✋</span><span><b>{stand.done ? "พร้อม" : "พอ"}</b><span className="lat">Stand</span></span></button>
-      </div>
-      {bag && <div className="dd-bag"><BagButton solo {...bag} /></div>}
-    </div>
-  );
-}
 
 // ---------- ตาของเรา: สกิล + ช่องคำสั่ง ----------
 const SWORD = <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 38 L34 14 L38 6 L30 10 L6 34" /><path d="M8 28 L20 40 M4 44 L10 38" /></svg>;
@@ -232,23 +158,5 @@ export function BagButton({ onClick, items = [], slots = 5, hot = false, solo = 
         )}
       </span>
     </button>
-  );
-}
-
-// ---------- ฉากเปิดช่วงจั่วไพ่ ----------
-const HEX = "50,0 100,28.5 100,85.5 50,114 0,85.5 0,28.5";
-export function PhaseCall({ round }) {
-  return (
-    <div className="dpc-call" aria-hidden="true">
-      <div className="dpc-veil" />
-      <svg className="dpc-hex h1" viewBox="0 0 100 114" preserveAspectRatio="none"><polygon points={HEX} /></svg>
-      <svg className="dpc-hex h2" viewBox="0 0 100 114" preserveAspectRatio="none"><polygon points={HEX} /></svg>
-      <div className="dpc-in">
-        <div className="dpc-fan"><i /><i /><i /></div>
-        <i className="dpc-l l" /><i className="dpc-l r" />
-        <span className="dpc-lat">Draw Phase · Round {String(round || 1).padStart(2, "0")}</span>
-        <b>ช่วงจั่วไพ่</b>
-      </div>
-    </div>
   );
 }

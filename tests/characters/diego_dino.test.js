@@ -44,7 +44,7 @@ function setup({ points = 8, mounted = false } = {}) {
   const mk = (id, characterId) => {
     engine.players[id] = {
       id, name: id, characterId, avatar: 0, ready: true, skillPoints: 0, alive: true, statuses: {}, statusAmt: {},
-      cards: [], inventory: [], cutsceneShown: {}, gold: 0, img: "",
+      cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, inventory: [], cutsceneShown: {}, gold: 0, img: "",
     };
     return engine.players[id];
   };
@@ -52,7 +52,7 @@ function setup({ points = 8, mounted = false } = {}) {
   mk("b", "dummy");
   mk("c", "dummy");
   engine.setGameMode("ffa");
-  engine.startMatch();
+  engine.startMatch(); require("../cardHelper").stockHands();
   engine.clearPhaseTimer();
   const p = engine.players.a, t = engine.players.b, u = engine.players.c;
   p.skillPoints = points;
@@ -292,10 +292,10 @@ test("ลบสกิลติดตัว: ไม่ติดไวรัส ·
 test("เข้าร่วมเผ่าพันธุ์ใส่ตัวคู่ (เอมิลิโกะ): ช่วงของเอมิลิโกะในตาของคู่ = ดิเอโก้คุม · เจ้าของ (เคท) สั่งไม่ได้ · สลับตัวหนีไม่ได้ · ช่วงของเคทเจ้าของคุมตามปกติ", () => {
   const { resolveRound } = require("../../server.js");
   for (const k of Object.keys(engine.players)) delete engine.players[k];
-  const mk = (id, characterId) => (engine.players[id] = { id, name: id, characterId, avatar: 0, ready: true, skillPoints: 0, alive: true, statuses: {}, statusAmt: {}, cards: [], inventory: [], cutsceneShown: {}, gold: 0, img: "" });
+  const mk = (id, characterId) => (engine.players[id] = { id, name: id, characterId, avatar: 0, ready: true, skillPoints: 0, alive: true, statuses: {}, statusAmt: {}, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, inventory: [], cutsceneShown: {}, gold: 0, img: "" });
   mk("a", "diego_dino"); mk("k", "kate"); mk("c", "dummy");
   engine.setGameMode("ffa");
-  engine.startMatch(); engine.clearPhaseTimer();
+  engine.startMatch(); require("../cardHelper").stockHands(); engine.clearPhaseTimer();
   const a = engine.players.a, k = engine.players.k, emi = engine.players[k.duoWith];
   assert.ok(emi, "มีเอมิลิโกะ");
   a.dino.mounted = false;

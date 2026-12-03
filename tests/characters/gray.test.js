@@ -9,7 +9,7 @@ const action = require('../../server/phases/action.js');
 
 const realRandom = Math.random;
 const blank = (id, characterId, position, teamId = null) => ({
-  id, name: id, position, characterId, alive: true, connected: true, cards: [], statuses: {}, statusAmt: {},
+  id, name: id, position, characterId, alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {},
   seen: {}, cutsceneShown: {}, inventory: [], teamId,
 });
 // list = [[id, characterId, x, y, teamId?], ...] — แถว y = 6..8 ช่วง x = 2..12 ของภูมิภาค I เป็นพื้นโล่ง (แบบเทสต์กิระ)
@@ -17,7 +17,7 @@ function setup(list, mode = 'ffa') {
   for (const id of Object.keys(engine.players)) delete engine.players[id];
   list.forEach(([id, ch, , , team], i) => { engine.players[id] = blank(id, ch, i + 1, team || null); });
   engine.setGameMode(mode);
-  engine.startMatch();
+  engine.startMatch(); require("../cardHelper").stockHands(40, 0);
   engine.clearPhaseTimer();
   engine.setJourneyArea(1);
   engine.setCycleShift(0);
@@ -35,7 +35,7 @@ const flush = (t, ms = 6000) => { for (let i = 0; i < ms / 100; i++) t.mock.time
 //  (ครบช่วงภูมิภาค = ฉากเดินทางก่อน — รอจนถึงช่วงจั่วไพ่)
 const nextRound = (t) => {
   engine.endTurn();
-  for (let i = 0; i < 300 && engine.gameState !== 'PLAYING'; i++) t.mock.timers.tick(100);
+  for (let i = 0; i < 300 && engine.gameState !== 'ORDER'; i++) t.mock.timers.tick(100);
   engine.clearPhaseTimer();
 };
 const kill = (p) => { p.hp = 0; p.armor = 0; engine.instantDeath(p); };
@@ -246,13 +246,10 @@ test('รองโกมิเนียต: 6 แต้ม · เลือกท
   assert.equal(new Set(st.charge.tiles.map((t) => t.y)).size, 7, 'กว้าง 7');
   assert.equal(engine.buildStateFor('B').skillMusic, 'gray_ult');
   assert.equal(view('G', 'G').skillLocks.ultimate.locked, true);
-  // เทิร์นถัดไป: ช่วงจั่วไพ่จั่วได้ตามปกติ (ผู้ใช้สั่ง)
+  // เทิร์นถัดไป: ระหว่างชาร์จยังรับการ์ดได้ตามปกติ (ผู้ใช้สั่ง — เดิมคือจั่วได้ในช่วงจั่วไพ่)
   nextRound(t);
   assert.equal(engine.roundNumber, 5);
-  assert.equal(P.G.locked, false);
-  const n = P.G.cards.length;
-  engine.hit('G');
-  assert.equal(P.G.cards.length, n + 1);
+  assert.ok(require('../../server/deck').canTake(P.G));
 });
 
 test('รองโกมิเนียต: ยิงต้นตาเดินของเกรย์เทิร์น N+2 → คลิป final → ดาเมจ 5 +2/ศพ (ไม่รับบัฟ · เกราะก่อน · ไม่โดนพวก) · กลับตาเดิน · คูลดาวน์ 5', (t) => {

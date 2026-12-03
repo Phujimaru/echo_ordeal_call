@@ -38,6 +38,7 @@ import { divineEventFx } from "../divineFx";
 import { NARU_EVENTS, NARU_STATE, naruEventFx } from "../naruhodoFx";
 import { sameSide } from "../../duo";
 import { key, sizeOfP, boxOfP, dimOf } from "./stageRules";
+import { withCard } from "../../cardPick";
 
 export default function useCharSocketFx(ctx) {
   const { boardRef, byIdRef, celineHitAt, dashSkip, diegoDefer, hitFx, lawHitAt, look, lowQ, mapRef, myIdRef, pendingAttack, prevPlayers, pushFx, ryougiHitAt, ryougiSlain, setDiegoGhosts, setFaces, setGlides, setShake, shadowBusy, timers, wallClaim } = ctx;
@@ -147,7 +148,7 @@ export default function useCharSocketFx(ctx) {
         timers.current.push(setTimeout(() => {
           if (pendingAttack.current !== pa) return;
           pendingAttack.current = null;
-          socket.emit("attack", { targetId: pa });
+          socket.emit("attack", withCard({ targetId: pa }));
         }, (path.length - 1) * stepMs + 60));
       }
     };

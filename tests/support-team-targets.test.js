@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const { engine } = require('../server.js');
 
 const blank = (id, characterId, position, teamId) => ({
-  id, name: id, position, characterId, alive: true, connected: true, cards: [], statuses: {}, statusAmt: {},
+  id, name: id, position, characterId, alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {},
   seen: {}, cutsceneShown: {}, inventory: [], teamId,
 });
 
@@ -19,7 +19,7 @@ function setup(mode, supportId) {
   if (mode === 'trio') engine.players.M2 = blank('M2', 'dummy', 3, 'A');
   engine.players.E = blank('E', 'dummy', 4, 'B');
   engine.setGameMode(mode);
-  engine.startMatch();
+  engine.startMatch(); require("./cardHelper").stockHands();
   engine.clearPhaseTimer();
   engine.setGameState('PLAYING');
   for (const p of Object.values(engine.players)) {

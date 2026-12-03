@@ -723,13 +723,16 @@ function itemUsed(p, item) {
   const hook = CHAR_HOOKS[p.characterId];
   if (hook && hook.onItemUsed) combat.runHook(hook, "onItemUsed", engine, p, item);
 }
-// ---------- ไอเทมช่วงจั่วไพ่ (ผู้ใช้สั่ง 2026-10-18) ----------
-//  ยาโชคลาภ / ยาเปลี่ยนสีการ์ด / กรรไกรตัดไพ่ ใช้ได้เฉพาะช่วงจั่วไพ่ ก่อนกด "พอ" — เปิดกระเป๋าใช้ (ผู้ใช้สั่ง 2026-11-08 · ตาเดินกดใช้ไม่ได้)
+// ---------- ไอเทมการ์ด (ผู้ใช้สั่ง 2026-10-18) ----------
+//  ยาโชคลาภ / ยาเปลี่ยนสีการ์ด / กรรไกรตัดไพ่ — ระบบการ์ดใหม่ (2026-12-03 · server/deck.js): ไม่มีช่วงจั่วแล้ว → ใช้ได้ในตาเดินของฝ่ายตัวเอง
 //  ไม่ล็อกการเดิน · ระบบคู่: เจ้าของถือไพ่/กระเป๋า (กระเป๋าใช้ร่วมกัน — server/duo.js SHARED)
 const CARD_COLOR_NAME = { red: "สีแดง", blue: "สีฟ้า", green: "สีเขียว", yellow: "สีเหลือง" };
 function useDrawItem(id, uid, opts = {}) {
   const p = match.players[id];
-  if (match.gameState !== "PLAYING" || !p || !Duo.inGame(p) || p.locked) return; // ติดสตั้น/หลับไหล = ล็อกอยู่แล้ว
+  if (!p || !Duo.inGame(p)) return;
+  const actor = match.players[match.actorId];
+  // ตาเดินของฝ่ายนี้ (ตัวไหนของฝ่ายก็ได้) · ระหว่างฉาก/ตาคนอื่น = ไม่ได้
+  if (match.gameState !== "ACTION" || !actor || Duo.sideKey(actor) !== Duo.sideKey(p) || !match.action || match.action.canto) return;
   const idx = (p.inventory || []).findIndex((it) => it.uid === uid);
   if (idx < 0) return;
   const item = p.inventory[idx];
@@ -742,10 +745,8 @@ function useDrawItem(id, uid, opts = {}) {
   } else if (item.type === "cardCut") {
     // กรรไกรตัดไพ่ (เดิมคือยาลดไพ่ — ผู้ใช้สั่งคืน 2026-11-08): ตัดไพ่ใบล่าสุดในมือ คืนเข้ากองกลาง · ใช้ตอนไพ่แตกเพื่อกันแตกได้
     if (!(p.cards || []).length) return;
-    const removed = p.cards.pop();
-    match.centralDeck.push(removed);
-    p.busted = cardDeck.bustedOf(p);
-    match.lastLog.push(`✂️ ${p.name} ใช้กรรไกรตัดไพ่ — ตัดไพ่ใบล่าสุด (${cardLabel(removed)}) คืนเข้ากองกลาง`);
+    const removed = cardDeck.discardCard(p, p.cards.length - 1);
+    match.lastLog.push(`✂️ ${p.name} ใช้กรรไกรตัดไพ่ — ตัดไพ่ใบล่าสุด (${cardLabel(removed)}) ลงกองทิ้ง`);
   } else if (item.type === "cardColor") {
     const cardIndex = Number(opts.cardIndex);
     const target = Number.isInteger(cardIndex) ? (p.cards || [])[cardIndex] : null;
@@ -753,7 +754,8 @@ function useDrawItem(id, uid, opts = {}) {
     if (!target || target.special || !cardDeck.CARD_COLORS.includes(opts.color) || target.color === opts.color) return;
     const oldColor = target.color;
     target.color = opts.color;
-    cardDeck.checkBlueTrigger(p); // เผื่อเปลี่ยนแล้วครบฟ้า 3 ใบพอดี
+    if (target.set) delete target.set; // การ์ดที่อยู่ในชุดเหลือง/แดง: เปลี่ยนสีแล้วหลุดชุด (deck.resolveHand ย้าย/ล้างชุดให้)
+    cardDeck.resolveHand(p);
     match.lastLog.push(`🎨 ${p.name} ใช้ยาเปลี่ยนสีการ์ด — ไพ่ ${cardLabel(target)} จาก${CARD_COLOR_NAME[oldColor]}เป็น${CARD_COLOR_NAME[opts.color]}`);
   } else {
     return;

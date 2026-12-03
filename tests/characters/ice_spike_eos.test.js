@@ -28,12 +28,12 @@ function setup() {
   ['ice_spike', 'dummy'].forEach((ch, i) => {
     engine.players['p' + i] = {
       id: 'p' + i, name: 'P' + i, position: i + 1, characterId: ch, alive: true, connected: true,
-      cards: [], statuses: {}, statusAmt: {}, seen: {}, inventory: [], teamId: 'A', teamConfirmed: true,
+      cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {}, seen: {}, inventory: [], teamId: 'A', teamConfirmed: true,
     };
   });
   engine.setGameMode('eos');
   match.world = 'eos';
-  engine.startMatch();
+  engine.startMatch(); require("../cardHelper").stockHands();
   engine.clearPhaseTimer();
   match.gameState = 'PLAYING'; match.actorId = null; match.action = null; match.forcedWinnerId = null;
   // ล้างมอนที่ด่านเกิดเอง — เทสต์วางเอง

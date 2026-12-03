@@ -46,6 +46,7 @@ import useIceFx from "./stage/useIceFx";
 import useCharSocketFx from "./stage/useCharSocketFx";
 import useCharLayers from "./stage/useCharLayers";
 import useTileInfo from "./stage/useTileInfo";
+import { withCard } from "../cardPick";
 
 
 export default function BoardStage({ state, me, onRtSelect, lowQ, vp, pick, onInspect, registerOther, hidden, atkSignal = 0, onAttackables, onOverlay, statusOf }) {
@@ -121,7 +122,10 @@ export default function BoardStage({ state, me, onRtSelect, lowQ, vp, pick, onIn
   const canMove = myTurn && !action.locked;
   // ตีปกติไม่ได้: เอมิลิโกะเดินต่อหลังจบตา (เดินได้อย่างเดียว) · กินขนมปังแล้ว (action.noStrike)
   //  อยู่ในมิติหลบสายตา (วาเลนไทน์) — ทำอะไรใครไม่ได้
-  const strikeOff = myTurn && (!!action.canto || !!action.noStrike || veiledP(me));
+  //  ระบบการ์ดใหม่ (server/deck.js): ตีปกติทิ้งการ์ด 1 ใบ — มือของฝ่ายเราว่าง = ตีไม่ได้ (ยูนิตที่ถูกเรียก/ผู้ไม่ถือการ์ดไม่ต้องทิ้ง)
+  const handP = state.players.find((p) => p.id === state.youId);
+  const handless = !!me && !me.summon && !!handP && handP.holdsCards !== false && Array.isArray(handP.cards) && handP.cards.length === 0;
+  const strikeOff = myTurn && (!!action.canto || !!action.noStrike || veiledP(me) || handless);
   const masked = !!state.masked; // ผู้ชมติด "มืดบอด": หมากคนอื่นขาวล้วน · ไม่มีลำดับเดิน
 
   // ---------- โฮเวอร์ / ระยะอันตราย ----------
@@ -760,7 +764,7 @@ export default function BoardStage({ state, me, onRtSelect, lowQ, vp, pick, onIn
     if (iceRun.current && iceRun.current.active) return;
     const pa = pendingAttack.current;
     pendingAttack.current = null;
-    socket.emit("attack", { targetId: pa });
+    socket.emit("attack", withCard({ targetId: pa }));
   }, [anim, iceHold]);
   // ตานี้จบ/เปลี่ยนคน = ล้างตีค้าง
   useEffect(() => { if (!myTurn) pendingAttack.current = null; }, [myTurn]);
@@ -1015,7 +1019,7 @@ export default function BoardStage({ state, me, onRtSelect, lowQ, vp, pick, onIn
       const pl = planFor(obj);
       if (!pl) return;
       clickSound();
-      if (samePos(pl.stand, me.pos)) socket.emit("attack", { targetId: obj.id });
+      if (samePos(pl.stand, me.pos)) socket.emit("attack", withCard({ targetId: obj.id }));
       else armPendingAttack(obj.id, pl.stand);
       return;
     }
@@ -1031,7 +1035,7 @@ export default function BoardStage({ state, me, onRtSelect, lowQ, vp, pick, onIn
     setFcId(null);
     if (!pl || !myTurn || pendingAttack.current) return;
     clickSound();
-    if (samePos(pl.stand, me.pos)) socket.emit("attack", { targetId: pl.foe.id });
+    if (samePos(pl.stand, me.pos)) socket.emit("attack", withCard({ targetId: pl.foe.id }));
     else armPendingAttack(pl.foe.id, pl.stand);
   }, [fcPlan, myTurn, me, armPendingAttack]);
   const cancelForecast = useCallback(() => { clickSound(); setFcId(null); }, []);
@@ -1160,7 +1164,7 @@ export default function BoardStage({ state, me, onRtSelect, lowQ, vp, pick, onIn
   const roster = rosterAlive(state.players); // ผู้เล่นจริง (ตัวที่สองของระบบคู่ไม่นับในลำดับ · เจ้าของที่ล้มแต่คู่ยังรอด = ยังอยู่)
   //  ยูนิตที่ AI คุม (ตัวอัญเชิญของ Master · ไคจูของไอเซ็น) ไม่ขึ้นในฉาก/แถบลำดับเดิน — ไคจูเคยกินช่องว่างในฉากลำดับเดิน (ผู้ใช้ 2026-11-24)
   const isAiUnit = (u) => !!(u && u.summon && /^(master_|aizen_)/.test(u.summon.kind || ""));
-  const seat = [...roster].filter((p) => p.alive || p.score != null).sort((a, b) => (a.position || 0) - (b.position || 0)).map((p) => p.id);
+  const seat = [...roster].filter((p) => p.alive || p.speed != null).sort((a, b) => (a.position || 0) - (b.position || 0)).map((p) => p.id);
   const [call, setCall] = useState(null); // { id, key }
   // ระบบคู่: สลับตัวในตาเดียวกัน (กระจกเงา) ไม่ขึ้นฉากตาเดินซ้ำ — นับตาตามฝ่าย · ฉากใช้เจ้าของฝ่าย
   const actorSide = state.actorId ? sideOf(byId[state.actorId]) || state.actorId : null;
@@ -1185,13 +1189,13 @@ export default function BoardStage({ state, me, onRtSelect, lowQ, vp, pick, onIn
 
   const notUnit = (id) => !isAiUnit(byId[id]);
   const order = masked ? []
-    : phase === "PLAYING" || !state.turnOrder || !state.turnOrder.length
+    : !state.turnOrder || !state.turnOrder.length
       ? [...roster].filter((p) => p.alive && !isAiUnit(p)).sort((a, b) => (a.position || 0) - (b.position || 0)).map((p) => p.id)
       : state.turnOrder.filter(notUnit);
   const actor = state.actorId ? byId[state.actorId] : null;
   // คิว 2 คนถัดไป: ต่อจากตำแหน่งที่เดินล่าสุด (server actorIndex · ไม่มี = หาจากฝ่ายของคนที่เดินอยู่) · ตัดคนตกรอบ/มองไม่เห็น (มืดบอด)
   const actIdx = typeof state.actorIndex === "number" ? state.actorIndex : (state.turnOrder || []).indexOf(actorSide);
-  const upNext = masked || phase === "PLAYING" || !state.turnOrder ? []
+  const upNext = masked || !state.turnOrder ? []
     : state.turnOrder.slice(actIdx + 1).filter((id) => byId[id] && notUnit(id) && sideAlive(byId[id], state.players) && !byId[id].masked).slice(0, 2);
 
   // แถบลำดับเดินชนแถบบนซ้าย (รอบ/ภูมิภาค) ในแนวนอน — จอแคบหรือคนเยอะ → ลดลงไปอยู่ใต้แถบบน
@@ -1309,7 +1313,12 @@ export default function BoardStage({ state, me, onRtSelect, lowQ, vp, pick, onIn
             <b>{me && sameSide(actor, me) ? "คุณ" : actor.name}</b>
             {actor.character && actor.character.name && <small>{actor.character.name}</small>}
           </div>
-          <span className="bs-actor-pts" data-bust={actor.busted ? "true" : "false"}>{actor.busted ? "แตก" : actor.score ?? "?"}</span>
+          {(() => {
+            // ระบบการ์ดใหม่: ความเร็ว (มือของเจ้าของฝ่าย — ระบบคู่) · สตัน = 💫
+            const own = byId[sideOf(actor)] || actor;
+            const stun = (actor.statuses && actor.statuses.stun > 0) || !!own.bustNext;
+            return <span className="bs-actor-pts" data-bust={stun ? "true" : "false"}>{stun ? "💫" : own.speed ?? own.score ?? "?"}</span>;
+          })()}
         </div>
       )}
 
@@ -1324,7 +1333,7 @@ export default function BoardStage({ state, me, onRtSelect, lowQ, vp, pick, onIn
       )}
       {/* ฉากตาเดิน (แบบ A ประตูหกเหลี่ยม) */}
       {call && phase === "ACTION" && byId[call.id] && notUnit(call.id) && !(masked && byId[call.id].masked) && createPortal(
-        <TurnCall key={call.key} k={sk} p={byId[call.id]} rank={Math.max(1, order.indexOf(sideOf(byId[call.id])) + 1)} isMe={!!me && sameSide(byId[call.id], me)} onDone={endCall} />,
+        <TurnCall key={call.key} k={sk} p={byId[call.id]} hand={byId[sideOf(byId[call.id])] || null} rank={Math.max(1, order.indexOf(sideOf(byId[call.id])) + 1)} isMe={!!me && sameSide(byId[call.id], me)} onDone={endCall} />,
         document.body,
       )}
 

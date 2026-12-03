@@ -8,7 +8,7 @@ const action = require('../../server/phases/action.js');
 const Board = require('../../server/board.js');
 
 const blank = (id, characterId, position, charMode = null) => ({
-  id, name: id, position, characterId, charMode, alive: true, connected: true, cards: [], statuses: {}, statusAmt: {},
+  id, name: id, position, characterId, charMode, alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {},
   seen: {}, cutsceneShown: {}, inventory: [], teamId: null,
 });
 // list = [[id, characterId, x, y, mode?], ...] — ภูมิภาค I (14×14): แถว y = 5 โล่ง · เสาที่ (4,4) (9,4)
@@ -16,7 +16,7 @@ function setup(list) {
   for (const id of Object.keys(engine.players)) delete engine.players[id];
   list.forEach(([id, ch, , , mode], i) => { engine.players[id] = blank(id, ch, i + 1, mode || null); });
   engine.setGameMode('ffa');
-  engine.startMatch();
+  engine.startMatch(); require("../cardHelper").stockHands();
   engine.clearPhaseTimer();
   for (const [id, , x, y] of list) {
     const p = engine.players[id];

@@ -24,7 +24,7 @@ function mkPlayer(over = {}) {
   const pos = { x: 2 + 2 * slot++, y: 4 };
   const p = Object.assign({
     id, name: id, alive: true, characterId: 'dummy', hp: 5, armor: 2, skillPoints: 0,
-    gold: 0, inventory: [], cards: [], locked: false, busted: false,
+    gold: 0, inventory: [], cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, locked: false, busted: false,
     statuses: {}, statusAmt: {}, cutsceneShown: {}, seen: {},
     colorTrigger: { blue: 0, red: 0, green: 0, yellow: 0 },
     dmgHp: 0, dmgArmor: 0, pos,
@@ -222,17 +222,21 @@ test('เพดานเหรียญ 100', () => {
   assert.equal(p.gold, 100);
 });
 
-test('useDrawItem: กรรไกรตัดไพ่ตัดใบล่าสุดคืนเข้ากองกลาง · แตกแล้วตัดให้ไม่แตกได้ · กด "พอ" แล้วใช้ไม่ได้', () => {
-  const p = mkPlayer({ inventory: [{ uid: 'k1', type: 'cardCut' }, { uid: 'k2', type: 'cardCut' }], cards: [{ value: 10, color: 'red' }, { value: 9, color: 'blue' }, { value: 5, color: 'green' }], busted: true });
-  engine.setCentralDeck([]);
+// ระบบการ์ดใหม่ (server/deck.js · 2026-12-03): ไอเทมการ์ดใช้ได้ในตาเดินของฝ่ายตัวเอง (ไม่มีช่วงจั่วแล้ว)
+const myTurn = (p) => { engine.setGameState('ACTION'); engine.setActor(p.id); };
+test('useDrawItem: กรรไกรตัดไพ่ตัดใบล่าสุดลงกองทิ้ง · ตาคนอื่นใช้ไม่ได้', () => {
+  const p = mkPlayer({ inventory: [{ uid: 'k1', type: 'cardCut' }, { uid: 'k2', type: 'cardCut' }], cards: [{ value: 10, color: 'red' }, { value: 9, color: 'blue' }, { value: 1, color: 'green' }] });
+  const other = mkPlayer();
+  require('../server/match').discardPile = [];
+  myTurn(p);
   engine.useDrawItem(p.id, 'k1');
   assert.equal(p.cards.length, 2);
-  assert.equal(p.busted, false);
-  assert.equal(engine.centralDeck.length, 1);
+  assert.deepEqual(p.cards.map((c) => c.value), [10, 9]);
+  assert.equal(require('../server/match').discardPile.length, 1);
   assert.equal(p.inventory.length, 1);
-  p.locked = true;
+  myTurn(other);
   engine.useDrawItem(p.id, 'k2');
-  assert.equal(p.cards.length, 2);
+  assert.equal(p.cards.length, 2, 'ไม่ใช่ตาตัวเอง');
   assert.equal(p.inventory.length, 1);
 });
 
@@ -246,39 +250,39 @@ test('useInventoryItem: ไอเทมชนิดที่ไม่มีใ�
 });
 
 // ---------- สภาพชา (ดีบัฟ Universal) ----------
-test('สภาพชา: กดจั่ว 1 ครั้ง ได้ไพ่ 2 ใบ — ไม่ติดสถานะจั่วได้ใบเดียวตามปกติ', () => {
-  const normal = mkPlayer();
-  const chaa = mkPlayer({ statuses: { chaa: 2 } });
+test('สภาพชา: รับการ์ดตอนจบตา 1 ครั้ง ได้ 2 ใบ — ไม่ติดสถานะได้ใบเดียวตามปกติ', () => {
+  const deck = require('../server/deck.js');
+  const normal = mkPlayer({ cards: [], takeCard: true });
+  const chaa = mkPlayer({ cards: [], takeCard: true, statuses: { chaa: 2 } });
   engine.setCentralDeck(Array.from({ length: 20 }, () => ({ value: 1, color: 'red' })));
-
-  engine.hit(normal.id);
+  deck.takeCard(normal);
   assert.equal(normal.cards.length, 1);
-
-  engine.hit(chaa.id);
+  deck.takeCard(chaa);
   assert.equal(chaa.cards.length, 2);
 });
 
-// ---------- ไอเทมช่วงจั่วไพ่: ยาโชคลาภ / ยาเปลี่ยนสีการ์ด (ผู้ใช้สั่ง 2026-10-18) ----------
-test('useDrawItem: ยาโชคลาภใช้ช่วงจั่วได้ (+2) · เต็มเพดานแล้วไม่เสียของ · กด "พอ" แล้วใช้ไม่ได้', () => {
-  const p = mkPlayer({ inventory: [{ uid: 'f1', type: 'fortune' }, { uid: 'f2', type: 'fortune' }] });
+// ---------- ไอเทมการ์ด: ยาโชคลาภ / ยาเปลี่ยนสีการ์ด (ผู้ใช้สั่ง 2026-10-18) ----------
+test('useDrawItem: ยาโชคลาภ (+2) ในตาตัวเอง · เต็มเพดานแล้วไม่เสียของ · รับการ์ดถัดไปตก 19–21', () => {
+  const deck = require('../server/deck.js');
+  const p = mkPlayer({ inventory: [{ uid: 'f1', type: 'fortune' }, { uid: 'f2', type: 'fortune' }], cards: [{ value: 10, color: 'red' }] });
+  myTurn(p);
   engine.useDrawItem(p.id, 'f1');
   assert.equal(p.statuses.fortune, 2);
   assert.equal(p.inventory.length, 1);
   p.statuses.fortune = 3;
   engine.useDrawItem(p.id, 'f2');
   assert.equal(p.inventory.length, 1, 'โชคลาภเต็ม 3 แล้ว ไม่ควรเสียยา');
-  p.statuses.fortune = 0;
-  p.locked = true;
-  engine.useDrawItem(p.id, 'f2');
-  assert.equal(p.inventory.length, 1);
+  engine.setCentralDeck(Array.from({ length: 10 }, (_, i) => ({ value: i + 1, color: 'blue' })));
+  deck.takeCard(p);
+  assert.ok(deck.scoreOf(p) >= 19 && deck.scoreOf(p) <= 21, `แต้ม ${deck.scoreOf(p)}`);
+  assert.equal(p.statuses.fortune, 2);
 });
 
-test('useDrawItem: ยาเปลี่ยนสีการ์ดเปลี่ยนสีการ์ดเลขได้ · การ์ดพิเศษ/สีเดิม/สีมั่วไม่เสียของ', () => {
-  const p = mkPlayer({
-    inventory: [{ uid: 'c1', type: 'cardColor' }],
-    cards: [{ value: 5, color: 'red' }, { special: 'king', color: null }],
-  });
-  engine.useDrawItem(p.id, 'c1', { cardIndex: 1, color: 'blue' });
+test('useDrawItem: ยาเปลี่ยนสีการ์ดเปลี่ยนสีการ์ดเลขได้ · สีเดิม/สีมั่ว/นอกตาไม่เสียของ', () => {
+  const p = mkPlayer({ inventory: [{ uid: 'c1', type: 'cardColor' }], cards: [{ value: 5, color: 'red' }] });
+  engine.useDrawItem(p.id, 'c1', { cardIndex: 0, color: 'green' });
+  assert.equal(p.cards[0].color, 'red', 'นอกตาตัวเอง');
+  myTurn(p);
   engine.useDrawItem(p.id, 'c1', { cardIndex: 0, color: 'red' });
   engine.useDrawItem(p.id, 'c1', { cardIndex: 0, color: 'purple' });
   assert.equal(p.inventory.length, 1);
@@ -287,15 +291,11 @@ test('useDrawItem: ยาเปลี่ยนสีการ์ดเปลี�
   assert.equal(p.inventory.length, 0);
 });
 
-test('useDrawItem: นอกช่วงจั่วไพ่ใช้ไม่ได้ · ตาเดินกด "ใช้" ยาช่วงจั่วจากกระเป๋าไม่ได้', () => {
+test('useInventoryItem: ไอเทมการ์ดกด "ใช้" ทางไอเทมปกติไม่ได้ (ต้องผ่าน useDrawItem)', () => {
   const p = mkPlayer({ inventory: [{ uid: 'f1', type: 'fortune' }, { uid: 'c1', type: 'cardColor' }, { uid: 'k1', type: 'cardCut' }], cards: [{ value: 5, color: 'red' }] });
-  engine.setGameState('ACTION');
-  engine.useDrawItem(p.id, 'f1');
-  engine.useDrawItem(p.id, 'c1', { cardIndex: 0, color: 'blue' });
-  engine.setActor(p.id);
+  myTurn(p);
   engine.useInventoryItem(p.id, 'f1');
   engine.useInventoryItem(p.id, 'c1', { cardIndex: 0, color: 'blue' });
-  engine.useDrawItem(p.id, 'k1');
   engine.useInventoryItem(p.id, 'k1');
   assert.equal(p.inventory.length, 3);
   assert.equal(p.cards.length, 1);

@@ -6,7 +6,7 @@
 // export ก่อน require: ไฟล์ใน server/ require วนกันเอง — function declaration ถูก hoist จึงพร้อมใช้ตั้งแต่บรรทัดแรก
 Object.assign(module.exports, {
   placeOnBoard, expireChasm, boardMap, boardUnits, boardBlocked, movOf, baseMovOf, rangeOf, turnOrderOf,
-  beginOrder, nextActor, canAct, lockMove, lockStrike, rebaseMove, moveTo, undoMove, attackTarget, waitAction, finishActor,
+  beginOrder, nextActor, canAct, lockMove, lockStrike, rebaseMove, moveTo, undoMove, attackTarget, useCardSet, setTakeCard, waitAction, finishActor,
   removeFromOrder, joinOrder, hasActed, areaRange, resolveArea, areaTiles, tileArea, counters, tileEndEffect,
   sizeOf, boxOf, resizeUnit, breakObstacles, addChasm, smashes, tileFree, chargeTiles, lanes, laneLen, strikeRect, strikeCone, canStrike, laneVictims,
   actionTimeUp, clockOf, freshMove, hopTiles, stuck, nearFreeTile, resumeAction, runExtras, resumeFrom,
@@ -257,7 +257,7 @@ function movOf(p) {
   //  ฮุค movCutImmune (Ice Spike — ผู้ใช้สั่ง 2026-11-08): ไม่โดนผลลดระยะเดินทุกแบบ (ไพ่แตก/เชื่องช้า/โทษระยะเดิน/สภาพอากาศ) · ถูกตรึง/เดินไม่ได้ยังมีผล
   const fod = Fodlan.movMod(p);
   const n = Ice.movCutImmune(p) ? Math.max(0, baseMovOf(p) + Math.max(0, fod))
-    : Math.max(0, baseMovOf(p) - (cardDeck.bustedOf(p) ? 1 : 0) - Ice.slowAmt(p) - (walksThrough(p) ? 0 : movPenalty(p, a)) + fod);
+    : Math.max(0, baseMovOf(p) - Ice.slowAmt(p) - (walksThrough(p) ? 0 : movPenalty(p, a)) + fod);
   // รองเท้าวายุ (ไอเทมร้านค้า): ระยะเดินตานี้ +a.movBonus — บวกหลังหักโทษ (ใช้ตอนไม่มีระยะเลยก็ยังเดินได้ตามรองเท้า)
   const total = n + ((a && a.movBonus) || 0) + Colony.movBonus(p); // Colony: แรงโน้มถ่วงดับ +2
   return a && a.movLeft != null ? Math.min(total, a.movLeft) : total;
@@ -648,13 +648,14 @@ function areaTiles(p, area, dir, tile) {
 }
 
 // ---------- ลำดับเดิน ----------
-// แต้มมากเดินก่อน · เท่ากันสุ่ม · ไพ่แตกไปท้ายแถว (หลายคนสุ่มกันเอง)
-//  ฮุค orderLast(p) → true = เดินท้ายสุดเสมอ หลังคนไพ่แตก (Master: ไม่จั่วไพ่ — GRID_PLAN §7.34)
+// ระบบการ์ดใหม่ (server/deck.js): ความเร็ว (แต้มรวมในมือ · Joker = 21) มากเดินก่อน · เท่ากัน = การ์ดในมือน้อยใบกว่าก่อน · ยังเท่า = สุ่ม
+//  (ไพ่แตกไม่ไปท้ายแถวแล้ว — แตกแล้วสตันทั้งเทิร์นถัดไปแทน)
+//  ฮุค orderLast(p) → true = เดินท้ายสุดเสมอ (Master: ไม่ถือการ์ด — GRID_PLAN §7.34)
 function turnOrderOf(players, rng = Math.random) {
   // ฮุค orderFirst(p) → true = เดินลำดับแรกเสมอ (ก่อนทุกคน — โจชัว นกฟีนิกซ์: เทิร์นที่ฟื้นจากกันตาย) · มาก่อน orderLast
   const lastOf = (p) => { const h = CHAR_HOOKS[p.characterId]; return h && h.orderFirst && combat.runHook(h, "orderFirst", p) ? -1 : h && h.orderLast && combat.runHook(h, "orderLast", p) ? 1 : 0; };
-  const rows = players.map((p) => ({ p, last: lastOf(p), bust: cardDeck.bustedOf(p), score: cardDeck.scoreOf(p), r: rng() }));
-  rows.sort((a, b) => (a.last - b.last) || (a.bust - b.bust) || (a.bust ? 0 : b.score - a.score) || (a.r - b.r));
+  const rows = players.map((p) => ({ p, last: lastOf(p), speed: cardDeck.speedOf(p), n: (p.cards || []).length, r: rng() }));
+  rows.sort((a, b) => (a.last - b.last) || (b.speed - a.speed) || (a.n - b.n) || (a.r - b.r));
   return rows.map((row) => row.p.id);
 }
 function beginOrder() {
@@ -1158,8 +1159,46 @@ function undoMove(id) {
   return true;
 }
 // โจมตีปกติ: เป้าต้องอยู่ในระยะจากช่องที่ยืน · ตีแล้วจบตา (หลังฉากตี/สวน/ถอย)
-function attackTarget(id, targetId) {
-  return TimeStop.guard(() => strikeTarget(id, targetId));
+// ระบบการ์ดใหม่: โจมตีปกติ = ทิ้งการ์ด 1 ใบที่เลือก (cardIndex · ไม่ส่ง = ใบแต้มน้อยสุด) · มือว่าง = ตีไม่ได้
+//  ยูนิตที่ไม่ถือการ์ด (ยูนิตที่ถูกเรียก · Master) ไม่ต้องทิ้ง · ตัวที่สองของระบบคู่ทิ้งจากมือร่วมของเจ้าของ
+//  ทิ้งตอนการตีเริ่มจริง (strikeTarget คืน true) — ถ้าฉากตีจบตาไปก่อน (finishActor) ทิ้งให้ที่นั่นก่อนรับการ์ด (flushStrikeCard)
+function attackTarget(id, targetId, cardIndex) {
+  const p = match.players[id];
+  if (p && cardDeck.needsCardToStrike(p) && !((cardDeck.holderOf(p).cards || []).length)) return false;
+  match.strikeCard = p && cardDeck.needsCardToStrike(p) ? { id: p.id, index: Number.isInteger(cardIndex) ? cardIndex : null } : null;
+  let ok = false;
+  try { ok = TimeStop.guard(() => strikeTarget(id, targetId)); } finally {
+    if (ok) flushStrikeCard();
+    match.strikeCard = null;
+  }
+  if (ok) view.broadcastState();
+  return ok;
+}
+function flushStrikeCard() {
+  const sc = match.strikeCard;
+  if (!sc) return;
+  match.strikeCard = null;
+  const u = match.players[sc.id];
+  if (u) cardDeck.discardForAttack(u, sc.index);
+}
+// ชุดการ์ดสีเดียวกัน 3 ใบ (server/deck.js useColorSet): กดได้เฉพาะตาตัวเอง · ไม่นับเป็นการใช้สกิล · ไม่ล็อกการเดิน
+function useCardSet(id, color, indices) {
+  const p = match.players[id];
+  const unit = p && match.actorId && Duo.sideKey(match.players[match.actorId]) === Duo.sideKey(p) ? match.players[match.actorId] : p;
+  if (!canAct(unit, { move: true }) || (match.action && match.action.canto)) return false;
+  const holder = cardDeck.holderOf(unit);
+  if (!holder || !cardDeck.useColorSet(holder, color, indices)) return false;
+  view.broadcastState();
+  return true;
+}
+// ปุ่มสลับ "รับการ์ดตอนจบตา" — กดได้ทุกเมื่อ (ค่าค้างไว้จนกว่าจะเปลี่ยน)
+function setTakeCard(id, on) {
+  const p = match.players[id];
+  const holder = p && cardDeck.holderOf(p);
+  if (!holder) return false;
+  holder.takeCard = !!on;
+  view.broadcastState();
+  return true;
 }
 function strikeTarget(id, targetId) {
   const p = match.players[id];
@@ -1382,7 +1421,11 @@ function finishActor() {
   }
   const resume = match.action && match.action.resume;
   match.action = null;
+  flushStrikeCard(); // การตีที่จบตาก่อน attackTarget คืนค่า — ทิ้งการ์ดก่อนรับใบใหม่
   if (resume) { resumeFrom(resume); return; } // ตาพิเศษที่แทรกกลางตาคนอื่น = กลับไปตานั้นต่อ
+  // ระบบการ์ดใหม่: จบตาของฝ่ายนี้ = รับการ์ดตามปุ่มสลับ (ครั้งเดียวต่อเทิร์น — ตาพิเศษที่แทรกไม่นับ)
+  const sideOwner = match.players[match.turnOrder[match.actorIndex]];
+  if (sideOwner && match.gameState !== "GAMEOVER") cardDeck.endOfOwnTurn(sideOwner);
   nextActor();
 }
 // engine.wantFlow(): มีฉากรอเล่น (คลิป/ผลหลังคลิป/จังหวะพัก) → เล่นให้จบแล้วเรียก next · ไม่มี = false

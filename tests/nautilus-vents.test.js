@@ -17,13 +17,13 @@ const realRandom = Math.random;
 const realStart = timers.startPhaseTimer;
 function setup(n = 3) {
   for (const id of Object.keys(engine.players)) delete engine.players[id];
-  for (let i = 0; i < n; i++) engine.players['p' + i] = { id: 'p' + i, name: 'P' + i, position: i + 1, characterId: 'dummy', alive: true, connected: true, cards: [], statuses: {}, statusAmt: {}, seen: {}, inventory: [] };
+  for (let i = 0; i < n; i++) engine.players['p' + i] = { id: 'p' + i, name: 'P' + i, position: i + 1, characterId: 'dummy', alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {}, seen: {}, inventory: [] };
   engine.setGameMode('ffa');
   match.world = 'nautilus';
   match.nautilusWhale = false;
   process.env.ECHO_DEV_START_ROUND = '13'; // เทิร์น 13 = ชั้น 3 (ด่าน 9)
   Math.random = () => 0.99; // ไม่หลบ (เทสต์ดาเมจตรงตัว)
-  engine.startMatch();
+  engine.startMatch(); require("./cardHelper").stockHands();
   delete process.env.ECHO_DEV_START_ROUND;
   engine.clearPhaseTimer();
   const P = Object.values(match.players);

@@ -8,7 +8,7 @@ const Board = require('../server/board.js');
 
 const realRandom = Math.random;
 const blank = (id, characterId, position) => ({
-  id, name: id, position, characterId, alive: true, connected: true, cards: [], statuses: {}, statusAmt: {},
+  id, name: id, position, characterId, alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {},
   seen: {}, cutsceneShown: {}, inventory: [], teamId: null,
 });
 // 'dummy' = ตัวละครสมมติไม่มีฮุค (เดิน 4 · ตีประชิด ตามค่าตั้งต้น)
@@ -16,7 +16,7 @@ function setup(ids = ['A', 'B', 'C'], ch = 'dummy') {
   for (const id of Object.keys(engine.players)) delete engine.players[id];
   ids.forEach((id, i) => { engine.players[id] = blank(id, ch, i + 1); });
   engine.setGameMode('ffa');
-  engine.startMatch();
+  engine.startMatch(); require("./cardHelper").stockHands();
   engine.clearPhaseTimer();
   for (const p of Object.values(engine.players)) {
     p.hp = engine.maxHpOf(p); p.armor = 0; p.shield = 0; p.statuses = {}; p.statusAmt = {}; p.skillPoints = 5;
@@ -52,17 +52,17 @@ test('เริ่มแมตช์: ทุกคนยืนบนจุดเ
   for (const k of placed) assert.ok(spawnKeys.has(k));
 });
 
-test('เปิดไพ่: แต้มมากเดินก่อน · ไพ่แตกท้ายแถว · ไม่มีใครเสียเลือด · คนแรกได้เหรียญ +1 · เข้าเฟสลำดับเดิน', () => {
+test('ลำดับเดิน: ความเร็ว (แต้มการ์ด) มากเดินก่อน · ไม่มีใครเสียเลือด · คนแรกได้เหรียญ +1 · เข้าเฟสลำดับเดิน', () => {
   const P = setup();
-  P.A.cards = cards(5); P.B.cards = cards(10, 9); P.C.cards = cards(10, 9, 8); // C แตก
+  P.A.cards = cards(5); P.B.cards = cards(10, 9); P.C.cards = cards(10, 4, 3); // C 17
   const hp = Object.fromEntries(Object.values(P).map((p) => [p.id, p.hp]));
   const gold = P.B.gold || 0;
   resolveRound();
   assert.equal(engine.gameState, 'ORDER');
-  assert.deepEqual(engine.turnOrder, ['B', 'A', 'C']);
+  assert.deepEqual(engine.turnOrder, ['B', 'C', 'A']);
   for (const p of Object.values(P)) assert.equal(p.hp, hp[p.id], `${p.id} ไม่ควรเสียเลือดตอนเปิดไพ่`);
   assert.equal(P.B.gold, gold + 1);
-  assert.equal(engine.movOf(P.C), engine.baseMovOf(P.C) - 1, 'ไพ่แตก เดินได้ −1');
+  assert.equal(engine.movOf(P.C), engine.baseMovOf(P.C), 'ระบบการ์ดใหม่: ไม่มีโทษระยะเดิน');
 });
 
 test('ตาเดิน: เดินได้ไม่เกินระยะ · ย้อนกลับที่เดิมได้ · ตาคนอื่นกดไม่ได้', () => {

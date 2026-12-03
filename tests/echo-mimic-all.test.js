@@ -8,7 +8,7 @@ const { CHARACTERS } = require('../characters.js');
 const combat = require('../server/combat.js');
 
 const blank = (id, characterId, position) => ({
-  id, name: id, position, characterId, alive: true, connected: true, cards: [], statuses: {}, statusAmt: {},
+  id, name: id, position, characterId, alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {},
   seen: {}, cutsceneShown: {}, inventory: [], teamId: null,
 });
 function setup() {
@@ -16,7 +16,7 @@ function setup() {
   engine.players.E = blank('E', 'echo', 1);
   engine.players.B = blank('B', 'muimi', 2);
   engine.setGameMode('ffa');
-  engine.startMatch();
+  engine.startMatch(); require("./cardHelper").stockHands();
   engine.clearPhaseTimer();
   engine.placeOnBoard(1);
   const E = engine.players.E, B = engine.players.B;

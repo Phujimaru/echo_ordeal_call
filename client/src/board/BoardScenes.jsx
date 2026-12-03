@@ -1,6 +1,6 @@
 // ============================================================
 //  ฉากเต็มจอของระบบกระดาน (ดีไซน์ที่ผู้ใช้อนุมัติ 2026-10-09 — ต้นแบบ .claude/plans/game-ui-redesign.html)
-//   · OrderCall    — เปิดไพ่ · ลำดับเดิน (ช่วง ORDER) ธีมขาวน้ำแข็ง ORDEAL CALL: ตัวละครหกเหลี่ยมบนเส้นโคจร → นับแต้ม → สลับที่เรียงตามแต้ม
+//   · OrderCall    — ลำดับเดิน (ช่วง ORDER) ธีมขาวน้ำแข็ง ORDEAL CALL: ตัวละครหกเหลี่ยมบนเส้นโคจร → นับความเร็ว → สลับที่เรียงตามความเร็ว (ระบบการ์ดใหม่ · สตัน = 💫)
 //   · TurnCall     — ฉากตาเดินแบบ A "ประตูหกเหลี่ยม" ทุกครั้งที่ขึ้นตาคนใหม่ (ตาคนอื่นเร็วกว่า)
 //   · ForecastScreen — หน้าคาดการณ์ผลการตี (แทน HUD ทั้งจอ · แบบ D ไม่มีกล่อง — ผู้ใช้เลือก 2026-10-09) + ปุ่มยืนยัน/ย้อน
 //  ทุกฉากออกแบบบนเวที 1920 × 1080 แล้วย่อ/ขยายให้พอดีจอ (--k) · กฎผู้ใช้: ไม่มีข้อความอธิบาย — ชื่อ ตัวเลข ไอคอนเท่านั้น
@@ -81,7 +81,8 @@ export function OrderCall({ k, round, seat, order, byId, myId, lowQ }) {
         if (!p) return null;
         const oi = order.indexOf(id);
         const at = ocPos(sorted && oi >= 0 ? oi : si, n);
-        const bust = !!p.busted;
+        // ระบบการ์ดใหม่: ไพ่แตกเทิร์นก่อน = สตันทั้งเทิร์นนี้ (ไม่ไปท้ายแถว · ไม่มีเดิน −1 แล้ว)
+        const bust = !!(p.statuses && p.statuses.stun > 0) || !!p.bustNext;
         const first = oi === 0;
         return (
           <div key={id} className="toc-col" data-bust={bust && stage >= 1 ? "true" : "false"} data-first={first && stage >= 3 ? "true" : "false"} data-out={stage >= 4 ? "true" : "false"}
@@ -93,13 +94,13 @@ export function OrderCall({ k, round, seat, order, byId, myId, lowQ }) {
               <div className="toc-fa"><img src={p.img} alt="" style={faceStyle(p)} onError={hideBroken} /></div>
               <svg className="toc-crack" viewBox="0 0 100 114" preserveAspectRatio="none" aria-hidden="true"><path d="M48 0 L42 30 L58 46 L40 70 L52 114 M58 46 L84 52 L100 44 M42 30 L18 26" /></svg>
               {first && stage >= 3 && <div className="toc-crown">👑</div>}
-              {bust && stage >= 1 && <div className="toc-stamp" style={{ animationDelay: `${si * 320 + 430}ms` }}>แตก</div>}
+              {bust && stage >= 1 && <div className="toc-stamp" style={{ animationDelay: `${si * 320 + 430}ms` }}>💫</div>}
             </div>
-            {stage >= 3 && <div className="toc-rew" data-neg={bust ? "true" : "false"} style={{ animationDelay: `${(oi >= 0 ? oi : 0) * 110 + 300}ms` }}>{bust ? "−1 ช่อง" : first ? "+2 เหรียญ" : "+1 เหรียญ"}</div>}
+            {stage >= 3 && <div className="toc-rew" data-neg={bust ? "true" : "false"} style={{ animationDelay: `${(oi >= 0 ? oi : 0) * 110 + 300}ms` }}>{bust ? "สตัน" : first ? "+2 เหรียญ" : "+1 เหรียญ"}</div>}
             <div className="toc-plate">
               <div className="toc-name">{id === myId ? "คุณ" : p.name}</div>
               <div className="toc-ch">{p.character?.name || ""}</div>
-              <div className="toc-pts"><span className="toc-pv"><RevealScore p={p} si={si} run={stage >= 1} /></span><small>แต้ม</small></div>
+              <div className="toc-pts"><span className="toc-pv"><RevealScore p={p} si={si} run={stage >= 1} /></span><small>ความเร็ว</small></div>
             </div>
           </div>
         );
@@ -115,17 +116,18 @@ function RevealScore({ p, si, run }) {
     const t = setTimeout(() => setGo(true), si * 320);
     return () => clearTimeout(t);
   }, [run, si]);
-  if (p.score == null) return <>?</>;
-  return <CountUp to={p.score} run={go} />;
+  const v = p.speed != null ? p.speed : p.score;
+  if (v == null) return <>?</>;
+  return <CountUp to={v} run={go} />;
 }
 
 // ============================================================
 //  TurnCall — ฉากตาเดินแบบ A "ประตูหกเหลี่ยม"
 //   me = ตาของเรา (สีม่วง ECHO · "YOUR MOVE") · คนอื่น = สีประจำผู้เล่น · เร็วกว่า 25%
-//   แถวล่าง: ไพ่ในมือ = แต้ม (ไพ่คนอื่นไม่เห็น = แต้มอย่างเดียว)
+//   แถวล่าง: ไพ่ในมือ = ความเร็ว (ไพ่คนอื่นไม่เห็น = ความเร็วอย่างเดียว) · hand = เจ้าของฝ่าย (ระบบคู่ — ไพ่อยู่กับเจ้าของ)
 // ============================================================
 const CARD_HEX = { red: "#d2455b", blue: "#3d8bd9", green: "#2fa36b", yellow: "#e0a526", purple: "#9b4f96" };
-export function TurnCall({ k, p, rank, isMe, onDone }) {
+export function TurnCall({ k, p, hand, rank, isMe, onDone }) {
   const sp = isMe ? 1 : 0.75;
   const nameRef = useRef(null);
   const [fs, setFs] = useState(150);
@@ -138,7 +140,10 @@ export function TurnCall({ k, p, rank, isMe, onDone }) {
     return () => clearTimeout(t);
   }, [sp, onDone]);
   const pc = isMe ? "#9b4f96" : (p.color || "#3d8bd9");
-  const cards = isMe && Array.isArray(p.cards) ? p.cards : null;
+  const h = hand || p;
+  const cards = isMe && Array.isArray(h.cards) ? h.cards : null;
+  const speed = h.speed != null ? h.speed : h.score;
+  const stun = !!(p.statuses && p.statuses.stun > 0);
   return (
     <Stage k={k} className="tc-call" style={{ "--pc": pc, "--sp": sp }}>
       <div className="tc-shade" />
@@ -155,7 +160,7 @@ export function TurnCall({ k, p, rank, isMe, onDone }) {
         <div className="tc-name" ref={nameRef} style={{ fontSize: fs }}>{isMe ? <>ตาของ<em>คุณ</em></> : <>ตาของ <em>{p.name}</em></>}</div>
         <div className="tc-sub">{p.character?.name || ""}</div>
         <div className="tc-bar" />
-        {p.score != null && (
+        {speed != null && (
           <div className="tc-stats">
             {cards && cards.length > 0 && (
               <span className="tc-hand">
@@ -165,7 +170,7 @@ export function TurnCall({ k, p, rank, isMe, onDone }) {
               </span>
             )}
             {cards && cards.length > 0 && <span className="tc-eq">=</span>}
-            <span className="tc-pts"><b>{p.busted ? "แตก" : p.score}</b><small>แต้ม</small></span>
+            <span className="tc-pts"><b>{stun ? "💫" : speed}</b><small>ความเร็ว</small></span>
           </div>
         )}
       </div>

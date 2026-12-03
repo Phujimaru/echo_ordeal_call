@@ -33,7 +33,7 @@ test.afterEach(() => {
 
 const mk = (id, characterId) => (engine.players[id] = {
   id, name: id, characterId, avatar: 0, ready: true, skillPoints: 0, alive: true, statuses: {}, statusAmt: {},
-  cards: [], inventory: [], cutsceneShown: {}, gold: 0, img: "",
+  cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, inventory: [], cutsceneShown: {}, gold: 0, img: "",
 });
 function clearMap() {
   const map = engine.boardMap();
@@ -43,7 +43,7 @@ function clearMap() {
 function setup({ landed = true } = {}) {
   for (const k of Object.keys(engine.players)) delete engine.players[k];
   mk("m", "master"); mk("b", "dummy"); mk("c", "dummy"); mk("d", "dummy");
-  engine.startMatch();
+  engine.startMatch(); require("../cardHelper").stockHands();
   engine.clearPhaseTimer();
   clearMap();
   const m = engine.players.m, b = engine.players.b, c = engine.players.c, d = engine.players.d;
@@ -73,7 +73,7 @@ test("ค่าพื้นฐาน (patch 1): HP 25 · เกราะ 0 · �
 test("Delay Arrival: เทิร์น 1–2 ไม่อยู่บนกระดาน · ต้นเทิร์น 3 ลงจุดว่าง 1×1 + ผลักทุกคนออก 1 ช่อง · ไม่จั่วไพ่ · เดินท้ายสุด", () => {
   for (const k of Object.keys(engine.players)) delete engine.players[k];
   mk("m", "master"); mk("b", "dummy"); mk("c", "dummy");
-  engine.startMatch(); engine.clearPhaseTimer();
+  engine.startMatch(); require("../cardHelper").stockHands(); engine.clearPhaseTimer();
   const m = engine.players.m;
   assert.equal(m.pos, null);
   match.roundNumber = 1; draw.dealRound(); engine.clearPhaseTimer();

@@ -10,7 +10,7 @@ const action = require('../server/phases/action.js');
 const { GOLD_FIRST_BONUS, ORDER_TIME, ORDER_TIME_MS } = require('../server/constants.js');
 
 const blank = (id, characterId, position) => ({
-  id, name: id, position, characterId, alive: true, connected: true, cards: [], statuses: {}, statusAmt: {},
+  id, name: id, position, characterId, alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {},
   seen: {}, cutsceneShown: {}, inventory: [], teamId: null,
 });
 // 'dummy' = ตัวละครสมมติไม่มีฮุค — ไม่มีผลพิเศษตอนเปิดไพ่
@@ -18,7 +18,7 @@ function setup(ids = ['A', 'B', 'C']) {
   for (const id of Object.keys(engine.players)) delete engine.players[id];
   ids.forEach((id, i) => { engine.players[id] = blank(id, 'dummy', i + 1); });
   engine.setGameMode('ffa');
-  engine.startMatch();
+  engine.startMatch(); require("./cardHelper").stockHands();
   engine.clearPhaseTimer();
   engine.setGameState('PLAYING');
   for (const p of Object.values(engine.players)) {
@@ -52,16 +52,14 @@ test('เปิดไพ่: แต้มน้อยสุดไม่เสี
   assert.equal(engine.actorId, null, 'ยังไม่มีใครเริ่มเดินระหว่างแบนเนอร์ลำดับเดิน');
 });
 
-test('ไพ่แตกไปท้ายแถว แม้แต้มรวมจะสูงกว่า · ไม่เสียเลือด', () => {
+test('ระบบการ์ดใหม่: ความเร็วเท่ากัน = การ์ดในมือน้อยใบกว่าเดินก่อน · Joker = ความเร็ว 21 เทิร์นที่จอง', () => {
   const { A, B, C } = setup();
-  A.cards = [{ value: 9, color: 'blue' }, { value: 8, color: 'red' }, { value: 7, color: 'green' }]; // 24 แตก
-  B.cards = [{ value: 3, color: 'blue' }];
-  C.cards = [{ value: 6, color: 'red' }];
-  const hp = A.hp;
+  A.cards = [{ value: 6, color: 'blue' }, { value: 3, color: 'red' }]; // 9 · 2 ใบ
+  B.cards = [{ value: 9, color: 'blue' }]; // 9 · 1 ใบ
+  C.cards = [{ value: 2, color: 'red' }];
+  C.jokerRound = engine.roundNumber; // Joker: ความเร็ว 21 เทิร์นนี้
   resolveRound();
   assert.deepEqual(engine.turnOrder, ['C', 'B', 'A']);
-  assert.equal(A.hp, hp);
-  assert.equal(A.skillPoints, 3);
   assert.equal(engine.gameState, 'ORDER');
 });
 
@@ -78,27 +76,32 @@ test('คนเดินลำดับแรกได้เหรียญเ�
   assert.equal(B.gold, 0);
 });
 
-test('turnOrderOf: แต้มเท่ากันสุ่มลำดับ · ไพ่แตกหลายคนสุ่มกันเองที่ท้ายแถว', () => {
+test('turnOrderOf: ความเร็วมากก่อน · เท่ากัน = ใบน้อยก่อน · ยังเท่าสุ่ม', () => {
   const { A, B, C } = setup(['A', 'B', 'C', 'D']);
   const D = engine.players.D;
   A.cards = [{ value: 8, color: 'red' }];
   B.cards = [{ value: 8, color: 'blue' }];
-  C.cards = [{ value: 10, color: 'red' }, { value: 10, color: 'blue' }, { value: 5, color: 'green' }]; // แตก
-  D.cards = [{ value: 10, color: 'red' }, { value: 9, color: 'blue' }, { value: 9, color: 'green' }]; // แตก
+  C.cards = [{ value: 4, color: 'red' }, { value: 4, color: 'blue' }];
+  D.cards = [{ value: 10, color: 'green' }];
   const seq = (vals) => { let i = 0; return () => vals[i++]; };
-  assert.deepEqual(action.turnOrderOf([A, B, C, D], seq([0.1, 0.9, 0.2, 0.8])), ['A', 'B', 'C', 'D']);
-  assert.deepEqual(action.turnOrderOf([A, B, C, D], seq([0.9, 0.1, 0.8, 0.2])), ['B', 'A', 'D', 'C']);
+  assert.deepEqual(action.turnOrderOf([A, B, C, D], seq([0.1, 0.9, 0.2, 0.8])), ['D', 'A', 'B', 'C']);
+  assert.deepEqual(action.turnOrderOf([A, B, C, D], seq([0.9, 0.1, 0.2, 0.8])), ['D', 'B', 'A', 'C']);
 });
 
-test('ช่วงจั่ว: ระยะเดิน (mov) ของคนอื่นไม่บอกใบ้ว่าไพ่แตก · เจ้าตัวเห็นค่าจริง · เปิดไพ่แล้วทุกคนเห็น', () => {
-  const { A, B } = setup(['A', 'B']);
-  A.locked = false; B.locked = false;
-  A.cards = [{ value: 10, color: 'red' }, { value: 9, color: 'blue' }, { value: 9, color: 'green' }]; // แตก
-  const movSeen = (viewer, id) => engine.buildStateFor(viewer).players.find((p) => p.id === id).mov;
-  assert.equal(movSeen('A', 'A'), action.baseMovOf(A) - 1, 'เจ้าตัวเห็นโทษไพ่แตก');
-  assert.equal(movSeen('B', 'A'), action.baseMovOf(A), 'คนอื่นเห็นระยะเดินปกติจนกว่าจะเปิดไพ่');
-  engine.setGameState('ORDER');
-  assert.equal(movSeen('B', 'A'), action.baseMovOf(A) - 1, 'เปิดไพ่แล้วเห็นค่าจริง');
+test('ไพ่แตก: มือหาย · ไม่ลดระยะเดิน · ต้นเทิร์นถัดไปสตัน + ได้การ์ดใหม่ 1 ใบ', () => {
+  const deck = require('../server/deck.js');
+  const { A } = setup(['A', 'B']);
+  A.cards = [{ value: 10, color: 'red' }, { value: 9, color: 'blue' }];
+  A.takeCard = true;
+  require('../server/match').centralDeck = [{ value: 5, color: 'green' }];
+  deck.endOfOwnTurn(A);
+  assert.equal(A.cards.length, 0, 'แตก = การ์ดในมือหาย');
+  assert.equal(A.bustPending, true);
+  assert.equal(action.movOf(A), action.baseMovOf(A), 'ไม่มีโทษระยะเดินแล้ว');
+  deck.roundStartFor(A);
+  assert.equal(A.cards.length, 1, 'ได้การ์ดใหม่ 1 ใบ');
+  assert.ok(!A.cards[0].special);
+  assert.equal(A.statuses.stun, 1, 'สตันทั้งเทิร์นนี้');
 });
 
 test('เฟสลำดับเดิน (ORDER) ยาว 6.5 วิ (ฉากลำดับเดินเต็มจอฝั่ง client) แล้วเข้าตาเดินของคนแรก', (t) => {

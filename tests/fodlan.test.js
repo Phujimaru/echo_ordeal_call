@@ -21,13 +21,13 @@ function setup(n = 2, random = 0.99) {
   for (let i = 0; i < n; i++) {
     engine.players['p' + i] = {
       id: 'p' + i, name: 'P' + i, position: i + 1, characterId: 'dummy', alive: true, connected: true,
-      cards: [], statuses: {}, statusAmt: {}, seen: {}, inventory: [],
+      cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {}, seen: {}, inventory: [],
     };
   }
   engine.setGameMode('ffa');
   match.world = 'fodlan';
   Math.random = () => random;
-  engine.startMatch();
+  engine.startMatch(); require("./cardHelper").stockHands();
   Math.random = realRandom;
   engine.clearPhaseTimer();
 }
@@ -41,7 +41,7 @@ test.after(() => {
 
 test('โหวต: สนาม Fodlan มีโหมด ffa / duo / trio · ไม่มี moon · โหวตครบ = แมตช์อยู่ในโลก fodlan', () => {
   for (const id of Object.keys(engine.players)) delete engine.players[id];
-  engine.players.p0 = { id: 'p0', name: 'P0', position: 1, characterId: 'dummy', alive: true, connected: true, cards: [], statuses: {}, statusAmt: {}, seen: {}, inventory: [], ready: true };
+  engine.players.p0 = { id: 'p0', name: 'P0', position: 1, characterId: 'dummy', alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {}, seen: {}, inventory: [], ready: true };
   const opts = lobby.modeVoteSummary().filter((o) => o.world === 'fodlan');
   assert.deepEqual(opts.map((o) => o.mode).sort(), ['duo', 'ffa', 'trio']);
   match.gameState = 'TEAM_MODE';

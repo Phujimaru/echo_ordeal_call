@@ -110,10 +110,6 @@ export function MobileOpponent({ p, phase, targetable, onAttack, onInspect, host
         {<LifeBar p={p} sm className="mt-0.5" />}
         {<StatusChips p={p} left compact max={4} />}
       </div>
-      {/* เปิดไพ่แล้ว: เดิมมีแต่วงกลมเขียวติ๊กถูกเล็กๆ บนรูป ไม่มีคำบอกว่าหมายถึงอะไร */}
-      {phase === "PLAYING" && p.locked && p.alive && (
-        <span className="pc-ready shrink-0" title="เปิดไพ่แล้ว">✓ พร้อม</span>
-      )}
       {targetable && (
         <span className="p-target-badge shrink-0 text-[10px] px-2 py-0.5 rounded-full text-white whitespace-nowrap">
           🎯 เป้า

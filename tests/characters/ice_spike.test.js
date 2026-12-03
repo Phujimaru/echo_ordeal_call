@@ -8,7 +8,7 @@ const Ice = require('../../server/ice.js');
 const { CHAR_BY_ID } = require('../../characters.js');
 
 const blank = (id, characterId, position, teamId = null) => ({
-  id, name: id, position, characterId, alive: true, connected: true, cards: [], statuses: {}, statusAmt: {},
+  id, name: id, position, characterId, alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {},
   seen: {}, cutsceneShown: {}, inventory: [], teamId,
 });
 // list = [[id, characterId, x, y, teamId?], ...] — แถว y = 5 ของภูมิภาค I เป็นพื้นโล่งทั้งแถว
@@ -16,7 +16,7 @@ function setup(list, mode = 'ffa') {
   for (const id of Object.keys(engine.players)) delete engine.players[id];
   list.forEach(([id, ch, , , team], i) => { engine.players[id] = blank(id, ch, i + 1, team || null); });
   engine.setGameMode(mode);
-  engine.startMatch();
+  engine.startMatch(); require("../cardHelper").stockHands();
   engine.clearPhaseTimer();
   engine.setJourneyArea(1);
   engine.setCycleShift(0);
@@ -528,7 +528,7 @@ test('ติดตัว 4: ระยะเดิน 3 · ไพ่แตก/เ
   P.I.cards = [{ value: 10 }, { value: 10 }, { value: 5 }];
   P.B.cards = [{ value: 10 }, { value: 10 }, { value: 5 }];
   assert.equal(engine.movOf(P.I), 3, 'ไพ่แตกไม่ลดระยะเดิน');
-  assert.equal(engine.movOf(P.B), 3, 'ตัวอื่นไพ่แตก −1');
+  assert.equal(engine.movOf(P.B), 4, 'ระบบการ์ดใหม่: ไพ่แตกไม่ลดระยะเดินแล้ว');
   P.I.cards = []; P.B.cards = [];
   assert.equal(Ice.applySlow(P.I, 3), false, 'Ice Spike ไม่ติดเชื่องช้า');
   assert.ok(!(P.I.statuses.slow > 0));

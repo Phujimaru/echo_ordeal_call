@@ -10,14 +10,14 @@ const { CHAR_BY_ID } = require('../../characters.js');
 
 const realRandom = Math.random;
 const blank = (id, characterId, position, teamId = null) => ({
-  id, name: id, position, characterId, alive: true, connected: true, cards: [], statuses: {}, statusAmt: {},
+  id, name: id, position, characterId, alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {},
   seen: {}, cutsceneShown: {}, inventory: [], teamId,
 });
 function setup(list, mode = 'ffa') {
   for (const id of Object.keys(engine.players)) delete engine.players[id];
   list.forEach(([id, ch, , , team], i) => { engine.players[id] = blank(id, ch, i + 1, team || null); });
   engine.setGameMode(mode);
-  engine.startMatch();
+  engine.startMatch(); require("../cardHelper").stockHands();
   engine.clearPhaseTimer();
   engine.placeOnBoard(1);
   for (const [id, , x, y] of list) {
@@ -134,7 +134,7 @@ test('เริ่มแมตช์ใหม่ = กลับร่าง Echo
   assert.equal(E.characterId, 'gyro_zeppeli');
   assert.equal(CHAR_HOOKS.echo.statId(E), 'gyro_zeppeli', 'ค่าสถานะตามร่างที่สวม');
   assert.equal(CHAR_HOOKS.echo.baseId(E), 'echo', 'ตัวตนจริง (สถิติจบเกม / ตัว unique) ยังเป็น Echo');
-  engine.startMatch();
+  engine.startMatch(); require("../cardHelper").stockHands();
   engine.clearPhaseTimer();
   assert.equal(E.characterId, 'echo');
   assert.equal(E.echoQ.mimic, null);

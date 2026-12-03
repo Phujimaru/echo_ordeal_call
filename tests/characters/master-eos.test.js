@@ -22,10 +22,10 @@ test.after(() => {
 
 test("Master ใน Eos PVE: ลงจากฟ้า · Slam/Knockdown โดนมอนไม่โดนเพื่อน · อัญเชิญ · ฟื้นเฟส 2", () => {
   for (const id of Object.keys(engine.players)) delete engine.players[id];
-  const mk = (id, characterId, position) => (engine.players[id] = { id, name: id, position, characterId, alive: true, connected: true, cards: [], statuses: {}, statusAmt: {}, seen: {}, inventory: [], teamId: "A", teamConfirmed: true });
+  const mk = (id, characterId, position) => (engine.players[id] = { id, name: id, position, characterId, alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {}, seen: {}, inventory: [], teamId: "A", teamConfirmed: true });
   mk("m", "master", 1); mk("a", "dummy", 2);
   engine.setGameMode("eos"); match.world = "eos";
-  engine.startMatch(); engine.clearPhaseTimer();
+  engine.startMatch(); require("../cardHelper").stockHands(); engine.clearPhaseTimer();
   const m = engine.players.m || match.players.m, a = match.players.a;
   assert.ok(Fodlan.isEos());
   assert.equal(m.pos, null, "ยังไม่ลง");

@@ -10,7 +10,7 @@ const shop = require('../../server/shop.js');
 
 const realRandom = Math.random;
 const blank = (id, characterId, position, teamId = null) => ({
-  id, name: id, position, characterId, alive: true, connected: true, cards: [], statuses: {}, statusAmt: {},
+  id, name: id, position, characterId, alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {},
   seen: {}, cutsceneShown: {}, inventory: [], teamId,
 });
 // แถว y = 6..8 ช่วง x = 2..12 ของภูมิภาค I เป็นพื้นโล่ง (แบบเทสต์เกรย์/กิระ)
@@ -18,7 +18,7 @@ function setup(list, mode = 'ffa') {
   for (const id of Object.keys(engine.players)) delete engine.players[id];
   list.forEach(([id, ch, , , team], i) => { engine.players[id] = blank(id, ch, i + 1, team || null); });
   engine.setGameMode(mode);
-  engine.startMatch();
+  engine.startMatch(); require("../cardHelper").stockHands(40, 0);
   engine.clearPhaseTimer();
   engine.setJourneyArea(1);
   engine.setCycleShift(0);
@@ -35,7 +35,7 @@ const flush = (t, ms = 6000) => { for (let i = 0; i < ms / 100; i++) t.mock.time
 const items = (n, type = 'cleanse') => Array.from({ length: n }, (_, i) => ({ uid: `it${i}_${type}`, type, price: 3 }));
 const nextRound = (t) => {
   engine.endTurn();
-  for (let i = 0; i < 300 && engine.gameState !== 'PLAYING'; i++) t.mock.timers.tick(100);
+  for (let i = 0; i < 300 && engine.gameState !== 'ORDER'; i++) t.mock.timers.tick(100);
   engine.clearPhaseTimer();
 };
 
@@ -66,7 +66,7 @@ test('ข้อมูล: มหันตภัย · unique · ชาย · 0/0
   assert.deepEqual(ch.ultimate.area, { kind: 'line', len: 14, width: 5, hostile: true });
   const P = setup([['G', 'gilgamesh_fake', 3, 7], ['B', 'dummy', 8, 7]]);
   assert.equal(P.G.hp, 11);
-  assert.equal(P.G.gold, 100);
+  assert.ok([100, 101].includes(P.G.gold), 'เริ่ม 100 (+1 ถ้าได้เดินลำดับแรกตอนเริ่มแมตช์ — ระบบการ์ดใหม่เข้าลำดับเดินทันที)');
   assert.equal(engine.goldCapOf(P.G), 999);
   assert.equal(engine.goldCapOf(P.B), 100);
   assert.equal(view('G', 'G').bagSlots, 50);
