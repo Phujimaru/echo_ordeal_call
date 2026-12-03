@@ -1,0 +1,80 @@
+/* สกิน P5 ของฉากเต็มจอ — ORDER (ลำดับเดิน) · ฉากขึ้นตา (TurnCall) · หน้าคาดการณ์ (Forecast) · ป้ายร้านค้าปรากฏ
+   เปิดด้วย <html data-hud="p5"> · แถบเฉียงสีทึบ เงาเยื้อง ตัวเลขเอียงขอบหนา · ตัดแสงเรือง/วงหมุน/ฉากหลังจาง */
+
+/* ================= ORDER ================= */
+:root[data-hud="p5"] .toc-bg::before { background: linear-gradient(160deg, var(--p5-plate) 0 46%, var(--p5-sky) 46% 52%, var(--p5-plate) 52% 100%); }
+:root[data-hud="p5"][data-ui="dark"] .toc-bg::before { background: linear-gradient(160deg, var(--p5-ink) 0 46%, var(--p5-sky) 46% 52%, var(--p5-ink) 52% 100%); }
+:root[data-hud="p5"] .toc-bg::after { background: repeating-linear-gradient(-60deg, transparent 0 22px, color-mix(in srgb, var(--p5-on) 6%, transparent) 22px 24px); }
+:root[data-hud="p5"] .toc-globe, :root[data-hud="p5"] .toc-scan, :root[data-hud="p5"] .toc-orbit, :root[data-hud="p5"] .toc-ring, :root[data-hud="p5"] .toc-flash { display: none; }
+:root[data-hud="p5"] .toc-head { color: var(--p5-on); }
+:root[data-hud="p5"] .toc-lat { color: var(--p5-sub); font-style: italic; font-weight: 700; }
+:root[data-hud="p5"] .toc-head h1 { margin-top: 16px; padding: 4px 46px 10px; background: var(--p5-on); color: var(--p5-plate); transform: rotate(-3deg) skewX(-12deg); box-shadow: 10px 10px 0 var(--p5-sky); }
+:root[data-hud="p5"] .toc-head h1::before, :root[data-hud="p5"] .toc-head h1::after { display: none; }
+:root[data-hud="p5"] .toc-hexw { filter: drop-shadow(10px 10px 0 var(--pc, var(--p5-sky))); transform: rotate(-4deg); }
+:root[data-hud="p5"] .toc-fr { background: var(--p5-on); clip-path: polygon(50% 0, 100% 23%, 100% 77%, 50% 100%, 0 77%, 0 23%); }
+:root[data-hud="p5"] .toc-fa { inset: 8px; clip-path: polygon(50% 0, 100% 23%, 100% 77%, 50% 100%, 0 77%, 0 23%); }
+:root[data-hud="p5"] .toc-plate { background: var(--p5-plate); color: var(--p5-on); clip-path: none; box-shadow: 7px 7px 0 var(--pc, var(--p5-sky)), inset 0 0 0 3px var(--p5-on); transform: rotate(-4deg) skewX(-10deg); }
+:root[data-hud="p5"] .toc-plate::before { display: none; }
+:root[data-hud="p5"] .toc-plate > * { transform: skewX(10deg); }
+:root[data-hud="p5"] .toc-name { color: var(--p5-on); font-weight: 800; }
+:root[data-hud="p5"] .toc-ch { color: var(--p5-sub); }
+:root[data-hud="p5"] .toc-pts { font-family: "Chakra Petch", sans-serif; font-style: italic; color: var(--p5-on); -webkit-text-stroke: 8px var(--p5-plate); paint-order: stroke fill; text-shadow: 5px 5px 0 var(--pc, var(--p5-sky)); }
+:root[data-hud="p5"] .toc-pts small { color: var(--p5-sub); -webkit-text-stroke: 0; text-shadow: none; font-style: normal; }
+:root[data-hud="p5"] .toc-rk { color: var(--p5-plate); -webkit-text-stroke: 6px var(--p5-on); paint-order: stroke fill; }
+:root[data-hud="p5"] .toc-crown { filter: drop-shadow(3px 3px 0 var(--p5-ink)); }
+:root[data-hud="p5"] .toc-stamp { border-color: var(--p5-red); color: var(--p5-plate); background: var(--p5-red); box-shadow: 6px 6px 0 var(--p5-ink); }
+
+/* ================= ฉากขึ้นตา (TurnCall) ================= */
+:root[data-hud="p5"] .tc-shade { background: linear-gradient(168deg, transparent 0 34%, var(--p5-ink) 34% 72%, var(--pc, var(--p5-sky)) 72% 76%, transparent 76%); }
+:root[data-hud="p5"] .tc-streak, :root[data-hud="p5"] .tc-ring, :root[data-hud="p5"] .tc-num { display: none; }
+:root[data-hud="p5"] .tc-gate { filter: drop-shadow(14px 14px 0 var(--pc, var(--p5-sky))); }
+:root[data-hud="p5"] .tc-hexf { background: #fff; clip-path: polygon(50% 0, 100% 23%, 100% 77%, 50% 100%, 0 77%, 0 23%); }
+:root[data-hud="p5"] .tc-hex { clip-path: polygon(50% 0, 100% 23%, 100% 77%, 50% 100%, 0 77%, 0 23%); }
+:root[data-hud="p5"] .tc-hex::after { display: none; }
+:root[data-hud="p5"] .tc-lat { color: var(--pc, var(--p5-sky)); font-style: italic; font-weight: 700; }
+:root[data-hud="p5"] .tc-name { font-family: Kanit, sans-serif; font-weight: 800; font-style: italic; color: #fff; text-shadow: 8px 8px 0 var(--pc, var(--p5-sky)); transform: skewX(-8deg); transform-origin: 0 100%; }
+:root[data-hud="p5"] .tc-name em { color: var(--pc, var(--p5-sky)); text-shadow: 8px 8px 0 #fff; }
+:root[data-hud="p5"] .tc-sub { color: #cfe3f7; }
+:root[data-hud="p5"] .tc-bar { height: 10px; background: var(--p5-red); transform: skewX(-30deg); }
+:root[data-hud="p5"] .tc-hand i { border-radius: 4px; box-shadow: 3px 3px 0 #fff; }
+:root[data-hud="p5"] .tc-eq { color: #fff; }
+:root[data-hud="p5"] .tc-pts b { font-family: "Chakra Petch", sans-serif; font-style: italic; text-shadow: 5px 5px 0 var(--pc, var(--p5-sky)); }
+
+/* ================= หน้าคาดการณ์ ================= */
+:root[data-hud="p5"] .fd-fade { background: linear-gradient(177deg, transparent 0 6%, var(--p5-sky) 6% 7.4%, var(--p5-ink) 7.4%); }
+:root[data-hud="p5"] .fd-nm { font-family: Kanit, sans-serif; font-weight: 800; font-style: italic; text-shadow: 5px 5px 0 var(--c); }
+:root[data-hud="p5"] .fd-nm small { color: #9fc4ec; font-style: normal; }
+:root[data-hud="p5"] .fd-rule { height: 6px; background: var(--c); transform: skewX(-30deg); }
+:root[data-hud="p5"] .fd-side.r .fd-rule { background: var(--c); }
+:root[data-hud="p5"] .fd-hp .n, :root[data-hud="p5"] .fd-ar .n { font-family: "Chakra Petch", sans-serif; font-style: italic; text-shadow: 5px 5px 0 var(--c); }
+:root[data-hud="p5"] .fd-hp .n.ko { color: var(--p5-red); text-shadow: 5px 5px 0 #fff; }
+:root[data-hud="p5"] .fd-hp .to, :root[data-hud="p5"] .fd-ar .to { font-style: italic; }
+:root[data-hud="p5"] .fd-pips i { background: #24406e; }
+:root[data-hud="p5"] .fd-pips i.on { background: #fff; box-shadow: inset 0 -6px 0 var(--p5-red); }
+:root[data-hud="p5"] .fd-pips.fd-pips-ar i.on { background: var(--p5-sky); box-shadow: none; }
+:root[data-hud="p5"] .fd-pips i.lose { background: var(--p5-red) !important; box-shadow: none !important; }
+:root[data-hud="p5"] .fd-row .acc { text-shadow: 3px 3px 0 var(--p5-ink); }
+:root[data-hud="p5"] .fd-skull { box-shadow: 0 0 0 4px #fff, 6px 6px 0 4px var(--p5-ink); }
+:root[data-hud="p5"] .fd-go .y { background: var(--p5-red) !important; clip-path: none !important; border-radius: 0; transform: rotate(-3deg) skewX(-14deg); box-shadow: 8px 8px 0 #fff; }
+:root[data-hud="p5"] .fd-go .y > * { transform: skewX(14deg); }
+:root[data-hud="p5"] .fd-go .y:hover { filter: none; box-shadow: 10px 10px 0 var(--p5-sky); }
+:root[data-hud="p5"] .fd-go .n { border-bottom: 4px solid var(--p5-sky); font-style: italic; }
+:root[data-hud="p5"] .fd-arr .ln { background: #fff; height: 6px; }
+:root[data-hud="p5"] .fd-arr b, :root[data-hud="p5"] .fd-arr.back b { font-family: "Chakra Petch", sans-serif; font-style: italic; text-shadow: 4px 4px 0 var(--p5-red); }
+:root[data-hud="p5"] .fd-arr.heal b { text-shadow: 4px 4px 0 #1f9a5c; }
+:root[data-hud="p5"] .fd-st-chip { border-radius: 0; transform: skewX(-10deg); }
+:root[data-hud="p5"] .fd-st-chip:hover, :root[data-hud="p5"] .fd-st-chip[data-on="true"] { filter: none; transform: skewX(-10deg) translateY(-4px); }
+:root[data-hud="p5"] .fd-go .y { animation: none; }
+
+/* ================= ป้ายร้านค้าปรากฏ: ป้ายแขวนแบบเดิม → แผ่นเฉียง P5 (ชื่อร้านบนแผ่น · ตราประทับ "ปรากฏ" แดงเอียง) ================= */
+:root[data-hud="p5"] .shh-chain { background: var(--p5-on); box-shadow: none; width: 4px; }
+:root[data-hud="p5"] .shh-board {
+  border: 0; border-radius: 0; overflow: visible; padding: 22px 46px 20px;
+  background: var(--p5-plate); box-shadow: 10px 10px 0 var(--p5-sky), inset 0 0 0 4px var(--p5-on); transform: rotate(-2deg) skewX(-8deg);
+}
+:root[data-hud="p5"] .shh-board > * { transform: skewX(8deg); }
+:root[data-hud="p5"] .shh-board::after, :root[data-hud="p5"] .shh-awning, :root[data-hud="p5"] .shh-dust { display: none; }
+:root[data-hud="p5"] .shh-bell { top: 18px; filter: none; }
+:root[data-hud="p5"] .shh-name { color: var(--p5-on); text-shadow: none; font-weight: 800; letter-spacing: 0; }
+:root[data-hud="p5"] .shh-stamp { border: 0; border-radius: 0; background: var(--p5-red); box-shadow: 6px 6px 0 var(--p5-on); transform: rotate(-6deg) skewX(-10deg); }
+:root[data-hud="p5"] .shh-stamp span { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #fff; filter: none; font-family: Kanit, sans-serif; font-style: italic; }

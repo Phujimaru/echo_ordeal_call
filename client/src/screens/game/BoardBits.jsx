@@ -117,19 +117,19 @@ export function DeckPile({ hostRef, size = "md", onClick }) {
 export function DeckLedgerModal({ ledger, onClose }) {
   const drawnCount = ledger.filter((c) => c.drawn).length;
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 grid place-items-center p-4" onClick={onClose}>
+    <div className="dl-modal fixed inset-0 z-50 bg-black/80 grid place-items-center p-4" onClick={onClose}>
       <div
-        className="bg-echo-navy/95 border border-white/15 rounded-2xl p-4 sm:p-6 max-w-2xl w-full max-h-[85vh] overflow-y-auto text-hard"
+        className="dl-panel bg-echo-navy/95 border border-white/15 rounded-2xl p-4 sm:p-6 max-w-2xl w-full max-h-[85vh] overflow-y-auto text-hard"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-3 gap-3">
           <div>
-            <div className="text-lg sm:text-xl font-black">สมุดการ์ดกองกลาง</div>
-            <div className="text-xs sm:text-sm text-white/60">จั่วไปแล้ว {drawnCount}/{ledger.length} ใบ (รอบปัจจุบัน — สับใหม่ทุกรอบ)</div>
+            <div className="dl-title text-lg sm:text-xl font-black">สมุดการ์ดกองกลาง</div>
+            <div className="dl-sub text-xs sm:text-sm text-white/60">จั่วไปแล้ว <b className="dl-n">{drawnCount}/{ledger.length}</b> ใบ (รอบปัจจุบัน — สับใหม่ทุกรอบ)</div>
           </div>
-          <button onClick={onClose} className="shrink-0 text-sm font-bold bg-black/40 hover:bg-black/60 rounded-full px-3 py-1 border border-white/25">ปิด</button>
+          <button onClick={onClose} className="dl-close shrink-0 text-sm font-bold bg-black/40 hover:bg-black/60 rounded-full px-3 py-1 border border-white/25">ปิด</button>
         </div>
-        <div className="grid grid-cols-5 sm:grid-cols-8 gap-1 place-items-center">
+        <div className="dl-grid grid grid-cols-5 sm:grid-cols-8 gap-1 place-items-center">
           {ledger.map((c, i) => (
             <div key={i} className={c.drawn ? "grayscale opacity-30" : ""}>
               <Card value={c.value} color={c.color} special={c.special} size="sm" />

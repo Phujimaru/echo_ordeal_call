@@ -81,3 +81,49 @@
 /* ปุ่มเดียว (data-solo): ไม่มีถาด ไม่ต้องเลื่อนซ่อน */
 :root[data-hud="p5"] .deck-drawer[data-solo="true"] { transform: none; }
 :root[data-hud="p5"] .deck-drawer[data-solo="true"] .deck-drawer-tab:hover::after { background: var(--p5-sky); }
+
+/* ===== ป้ายคนที่กำลังเดิน (กลางบน): หกเหลี่ยมขอบหมึก เงาสีฝ่าย · ชื่อป้ายเฉียง · ความเร็วตัวเลขขอบหนา ===== */
+:root[data-hud="p5"] .bs-root::before { display: none; }
+:root[data-hud="p5"] .bs-actor-hexw { width: 96px; height: 110px; filter: drop-shadow(6px 6px 0 var(--bs-c)); transform: rotate(-4deg); }
+:root[data-hud="p5"] .bs-actor-ring { display: none; }
+:root[data-hud="p5"] .bs-actor-hexw .bs-actor-frame { background: var(--p5-on); clip-path: polygon(50% 0, 100% 23%, 100% 77%, 50% 100%, 0 77%, 0 23%); }
+:root[data-hud="p5"] .bs-actor-hexw .bs-actor-face { inset: 5px; clip-path: polygon(50% 0, 100% 23%, 100% 77%, 50% 100%, 0 77%, 0 23%); }
+:root[data-hud="p5"] .bs-actor-plate {
+  margin-left: -10px; padding: 4px 22px 6px 22px; min-height: 0; z-index: 1;
+  background: var(--p5-plate); color: var(--p5-on); clip-path: none; border: 0; box-shadow: 5px 5px 0 var(--bs-c);
+  transform: rotate(-4deg) skewX(-12deg);
+}
+:root[data-hud="p5"] .bs-actor-plate > * { transform: skewX(12deg); }
+:root[data-hud="p5"] .bs-actor-plate b { font: 800 24px/1.15 Kanit, sans-serif; color: var(--p5-on); }
+:root[data-hud="p5"] .bs-actor-plate small { font: 500 13px/1.2 Kanit, sans-serif; color: var(--p5-sub); }
+:root[data-hud="p5"] .bs-actor-pts {
+  margin-left: 8px; padding: 0; min-width: 0; background: none; clip-path: none;
+  font: italic 700 46px/1 "Chakra Petch", sans-serif; color: var(--p5-on); -webkit-text-stroke: 6px var(--p5-plate); paint-order: stroke fill; text-shadow: 4px 4px 0 var(--bs-c); transform: rotate(-4deg);
+}
+:root[data-hud="p5"] .bs-actor-pts[data-bust="true"] { background: none; color: var(--p5-red); font-size: 34px; }
+
+/* ===== ปุ่มกล้อง (ขวาบน) + ปุ่มเสียง/โหมด: แผ่นเฉียงคม เงาเยื้อง ไม่เบลอ ===== */
+:root[data-hud="p5"] .bs-grp { height: 38px; background: var(--p5-plate); border: 0; border-radius: 0; box-shadow: 4px 4px 0 var(--p5-shade); backdrop-filter: none; -webkit-backdrop-filter: none; transform: skewX(-12deg); }
+:root[data-hud="p5"] .bs-grp > :first-child, :root[data-hud="p5"] .bs-grp > :last-child { border-radius: 0; }
+:root[data-hud="p5"] .bs-tool { color: var(--p5-on); font-weight: 700; }
+:root[data-hud="p5"] .bs-tool > *, :root[data-hud="p5"] .bs-zoom-lv { transform: skewX(12deg); }
+:root[data-hud="p5"] .bs-tool + .bs-tool, :root[data-hud="p5"] .bs-zoom-lv + .bs-tool, :root[data-hud="p5"] .bs-zoom-lv { border-left: 2px solid var(--p5-on); border-left-color: color-mix(in srgb, var(--p5-on) 18%, var(--p5-plate)); }
+:root[data-hud="p5"] .bs-tool:hover { background: var(--p5-sky); color: var(--p5-ink); }
+:root[data-hud="p5"] .bs-tool[data-on="true"] { background: var(--p5-on); color: var(--p5-plate); box-shadow: none; }
+:root[data-hud="p5"] .bs-zoom-lv i { border-radius: 0; background: color-mix(in srgb, var(--p5-on) 20%, var(--p5-plate)); transform: skewX(-12deg); }
+:root[data-hud="p5"] .bs-zoom-lv i[data-on="true"] { background: var(--p5-red); }
+:root[data-hud="p5"] .ocv-btn { border: 0; border-radius: 0; background: var(--p5-plate); box-shadow: 4px 4px 0 var(--p5-shade); transform: skewX(-12deg); }
+:root[data-hud="p5"] .ocv-btn > * { transform: skewX(12deg); }
+:root[data-hud="p5"] .ocv-btn::after { display: none; }
+:root[data-hud="p5"] .ocv-btn:hover { background: var(--p5-sky); }
+:root[data-hud="p5"] .ocv-ico-body { fill: var(--p5-on); }
+
+/* ===== สมุดการ์ดกองกลาง: แผ่นเฉียงเงาเยื้อง · เหลือแค่ชื่อ + ตัวเลข (ตัดคำอธิบาย) ===== */
+:root[data-hud="p5"] .dl-modal { background: color-mix(in srgb, var(--p5-ink) 70%, transparent); }
+:root[data-hud="p5"] .dl-panel { background: var(--p5-plate); color: var(--p5-on); border: 0; border-radius: 0; box-shadow: 10px 10px 0 var(--p5-sky); clip-path: none; }
+:root[data-hud="p5"] .dl-title { display: inline-block; padding: 2px 18px 4px; background: var(--p5-on); color: var(--p5-plate); transform: rotate(-3deg) skewX(-12deg); box-shadow: 4px 4px 0 var(--p5-sky); }
+:root[data-hud="p5"] .dl-sub { font-size: 0; margin-top: 10px; }
+:root[data-hud="p5"] .dl-n { font: italic 700 28px/1 "Chakra Petch", sans-serif; color: var(--p5-on); }
+:root[data-hud="p5"] .dl-close { border: 0; border-radius: 0; background: var(--p5-on); color: var(--p5-plate); padding: 6px 16px; transform: skewX(-12deg); box-shadow: 3px 3px 0 var(--p5-red); }
+:root[data-hud="p5"] .dl-close:hover { background: var(--p5-red); }
+:root[data-hud="p5"] .dl-grid { gap: 6px; }
