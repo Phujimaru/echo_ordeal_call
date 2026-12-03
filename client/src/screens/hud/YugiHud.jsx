@@ -48,8 +48,19 @@ function measureLayout(root) {
     const r = el.getBoundingClientRect();
     if (r.width > 0 && r.height > 0 && r.left > W / 2) { colLeft = Math.min(colLeft, r.left); colTop = Math.min(colTop, r.top); }
   }
-  const left = pr && pr.width > 0 ? pr.right : W * 0.25;
   const right = colLeft < W ? colLeft : W * 0.8;
+  // สกิน P5 (แผง PersonaPanel): ขอบขวาจริงของแผง = ชิ้นที่ยื่นขวาสุด (ป้ายทรัพยากร) · เด็คตั้งข้างแผงชิดล่าง แล้วพัดเริ่มหลังเด็ค
+  //  (เดิมเด็ควางบนแผงชิดขวา — ทับพัดการ์ดความเร็ว/ป้ายชื่อของแผงใหม่ · ผู้ใช้ 2026-12-03 "เช็ค UI ทับซ้อน")
+  const p5 = document.documentElement.dataset.hud === "p5" && document.querySelector(".p5");
+  if (p5) {
+    let pRight = 0;
+    for (const el of p5.querySelectorAll(":scope > *:not(.hand-pop)")) { const r = el.getBoundingClientRect(); if (r.width > 0 && r.right < W * 0.7) pRight = Math.max(pRight, r.right); }
+    if (pRight > 0) {
+      const deckX = Math.round(pRight + 44), left = deckX + dw + 10; // +44 = เลยตัวเลขเกราะ/ป้ายที่ยื่นพ้นแผ่นเฉียง
+      return { midX: Math.round((left + right) / 2), cw, dw, avail: Math.max(cw, right - left - SIDE_PAD * 2 - Math.round(cw * 0.5)), deckX, deckBottom: HAND_BOTTOM + 6, colTop };
+    }
+  }
+  const left = pr && pr.width > 0 ? pr.right : W * 0.25;
   return {
     midX: Math.round((left + right) / 2),
     cw, dw,

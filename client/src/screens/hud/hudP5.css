@@ -219,3 +219,9 @@
 /* หุบเมนู: ไพ่ลดลงมาชิดแผง · กาง: ยกขึ้นเว้นที่ให้แถบ */
 .p5 .p5-hand-live { transition: top .2s cubic-bezier(.2,.9,.3,1.2); }
 .p5 .p5-hand-live[data-open="false"] { top: -40px; }
+
+/* ---------- HUD เฉพาะตัวละคร ไม่ให้ทับ HUD P5 (ตรวจ 2026-12-03) ----------
+   เกจกลางจอ (ดิโอ · แม็กน่า · โรลันด์ · ชินระ) เดิม bottom 158 = ทับแถวสกิลหกเหลี่ยม → ยกขึ้นเหนือแถวสกิล
+   ปุ่มขวา (ดิโอ ขัดจังหวะ · Clock Up ZECT · Time Alter คิริซึงุ) เดิม bottom 170 = ทับปุ่มโจมตี → ยกขึ้นเหนือคอลัมน์คำสั่ง */
+:root[data-hud="p5"] :is(.dio-gauge, .mg-heat, .rl-ego, .sh-ember) { bottom: 236px; }
+:root[data-hud="p5"] :is(.dio-interrupt, .zect-clock, .kiri-alter-pick) { bottom: 290px; }
