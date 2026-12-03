@@ -19,6 +19,7 @@
 //   ?celine=1 = องค์หญิงดอกไม้ เซลิน · ปุ่มเล่นเอฟเฟกต์ตีปกติ 6 อาวุธ + ทุกเหตุการณ์ของ socket "celineFx" + พุ่มดอกไม้/กำแพง/ราชาดอกไม้ (CelineFxDev.jsx)
 //   ?shinra=1 = คุซาคาเบะ ชินระ · ปุ่มเล่นเอฟเฟกต์ไฟทุกแบบ + สลับออร่า (ShinraFxDev.jsx)
 //   ?naruhodo=1 = นารุโฮโดะ ริวอิจิ · ปุ่มเล่นเอานี่ไปดู! / สืบสวน / เริ่มการไต่สวน / รอเดี๋ยว!!! + HUD จำลอง (NaruhodoFxDev.jsx)
+//   ?chaika=1 = ไจกะ ทราบัน · ปุ่มยิงกระสุน 7 แบบ / ตั้งปืน / แผงลังเพลิง / คลิป (ChaikaFxDev.jsx)
 //   ?magna=1 = แม็กน่า สวิง · ปุ่มเล่นบอลไฟ / ไม้เบสบอล / โซ่ Deathmatch / Finisher (MagnaFxDev.jsx)
 //   ?dino=1 = ดิเอโก้ อสูรกายดึกดำบรรพ์ · ปุ่มเล่นทุกท่า + คลิป + ร่างคน/ไดโนเสาร์/ม้า (DinoFxDev.jsx)
 //   ?joshua=1 = โจชัว รอสฟิลด์ · ปุ่มเล่นกรวยไฟ / พรของนกเพลิง / สวมร่างนกเพลิง / ออร่าหางนกเพลิง (JoshuaFxDev.jsx)
@@ -61,7 +62,8 @@ import OberonFxDev from "./OberonFxDev";
 import JoshuaFxDev from "./JoshuaFxDev";
 import OphyFxDev from "./OphyFxDev";
 import NaruhodoFxDev from "./NaruhodoFxDev"; // ?naruhodo=1 = ปุ่มเล่นเอฟเฟกต์ของนารุโฮโดะ ริวอิจิ
-import MagnaFxDev from "./MagnaFxDev"; // ?magna=1 = ปุ่มเล่นเอฟเฟกต์ของแม็กน่า สวิง
+import MagnaFxDev from "./MagnaFxDev";
+import ChaikaFxDev from "./ChaikaFxDev"; // ?chaika=1 = ไจกะ ทราบัน · กระสุน 7 แบบ + ตั้งปืน + แผงลังเพลิง + คลิป // ?magna=1 = ปุ่มเล่นเอฟเฟกต์ของแม็กน่า สวิง
 import DinoFxDev from "./DinoFxDev"; // ?dino=1 = ปุ่มเล่นเอฟเฟกต์ของดิเอโก้ อสูรกายดึกดำบรรพ์
 import MasterFxDev from "./MasterFxDev"; // ?master=1 = ปุ่มเล่นเอฟเฟกต์ของ Master // ?midoriya=1 = ปุ่มเล่นเอฟเฟกต์ของมิโดริยะ อิซึคุ
 import SoraFxDev from "./SoraFxDev"; // ?sora=1 = ปุ่มเล่นวงล้อ/ระเบิด Mouse Separade (ปกติ / Fire Frame)
@@ -168,6 +170,7 @@ const JOSHUA_DEV = Q.get("joshua") === "1";
 const OBERON_DEV = Q.get("oberon") === "1"; // ?oberon=1&area=90 = โอเบรอน (วอร์ติเกิร์น) · สนามกลืนกิน + เอฟเฟกต์ (OberonFxDev.jsx)
 const OPHY_DEV = Q.get("ophy") === "1"; // ?ophy=1 = Ophy · ปุ่มเล่นยิงขวด 11 ชนิด / สวนกลับ / หม้อระเบิด / ดื่ม / วาร์ป / ของตก / ไก่-นก (OphyFxDev.jsx)
 const MAGNA_DEV = Q.get("magna") === "1";
+const CHAIKA_DEV = Q.get("chaika") === "1";
 const NARU_DEV = Q.get("naruhodo") === "1";
 const DINO_DEV = Q.get("dino") === "1";
 const MASTER_DEV = Q.get("master") === "1";
@@ -623,6 +626,7 @@ export default function BoardPreview() {
       {MIDORIYA_DEV && <MidoriyaFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} map={map} />}
       {NARU_DEV && <NaruhodoFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} />}
       {MAGNA_DEV && <MagnaFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} />}
+      {CHAIKA_DEV && <ChaikaFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} />}
       {DINO_DEV && <DinoFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} />}
       {MASTER_DEV && <MasterFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} map={map} />}
       {FERN_DEV && <FernFxDev units={units} pushFx={pushFx} setFocus={setFocus} map={map} ferns={fernGlow} setFerns={setFernGlow} />}
