@@ -2252,6 +2252,53 @@ const CHARACTERS = [
       effect: null,
     },
   },
+  {
+    // ---------- ไจกะ ทราบัน — กลาง · มนุษย์ — ดู characters/chaika.js (GRID_PLAN §7.48) ----------
+    //  เลือด 10 / เกราะ 5 (ค่าพื้นฐาน) · เดิน 3 · ยิงปกติ 1–4 (ตั้งปืน: แนว 7×1) · กระสุนบรรจุ = ตีปกติครั้งถัดไป
+    id: "chaika",
+    gender: "f",
+    name: "ไจกะ ทราบัน",
+    avatar: 0,
+    difficulty: "medium",
+    img: "/characters/chaika/chaika.jpg",
+    mov: 3,
+    range: [1, 4],
+    passive: {
+      name: "เจ้าหญิงแห่งจักรวรรดิที่ล่มสลาย",
+      desc: "แต้มสกิลไม่พอ = จ่ายส่วนต่างด้วยเกราะแล้วเลือด 1:1 (เลือดต้องเหลืออย่างน้อย 1) · ปุ่มจ่ายด้วยเลือด = จ่ายด้วยเลือดทั้งหมด · ได้การ์ดราชินี = ร่ายเวทย์ครั้งถัดไปฟรี และกระสุนไม่หายจากลังเพลิง",
+    },
+    passive2: {
+      name: "กระสุนเวทย์",
+      desc: "ยิงแทนตีปกติ จบตา · ดาเมจกระสุน + บัฟพลังโจมตี · Ripper 🌑 3 เลือดไหล 2 · Blinder ✨ เลือกจุดในระยะยิง ข้าวหลามตัดรัศมี 4 ศัตรูในวงมองไม่เห็นไจกะและทีม 2 เทิร์น · Locator ทุกคนที่ซ่อนเผยตัวจนจบเทิร์น ล้างดีบัฟตัวเอง 2 เลือด/เกราะกลับเป็นค่าต้นเทิร์น · Boiler 🔥💧 4 · Slugger 🪨 ผลักไปสุดระยะยิง ชน = เสียเพิ่มตามระยะไถล (สูงสุด 4) · Commander 🌪️ 3 กรอบกว้าง 3 · Intruder ☠️ 2 ช็อต 1 พิษร้าย 2 ฟื้นเลือด 2 ต่อคน (สูงสุด 4) · Blinder/Locator ไม่ทิ้งการ์ด",
+    },
+    basic: {
+      name: "ประจำตำแหน่งกันโดะ",
+      desc: "เปิด: เดินไม่ได้ · ยิงปกติเป็นแนว 7×1 โดนศัตรูทุกคนในแนว · กดอีกครั้ง = ปลด เดินต่อได้ (คูลดาวน์ 1 เทิร์น) · ไม่นับโควตาสกิล",
+      area: { kind: "self" },
+      cost: 0,
+      img: "/characters/chaika/skill1.jpg",
+      instant: true,
+      effect: null, // จัดการใน characters/chaika.js
+    },
+    secondary: {
+      name: "ร่ายเวทย์",
+      desc: "บรรจุกระสุน 1 นัดจากลังเพลิง → ยิงปกติครั้งถัดไปเป็นกระสุนนั้น · ยังไม่ยิง = ถอดเก็บเป็นนัดสำรอง (บรรจุนัดสำรองใหม่ 0 แต้ม)",
+      area: { kind: "self" },
+      cost: 3,
+      img: "/characters/chaika/skill2.webp",
+      instant: true,
+      effect: null,
+    },
+    ultimate: {
+      name: "ลังเพลิง",
+      desc: "สร้างกระสุนที่ไม่มีในลัง 1 นัด: เลือด −1 ทะลุเกราะ · แบบละ 1 นัด · เริ่มเกมครบ 7 แบบ · ไม่นับโควตาสกิล · ยังเดินได้",
+      area: { kind: "self" },
+      cost: 0,
+      img: "/characters/chaika/chaika_model.webp",
+      instant: true,
+      effect: null,
+    },
+  },
   // ไอเซ็น มาโคโตะ — ระดับง่าย (สเปกผู้ใช้ 2026-11-24 · GRID_PLAN §7.44 · characters/aizen_makoto.js)
   {
     id: "aizen_makoto",
@@ -2396,7 +2443,8 @@ function publicRoster() {
     img: c.cover || c.img, // ภาพปก (เคท & เอมิลิโกะ) ใช้แทนบนหน้าเลือกตัวละคร
     locked: !!c.locked,
     hidden: !!c.hidden || !!c.modeOf, // modeOf = โหมดของตัวอื่น (ดิเอโก้ อสูรกายดึกดำบรรพ์) — ไม่ขึ้นเป็นการ์ดแยก
-    difficulty: c.difficulty || "easy", // ความยากในการเล่น (ใช้แบ่งหน้าเลือกตัวละคร)
+    difficulty: c.difficulty || "easy", // ความยากเดิม (ยังใช้กติกาหมวด Boss ได้ทีละตัว) — หน้าเลือกตัวแบ่งตามเผ่าแล้ว
+    race: require("./characters/_race").raceOf(c.id), // เผ่าพันธุ์ (characters/_race.js) — หน้าเลือกตัวแบ่งหมวดตามนี้ (ผู้ใช้ 2026-12-03)
     passive: c.passive ? { name: c.passive.name, desc: c.passive.desc } : null,
     passive2: c.passive2 ? { name: c.passive2.name, desc: c.passive2.desc } : null,
     passive3: c.passive3 ? { name: c.passive3.name, desc: c.passive3.desc } : null, // Ice Spike

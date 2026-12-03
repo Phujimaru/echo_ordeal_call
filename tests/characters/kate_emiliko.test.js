@@ -94,6 +94,8 @@ test('เริ่มแมตช์: ได้ตัวที่สองข้
   assert.equal(K.skillPoints, 7);
   engine.addSkill(M, 20);
   assert.equal(K.skillPoints, 16, 'เพดาน 16');
+  K.gold = 0; // คนเดินลำดับแรกได้เหรียญโบนัสตอนเริ่ม (ระบบการ์ดใหม่เข้าลำดับเดินทันที) — นับจากศูนย์
+  K.gold = 0; // ระบบการ์ดใหม่: เริ่มแมตช์เข้าลำดับเดินทันที — คนเดินลำดับแรกได้เหรียญ +1 (สุ่มว่าใคร)
   engine.addGold(M, 3);
   assert.equal(K.gold, 3);
   assert.equal(M.inventory, K.inventory);

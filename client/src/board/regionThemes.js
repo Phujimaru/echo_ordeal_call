@@ -18,6 +18,7 @@ import { MOON_THEMES } from "./schoolTheme";
 import { OBERON_THEMES } from "./oberonTheme";
 import { fodlanThemes } from "./fodlan/index";
 import { roadtripThemes } from "./roadtrip/theme";
+import { ambient3, ambient5, ambient6, ambient7, butterflies, deco1, deco2, deco3, deco4, deco5, deco6, deco7 } from "./regionDeco";
 
 const TAU = Math.PI * 2;
 // วงรีบนพื้นในพิกัดฉาก
@@ -114,18 +115,20 @@ const PAL = {
     },
   },
   7: {
+    // ยกระดับ 2026-12-03: ลานออบซิเดียนลอยกลางความว่างเปล่า ฟ้าแดงฉาน ลาวาไหลตามรอยต่อ (regionDeco.js)
     day: {
-      ground1: "#2c1538", ground2: "#0d0614", basalt: "#4a3f52", basalt2: "#3c3245", cliff: "#2a2131", clump: "#3a3046",
-      dots: ["#c08bff", "#ff9a4a", "#6a5a7a"], tile: "rgba(255,220,255,.05)", tile2: "rgba(255,220,255,.12)",
-      grid: "rgba(255,210,255,.15)", border: "rgba(255,190,140,.6)", spawn: "rgba(255,220,255,.4)",
-      sky: ["#2a0e3e", "#8a2f68", "#f08a4b"], hill: ["#2a1630", "#1e1024"], shadow: "rgba(0,0,0,.35)",
-      leaf: "#2a1440", foreAcc: "#c08bff", accent: "#ff8ad0", light: ["rgba(255,150,90,.12)", "rgba(20,0,30,.25)"],
+      ground1: "#2a0f14", ground2: "#0a0306", basalt: "#3d3236", basalt2: "#2c2327", cliff: "#170f12", clump: "#3a2a2e",
+      dots: ["#ff7a2a", "#ffb04a", "#6a4a50"], tile: "rgba(255,200,170,.04)", tile2: "rgba(0,0,0,.14)",
+      grid: "rgba(0,0,0,.42)", border: "rgba(255,130,60,.85)", spawn: "rgba(255,190,140,.5)",
+      sky: ["#14040a", "#5a1020", "#c4401e", "#ff9a4a"], hill: ["#2a0c12", "#1a070b"], shadow: "rgba(0,0,0,.4)",
+      leaf: "#2a0a10", foreAcc: "#ff6a2a", accent: "#ff8a4a", light: ["rgba(255,140,70,.14)", "rgba(20,0,6,.3)"],
     },
     night: {
-      ground1: "#150a22", ground2: "#04020a", basalt: "#352c3e", basalt2: "#2a2232", cliff: "#1a1420", clump: "#2a2234",
-      dots: ["#b07bff", "#ff8a3a", "#4a3d5a"], tile: "rgba(220,200,255,.05)", tile2: "rgba(220,200,255,.12)",
-      sky: ["#030108", "#12082a", "#2a0f3e"], hill: ["#140a1c", "#0e0614"], shadow: "rgba(0,0,0,.45)",
-      leaf: "#1a0a2a", foreAcc: "#7a4ab0", accent: "#ff9ad5",
+      ground1: "#160608", ground2: "#030102", basalt: "#2e2528", basalt2: "#221b1e", cliff: "#0e0809", clump: "#2a1e22",
+      dots: ["#ff6a1f", "#ffa040", "#4a3438"], tile: "rgba(255,190,160,.03)", tile2: "rgba(0,0,0,.16)",
+      grid: "rgba(0,0,0,.45)", border: "rgba(255,120,50,.75)", spawn: "rgba(255,170,120,.45)",
+      sky: ["#020003", "#12030a", "#3a0a14", "#7a1e14"], hill: ["#12060a", "#0a0306"], shadow: "rgba(0,0,0,.5)",
+      leaf: "#14050a", foreAcc: "#c8401a", accent: "#ff9a5a",
     },
   },
 };
@@ -303,6 +306,8 @@ const T1 = {
   ground(c) { worldDots(c); },
   side(c) { sideRow(c, 9, 1, (sx, sy, s, r) => drawTree(c.g, sx, sy, s * (1.1 + r * 0.5), c.C)); },
   fore: (f, c) => foreBlobs(f, c, c.C.leaf, null),
+  deco: deco1,
+  ambient(g, f, t) { butterflies(g, f, t, 7); },
 };
 
 // =================================================================== ภูมิภาค II · ทุ่งดอกไม้
@@ -379,7 +384,9 @@ const T2 = {
   },
   fore: (f, c) => foreBlobs(f, c, c.C.leaf, c.C.foreAcc),
   animBack(g, f, t) { if (f.marks.wm != null) windmillSails(g, OX, f.marks.wm, 50, t / 2400, f.night, 2.2); },
+  deco: deco2,
   ambient(g, f, t) {
+    butterflies(g, f, t, 9);
     const { view } = f, W = view.x1 - view.x0, H = view.y1 - view.y0;
     if (!f.night) {
       // กลีบดอกไม้ปลิว
@@ -486,6 +493,7 @@ const T3 = {
     });
   },
   fore: (f, c) => foreBlobs(f, c, c.C.leaf, c.C.foreAcc),
+  deco: deco3,
   animBack(g, f, t) {
     // ตาในโพรงต้นไม้ยักษ์ (กะพริบเป็นพักๆ)
     const ey = f.marks.eye;
@@ -497,6 +505,7 @@ const T3 = {
   },
   ambient(g, f, t) {
     const { info, night, view } = f;
+    ambient3(g, f, t);
     if (night) {
       // ดวงไฟผีลอยวน
       for (let i = 0; i < 12; i++) {
@@ -658,6 +667,7 @@ const T4 = {
       g.fillStyle = gr; g.beginPath(); g.moveTo(x, y - 3); g.lineTo(x + L, y - Math.abs(L) * spread); g.lineTo(x + L, y + Math.abs(L) * spread); g.lineTo(x, y + 3); g.closePath(); g.fill();
     }
   },
+  deco: deco4,
   ambient(g, f, t) {
     const { info, night } = f;
     // ประกายแดดบนน้ำ / แพลงก์ตอนเรืองแสงตอนกลางคืน
@@ -753,7 +763,9 @@ const T5 = {
       g.fillStyle = "#fff1a8"; g.beginPath(); g.arc(x, y - 2, 1.5, 0, TAU); g.fill();
     });
   },
+  deco: deco5,
   ambient(g, f, t) {
+    ambient5(g, f, t);
     const { night, view, info } = f;
     if (night) { fireflies(g, f, t, 18, "#fff3b0", info.healClusters.length ? info.healClusters : null); return; }
     // ทรายปลิวตามลม
@@ -851,7 +863,9 @@ const T6 = {
     });
   },
   fore: (f, c) => foreBlobs(f, c, c.C.leaf, c.C.foreAcc),
+  deco: deco6,
   ambient(g, f, t) {
+    ambient6(g, f, t);
     // หิมะตก
     const { view, night } = f, W = view.x1 - view.x0, H = view.y1 - view.y0;
     g.fillStyle = night ? "rgba(230,240,255,.85)" : "rgba(255,255,255,.95)";
@@ -956,10 +970,10 @@ const T7 = {
     }
     // ผิวเกาะหินบะซอลต์
     gPoly(g, top); g.fillStyle = C.basalt; g.fill();
-    g.strokeStyle = night ? "rgba(200,140,255,.4)" : "rgba(255,170,110,.45)"; g.lineWidth = 1.5; g.stroke();
+    g.strokeStyle = night ? "rgba(255,120,50,.5)" : "rgba(255,150,80,.55)"; g.lineWidth = 1.5; g.stroke();
     for (let i = 0; i < 70; i++) {
       const p = P(-0.3 + R() * (COLS + 0.6), -0.3 + R() * (ROWS + 0.6));
-      g.fillStyle = i % 5 ? "rgba(0,0,0,.18)" : night ? "rgba(190,130,255,.6)" : "rgba(200,150,255,.55)";
+      g.fillStyle = i % 5 ? "rgba(0,0,0,.18)" : night ? "rgba(255,120,50,.55)" : "rgba(255,140,70,.5)";
       g.beginPath(); g.ellipse(p[0], p[1], p[2] * (0.06 + R() * 0.12), p[2] * (0.03 + R() * 0.05), 0, 0, TAU); g.fill();
     }
     // รอยแตกลาวาจางๆ
@@ -986,8 +1000,10 @@ const T7 = {
     riftPath(g, pts); g.strokeStyle = `rgba(235,200,255,${0.1 + 0.2 * p})`; g.lineWidth = 18; g.stroke();
     g.lineJoin = "miter";
   },
+  deco: deco7,
   ambient(g, f, t) {
     const { info, night } = f;
+    ambient7(g, f, t);
     // ประกายไฟลอยขึ้นจากลาวา + ฝุ่นความว่างเปล่า
     const src = info.lavaTiles.length ? info.lavaTiles : null;
     for (let i = 0; i < 26; i++) {

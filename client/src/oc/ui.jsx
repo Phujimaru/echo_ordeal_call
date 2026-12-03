@@ -1,6 +1,6 @@
 // ชิ้นส่วน UI กลางของธีม ORDEAL CALL (คลาสอยู่ใน oc/theme.css)
 import { useContext, useEffect, useState } from "react";
-import { PATCH_NAME, PATCH_VERSION } from "../data/patch";
+import { PATCH_VERSION } from "../data/patch";
 import { SharedGlobeContext } from "../globe/SharedGlobe";
 
 /** พื้นหน้าจอขาวอมฟ้า + มุมจอ 4 มุม + ชื่อแพตช์มุมซ้ายบน */
@@ -12,7 +12,7 @@ export function OcScreen({ children, className = "", mark = true, ...rest }) {
       {children}
       <div className="oc-chrome" aria-hidden="true">
         <i className="oc-tick tl" /><i className="oc-tick tr" /><i className="oc-tick bl" /><i className="oc-tick br" />
-        {mark && <span className="oc-mark">ECHO <b>{PATCH_VERSION}</b> · <GlitchName text={PATCH_NAME} /></span>}
+        {mark && <span className="oc-mark">ECHO <b>{PATCH_VERSION}</b></span>} {/* ชื่อเกมเหลือ ECHO อย่างเดียว (ผู้ใช้ 2026-12-03 ตัด RISING RESONANCE) */}
       </div>
     </div>
   );
@@ -58,7 +58,7 @@ export function OcButton({ variant = "", className = "", type = "button", childr
 }
 
 /** โลโก้ ECHO เดิม + ชื่อแพตช์ใต้โลโก้ */
-export function EchoLogo({ small = false, patch = true }) {
+export function EchoLogo({ small = false, patch = false }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: small ? 6 : 12, alignItems: small ? "flex-start" : "center" }}>
       <div className="oc-echo-logo" role="img" aria-label="ECHO" style={small ? { width: "min(300px,70vw)" } : undefined} />

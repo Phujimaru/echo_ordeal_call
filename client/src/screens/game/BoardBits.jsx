@@ -121,20 +121,20 @@ export function DeckLedgerModal({ ledger, deckCount, discardCount, onClose }) {
   const drawnCount = ledger.filter((c) => c.drawn).length;
   const left = Number.isFinite(deckCount) ? deckCount : ledger.length - drawnCount;
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 grid place-items-center p-4" onClick={onClose}>
+    <div className="dl-modal fixed inset-0 z-50 bg-black/80 grid place-items-center p-4" onClick={onClose}>
       <div
-        className="bg-echo-navy/95 border border-white/15 rounded-2xl p-4 sm:p-6 max-w-2xl w-full max-h-[85vh] overflow-y-auto text-hard"
+        className="dl-panel bg-echo-navy/95 border border-white/15 rounded-2xl p-4 sm:p-6 max-w-2xl w-full max-h-[85vh] overflow-y-auto text-hard"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-3 gap-3">
           <div className="flex items-center gap-3 flex-wrap">
-            <div className="text-lg sm:text-xl font-black">กองการ์ด</div>
-            <span className="text-sm font-bold rounded-full px-3 py-0.5 bg-white/10 border border-white/20">กองกลาง <b className="text-echo-ice">{left}</b>/{ledger.length}</span>
-            {Number.isFinite(discardCount) && <span className="text-sm font-bold rounded-full px-3 py-0.5 bg-white/10 border border-white/20">กองทิ้ง <b className="text-echo-hp">{discardCount}</b></span>}
+            <div className="dl-title text-lg sm:text-xl font-black">กองการ์ด</div>
+            <span className="dl-chip text-sm font-bold rounded-full px-3 py-0.5 bg-white/10 border border-white/20">กองกลาง <b className="dl-n text-echo-ice">{left}</b>/{ledger.length}</span>
+            {Number.isFinite(discardCount) && <span className="dl-chip text-sm font-bold rounded-full px-3 py-0.5 bg-white/10 border border-white/20">กองทิ้ง <b className="dl-n text-echo-hp">{discardCount}</b></span>}
           </div>
-          <button onClick={onClose} className="shrink-0 text-sm font-bold bg-black/40 hover:bg-black/60 rounded-full px-3 py-1 border border-white/25">ปิด</button>
+          <button onClick={onClose} className="dl-close shrink-0 text-sm font-bold bg-black/40 hover:bg-black/60 rounded-full px-3 py-1 border border-white/25">ปิด</button>
         </div>
-        <div className="grid grid-cols-5 sm:grid-cols-8 gap-1 place-items-center">
+        <div className="dl-grid grid grid-cols-5 sm:grid-cols-8 gap-1 place-items-center">
           {ledger.map((c, i) => (
             <div key={i} className={c.drawn ? "grayscale opacity-30" : ""}>
               <Card value={c.value} color={c.color} special={c.special} size="sm" />

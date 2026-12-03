@@ -5,7 +5,7 @@
 //   - จุดฟื้นฟู (map.heal) — ด่าน I = วงเวท (boardDraw) · ด่าน V = โอเอซิส · ด่านอื่น = แท่นฟื้นฟูสีประจำด่าน
 //  ทุกฟังก์ชันวาดในพิกัดตรรกะ · s = ขนาดช่องบนจอ ณ ตำแหน่งนั้น (จาก project)
 // ============================================================
-import { P, PA, faceVisible, gEllipse, gPoly, glow, hexA, quad, rng, viewAxes } from "./boardGeo";
+import { P, PA, depthOf, faceVisible, gEllipse, gPoly, glow, hexA, quad, rng, viewAxes } from "./boardGeo";
 import { drawBench, drawSakura, drawSchool } from "./schoolTheme";
 import { animFodlanSpecial, bakeFodlanSpecial, drawFodlanObstacle } from "./fodlan/index";
 
@@ -310,6 +310,80 @@ function drawWreck(g, x, y, C, night, now) {
   for (let i = 0; i < 6; i++) { const u = i / 5; g.beginPath(); g.arc(bx - s * 0.35 + u * s * 0.75, by - s * 0.02 + Math.sin(i * 2 + now / 400) * s * 0.012, s * 0.035, 0, TAU); g.fill(); }
 }
 
+// เรือใหญ่ลำเดียวคลุมกลุ่มช่อง "wreck" 2×2 (ผู้ใช้ 2026-12-03 "เรือตรงกลางมีลำเดียว ใหญ่") — ช่องกีดขวางเท่าเดิม แค่ภาพ
+//  วาดครั้งเดียวจากช่องที่ไกลกล้องสุดของกลุ่ม (ลำดับความลึกถูกเมื่อหมุนกล้อง) · ช่องเดี่ยว (ไม่ครบ 2×2) = ซากเรือเล็กแบบเดิม
+function wreckGroup(t) {
+  const c = t.conn || {};
+  if (!((c.l || c.r) && (c.u || c.d))) return null;
+  const ox = c.l ? t.x - 1 : t.x, oy = c.u ? t.y - 1 : t.y;
+  const cells = [[ox, oy], [ox + 1, oy], [ox, oy + 1], [ox + 1, oy + 1]];
+  const far = cells.reduce((a, b) => (depthOf(b[0] + 0.5, b[1] + 0.5) < depthOf(a[0] + 0.5, a[1] + 0.5) ? b : a));
+  return { ox, oy, anchor: far[0] === t.x && far[1] === t.y };
+}
+function drawBigShip(g, ox, oy, night, now) {
+  const cx = ox + 1, cy = oy + 1;
+  // น้ำตื้นรอบเรือ + ฟองคลื่นเคลื่อน
+  gEllipse(g, cx, cy + 0.05, 1.45, 0, 40, 1.15); g.fillStyle = night ? "rgba(70,150,200,.35)" : "rgba(120,210,235,.55)"; g.fill();
+  g.strokeStyle = night ? "rgba(190,230,255,.55)" : "rgba(255,255,255,.9)"; g.lineWidth = 2;
+  g.save(); g.setLineDash([9, 6]); g.lineDashOffset = -now / 140; g.stroke(); g.restore();
+  const bob = Math.sin(now / 900) * 0.02;
+  const [bx, by0, s] = P(cx, cy, 0), by = by0 + bob * s;
+  const wood = night ? "#5a4130" : "#8a5a34", dark = night ? "#33251b" : "#5a3a22", light = night ? "#7a5c44" : "#b98a58";
+  const trim = night ? "#8a7040" : "#e0b24a", sail = night ? "rgba(205,200,186,.92)" : "#fbf6ea", sailSh = night ? "rgba(150,146,135,.92)" : "#e4dccb";
+  const L = s * 1.3; // ครึ่งความยาวลำ
+  // เงาใต้ลำ
+  g.fillStyle = "rgba(10,40,60,.28)"; g.beginPath(); g.ellipse(bx, by + s * 0.08, L * 1.05, s * 0.28, 0, 0, TAU); g.fill();
+  // ลำเรือ (หัวเรือขวา ท้ายเรือซ้ายยกสูง)
+  g.fillStyle = wood; g.beginPath();
+  g.moveTo(bx - L * 0.98, by - s * 0.62);                              // ท้ายบน
+  g.lineTo(bx - L * 0.86, by - s * 0.05);
+  g.quadraticCurveTo(bx - L * 0.2, by + s * 0.12, bx + L * 0.62, by - s * 0.02);
+  g.quadraticCurveTo(bx + L * 0.95, by - s * 0.12, bx + L * 1.12, by - s * 0.46); // หัวเรือ
+  g.lineTo(bx + L * 0.7, by - s * 0.36);
+  g.lineTo(bx - L * 0.5, by - s * 0.36);
+  g.lineTo(bx - L * 0.56, by - s * 0.62); g.closePath(); g.fill();
+  // แถบไม้ + แถบทอง + ช่องปืน
+  g.strokeStyle = light; g.lineWidth = 1.3;
+  for (const k of [0.13, 0.24]) { g.beginPath(); g.moveTo(bx - L * 0.88, by - s * k - s * 0.06); g.quadraticCurveTo(bx - L * 0.1, by - s * k + s * 0.08, bx + L * 0.9, by - s * k - s * 0.1); g.stroke(); }
+  g.strokeStyle = trim; g.lineWidth = Math.max(1.5, s * 0.03);
+  g.beginPath(); g.moveTo(bx - L * 0.56, by - s * 0.36); g.lineTo(bx + L * 0.7, by - s * 0.36); g.stroke();
+  g.fillStyle = dark;
+  for (let i = 0; i < 5; i++) { const u = bx - L * 0.4 + i * L * 0.26; g.fillRect(u, by - s * 0.31, s * 0.07, s * 0.06); }
+  // ห้องท้ายเรือ + หน้าต่างเรือง
+  g.fillStyle = dark; g.fillRect(bx - L * 0.96, by - s * 0.86, L * 0.42, s * 0.26);
+  g.fillStyle = wood; g.fillRect(bx - L * 0.93, by - s * 0.83, L * 0.36, s * 0.2);
+  g.fillStyle = night ? "#ffd27a" : "#3a2a1c"; for (let i = 0; i < 3; i++) g.fillRect(bx - L * 0.88 + i * L * 0.11, by - s * 0.78, s * 0.06, s * 0.08);
+  if (night) glow(g, bx - L * 0.75, by - s * 0.74, s * 0.35, "255,200,110", 0.35);
+  g.strokeStyle = trim; g.lineWidth = 1.5; g.strokeRect(bx - L * 0.96, by - s * 0.86, L * 0.42, s * 0.26);
+  // เสากระโดง 2 ต้น + ใบเรือโป่งลม + เสาหัวเรือ
+  const sway = Math.sin(now / 700) * s * 0.025;
+  const mast = (mx, h, w) => {
+    const top = by - s * h;
+    g.strokeStyle = dark; g.lineWidth = Math.max(2.5, s * 0.055); g.beginPath(); g.moveTo(mx, by - s * 0.36); g.lineTo(mx, top); g.stroke();
+    for (const [y0, ww] of [[0.55, w], [0.25, w * 0.78]]) {
+      const yt = top + s * h * (y0 - 0.2) * 0.5, yb = yt + s * 0.48 * (ww / w);
+      g.lineWidth = Math.max(1.5, s * 0.03); g.beginPath(); g.moveTo(mx - s * ww, yt); g.lineTo(mx + s * ww, yt); g.stroke();
+      g.fillStyle = sail; g.beginPath(); g.moveTo(mx - s * ww, yt); g.lineTo(mx + s * ww, yt);
+      g.quadraticCurveTo(mx + s * ww * 1.12 + sway, (yt + yb) / 2, mx + s * ww * 0.95, yb); g.lineTo(mx - s * ww * 0.95, yb);
+      g.quadraticCurveTo(mx - s * ww * 0.8 + sway, (yt + yb) / 2, mx - s * ww, yt); g.closePath(); g.fill();
+      g.fillStyle = sailSh; g.beginPath(); g.moveTo(mx + s * ww * 0.2, yt); g.lineTo(mx + s * ww, yt); g.quadraticCurveTo(mx + s * ww * 1.12 + sway, (yt + yb) / 2, mx + s * ww * 0.95, yb); g.lineTo(mx + s * ww * 0.3, yb); g.closePath(); g.fill();
+    }
+    // ธงปลายเสา
+    const fl = Math.sin(now / 260 + mx) * s * 0.04;
+    g.fillStyle = "#e0453a"; g.beginPath(); g.moveTo(mx, top); g.lineTo(mx + s * 0.28 + fl, top + s * 0.06); g.lineTo(mx, top + s * 0.14); g.closePath(); g.fill();
+  };
+  mast(bx - L * 0.25, 2.6, 0.44);
+  mast(bx + L * 0.35, 2.25, 0.38);
+  g.strokeStyle = dark; g.lineWidth = Math.max(1.5, s * 0.035); g.beginPath(); g.moveTo(bx + L * 0.95, by - s * 0.42); g.lineTo(bx + L * 1.45, by - s * 0.82); g.stroke();
+  // เชือกโยง
+  g.strokeStyle = night ? "rgba(40,30,25,.6)" : "rgba(70,50,35,.55)"; g.lineWidth = 0.8; g.beginPath();
+  g.moveTo(bx - L * 0.25, by - s * 2.55); g.lineTo(bx - L * 0.92, by - s * 0.86); g.moveTo(bx - L * 0.25, by - s * 2.55); g.lineTo(bx + L * 0.35, by - s * 2.2);
+  g.moveTo(bx + L * 0.35, by - s * 2.2); g.lineTo(bx + L * 1.45, by - s * 0.82); g.stroke();
+  // ฟองกระทบลำ
+  g.fillStyle = night ? "rgba(200,235,255,.6)" : "rgba(255,255,255,.95)";
+  for (let i = 0; i < 12; i++) { const u = i / 11; g.beginPath(); g.arc(bx - L * 0.85 + u * L * 1.9, by + s * 0.02 + Math.sin(i * 2 + now / 400) * s * 0.02, s * 0.045, 0, TAU); g.fill(); }
+}
+
 // =================================================================== ภูมิภาค V ทะเลทราย
 function drawCactus(g, x, y, C, night) {
   const [bx, by, s] = PA(x, y, 0.1);
@@ -513,7 +587,7 @@ export function drawObstacle(g, t, ctx, now) {
     case "deadtree": drawDeadTree(g, x, y, C, night, now); return;
     case "stump": drawStump(g, x, y, C, night); return;
     case "reef": drawReef(g, x, y, C, night, now); return;
-    case "wreck": drawWreck(g, x, y, C, night, now); return;
+    case "wreck": { const grp = wreckGroup(t); if (!grp) drawWreck(g, x, y, C, night, now); else if (grp.anchor) drawBigShip(g, grp.ox, grp.oy, night, now); return; }
     case "cactus": drawCactus(g, x, y, C, night); return;
     case "ruin": if (area === 7) drawVoidRuin(g, x, y, C, night, now); else drawSandRuin(g, x, y, C, night); return;
     case "dune": drawDune(g, x, y, C, night); return;

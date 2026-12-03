@@ -6,6 +6,7 @@
 //  · ยาเปลี่ยนสีการ์ด (paint): เลือกการ์ดเลข → แถบสี 4 สีเหนือใบนั้น
 //  กฎผู้ใช้: ไม่มีข้อความอธิบาย — ชื่อ ตัวเลข ไอคอนเท่านั้น · หน่วยออกแบบ = ฐาน 1440 × 810 (ขยายด้วย --hud-k ของ SelfHud)
 import { useLayoutEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Card from "../../components/Card";
 import { setCardPick } from "../../cardPick";
 import "./handDock.css";
@@ -83,6 +84,26 @@ function SpeedDial({ speed, bust, joker }) {
   );
 }
 
+const P5_FILL = { red: "#e8344a", blue: "#2f8cf0", yellow: "#ffc531", green: "#22c07a" };
+const P5_INK = { red: "#fff", blue: "#fff", yellow: "#10213f", green: "#fff" };
+
+// ---------- แถบความเร็ว (สกิน P5 — แทนหน้าปัด · ผู้ใช้ 2026-12-03 "ไม่ชอบหน้าปัด") ----------
+//  ตัวเลขใหญ่ + ช่องเฉียง 21 ช่อง · 17–21 = โซนทอง · แตก = แดงทั้งแถบ · สกินเดิมซ่อนแถบนี้ (handDock.css)
+function SpeedBar({ speed, bust, joker }) {
+  const known = Number.isFinite(speed), val = known ? Math.max(0, Math.min(CAP, speed)) : 0;
+  return (
+    <div className="hd-speed" data-bust={bust ? "true" : "false"} data-max={!bust && val >= CAP ? "true" : "false"}>
+      <b className="hd-speed-n" key={bust ? "bust" : val}>{bust ? "แตก" : known ? speed : "?"}</b>
+      <span className="hd-speed-cap">/{CAP}</span>
+      <span className="hd-speed-cells" aria-hidden="true">
+        {Array.from({ length: CAP }, (_, i) => <i key={i} data-on={bust || i < val ? "true" : "false"} data-zone={i >= 16 ? "true" : "false"} />)}
+      </span>
+      {bust && <span className="hd-speed-tag" title="สตัน">💫</span>}
+      {joker && !bust && <span className="hd-speed-tag" title="Joker">🃏</span>}
+    </div>
+  );
+}
+
 // ---------- ไอคอน ----------
 const TAKE_ICO = (
   <svg viewBox="0 0 32 32" aria-hidden="true">
@@ -108,7 +129,7 @@ const BUFF = {
 //  paint = ยาเปลี่ยนสี { card, onCard(i), onColor(color), onCancel } · compact = วางคู่สมุดไดอารี่ของเจ้าหญิง Echo
 export function HandDock({
   cards, speed, bustNext = false, jokerNext = false, cardSets = null, takeCard = true, canTake = true, cardTaken = false,
-  setOptions = [], myTurn = false, handRef, sel = null, onSelect, onTake, onSet, paint = null, compact = false,
+  setOptions = [], myTurn = false, handRef, sel = null, onSelect, onTake, onSet, paint = null, compact = false, cardsPortal = null,
 }) {
   const list = Array.isArray(cards) ? cards : [];
   const n = list.length;
@@ -138,10 +159,58 @@ export function HandDock({
   const mode = pickLive ? "set" : paint ? "paint" : "sel";
   const paintCard = paint && Number.isInteger(paint.card) ? paint.card : null;
 
+  // ไพ่ในมือ — สกิน P5 ส่งเข้าแผงตัวเรา (cardsPortal = ช่องพัดบน PersonaPanel · ผู้ใช้ 2026-12-03 "การ์ดมารวมกับการ์ดบนแผง")
+  const cardsEl = (
+  <div ref={handRef} className="hd-cards" style={{ width: W }} data-n={n}>
+    {blind ? <span className="hd-blind" aria-hidden="true">🌑</span>
+      : n === 0 ? <span className="hd-ghost" aria-hidden="true" />
+        : list.map((c, i) => {
+          const off = i - (n - 1) / 2;
+          const isSel = mode === "sel" && sel === i;
+          let pickState;
+          if (mode === "set") pickState = setPick.picked.includes(i) ? "sel" : c.color === setPick.color && !c.set && !c.special ? "on" : "off";
+          else if (mode === "paint") pickState = c.special ? "off" : paintCard === i ? "sel" : "on";
+          const can = mode === "sel" ? !!onSelect : pickState !== "off";
+          const click = () => {
+            if (!can) return;
+            if (mode === "set") toggleSetCard(i);
+            else if (mode === "paint") paint.onCard(i);
+            else onSelect(i);
+          };
+          return (
+            <button key={`${i}-${c.special || c.value}${c.color || ""}`} type="button" className="hd-card"
+              data-sel={isSel ? "true" : "false"} data-pick={pickState} data-set={c.set || undefined}
+              aria-pressed={mode === "sel" ? isSel : pickState === "sel"} aria-label={`${c.value ?? c.special ?? ""} ${COLOR_TH[c.color] || ""}`}
+              disabled={!can}
+              style={{ left: `calc(50% + ${off * step}px)`, "--r": `${off * 5}deg`, "--y": `${Math.abs(off) * 4}px`, zIndex: isSel || pickState === "sel" ? 20 : i + 1 }}
+              onClick={click}>
+              <span className="hd-card-in">
+                <Card value={c.value} color={c.color} special={c.special} size="md" />
+                {/* หน้าการ์ดสกิน P5 (เหมือนพัดบนแผงตัวเรา — ผู้ใช้ 2026-12-03) · สกินเดิมซ่อน (handDock.css) */}
+                <span className="hd-p5face" aria-hidden="true" style={{ "--fill": c.special ? "#10213f" : P5_FILL[c.color] || "#fff", "--ink": c.special ? "#fff" : P5_INK[c.color] || "#10213f" }}>
+                  <b>{c.special ? ({ king: "K", queen: "Q", joker: "J" }[c.special] || "?") : c.value}</b>
+                </span>
+                {c.set && <i className="hd-card-gem" aria-hidden="true" />}
+              </span>
+              {isSel && <i className="hd-card-mark" aria-hidden="true">⚔</i>}
+              {pickState === "sel" && mode === "set" && <i className="hd-card-mark ok" aria-hidden="true">✓</i>}
+            </button>
+          );
+        })}
+    {mode === "paint" && paintCard != null && list[paintCard] && (
+      <div className="dd-swatches hd-swatches" style={{ left: `calc(50% + ${(paintCard - (n - 1) / 2) * step}px)` }}>
+        {CARD_COLORS.map((col) => (
+          <button key={col} type="button" className={`dd-sw ${col}`} aria-label={COLOR_TH[col]} disabled={list[paintCard].color === col} onClick={() => paint.onColor(col)} />
+        ))}
+      </div>
+    )}
+  </div>
+  );
   return (
     <div className="hd" data-compact={compact ? "true" : "false"} data-mode={mode}>
       <div className="hd-col hd-col-l">
         <SpeedDial speed={speed} bust={bustNext} joker={jokerNext} />
+        <SpeedBar speed={speed} bust={bustNext} joker={jokerNext} />
         <button type="button" className="hd-take" data-on={takeCard ? "true" : "false"} data-done={cardTaken ? "true" : "false"}
           disabled={!canTake || !onTake} aria-pressed={takeCard} onClick={() => onTake && onTake(!takeCard)}>
           <span className="hd-take-ico">{TAKE_ICO}</span>
@@ -151,46 +220,7 @@ export function HandDock({
       </div>
 
       <div className="hd-col hd-col-r">
-        <div ref={handRef} className="hd-cards" style={{ width: W }} data-n={n}>
-          {blind ? <span className="hd-blind" aria-hidden="true">🌑</span>
-            : n === 0 ? <span className="hd-ghost" aria-hidden="true" />
-              : list.map((c, i) => {
-                const off = i - (n - 1) / 2;
-                const isSel = mode === "sel" && sel === i;
-                let pickState;
-                if (mode === "set") pickState = setPick.picked.includes(i) ? "sel" : c.color === setPick.color && !c.set && !c.special ? "on" : "off";
-                else if (mode === "paint") pickState = c.special ? "off" : paintCard === i ? "sel" : "on";
-                const can = mode === "sel" ? !!onSelect : pickState !== "off";
-                const click = () => {
-                  if (!can) return;
-                  if (mode === "set") toggleSetCard(i);
-                  else if (mode === "paint") paint.onCard(i);
-                  else onSelect(i);
-                };
-                return (
-                  <button key={`${i}-${c.special || c.value}${c.color || ""}`} type="button" className="hd-card"
-                    data-sel={isSel ? "true" : "false"} data-pick={pickState} data-set={c.set || undefined}
-                    aria-pressed={mode === "sel" ? isSel : pickState === "sel"} aria-label={`${c.value ?? c.special ?? ""} ${COLOR_TH[c.color] || ""}`}
-                    disabled={!can}
-                    style={{ left: `calc(50% + ${off * step}px)`, "--r": `${off * 5}deg`, "--y": `${Math.abs(off) * 4}px`, zIndex: isSel || pickState === "sel" ? 20 : i + 1 }}
-                    onClick={click}>
-                    <span className="hd-card-in">
-                      <Card value={c.value} color={c.color} special={c.special} size="md" />
-                      {c.set && <i className="hd-card-gem" aria-hidden="true" />}
-                    </span>
-                    {isSel && <i className="hd-card-mark" aria-hidden="true">⚔</i>}
-                    {pickState === "sel" && mode === "set" && <i className="hd-card-mark ok" aria-hidden="true">✓</i>}
-                  </button>
-                );
-              })}
-          {mode === "paint" && paintCard != null && list[paintCard] && (
-            <div className="dd-swatches hd-swatches" style={{ left: `calc(50% + ${(paintCard - (n - 1) / 2) * step}px)` }}>
-              {CARD_COLORS.map((col) => (
-                <button key={col} type="button" className={`dd-sw ${col}`} aria-label={COLOR_TH[col]} disabled={list[paintCard].color === col} onClick={() => paint.onColor(col)} />
-              ))}
-            </div>
-          )}
-        </div>
+        {cardsPortal ? createPortal(cardsEl, cardsPortal) : cardsEl}
 
         <div className="hd-strip">
           {mode === "set" ? (

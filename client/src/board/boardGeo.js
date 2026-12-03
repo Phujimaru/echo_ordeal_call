@@ -24,7 +24,8 @@ export const parseKey = (k) => String(k).split(",").map(Number);
 //                          ใช้กับของรอบนอก (ลายพื้น ต้นไม้ข้างกระดาน) ที่ไม่หมุนตามกระดาน
 //  ซูม/เลื่อนกล้อง (มุมใกล้) ไม่ยุ่งกับไฟล์นี้ — เป็นการขยายภาพ 2 มิติทั้งเฟรมใน computeView (cam)
 //  มุมกล้อง: ปกติ 32° (ผู้ใช้เลือก 2026-10-09 · เดิม 38°) · มุมมองจากด้านบน (bird's-eye) = 90° — setPitch() สลับได้ระหว่างเล่น
-export const PITCH_NORMAL = 32, PITCH_BIRD = 90;
+// มุมเอียงหลัก 50° แบบ SoV (UI_PLAN.md · ผู้ใช้เลือก A + มองบน D 2026-12-03 — เดิม 32°)
+export const PITCH_NORMAL = 50, PITCH_BIRD = 90;
 // สนาม Eos (กล้อง RTS — ผู้ใช้สั่ง 2026-11-09 "มุมก้มชัน/แบนเกินไป"): มุมต่ำกว่า เห็นไกลขึ้น
 export const PITCH_LOW = 26;
 let PITCH_DEG = PITCH_NORMAL, SN = 0, CS = 0, FOC0 = 0, FAR0 = 0;

@@ -352,10 +352,12 @@ function drawUnit(g, u, now, boxes) {
   if (UNIT_FRAME.piece3d) hexCoin(g, u, wx, wy, K, now);
   else if (u.inCar) { /* สนาม Eos: นั่งในรถ — ไม่มีฐานบนพื้น (รถวาดแทน · board/fodlan/stage6.js) */ }
   else {
+  // ฐานหินทรงกระบอก + แถบสีประจำตัว (ผู้ใช้ 2026-12-03: ปรับหมากได้ แต่ไม่เอาเสา)
   gEllipse(g, wx + 0.05, wy + 0.07, 0.36 * K, 0, 28); g.fillStyle = "rgba(0,0,0,.22)"; g.fill();
-  gEllipse(g, wx, wy, 0.32 * K, 0, 28); g.fillStyle = shadeHex(u.color, -0.25); g.fill();
-  gEllipse(g, wx, wy, 0.32 * K, 0.12, 28); g.fillStyle = u.color; g.fill();
-  g.strokeStyle = "rgba(255,255,255,.9)"; g.lineWidth = 2; g.stroke();
+  gEllipse(g, wx, wy, 0.32 * K, 0, 28); g.fillStyle = "#9a9386"; g.fill();
+  gEllipse(g, wx, wy, 0.32 * K, 0.05, 28); g.fillStyle = shadeHex(u.color, -0.15); g.fill();
+  gEllipse(g, wx, wy, 0.32 * K, 0.12, 28); g.fillStyle = "#ece8de"; g.fill();
+  g.strokeStyle = u.color; g.lineWidth = 3; g.stroke();
   if (u.isMe) {
     // ตัวเรา: วงทองคู่รอบฐาน
     g.strokeStyle = "#f0c868"; g.lineWidth = 2.5; gEllipse(g, wx, wy, 0.43 * K, 0.02, 32); g.stroke();
@@ -375,20 +377,18 @@ function drawUnit(g, u, now, boxes) {
   const hexR = s * 0.4 * K;
   // สนาม Eos มองจากด้านบน: หกเหลี่ยมวางตรงกลางช่องของตัวเอง (ไม่ลอยขึ้นไปทับช่องข้างบน — ผู้ใช้แจ้ง 2026-11-09)
   // นั่งในรถ (สนาม Eos — ผู้ใช้สั่ง 2026-11-09 "ให้เป็น 1 เดียวกับรถ ไม่ต้องมีขาหมาก"): รูปอยู่ระดับห้องโดยสาร ไม่ลอย
-  let hy = (UNIT_FRAME.uiPiece && pitchOf() >= 80 ? by : u.inCar ? by - s * 0.5 * K : by - s * 0.86 * K) + (u.isActor ? Math.sin(now / 280) * s * 0.04 : 0) - (u.hz || 0) * s * 0.85;
+  let hy = (UNIT_FRAME.uiPiece && pitchOf() >= 80 ? by : u.inCar ? by - s * 0.5 * K : by - s * (UNIT_FRAME.piece3d ? 0.86 : 0.66) * K) + (u.isActor ? Math.sin(now / 280) * s * 0.04 : 0) - (u.hz || 0) * s * 0.85;
   // ร่างรถ (รถบรรทุกเก่า / รถบรรทุก): รถทั้งคัน ไม่มีคนขี่ — ไม่มีเสา/หกเหลี่ยม เหลือหลอดพลังเหนือรถ · กล่องคลิกเท่ารูปรถ
   //  เฟรดดี้ ฟาซแบร์ (freddyFx.js): ภาพตัวเต็มแทนหมาก — ไม่มีเสา/หกเหลี่ยม เหมือนร่างรถ
   const tb = otRides(u) ? otTruck(g, u, now, wx, wy, (u.hz || 0) - OT_RIDE_Z) : hasStandee(u) ? (u.jbird ? drawPhoenixBird(g, u, now, wx, wy, u.hz || 0) : u.master ? drawMasterUnit(g, u, now, wx, wy, u.hz || 0) : isDinoStandee(u) ? drawDinoStandee(g, u, now, wx, wy, u.hz || 0) : drawStandee(g, u, now, wx, wy, u.hz || 0)) : null;
   if (tb) hy = tb.top - vitalHeight(u, UNIT_FRAME.uiK) - 4 * UNIT_FRAME.uiK - hexR * 0.87 - 4 * UNIT_FRAME.uiK;
-  const bm = g.createLinearGradient(0, hy, 0, P1[1]);
-  bm.addColorStop(0, hexA(u.color, 0.2)); bm.addColorStop(1, hexA(u.color, 0.9));
   if (UNIT_FRAME.piece3d && !u.fly && !tb) {
     // เสาโลหะทรงกลม (ด้านซ้ายสว่าง/ขวามืด) ตั้งจากกลางเหรียญถึงป้ายรูป
     const pw = Math.max(4, s * 0.05), sg = g.createLinearGradient(bx - pw / 2, 0, bx + pw / 2, 0);
     sg.addColorStop(0, "#f4f7fb"); sg.addColorStop(0.45, "#b9c3cf"); sg.addColorStop(1, "#5d6876");
     g.fillStyle = sg; g.fillRect(bx - pw / 2, hy, pw, P1[1] - hy);
     g.fillStyle = hexA(u.color, 0.55); g.fillRect(bx - pw / 2, hy, pw, (P1[1] - hy) * 0.35);
-  } else if (!u.fly && !tb && !u.inCar) { g.fillStyle = bm; g.fillRect(bx - 2.5, hy, 5, P1[1] - hy); } // fly = บินอยู่ (ปีกเขม่า) — ไม่มีแท่งต่อลงพื้น
+  } // ไม่มีเสา/ลำแสงต่อลงฐาน (ผู้ใช้ 2026-12-03) — รูปลอยเหนือฐานหิน
   if (u.isActor && !tb) {
     const gl = g.createRadialGradient(bx, hy, hexR * 0.6, bx, hy, hexR * 1.7);
     gl.addColorStop(0, "rgba(255,255,255,.35)"); gl.addColorStop(1, "rgba(255,255,255,0)");

@@ -23,6 +23,8 @@ import { socket } from "../socket";
 import { clickSound, playSfx } from "../audio";
 import { requestAttention } from "../attention";
 import { ForecastScreen, OrderCall, TurnCall } from "./BoardScenes";
+import BattleScene from "./BattleScene";
+const P5_HUD = () => typeof document !== "undefined" && document.documentElement.dataset.hud === "p5";
 import { faceStyle } from "./charFace";
 import { preloadIceArt } from "./iceFx";
 import { preloadGyroArt } from "./gyroFx";
@@ -916,7 +918,7 @@ export default function BoardStage({ state, me, onRtSelect, lowQ, vp, pick, onIn
       // ไก่ / นก (น้ำยาแปลงร่างของ Ophy — ใครก็ติดได้ · server/morph.js) ทับทุกภาพ · Ophy เอง = ภาพตัวเต็มแทนหมาก
       standee: !mk && p.morph === "chicken" ? "/characters/ophy/chicken.webp" : !mk && p.morph === "bird" ? "/characters/ophy/bird.webp"
         : !mk && p.ophy && (p.characterId || (p.character && p.character.id)) === "ophy" ? "/characters/ophy/standee.webp"
-        : !mk && p.joshua && p.joshua.bird ? "/characters/joshua_rosfield/phoenix.webp" : !mk && p.freddy ? p.freddy.standee || null : !mk && p.foxy ? p.foxy.standee || null : !mk && p.master ? p.master.standee || null : !mk && p.dino ? p.dino.standee || null : !mk && p.aizen ? p.aizen.standee || null : !mk && p.kim ? p.kim.standee || null : null, // ไอเซ็น มาโคโตะ: ไคจู/ร่างที่สิง/ออร์บ ดาร์ก · เฟรดดี้ / Master + ตัวอัญเชิญ / ดิเอโก้ อสูรกายดึกดำบรรพ์ (ร่างคน/ไดโนเสาร์ · ขี่ม้า = หกเหลี่ยม): ภาพตัวเต็มแทนหมาก
+        : !mk && p.joshua && p.joshua.bird ? "/characters/joshua_rosfield/phoenix.webp" : !mk && p.freddy ? p.freddy.standee || null : !mk && p.foxy ? p.foxy.standee || null : !mk && p.master ? p.master.standee || null : !mk && p.dino ? p.dino.standee || null : !mk && p.aizen ? p.aizen.standee || null : !mk && p.kim ? p.kim.standee || null : !mk && p.chaika ? "/characters/chaika/chaika_model.webp" : null, // ไจกะ ทราบัน: ภาพเต็มตัวพิงโลงศพ (ผู้ใช้สั่ง 2026-12-03) · ไอเซ็น มาโคโตะ: ไคจู/ร่างที่สิง/ออร์บ ดาร์ก · เฟรดดี้ / Master + ตัวอัญเชิญ / ดิเอโก้ อสูรกายดึกดำบรรพ์ (ร่างคน/ไดโนเสาร์ · ขี่ม้า = หกเหลี่ยม): ภาพตัวเต็มแทนหมาก
       // Bamboo-hatted Kim: ภาพยืนเป็นแผ่นเฟรม (frames × fps) · ท่าโดนตี / พุ่งตี / เดิน สลับภาพ (freddyFx.drawStandee)
       standeeAnim: !mk && p.kim && p.kim.standee ? { frames: p.kim.frames | 0, fps: p.kim.fps | 0, poses: p.kim.poses || null } : null,
       // ดิเอโก้ อสูรกายดึกดำบรรพ์ (dinoFx.js): ร่าง/ความบ้าคลั่ง · ไวรัสบนตัว (ใครก็ติดได้) · กำลังถูกควบคุมร่าง (server/possess.js)
@@ -1407,6 +1409,10 @@ export default function BoardStage({ state, me, onRtSelect, lowQ, vp, pick, onIn
 
       {/* ป้ายโบนัสในฉากตี (ฝั่งผู้ตี / ฝั่งเป้า) */}
       {phase === "ATTACKING" && state.attack && <AttackTags key={`tags-${state.attack.id}`} a={state.attack} byId={byId} />}
+      {/* ฉากต่อสู้เต็มจอแบบ SoV (UI_PLAN.md · ทุกครั้งที่ตีปกติใส่ผู้เล่น — เป้าเป็นของบนกระดาน/ป้อม = ไม่ตัดฉาก) · เฉพาะสกิน P5 · จอคอม */}
+      {phase === "ATTACKING" && state.attack && state.attack.byId && byId[state.attack.byId] && byId[state.attack.targetId] && P5_HUD() && (!vp || vp.w >= 768) && (
+        <BattleScene key={`bt-${state.attack.id}`} k={sk} a={state.attack} byId={byId} meId={me && me.id} area={state.board && state.board.area} />
+      )}
 
       {/* หน้าคาดการณ์ผลการตี (แทน HUD ทั้งจอ) */}
       {fcPlan && me && createPortal(

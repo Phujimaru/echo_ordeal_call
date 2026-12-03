@@ -40,6 +40,7 @@ const obv = require("./oberon_vortigern"); // โอเบรอน (วอร�
 const inui = require("./inui_takumi"); // อินุอิ ทาคุมิ: แปลงร่างครั้งแรกต่อเกม · คลิปอื่นเล่นทุกครั้ง
 const ZECT = ["daisuke", "yaguruma", "kagami", "tsurugi"].map((id) => require(`./${id}`)); // ไรเดอร์ ZECT (GRID_PLAN §7.28)
 const gil = require("./gilgamesh_fake"); // กิลกาเมช (Fake): ชัก EA / ตี EA ครั้งแรก / ประตูบาบิโลนครั้งแรก — ครั้งเดียวต่อเกม · EAชาร์จ ครั้งแรกเต็ม
+const chaika = require("./chaika"); // ไจกะ: ตั้งปืน + start ของกระสุน = ครั้งแรกของเกม · shoot ทุกครั้งที่ยิง · hit ทุกครั้งที่โดน (ผู้ใช้ 2026-12-03)
 const gray = require("./gray"); // เกรย์: รองโกมิเนียต intro (ตอนกด) / final (ตอนยิง) // ไรโด ฮิคารุ: ร่าง UltraLive 6 ร่าง / กิงกะ / สโตเรี่ยม / ท่าไม้ตาย 2 แบบ
 
 module.exports = function buildTransforms() {
@@ -281,6 +282,12 @@ module.exports = function buildTransforms() {
     [obv.CUT.lieCold]: { img: obv.IMG.lie, video: obv.VIDEO.lieCold, title: "", label: "", seconds: obv.CLIP_SEC, music: null, afterReveal: false, noIntro: true },
     [obv.CUT.field]: { img: obv.IMG.field, video: obv.VIDEO.field, title: "", label: "", seconds: obv.CLIP_SECS.field, music: null, afterReveal: false, noIntro: true },
     [obv.CUT.molt]: { img: obv.IMG.base, video: obv.VIDEO.molt, title: "", label: "", seconds: obv.CLIP_SECS.molt, music: null, afterReveal: false, noIntro: true },
+    // ไจกะ ทราบัน (GRID_PLAN §7.48) — ความยาวจริงปัดขึ้น (chaika.CLIP_SEC) · ไฟล์ผู้ใช้ ≤ 4.9 Mbps ไม่ต้องบีบ
+    ...Object.fromEntries(Object.keys(chaika.CLIP_SEC).map((k) => {
+      const [b, part] = k.split("_");
+      const title = k === "stance" ? "ประจำตำแหน่งกันโดะ" : chaika.BULLETS[b].name;
+      return [chaika.CUT[k], { img: k === "stance" ? chaika.IMG.basic : chaika.IMG.secondary, video: chaika.VIDEO[k], title, label: k === "stance" ? "ปล่อยสกิล" : part === "hit" ? "โดน" : "ยิง", seconds: chaika.CLIP_SEC[k], music: null, afterReveal: false, noIntro: part !== "start" && k !== "stance" }];
+    })),
     otUlt: { img: ot.IMG.skill3, video: ot.VIDEO.ult, title: "ข้าคือ...ออพติมัส ไพร์ม", label: "ปล่อยท่าไม้ตาย", seconds: 17.5, music: null, afterReveal: false },
   };
 };

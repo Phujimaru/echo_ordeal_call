@@ -74,7 +74,10 @@ function runSkill(id, tier, targets, opts = {}) {
   // การ์ดราชินี: ใช้สกิลไม่เสียแต้ม 1 ครั้ง — ใช้กับสกิลที่มีค่าใช้จ่ายเท่านั้น
   const blessFree = cost > 0 && (p.statuses.freecast || 0) > 0;
   if (blessFree) cost = 0;
-  if (p.skillPoints < cost) return;
+  // จ่ายส่วนหนึ่ง/ทั้งหมดด้วยเลือด (ฮุค bloodPay(engine, p, tier, cost, opts) → จำนวนแต้มที่จ่ายด้วยเลือด · ไจกะ: เจ้าหญิงแห่งจักรวรรดิที่ล่มสลาย)
+  //  หักจริงหลังผ่านทุกด่าน (payBlood) · ป่าพลาดเป้าคืนเฉพาะแต้ม
+  const blood = cost > 0 && hook && hook.bloodPay ? Math.max(0, Math.min(cost, Number(hook.bloodPay(engine, p, tier, cost, opts)) || 0)) : 0;
+  if (p.skillPoints < cost - blood) return;
 
   const st = skill.effect && !Array.isArray(skill.effect) && skill.effect.type === "status" ? skill.effect.status : null;
 
@@ -108,7 +111,8 @@ function runSkill(id, tier, targets, opts = {}) {
   const strikeCard = cardDeck.skillNeedsCard(p, tier, opts, targets);
   if (strikeCard && !((cardDeck.holderOf(p).cards || []).length)) return;
 
-  p.skillPoints -= cost;
+  p.skillPoints -= cost - blood;
+  if (blood > 0) combat.withEffectSource(null, () => hook.payBlood(engine, p, blood, tier));
   if (strikeCard) cardDeck.discardForAttack(p, Number.isInteger(opts.cardIndex) ? opts.cardIndex : undefined, "skill");
   // ใช้สกิลแล้วเดินไม่ได้อีก — ฮุค keepsMove = สกิลที่ใช้ก่อนเดินแล้วยังเดินได้ (Ice Spike: ธารน้ำแข็ง/หนามน้ำแข็ง ก่อนขยับ)
   if (!(hook && hook.keepsMove && hook.keepsMove(engine, p, tier, opts))) action.lockMove(p);
@@ -139,7 +143,7 @@ function runSkill(id, tier, targets, opts = {}) {
   // การเดินทาง (ป่าไม้ต้องสาป กลางวัน): สกิลที่เลือกศัตรูเป็นเป้าหมายพลาด 25% — คืนแต้ม (และการ์ดราชินี)
   //  แต่สิทธิ์ใช้สกิลของเทิร์นถูกใช้ไปแล้ว · แพทเทิร์นเดียวกับเหน็บชาด้านบน (ยังไม่มีผลใดลงไป)
   if (Journey.skillMisses(engine, p, targets)) {
-    p.skillPoints += cost;
+    p.skillPoints += cost - blood;
     if (blessFree) p.statuses.freecast = (p.statuses.freecast || 0) + 1;
     match.lastLog.push(`🌲 ป่าไม้ต้องสาป — ${skill.name} ของ ${p.name} พลาดเป้า! (ได้แต้มสกิลคืน ${cost})`);
     view.emitVisible("skillFlash", { name: `${skill.name} — พลาดเป้า (ป่าไม้ต้องสาป)`, img: skill.img || null, by: p.name, color: lobby.colorOf(p) }, p);

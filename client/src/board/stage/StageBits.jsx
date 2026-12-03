@@ -32,6 +32,9 @@ export function UpNext({ ids, byId, me, show }) {
     <div className="bs-queue" data-show={show ? "true" : "false"} aria-hidden="true">
       {rows.map(({ id, p, slot }) => (
         <div key={id} className="bs-q" data-out={slot < 0 ? "true" : "false"} style={{ "--slot": slot, "--bs-c": p.color || "#7fb8e6" }}>
+          {/* เลขลำดับ + แต้มความเร็ว — แสดงเฉพาะสกิน P5 (hudP5.css) */}
+          <i className="bs-q-n">{slot >= 0 ? slot + 2 : ""}</i>
+          {Number.isFinite(p.score) && <em className="bs-q-spd">{p.score}</em>}
           <div className="bs-q-plate"><b>{me && sameSide(p, me) ? "คุณ" : p.name}</b></div>
           <div className="bs-q-hexw">
             <div className="bs-actor-frame" />

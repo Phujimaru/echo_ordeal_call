@@ -418,6 +418,11 @@ io.on('connection', (socket) => {
   onUnitEvent(socket, 'charAction', combatOnly((id, { key, tile, cardIndex } = {}) => {
     const p = match.players[id];
     if (key === 'colonyJump') { Colony.jump(id); return; } // สนาม Colony: ปุ่มกระโดด (ทุกตัวละคร)
+    if (key === 'shipCannon') { // ด่าน Origin IV: ปืนใหญ่บนเรือ (server/originShip.js · ทุกตัวละคร)
+      const st = tile && Number.isInteger(tile.x) && Number.isInteger(tile.y) ? { x: tile.x, y: tile.y } : null;
+      if (p) combat.withEffectSource(p, () => require('./originShip').fire(id, st));
+      return;
+    }
     if (typeof key === 'string' && key.startsWith('fd:')) { // Fodlan: ปุ่มกิมมิกของด่าน (server/fodlan/stageN.js charAction)
       const ft = tile && Number.isInteger(tile.x) && Number.isInteger(tile.y) ? { x: tile.x, y: tile.y } : null;
       require('./fodlan').charAction(id, key, ft);

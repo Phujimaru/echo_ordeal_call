@@ -1,0 +1,185 @@
+/* แผงตัวเราแนว Persona 5 (PersonaPanel) — สีทึบซ้อนชั้น ไม่มีแสงเรือง/โปร่งใส
+   สี: หมึก #10213f · ขาว · ฟ้าไฟฟ้า #3ec5ff · ม่วงแต้มสกิล #b48cff · หน่วยฐาน 520×300 (ขยายตาม --hud-k ของ .hud-left) */
+.p5 {
+  --ink: #10213f;
+  --ink2: #24406e;
+  --sky: #3ec5ff;
+  --skyd: #1d8fd8;
+  --vio: #b48cff;
+  --hp: #ff4d66;
+  /* โหมดสว่าง (ค่าเริ่ม): แผ่นขาว เงาหมึก ตัวหมึก · โหมดมืด: ดูท้ายไฟล์ */
+  --slab: #fbfdff; --slab-line: #e6eef7; --slab-back: var(--ink);
+  --txt: var(--ink); --sub: var(--skyd); --vio-t: #7a4cc9;
+  --off: #d5e0ec; --off-b: #b9c8da; --rim: var(--ink);
+  --bar-on: var(--hp); --bar-in: transparent;
+  position: relative;
+  width: 520px;
+  height: 300px;
+  font-family: Kanit, "Chakra Petch", sans-serif;
+  color: #fff;
+  user-select: none;
+}
+.p5 button { font: inherit; color: inherit; border: 0; padding: 0; background: none; cursor: pointer; }
+.p5 .num, .p5-hp-n, .p5-hp-max, .p5-ar-n, .p5-ar-max, .p5-sp-n, .p5-card b, .p5-total b, .p5-res-tag b, .p5-res-tag small, .p5-gold b {
+  font-family: "Chakra Petch", Kanit, sans-serif; font-style: italic; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+
+/* ---------- แผ่นพื้น ---------- */
+.p5-slab-back, .p5-slab {
+  position: absolute; left: 6px; bottom: 6px; width: 452px; height: 174px;
+  clip-path: polygon(0 18%, 58% 0, 100% 10%, 95% 58%, 100% 100%, 3% 92%);
+  transform: rotate(-4deg); transform-origin: 0 100%;
+}
+.p5-slab-back { background: var(--slab-back); translate: 12px 9px; }
+.p5-slab { background: var(--slab); }
+.p5-slab::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(-60deg, transparent 0 9px, var(--slab-line) 9px 10px); }
+
+/* ---------- มือการ์ด ---------- */
+.p5-hand { position: absolute; left: 318px; top: 36px; width: 0; height: 0; }
+.p5-card {
+  position: absolute; left: -27px; top: 0; width: 54px; height: 78px;
+  display: grid; place-items: center;
+  background: var(--fill); color: var(--ink);
+  border: 3px solid #fff; box-shadow: 4px 4px 0 var(--ink);
+  transform: translateX(calc(var(--i) * 34px)) translateY(calc(var(--i) * var(--i) * 3px)) rotate(calc(var(--i) * 8deg + 4deg));
+  transform-origin: 50% 120%;
+  transition: transform .25s cubic-bezier(.2,.9,.3,1.3);
+}
+.p5-card b { color: var(--ink); font-size: 36px; line-height: 1; transform: skewX(-8deg); }
+.p5-card:hover { z-index: 2; transform: translateX(calc(var(--i) * 34px)) translateY(-18px) rotate(calc(var(--i) * 8deg + 4deg)); }
+.p5-total {
+  position: absolute; left: 92px; top: 10px; min-width: 46px; height: 34px; padding: 0 8px; display: grid; place-items: center;
+  background: #fff; box-shadow: 4px 4px 0 var(--sky); transform: rotate(-8deg) skewX(-10deg);
+}
+.p5-total b { color: var(--ink); font-size: 26px; line-height: 1; transform: skewX(10deg); }
+
+/* ---------- รูปตัวละคร: กรอบหกเหลี่ยมตั้ง (ผู้ใช้เลือกจาก 4 แบบ 2026-12-03) ---------- */
+.p5 { --pf-clip: polygon(50% 0, 100% 23%, 100% 77%, 50% 100%, 0 77%, 0 23%); --pf-shadow: var(--pf-clip); --pf-rot: -4deg; --pf-srot: 0deg; --pf-sx: 10px; --pf-sy: 8px; --pf-w: 190px; --pf-h: 218px; }
+.p5-portrait { position: absolute; left: 14px; bottom: 34px; width: var(--pf-w); height: var(--pf-h); transform: rotate(var(--pf-rot)); }
+.p5-portrait > span { position: absolute; inset: 0; clip-path: var(--pf-clip); }
+.p5 .p5-portrait > .p5-portrait-shadow { clip-path: var(--pf-shadow); background: var(--sky); translate: var(--pf-sx) var(--pf-sy); rotate: var(--pf-srot); }
+.p5-portrait-rim { background: var(--rim); }
+.p5-portrait-img { inset: 7px !important; background: var(--ink2); overflow: hidden; }
+.p5-portrait-img > div { width: 100%; height: 100%; }
+.p5-portrait-img img { object-position: 50% 14%; transform: scale(1.18); transform-origin: 50% 20%; transition: transform .3s ease; }
+.p5-portrait:hover .p5-portrait-img img { transform: scale(1.24); }
+.p5-portrait:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+
+/* ---------- เหรียญ (มุมซ้ายล่างของแผ่นพื้น ใต้รูป · รองรับ 3 หลัก — ผู้ใช้ 2026-12-03) ---------- */
+.p5 .p5-gold { font-style: normal;
+  position: absolute; left: 28px; bottom: 22px; z-index: 2; height: 28px; padding: 0 10px 0 6px; display: flex; align-items: center; gap: 5px;
+  background: var(--ink); box-shadow: inset 0 0 0 2px #f0c868; transform: rotate(-4deg) skewX(-12deg);
+}
+.p5-gold > * { transform: skewX(12deg); }
+.p5-gold b { min-width: 3ch; text-align: center; font-size: 19px; line-height: 1; color: #ffd65a; }
+
+/* ---------- สถานะ ---------- */
+/* เรียงเป็นแนวเฉียงขึ้นขวา ขนานขอบบนซ้ายของหกเหลี่ยม ระยะเท่ากัน ห่างขอบเท่ากัน (คำนวณจากรูปทรงกรอบ — ผู้ใช้ 2026-12-03) */
+.p5 .p5-status { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.p5-status > span { position: absolute; }
+.p5-status-ico {
+  width: 34px; height: 34px; display: grid; place-items: center; font-size: 17px; line-height: 1;
+  background: #fff; color: var(--ink); border: 3px solid var(--ink); border-radius: 50%; box-shadow: 3px 3px 0 var(--tone, var(--sky));
+  font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", Kanit, sans-serif;
+}
+.p5-status > span:nth-child(1) { left: -4px; top: 62px; }
+.p5-status > span:nth-child(2) { left: 30px; top: 41px; }
+.p5-status > span:nth-child(3) { left: 64px; top: 19px; }
+.p5 .p5-status-more { left: 96px; top: 10px; padding: 0 6px; background: var(--ink); color: #fff; font: 700 13px/20px "Chakra Petch", sans-serif; }
+
+/* ---------- ชื่อ: ป้ายหมึกหัวลูกศร ขอบขาว + เงาฟ้าเยื้อง ---------- */
+.p5 .p5-name { position: absolute; left: 190px; top: 122px; transform: rotate(-6deg); transform-origin: 0 100%; transition: transform .2s ease; }
+.p5-name > i { position: absolute; inset: 0; clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 50%, calc(100% - 20px) 100%, 0 100%, 10px 50%); }
+.p5-name-back { background: var(--sky); translate: 7px 6px; }
+.p5-name-rim { background: #fff; }
+.p5-name > span {
+  position: relative; display: block; margin: 3px; padding: 4px 34px 6px 24px; background: var(--ink);
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 50%, calc(100% - 18px) 100%, 0 100%, 9px 50%);
+  font-weight: 800; font-size: 22px; line-height: 1.2; color: #fff; white-space: nowrap;
+}
+.p5-name > span::after { content: ""; position: absolute; left: 24px; right: 40px; bottom: 5px; height: 3px; background: var(--sky); transform: skewX(-30deg); }
+.p5 .p5-name:hover { transform: rotate(-6deg) translateY(-2px); }
+
+/* ---------- พลังชีวิต ---------- */
+.p5-hp { position: absolute; left: 228px; top: 158px; display: flex; align-items: baseline; transform: rotate(-4deg); }
+.p5-hp-k { font: italic 700 17px/1 "Chakra Petch", sans-serif; color: var(--sub); margin-right: 6px; }
+.p5-hp-n { font-size: 66px; line-height: .9; color: var(--txt); text-shadow: 3px 3px 0 var(--hp); }
+.p5-hp-max { font-size: 22px; color: var(--sub); margin-left: 2px; }
+.p5[data-low="true"] .p5-hp-n { color: var(--hp); text-shadow: 4px 4px 0 var(--txt); animation: p5Shake .5s ease-in-out infinite; }
+@keyframes p5Shake { 0%, 100% { translate: 0 0; } 25% { translate: -2px 1px; } 75% { translate: 2px -1px; } }
+.p5-hpbar {
+  position: absolute; left: 226px; top: 226px; width: 200px; height: 13px; display: grid; gap: 3px;
+  grid-template-columns: repeat(var(--cells), minmax(0, 1fr)); transform: rotate(-4deg);
+}
+.p5-hpbar > span { background: var(--off); transform: skewX(-24deg); }
+.p5-hpbar > span[data-on="true"] { background: var(--bar-on); box-shadow: inset 0 -4px 0 var(--bar-in); }
+.p5-hpbar > span[data-temp="true"] { background: #ffd65a; }
+
+/* ---------- เกราะ ---------- */
+.p5-ar { position: absolute; left: 348px; top: 168px; display: flex; align-items: center; transform: rotate(-4deg); }
+.p5-ar svg { width: 30px; height: 33px; margin-right: 4px; }
+.p5-ar svg path { fill: var(--sky); stroke: var(--txt); stroke-width: 2.5; stroke-linejoin: round; }
+.p5-ar-n { font-size: 34px; line-height: 1; color: var(--txt); }
+.p5-ar-max { font-size: 16px; color: var(--sub); margin-left: 1px; }
+
+/* ---------- แต้มสกิล ---------- */
+.p5-sp { position: absolute; left: 226px; top: 246px; display: flex; align-items: center; gap: 7px; transform: rotate(-4deg); }
+.p5-sp-k { font: italic 700 15px/1 "Chakra Petch", sans-serif; color: var(--vio-t); }
+.p5-sp-gems { display: flex; gap: 4px; }
+.p5-sp-gems > i { width: 11px; height: 11px; transform: rotate(45deg); background: var(--off); border: 1.5px solid var(--off-b); }
+.p5-sp-gems > i[data-on="true"] { background: var(--vio); border-color: var(--txt); }
+.p5-sp-n { font-size: 20px; line-height: 1; color: var(--txt); }
+
+/* ---------- สถานะเฉพาะตัวละคร ---------- */
+.p5-res { position: absolute; left: 432px; top: 132px; }
+.p5-res-tag {
+  position: absolute; top: calc(var(--i) * 42px); left: calc(var(--i) * 10px);
+  height: 34px; min-width: 92px; padding: 0 12px 0 10px; display: flex; align-items: center; gap: 6px;
+  background: #fff; color: var(--ink); box-shadow: 4px 4px 0 var(--ink), inset 6px 0 0 var(--tone, var(--sky));
+  transform: rotate(-4deg) skewX(-12deg);
+}
+.p5-res-tag > * { transform: skewX(12deg); }
+.p5-res-tag i { font-style: normal; font-size: 16px; margin-left: 4px; font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", Kanit, sans-serif; }
+.p5-res-tag b { font-size: 22px; line-height: 1; margin-left: auto; }
+.p5-res-tag small { font-size: 13px; color: #4a6390; }
+
+
+/* ---------- โหมดมืด (ปุ่มพระจันทร์ · <html data-ui="dark">): แผ่นหมึก ตัวขาว เงาฟ้า ---------- */
+:root[data-ui="dark"] .p5 {
+  --slab: #10213f; --slab-line: #16294d; --slab-back: var(--sky);
+  --txt: #fff; --sub: var(--sky); --vio-t: var(--vio);
+  --off: #24406e; --off-b: #3b5788; --rim: #fff;
+  --bar-on: #fff; --bar-in: var(--hp);
+}
+
+/* ---------- พัดการ์ด = ปุ่มกางเมนูมือการ์ด (HandDock) เหนือแผง (ผู้ใช้ 2026-12-03) ---------- */
+.p5 .p5-hand { border: 0; padding: 0; background: none; cursor: pointer; z-index: 3; }
+.p5 .p5-hand:disabled { cursor: default; }
+.p5 .p5-hand:not(:disabled):hover .p5-card { transform: translateX(calc(var(--i) * 38px)) translateY(-10px) rotate(calc(var(--i) * 9deg + 4deg)); }
+/* กางเมนูแล้ว: พัดยุบลงหลบ (ไพ่อยู่ในเมนูแทน — ไม่โชว์ซ้ำ ผู้ใช้ 2026-12-03) · ป้ายผลรวมค้างไว้เป็นปุ่มหุบ */
+.p5 .p5-card { transition: transform .25s cubic-bezier(.2,.9,.3,1.3), opacity .18s; }
+.p5 .p5-hand[aria-expanded="true"] .p5-card { opacity: 0; transform: translateX(calc(var(--i) * 10px)) translateY(40px) rotate(0deg) scale(.6); pointer-events: none; }
+.p5 .p5-hand[aria-expanded="true"] .p5-total { background: var(--p5-red, #ff4d66); box-shadow: 4px 4px 0 var(--ink); }
+.p5 .p5-hand[aria-expanded="true"] .p5-total b { color: #fff; }
+.p5 .hand-pop {
+  position: absolute; left: 196px; top: -52px; z-index: 30;
+  transform: translateY(-100%) translateY(24px) scale(.94); transform-origin: 170px 100%; opacity: 0; visibility: hidden; pointer-events: none;
+  filter: drop-shadow(6px 6px 0 var(--sky));
+  transition: transform .2s cubic-bezier(.2,.9,.3,1.2), opacity .14s, visibility 0s .2s;
+}
+.p5 .hand-pop[data-open="true"] { transform: translateY(-100%); opacity: 1; visibility: visible; pointer-events: auto; transition: transform .22s cubic-bezier(.2,.9,.3,1.2), opacity .14s; }
+/* หางชี้ลงหาพัด */
+.p5 .hand-pop::after { content: ""; position: absolute; right: 40px; bottom: -16px; width: 34px; height: 18px; background: var(--p5-on, #10213f); clip-path: polygon(0 0, 100% 0, 40% 100%); }
+
+/* ---------- ไพ่จริงบนแผง (HandDock portal · ผู้ใช้ 2026-12-03 "การ์ดที่กางออกต้องหาย แล้วมารวมกับการ์ดบนแผงแทน") ---------- */
+.p5 .p5-hand-live { left: 206px; top: -34px; width: auto; height: auto; display: flex; align-items: flex-start; gap: 10px; z-index: 4; }
+.p5 .p5-slot { position: relative; }
+.p5 .p5-slot .hd-cards { height: 100px; }
+.p5 .p5-hand-live button.p5-total { position: relative; left: auto; top: 22px; border: 0; cursor: pointer; flex: none; background: #fff; padding: 0 8px; }
+.p5 .p5-hand-live .p5-total:hover { transform: rotate(-8deg) skewX(-10deg) translateY(-2px); }
+.p5 .p5-hand-live[data-open="true"] button.p5-total { background: var(--p5-red, #ff4d66); box-shadow: 4px 4px 0 var(--ink); }
+.p5 .p5-hand-live[data-open="true"] .p5-total b { color: #fff; }
+/* เมนูกาง = แถบเดียวใต้ไพ่ เหนือป้ายชื่อ (ผู้ใช้ 2026-12-03) · ไพ่ยกขึ้นเว้นที่ให้แถบ */
+.p5 .p5-hand-live { top: -70px; }
+.p5 .hand-pop { left: 204px; top: 64px; transform: translateY(-6px); transform-origin: left top; }
+.p5 .hand-pop[data-open="true"] { transform: none; }

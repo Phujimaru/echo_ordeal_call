@@ -46,6 +46,13 @@ const FILES = {
   amb_6_night: "/journey/sfx/amb_6_night.m4a",
   amb_7_day: "/journey/sfx/amb_7_day.m4a",
   amb_7_night: "/journey/sfx/amb_7_night.m4a",
+  // เสียงแทรกเป็นครั้งคราวใต้ลูปบรรยากาศ (สังเคราะห์ด้วย ffmpeg 2026-12-03 — ยังไม่ได้ฟังจริง)
+  acc_3_creak: "/journey/sfx/acc_3_creak.m4a",
+  acc_3_owl: "/journey/sfx/acc_3_owl.m4a",
+  acc_5_wind: "/journey/sfx/acc_5_wind.m4a",
+  acc_6_crack: "/journey/sfx/acc_6_crack.m4a",
+  acc_6_wind: "/journey/sfx/acc_6_wind.m4a",
+  acc_7_lava: "/journey/sfx/acc_7_lava.m4a",
   jr_gift: "/journey/sfx/jr_gift.m4a", jr_toll: "/journey/sfx/jr_toll.m4a", jr_heat: "/journey/sfx/jr_heat.m4a", jr_burn: "/journey/sfx/jr_burn.m4a",
   // โหมด Fodlan (GRID_PLAN §8.5 · ไฟล์จากผู้ใช้ 2026-10-27): เพลงต่อด่าน · _wx = ตอนเกิดสภาพอากาศ (ด่าน V = ออร่า)
   //  เริ่มเล่นตอนฉากเข้าด่าน (fodlan/fodlanFlight.js · FodlanTravel.jsx) · เสียงบรรยากาศแยกอยู่ fodlan/fodlanAudio.js
@@ -673,6 +680,9 @@ const FILES = {
   obv_theme: "/characters/oberon_vortigern/theme.mp3",
   // Mixkit เน้นเบส (.claude/plans/oberon-sfx-sources.md · -14 LUFS)
   ...Object.fromEntries(["scythe_on", "scrap", "vesper_on", "vesper_off", "vesper_die", "twilight", "rot", "release"].map((k) => [`obv_${k}`, `/characters/oberon_vortigern/sfx/obv_${k}.mp3`])),
+  // ไจกะ ทราบัน: Mixkit (ใช้ฟรี ไม่ต้องให้เครดิต · -16 LUFS) — shot = "Gun explosion with long echo" (1700) · load = "Shotgun long pump" (1666) ·
+  //  bipod = "Handgun movement" (1668) · bipod_off = "Handgun click" (1660) · craft = "Scary wooden door opening" (190) — เล่นเฉพาะตอนไม่มีคลิป · ยังไม่มีคนฟัง
+  ...Object.fromEntries(["shot", "load", "bipod", "bipod_off", "craft"].map((k) => [`chaika_${k}`, `/characters/chaika/sfx/chaika_${k}.mp3`])),
   // เอมิยะ คริซุงุ: kiri_alter = time_altersong ของผู้ใช้ (ตลอด Time Alter) · smg/smoke/place สังเคราะห์ด้วย ffmpeg — ยังไม่มีคนฟัง
   kiri_alter: "/characters/emiya_kiritsugu/kiri_alter_theme.m4a",
   kiri_smg: "/characters/emiya_kiritsugu/sfx/kiri_smg.mp3",
@@ -769,7 +779,8 @@ const FILES = {
   ui_tick: "/effect_sound/ui/tick.ogg",
   trun_change: "/effect_sound/trun_change.wav",
   attack: "/effect_sound/attack.wav",
-  death_boom: "/effect_sound/death_boom.mp3", // ตกรอบบนกระดาน: ระเบิด (Mixkit ฟรี — Fire spell with explosion)
+  death_boom: "/effect_sound/death_boom.mp3", // (เลิกใช้ 2026-12-03 — แทนด้วย death_pipe) ตกรอบบนกระดาน: ระเบิด (Mixkit ฟรี — Fire spell with explosion)
+  death_pipe: "/effect_sound/death_pipe.mp3", // ตกรอบบนกระดาน: เสียงท่อเหล็กตก (ไฟล์จากผู้ใช้ 2026-12-03 — ผู้ใช้สั่ง "ให้ดังๆ" · ดันที่ตัวไฟล์ -8.9 LUFS + limiter · เอฟเฟกต์อื่น -14)
   notificate: "/effect_sound/notificate.mp3", // ฉากตาเดินของคนอื่น (ระบบกระดาน)
   notificate_mine: "/effect_sound/notificate_mine.mp3", // ฉากตาเดินของเรา (ระบบกระดาน)
 };
@@ -1311,10 +1322,30 @@ function fadeAudio(a, to, ms, done) {
     if (k >= 1) { clearInterval(a._ambFade); a._ambFade = null; if (done) done(); }
   }, 50);
 }
+// เสียงแทรกตามด่าน (สุ่มทุก 8–18 วิ เบากว่าลูป) — ป่าต้องสาป: กิ่งไม้ลั่น / นกฮูก(คืน) · ทะเลทราย: ลมทราย · น้ำแข็ง: น้ำแข็งแตก/ลม · จุดสิ้นสุด: ลาวาปุด
+const AMB_ACCENTS = {
+  amb_3_day: ["acc_3_creak"], amb_3_night: ["acc_3_creak", "acc_3_owl", "acc_3_owl"],
+  amb_5_day: ["acc_5_wind"], amb_5_night: ["acc_5_wind"],
+  amb_6_day: ["acc_6_crack", "acc_6_wind"], amb_6_night: ["acc_6_crack", "acc_6_wind"],
+  amb_7_day: ["acc_7_lava"], amb_7_night: ["acc_7_lava"],
+};
+let accTimer = null;
+function scheduleAccent() {
+  clearTimeout(accTimer); accTimer = null;
+  const list = ambName && AMB_ACCENTS[ambName];
+  if (!list) return;
+  accTimer = setTimeout(() => {
+    const cur = ambName && AMB_ACCENTS[ambName];
+    if (!cur) return;
+    if (!isMusicSuspended()) playSfx(cur[Math.floor(Math.random() * cur.length)], { gain: 0.35 });
+    scheduleAccent();
+  }, 8000 + Math.random() * 10000);
+}
 export function setAmbient(name) {
   const next = name && FILES[name] ? name : null;
   if (next === ambName) return;
   ambName = next;
+  scheduleAccent();
   const old = amb;
   amb = null;
   if (old) fadeAudio(old, 0, AMB_FADE, () => { old.pause(); old.src = ""; });

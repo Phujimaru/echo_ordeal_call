@@ -1552,7 +1552,21 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 - **แปลงร่างข้ามตัวละครกลางเกม** (ลอกคราบ ฤดูร้อน → วอร์ติเกิร์น): ตั้ง `p.characterId` ใหม่ + สถานะ/ฮุค `resetCombat` ใหม่ · Echo ที่สวมอยู่ = แก้ `p.echoQ.mimic` ตาม · ฮุค `resetCombat` ถูกเรียกกับทุกคน — **ห้ามสร้างอ็อบเจกต์ `{ mounted, horseHp }` ให้คนอื่น** (Eos `eosRide.onHorse` สแกนทุกฟิลด์ = ขี่โชโกโบะไม่ได้)
 - client: ธีม `board/oberonTheme.js` (area 90 — ภาพ `characters/oberon_vortigern/abyss_bg.webp` จาก `.claude/plans/oberon-abyss-bg.py` (อุโมงค์ชั้นหิน "คล้ายตัวเอง" รอบหลุม) · `animBack` วาด 2 ชั้นซูม 1/q + หมุน ROT_STEP ไขว้กัน = พุ่งเข้าหลุมไม่มีรอยต่อ · กระดานโปร่ง (`base` ว่าง · ช่องจาง) · ฝุ่นเกลียว `ambient` · แก้ q/ROT_STEP/ตำแหน่งหลุมต้องแก้ทั้งสคริปต์และ `BG` ในธีม) · เอฟเฟกต์ `board/oberonFx.js` (socket `oberonFx` → `useBoardEventFx` · ท่าตี `obvScythe`/`obvCharge` ใน STYLE_MS) · Vesper ใต้หมาก `oberonVesper` (`units[].obv`) · หน้าทดสอบ `?board=1&oberon=1&area=90` (`window.__obvFx(kind)` · `window.__obvSlow = N` เล่นช้า)
 
-## 70. ทอยลูกเต๋าแข่ง / Poise / ห้ามรับการ์ดเฉพาะเทิร์น / หมากภาพท่าทางเป็นแผ่นเฟรม (Bamboo-hatted Kim `characters/bamboo_kim.js` · GRID_PLAN §7.47)
+## ปืนใหญ่บนเรือ ด่าน Origin IV (server/originShip.js · 2026-12-03)
+- เรือ = ช่อง `wreck` 2×2 กลางด่าน IV (ช่องกีดขวางเท่าเดิม · client วาดเป็นเรือใบลำเดียว `boardProps.drawBigShip`)
+- ยืนติดเรือ → ปุ่ม HUD `shipCannon` "ยิงปืนใหญ่" (view.js actions · socket charAction) ใช้แทนการตีของตา → เลือกช่องในแนวยิง
+- แนวยิง = ช่องเรือแต่ละช่อง × ทิศที่ไม่ใช่เรือ ไกล 7 (หยุดที่สิ่งกีดขวาง) · ทุกคนในแนว (ยกเว้นคนยิง) ดาเมจ 3 ลงเกราะก่อน + กระเด็น 1 · หลบได้ (หลบหลีก/ช่องกำบัง)
+- กราบ (ทิศ) ที่ยิงแล้วบรรจุใหม่ 2 เทิร์น (`match.originShip.cd`) · ตัวเลขเดียวกับปืนใหญ่ Nautilus ชั้น 2 (ผู้ใช้เลือก)
+- เฉพาะ `match.world === "earth"` + area 4 · ฉาก = socket `shipFx` → client `board/shipFx.js` · เทสต์ `tests/origin-ship-cannon.test.js`
+
+## 70. จ่ายสกิลด้วยเลือด / มองไม่เห็นเฉพาะคน / เผยทุกคนที่ซ่อน / กระสุนแทนตีปกติ (ไจกะ ทราบัน `characters/chaika.js` · GRID_PLAN §7.48)
+- **จ่ายด้วยเลือด** (ฮุคกลางใน `skills.useSkill`): `bloodPay(engine, p, tier, cost, opts)` → จำนวนแต้มที่จ่ายด้วยเลือด (0 = ปกติ) · ด่านแต้มเช็ค `cost − blood` · หักจริงหลังผ่านทุกด่านด้วย `payBlood(engine, p, n, tier)` (ใต้ `withEffectSource(null)`) · ป่าพลาดเป้าคืนเฉพาะแต้ม · ตัวเลือกที่จ่ายด้วยเลือดได้ส่ง `choices[].payable` → client `choiceOk` ไม่เช็คแต้ม
+- **มองไม่เห็นเฉพาะคน**: ฮุค broadcast `blindsViewer(engine, viewer, target)` → true = viewer มองไม่เห็น target (หลังเช็คทีมใน `visibility.hiddenFromOne`) · ไจกะ: ดีบัฟ `chaikaBlind` (+ `viewer.chaikaBlindBy`) ซ่อนไจกะและทีม
+- **เผยทุกคนที่ซ่อน**: ฮุค broadcast `exposesAll(engine, viewer, target)` → true = เห็น (ทะลุล่องหน/หายตัว/พุ่ม/หมอก · ชั้นมิติยังบัง) · ไจกะ: `flareRound === roundNumber`
+- **กระสุนแทนตีปกติ**: `attackBaseOverride` (ดาเมจกระสุน แทนพลังโจมตีพื้นฐาน 1 · บัฟอื่นบวกต่อ) · `attackElement` · `beforeStrikeHit` (Boiler แปะไฟก่อน) · `onStrikeLanded` ผล · `afterBoardAttack` ใช้กระสุน + ผลหลังฉาก (ผลัก/ฟื้น) · `preAttackClip` คิวคลิป hit ไว้หลังฉากยิง แล้วคืนคลิป shoot (`preAttackClip` คืน array ได้แล้ว = หลายคลิปก่อนฉาก)
+- คลิปครั้งเดียวต่อเกม: จดที่ `p.chaikaSeen` (นอก `p.chaika` — ฟื้นคืนชีพไม่เล่นซ้ำ) · เหตุการณ์ `chaikaFx` ส่ง `clip` ให้ client เล่นเสียงเฉพาะตอนไม่มีคลิป
+
+## 71. ทอยลูกเต๋าแข่ง / Poise / ห้ามรับการ์ดเฉพาะเทิร์น / หมากภาพท่าทางเป็นแผ่นเฟรม (Bamboo-hatted Kim `characters/bamboo_kim.js` · GRID_PLAN §7.47)
 - **ทอยแข่ง** (`clash(engine, p, foe, mod)` ในโมดูล — ยังไม่ใช่ระบบกลาง): d20 + mod vs d20 · เสมอทอยใหม่ · สุ่มผ่าน `DICE.d20/heads` (เทสต์แทนค่าได้)
 - **ฮุคกลางใหม่ `blocksTakeCard(p)`** → true = รับการ์ดตอนจบตาไม่ได้ (`deck.canTake` · เทียบ `nodraw` แต่ไม่ใช่สถานะ ต้านไม่ได้)
 - **หมากภาพท่าทาง**: state `kim.standee` + BoardStage `standeeAnim { frames, fps, poses: { hit, atk, move } }` → `freddyFx.drawStandee` ตัดแผ่นเฟรมแนวนอน · โดนตี (`u.hitT` < 450 ms) > พุ่ง/ตี (`u.ox/oy` เลื่อน) > เดิน > ยืน · ตัวอื่นใช้ซ้ำได้แค่ส่ง `standeeAnim`

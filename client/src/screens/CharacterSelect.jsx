@@ -29,21 +29,24 @@ const REDUCED = typeof matchMedia === "function" && matchMedia("(prefers-reduced
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const mix = (a, b, e) => a + (b - a) * e;
 
-const DIFFICULTY_GROUPS = [
-  { key: "easy", label: "ง่าย", color: "#2E9E4B", order: ["muimi", "sliver_bullet", "sora_otosumi", "kira", "daisuke", "yaguruma", "kagami", "tsurugi", "aizen_makoto", "kenzo_suga"] },
-  { key: "medium", label: "กลาง", color: "#E5B33B", order: ["oberon_summer", "raido_hikaru", "gray", "fern", "old_truck", "giorno_giovanna", "dio_brando", "inui_takumi", "emiya_kiritsugu", "midoriya_izuku", "armstrong"] },
-  { key: "hard", label: "ยาก", color: "#C0392B", order: ["ice_spike", "kate", "gyro_zeppeli", "diego_alt", "emiya_shirou", "kensaki_kazuma", "roland", "kurenai_otoya", "kusakabe_shinra", "magna", "ophy"] },
-  { key: "fun", label: "เอาฮา", color: "#9B4F96", order: ["yuki_makoto", "freddy_fazbear", "foxy", "yugi_muto"] },
-  { key: "special", label: "พิเศษ", color: "#0e7490", order: ["echo", "yuna", "funny_valentine", "celine", "trafalgar_law", "arjuna", "naruhodo_ryuichi", "vergil"] },
-  { key: "calamity", label: "มหันตภัย", color: "#7A0010", order: ["ryougi", "gilgamesh_fake"] },
-  { key: "boss", label: "Boss", color: "#3F6E1E", order: ["master", "joshua_rosfield"] },
+// หมวดหน้าเลือกตัว = เผ่าพันธุ์ (ผู้ใช้สั่ง 2026-12-03 แทนระดับความยาก) — เผ่ามาจาก characters/_race.js ผ่าน roster.race
+//  order = ลำดับในวง (ตัวที่ไม่อยู่ใน order ต่อท้าย)
+const RACE_GROUPS = [
+  { key: "human", label: "มนุษย์", color: "#3d8bd9", order: ["ophy", "muimi", "sliver_bullet", "sora_otosumi", "raido_hikaru", "yuna", "fern", "kate", "giorno_giovanna", "midoriya_izuku", "emiya_shirou", "emiya_kiritsugu", "roland", "magna", "kusakabe_shinra", "trafalgar_law", "naruhodo_ryuichi", "yugi_muto", "yuki_makoto", "gyro_zeppeli", "diego_alt", "funny_valentine", "gray", "armstrong", "ryougi", "daisuke", "yaguruma", "kagami", "tsurugi", "kenzo_suga"] },
+  { key: "divine", label: "เทพ", color: "#e0a526", order: ["echo", "arjuna", "gilgamesh_fake"] },
+  { key: "spirit", label: "ภูต", color: "#2fb5a0", order: ["ice_spike", "oberon_summer", "celine", "joshua_rosfield"] },
+  { key: "demon", label: "ปีศาจ", color: "#9b4f96", order: ["vergil", "kurenai_otoya", "oberon_vortigern", "master"] },
+  { key: "undead", label: "อันเดด", color: "#5b6b86", order: ["dio_brando", "kensaki_kazuma", "inui_takumi"] },
+  { key: "machine", label: "เครื่องจักร", color: "#8a6a3c", order: ["old_truck", "freddy_fazbear", "foxy"] },
+  { key: "beast", label: "สัตว์อสูร", color: "#c0392b", order: ["kira", "aizen_makoto"] },
+  { key: "dragon", label: "มังกร", color: "#2e7d4b", order: ["diego_dino"] },
 ];
-// ตัวที่ความยากไม่ตรงหมวดไหนเลย (ข้อมูลใหม่ที่ยังไม่ได้จัดหมวด) — รวมไว้วงสุดท้าย
+// ตัวที่ยังไม่มีเผ่า (ข้อมูลใหม่) — รวมไว้วงสุดท้าย
 const OTHER_GROUP = { key: "_other", label: "อื่นๆ", color: "#8BA3C2", order: [] };
 
 function charsInGroup(roster, g) {
   const idx = (c) => { const i = g.order.indexOf(c.id); return i < 0 ? 999 : i; };
-  return roster.filter((c) => !c.hidden && (c.difficulty || "easy") === g.key).sort((a, b) => idx(a) - idx(b));
+  return roster.filter((c) => !c.hidden && c.race === g.key).sort((a, b) => idx(a) - idx(b));
 }
 
 // ภาพการ์ดที่ลอยออกจากวง — วาดจากภาพที่ portraits.js ถอดรหัส+ครอปไว้แล้ว (ไม่ถอดรหัสไฟล์ใหญ่ซ้ำตอนกดเลือก)
@@ -136,8 +139,8 @@ export default function CharacterSelect({ roster, position, color: myColor, name
   const preGame = !!useContext(SharedGlobeContext);
 
   const grouped = useMemo(() => {
-    const gs = DIFFICULTY_GROUPS.map((g) => ({ ...g, chars: charsInGroup(roster, g) })).filter((g) => g.chars.length > 0);
-    const rest = roster.filter((c) => !c.hidden && !DIFFICULTY_GROUPS.some((g) => (c.difficulty || "easy") === g.key));
+    const gs = RACE_GROUPS.map((g) => ({ ...g, chars: charsInGroup(roster, g) })).filter((g) => g.chars.length > 0);
+    const rest = roster.filter((c) => !c.hidden && !RACE_GROUPS.some((g) => c.race === g.key));
     if (rest.length) gs.push({ ...OTHER_GROUP, chars: rest });
     return gs;
   }, [roster]);

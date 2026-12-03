@@ -1,0 +1,227 @@
+/* สกิน Persona 5 ของ HUD ส่วนอื่น (ช่องสกิล · ปุ่มโจมตี/กระเป๋า · ย้อน/จบตา · ป้ายปุ่มลัด) — UI_PLAN.md รอบ 4
+   เปิดด้วย <html data-hud="p5"> (พรีวิว ?newhud=1) · ทับหน้าตาอย่างเดียว ไม่แตะโครง/พฤติกรรม
+   สีทึบ + เงาทึบเยื้อง · ไม่มีแสงวาบ/เรือง · โหมดสว่าง = แผ่นขาวตัวหมึก · โหมดมืด (data-ui="dark") = แผ่นหมึกตัวขาว */
+:root[data-hud="p5"] {
+  --p5-ink: #10213f;
+  --p5-ink2: #24406e;
+  --p5-sky: #3ec5ff;
+  --p5-vio: #b48cff;
+  --p5-red: #ff4d66;
+  --p5-plate: #fbfdff;
+  --p5-on: var(--p5-ink);
+  --p5-sub: #1d8fd8;
+  --p5-vio-t: #7a4cc9;
+  --p5-shade: var(--p5-ink);
+}
+:root[data-hud="p5"][data-ui="dark"] {
+  --p5-plate: #10213f;
+  --p5-on: #ffffff;
+  --p5-sub: #9fc4ec;
+  --p5-vio-t: var(--p5-vio);
+  --p5-shade: var(--p5-sky);
+}
+
+/* ================= ช่องสกิล ================= */
+:root[data-hud="p5"] .hud-skills { gap: 20px; }
+:root[data-hud="p5"] .hud-skill-hex,
+:root[data-hud="p5"] .hud-skill[data-tier="ultimate"] .hud-skill-hex { width: 112px; height: 128px; filter: drop-shadow(6px 6px 0 var(--p5-sky)); transform: rotate(-4deg); }
+:root[data-hud="p5"] .hud-skill[data-tier="ultimate"] .hud-skill-hex { width: 124px; height: 142px; filter: drop-shadow(6px 6px 0 var(--p5-vio)); }
+:root[data-hud="p5"] .hud-skill .hud-hexframe,
+:root[data-hud="p5"] .hud-skill .hud-hexframe-dark,
+:root[data-hud="p5"] .hud-skill .hud-hexframe-in { clip-path: polygon(50% 0, 100% 23%, 100% 77%, 50% 100%, 0 77%, 0 23%); }
+:root[data-hud="p5"] .hud-skill .hud-hexframe,
+:root[data-hud="p5"] .hud-skill[data-state] .hud-skill-hex { background: var(--p5-on); }
+:root[data-hud="p5"] .hud-skill .hud-hexframe-dark { inset: 5px; background: var(--p5-plate); }
+:root[data-hud="p5"] .hud-skill .hud-hexframe-in { inset: 9px; background: var(--p5-ink2); }
+:root[data-hud="p5"] .hud-skill[data-state="ready"] .hud-skill-hex::after { display: none; }
+:root[data-hud="p5"] .hud-skill[data-state="ready"]:hover { transform: translateY(-5px); filter: none; }
+:root[data-hud="p5"] .hud-skill[data-state="ready"]:hover .hud-skill-hex { filter: drop-shadow(8px 8px 0 var(--p5-sky)); }
+:root[data-hud="p5"] .hud-skill[data-tier="ultimate"][data-state="ready"]:hover .hud-skill-hex { filter: drop-shadow(8px 8px 0 var(--p5-vio)); }
+:root[data-hud="p5"] .hud-skill[data-state="active"] .hud-skill-hex { background: var(--p5-red); animation: none; }
+:root[data-hud="p5"] .hud-skill-blank { color: #6f8fbf; }
+:root[data-hud="p5"] .hud-skill-cd { background: var(--p5-ink); color: #fff; font-style: italic; }
+
+/* ป้ายชื่อสกิล: แผ่นเฉียง + เงาเยื้อง */
+:root[data-hud="p5"] .hud-skill-label,
+:root[data-hud="p5"] .hud-skill[data-tier="ultimate"] .hud-skill-label {
+  margin-top: -8px; padding: 3px 14px 5px; border: 0; clip-path: none;
+  background: var(--p5-plate); color: var(--p5-on); box-shadow: 4px 4px 0 var(--p5-shade);
+  transform: rotate(-4deg) skewX(-12deg);
+}
+:root[data-hud="p5"] .hud-skill-label > * { transform: skewX(12deg); }
+:root[data-hud="p5"] .hud-skill-tier { color: var(--p5-on); font-weight: 700; }
+:root[data-hud="p5"] .hud-skill[data-tier="ultimate"] .hud-skill-tier { color: var(--p5-vio-t); }
+:root[data-hud="p5"] .hud-skill-name { color: var(--p5-sub); }
+
+/* ป้ายแต้ม (ขวาบน) + ระยะ (ซ้ายบน) */
+:root[data-hud="p5"] .hud-skill-cost {
+  border: 0; border-radius: 0; background: var(--p5-on); color: var(--p5-plate);
+  font-family: "Chakra Petch", Kanit, sans-serif; font-style: italic; font-weight: 700;
+  box-shadow: 3px 3px 0 var(--p5-sky); transform: rotate(-4deg) skewX(-10deg);
+}
+:root[data-hud="p5"] .hud-skill-cost[data-cheap="true"] { background: #ffd65a; color: var(--p5-ink); }
+:root[data-hud="p5"] .hud-skill-range {
+  border: 0; border-radius: 0; background: var(--p5-plate); color: var(--p5-sub);
+  box-shadow: 3px 3px 0 var(--p5-shade); transform: rotate(-4deg) skewX(-10deg);
+}
+:root[data-hud="p5"] .hud-skill-ammo { background: var(--p5-ink); box-shadow: none; }
+:root[data-hud="p5"] .hud-skill-ammo > span[data-on="true"] { background: var(--p5-sky); }
+
+/* ================= ปุ่มโจมตี ================= */
+:root[data-hud="p5"] .atkb { filter: drop-shadow(6px 6px 0 var(--p5-red)); transform: rotate(-3deg); }
+:root[data-hud="p5"] .atkb:hover:not(:disabled) { transform: rotate(-3deg) translateX(-4px); filter: drop-shadow(9px 7px 0 var(--p5-red)); }
+:root[data-hud="p5"] .atkb-bg { background: var(--p5-plate); clip-path: polygon(22px 0, 100% 0, calc(100% - 14px) 100%, 0 100%); box-shadow: none; }
+:root[data-hud="p5"] .atkb-bg::before { inset: 4px 6px 4px 10px; border: 0; border-top: 3px solid var(--p5-on); border-bottom: 3px solid var(--p5-on); clip-path: none; }
+:root[data-hud="p5"] .atkb-bg::after, :root[data-hud="p5"] .atkb-slash { display: none; }
+:root[data-hud="p5"] .atkb > b { color: var(--p5-on); font-style: italic; font-size: 34px; transform: skewX(-6deg); }
+:root[data-hud="p5"] .atkb-hex, :root[data-hud="p5"][data-ui="dark"] .atkb-hex { background: var(--p5-on); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+:root[data-hud="p5"] .atkb-hex::after { background: var(--p5-red); }
+:root[data-hud="p5"] .atkb-blade { fill: #fff; stroke: var(--p5-ink); }
+:root[data-hud="p5"] .atkb-guard { stroke: var(--p5-ink); }
+:root[data-hud="p5"] .atkb-grip { stroke: var(--p5-ink); }
+:root[data-hud="p5"] .atkb-count { background: var(--p5-on); color: var(--p5-plate); border-radius: 0; box-shadow: 2px 2px 0 var(--p5-red); font-style: italic; }
+:root[data-hud="p5"] .atkb-chev i { background: var(--p5-red); }
+:root[data-hud="p5"] .atkb[data-off="true"] { filter: drop-shadow(6px 6px 0 #8aa2c4); }
+:root[data-hud="p5"] .atkb[data-off="true"] .atkb-bg { background: var(--p5-plate); opacity: .7; }
+
+/* ================= ปุ่มกระเป๋า ================= */
+:root[data-hud="p5"] .bb { filter: drop-shadow(6px 6px 0 var(--p5-vio)); transform: rotate(-3deg); }
+:root[data-hud="p5"] .bb:hover { transform: rotate(-3deg) translateX(-4px); filter: drop-shadow(9px 7px 0 var(--p5-vio)); }
+:root[data-hud="p5"] .bb-bg { background: var(--p5-plate); clip-path: polygon(18px 0, 100% 0, calc(100% - 12px) 100%, 0 100%); box-shadow: none; }
+:root[data-hud="p5"] .bb-bg::before, :root[data-hud="p5"] .bb-bg::after { display: none; }
+:root[data-hud="p5"] .bb-hex, :root[data-hud="p5"][data-ui="dark"] .bb-hex { background: var(--p5-on); }
+:root[data-hud="p5"] .bb-txt, :root[data-hud="p5"] .bb-txt b, :root[data-hud="p5"] .bb > b { color: var(--p5-on); }
+:root[data-hud="p5"] .bb-count { background: var(--p5-vio); color: var(--p5-ink); border-radius: 0; box-shadow: 2px 2px 0 var(--p5-on); font-style: italic; }
+
+/* ================= ย้อน / จบตา / ปุ่มอื่นแถวล่าง ================= */
+:root[data-hud="p5"] .hc-btn { background: var(--p5-plate); color: var(--p5-on); box-shadow: 5px 5px 0 var(--p5-shade); clip-path: none; filter: none; transform: rotate(-3deg) skewX(-10deg); }
+:root[data-hud="p5"] .hc-btn > * { transform: skewX(10deg); }
+:root[data-hud="p5"] .hc-btn::before, :root[data-hud="p5"] .hc-btn::after { display: none; }
+:root[data-hud="p5"] .hc-btn b { font-style: italic; color: var(--p5-on); }
+:root[data-hud="p5"] .hc-btn:hover:not(:disabled) { transform: rotate(-3deg) skewX(-10deg) translateX(-3px); box-shadow: 7px 6px 0 var(--p5-shade); filter: none; }
+:root[data-hud="p5"] .hc-btn.end { background: var(--p5-on); color: var(--p5-plate); box-shadow: 5px 5px 0 var(--p5-sky); }
+:root[data-hud="p5"] .hc-btn.end b { color: var(--p5-plate); text-shadow: none; }
+:root[data-hud="p5"] .hc-btn:disabled { opacity: .6; filter: none; }
+
+/* ป้ายปุ่มลัด */
+:root[data-hud="p5"] .hud-dock kbd.hk { background: var(--p5-on); color: var(--p5-plate); border: 0; border-radius: 0; box-shadow: 2px 2px 0 var(--p5-sky); font-style: italic; transform: skewX(-10deg); }
+:root[data-hud="p5"] .hud-skill > kbd.hk-skill { top: auto; bottom: 40px; left: -4px; right: auto; }
+
+/* ================= มือการ์ด (ระบบการ์ดใหม่ · HandDock) ================= */
+/* ออกแบบใหม่ 2026-12-03 (ผู้ใช้: ไม่ชอบหน้าปัด): หัวแถบหมึกเฉียง = ความเร็ว (เลขใหญ่ + ช่อง 21 ช่อง) + สวิตช์รับ · ล่าง = การ์ดบนแผ่นขาว */
+:root[data-hud="p5"] .hd { filter: none; flex-direction: column; align-items: stretch; gap: 0; padding: 0 10px 4px 10px; color: var(--p5-on); }
+/* กระชับ (ผู้ใช้ 2026-12-03 "รกมาก ใหญ่เฉยๆ"): การ์ด 70% · แถบความเร็วบาง */
+:root[data-hud="p5"] .hd-col-r { gap: 4px; padding: 14px 4px 0; }
+/* การ์ดหน้าแบบ P5: สีเรียบ ขอบขาว เงาหมึกเยื้อง เลขเอียงตัวใหญ่ — ชุดเดียวกับพัดบนแผง */
+:root[data-hud="p5"] .hd-cards { height: 96px; }
+:root[data-hud="p5"] .hd-card-in { transform: none; filter: none; }
+:root[data-hud="p5"] .hd-card-in > div { display: none !important; }
+:root[data-hud="p5"] .hd-p5face {
+  display: grid; place-items: center; width: 52px; height: 76px; background: var(--fill);
+  border: 3px solid #fff; box-shadow: 4px 4px 0 var(--p5-ink); transform: skewX(-4deg);
+}
+:root[data-hud="p5"][data-ui="dark"] .hd-p5face { box-shadow: 4px 4px 0 var(--p5-sky); }
+:root[data-hud="p5"] .hd-p5face b { font: italic 900 38px/1 "Chakra Petch", sans-serif; color: var(--ink); transform: skewX(-6deg); }
+:root[data-hud="p5"] .hd-card:hover:not(:disabled) .hd-card-in { transform: translateY(-8px); filter: none; }
+:root[data-hud="p5"] .hd-card[data-sel="true"] .hd-card-in { filter: none; transform: translateY(-4px); }
+:root[data-hud="p5"] .hd-card[data-sel="true"] .hd-p5face { box-shadow: 5px 5px 0 var(--p5-red); outline: 3px solid var(--p5-red); outline-offset: 2px; }
+:root[data-hud="p5"] .hd-card[data-pick="off"] .hd-p5face { opacity: .4; }
+:root[data-hud="p5"] .hd-card[data-pick="sel"] .hd-p5face { outline: 3px solid #1f9a5c; outline-offset: 2px; }
+:root[data-hud="p5"] .hd::after { background: var(--p5-plate); clip-path: none; box-shadow: 6px 6px 0 var(--p5-shade), inset 0 0 0 3px var(--p5-on); transform: skewX(-6deg); }
+:root[data-hud="p5"] .hd-col-l { width: auto; flex-direction: row; align-items: center; gap: 10px; margin: -12px 0 0 -12px; }
+:root[data-hud="p5"] .hd-dial { display: none; }
+:root[data-hud="p5"] .hd-speed {
+  position: relative; flex: 1; display: flex; align-items: center; gap: 6px; height: 38px; padding: 0 12px 0 10px;
+  background: var(--p5-ink, #10213f); transform: skewX(-12deg) rotate(-1.5deg); box-shadow: 5px 5px 0 var(--p5-sky);
+}
+:root[data-hud="p5"][data-ui="dark"] .hd-speed { background: #fff; }
+:root[data-hud="p5"] .hd-speed > * { transform: skewX(12deg); }
+:root[data-hud="p5"] .hd-speed-n {
+  min-width: 34px; text-align: right; font: italic 900 30px/1 "Chakra Petch", sans-serif; color: #fff; text-shadow: 3px 3px 0 var(--p5-red);
+  animation: hdSpeedPop .28s cubic-bezier(.2,.9,.3,1.4);
+}
+:root[data-hud="p5"][data-ui="dark"] .hd-speed-n { color: #10213f; }
+:root[data-hud="p5"] .hd-speed-cap { align-self: flex-end; margin: 0 2px 7px -3px; font: italic 800 11px/1 "Chakra Petch", sans-serif; color: var(--p5-sky); }
+:root[data-hud="p5"] .hd-speed-cells { display: flex; gap: 2px; transform: none; }
+:root[data-hud="p5"] .hd-speed-cells i { width: 6px; height: 15px; background: rgba(255,255,255,.18); transform: skewX(-12deg); }
+:root[data-hud="p5"][data-ui="dark"] .hd-speed-cells i { background: rgba(16,33,63,.15); }
+:root[data-hud="p5"] .hd-speed-cells i[data-zone="true"] { box-shadow: inset 0 0 0 2px #ffd65a; background: transparent; }
+:root[data-hud="p5"] .hd-speed-cells i:nth-child(7n) { margin-right: 4px; }
+:root[data-hud="p5"] .hd-speed-cells i[data-on="true"] { background: var(--p5-sky); box-shadow: none; }
+:root[data-hud="p5"] .hd-speed-cells i[data-on="true"][data-zone="true"] { background: #ffd65a; }
+:root[data-hud="p5"] .hd-speed[data-max="true"] .hd-speed-n { color: #ffd65a; }
+:root[data-hud="p5"] .hd-speed[data-bust="true"] { background: var(--p5-red); box-shadow: 5px 5px 0 var(--p5-ink, #10213f); }
+:root[data-hud="p5"] .hd-speed[data-bust="true"] .hd-speed-n { font-size: 30px; text-shadow: 3px 3px 0 #10213f; color: #fff; }
+:root[data-hud="p5"] .hd-speed[data-bust="true"] .hd-speed-cells i { background: rgba(255,255,255,.85); box-shadow: none; }
+:root[data-hud="p5"] .hd-speed-tag { position: absolute; right: -10px; top: -14px; width: 28px; height: 28px; display: grid; place-items: center; font-size: 16px; background: #fff; box-shadow: 2px 2px 0 var(--p5-red); }
+@keyframes hdSpeedPop { 0% { transform: skewX(12deg) scale(1.5); } 100% { transform: skewX(12deg) scale(1); } }
+:root[data-hud="p5"] .hd-take { height: 32px; margin-top: 2px; flex: none; min-width: 64px; padding: 0 8px; justify-content: center; white-space: nowrap; font-size: 13px; }
+:root[data-hud="p5"] .hd-take { clip-path: none; background: var(--p5-plate); color: var(--p5-on); box-shadow: 3px 3px 0 var(--p5-shade), inset 0 0 0 2px var(--p5-on); transform: skewX(-10deg); }
+:root[data-hud="p5"] .hd-take > * { transform: skewX(10deg); }
+:root[data-hud="p5"] .hd-take[data-on="true"] { background: var(--p5-on); color: var(--p5-plate); box-shadow: 3px 3px 0 var(--p5-sky); }
+:root[data-hud="p5"] .hd-take[data-on="true"] .hd-ico-card { fill: var(--p5-sky); stroke: var(--p5-plate); }
+:root[data-hud="p5"] .hd-take[data-on="true"] .hd-ico-arrow { stroke: #ffd65a; }
+:root[data-hud="p5"] .hd-take:hover:not(:disabled) { filter: none; transform: skewX(-10deg) translateY(-2px); }
+/* การ์ด: ใบที่เลือกทิ้ง = ยกขึ้น + กรอบแดงทึบ (ไม่เรือง) */
+:root[data-hud="p5"] .hd-card-mark { background: var(--p5-red); color: #fff; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); box-shadow: none; }
+:root[data-hud="p5"] .hd-card-mark.ok { background: #1f9a5c; }
+/* ชุดสี / บัฟ / ปุ่มยืนยัน */
+:root[data-hud="p5"] .hd-set { border-radius: 0; background: var(--c); color: #fff; box-shadow: 3px 3px 0 var(--p5-on); transform: skewX(-10deg); animation: none; clip-path: none; }
+:root[data-hud="p5"] .hd-set > * { transform: skewX(10deg); }
+:root[data-hud="p5"] .hd-set:hover:not(:disabled) { filter: none; transform: skewX(-10deg) translateY(-2px); }
+:root[data-hud="p5"] .hd-buff { border-radius: 0; clip-path: none; transform: skewX(-10deg); box-shadow: 2px 2px 0 var(--p5-on); }
+:root[data-hud="p5"] .hd-buff > * { transform: skewX(10deg); }
+:root[data-hud="p5"] .hd-act { border-radius: 0; clip-path: none; transform: skewX(-10deg); box-shadow: 2px 2px 0 var(--p5-on); }
+/* ปุ่มรับ (เปิด): ตัวอักษรขาวบนพื้นน้ำเงินทั้งสองโหมด (ผู้ใช้ 2026-12-03 "ต้องฟ้อนขาว") */
+:root[data-hud="p5"] .hd-take[data-on="true"], :root[data-hud="p5"][data-ui="dark"] .hd-take[data-on="true"] { background: #1c5fc4; box-shadow: 3px 3px 0 var(--p5-ink); }
+:root[data-hud="p5"] .hd-take[data-on="true"] b { color: #fff; }
+
+/* ---------- เมนูกาง (ไม่มีไพ่แล้ว) = แถบเดียวบาง ไม่มีกล่อง (ผู้ใช้ 2026-12-03 "เยอะ ใหญ่ เกะกะ") ---------- */
+:root[data-hud="p5"] .p5 .hand-pop { filter: none; }
+:root[data-hud="p5"] .p5 .hand-pop::after { display: none; }
+:root[data-hud="p5"] .p5 .hand-pop .hd { flex-direction: row; align-items: center; gap: 8px; padding: 0; }
+:root[data-hud="p5"] .p5 .hand-pop .hd::after { display: none; }
+:root[data-hud="p5"] .p5 .hand-pop .hd-col-l { margin: 0; gap: 6px; }
+:root[data-hud="p5"] .p5 .hand-pop .hd-col-r { padding: 0; }
+:root[data-hud="p5"] .p5 .hand-pop .hd-speed { flex: none; height: 30px; gap: 4px; padding: 0 10px 0 8px; box-shadow: 3px 3px 0 var(--p5-sky); }
+:root[data-hud="p5"] .p5 .hand-pop .hd-speed-n { min-width: 0; font-size: 22px; text-shadow: 2px 2px 0 var(--p5-red); }
+:root[data-hud="p5"] .p5 .hand-pop .hd-speed-cap { font-size: 9px; margin: 0 2px 5px -2px; }
+:root[data-hud="p5"] .p5 .hand-pop .hd-speed-cells { gap: 1px; }
+:root[data-hud="p5"] .p5 .hand-pop .hd-speed-cells i { width: 4px; height: 11px; }
+:root[data-hud="p5"] .p5 .hand-pop .hd-speed-cells i:nth-child(7n) { margin-right: 3px; }
+:root[data-hud="p5"] .p5 .hand-pop .hd-take { height: 30px; min-width: 0; margin: 0; padding: 0 8px; font-size: 12px; }
+:root[data-hud="p5"] .p5 .hand-pop .hd-strip { min-height: 0; gap: 4px; transform: scale(.85); transform-origin: left center; }
+/* ไม่มีแถบความเร็วในเมนูกาง — ป้ายผลรวมบนพัดบอกแต้มแล้ว (ผู้ใช้ 2026-12-03) · เหลือเฉพาะตอนไพ่แตก (ป้าย "แตก" สีแดง) */
+:root[data-hud="p5"] .p5 .hand-pop .hd-speed:not([data-bust="true"]) { display: none; }
+:root[data-hud="p5"] .p5 .hand-pop .hd-speed[data-bust="true"] .hd-speed-cells, :root[data-hud="p5"] .p5 .hand-pop .hd-speed[data-bust="true"] .hd-speed-cap { display: none; }
+
+/* ---------- ขัดเกลาแถบใต้ไพ่ (ผู้ใช้ 2026-12-03 "ที่เหลือก็ขัดเกลา") — ทุกชิ้นสูงเท่ากัน เฉียงเท่ากัน เงาหมึกเดียวกัน ---------- */
+:root[data-hud="p5"] .p5 .hand-pop .hd-strip { transform: none; gap: 6px; }
+:root[data-hud="p5"] .p5 .hand-pop .hd-take,
+:root[data-hud="p5"] .p5 .hand-pop .hd-buff,
+:root[data-hud="p5"] .p5 .hand-pop .hd-set,
+:root[data-hud="p5"] .p5 .hand-pop .hd-act,
+:root[data-hud="p5"] .p5 .hand-pop .hd-setpick {
+  height: 28px; min-width: 0; margin: 0; padding: 0 9px; gap: 4px; border: 0; border-radius: 0;
+  transform: skewX(-12deg); box-shadow: 3px 3px 0 var(--p5-ink); animation: none; filter: none; clip-path: none;
+}
+:root[data-hud="p5"][data-ui="dark"] .p5 .hand-pop :is(.hd-take, .hd-buff, .hd-set, .hd-act, .hd-setpick) { box-shadow: 3px 3px 0 var(--p5-sky); }
+:root[data-hud="p5"] .p5 .hand-pop :is(.hd-take, .hd-buff, .hd-set, .hd-act, .hd-setpick) > * { transform: skewX(12deg); }
+:root[data-hud="p5"] .p5 .hand-pop .hd-take { background: #fff; color: var(--p5-ink); }
+:root[data-hud="p5"] .p5 .hand-pop .hd-take[data-on="true"] { background: #1c5fc4; color: #fff; }
+:root[data-hud="p5"] .p5 .hand-pop .hd-take b { font: italic 800 13px/1 Kanit, sans-serif; }
+:root[data-hud="p5"] .p5 .hand-pop .hd-take-ico, :root[data-hud="p5"] .p5 .hand-pop .hd-take-ico svg { width: 18px; height: 18px; }
+:root[data-hud="p5"] .p5 .hand-pop .hd-buff b, :root[data-hud="p5"] .p5 .hand-pop .hd-set b { font: italic 800 13px/1 "Chakra Petch", sans-serif; text-shadow: none; }
+:root[data-hud="p5"] .p5 .hand-pop .hd-buff i { min-width: 15px; height: 15px; font-size: 11px; border-radius: 0; background: rgba(0,0,0,.3); }
+:root[data-hud="p5"] .p5 .hand-pop .hd-set svg { width: 18px; height: 18px; }
+:root[data-hud="p5"] .p5 .hand-pop .hd-set:hover:not(:disabled), :root[data-hud="p5"] .p5 .hand-pop .hd-take:hover:not(:disabled) { transform: skewX(-12deg) translateY(-2px); }
+:root[data-hud="p5"] .p5 .hand-pop .hd-strip-div { width: 3px; height: 20px; background: var(--p5-ink); transform: skewX(-12deg); opacity: .5; }
+/* หุบเมนู: ไพ่ลดลงมาชิดแผง · กาง: ยกขึ้นเว้นที่ให้แถบ */
+.p5 .p5-hand-live { transition: top .2s cubic-bezier(.2,.9,.3,1.2); }
+.p5 .p5-hand-live[data-open="false"] { top: -40px; }
+
+/* ---------- HUD เฉพาะตัวละคร ไม่ให้ทับ HUD P5 (ตรวจ 2026-12-03) ----------
+   เกจกลางจอ (ดิโอ · แม็กน่า · โรลันด์ · ชินระ) เดิม bottom 158 = ทับแถวสกิลหกเหลี่ยม → ยกขึ้นเหนือแถวสกิล
+   ปุ่มขวา (ดิโอ ขัดจังหวะ · Clock Up ZECT · Time Alter คิริซึงุ) เดิม bottom 170 = ทับปุ่มโจมตี → ยกขึ้นเหนือคอลัมน์คำสั่ง */
+:root[data-hud="p5"] :is(.dio-gauge, .mg-heat, .rl-ego, .sh-ember) { bottom: 236px; }
+:root[data-hud="p5"] :is(.dio-interrupt, .zect-clock, .kiri-alter-pick) { bottom: 290px; }

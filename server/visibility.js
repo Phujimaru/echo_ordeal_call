@@ -80,6 +80,10 @@ function hiddenFromOne(viewer, target) {
   if (!target.alive || !target.pos) return false;
   if (Dim.unseen(viewer, target)) return true; // ชั้นมิติ: คนละมิติมองไม่เห็นกัน (เพื่อนร่วมทีมก็ไม่เห็น)
   if (combat.sameTeam(viewer, target)) return false;
+  // ผลที่ทำให้ viewer มองไม่เห็นเป้าบางคน (ฮุค broadcast blindsViewer(engine, viewer, target) → true — ไจกะ: The Blinder มองไม่เห็นไจกะ+ทีม 2 เทิร์น)
+  if (combat.firstHook("blindsViewer", engine, viewer, target)) return true;
+  // เผยทุกคนที่ซ่อน (ฮุค broadcast exposesAll(engine, viewer, target) → true — ไจกะ: The Locator ล่องหน/หายตัว/พุ่มหญ้า จนจบเทิร์น · ชั้นมิติยังบัง)
+  if (combat.firstHook("exposesAll", engine, viewer, target)) return false;
   // ติดโซ่ Soul Chain Deathmatch (server/soulChain.js · แม็กน่า): ทั้งคู่ถูกทุกคนมองเห็นตลอด — ล่องหน/พุ่มไม้/หมอก/ม่านไม่ซ่อน (ผู้ใช้ 2026-11-20 · ชั้นมิติยังบังตามด้านบน)
   if (require("./soulChain").linked(target)) return false;
   // Fodlan: หมอก (ด่าน II — server/fodlan/stage2.js hides) · ฮาคุโนะไม่มีในโหมดนี้

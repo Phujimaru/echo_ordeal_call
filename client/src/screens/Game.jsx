@@ -35,6 +35,19 @@ import { ClockUpButton, ClockDuel } from "./hud/ZectHud";
 import ArmstrongMash from "./hud/ArmstrongMash";
 import VergilCombo, { vergilQuickTarget } from "./hud/VergilCombo";
 import { SelfHud, HudPanel, HudStatusDrawer, HudTopBar } from "./hud/SelfHud";
+import PersonaPanel from "./hud/PersonaPanel";
+import "./hud/hudP5.css";
+import "./hud/hudP5top.css";
+import "./hud/hudP5scenes.css";
+// HUD แนว Persona 5 (UI_PLAN.md รอบ 4) — ค่าเริ่มตั้งแต่ 2026-12-03 (ผู้ใช้สั่งเปิดใช้) · ?newhud=0 = ดู HUD เดิม
+//  สกินทั้งหมดผูกกับ <html data-hud="p5"> · dev: ?ui=dark|light ดูโหมดโดยไม่บันทึกค่า
+const NEW_HUD = new URLSearchParams(location.search).get("newhud") !== "0";
+if (NEW_HUD) {
+  const root = document.documentElement;
+  root.dataset.hud = "p5";
+  const ui = import.meta.env.DEV && new URLSearchParams(location.search).get("ui");
+  if (ui) setTimeout(() => { root.dataset.ui = ui; }, 0);
+}
 import { HudCommand, BagButton } from "./hud/HudPhases";
 import { HandDock, CardFxLayer, useHandSelection } from "./hud/HandDock";
 import { withCard } from "../cardPick";
@@ -46,6 +59,7 @@ import HikaruForms from "./hud/HikaruForms";
 import SkillChoices from "./hud/SkillChoices";
 import DiaryBook, { DiaryCenter } from "./hud/DiaryBook";
 import { BladeRouzerSlot, EvolutionScene, BladeRouzerPanel } from "./hud/BladeRouzer";
+import ChaikaCrate from "./hud/ChaikaCrate";
 import FaizPhone, { AxelClock } from "./hud/FaizPhone";
 import BakeMagnum from "./hud/BakeMagnum";
 import { rosterOf, rosterAlive, sameSide, sideAlive, unitsOfSide } from "../duo";
@@ -158,6 +172,8 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
   const [eosMapOpen, setEosMapOpen] = useState(false); // สนาม Eos: แผนที่ภาพรวม (eos/EosMap.jsx)
   const [deckOpen, setDeckOpen] = useState(false);   // สมุดการ์ดกองกลาง: กดที่กองการ์ดกลางเพื่อดู
   const [deckTab, setDeckTab] = useState(false);     // แถบกองการ์ดกลาง (จอคอม): หุบไว้เป็นค่าเริ่ม
+  const [handSlot, setHandSlot] = useState(null);   // ช่องพัดบนแผงตัวเรา (P5) — HandDock ส่งไพ่เข้ามาวางที่นี่
+  const [handOpen, setHandOpen] = useState(false);   // สกิน P5: เมนูมือการ์ด (กดพัดการ์ดบนแผงตัวเรา = กาง/หุบ · ผู้ใช้ 2026-12-03)
   // Road Trip: จุดพัก (phase stop) = ช่วงเดินทาง → ไม่มีการ์ด/สกิล/ปุ่มตัวละคร (มีเฉพาะตอนต่อสู้) · อู่เปิดจากแถบจุดพัก หรือ fx { k: "garage", pid }
   const rtOn = state.gameMode === "roadtrip" && !!state.roadtrip;
   const rtTravel = rtOn && state.roadtrip.phase !== "combat";
@@ -527,6 +543,7 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
   const [choiceOpen, setChoiceOpen] = useState(null); // { tier, unit }
   // เคนซากิ คาซุมะ: แผงการ์ด Blay Rouzer (ช่องสกิลรองเฉพาะตัว) · หมดตา/คืนร่าง = ปิด
   const [kzOpen, setKzOpen] = useState(false);
+  const [crateOpen, setCrateOpen] = useState(false); // ไจกะ: แผงลังเพลิง (ร่ายเวทย์ / ลังเพลิง)
   if (kzOpen && (!myTurn || canto || !me?.kazuma?.blade)) setKzOpen(false);
   // ฉากใส่การ์ด Evolution (Rouze Absorber) · หมดตา/เข้าร่างแล้ว = ปิด
   const [kzEvolve, setKzEvolve] = useState(false);
@@ -608,6 +625,8 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
     if (me?.kenzo && tier === "basic" && vp.w >= 768) { setBakeOpen(true); return; }
     // เคนซากิ คาซุมะ: เปิดแผงการ์ด Blay Rouzer — เสียงเปิดแผงทุกครั้ง (เฉพาะคนกด · ผู้ใช้สั่ง 2026-10-25)
     if (me?.kazuma && tier === "secondary" && vp.w >= 768) { playSfx("kazuma_open"); setKzOpen(true); return; }
+    // ไจกะ: ร่ายเวทย์ / ลังเพลิง = เปิดแผงโลงศพบรรจุกระสุน (กดกระสุน = บรรจุ · กดช่องว่าง = สร้าง)
+    if (me?.chaika && (tier === "secondary" || tier === "ultimate") && vp.w >= 768) { clickSound(); setCrateOpen(true); return; }
     // เวอจิล: ฟันรัว — ฟันเป้าเดิม/ศัตรูคนเดียวที่ติดตัวทันที ไม่ยืนยัน ไม่เลือกเป้า (หน้าต่างเวลาคอมโบสั้น)
     if (me?.vergil && (tier === "basic" || tier === "secondary") && vp.w >= 768) {
       const tid = vergilQuickTarget(me, state.players);
@@ -1037,7 +1056,7 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
       : canSwitchTo(u) ? () => { clickSound(); emitSkill({ tier: "basic" }); } : null,
   })) : null;
   // ปุ่มหลายตัวเลือก: ตัวเลือกนี้ใช้ได้ตอนนี้ไหม (แต้ม · โควตา · มีเป้าในระยะ · ล็อก)
-  const choiceOk = (c) => !c.locked && !c.active && (me?.skillPoints || 0) >= (c.cost || 0) && (!(c.ember > 0) || (me?.shinra?.ember || 0) >= c.ember) && (!me?.skillUsed || choiceFree(c)) && !noTargetInRange(c.area);
+  const choiceOk = (c) => !c.locked && !c.active && ((me?.skillPoints || 0) >= (c.cost || 0) || !!c.payable) && (!(c.ember > 0) || (me?.shinra?.ember || 0) >= c.ember) && (!me?.skillUsed || choiceFree(c)) && !noTargetInRange(c.area);
   const slotOff = (tier) => {
     const s = ch?.[tier];
     if (!myTurn || (noSkill && !me?.skillLocks?.[tier]?.ignoresNoSkill) || giftLocked(tier)) return true;
@@ -1051,6 +1070,34 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
     return (me.skillUsed && !giftFree(tier)) || noTargetInRange(s?.area);
   };
 
+  // มือการ์ด (ระบบการ์ดใหม่) — HUD เดิมวางกลางล่าง · สกิน P5 วางในแผงที่กางจากปุ่มการ์ดหกเหลี่ยมขอบซ้าย
+  const dockEl = hand && hand.holdsCards !== false ? (
+    <HandDock
+      cards={hand.cards}
+      speed={hand.speed != null ? hand.speed : hand.score}
+      bustNext={!!hand.bustNext}
+      jokerNext={!!hand.jokerNext}
+      cardSets={hand.cardSets}
+      takeCard={hand.takeCard !== false}
+      canTake={hand.canTake !== false && handAlive}
+      cardTaken={!!hand.cardTaken}
+      setOptions={Array.isArray(hand.setOptions) ? hand.setOptions : []}
+      myTurn={cardTurn}
+      handRef={selfHandRef}
+      sel={cardSel}
+      onSelect={(i) => { clickSound(); setCardSel(i); }}
+      onTake={(on) => { clickSound(); socket.emit("setTakeCard", { on }); }}
+      onSet={(color, indices) => { clickSound(); socket.emit("useCardSet", { color, indices }); }}
+      paint={pickLive ? {
+        card: colorPick.card,
+        onCard: (i) => { clickSound(); setColorPick((cp) => cp && { ...cp, card: cp.card === i ? null : i }); },
+        onColor: (color) => { clickSound(); socket.emit("useDrawItem", { uid: colorPick.uid, cardIndex: colorPick.card, color }); setColorPick(null); },
+        onCancel: () => { clickSound(); setColorPick(null); },
+      } : null}
+      compact={!!ch?.basic?.book}
+      cardsPortal={NEW_HUD ? handSlot : null}
+    />
+  ) : null;
   return (
     <div className="fixed inset-0 overflow-hidden" style={{ background: nightNow ? "#0b1830" : "#dfeaf6" }}>
       {state.board ? (
@@ -1065,7 +1112,13 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
       {clockWorld && !alterWorld && !lowQ && <div className="full-force-speed" />}
       {/* กองการ์ดกลาง: แถบสไลด์ขอบซ้ายกลางจอ — ค่าเริ่ม = หุบ (ผู้ใช้สั่ง 2026-10-09 · เกะกะจอ) · การ์ดยังบินออกจากตรงนี้ไปมือเรา */}
       {/*  สนาม Eos (ผู้ใช้สั่ง 2026-11-10 "รวมทั้ง 3 อันในอันเดียว สไลด์ออกมาแล้วกดได้"): ปุ่มแผนที่ + คู่มืออยู่ในถาดเดียวกับกองการ์ด */}
-      {!rtTravel && <div className="deck-drawer" data-eos={state.world === "eos" && state.board ? "true" : undefined} data-open={deckTab ? "true" : "false"} data-away={fcOpen || (!!state.board && phase === "ATTACKING") ? "true" : "false"}>
+      {/* สกิน P5 (?newhud=1): เหลือปุ่มหกเหลี่ยมอันเดียว — กด = เปิดสมุดการ์ดกองกลางทันที ไม่มีถาด · การ์ดบินออกจากปุ่มนี้ (ผู้ใช้ 2026-12-03) · Eos ยังใช้ถาด (มีปุ่มแผนที่/คู่มือ) */}
+      {!rtTravel && NEW_HUD && !(state.world === "eos" && state.board) && <div className="deck-drawer" data-solo="true" data-away={fcOpen || (!!state.board && phase === "ATTACKING") ? "true" : "false"}>
+        <button type="button" ref={deckRef} className="deck-drawer-tab" aria-label="กองการ์ดกลาง" onClick={() => { clickSound(); setDeckOpen(true); }}>
+          <span className="deck-drawer-ico" aria-hidden="true" />
+        </button>
+      </div>}
+      {!rtTravel && !(NEW_HUD && !(state.world === "eos" && state.board)) && <div className="deck-drawer" data-eos={state.world === "eos" && state.board ? "true" : undefined} data-open={deckTab ? "true" : "false"} data-away={fcOpen || (!!state.board && phase === "ATTACKING") ? "true" : "false"}>
         <div className="deck-drawer-pile"><DeckPile hostRef={deckRef} size="md" count={state.deckCount} discard={state.discardCount} onClick={() => setDeckOpen(true)} /></div>
         {state.world === "eos" && state.board && (
           <div className="deck-drawer-extra">
@@ -1137,7 +1190,25 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
           noPeek={fcOpen || (!!state.board && phase === "ATTACKING")}
           lowQ={lowQ}
           zoom={hudZ}
-          panel={
+          panel={NEW_HUD ? (
+            <PersonaPanel
+              portrait={<Portrait key={me.id} p={me} className="w-full h-full" rounded="" />}
+              name={me.character?.name || me.name}
+              onName={() => { clickSound(); setShowChar(true); }}
+              hp={me.hp} maxHp={me.maxHp} tempHp={me.tempHp || 0}
+              armor={me.armor} maxArmor={me.maxArmor}
+              sp={me.skillPoints} spMax={me.maxSkill}
+              gold={me.gold || 0}
+              cards={dockEl ? hand.cards || [] : []} // พัดการ์ดบนแผง = ที่อยู่ของมือ · กดพัด = กางเมนูมือการ์ด (HandDock) เหนือแผง (ผู้ใช้ 2026-12-03)
+              handOpen={handOpen || pickLive}
+              onCards={dockEl ? () => { clickSound(); setHandOpen((v) => !v); } : undefined}
+              handPop={dockEl}
+              cardSlot={dockEl ? setHandSlot : null}
+              statuses={meStatuses}
+              rawStatuses={me.statuses || {}}
+              onStatus={() => { clickSound(); setStatusViewId(me.id); }}
+            />
+          ) : (
             <HudPanel
               // ระบบคู่ (เคท & เอมิลิโกะ): รูปหลัก = ภาพปกเดียวกับหน้าเลือกตัว (รูปแต่ละตัวอยู่ที่ปุ่มเลือกตัวด้านบน)
               portrait={<Portrait key={me.id} p={duoUnits && hand?.character?.cover ? { ...me, img: hand.character.cover } : me} className="w-full h-full" rounded="" />}
@@ -1159,8 +1230,8 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
               statuses={meStatuses}
               rawStatuses={me.statuses || {}}
             />
-          }
-          drawer={
+          )}
+          drawer={NEW_HUD ? null :
             <HudStatusDrawer
               statuses={meStatuses}
               rawStatuses={me.statuses || {}}
@@ -1174,32 +1245,7 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
           mode={hudMode}
           center={rtTravel ? <span /> : (() => {
             // ระบบการ์ดใหม่: มือการ์ดถาวร (hud/HandDock.jsx) · เจ้าหญิง Echo = สมุดไดอารี่วางคู่ข้างมือ
-            const dock = hand && hand.holdsCards !== false ? (
-              <HandDock
-                cards={hand.cards}
-                speed={hand.speed != null ? hand.speed : hand.score}
-                bustNext={!!hand.bustNext}
-                jokerNext={!!hand.jokerNext}
-                cardSets={hand.cardSets}
-                takeCard={hand.takeCard !== false}
-                canTake={hand.canTake !== false && handAlive}
-                cardTaken={!!hand.cardTaken}
-                setOptions={Array.isArray(hand.setOptions) ? hand.setOptions : []}
-                myTurn={cardTurn}
-                handRef={selfHandRef}
-                sel={cardSel}
-                onSelect={(i) => { clickSound(); setCardSel(i); }}
-                onTake={(on) => { clickSound(); socket.emit("setTakeCard", { on }); }}
-                onSet={(color, indices) => { clickSound(); socket.emit("useCardSet", { color, indices }); }}
-                paint={pickLive ? {
-                  card: colorPick.card,
-                  onCard: (i) => { clickSound(); setColorPick((cp) => cp && { ...cp, card: cp.card === i ? null : i }); },
-                  onColor: (color) => { clickSound(); socket.emit("useDrawItem", { uid: colorPick.uid, cardIndex: colorPick.card, color }); setColorPick(null); },
-                  onCancel: () => { clickSound(); setColorPick(null); },
-                } : null}
-                compact={!!ch?.basic?.book}
-              />
-            ) : null;
+            const dock = NEW_HUD ? null : dockEl; // สกิน P5: มือการ์ดอยู่ในแผงที่กางจากปุ่มการ์ดหกเหลี่ยม (ผู้ใช้ 2026-12-03)
             const diary = ch?.basic?.book ? (
               <DiaryCenter skill={ch.basic} disabled={hudMode !== "turn" || slotOff("basic")} cooldown={giftCd("basic")} onOpen={() => requestSkillUse("basic", ch.basic, "พื้นฐาน", ch.basic.cost)} />
             ) : null;
@@ -1318,6 +1364,24 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
           isOk={choiceOk}
           onClose={() => setKzOpen(false)}
           onPick={(c) => emitSkill({ tier: "secondary", form: c.key })}
+        />
+      )}
+      {crateOpen && me?.chaika && myTurn && !canto && vp.w >= 768 && (
+        <ChaikaCrate
+          chaika={me.chaika}
+          loadChoices={ch?.secondary?.choices || []}
+          craftChoices={ch?.ultimate?.choices || []}
+          points={me.skillPoints || 0}
+          isOk={choiceOk}
+          canLoad={!slotOff("secondary")}
+          canCraft={!slotOff("ultimate")}
+          unloadAct={(me.actions || []).find((x) => x.key === "chaika:unload")}
+          bloodAct={(me.actions || []).find((x) => x.key === "chaika:blood")}
+          onLoad={(c) => { setCrateOpen(false); emitSkill({ tier: "secondary", form: c.key }); }}
+          onCraft={(c) => emitSkill({ tier: "ultimate", form: c.key })}
+          onUnload={() => socket.emit("charAction", { key: "chaika:unload" })}
+          onBlood={() => socket.emit("charAction", { key: "chaika:blood" })}
+          onClose={() => setCrateOpen(false)}
         />
       )}
       {/* Ophy: เปิดกระเป๋าวิเศษดูช่วงจั่ว/ตาคนอื่น (ตาตัวเองเปิดจากช่องปรุงยา) */}
