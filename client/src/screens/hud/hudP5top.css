@@ -78,3 +78,6 @@
 :root[data-hud="p5"] .hud-top .bd-timer-ring { stroke: var(--p5-plate); stroke-width: 7; opacity: 1; }
 :root[data-hud="p5"] .hud-top .bd-timer-arc { stroke: var(--p5-red); stroke-width: 4; }
 :root[data-hud="p5"] .hud-top .bd-timer > span { font-size: 17px !important; color: var(--p5-on) !important; -webkit-text-stroke: 4px var(--p5-plate); paint-order: stroke fill; }
+/* ปุ่มเดียว (data-solo): ไม่มีถาด ไม่ต้องเลื่อนซ่อน */
+:root[data-hud="p5"] .deck-drawer[data-solo="true"] { transform: none; }
+:root[data-hud="p5"] .deck-drawer[data-solo="true"] .deck-drawer-tab:hover::after { background: var(--p5-sky); }

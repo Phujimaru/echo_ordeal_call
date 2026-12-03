@@ -1060,7 +1060,13 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
       {clockWorld && !alterWorld && !lowQ && <div className="full-force-speed" />}
       {/* กองการ์ดกลาง: แถบสไลด์ขอบซ้ายกลางจอ — ค่าเริ่ม = หุบ (ผู้ใช้สั่ง 2026-10-09 · เกะกะจอ) · การ์ดยังบินออกจากตรงนี้ไปมือเรา */}
       {/*  สนาม Eos (ผู้ใช้สั่ง 2026-11-10 "รวมทั้ง 3 อันในอันเดียว สไลด์ออกมาแล้วกดได้"): ปุ่มแผนที่ + คู่มืออยู่ในถาดเดียวกับกองการ์ด */}
-      {!rtTravel && <div className="deck-drawer" data-eos={state.world === "eos" && state.board ? "true" : undefined} data-open={deckTab ? "true" : "false"} data-away={fcOpen || (!!state.board && phase === "ATTACKING") ? "true" : "false"}>
+      {/* สกิน P5 (?newhud=1): เหลือปุ่มหกเหลี่ยมอันเดียว — กด = เปิดสมุดการ์ดกองกลางทันที ไม่มีถาด · การ์ดบินออกจากปุ่มนี้ (ผู้ใช้ 2026-12-03) · Eos ยังใช้ถาด (มีปุ่มแผนที่/คู่มือ) */}
+      {!rtTravel && NEW_HUD && !(state.world === "eos" && state.board) && <div className="deck-drawer" data-solo="true" data-away={fcOpen || (!!state.board && phase === "ATTACKING") ? "true" : "false"}>
+        <button type="button" ref={deckRef} className="deck-drawer-tab" aria-label="กองการ์ดกลาง" onClick={() => { clickSound(); setDeckOpen(true); }}>
+          <span className="deck-drawer-ico" aria-hidden="true" />
+        </button>
+      </div>}
+      {!rtTravel && !(NEW_HUD && !(state.world === "eos" && state.board)) && <div className="deck-drawer" data-eos={state.world === "eos" && state.board ? "true" : undefined} data-open={deckTab ? "true" : "false"} data-away={fcOpen || (!!state.board && phase === "ATTACKING") ? "true" : "false"}>
         <div className="deck-drawer-pile"><DeckPile hostRef={deckRef} size="md" onClick={() => setDeckOpen(true)} /></div>
         {state.world === "eos" && state.board && (
           <div className="deck-drawer-extra">
