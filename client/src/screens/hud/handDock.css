@@ -271,3 +271,19 @@
 .tca[data-sent="true"] { opacity: .6; }
 @keyframes tca-in { from { opacity: 0; transform: translate(-50%, 18px) scale(.94); } to { opacity: 1; transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .tca { animation: none; } }
+
+/* ===== การ์ดเข้ามือของเรา (DrawReveal — screens/game/BoardBits.jsx · ผู้ใช้ขอ 2026-12-03) ===== */
+.drw-layer { position: fixed; inset: 0; z-index: 1700; pointer-events: none; overflow: hidden; }
+.drw { position: absolute; width: 0; height: 0; }
+.drw-flip { position: absolute; left: -35px; top: -49px; width: 70px; height: 98px; transform-style: preserve-3d; perspective: 600px; }
+.drw-face { position: absolute; inset: 0; display: grid; place-items: center; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%); box-shadow: 4px 4px 0 rgba(16,33,63,.55); }
+.drw-back { background: #10213f; transform: rotateY(180deg);
+  background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.08) 0 6px, transparent 6px 12px), linear-gradient(#10213f, #24406e); }
+.drw-back::after { content: ""; width: 28px; height: 28px; border: 3px solid #ffc531; transform: rotate(45deg); }
+.drw-front { background: var(--fill); color: var(--ink); outline: 3px solid #fff; outline-offset: -6px; }
+.drw-front b { font: 900 46px/1 Kanit, "Chakra Petch", sans-serif; transform: skewX(-8deg); text-shadow: 3px 3px 0 rgba(16,33,63,.35); }
+.drw-burst { position: absolute; left: -70px; top: -70px; width: 140px; height: 140px; border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle, color-mix(in srgb, var(--fill) 70%, #fff) 0 30%, transparent 70%);
+  animation: drw-burst .5s ease-out both; mix-blend-mode: screen; }
+@keyframes drw-burst { 0% { opacity: 0; transform: scale(.4); } 30% { opacity: .95; } 100% { opacity: 0; transform: scale(1.7); } }

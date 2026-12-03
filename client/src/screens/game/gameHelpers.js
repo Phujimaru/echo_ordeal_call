@@ -111,9 +111,12 @@ export function useCardFlights(state) {
       for (let i = 0; i < delta; i++) {
         newFlights.push({
           id: ++flightSeq.current,
-          delayMs: i * 90,
+          // ของเรา = การ์ดเข้ามือแบบเปิดหน้า (DrawReveal · ผู้ใช้ขอ 2026-12-03) ทีละใบห่างกัน · คนอื่น = บินเล็กเข้าหมาก
+          delayMs: isSelf ? i * 520 : i * 90,
           fromX, fromY, toX, toY,
           card: newCards[i] || null,
+          self: isSelf,
+          handEl: isSelf ? targetEl : null,
         });
       }
     }

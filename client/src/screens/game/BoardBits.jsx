@@ -1,7 +1,7 @@
 // ชิ้นส่วนบนกระดาน — QTE · นาฬิกาตาเดิน · กองการ์ด · บันทึกกองการ์ด · การ์ดบิน
 //  แยกออกจาก screens/Game.jsx
 import { useTick } from "../../tickStore";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Card from "../../components/Card";
 import { socket } from "../../socket";
@@ -149,26 +149,99 @@ export function DeckLedgerModal({ ledger, deckCount, discardCount, onClose }) {
 // ---------- ชั้นเรนเดอร์การ์ดที่กำลังบิน (fixed เต็มจอ ทับทุกอย่าง ไม่กันคลิก) ----------
 export function FlyingCardsLayer({ flights, onDone }) {
   if (!flights.length) return null;
+  const mine = flights.filter((f) => f.self && f.card);
+  const others = flights.filter((f) => !(f.self && f.card));
   return (
-    <div className="fixed inset-0 z-[45] pointer-events-none overflow-hidden">
-      <AnimatePresence>
-        {flights.map((f) => (
-          <motion.div
-            key={f.id}
-            className="absolute"
-            style={{ left: f.fromX - 18, top: f.fromY - 24 }}
-            initial={{ x: 0, y: 0, opacity: 0, scale: 0.85, rotate: 0 }}
-            animate={{
-              x: f.toX - f.fromX, y: f.toY - f.fromY,
-              opacity: [0, 1, 1, 0], scale: [0.85, 1.05, 0.9, 0.7], rotate: [0, 8, -4, 0],
-            }}
-            transition={{ duration: 0.5, delay: f.delayMs / 1000, ease: [0.2, 0.7, 0.3, 1] }}
-            onAnimationComplete={() => onDone(f.id)}
-          >
-            {f.card ? <Card value={f.card.value} color={f.card.color} special={f.card.special} size="sm" /> : <Card back size="sm" />}
-          </motion.div>
-        ))}
-      </AnimatePresence>
-    </div>
+    <>
+      {others.length > 0 && (
+        <div className="fixed inset-0 z-[45] pointer-events-none overflow-hidden">
+          <AnimatePresence>
+            {others.map((f) => (
+              <motion.div
+                key={f.id}
+                className="absolute"
+                style={{ left: f.fromX - 18, top: f.fromY - 24 }}
+                initial={{ x: 0, y: 0, opacity: 0, scale: 0.85, rotate: 0 }}
+                animate={{
+                  x: f.toX - f.fromX, y: f.toY - f.fromY,
+                  opacity: [0, 1, 1, 0], scale: [0.85, 1.05, 0.9, 0.7], rotate: [0, 8, -4, 0],
+                }}
+                transition={{ duration: 0.5, delay: f.delayMs / 1000, ease: [0.2, 0.7, 0.3, 1] }}
+                onAnimationComplete={() => onDone(f.id)}
+              >
+                {f.card ? <Card value={f.card.value} color={f.card.color} special={f.card.special} size="sm" /> : <Card back size="sm" />}
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </div>
+      )}
+      {mine.length > 0 && (
+        <div className="drw-layer" aria-hidden="true">
+          {mine.map((f) => <DrawReveal key={f.id} f={f} onDone={onDone} />)}
+        </div>
+      )}
+    </>
+  );
+}
+
+// การ์ดเข้ามือของเรา (ผู้ใช้ขอ 2026-12-03 "อนิเมชันการ์ดเข้ามือ"): หลังการ์ดบินออกจากกอง → ขยายกลางจอ → พลิกเปิดหน้า (แสงวาบตามสี)
+//  → ย่อพุ่งเข้ามือ → มือเด้งรับ · ~1.3 วิ · ลดการเคลื่อนไหว (prefers-reduced-motion) = จางเข้ามือสั้นๆ
+const DRW_FILL = { red: "#e8344a", blue: "#2f8cf0", yellow: "#ffc531", green: "#22c07a" };
+const DRW_INK = { red: "#fff", blue: "#fff", yellow: "#10213f", green: "#fff" };
+function DrawReveal({ f, onDone }) {
+  // 2 ช่วง: reveal (กอง → กลางจอ + พลิกเปิด + ค้าง) → fly (วัดตำแหน่งมือ "ตอนนั้น" แล้วพุ่งเข้า — HUD อาจกำลังเลื่อนกลับเข้าจอ)
+  //  ค่าอนิเมชันอยู่ใน state ทั้งหมด (render ซ้ำจาก state เกมทุกวิไม่ทำให้ framer เริ่มนับใหม่)
+  const [base] = useState(() => {
+    const reduce = typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const vw = typeof window !== "undefined" ? window.innerWidth : 1440;
+    const vh = typeof window !== "undefined" ? window.innerHeight : 810;
+    // จุดเปิดหน้า = เหนือมือเยื้องขวา (ไม่ใช่กลางจอ — กลางจอชนป้ายขึ้นรอบใหม่ตอนคนสุดท้ายของรอบรับการ์ด)
+    const px = Math.min(vw - 90, Math.max(90, f.toX + 150));
+    const py = Math.min(vh - 120, Math.max(110, f.toY - 190));
+    return { reduce, midX: px - f.fromX, midY: py - f.fromY, delay: f.delayMs / 1000 };
+  });
+  const [stage, setStage] = useState(() => (base.reduce ? null : {
+    key: "reveal",
+    move: { x: [0, base.midX, base.midX], y: [0, base.midY, base.midY - 6], scale: [0.45, 1.55, 1.55], opacity: [0, 1, 1], rotate: [-14, 3, -2] },
+    t: { duration: 0.86, delay: base.delay, times: [0, 0.4, 1], ease: "easeOut" },
+  }));
+  const [flip] = useState(() => (base.reduce ? null : { a: { rotateY: [180, 180, 0] }, t: { duration: 0.56, delay: base.delay, times: [0, 0.55, 1], ease: "easeOut" } }));
+  const done = useRef(false);
+  const c = f.card || {};
+  const fill = DRW_FILL[c.color] || "#ffffff";
+  const ink = DRW_INK[c.color] || "#10213f";
+  const target = () => {
+    const r = f.handEl && f.handEl.isConnected ? f.handEl.getBoundingClientRect() : null;
+    return r && r.width ? { x: r.left + r.width / 2 - f.fromX, y: r.top + r.height / 2 - f.fromY } : { x: f.toX - f.fromX, y: f.toY - f.fromY };
+  };
+  const land = () => {
+    if (done.current) return;
+    done.current = true;
+    const el = f.handEl;
+    if (el && el.animate) el.animate([{ transform: "scale(1)" }, { transform: "scale(1.12)" }, { transform: "scale(1)" }], { duration: 260, easing: "ease-out" });
+    onDone(f.id);
+  };
+  const next = () => {
+    if (!stage || stage.key !== "reveal") { land(); return; }
+    const to = target();
+    setStage({ key: "fly", move: { x: to.x, y: to.y, scale: 0.5, opacity: 0.9, rotate: 0 }, t: { duration: 0.42, ease: [0.5, 0, 0.75, 0.4] } });
+  };
+  // ลดการเคลื่อนไหว: จางเข้ามือสั้นๆ ครั้งเดียว
+  const [reduced] = useState(() => (base.reduce ? (() => { const to = target(); return { x: to.x, y: to.y, scale: 0.55, opacity: [0, 1, 0] }; })() : null));
+  return (
+    <motion.div
+      className="drw"
+      style={{ left: f.fromX, top: f.fromY, "--fill": fill, "--ink": ink }}
+      initial={{ x: 0, y: 0, scale: 0.45, opacity: 0 }}
+      animate={reduced || stage.move}
+      transition={reduced ? { duration: 0.4, delay: base.delay } : stage.t}
+      onAnimationComplete={reduced ? land : next}
+    >
+      <motion.div className="drw-flip" initial={{ rotateY: base.reduce ? 0 : 180 }} animate={flip ? flip.a : { rotateY: 0 }} transition={flip ? flip.t : { duration: 0 }}>
+        <span className="drw-face drw-back" />
+        <span className="drw-face drw-front"><b>{c.special ? ({ king: "K", queen: "Q", joker: "J" }[c.special] || "?") : c.value}</b></span>
+      </motion.div>
+      {!base.reduce && <span className="drw-burst" style={{ animationDelay: `${base.delay + 0.3}s` }} />}
+    </motion.div>
   );
 }
