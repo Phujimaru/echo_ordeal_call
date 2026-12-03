@@ -69,15 +69,18 @@
 .p5-gold b { min-width: 3ch; text-align: center; font-size: 19px; line-height: 1; color: #ffd65a; }
 
 /* ---------- สถานะ ---------- */
-.p5-status { position: absolute; left: -4px; top: 66px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+/* เรียงตามขอบหกเหลี่ยม: ขอบบนซ้าย → มุมซ้าย → ด้านซ้าย (ผู้ใช้ 2026-12-03) */
+.p5 .p5-status { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.p5-status > span { position: absolute; }
 .p5-status-ico {
   width: 34px; height: 34px; display: grid; place-items: center; font-size: 17px; line-height: 1;
   background: #fff; color: var(--ink); border: 3px solid var(--ink); border-radius: 50%; box-shadow: 3px 3px 0 var(--tone, var(--sky));
   font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", Kanit, sans-serif;
 }
-.p5-status-ico:nth-child(2) { margin-left: 8px; }
-.p5-status-ico:nth-child(3) { margin-left: 2px; }
-.p5-status-more { margin-left: 6px; padding: 0 6px; background: var(--ink); color: #fff; font: 700 13px/20px "Chakra Petch", sans-serif; }
+.p5-status > span:nth-child(1) { left: 54px; top: 66px; }
+.p5-status > span:nth-child(2) { left: 13px; top: 112px; }
+.p5-status > span:nth-child(3) { left: 14px; top: 163px; }
+.p5-status-more { left: 18px; top: 204px; padding: 0 6px; background: var(--ink); color: #fff; font: 700 13px/20px "Chakra Petch", sans-serif; }
 
 /* ---------- ชื่อ: ป้ายหมึกหัวลูกศร ขอบขาว + เงาฟ้าเยื้อง ---------- */
 .p5 .p5-name { position: absolute; left: 190px; top: 122px; transform: rotate(-6deg); transform-origin: 0 100%; transition: transform .2s ease; }
