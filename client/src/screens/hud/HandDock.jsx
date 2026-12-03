@@ -316,26 +316,36 @@ export function TakeCardAsk({ until, speed = 0, cards = [], onAnswer }) {
     return () => window.removeEventListener("keydown", onKey);
   });
   const v = Number.isFinite(speed) ? speed : 0;
+  // แถบเวลา = แอนิเมชัน CSS ยาวเท่าเวลาที่เหลือตอนเปิด (ลื่นกว่ากระโดดทีละวิ)
+  const [ms] = useState(() => Math.max(0, until - Date.now()));
+  const hand = Array.isArray(cards) ? cards : [];
+  const mid = (hand.length - 1) / 2;
   return (
-    <div className="tca" role="dialog" aria-label="รับการ์ด" data-sent={sent ? "true" : "false"}>
+    <div className="tca" role="dialog" aria-label="รับการ์ด" data-sent={sent ? "true" : "false"} data-urgent={left <= 3 ? "true" : "false"}>
       <div className="tca-in">
-        <div className="tca-top">
-          <span className="tca-back" aria-hidden="true">{TAKE_ICO}</span>
-          <b className="tca-title">รับการ์ด?</b>
-          <span className="tca-speed" aria-label={`ความเร็ว ${v}`}><b>{v}</b><small>/{CAP}</small></span>
+        <div className="tca-deck" aria-hidden="true"><i /><i /><i className="tca-deck-top">{TAKE_ICO}</i></div>
+        <div className="tca-body">
+          <div className="tca-top">
+            <b className="tca-title">รับการ์ด?</b>
+            <span className="tca-speed" aria-label={`ความเร็ว ${v}`}><b>{v}</b><small>/{CAP}</small></span>
+          </div>
+          <div className="tca-gauge" aria-hidden="true">
+            {Array.from({ length: CAP }, (_, i) => <i key={i} data-on={i < v ? "true" : "false"} data-zone={i >= 16 ? "true" : "false"} />)}
+          </div>
+          <div className="tca-hand" aria-hidden="true">
+            {hand.map((c, i) => (
+              <span key={i} className="tca-card" style={{ "--fill": c.special ? "#10213f" : P5_FILL[c.color] || "#fff", "--ink": c.special ? "#ffc531" : P5_INK[c.color] || "#10213f", "--r": `${(i - mid) * 5}deg`, "--d": `${i * 40}ms` }}>
+                <b>{c.special ? ({ king: "K", queen: "Q", joker: "J" }[c.special] || "?") : c.value}</b>
+              </span>
+            ))}
+          </div>
+          <div className="tca-btns">
+            <button type="button" className="tca-btn yes" disabled={sent} onClick={() => answer(true)}><b>รับ</b><kbd className="hk" aria-hidden="true">F</kbd></button>
+            <button type="button" className="tca-btn no" disabled={sent} onClick={() => answer(false)}><b>ไม่รับ</b><kbd className="hk" aria-hidden="true">N</kbd></button>
+          </div>
         </div>
-        <div className="tca-hand" aria-hidden="true">
-          {(cards || []).map((c, i) => (
-            <span key={i} className="tca-card" style={{ "--fill": c.special ? "#10213f" : P5_FILL[c.color] || "#fff", "--ink": c.special ? "#fff" : P5_INK[c.color] || "#10213f" }}>
-              <b>{c.special ? ({ king: "K", queen: "Q", joker: "J" }[c.special] || "?") : c.value}</b>
-            </span>
-          ))}
-        </div>
-        <div className="tca-btns">
-          <button type="button" className="tca-btn yes" disabled={sent} onClick={() => answer(true)}><kbd className="hk" aria-hidden="true">F</kbd><b>รับ</b></button>
-          <button type="button" className="tca-btn no" disabled={sent} onClick={() => answer(false)}><kbd className="hk" aria-hidden="true">N</kbd><b>ไม่รับ</b></button>
-        </div>
-        <span className="tca-timer" aria-label={`${left} วินาที`}><i style={{ "--t": `${Math.min(1, left / 8)}` }} /><b>{left}</b></span>
+        <span className="tca-sec" aria-label={`${left} วินาที`}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" strokeWidth="2.6" /><path d="M12 9v4.5l3 2M9 2.5h6" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg><b>{left}</b></span>
+        <span className="tca-time" aria-hidden="true"><i style={{ animationDuration: `${ms}ms` }} /></span>
       </div>
     </div>
   );

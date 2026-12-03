@@ -8,17 +8,17 @@ import { PERMANENT_STATUS_KEYS } from "../../data/permanentStatus";
 //  (แตะ/คลิกการ์ดผู้เล่นตอนที่ไม่ได้เลือกเป้าโจมตี เพื่อเปิดดูคำอธิบายเต็ม)
 const STATUS_INFO = {
   // ระบบธาตุ (server/element.js · GRID_PLAN §8.7): คราบธาตุ + น้ำแข็งกัด (ปฏิกิริยาเยือกแข็ง)
-  elFire:    { icon: "🔥", label: "คราบไฟ", cls: "bg-orange-400 text-gray-900", desc: "" },
-  elIce:     { icon: "❄️", label: "คราบน้ำแข็ง", cls: "bg-sky-200 text-gray-900", desc: "" },
-  elBolt:    { icon: "⚡", label: "คราบสายฟ้า", cls: "bg-yellow-300 text-gray-900", desc: "" },
-  elWater:   { icon: "💧", label: "คราบน้ำ", cls: "bg-blue-400 text-gray-900", desc: "" },
-  elPoison:  { icon: "☠️", label: "คราบพิษ", cls: "bg-lime-500 text-gray-900", desc: "" },
-  elLight:   { icon: "✨", label: "คราบแสง", cls: "bg-yellow-100 text-gray-900", desc: "" },
-  elDark:    { icon: "🌑", label: "คราบมืด", cls: "bg-violet-700 text-white", desc: "" },
-  stirred:   { icon: "🧬", label: "กระตุ้น", cls: "bg-lime-300 text-gray-900", desc: "" },
-  aizenOrb: { icon: "🌑", label: "อุลตร้าแมนออร์บ ดาร์ก", cls: "bg-violet-950 text-white", desc: "" }, // ไอเซ็น มาโคโตะ (GRID_PLAN §7.44) — เลข = เทิร์นที่เหลือ
-  joshuaPhoenix: { icon: "🐦‍🔥", label: "ร่างนกเพลิง", cls: "bg-orange-500 text-gray-900", desc: "" }, // โจชัว รอสฟิลด์ (GRID_PLAN §7.41)
-  frostbite: { icon: "🥶", label: "น้ำแข็งกัด", cls: "bg-sky-200 text-gray-900", desc: "" },
+  elFire:    { icon: "🔥", label: "คราบไฟ", cls: "bg-orange-400 text-gray-900", desc: "ติดอยู่เทิร์นนี้และเทิร์นถัดไป · โดนธาตุอื่นซ้ำจะเกิดปฏิกิริยาธาตุ" },
+  elIce:     { icon: "❄️", label: "คราบน้ำแข็ง", cls: "bg-sky-200 text-gray-900", desc: "ติดอยู่เทิร์นนี้และเทิร์นถัดไป · โดนธาตุอื่นซ้ำจะเกิดปฏิกิริยาธาตุ" },
+  elBolt:    { icon: "⚡", label: "คราบสายฟ้า", cls: "bg-yellow-300 text-gray-900", desc: "ติดอยู่เทิร์นนี้และเทิร์นถัดไป · โดนธาตุอื่นซ้ำจะเกิดปฏิกิริยาธาตุ" },
+  elWater:   { icon: "💧", label: "คราบน้ำ", cls: "bg-blue-400 text-gray-900", desc: "ติดอยู่เทิร์นนี้และเทิร์นถัดไป · โดนธาตุอื่นซ้ำจะเกิดปฏิกิริยาธาตุ" },
+  elPoison:  { icon: "☠️", label: "คราบพิษ", cls: "bg-lime-500 text-gray-900", desc: "ติดอยู่เทิร์นนี้และเทิร์นถัดไป · โดนธาตุอื่นซ้ำจะเกิดปฏิกิริยาธาตุ" },
+  elLight:   { icon: "✨", label: "คราบแสง", cls: "bg-yellow-100 text-gray-900", desc: "ติดอยู่เทิร์นนี้และเทิร์นถัดไป · โดนธาตุอื่นซ้ำจะเกิดปฏิกิริยาธาตุ" },
+  elDark:    { icon: "🌑", label: "คราบมืด", cls: "bg-violet-700 text-white", desc: "ติดอยู่เทิร์นนี้และเทิร์นถัดไป · โดนธาตุอื่นซ้ำจะเกิดปฏิกิริยาธาตุ" },
+  stirred:   { icon: "🧬", label: "กระตุ้น", cls: "bg-lime-300 text-gray-900", desc: "ความเสียหายต่อเนื่องทุกชนิดที่ได้รับ ×2" },
+  aizenOrb: { icon: "🌑", label: "อุลตร้าแมนออร์บ ดาร์ก", cls: "bg-violet-950 text-white", desc: "แปลงร่างเป็นอุลตร้าแมนออร์บ ดาร์ก ขนาด 3×3 · พลังชีวิต 3 · เกราะ 2 · โจมตี 1 · เดิน 5 · ฟื้นพลังชีวิต 1/เทิร์น · ตัวเลข = เทิร์นที่เหลือ" }, // ไอเซ็น มาโคโตะ (GRID_PLAN §7.44) — เลข = เทิร์นที่เหลือ
+  joshuaPhoenix: { icon: "🐦‍🔥", label: "ร่างนกเพลิง", cls: "bg-orange-500 text-gray-900", desc: "ร่างนกเพลิง 3 เทิร์น · ศัตรูที่โจมตีใส่ติดไหม้ · ตัวเลข = เทิร์นที่เหลือ" }, // โจชัว รอสฟิลด์ (GRID_PLAN §7.41)
+  frostbite: { icon: "🥶", label: "น้ำแข็งกัด", cls: "bg-sky-200 text-gray-900", desc: "ต้นเทิร์นเสียพลังชีวิต 1 (หักเกราะก่อน) แล้วตัวเลขลด 1" },
   // Ophy (characters/ophy.js · GRID_PLAN §7.43) — สถานะใหม่ที่ใครก็ติดได้
   immLow:    { icon: "🦠", label: "ภูมิต่ำ", cls: "bg-lime-700 text-white", desc: "ติดคราบธาตุนานขึ้น 2 เทิร์น · ผลจากปฏิกิริยาธาตุที่ได้รับ +1 (ดาเมจ +1 · สถานะ +1 เทิร์น)" },
   immHigh:   { icon: "🛡️", label: "ภูมิสูง", cls: "bg-emerald-600 text-white", desc: "ติดคราบธาตุน้อยลง 1 เทิร์น · ผลจากปฏิกิริยาธาตุที่ได้รับ −1 (ดาเมจ −1 · สถานะ −1 เทิร์น)" },
@@ -47,7 +47,7 @@ const STATUS_INFO = {
   fragile:   { icon: "💔", label: "เปราะบาง", cls: "bg-echo-hp", desc: "ดาเมจที่คุณได้รับเพิ่มขึ้นตามจำนวนที่ระบุ" },
   // นารุโฮโดะ ริวอิจิ (GRID_PLAN §7.37): คัดค้านค้างจนจบตาเดิน · ถูกสืบสวน (เห็นทะลุ/คูลดาวน์)
   naruhodoObjected: { icon: "✋", label: "ถูกคัดค้าน", cls: "bg-red-600 text-white", desc: "ห้ามสกิล · ห้ามตีปกติ" },
-  naruhodoScouted:  { icon: "🔍", label: "ถูกสืบสวน", cls: "bg-amber-300 text-gray-900", desc: "" },
+  naruhodoScouted:  { icon: "🔍", label: "ถูกสืบสวน", cls: "bg-amber-300 text-gray-900", desc: "นารุโฮโดะมองเห็นตัวนี้ทะลุล่องหน/พุ่มไม้ จนจบเทิร์นหน้า" },
   jutti:     { icon: "🪔", label: "จุติ", cls: "bg-amber-400 text-gray-900", desc: "ตายแล้วคืนชีพด้วยพลังชีวิต 1 ล้างดีบัฟทั้งหมด บัฟยังอยู่ (1 ครั้ง)" },
   arjunaPurge: { icon: "🔱", label: "ขจัดสิ่งแปลกปลอม", cls: "bg-cyan-500 text-gray-900", desc: "ตีปกติพลังโจมตี +1 · ตีปกติและท่าไม้ตาย ความเสียหายเพิ่มตามชนิดดีบัฟที่เป้าติดอยู่" },
   might:     { icon: "💪", label: "เสริมพลัง", cls: "bg-echo-ice text-gray-900", desc: "ดาเมจที่คุณทำเพิ่มขึ้นตามจำนวนที่ระบุ" },
@@ -284,9 +284,9 @@ export function statusEntries(p, full) {
   // นารุโฮโดะ ริวอิจิ: แฟ้มหลักฐาน n/5 · คูลดาวน์ รอเดี๋ยว!!! · ห้ามเดินตาหน้า (ข้อมูลเต็มเฉพาะเจ้าของ — คนอื่นได้แค่ holdReady)
   if (p.naruhodo && Array.isArray(p.naruhodo.evidence)) {
     const n = p.naruhodo;
-    out.push({ key: "naruEvidence", v: 1, icon: "📁", label: `หลักฐาน ${n.evidence.filter((e) => e && !e.used).length}/5`, cls: "bg-amber-700 text-white", desc: "" });
-    if (n.holdCd > 0) out.push({ key: "naruHoldCd", v: n.holdCd, turns: true, icon: "⏳", label: "รอเดี๋ยว!!!", cls: "bg-white/20", desc: "" });
-    if (n.noMoveNext) out.push({ key: "naruNoMove", v: 1, icon: "🚫", label: "ห้ามเดิน", cls: "bg-echo-hp", desc: "" });
+    out.push({ key: "naruEvidence", v: 1, icon: "📁", label: `หลักฐาน ${n.evidence.filter((e) => e && !e.used).length}/5`, cls: "bg-amber-700 text-white", desc: "หลักฐานที่เก็บได้ (สูงสุด 5) ใช้หักล้างคำให้การในศาล" });
+    if (n.holdCd > 0) out.push({ key: "naruHoldCd", v: n.holdCd, turns: true, icon: "⏳", label: "รอเดี๋ยว!!!", cls: "bg-white/20", desc: "ยังใช้ \"รอเดี๋ยว!!!\" ไม่ได้ · ตัวเลข = เทิร์นที่เหลือ" });
+    if (n.noMoveNext) out.push({ key: "naruNoMove", v: 1, icon: "🚫", label: "ห้ามเดิน", cls: "bg-echo-hp", desc: "เพิ่งใช้ \"รอเดี๋ยว!!!\" — ตาเดินถัดไปเดินไม่ได้" });
   }
   // ผู้นำแห่งตระกูลเรียวกิ: คูลดาวน์หยินหยาง (เนตรมณะ/เยียวยา) · ดับสิ้นซะ — เนตรมณะ/รากฐานจิต/ดับสิ้นซะ เป็นสถานะ netramana / ryougiMind / ryougiBloom
   if (p.ryougi) {
@@ -395,17 +395,17 @@ export function statusEntries(p, full) {
   if (p.iceLv && p.iceLv.lv) { const L = p.iceLv; out.push({ key: "iceLv", v: 1, icon: "🧊", label: `Lv.${L.lv}`, cls: L.lv >= L.max ? "bg-sky-400 text-gray-900" : "bg-sky-100 text-gray-900", desc: `ซ้อนทับสูงสุด ${L.stack} · Shock Wave ${L.pct}% รอบ ${L.r} ช่อง${L.pierce ? " · ไถลทะลุ · ทำลาย 4/เทิร์น" : ""}` }); }
   if (typeof p.iceHurt === "number") out.push({ key: "iceHurt", v: 1, icon: "❄️", label: `${p.iceHurt}/3`, cls: "bg-sky-200 text-gray-900", desc: "ความเสียหายที่ได้รับสะสมครบแล้วระเบิดผลักศัตรูรอบตัวออกไป 2 ช่อง และติดเชื่องช้า 1 เทิร์น" });
   // ยูกิ มาโคโตะ: นับถอยหลังเกิดใหม่เป็นประตู (ตัวเลขเท่านั้น — showV = โชว์เลขแม้เหลือ 1)
-  if (p.yuki && p.yuki.left > 0) out.push({ key: "yukiCharge", v: p.yuki.left | 0, turns: true, showV: true, icon: "🚪", label: "เกิดใหม่เป็นประตู", cls: "bg-sky-300 text-gray-900", desc: "" });
+  if (p.yuki && p.yuki.left > 0) out.push({ key: "yukiCharge", v: p.yuki.left | 0, turns: true, showV: true, icon: "🚪", label: "เกิดใหม่เป็นประตู", cls: "bg-sky-300 text-gray-900", desc: "ยืนนิ่งข้ามตาเดิน รอระเบิดทั้งแผนที่ · ตัวเลข = เทิร์นที่เหลือ" });
   if (full && (p.shield || 0) > 0) out.push({ key: "shield", v: p.shield, icon: "🛡️", label: "โล่", cls: "bg-echo-armor", desc: "กันความเสียหายได้ตามจำนวนโล่" });
   if (full && (p.tempHp || 0) > 0) out.push({ key: "tempHp", v: p.tempHp, icon: "💛", label: "เลือดชั่วคราว", cls: "bg-echo-ice text-gray-900", desc: "รับความเสียหายก่อนพลังชีวิต หายเองใน 2 เทิร์น" });
   // Bamboo-hatted Kim (GRID_PLAN §7.47): Poise x/50 = ป้ายเฉพาะตัวบนแผง P5 · หน้าเหรียญ · ตั้งท่าฟาดฟันลง · Mark · โหมดคนสุดท้าย
   if (p.kim && p.kim.poise != null) {
     const k = p.kim;
-    out.push({ key: "kimPoise", v: 1, icon: "⚖️", label: `Poise ${k.poise}/${k.max || 50}`, cls: k.last ? "bg-red-600 text-white" : "bg-amber-200 text-gray-900", desc: "" });
-    out.push({ key: "kimCoin", v: 1, icon: "🪙", label: k.coin === "heads" ? "หัว" : "ก้อย", cls: k.coin === "heads" ? "bg-amber-400 text-gray-900" : "bg-slate-300 text-gray-900", desc: "" });
-    if (k.stance) out.push({ key: "kimStance", v: 1, icon: "🗡️", label: "ฟาดฟันลง", cls: "bg-slate-700 text-white", desc: "" });
-    if (k.mark) out.push({ key: "kimMark", v: k.mark.left, turns: true, icon: "🩸", label: `Mark ${k.mark.pct}%`, cls: "bg-red-800 text-white", desc: "" });
-    if (k.last) out.push({ key: "kimLast", v: 1, icon: "⚔️", label: "คนสุดท้าย", cls: "bg-red-600 text-white", desc: "" });
+    out.push({ key: "kimPoise", v: 1, icon: "⚖️", label: `Poise ${k.poise}/${k.max || 50}`, cls: k.last ? "bg-red-600 text-white" : "bg-amber-200 text-gray-900", desc: "คริติคอล +1% ต่อ Poise 1 แต้ม · ต้นเทิร์น +2 และ +1 ทุกการใช้สกิลพื้นฐาน 2 ครั้ง (สูงสุด +8/เทิร์น)" });
+    out.push({ key: "kimCoin", v: 1, icon: "🪙", label: k.coin === "heads" ? "หัว" : "ก้อย", cls: k.coin === "heads" ? "bg-amber-400 text-gray-900" : "bg-slate-300 text-gray-900", desc: k.coin === "heads" ? "แต้มสกิล +1 · ทุกการทอยลูกเต๋า +3 จนพลิกเหรียญครั้งต่อไป (พลิกทุกครั้งที่ใช้สกิล)" : "เกราะ +1 · Poise +3 (พลิกเหรียญทุกครั้งที่ใช้สกิล)" });
+    if (k.stance) out.push({ key: "kimStance", v: 1, icon: "🗡️", label: "ฟาดฟันลง", cls: "bg-slate-700 text-white", desc: "ตั้งท่ารับจนถึงตาเดินถัดไป (1 ครั้ง) · ผู้โจมตีต้องทอย d20 แข่ง · ชนะ = ไม่เสียความเสียหายและฟันสวนกลับเท่าพลังโจมตี (คริติคอลได้) + เลือดไหล 2 เทิร์น · แพ้ = โดนตามปกติ" });
+    if (k.mark) out.push({ key: "kimMark", v: k.mark.left, turns: true, icon: "🩸", label: `Mark ${k.mark.pct}%`, cls: "bg-red-800 text-white", desc: "ทุกครั้งที่โดนโจมตี มีโอกาสตามเปอร์เซ็นต์ที่ความเสียหายเหลือ 1 · ตัวเลข = เทิร์นที่เหลือ" });
+    if (k.last) out.push({ key: "kimLast", v: 1, icon: "⚔️", label: "คนสุดท้าย", cls: "bg-red-600 text-white", desc: "เหลือศัตรูคนสุดท้าย: พลังโจมตี +1 · คริติคอลมีโอกาส 10% ความเสียหาย +1 · ทุก 4 เทิร์น Poise ลด 4–16 · สกิลรองใช้แต้มน้อยลง 1" });
   }
   return out;
 }
