@@ -125,6 +125,9 @@ function echoDemoPatch(state) {
   return { ...state, players };
 }
 
+// ?demo=echo: ตั้งเวลานับถอยหลังให้เห็นตัวเลขจริง (?tick=N · ค่าเริ่ม 24)
+if (typeof location !== "undefined" && NARU_Q.get("demo") === "echo") import("../../tickStore").then((m) => setTimeout(() => m.publishTick(Number(NARU_Q.get("tick")) || 24), 300));
+
 export default function GamePreview() {
   const showBar = new URLSearchParams(location.search).get("bar") !== "0";
   const [opts, setOpts] = useState(readOpts);

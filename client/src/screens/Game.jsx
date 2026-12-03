@@ -37,7 +37,12 @@ import { SelfHud, HudPanel, HudStatusDrawer, HudTopBar } from "./hud/SelfHud";
 import PersonaPanel from "./hud/PersonaPanel";
 // พรีวิวแผงตัวเราแบบใหม่ (UI_PLAN.md รอบ 3) — เฉพาะ dev: ?newhud=1
 const NEW_HUD = import.meta.env.DEV && new URLSearchParams(location.search).get("newhud") === "1";
-if (NEW_HUD) { import("./hud/hudP5.css"); document.documentElement.dataset.hud = "p5"; const ui = new URLSearchParams(location.search).get("ui"); if (ui) setTimeout(() => { document.documentElement.dataset.ui = ui; }, 0); }
+if (NEW_HUD) {
+  import("./hud/hudP5.css"); import("./hud/hudP5top.css");
+  const q = new URLSearchParams(location.search), root = document.documentElement;
+  root.dataset.hud = "p5";
+  if (q.get("ui")) setTimeout(() => { root.dataset.ui = q.get("ui"); }, 0);
+}
 import { DrawDock, HudCommand, BagButton, PhaseCall } from "./hud/HudPhases";
 import CampPanel from "../roadtrip/CampPanel"; // Road Trip: หน้าแคมป์ (กองไฟ — ทำอาหาร/กิจกรรมกลางคืน)
 import CampSpot from "../roadtrip/CampSpot"; // Road Trip แคมป์: แผงเล็กของแต่ละจุด (ขอนเล่าเรื่อง/เรือ/ปิ้ง/กล้อง/ฟืน/ท่าเรือ/แม่แรง)

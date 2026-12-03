@@ -1,0 +1,71 @@
+/* สกิน P5: แถบซ้ายบน (รอบ/เวลา/ภูมิภาค) · แท็บกองการ์ดกลาง · คนเดินถัดไป · สีจาก hudP5.css (--p5-*) · โหมดสว่าง/มืดตาม data-ui */
+
+/* ---------- พื้นฐานแถบซ้ายบน (ทุกแบบ) ---------- */
+:root[data-hud="p5"] .hud-top.hud-glass,
+:root[data-hud="p5"][data-ui="dark"] .hud-top.hud-glass { background: none !important; border: 0; box-shadow: none; clip-path: none; padding: 0; color: var(--p5-on); }
+:root[data-hud="p5"] .hud-top-div { display: none; }
+:root[data-hud="p5"] .hud-top-cycle svg { width: 22px; height: 22px; }
+:root[data-hud="p5"] .hud-top .bd-timer { width: 36px; height: 36px; border-radius: 50%; background: var(--p5-plate); --bd-timer-fg: var(--p5-on); }
+:root[data-hud="p5"] .hud-top .bd-timer-ring { stroke: var(--p5-on); stroke-width: 3; opacity: .18; }
+:root[data-hud="p5"] .hud-top .bd-timer-arc { stroke: var(--p5-red); stroke-width: 4; }
+:root[data-hud="p5"] .hud-top .bd-timer > span { color: var(--p5-on) !important; font-style: italic; font-size: 15px !important; }
+:root[data-hud="p5"] .hud-top-gem { width: 22px; height: 22px; display: grid; place-items: center; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); border-radius: 0; box-shadow: none; }
+:root[data-hud="p5"] .hud-top .hud-top-region > .hud-top-gem { width: 24px; height: 24px; margin: 0; transform: none !important; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+:root[data-hud="p5"] .hud-top .hud-top-gem > span { transform: none !important; font: 700 12px/1 "Chakra Petch", sans-serif; color: #12264a; }
+:root[data-hud="p5"] .hud-top-text { display: flex; align-items: baseline; gap: 8px; }
+:root[data-hud="p5"] .hud-top .hud-top-name { font-weight: 700; font-size: 15px; white-space: nowrap; }
+:root[data-hud="p5"] .hud-top .hud-top-sub { font-size: 12px; white-space: nowrap; }
+
+
+
+/* ===== แถบซ้ายบน (ผู้ใช้เลือกแบบ 3 จาก 3 แบบ 2026-12-03): ไม่มีแผ่น — ตัวหนังสือขอบหนาลอยบนกระดาน + เส้นใต้ฟ้า (โล่งสุด) ===== */
+:root[data-hud="p5"] .hud-top.hud-glass { display: grid; grid-template-columns: auto auto auto 1fr; column-gap: 8px; align-items: end; }
+:root[data-hud="p5"] .hud-top-cycle { align-self: center; color: #f0a020; filter: drop-shadow(2px 2px 0 var(--p5-plate)) drop-shadow(-1px -1px 0 var(--p5-plate)); }
+:root[data-hud="p5"] .hud-top-cycle svg { width: 28px; height: 28px; }
+:root[data-hud="p5"] .hud-top-round { flex-direction: row; align-items: baseline; gap: 6px; transform: rotate(-6deg); }
+:root[data-hud="p5"] .hud-top .hud-top-k,
+:root[data-hud="p5"] .hud-top-n,
+:root[data-hud="p5"] .hud-top .hud-top-name,
+:root[data-hud="p5"] .hud-top .hud-top-sub { color: var(--p5-on); -webkit-text-stroke: 5px var(--p5-plate); paint-order: stroke fill; }
+:root[data-hud="p5"] .hud-top .hud-top-k { font: 700 14px/1 Kanit, sans-serif; }
+:root[data-hud="p5"] .hud-top-n { font: italic 700 54px/.9 "Chakra Petch", sans-serif; text-shadow: 4px 4px 0 var(--p5-sky); }
+:root[data-hud="p5"] .hud-top .bd-timer { align-self: center; }
+:root[data-hud="p5"] .hud-top .hud-top-region { grid-column: 1 / -1; justify-self: start; margin-top: 4px; padding: 0 6px 6px 2px; gap: 8px; background: linear-gradient(var(--p5-sky), var(--p5-sky)) 0 100% / 100% 4px no-repeat; transform: rotate(-3deg); }
+:root[data-hud="p5"] .hud-top .hud-top-sub { color: var(--p5-sub); }
+
+/* ---------- แท็บกองการ์ดกลาง (ขอบซ้าย) ---------- */
+:root[data-hud="p5"] .deck-drawer,
+:root[data-hud="p5"][data-ui="dark"] .deck-drawer { border-radius: 0; }
+:root[data-hud="p5"] .deck-drawer-tab,
+:root[data-hud="p5"][data-ui="dark"] .deck-drawer-tab { border: 0; border-radius: 0; background: none; }
+:root[data-hud="p5"] .deck-drawer-tab:hover { background: none; }
+
+
+
+/* ===== แท็บกองการ์ด (ผู้ใช้เลือกแบบ 3 จาก 3 แบบ 2026-12-03): หกเหลี่ยมติดขอบ (ลายเดียวกับรูป/สกิล) ===== */
+:root[data-hud="p5"] .deck-drawer,
+:root[data-hud="p5"][data-ui="dark"] .deck-drawer { height: 84px; background: none; box-shadow: none; }
+:root[data-hud="p5"] .deck-drawer-tab { width: 74px; position: relative; filter: drop-shadow(4px 4px 0 var(--p5-sky)); }
+:root[data-hud="p5"] .deck-drawer-tab::before { content: ""; position: absolute; left: 0; top: 6px; width: 66px; height: 74px; background: var(--p5-on); clip-path: polygon(50% 0, 100% 23%, 100% 77%, 50% 100%, 0 77%, 0 23%); }
+:root[data-hud="p5"] .deck-drawer-tab::after { content: ""; position: absolute; left: 4px; top: 10px; width: 58px; height: 66px; background: var(--p5-plate); clip-path: polygon(50% 0, 100% 23%, 100% 77%, 50% 100%, 0 77%, 0 23%); }
+:root[data-hud="p5"] .deck-drawer-ico,
+:root[data-hud="p5"][data-ui="dark"] .deck-drawer-ico { position: absolute; left: 22px; top: 30px; z-index: 1; width: 18px; height: 26px; border: 2.5px solid var(--p5-on); border-radius: 2px; background: var(--p5-plate); color: var(--p5-on); transform: rotate(-8deg); }
+:root[data-hud="p5"] .deck-drawer-ico::before { left: 3px; top: -7px; width: 18px; height: 26px; border-radius: 2px; border-color: var(--p5-on); }
+:root[data-hud="p5"] .deck-drawer-arrow { display: none; }
+
+/* ---------- คนเดินถัดไป (ยังเป็นแบบเดียว) ---------- */
+:root[data-hud="p5"] .bs-queue { width: 230px; height: 140px; top: 70px; right: 18px; }
+:root[data-hud="p5"] .bs-q { top: 0; right: auto; left: calc(var(--slot) * 112px + 14px); flex-direction: column; align-items: center; transition: left .55s cubic-bezier(.3,1.1,.4,1), opacity .45s; }
+:root[data-hud="p5"] .bs-q-hexw { width: 74px; height: 84px; filter: drop-shadow(5px 5px 0 var(--bs-c)); transform: rotate(-4deg); }
+:root[data-hud="p5"] .bs-q-hexw .bs-actor-frame { background: var(--p5-on); clip-path: polygon(50% 0, 100% 23%, 100% 77%, 50% 100%, 0 77%, 0 23%); }
+:root[data-hud="p5"] .bs-q-hexw .bs-actor-face { inset: 4px; clip-path: polygon(50% 0, 100% 23%, 100% 77%, 50% 100%, 0 77%, 0 23%); }
+:root[data-hud="p5"] .bs-q-plate { order: 2; margin: -8px 0 0; padding: 1px 10px 3px; min-height: 0; z-index: 3; background: var(--p5-plate); color: var(--p5-on); clip-path: none; border: 0; box-shadow: 3px 3px 0 var(--bs-c); transform: rotate(-4deg) skewX(-12deg); }
+:root[data-hud="p5"] .bs-q-plate b { display: block; transform: skewX(12deg); font: 700 15px/1.3 Kanit, sans-serif; max-width: 100px; }
+:root[data-hud="p5"] .bs-q-n { display: grid; place-items: center; position: absolute; left: -12px; top: -4px; z-index: 4; min-width: 30px; height: 30px; padding: 0 5px; background: var(--p5-on); color: var(--p5-plate); font: italic 700 22px/1 "Chakra Petch", sans-serif; box-shadow: 2px 2px 0 var(--bs-c); transform: rotate(-4deg) skewX(-12deg); }
+:root[data-hud="p5"] .bs-q-spd { display: grid; place-items: center; position: absolute; right: -14px; top: 44px; z-index: 4; min-width: 30px; height: 24px; padding: 0 5px; background: var(--p5-plate); color: var(--p5-on); font: italic 700 16px/1 "Chakra Petch", sans-serif; box-shadow: inset 0 0 0 2px var(--p5-on); transform: skewX(-12deg); }
+
+/* ===== ตัวนับเวลา (ซ้ายบน · ผู้ใช้เลือกแบบ 2 จาก 3 แบบ 2026-12-03): วงบางลอย ไม่มีพื้น — เส้นเวลาแดงรอบตัวเลขขอบหนา ===== */
+:root[data-hud="p5"] .hud-top .bd-timer { width: 42px; height: 42px; background: none; box-shadow: none; }
+:root[data-hud="p5"] .hud-top .bd-timer-ring { stroke: var(--p5-plate); stroke-width: 7; opacity: 1; }
+:root[data-hud="p5"] .hud-top .bd-timer-arc { stroke: var(--p5-red); stroke-width: 4; }
+:root[data-hud="p5"] .hud-top .bd-timer > span { font-size: 17px !important; color: var(--p5-on) !important; -webkit-text-stroke: 4px var(--p5-plate); paint-order: stroke fill; }
