@@ -1,11 +1,11 @@
 // ระบบการ์ดใหม่ (UPGRADE_PLAN "ระบบการ์ดใหม่ — สเปกลงโค้ด" · server/deck.js) — มือการ์ดถาวรกลาง HUD (จอคอม/แท็บเล็ต)
 //  · หน้าปัดความเร็ว /21 (โซน 17–21 · ถึง 21 = เรืองทอง · ไพ่แตก = แดง + 💫 สตันเทิร์นหน้า · 🃏 = Joker เทิร์นหน้า)
 //  · การ์ดในมือเรียงพัด: กดเลือกใบที่จะทิ้งตอนโจมตี/ใช้สกิลที่ทำความเสียหาย (ยกขึ้น + ⚔) · ค่าเริ่ม = ใบแต้มน้อยสุด (ไม่ติดชุดสีก่อน)
-//  · ปุ่มสลับ รับ / ไม่รับ (รับการ์ดตอนจบตา) · ชิปชุดสี 3 ใบ (setOptions — กดได้เฉพาะตาตัวเอง) → โหมดเลือก 3 ใบ ✓/✕
+//  · (ปุ่มสลับ รับ/ไม่รับ เลิกใช้ 2026-12-03 — จบตาแล้วถามด้วย TakeCardAsk) · ชิปชุดสี 3 ใบ (setOptions — กดได้เฉพาะตาตัวเอง) → โหมดเลือก 3 ใบ ✓/✕
 //  · ป้ายบัฟการ์ดที่ทำงาน (แดง ⚔ · เหลือง ✦ · 21) + เทิร์นที่เหลือ · การ์ดที่ติดชุด = ขอบสี + เม็ดสี
 //  · ยาเปลี่ยนสีการ์ด (paint): เลือกการ์ดเลข → แถบสี 4 สีเหนือใบนั้น
 //  กฎผู้ใช้: ไม่มีข้อความอธิบาย — ชื่อ ตัวเลข ไอคอนเท่านั้น · หน่วยออกแบบ = ฐาน 1440 × 810 (ขยายด้วย --hud-k ของ SelfHud)
-import { useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Card from "../../components/Card";
 import { setCardPick } from "../../cardPick";
@@ -211,12 +211,8 @@ export function HandDock({
       <div className="hd-col hd-col-l">
         <SpeedDial speed={speed} bust={bustNext} joker={jokerNext} />
         <SpeedBar speed={speed} bust={bustNext} joker={jokerNext} />
-        <button type="button" className="hd-take" data-on={takeCard ? "true" : "false"} data-done={cardTaken ? "true" : "false"}
-          disabled={!canTake || !onTake} aria-pressed={takeCard} onClick={() => onTake && onTake(!takeCard)}>
-          <span className="hd-take-ico">{TAKE_ICO}</span>
-          <b>{!canTake ? (list.reduce((s, c) => s + (c.value || 0), 0) >= CAP ? CAP : "🚫") : takeCard ? "รับ" : "ไม่รับ"}</b>
-          {cardTaken && <i className="hd-take-done" aria-hidden="true">✓</i>}
-        </button>
+        {/* ปุ่มสลับ รับ/ไม่รับ เลิกใช้ (ผู้ใช้ 2026-12-03 "นึกว่าจบเทิร์นแล้วจะแจ้งเตือนว่าจะรับการ์ดไหม") — จบตาแล้ว server ถาม (TakeCardAsk) */}
+        {cardTaken && <i className="hd-take-done" aria-hidden="true">✓</i>}
       </div>
 
       <div className="hd-col hd-col-r">
@@ -294,6 +290,53 @@ export function CardFxLayer({ fx, mine, who, lowQ = false }) {
       {cls === "xcolor" && <span className="hfx-burst">{Array.from({ length: 3 }, (_, i) => <i key={i} style={{ "--i": i - 1 }} />)}</span>}
       {cls === "xface" && <span className="hfx-face"><Card value={null} special={k} size="lg" /></span>}
       {cls !== "xface" && <b className="hfx-glyph">{FX_GLYPH[k]}</b>}
+    </div>
+  );
+}
+
+// ---------- หน้าต่างถามรับการ์ดตอนจบตา (server action.askTakeCard · state.cardAsk { id, until } · ผู้ใช้สั่ง 2026-12-03) ----------
+//  รอ 8 วิ · หมดเวลา = ไม่รับ (server ตัดสินเอง) · Enter/F = รับ · Esc/N = ไม่รับ
+//  speed = ความเร็วตอนนี้ · cards = มือตอนนี้ (ดูก่อนตัดสิน)
+export function TakeCardAsk({ until, speed = 0, cards = [], onAnswer }) {
+  const [left, setLeft] = useState(() => Math.max(0, Math.ceil((until - Date.now()) / 1000)));
+  const [sent, setSent] = useState(false);
+  useEffect(() => {
+    const t = setInterval(() => setLeft(Math.max(0, Math.ceil((until - Date.now()) / 1000))), 200);
+    return () => clearInterval(t);
+  }, [until]);
+  const answer = (take) => { if (sent) return; setSent(true); onAnswer && onAnswer(take); };
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.repeat || e.target?.tagName === "INPUT" || e.target?.tagName === "TEXTAREA") return;
+      const k = e.key.toLowerCase();
+      if (k === "enter" || k === "f") { e.preventDefault(); answer(true); }
+      else if (k === "escape" || k === "n") { e.preventDefault(); answer(false); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+  const v = Number.isFinite(speed) ? speed : 0;
+  return (
+    <div className="tca" role="dialog" aria-label="รับการ์ด" data-sent={sent ? "true" : "false"}>
+      <div className="tca-in">
+        <div className="tca-top">
+          <span className="tca-back" aria-hidden="true">{TAKE_ICO}</span>
+          <b className="tca-title">รับการ์ด?</b>
+          <span className="tca-speed" aria-label={`ความเร็ว ${v}`}><b>{v}</b><small>/{CAP}</small></span>
+        </div>
+        <div className="tca-hand" aria-hidden="true">
+          {(cards || []).map((c, i) => (
+            <span key={i} className="tca-card" style={{ "--fill": c.special ? "#10213f" : P5_FILL[c.color] || "#fff", "--ink": c.special ? "#fff" : P5_INK[c.color] || "#10213f" }}>
+              <b>{c.special ? ({ king: "K", queen: "Q", joker: "J" }[c.special] || "?") : c.value}</b>
+            </span>
+          ))}
+        </div>
+        <div className="tca-btns">
+          <button type="button" className="tca-btn yes" disabled={sent} onClick={() => answer(true)}><kbd className="hk" aria-hidden="true">F</kbd><b>รับ</b></button>
+          <button type="button" className="tca-btn no" disabled={sent} onClick={() => answer(false)}><kbd className="hk" aria-hidden="true">N</kbd><b>ไม่รับ</b></button>
+        </div>
+        <span className="tca-timer" aria-label={`${left} วินาที`}><i style={{ "--t": `${Math.min(1, left / 8)}` }} /><b>{left}</b></span>
+      </div>
     </div>
   );
 }

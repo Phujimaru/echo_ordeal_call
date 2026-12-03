@@ -6,7 +6,7 @@
 // export ก่อน require: ไฟล์ใน server/ require วนกันเอง — function declaration ถูก hoist จึงพร้อมใช้ตั้งแต่บรรทัดแรก
 Object.assign(module.exports, {
   placeOnBoard, expireChasm, boardMap, boardUnits, boardBlocked, movOf, baseMovOf, rangeOf, turnOrderOf,
-  beginOrder, nextActor, canAct, lockMove, lockStrike, rebaseMove, moveTo, undoMove, attackTarget, useCardSet, setTakeCard, waitAction, finishActor,
+  beginOrder, nextActor, canAct, lockMove, lockStrike, rebaseMove, moveTo, undoMove, attackTarget, useCardSet, setTakeCard, answerTakeCard, waitAction, finishActor,
   removeFromOrder, joinOrder, hasActed, areaRange, resolveArea, areaTiles, tileArea, counters, tileEndEffect,
   sizeOf, boxOf, resizeUnit, breakObstacles, addChasm, smashes, tileFree, chargeTiles, lanes, laneLen, strikeRect, strikeCone, canStrike, laneVictims,
   actionTimeUp, clockOf, freshMove, hopTiles, stuck, nearFreeTile, resumeAction, runExtras, resumeFrom,
@@ -1424,10 +1424,45 @@ function finishActor() {
   match.action = null;
   flushStrikeCard(); // การตีที่จบตาก่อน attackTarget คืนค่า — ทิ้งการ์ดก่อนรับใบใหม่
   if (resume) { resumeFrom(resume); return; } // ตาพิเศษที่แทรกกลางตาคนอื่น = กลับไปตานั้นต่อ
-  // ระบบการ์ดใหม่: จบตาของฝ่ายนี้ = รับการ์ดตามปุ่มสลับ (ครั้งเดียวต่อเทิร์น — ตาพิเศษที่แทรกไม่นับ)
+  // ระบบการ์ดใหม่: จบตาของฝ่ายนี้ = ถามรับการ์ด (askTakeCard — ครั้งเดียวต่อเทิร์น · ตาพิเศษที่แทรกไม่นับ)
   const sideOwner = match.players[match.turnOrder[match.actorIndex]];
-  if (sideOwner && match.gameState !== "GAMEOVER") cardDeck.endOfOwnTurn(sideOwner);
+  if (sideOwner && match.gameState !== "GAMEOVER" && askTakeCard(sideOwner)) return;
   nextActor();
+}
+// ---------- ถามรับการ์ดตอนจบตา (ผู้ใช้สั่ง 2026-12-03 แทนปุ่มสลับ รับ/ไม่รับ) ----------
+//  หน้าต่างถาม 8 วิ (CARD_ASK_SECONDS) · หมดเวลา = ไม่รับ · มือว่าง = รับเลยไม่ถาม (มือว่างตี/ใช้สกิลทำความเสียหายไม่ได้ — กันค้าง)
+//  ไม่ถาม (ไปคนถัดไปเลย): ไม่ถือการ์ด · รับไปแล้วเทิร์นนี้ · รับไม่ได้ (21 / ห้ามจั่ว) · หลุดอยู่ (= ไม่รับ เว้นมือว่าง) · takeCard === false (เทสต์/ไม่มีคนกด)
+//  ระหว่างถาม: gameState "ATTACKING" (กดอะไรบนกระดานไม่ได้) + match.cardAsk { id, until } · socket answerTakeCard → resolveCardAsk
+const CARD_ASK_SECONDS = 8;
+function askTakeCard(owner) {
+  if (!owner || !Duo.inGame(owner) || !cardDeck.holdsCards(owner)) return false;
+  if (owner.cardTakenRound === match.roundNumber) return false;
+  if (endTurnPhase.gameOver()) return true; // ศัตรูหมดแล้ว = จบเกม (gameOver ตั้ง GAMEOVER เอง) — ไม่ต้องถาม
+  if (!cardDeck.canTake(owner)) { owner.cardTakenRound = match.roundNumber; return false; }
+  if (!(owner.cards || []).length) { cardDeck.endOfOwnTurn(owner, true); return false; }
+  if (owner.takeCard === false || owner.connected === false) { owner.cardTakenRound = match.roundNumber; return false; }
+  timers.clearPhaseTimer();
+  match.cardAsk = { id: owner.id, until: Date.now() + CARD_ASK_SECONDS * 1000 };
+  match.gameState = "ATTACKING";
+  timers.startPhaseTimer(CARD_ASK_SECONDS, () => resolveCardAsk(false));
+  view.broadcastState();
+  return true;
+}
+function resolveCardAsk(take, byId) {
+  const ask = match.cardAsk;
+  if (!ask) return false;
+  if (byId != null && byId !== ask.id) return false;
+  match.cardAsk = null;
+  timers.clearPhaseTimer();
+  const owner = match.players[ask.id];
+  if (owner && match.gameState !== "GAMEOVER") cardDeck.endOfOwnTurn(owner, !!take);
+  if (match.gameState === "GAMEOVER") return true;
+  nextActor();
+  return true;
+}
+function answerTakeCard(id, take) {
+  const p = match.players[id];
+  return resolveCardAsk(take === true, p ? Duo.ownerOf(p).id : id);
 }
 // engine.wantFlow(): มีฉากรอเล่น (คลิป/ผลหลังคลิป/จังหวะพัก) → เล่นให้จบแล้วเรียก next · ไม่มี = false
 function runWantedFlow(next) {

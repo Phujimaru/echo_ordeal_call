@@ -72,6 +72,7 @@ const match = {
   discardPile: [], // กองทิ้ง (กองกลางหมด = สับกลับ)
   strikeCard: null, // การ์ดที่รอทิ้งของการตีที่กำลังเริ่ม (action.attackTarget)
   cardFx: null, // เหตุการณ์การ์ดล่าสุด (client)
+  cardAsk: null, // หน้าต่างถามรับการ์ดตอนจบตา { id, until } (action.askTakeCard)
   lastLog: [],
   reservations: {},
   cutsceneQueue: [],

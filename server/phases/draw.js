@@ -50,6 +50,7 @@ function dealRound() {
   match.actorId = null;
   match.action = null;
   match.duo = null;
+  match.cardAsk = null; // หน้าต่างถามรับการ์ดที่ค้าง (ไม่ควรมี — กันค้างข้ามเทิร์น)
   match.cutsceneQueue = []; // ล้างคิวเก่าก่อนเสมอ — ต้องอยู่ก่อน CHAR_HOOKS ด้านล่างทั้งหมด ไม่งั้นคัตซีนที่เพิ่งคิวไว้จะโดนล้างทิ้งไปด้วย
   match.cutsceneInfo = null;
   match.lastAttack = null;

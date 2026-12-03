@@ -414,7 +414,7 @@ function clearHand(p) {
   p.bustPending = false;
   p.jokerRound = null;
   p.cardTakenRound = null;
-  if (p.takeCard === undefined) p.takeCard = true;
+  p.takeCard = true; // เริ่มแมตช์ = ถามรับการ์ดทุกจบตา (ปุ่มสลับเดิมเลิกใช้ — ค่าเก่าที่ค้างจาก 6.7.x ไม่ให้ติดมา)
   p.cardSets = { red: 0, yellow: 0, b21: 0 };
   p.colorTrigger = { red: 0, blue: 0, green: 0, yellow: 0 };
   p.locked = true;
@@ -445,11 +445,13 @@ function roundStartFor(p) {
   return true;
 }
 // จบตาของฝ่ายนี้ (action.finishActor): รับการ์ดตามปุ่มสลับ · ครั้งเดียวต่อเทิร์น
-function endOfOwnTurn(p) {
+//  take = คำตอบจากหน้าต่างถาม (action.askTakeCard) · ไม่ส่ง = ตามค่า p.takeCard (เทสต์/ระบบ)
+function endOfOwnTurn(p, take) {
   if (!p || !Duo.inGame(p) || !holdsCards(p)) return;
   if (p.cardTakenRound === match.roundNumber) return;
   p.cardTakenRound = match.roundNumber;
-  if (p.takeCard === false) return;
+  const want = take === undefined ? p.takeCard !== false : !!take;
+  if (!want) return;
   takeCard(p);
 }
 // จบเทิร์น (endTurn): นับเวลาชุดเหลือง/แดง + โบนัส 21 · เหลือง = แต้มสกิล +1 ทุกครั้ง · ครบเวลา = การ์ดที่ติดป้ายลงกองทิ้ง
