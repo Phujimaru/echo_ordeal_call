@@ -30,7 +30,7 @@
 .p5-slab::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(-60deg, transparent 0 9px, #16294d 9px 10px); }
 
 /* ---------- มือการ์ด ---------- */
-.p5-hand { position: absolute; left: 166px; top: 4px; width: 0; height: 0; }
+.p5-hand { position: absolute; left: 318px; top: 36px; width: 0; height: 0; }
 .p5-card {
   position: absolute; left: -27px; top: 0; width: 54px; height: 78px;
   display: grid; place-items: center;
@@ -48,16 +48,25 @@
 }
 .p5-total b { color: var(--ink); font-size: 26px; line-height: 1; transform: skewX(10deg); }
 
-/* ---------- รูปตัวละคร ---------- */
-.p5-portrait { position: absolute; left: 14px; bottom: 34px; width: 178px; height: 218px; transform: rotate(-6deg); }
-.p5-portrait > span { position: absolute; inset: 0; clip-path: polygon(10% 0, 100% 5%, 91% 100%, 0 95%); }
-.p5-portrait-shadow { background: var(--sky); translate: 10px 8px; }
+/* ---------- รูปตัวละคร: กรอบหกเหลี่ยมตั้ง (ผู้ใช้เลือกจาก 4 แบบ 2026-12-03) ---------- */
+.p5 { --pf-clip: polygon(50% 0, 100% 23%, 100% 77%, 50% 100%, 0 77%, 0 23%); --pf-shadow: var(--pf-clip); --pf-rot: -4deg; --pf-srot: 0deg; --pf-sx: 10px; --pf-sy: 8px; --pf-w: 190px; --pf-h: 218px; }
+.p5-portrait { position: absolute; left: 14px; bottom: 34px; width: var(--pf-w); height: var(--pf-h); transform: rotate(var(--pf-rot)); }
+.p5-portrait > span { position: absolute; inset: 0; clip-path: var(--pf-clip); }
+.p5 .p5-portrait > .p5-portrait-shadow { clip-path: var(--pf-shadow); background: var(--sky); translate: var(--pf-sx) var(--pf-sy); rotate: var(--pf-srot); }
 .p5-portrait-rim { background: #fff; }
-.p5-portrait-img { inset: 6px !important; background: var(--ink2); overflow: hidden; }
+.p5-portrait-img { inset: 7px !important; background: var(--ink2); overflow: hidden; }
 .p5-portrait-img > div { width: 100%; height: 100%; }
 .p5-portrait-img img { object-position: 50% 14%; transform: scale(1.18); transform-origin: 50% 20%; transition: transform .3s ease; }
 .p5-portrait:hover .p5-portrait-img img { transform: scale(1.24); }
 .p5-portrait:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+
+/* ---------- เหรียญ (อยู่ในกรอบรูป มุมล่างซ้าย · รองรับ 3 หลัก) ---------- */
+.p5 .p5-gold { font-style: normal;
+  position: absolute; left: 30px; bottom: 30px; z-index: 2; height: 28px; padding: 0 10px 0 6px; display: flex; align-items: center; gap: 5px;
+  background: var(--ink); box-shadow: 3px 3px 0 #f0c868; transform: skewX(-12deg);
+}
+.p5-gold > * { transform: skewX(12deg); }
+.p5-gold b { min-width: 3ch; text-align: center; font-size: 19px; line-height: 1; color: #ffd65a; }
 
 /* ---------- สถานะ ---------- */
 .p5-status { position: absolute; left: -4px; top: 66px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
@@ -70,25 +79,28 @@
 .p5-status-ico:nth-child(3) { margin-left: 2px; }
 .p5-status-more { margin-left: 6px; padding: 0 6px; background: var(--ink); color: #fff; font: 700 13px/20px "Chakra Petch", sans-serif; }
 
-/* ---------- ชื่อ ---------- */
-.p5 .p5-name {
-  position: absolute; left: 186px; top: 128px; padding: 2px 18px 4px 14px;
-  background: #fff; box-shadow: 5px 5px 0 var(--sky);
-  transform: rotate(-7deg) skewX(-12deg); transform-origin: 0 100%;
-  transition: transform .2s ease;
+/* ---------- ชื่อ: ป้ายหมึกหัวลูกศร ขอบขาว + เงาฟ้าเยื้อง ---------- */
+.p5 .p5-name { position: absolute; left: 190px; top: 122px; transform: rotate(-6deg); transform-origin: 0 100%; transition: transform .2s ease; }
+.p5-name > i { position: absolute; inset: 0; clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 50%, calc(100% - 20px) 100%, 0 100%, 10px 50%); }
+.p5-name-back { background: var(--sky); translate: 7px 6px; }
+.p5-name-rim { background: #fff; }
+.p5-name > span {
+  position: relative; display: block; margin: 3px; padding: 4px 34px 6px 24px; background: var(--ink);
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 50%, calc(100% - 18px) 100%, 0 100%, 9px 50%);
+  font-weight: 800; font-size: 22px; line-height: 1.2; color: #fff; white-space: nowrap;
 }
-.p5-name span { display: block; transform: skewX(12deg); font-weight: 800; font-size: 22px; line-height: 1.25; color: var(--ink); white-space: nowrap; }
-.p5 .p5-name:hover { transform: rotate(-7deg) skewX(-12deg) translateY(-2px); }
+.p5-name > span::after { content: ""; position: absolute; left: 24px; right: 40px; bottom: 5px; height: 3px; background: var(--sky); transform: skewX(-30deg); }
+.p5 .p5-name:hover { transform: rotate(-6deg) translateY(-2px); }
 
 /* ---------- พลังชีวิต ---------- */
-.p5-hp { position: absolute; left: 214px; top: 158px; display: flex; align-items: baseline; transform: rotate(-4deg); }
+.p5-hp { position: absolute; left: 228px; top: 158px; display: flex; align-items: baseline; transform: rotate(-4deg); }
 .p5-hp-k { font: italic 700 17px/1 "Chakra Petch", sans-serif; color: var(--sky); margin-right: 6px; }
 .p5-hp-n { font-size: 66px; line-height: .9; color: #fff; text-shadow: 3px 3px 0 var(--hp); }
 .p5-hp-max { font-size: 22px; color: var(--sky); margin-left: 2px; }
 .p5[data-low="true"] .p5-hp-n { color: var(--hp); text-shadow: 4px 4px 0 #fff; animation: p5Shake .5s ease-in-out infinite; }
 @keyframes p5Shake { 0%, 100% { translate: 0 0; } 25% { translate: -2px 1px; } 75% { translate: 2px -1px; } }
 .p5-hpbar {
-  position: absolute; left: 214px; top: 226px; width: 206px; height: 13px; display: grid; gap: 3px;
+  position: absolute; left: 226px; top: 226px; width: 200px; height: 13px; display: grid; gap: 3px;
   grid-template-columns: repeat(var(--cells), minmax(0, 1fr)); transform: rotate(-4deg);
 }
 .p5-hpbar > span { background: var(--ink2); transform: skewX(-24deg); }
@@ -96,14 +108,14 @@
 .p5-hpbar > span[data-temp="true"] { background: #ffd65a; }
 
 /* ---------- เกราะ ---------- */
-.p5-ar { position: absolute; left: 340px; top: 168px; display: flex; align-items: center; transform: rotate(-4deg); }
+.p5-ar { position: absolute; left: 358px; top: 168px; display: flex; align-items: center; transform: rotate(-4deg); }
 .p5-ar svg { width: 30px; height: 33px; margin-right: 4px; }
 .p5-ar svg path { fill: var(--sky); stroke: #fff; stroke-width: 2.5; stroke-linejoin: round; }
 .p5-ar-n { font-size: 34px; line-height: 1; color: #fff; }
 .p5-ar-max { font-size: 16px; color: var(--sky); margin-left: 1px; }
 
 /* ---------- แต้มสกิล ---------- */
-.p5-sp { position: absolute; left: 214px; top: 246px; display: flex; align-items: center; gap: 7px; transform: rotate(-4deg); }
+.p5-sp { position: absolute; left: 226px; top: 246px; display: flex; align-items: center; gap: 7px; transform: rotate(-4deg); }
 .p5-sp-k { font: italic 700 15px/1 "Chakra Petch", sans-serif; color: var(--vio); }
 .p5-sp-gems { display: flex; gap: 4px; }
 .p5-sp-gems > i { width: 11px; height: 11px; transform: rotate(45deg); background: var(--ink2); border: 1.5px solid #3b5788; }
@@ -123,10 +135,3 @@
 .p5-res-tag b { font-size: 22px; line-height: 1; margin-left: auto; }
 .p5-res-tag small { font-size: 13px; color: #4a6390; }
 
-/* ---------- เหรียญ ---------- */
-.p5-gold {
-  position: absolute; left: 22px; bottom: -6px; z-index: 1; height: 30px; padding: 0 14px 0 8px; display: flex; align-items: center; gap: 6px;
-  background: var(--ink); box-shadow: 3px 3px 0 #f0c868; transform: skewX(-12deg);
-}
-.p5-gold > * { transform: skewX(12deg); }
-.p5-gold b { font-size: 20px; color: #ffd65a; }
