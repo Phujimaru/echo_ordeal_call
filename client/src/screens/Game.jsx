@@ -240,7 +240,9 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
   useEffect(() => onNotice(() => setOtherNotice(noticeBusy("shop"))), []);
   // ฉากลำดับเดิน/ขึ้นตา (BoardStage ลงชื่อ "order"/"turncall" ใน noticeBus) ขึ้นอยู่ = ทุกฉากในคิวรอ — เดิมร้านค้า/กลางวัน-กลางคืนเล่นทับฉากลำดับเดินต้นรอบ (ผู้ใช้แจ้ง 2026-12-04)
   const sceneBlocked = phase === "TRANSITION" || phase === "CUTSCENE" || (!!scene && otherNotice);
-  const shopShowing = scene?.kind === "shop" && !sceneBlocked;
+  // ฉากที่ขึ้นจอจริง: ถูกกั้น = ไม่วาดด้วย (เดิมแค่หยุดนับเวลา แต่ยังวาดอยู่ → กลางวัน/กลางคืนซ้อนฉากเปลี่ยนเทิร์น/ลำดับเดิน/ขึ้นตา — ผู้ใช้แจ้ง 2026-12-04)
+  const sceneOn = scene && !sceneBlocked ? scene : null;
+  const shopShowing = sceneOn?.kind === "shop";
   useEffect(() => { if (shopShowing) { beginNotice("shop"); return () => endNotice("shop"); } return undefined; }, [shopShowing]);
   const pushScene = useCallback((kind, data) => {
     sceneSeq.current += 1;
@@ -1001,16 +1003,16 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
         )}
 
         {/* ---------- อนิเมชันเปลี่ยนเฟส ---------- */}
-        {scene?.kind === "draw" && <DrawCall key={scene.id} />}
+        {sceneOn?.kind === "draw" && <DrawCall key={sceneOn.id} />}
 
         {/* ---------- overlay ที่ใช้ร่วมกับจอคอม ---------- */}
-        <OverlayLayer phase={phase} attack={state.attack} csSkipped={csSkipped} flash={flash} notice={notice} cycleFx={scene?.kind === "cycle" ? { ...scene.data, id: scene.id } : null} />
+        <OverlayLayer phase={phase} attack={state.attack} csSkipped={csSkipped} flash={flash} notice={notice} cycleFx={sceneOn?.kind === "cycle" ? { ...sceneOn.data, id: sceneOn.id } : null} />
         <FlyingCardsLayer flights={cardFlights} onDone={removeCardFlight} />
 
         {/* ---------- แบนเนอร์รอบถัดไป ---------- */}
         {phase === "TRANSITION" && <RoundBanner round={state.roundNumber + 1} />}
 
-        {scene?.kind === "atk" && <AttackCall key={scene.id} />}
+        {sceneOn?.kind === "atk" && <AttackCall key={sceneOn.id} />}
 
         {shopShowing && <ShopHerald key={scene.id} name={scene.data?.name} />}
 
@@ -1321,7 +1323,7 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
         who={state.cardFx ? state.players.find((q) => q.id === state.cardFx.id) || null : null} lowQ={lowQ} />}
 
       {/* ---------- overlay ที่ใช้ร่วมกับมือถือ (ฉากตีวาดบนกระดานแทน AttackFx) ---------- */}
-      <OverlayLayer boardFx phase={phase} attack={state.attack} csSkipped={csSkipped} flash={flash} notice={notice} cycleFx={scene?.kind === "cycle" ? { ...scene.data, id: scene.id } : null} />
+      <OverlayLayer boardFx phase={phase} attack={state.attack} csSkipped={csSkipped} flash={flash} notice={notice} cycleFx={sceneOn?.kind === "cycle" ? { ...sceneOn.data, id: sceneOn.id } : null} />
       <FlyingCardsLayer flights={cardFlights} onDone={removeCardFlight} />
       {journeyInfoOpen && state.journey && <JourneyInfoModal journey={state.journey} onClose={() => setJourneyInfoOpen(false)} />}
 
