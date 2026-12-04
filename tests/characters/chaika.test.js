@@ -305,6 +305,9 @@ test("The Locator: คนล่องหนเผยตัวจนจบเท�
   ck.charAction(engine, engine.players.a, "chaika:fire");
   runFlow();
   assert.equal(Visibility.hiddenFrom(p, b), false);
+  // ไจกะล่องหนอยู่ = ยังซ่อนจากศัตรู (Locator ไม่เผยตัวเอง/ทีม — ผู้ใช้แจ้ง 2026-12-04)
+  p.statuses.invis = 3;
+  assert.equal(Visibility.hiddenFrom(b, p), true, "ไม่เผยไจกะเอง");
   assert.equal(p.hp, 10);
   assert.equal(p.armor, 5);
   const left = ["weak", "nodraw", "fragile"].filter((k) => p.statuses[k] > 0).length;

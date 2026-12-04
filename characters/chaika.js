@@ -91,7 +91,7 @@ const KEYS = Object.keys(BULLETS);
 const DESC = {
   ripper: "ดาเมจ 3 · เลือดไหล 2",
   blinder: "เลือกจุดในระยะยิง · ข้าวหลามตัดรัศมี 4 · ศัตรูในวงมองไม่เห็นไจกะและทีม 2 เทิร์น · ไม่จบตา",
-  locator: "ยิงขึ้นฟ้า · ทุกคนที่ซ่อนเผยตัวจนจบเทิร์น · ล้างดีบัฟตัวเอง 2 · เลือด/เกราะกลับเป็นค่าต้นเทิร์น · ไม่จบตา",
+  locator: "ยิงขึ้นฟ้า · ศัตรูที่ซ่อนเผยตัวจนจบเทิร์น · ล้างดีบัฟตัวเอง 2 · เลือด/เกราะกลับเป็นค่าต้นเทิร์น · ไม่จบตา",
   boiler: "ดาเมจ 2 · ไฟแล้วน้ำ",
   slugger: "ผลักไปสุดระยะยิง (โหมดเทพ = สุดทาง) · ชนก่อนถึง = เสียเพิ่มตามระยะไถล (สูงสุด 4) · ยิงเพื่อน = ผลักไม่มีดาเมจ",
   commander: "ดาเมจ 3 · กรอบกว้าง 3 ยาวตามระยะยิง · พัดพาธาตุ",
@@ -319,7 +319,7 @@ function landLocator(engine, p) {
   if (s.roundHp != null && p.hp < s.roundHp) p.hp = Math.min(engine.maxHpOf(p), s.roundHp);
   if (s.roundArmor != null && p.armor < s.roundArmor) p.armor = Math.min(engine.maxArmorOf(p), s.roundArmor);
   boardFx(engine, "locatorFlare", { id: p.id, at: p.pos ? { ...p.pos } : null });
-  engine.log(`🎯 ${p.name} The Locator — ทุกคนที่ซ่อนเผยตัวจนจบเทิร์น${n ? ` · ล้างดีบัฟ ${n}` : ""}`);
+  engine.log(`🎯 ${p.name} The Locator — ศัตรูที่ซ่อนเผยตัวจนจบเทิร์น${n ? ` · ล้างดีบัฟ ${n}` : ""}`);
 }
 // Silencer: ทุกคนในวง (ศัตรูทอยหลบได้) + ไจกะเสมอ — ความเสียหายที่ได้รับจนจบเทิร์นนี้ไปลงต้นเทิร์นหน้า (auraIncoming → onRoundStartTick)
 function landSilencer(engine, p, tiles) {
@@ -897,9 +897,11 @@ module.exports = {
     if (!src) return false;
     return target.id === src.id || engine.sameTeam(src, target);
   },
-  exposesAll(engine) {
+  // The Locator: เผยศัตรูที่ซ่อนจนจบเทิร์น — ไม่เผยไจกะเองและเพื่อนร่วมทีม (ผู้ใช้แจ้ง 2026-12-04: ล่องหนอยู่แล้วโดนเผยตัวเอง)
+  exposesAll(engine, viewer, target) {
     const r = roundOf(engine);
-    return Object.values(engine.players).some((q) => isChaika(q) && q.alive && q.chaika && q.chaika.flareRound === r);
+    return Object.values(engine.players).some((q) => isChaika(q) && q.alive && q.chaika && q.chaika.flareRound === r
+      && !(target && (target.id === q.id || engine.sameTeam(q, target))));
   },
 
   // ---------- ดาเมจหน่วง (broadcast — ใครก็ติดได้) ----------
