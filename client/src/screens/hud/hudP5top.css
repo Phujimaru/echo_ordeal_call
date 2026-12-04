@@ -128,3 +128,23 @@
 :root[data-hud="p5"] .dl-close:hover { background: var(--p5-red); }
 :root[data-hud="p5"] .dl-grid { gap: 6px; }
 
+
+/* ===== ป้ายข้อมูลช่อง (ชี้ช่องบนกระดาน · ใต้แถบซ้ายบน): แผ่นเฉียงแบบป้ายคนที่กำลังเดิน · เงาทึบฟ้า · สว่าง = แผ่นขาวตัวหมึก / มืด = แผ่นหมึกตัวขาว ===== */
+:root[data-hud="p5"] .bs-tile {
+  left: 22px; padding: 7px 18px 8px 16px; max-width: 300px;
+  background: var(--p5-plate); color: var(--p5-on); border: 0; border-left: 5px solid var(--p5-sky);
+  box-shadow: 5px 5px 0 var(--p5-shade); transform: rotate(-2deg) skewX(-8deg); transform-origin: 0 0;
+  animation: p5TileIn .16s cubic-bezier(.2,1.3,.4,1) both;
+}
+:root[data-hud="p5"] .bs-tile > * { transform: skewX(8deg); }
+:root[data-hud="p5"] .bs-tile:has(.bs-tile-desc) { max-width: 340px; }
+:root[data-hud="p5"] .bs-tile-name { font: 800 17px/1.25 Kanit, sans-serif; color: var(--p5-on); }
+:root[data-hud="p5"] .bs-tile-desc { font: 500 13px/1.35 Kanit, sans-serif; color: var(--p5-sub); }
+:root[data-hud="p5"] .bs-tile-desc-sub { border-top: 2px solid color-mix(in srgb, var(--p5-on) 14%, transparent); }
+:root[data-hud="p5"] .bs-tile-stats b { font-style: italic; }
+:root[data-hud="p5"] .bs-tile-stats .atk { color: #e8542f; }
+:root[data-hud="p5"] .bs-tile-stats .hp { color: var(--p5-red); }
+:root[data-hud="p5"] .bs-tile-stats .arm { color: var(--p5-sub); }
+:root[data-hud="p5"] .bs-tile-tags span { border-radius: 0; background: var(--p5-ink); color: #fff; font-weight: 600; }
+:root[data-hud="p5"][data-ui="dark"] .bs-tile-tags span { background: var(--p5-sky); color: var(--p5-ink); }
+@keyframes p5TileIn { from { opacity: 0; translate: -14px 0; } }

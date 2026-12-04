@@ -130,6 +130,7 @@ const BUFF = {
 export function HandDock({
   cards, speed, bustNext = false, jokerNext = false, cardSets = null, takeCard = true, canTake = true, cardTaken = false,
   setOptions = [], myTurn = false, handRef, sel = null, onSelect, onTake, onSet, paint = null, compact = false, cardsPortal = null,
+  autoTake = false, onAutoTake = null,
 }) {
   const list = Array.isArray(cards) ? cards : [];
   const n = list.length;
@@ -233,6 +234,13 @@ export function HandDock({
             </>
           ) : (
             <>
+              {/* รับการ์ดอัตโนมัติ (ผู้ใช้ 2026-12-04) — เปิด = จบตารับการ์ดเลยไม่ถาม */}
+              {onAutoTake && (
+                <button type="button" className="hd-auto" aria-pressed={autoTake} data-on={autoTake ? "true" : "false"} title="รับการ์ดอัตโนมัติ" onClick={() => onAutoTake(!autoTake)}>
+                  <span className="hd-auto-ico" aria-hidden="true">{TAKE_ICO}</span><b>ออโต้</b>
+                </button>
+              )}
+              {onAutoTake && (buffs.length > 0 || setOptions.length > 0) && <span className="hd-strip-div" aria-hidden="true" />}
               {buffs.map((k) => (
                 <span key={k} className="hd-buff" data-c={k} title={BUFF[k].name}>
                   <b>{BUFF[k].ico}</b><i>{sets[k]}</i>
@@ -297,7 +305,7 @@ export function CardFxLayer({ fx, mine, who, lowQ = false }) {
 // ---------- หน้าต่างถามรับการ์ดตอนจบตา (server action.askTakeCard · state.cardAsk { id, until } · ผู้ใช้สั่ง 2026-12-03) ----------
 //  รอ 8 วิ · หมดเวลา = ไม่รับ (server ตัดสินเอง) · Enter/F = รับ · Esc/N = ไม่รับ
 //  speed = ความเร็วตอนนี้ · cards = มือตอนนี้ (ดูก่อนตัดสิน)
-export function TakeCardAsk({ until, speed = 0, cards = [], onAnswer }) {
+export function TakeCardAsk({ until, speed = 0, cards = [], onAnswer, onAuto = null }) {
   const [left, setLeft] = useState(() => Math.max(0, Math.ceil((until - Date.now()) / 1000)));
   const [sent, setSent] = useState(false);
   useEffect(() => {
@@ -329,9 +337,6 @@ export function TakeCardAsk({ until, speed = 0, cards = [], onAnswer }) {
             <b className="tca-title">รับการ์ด?</b>
             <span className="tca-speed" aria-label={`ความเร็ว ${v}`}><b>{v}</b><small>/{CAP}</small></span>
           </div>
-          <div className="tca-gauge" aria-hidden="true">
-            {Array.from({ length: CAP }, (_, i) => <i key={i} data-on={i < v ? "true" : "false"} data-zone={i >= 16 ? "true" : "false"} />)}
-          </div>
           <div className="tca-hand" aria-hidden="true">
             {hand.map((c, i) => (
               <span key={i} className="tca-card" style={{ "--fill": c.special ? "#10213f" : P5_FILL[c.color] || "#fff", "--ink": c.special ? "#ffc531" : P5_INK[c.color] || "#10213f", "--r": `${(i - mid) * 5}deg`, "--d": `${i * 40}ms` }}>
@@ -342,6 +347,7 @@ export function TakeCardAsk({ until, speed = 0, cards = [], onAnswer }) {
           <div className="tca-btns">
             <button type="button" className="tca-btn yes" disabled={sent} onClick={() => answer(true)}><b>รับ</b><kbd className="hk" aria-hidden="true">F</kbd></button>
             <button type="button" className="tca-btn no" disabled={sent} onClick={() => answer(false)}><b>ไม่รับ</b><kbd className="hk" aria-hidden="true">N</kbd></button>
+            {onAuto && <button type="button" className="tca-btn auto" disabled={sent} title="รับการ์ดอัตโนมัติ" onClick={() => { if (sent) return; setSent(true); onAuto(); }}><b>ออโต้</b></button>}
           </div>
         </div>
         <span className="tca-sec" aria-label={`${left} วินาที`}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" strokeWidth="2.6" /><path d="M12 9v4.5l3 2M9 2.5h6" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg><b>{left}</b></span>

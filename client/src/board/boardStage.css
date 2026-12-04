@@ -31,7 +31,6 @@
 /* จอแคบ/คนเยอะ: แถบลำดับเดินชนแถบบนซ้าย → ลงมาใต้แถบบน (BoardStage วัดแล้วตั้ง data-order-low) · ปุ่ม/ป้ายช่องเลื่อนตาม */
 .bs-root[data-order-low="true"] .bs-actor { top: var(--bs-order-top, 54px); }
 
-.bs-root[data-order-low="true"] .bs-tile { top: calc(var(--bs-order-top, 54px) + 50px); }
 /* ---------- คิว 2 คนถัดไป (ขวา ใต้ปุ่มกล้อง — ผู้ใช้สั่ง 2026-10-22) — หกเหลี่ยมแบบคนที่กำลังเดิน ขนาดเล็ก · แถวละ 112px ----------
    ถึงตา/หลุดคิว = เลื่อนขึ้นจางหาย (--slot -1) · ที่เหลือเลื่อนขึ้นตาม · คนใหม่โผล่จากล่าง */
 .bs-queue { position: absolute; top: 74px; right: 14px; z-index: 20; pointer-events: none; width: 340px; height: 224px;

@@ -31,3 +31,10 @@
 @keyframes mgCool { 0%, 100% { opacity: 0; } 50% { opacity: .75; } }
 .mg-heat[data-low="true"] .mg-cell::before, .mg-heat[data-low="true"] .mg-cell::after { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .mg-cell::before, .mg-cell::after { animation: none !important; } }
+
+/* ---------- โหมดสว่าง (2026-12-04) — แผ่นขาว ตัวกรมท่า · โหมดมืดใช้แผ่นเตาไฟเดิม ---------- */
+:root:not([data-ui="dark"]) .mg-heat { background: #fbfdff; border: 2px solid #ff7a1a; box-shadow: 4px 4px 0 #1c3f6e; }
+:root:not([data-ui="dark"]) .mg-cell { background: rgba(28, 63, 110, .12); box-shadow: inset 0 0 0 1px rgba(28, 63, 110, .2); }
+:root:not([data-ui="dark"]) .mg-mark path { stroke: #c65a10; }
+:root:not([data-ui="dark"]) .mg-mark path.fill { fill: #c65a10; }
+:root:not([data-ui="dark"]) .mg-num { color: #1c3f6e; text-shadow: none; }

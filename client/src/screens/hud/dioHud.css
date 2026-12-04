@@ -88,3 +88,11 @@
 @keyframes lsMenace { 0%, 100% { opacity: 0; transform: scale(.8); } 45% { opacity: .95; transform: scale(1.12); } }
 @keyframes lsWin { from { opacity: 0; transform: translateX(-50%) skewX(-10deg) scale(2); } to { opacity: 1; transform: translateX(-50%) skewX(-10deg); } }
 @media (prefers-reduced-motion: reduce) { .dio-interrupt, .ls-title, .ls-slot, .ls-art, .ls-menacing span, .ls-winner { animation: none; } .ls-menacing span { opacity: .8; } .ls-winner { opacity: 1; } }
+
+/* ---------- โหมดสว่าง (2026-12-04 ทุกระบบต้องมีสว่าง/มืด) — แถบเวลาดิโอเป็นแผ่นขาว ตัวกรมท่า · โหมดมืดใช้แผ่นทองดำเดิมข้างบน ---------- */
+:root:not([data-ui="dark"]) .dio-gauge { background: #fbfdff; border: 2px solid #d9a521; box-shadow: 4px 4px 0 #1c3f6e; }
+:root:not([data-ui="dark"]) .dio-label { color: #8a5a00; }
+:root:not([data-ui="dark"]) .dio-num { color: #1c3f6e; font-weight: 800; }
+:root:not([data-ui="dark"]) .dio-pip { background: rgba(28, 63, 110, .14); }
+:root:not([data-ui="dark"]) .dio-pip.gate { outline-color: rgba(28, 63, 110, .4); }
+:root:not([data-ui="dark"]) .dio-actions { color: #8a5a00; text-shadow: 0 0 0 transparent, 2px 2px 0 #fff; }

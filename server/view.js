@@ -371,6 +371,7 @@ function buildStateInner(viewerId) {
         jokerNext: p.jokerRound != null && p.jokerRound > match.roundNumber,
         cardSets: p.cardSets ? { red: p.cardSets.red | 0, yellow: p.cardSets.yellow | 0, b21: p.cardSets.b21 | 0 } : null,
         takeCard: mine ? p.takeCard !== false : undefined,
+        autoTake: mine ? !!p.autoTakeCard : undefined,
         canTake: mine ? cardDeck.canTake(p) : undefined,
         cardTaken: mine ? p.cardTakenRound === match.roundNumber : undefined,
         setOptions: mine ? cardDeck.setOptions(p) : undefined,

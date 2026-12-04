@@ -260,6 +260,30 @@ test('จบตา (มีการ์ดในมือ) = ถามรับ�
   assert.notEqual(engine.gameState, 'ATTACKING');
 });
 
+test('ปุ่มรับการ์ดอัตโนมัติ: เปิดไว้ = จบตารับเลยไม่ถาม · กดระหว่างหน้าต่างถาม = รับใบนั้น (ผู้ใช้ 2026-12-04)', () => {
+  const action = require('../server/phases/action');
+  const { A } = setup();
+  A.takeCard = true; A.cards = [c(2)];
+  setDeck([c(5, 'blue'), c(3, 'green')]);
+  myTurnOrder('A');
+  engine.waitAction('A');
+  assert.ok(match.cardAsk, 'ยังไม่เปิด = ถาม');
+  assert.equal(action.setAutoTakeCard('A', true), true);
+  assert.equal(match.cardAsk, null, 'กดออโต้ระหว่างถาม = ปิดหน้าต่าง');
+  assert.equal(A.cards.length, 2, 'และรับใบนั้น');
+  assert.equal(engine.buildStateFor('A').players.find((p) => p.id === 'A').autoTake, true);
+  match.roundNumber++;
+  myTurnOrder('A');
+  engine.waitAction('A');
+  assert.equal(match.cardAsk, null, 'เปิดออโต้ = ไม่ถาม');
+  assert.equal(A.cards.length, 3);
+  action.setAutoTakeCard('A', false);
+  match.roundNumber++;
+  myTurnOrder('A');
+  engine.waitAction('A');
+  assert.ok(match.cardAsk, 'ปิดออโต้ = กลับมาถาม');
+});
+
 test('ถามรับการ์ด: หมดเวลา = ไม่รับ', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'] });
   const { A } = setup();

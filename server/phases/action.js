@@ -6,7 +6,7 @@
 // export ก่อน require: ไฟล์ใน server/ require วนกันเอง — function declaration ถูก hoist จึงพร้อมใช้ตั้งแต่บรรทัดแรก
 Object.assign(module.exports, {
   placeOnBoard, expireChasm, boardMap, boardUnits, boardBlocked, movOf, baseMovOf, rangeOf, turnOrderOf,
-  beginOrder, nextActor, canAct, lockMove, lockStrike, rebaseMove, moveTo, undoMove, attackTarget, useCardSet, setTakeCard, answerTakeCard, waitAction, finishActor,
+  beginOrder, nextActor, canAct, lockMove, lockStrike, rebaseMove, moveTo, undoMove, attackTarget, useCardSet, setTakeCard, setAutoTakeCard, answerTakeCard, waitAction, finishActor,
   removeFromOrder, joinOrder, hasActed, areaRange, resolveArea, areaTiles, tileArea, counters, tileEndEffect,
   sizeOf, boxOf, resizeUnit, breakObstacles, addChasm, smashes, tileFree, chargeTiles, lanes, laneLen, strikeRect, strikeCone, canStrike, laneVictims,
   actionTimeUp, clockOf, freshMove, hopTiles, stuck, nearFreeTile, resumeAction, runExtras, resumeFrom,
@@ -1210,6 +1210,17 @@ function setTakeCard(id, on) {
   view.broadcastState();
   return true;
 }
+// ปุ่ม "รับการ์ดอัตโนมัติ" (ผู้ใช้ 2026-12-04) — เปิดไว้ = จบตาแล้วรับการ์ดทันทีไม่ขึ้นหน้าต่างถาม · ค่าค้างข้ามแมตช์ (clearHand ไม่ล้าง)
+//  กดระหว่างหน้าต่างถามของตัวเองขึ้นอยู่ = รับใบนั้นเลย
+function setAutoTakeCard(id, on) {
+  const p = match.players[id];
+  const holder = p && cardDeck.holderOf(p);
+  if (!holder) return false;
+  holder.autoTakeCard = !!on;
+  if (on && match.cardAsk && match.cardAsk.id === holder.id) return resolveCardAsk(true, holder.id);
+  view.broadcastState();
+  return true;
+}
 function strikeTarget(id, targetId) {
   const p = match.players[id];
   if (match.action && match.action.noStrike) return false; // lockStrike (ขนมปังของเอมิลิโกะ)
@@ -1451,6 +1462,7 @@ function askTakeCard(owner) {
   if (!cardDeck.canTake(owner)) { owner.cardTakenRound = match.roundNumber; return false; }
   if (!(owner.cards || []).length) { cardDeck.endOfOwnTurn(owner, true); return false; }
   if (owner.takeCard === false || owner.connected === false) { owner.cardTakenRound = match.roundNumber; return false; }
+  if (owner.autoTakeCard) { cardDeck.endOfOwnTurn(owner, true); return false; } // ปุ่มรับการ์ดอัตโนมัติ (ผู้ใช้ 2026-12-04) = รับเลยไม่ถาม
   timers.clearPhaseTimer();
   match.cardAsk = { id: owner.id, until: Date.now() + CARD_ASK_SECONDS * 1000 };
   match.gameState = "ATTACKING";

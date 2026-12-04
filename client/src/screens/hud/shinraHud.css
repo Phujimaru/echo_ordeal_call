@@ -22,3 +22,12 @@
 }
 .sh-ember[data-low="true"] .sh-flame.on { animation: none; }
 @media (prefers-reduced-motion: reduce) { .sh-flame.on { animation: none; } }
+
+/* ---------- โหมดสว่าง (2026-12-04) — แผ่นขาว ตัวกรมท่า · โหมดมืดใช้แผ่นถ่านเดิม ---------- */
+:root:not([data-ui="dark"]) .sh-ember { background: #fbfdff; border: 2px solid #ff7a1a; box-shadow: 4px 4px 0 #1c3f6e; }
+:root:not([data-ui="dark"]) .sh-flame .sh-outer { fill: #e7cdb8; }
+:root:not([data-ui="dark"]) .sh-flame .sh-inner { fill: #f6e6d8; }
+:root:not([data-ui="dark"]) .sh-flame.blaze:not(.on) .sh-outer { fill: #efc2b4; }
+:root:not([data-ui="dark"]) .sh-flame { opacity: .7; }
+:root:not([data-ui="dark"]) .sh-flame.on { opacity: 1; }
+:root:not([data-ui="dark"]) .sh-num { color: #1c3f6e; text-shadow: none; }

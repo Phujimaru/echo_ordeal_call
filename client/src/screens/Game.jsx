@@ -1086,6 +1086,8 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
       sel={cardSel}
       onSelect={(i) => { clickSound(); setCardSel(i); }}
       onTake={(on) => { clickSound(); socket.emit("setTakeCard", { on }); }}
+      autoTake={!!hand.autoTake}
+      onAutoTake={(on) => { clickSound(); socket.emit("setAutoTakeCard", { on }); }}
       onSet={(color, indices) => { clickSound(); socket.emit("useCardSet", { color, indices }); }}
       paint={pickLive ? {
         card: colorPick.card,
@@ -1308,7 +1310,8 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
       {/* จบตาแล้วถามรับการ์ด (server action.askTakeCard · ผู้ใช้สั่ง 2026-12-03) — เฉพาะเจ้าของฝ่ายที่ถูกถาม */}
       {state.cardAsk && hand && state.cardAsk.id === hand.id && (
         <TakeCardAsk key={state.cardAsk.until} until={state.cardAsk.until} speed={hand.speed} cards={hand.cards || []}
-          onAnswer={(take) => { clickSound(); socket.emit("answerTakeCard", { take }); }} />
+          onAnswer={(take) => { clickSound(); socket.emit("answerTakeCard", { take }); }}
+          onAuto={() => { clickSound(); socket.emit("setAutoTakeCard", { on: true }); }} />
       )}
       {!rtTravel && <CardFxLayer fx={state.cardFx} mine={!!state.cardFx && !!hand && (state.cardFx.id === hand.id || (() => { const u = state.players.find((q) => q.id === state.cardFx.id); return !!u && sameSide(u, hand); })())}
         who={state.cardFx ? state.players.find((q) => q.id === state.cardFx.id) || null : null} lowQ={lowQ} />}

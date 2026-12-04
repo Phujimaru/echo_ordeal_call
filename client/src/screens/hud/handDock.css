@@ -239,43 +239,38 @@
 .hd-speed { display: none; }
 .hd-p5face { display: none; }
 
-/* ===== หน้าต่างถามรับการ์ดตอนจบตา (TakeCardAsk · ผู้ใช้สั่ง 2026-12-03 · ปรับโฉม 2026-12-04) — แผ่นหมึกเฉียงแบบแผง P5 · กลางจอค่อนล่าง เหนือ HUD ===== */
-.tca { position: fixed; left: 50%; bottom: calc(200px * var(--hud-k, 1)); transform: translateX(-50%); z-index: 1800; /* เหนือฉากประกาศ/คลิปทุกชั้น — คนที่ถูกถามต้องเห็นเสมอ ไม่งั้นหมดเวลา = ไม่ได้การ์ด */ pointer-events: auto;
-  font-family: Kanit, "Chakra Petch", sans-serif; animation: tca-in .32s cubic-bezier(.2,1.3,.4,1) both; filter: drop-shadow(0 14px 24px rgba(6,14,32,.45)); }
-.tca-in { position: relative; display: flex; align-items: stretch; gap: 18px; min-width: 430px; padding: 18px 26px 22px 20px; color: #fff;
-  background: radial-gradient(120% 140% at 0% 0%, #24406e 0, #10213f 55%, #0a1630 100%);
-  clip-path: polygon(2.5% 0, 100% 0, 97.5% 100%, 0 100%); box-shadow: inset 0 0 0 2px rgba(255,255,255,.06); overflow: hidden; }
-/* ลายเส้นเฉียงจางๆ + แถบเหลืองบน */
+/* ===== หน้าต่างถามรับการ์ดตอนจบตา (TakeCardAsk · ผู้ใช้สั่ง 2026-12-03 · ปรับโฉม 2026-12-04) — แผ่นเฉียงแบบแผง P5 · กลางจอค่อนล่าง เหนือ HUD
+   สีธีม RISING RESONANCE (ส้ม/ฟ้า/กรมท่า) · โหมดสว่าง = แผ่นขาวตัวกรมท่า · โหมดมืด = แผ่นกรมท่าตัวขาว · ไม่มีแถบความเร็วยาว (ผู้ใช้ 2026-12-04 เอาออก) ===== */
+.tca { --tca-plate: #fbfdff; --tca-on: #1c3f6e; --tca-sub: #4f6e95; --tca-line: rgba(28,63,110,.14); --tca-hot: #ff7a1a; --tca-sky: #2bb8ff;
+  position: fixed; left: 50%; bottom: calc(200px * var(--hud-k, 1)); transform: translateX(-50%); z-index: 1800; /* เหนือฉากประกาศ/คลิปทุกชั้น — คนที่ถูกถามต้องเห็นเสมอ ไม่งั้นหมดเวลา = ไม่ได้การ์ด */ pointer-events: auto;
+  font-family: Kanit, "Chakra Petch", sans-serif; animation: tca-in .32s cubic-bezier(.2,1.3,.4,1) both; filter: drop-shadow(7px 7px 0 var(--tca-sky)) drop-shadow(0 14px 22px rgba(6,14,32,.28)); }
+:root[data-ui="dark"] .tca { --tca-plate: #13284a; --tca-on: #ffffff; --tca-sub: #9fc4ec; --tca-line: rgba(255,255,255,.12); }
+.tca-in { position: relative; display: flex; align-items: stretch; gap: 18px; min-width: 400px; padding: 18px 26px 20px 20px; color: var(--tca-on);
+  background: var(--tca-plate); clip-path: polygon(2.5% 0, 100% 0, 97.5% 100%, 0 100%); overflow: hidden; }
+/* ลายเส้นเฉียงจางๆ + แถบส้มบน */
 .tca-in::before { content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: repeating-linear-gradient(115deg, rgba(255,255,255,.035) 0 2px, transparent 2px 14px); }
-.tca-in::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, #ffc531, #ff8a3d 60%, #e8344a); }
-/* กองการ์ดหลังสีน้ำเงิน 3 ชั้น (ใบบนลอย/ส่องแสง) */
-.tca-deck { position: relative; flex: 0 0 74px; height: 104px; align-self: center; }
-.tca-deck i { position: absolute; inset: 0; border-radius: 6px; background: linear-gradient(#24406e, #10213f);
-  background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.08) 0 5px, transparent 5px 10px), linear-gradient(#2a4b80, #10213f);
-  box-shadow: 0 0 0 2px #fff, 3px 3px 0 2px rgba(0,0,0,.35); }
+  background: repeating-linear-gradient(115deg, var(--tca-line) 0 1px, transparent 1px 16px); opacity: .5; }
+.tca-in::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, var(--tca-hot), #ffa45c 55%, var(--tca-sky)); }
+/* กองการ์ดหลังสีกรมท่า 3 ชั้น (ใบบนลอย) */
+.tca-deck { position: relative; flex: 0 0 70px; height: 98px; align-self: center; }
+.tca-deck i { position: absolute; inset: 0; border-radius: 6px;
+  background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.08) 0 5px, transparent 5px 10px), linear-gradient(#2a5a94, #1c3f6e);
+  box-shadow: 0 0 0 2px #fff, 3px 3px 0 2px rgba(28,63,110,.35); }
 .tca-deck i:nth-child(1) { transform: translate(-6px, 6px) rotate(-8deg); opacity: .7; }
 .tca-deck i:nth-child(2) { transform: translate(-3px, 3px) rotate(-4deg); opacity: .85; }
-.tca-deck-top { display: grid !important; place-items: center; color: #ffc531; animation: tca-float 1.6s ease-in-out infinite;
-  box-shadow: 0 0 0 2px #ffc531, 0 0 18px 2px rgba(255,197,49,.55), 3px 3px 0 2px rgba(0,0,0,.35) !important; }
-.tca-deck-top svg { width: 40px; height: 40px; }
+.tca-deck-top { display: grid !important; place-items: center; color: #ffa45c; animation: tca-float 1.6s ease-in-out infinite;
+  box-shadow: 0 0 0 2px var(--tca-hot), 4px 4px 0 1px var(--tca-sky) !important; }
+.tca-deck-top svg { width: 38px; height: 38px; }
 @keyframes tca-float { 0%, 100% { transform: translateY(0) rotate(3deg); } 50% { transform: translateY(-6px) rotate(5deg); } }
 .tca-body { position: relative; flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.tca-top { display: flex; align-items: center; gap: 12px; padding-right: 40px; }
-.tca-title { flex: 1; font-size: 30px; font-weight: 900; line-height: 1; letter-spacing: .5px; transform: skewX(-8deg);
-  text-shadow: 3px 3px 0 #e8344a; }
-.tca-speed { display: flex; align-items: baseline; gap: 2px; padding: 3px 12px 2px; background: #fff; color: #10213f; transform: skewX(-12deg); box-shadow: 3px 3px 0 #2f8cf0; }
-.tca-speed b { font-size: 26px; font-weight: 900; line-height: 1; }
+.tca-top { display: flex; align-items: center; gap: 12px; padding-right: 60px; }
+.tca-title { flex: 1; font-size: 30px; font-weight: 900; line-height: 1; letter-spacing: .5px; transform: skewX(-8deg); color: var(--tca-on); text-shadow: 3px 3px 0 var(--tca-hot); }
+.tca-speed { display: flex; align-items: baseline; gap: 2px; padding: 3px 12px 2px; background: var(--tca-on); color: var(--tca-plate); transform: skewX(-12deg); box-shadow: 3px 3px 0 var(--tca-sky); }
+.tca-speed b { font-size: 24px; font-weight: 900; line-height: 1; }
 .tca-speed small { font-size: 13px; opacity: .65; }
-/* แถบความเร็ว 21 ช่อง · ช่อง 17–21 = โซนเสี่ยง (ขอบแดง) */
-.tca-gauge { display: grid; grid-template-columns: repeat(21, 1fr); gap: 2px; height: 10px; transform: skewX(-14deg); }
-.tca-gauge i { background: rgba(255,255,255,.12); }
-.tca-gauge i[data-zone="true"] { box-shadow: inset 0 0 0 1px rgba(232,52,74,.8); }
-.tca-gauge i[data-on="true"] { background: #2f8cf0; }
-.tca-gauge i[data-on="true"][data-zone="true"] { background: #ffc531; box-shadow: none; }
 .tca-hand { display: flex; align-items: flex-end; gap: 0; min-height: 40px; padding-left: 4px; }
 .tca-card { width: 28px; height: 38px; margin-right: -4px; display: grid; place-items: center; background: var(--fill); color: var(--ink); border-radius: 3px;
-  box-shadow: 0 0 0 1.5px #fff, 2px 3px 0 1.5px rgba(0,0,0,.4); transform: rotate(var(--r)); transform-origin: 50% 120%;
+  box-shadow: 0 0 0 1.5px var(--tca-on), 2px 3px 0 1.5px rgba(28,63,110,.3); transform: rotate(var(--r)); transform-origin: 50% 120%;
   animation: tca-card .3s var(--d) cubic-bezier(.2,1.4,.4,1) both; }
 .tca-card b { font-size: 17px; font-weight: 900; }
 @keyframes tca-card { from { opacity: 0; transform: translateY(10px) rotate(0); } to { opacity: 1; transform: rotate(var(--r)); } }
@@ -283,24 +278,24 @@
 .tca-btn { position: relative; flex: 1; height: 48px; border: 0; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer;
   font: 900 22px Kanit, "Chakra Petch", sans-serif; transform: skewX(-10deg); transition: transform .12s, filter .12s, box-shadow .12s; }
 .tca-btn > * { transform: skewX(10deg); }
-.tca-btn.yes { flex: 1.3; background: linear-gradient(#ffd75e, #ffc531); color: #10213f; box-shadow: 5px 5px 0 #e8344a; }
-.tca-btn.no { background: #fff; color: #10213f; box-shadow: 5px 5px 0 #2f8cf0; }
+.tca-btn.yes { flex: 1.3; background: var(--tca-hot); color: #fff; box-shadow: 5px 5px 0 var(--tca-on); }
+.tca-btn.no { background: var(--tca-plate); color: var(--tca-on); box-shadow: inset 0 0 0 3px var(--tca-on), 5px 5px 0 var(--tca-sky); }
 .tca-btn:hover:not(:disabled) { transform: skewX(-10deg) translate(-2px, -3px); filter: brightness(1.05); }
-.tca-btn.yes:hover:not(:disabled) { box-shadow: 8px 8px 0 #e8344a; }
-.tca-btn.no:hover:not(:disabled) { box-shadow: 8px 8px 0 #2f8cf0; }
-.tca-btn:active:not(:disabled) { transform: skewX(-10deg) translate(2px, 2px); box-shadow: 2px 2px 0 currentColor; }
+.tca-btn.yes:hover:not(:disabled) { box-shadow: 8px 8px 0 var(--tca-on); }
+.tca-btn.no:hover:not(:disabled) { box-shadow: inset 0 0 0 3px var(--tca-on), 8px 8px 0 var(--tca-sky); }
+.tca-btn:active:not(:disabled) { transform: skewX(-10deg) translate(2px, 2px); }
 .tca-btn:disabled { opacity: .5; cursor: default; }
-.tca-btn .hk { font: 700 12px/1 "Chakra Petch", sans-serif; padding: 3px 6px; border-radius: 3px; background: rgba(16,33,63,.12); border: 1px solid rgba(16,33,63,.35); }
-/* เวลา: ตัวเลขมุมขวาบน + แถบหดตามขอบล่าง · เหลือ ≤3 วิ = แดงกะพริบ */
-.tca-sec { position: absolute; top: 12px; right: 24px; min-width: 34px; height: 34px; display: grid; place-items: center; font: 900 20px/1 "Chakra Petch", sans-serif;
-  color: #10213f; background: #ffc531; clip-path: polygon(18% 0, 100% 0, 82% 100%, 0 100%); padding: 0 8px; }
-.tca-sec { display: flex; gap: 4px; padding: 0 12px 0 10px; }
+.tca-btn .hk { font: 700 12px/1 "Chakra Petch", sans-serif; padding: 3px 6px; border-radius: 3px; background: color-mix(in srgb, currentColor 14%, transparent); border: 1px solid color-mix(in srgb, currentColor 40%, transparent); color: inherit; }
+/* เวลา: ตัวเลขมุมขวาบน + แถบหดตามขอบล่าง · เหลือ ≤3 วิ = ส้มเข้มกะพริบ */
+.tca-sec { position: absolute; top: 12px; right: 24px; min-width: 34px; height: 34px; display: flex; align-items: center; gap: 4px; padding: 0 12px 0 10px;
+  font: 900 20px/1 "Chakra Petch", sans-serif; color: #fff; background: var(--tca-on); clip-path: polygon(18% 0, 100% 0, 82% 100%, 0 100%); }
+:root[data-ui="dark"] .tca-sec { color: #1c3f6e; }
 .tca-sec svg { width: 16px; height: 16px; }
-.tca-time { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: rgba(255,255,255,.1); }
-.tca-time i { position: absolute; inset: 0; transform-origin: left center; background: linear-gradient(90deg, #e8344a, #ffc531);
+.tca-time { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--tca-line); }
+.tca-time i { position: absolute; inset: 0; transform-origin: left center; background: linear-gradient(90deg, var(--tca-sky), var(--tca-hot));
   animation: tca-time linear both; }
 @keyframes tca-time { from { transform: scaleX(1); } to { transform: scaleX(0); } }
-.tca[data-urgent="true"] .tca-sec { background: #e8344a; color: #fff; animation: tca-pulse .5s ease-in-out infinite alternate; }
+.tca[data-urgent="true"] .tca-sec { background: var(--tca-hot); color: #fff; animation: tca-pulse .5s ease-in-out infinite alternate; }
 @keyframes tca-pulse { from { transform: scale(1); } to { transform: scale(1.15); } }
 .tca[data-sent="true"] { opacity: .55; transition: opacity .15s; }
 .tca[data-sent="true"] .tca-time i { animation-play-state: paused; }
@@ -322,3 +317,6 @@
   background: radial-gradient(circle, color-mix(in srgb, var(--fill) 70%, #fff) 0 30%, transparent 70%);
   animation: drw-burst .5s ease-out both; mix-blend-mode: screen; }
 @keyframes drw-burst { 0% { opacity: 0; transform: scale(.4); } 30% { opacity: .95; } 100% { opacity: 0; transform: scale(1.7); } }
+/* ปุ่มออโต้ในหน้าต่างถาม (ผู้ใช้ 2026-12-04) — เล็กกว่ารับ/ไม่รับ */
+.tca-btn.auto { flex: 0 0 auto; padding: 0 14px; font-size: 16px; background: var(--tca-plate); color: var(--tca-hot); box-shadow: inset 0 0 0 3px var(--tca-hot), 4px 4px 0 var(--tca-on); }
+.tca-btn.auto:hover:not(:disabled) { box-shadow: inset 0 0 0 3px var(--tca-hot), 6px 6px 0 var(--tca-on); }

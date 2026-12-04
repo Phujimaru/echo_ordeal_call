@@ -1502,6 +1502,20 @@
       "env": {
         "ECHO_SERVER_PORT": "3093"
       }
+    },
+    {
+      "name": "server-uifix",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["server.js"],
+      "port": 3095,
+      "env": { "PORT": "3095", "ECHO_DEV_ACTION_TIME": "600", "JOURNEY_START_SECONDS": "0" }
+    },
+    {
+      "name": "client-uifix",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "client", "run", "dev", "--", "--port", "5295", "--strictPort", "--host", "127.0.0.1"],
+      "port": 5295,
+      "env": { "ECHO_SERVER_PORT": "3095" }
     }
   ]
 }

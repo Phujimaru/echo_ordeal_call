@@ -1224,6 +1224,25 @@ export default function BoardStage({ state, me, onRtSelect, lowQ, vp, pick, onIn
     setOrderDx(dx);
   }, [orderSig, map, state.actorId]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // ป้ายข้อมูลช่อง (ชี้ช่องบนกระดาน): เดิมตายตัวที่ top 76px → ทับแผงรอบ/ภูมิภาคมุมซ้ายบน (ผู้ใช้แจ้ง 2026-12-04)
+  //  วัดของจริงทุกครั้งที่ป้ายขึ้น/เปลี่ยน แล้ววางใต้ชิ้นที่ชนในแนวนอน (แผงบนซ้าย · ป้ายคนที่กำลังเดินเมื่อถูกดันลงมา)
+  const tileRef = useRef(null);
+  const [tileTop, setTileTop] = useState(null);
+  useLayoutEffect(() => {
+    const t = tileRef.current, root = rootRef.current;
+    if (!t || !root) return;
+    const rr = root.getBoundingClientRect(), tr = t.getBoundingClientRect();
+    let y = 76;
+    for (const sel of [".hud-top", ".bs-actor"]) {
+      for (const el of document.querySelectorAll(sel)) {
+        const r = el.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0 && r.left < tr.right + 8 && r.right > tr.left - 8) y = Math.max(y, r.bottom - rr.top + 8);
+      }
+    }
+    y = Math.round(y);
+    setTileTop((cur) => (cur === y ? cur : y));
+  }, [tileInfo, orderSig, orderLow, orderDx, state.actorId]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // สนาม Eos: แผงแต้ม/เสามุมขวาบน (EosScoreboard — พับ/กางได้) อยู่ที่เดียวกับคิวคนถัดไป → คิวลงไปอยู่ใต้แผง (ผู้ใช้แจ้ง 2026-11-12 ซ้อนบังกัน)
   //  Road Trip: ปุ่ม "?" คู่มือ (roadtrip/RtGuideButton .rtg-btn) อยู่ใต้แถวปุ่มระบบมุมขวาบนตลอดทริป → คิวลงไปใต้ปุ่ม (ผู้ใช้แจ้ง 2026-11-15 ปุ่มทับลำดับ)
   const [queueTop, setQueueTop] = useState(0);
@@ -1391,7 +1410,7 @@ export default function BoardStage({ state, me, onRtSelect, lowQ, vp, pick, onIn
 
       {/* ป้ายข้อมูลช่อง */}
       {tileInfo && (
-        <div className="bs-tile">
+        <div className="bs-tile" ref={tileRef} style={tileTop != null ? { top: tileTop } : undefined}>
           <div className="bs-tile-name">{tileInfo.icon ? `${tileInfo.icon} ` : ""}{tileInfo.name}</div>
           {tileInfo.stats && ( /* มอน Eos: ตัวเลขใหญ่ก่อน คำอธิบายท้ายสุด */
             <div className="bs-tile-stats">

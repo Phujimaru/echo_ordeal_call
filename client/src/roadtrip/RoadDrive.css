@@ -89,3 +89,22 @@
 .rtd-seat-toast svg { width: 22px; height: 22px; fill: none; stroke: var(--dc); stroke-width: 2; stroke-linecap: round; }
 .rtd-seat-toast[data-empty="true"] { --dc: rgba(255, 255, 255, .55); }
 @keyframes rtd-toast { 0% { opacity: 0; transform: translate(-50%, -10px); } 10%, 82% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -6px); } }
+
+/* ---------- โหมดสว่าง (2026-12-04 ทุกระบบต้องมีสว่าง/มืด) — แผงกระจกขาว ตัวกรมท่า · โหมดมืดใช้แผงกระจกดำเดิมข้างบน ---------- */
+:root:not([data-ui="dark"]) .rtd-cams { background: rgba(251, 253, 255, .86); box-shadow: 0 6px 18px rgba(28, 63, 110, .18), inset 0 0 0 1px rgba(28, 63, 110, .12); }
+:root:not([data-ui="dark"]) .rtd-cam { color: #4f6e95; }
+:root:not([data-ui="dark"]) .rtd-cam:hover { background: rgba(28, 63, 110, .08); color: #1c3f6e; }
+:root:not([data-ui="dark"]) .rtd-cam[data-on="true"] { color: #fff; }
+:root:not([data-ui="dark"]) .rtd-hud { color: #1c3f6e; background: rgba(251, 253, 255, .9); box-shadow: 0 10px 30px rgba(28, 63, 110, .2), inset 0 0 0 1px rgba(28, 63, 110, .12); }
+:root:not([data-ui="dark"]) .rtd-seat { color: #1c3f6e; border-color: rgba(28, 63, 110, .2); background: rgba(28, 63, 110, .05); }
+:root:not([data-ui="dark"]) .rtd-seat[data-on="true"] { color: #fff; }
+:root:not([data-ui="dark"]) .rtd-thr path { stroke: rgba(28, 63, 110, .22); }
+:root:not([data-ui="dark"]) .rtd-thr[data-t="up"] .u { stroke: #1f9e4e; }
+:root:not([data-ui="dark"]) .rtd-thr[data-t="down"] .d { stroke: #e0522f; }
+:root:not([data-ui="dark"]) .rtd-bar svg { stroke: #1c3f6e; }
+:root:not([data-ui="dark"]) .rtd-bar span { background: rgba(28, 63, 110, .14); }
+:root:not([data-ui="dark"]) .rtd-nos svg { stroke: #1a9be6; }
+:root:not([data-ui="dark"]) .rtd-tip { background: rgba(251, 253, 255, .95); color: #1c3f6e; box-shadow: 0 4px 12px rgba(28, 63, 110, .2); }
+:root:not([data-ui="dark"]) .rtd-seat-toast { color: #1c3f6e; background: rgba(251, 253, 255, .92); }
+:root:not([data-ui="dark"]) .rtd-seat-toast[data-empty="true"] { --dc: rgba(28, 63, 110, .45); }
+:root:not([data-ui="dark"]) .rtd-driver[data-empty="true"] .rtd-driver-face { background: rgba(28, 63, 110, .08); box-shadow: inset 0 0 0 2px rgba(28, 63, 110, .28); }

@@ -540,7 +540,7 @@ async function init() {
 
   const info = await window.echo.info();
   $("version").textContent = `เวอร์ชัน ${info.version}`;
-  $("mark-version").textContent = info.version.split(".").slice(0, 2).join(".");
+  if ($("mark-version")) $("mark-version").textContent = info.version.split(".").slice(0, 2).join(".");
   $("join-ip").value = info.lastHost;
   setMessage(params.get("message"));
   await runGates();
