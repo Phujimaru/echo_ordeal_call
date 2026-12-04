@@ -1,9 +1,9 @@
 /* หน้าเลือกตัวละคร — ตารางรูปหน้าหกเหลี่ยม + แผงใหญ่ขวา (ผู้ใช้เลือก 2026-12-04) · สกิน P5 (แผ่นเฉียง เงาทึบเยื้อง ตัวเอียงหนา)
-   สีธีม RISING RESONANCE: ส้ม #ff7a1a / ฟ้า #2bb8ff / กรมท่า #1c3f6e
+   สีธีม: ม่วง #5b2a9e / ฟ้า #30a8dc / กรมท่า #1c3f6e (ฟ้า+ม่วงจากโลโก้ — ผู้ใช้ 2026-12-04 เลิกส้ม)
    โหมดสว่าง = แผ่นขาวตัวหมึก · โหมดมืด (data-ui="dark") = แผ่นหมึกตัวขาว (ตัวแปร --csg-* สลับที่ท้ายไฟล์)
    ป้ายผู้เล่น (.cs-me) ปุ่มย้อนกลับ (.cs-back) และแถบสถิติ (.cst) ใช้ของเดิมใน charselect.css */
 .csg {
-  --csg-o: #ff7a1a; --csg-b: #2bb8ff; --csg-n: #1c3f6e;
+  --csg-o: #1f8fd0; --csg-b: #30a8dc; --csg-p: #5b2a9e; --csg-n: #1c3f6e;
   --csg-plate: #fbfdff; --csg-on: #13305a; --csg-sub: #1d8fd8; --csg-shade: #13305a; --csg-mute: #5b7598;
   --csg-face: linear-gradient(160deg, #eef5fc, #cfe0f2);
   --csg-pad: max(28px, 3vw);
@@ -212,7 +212,7 @@
 
 /* ---------- โหมดมืด ---------- */
 :root[data-ui="dark"] .csg {
-  --csg-plate: #10213f; --csg-on: #ffffff; --csg-sub: #9fc4ec; --csg-shade: #2bb8ff; --csg-mute: #9fb8d8;
+  --csg-plate: #10213f; --csg-on: #ffffff; --csg-sub: #9fc4ec; --csg-shade: #30a8dc; --csg-mute: #9fb8d8;
   --csg-face: linear-gradient(160deg, #1d3a63, #0d1a33);
 }
 :root[data-ui="dark"] .csg .csg-name { box-shadow: 8px 8px 0 var(--csg-o); background: #0b1a2e; }
@@ -221,7 +221,7 @@
 :root[data-ui="dark"] .csg .csg-sk.k-sec .csg-sk-hex svg { color: #9fc4ec; }
 :root[data-ui="dark"] .csg .csg-sk.k-sec .csg-sk-cost, :root[data-ui="dark"] .csg .csg-sk.k-passive .csg-sk-cost { color: #10213f; }
 :root[data-ui="dark"] .csg .csg-desc { background: #eaf3fc; color: #13305a; }
-:root[data-ui="dark"] .csg .csg-desc b { color: #d9560b; }
+:root[data-ui="dark"] .csg .csg-desc b { color: #7cc7ef; }
 :root[data-ui="dark"] .csg .csg-desc-k { color: #1d8fd8; }
 :root[data-ui="dark"] .csg .csg-idle b { background: #eaf3fc; color: #13305a; }
 :root[data-ui="dark"] .csg .csg-lock { background: #eaf3fc; color: #13305a; }

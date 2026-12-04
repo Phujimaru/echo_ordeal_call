@@ -11,7 +11,7 @@
   --ink: #1c3f6e;
   --ink-2: #4f6e95;
   --ink-3: #8ba3c2;
-  --echo: #ff7a1a; /* ธีม RISING RESONANCE: ม่วง ECHO → ส้ม */
+  --echo: #5b2a9e; /* สีเน้น = ม่วงจากโลโก้ ECHO (ผู้ใช้ 2026-12-04 · เลิกส้ม) */
   --echo-deep: #d9560b;
   --hp: #d2455b;
   --glass: rgba(255, 255, 255, 0.74);
@@ -72,7 +72,7 @@ body.can-drag .globe { cursor: grab; }
 .tick.bl { bottom: 18px; left: 18px; border-right: 0; border-top: 0; }
 .tick.br { bottom: 18px; right: 18px; border-left: 0; border-top: 0; }
 /* ธีม RISING RESONANCE (ผู้ใช้สั่ง 2026-11-14 ส้ม/ฟ้า/กรมท่า): มุมจอส้มคู่ทแยง (เอฟเฟกต์ glitch เอาออกแล้ว 2026-12-04) */
-.tick.tl, .tick.br { border-color: #ff7a1a !important; }
+.tick.tl, .tick.br { border-color: #5b2a9e !important; }
 .mark { position: absolute; top: 22px; left: 52px; font: 500 11px/1 var(--f-ui); color: var(--ink-2); }
 .mark b { color: var(--azure); font-weight: 600; }
 .foot { position: absolute; bottom: 22px; left: 52px; font: 500 12px/1 var(--f-ui); color: var(--ink-3); font-variant-numeric: tabular-nums; }
@@ -99,9 +99,9 @@ body.leaving .screen, body.leaving .chrome, body.leaving .ocv { opacity: 0; poin
 .patch span { color: var(--azure); }
 .patch.sm { font-size: 14px; letter-spacing: 0.42em; margin-right: 0; }
 /* ชื่อแพตช์: RISING ส้ม · RESONANCE ฟ้า (เอฟเฟกต์ glitch เอาออกแล้ว ผู้ใช้สั่ง 2026-12-04) */
-.patch.rr { position: relative; color: #f26a00; font-weight: 400; -webkit-text-stroke: 0.6px currentColor; text-shadow: 0 0 10px rgba(255, 255, 255, 0.95), 0 0 2px rgba(255, 255, 255, 1); }
+.patch.rr { position: relative; color: #5b2a9e; font-weight: 400; -webkit-text-stroke: 0.6px currentColor; text-shadow: 0 0 10px rgba(255, 255, 255, 0.95), 0 0 2px rgba(255, 255, 255, 1); }
 .patch.rr span { color: #1a9be6; text-shadow: 0 0 10px rgba(255, 255, 255, 0.95), 0 0 2px rgba(255, 255, 255, 1); }
-:root[data-ui="dark"] .patch.rr { color: #ff8a33; text-shadow: 0 0 12px rgba(2, 4, 10, 0.95); }
+:root[data-ui="dark"] .patch.rr { color: #8a5fd1; text-shadow: 0 0 12px rgba(2, 4, 10, 0.95); }
 :root[data-ui="dark"] .patch.rr span { color: #45c4ff; text-shadow: 0 0 12px rgba(2, 4, 10, 0.95); }
 
 /* ---------- เปิดโปรแกรม ---------- */
@@ -110,7 +110,7 @@ body.leaving .screen, body.leaving .chrome, body.leaving .ocv { opacity: 0; poin
 .boot .btn { pointer-events: auto; }
 .boot-bar { width: min(320px, 70vw); height: 2px; background: var(--frost); position: relative; overflow: hidden; margin-top: 10px; transition: opacity 0.6s ease, visibility 0s; }
 #boot.ready .boot-bar { opacity: 0; visibility: hidden; transition: opacity 0.6s ease, visibility 0s 0.6s; } /* โหลดเสร็จ = แถบจางหาย เหลือโลโก้ + แตะเพื่อเริ่ม */
-.boot-bar i { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, #ff7a1a, var(--sky)); transition: width 0.3s ease; }
+.boot-bar i { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, #5b2a9e, var(--sky)); transition: width 0.3s ease; }
 .boot-status { font: 500 13px/1.4 var(--f-ui); color: var(--ink-2); min-height: 1.4em; font-variant-numeric: tabular-nums; }
 .boot-error { font: 500 14px/1.5 var(--f-ui); color: var(--hp); max-width: min(520px, 90vw); }
 .tap { font: 600 16px/1 var(--f-ui); color: #1f6fd6; animation: pulse 1.8s ease-in-out infinite; } /* เดิมม่วง → ฟ้า (ผู้ใช้สั่ง 2026-11-14) */
@@ -311,9 +311,9 @@ h2 { font: 600 26px/1.15 var(--f-ui); margin: 0; }
 /* =====================================================================
    สกิน "มน" (ผู้ใช้ 2026-12-04: เลิกใช้กล่องเหลี่ยม) — แทนสกิน P5 แผ่นเฉียง/เงาทึบเดิม
    พื้นโทนเย็น (ฟ้า/กรมท่า) ใช้ตัวหนังสือขาวเสมอ ไม่ใช้ตัวดำ (ผู้ใช้ 2026-12-04)
-   ปุ่มแคปซูลโค้งมน · ไอคอนวงกลม · แผงมุมมนเงานุ่ม · ไม่เอียง/ไม่ skew · สีเดิม กรมท่า #1c3f6e / ฟ้า #2bb8ff / ส้ม #ff7a1a
+   ปุ่มแคปซูลโค้งมน · ไอคอนวงกลม · แผงมุมมนเงานุ่ม · ไม่เอียง/ไม่ skew · สี กรมท่า #1c3f6e / ฟ้า #30a8dc / ม่วง #5b2a9e (ฟ้า+ม่วงจากโลโก้ — ผู้ใช้ 2026-12-04 เลิกส้ม · สัดส่วน: ขาวมากสุด > ฟ้า > ม่วงน้อยสุด — ม่วงแค่จุดเล็ก มุมจอ/ต้นแถบโหลด/ชื่อแพตช์)
    ===================================================================== */
-:root { --r-ink: #1c3f6e; --r-sky: #2bb8ff; --r-hot: #ff7a1a; --r-hot-2: #ffa45c; --r-plate: rgba(255, 255, 255, 0.92); --r-line: rgba(61, 139, 217, 0.28);
+:root { --r-ink: #1c3f6e; --r-sky: #30a8dc; --r-hot: #1f8fd0; --r-hot-2: #30a8dc; --r-purple: #5b2a9e; --r-plate: rgba(255, 255, 255, 0.92); --r-line: rgba(61, 139, 217, 0.28);
   --r-soft: 0 14px 34px -14px rgba(28, 63, 110, 0.45); --r-chip: #eaf2fb; --r-text: #1c3f6e; --r-text-2: #5a7699; }
 :root[data-ui="dark"] { --r-plate: rgba(16, 34, 66, 0.92); --r-line: rgba(127, 184, 230, 0.3); --r-soft: 0 16px 36px -14px rgba(0, 0, 0, 0.7);
   --r-chip: #1d3a63; --r-text: #eaf4ff; --r-text-2: #a9c2e2; }
@@ -322,7 +322,7 @@ h2 { font: 600 26px/1.15 var(--f-ui); margin: 0; }
 
 /* ---------- บูต ---------- */
 .boot-bar { width: min(340px, 70vw); height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--r-ink) 14%, transparent); }
-.boot-bar i { border-radius: 999px; background: linear-gradient(90deg, var(--r-hot), var(--r-sky)); }
+.boot-bar i { border-radius: 999px; background: linear-gradient(90deg, var(--r-purple), var(--r-sky) 35%); }
 .boot-status { font: 600 14px/1.4 var(--f-ui); color: var(--r-text); }
 /* แตะเพื่อเริ่ม: มินิมอล (ผู้ใช้ 2026-12-04) — ตัวหนังสือเรียบ + เส้นบางใต้ตัว · หายใจช้าๆ ไม่มีกล่อง */
 .tap { position: relative; display: inline-block; padding: 0 0 10px; background: none; border: 0; box-shadow: none; color: var(--r-text); font: 500 17px/1 var(--f-ui); animation: rBreath 2.6s ease-in-out infinite; }
@@ -330,7 +330,7 @@ h2 { font: 600 26px/1.15 var(--f-ui); margin: 0; }
 @keyframes rBreath { 0%, 100% { opacity: .6; } 50% { opacity: 1; } }
 @keyframes rLine { 0%, 100% { transform: scaleX(.4); opacity: .4; } 50% { transform: scaleX(1.6); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .tap, .tap::after { animation: none; } }
-.boot-error { font: 600 14px/1.5 var(--f-ui); color: var(--r-hot); }
+.boot-error { font: 600 14px/1.5 var(--f-ui); color: #d2455b; }
 
 /* ---------- เมนูหน้าแรก: ปุ่มแคปซูลเรียงตรง ---------- */
 .home-col { gap: 34px; }
@@ -355,7 +355,7 @@ h2 { font: 600 26px/1.15 var(--f-ui); margin: 0; }
 .menu button.quiet .mb-emb { width: 38px; height: 38px; }
 .menu button:hover { transform: translateX(8px); box-shadow: 0 18px 38px -14px rgba(43, 140, 220, 0.6); }
 .menu button:not(.main):hover .mb-bg { border-color: var(--r-sky); }
-.menu button.main:hover .mb-bg { background: linear-gradient(135deg, #f26a00, var(--r-hot)) !important; }
+.menu button.main:hover .mb-bg { background: linear-gradient(135deg, #1a6fa8, #1f8fd0) !important; }
 .menu button:active { transform: translateX(5px) scale(.98); }
 .menu button:focus-visible { outline: 3px solid var(--r-sky); outline-offset: 3px; }
 .notice { font: 600 14px/1.4 var(--f-ui); background: var(--r-plate); color: var(--r-text); border: 1px solid var(--r-line); border-radius: 14px; box-shadow: var(--r-soft); }
@@ -368,8 +368,8 @@ h2 { font: 600 26px/1.15 var(--f-ui); margin: 0; }
 .btn { border: 0; border-radius: 999px; clip-path: none; font: 700 17px/1 var(--f-ui); padding: 14px 28px; background: var(--r-chip); color: var(--r-text); box-shadow: none; transform: none; transition: transform .12s, box-shadow .12s, background .12s; }
 .btn:hover { background: var(--r-chip); transform: translateY(-1px); box-shadow: var(--r-soft); }
 .btn:active { transform: translateY(1px); }
-.btn.primary { background: linear-gradient(135deg, var(--r-hot), var(--r-hot-2)); color: #fff; box-shadow: 0 10px 22px -10px rgba(242, 106, 0, 0.7); }
-.btn.primary:hover { background: linear-gradient(135deg, #f26a00, var(--r-hot)); }
+.btn.primary { background: linear-gradient(135deg, var(--r-hot), var(--r-hot-2)); color: #fff; box-shadow: 0 10px 22px -10px rgba(31, 143, 208, 0.6); }
+.btn.primary:hover { background: linear-gradient(135deg, #1a6fa8, #1f8fd0); }
 /* ปุ่มที่ยังกดไม่ได้: ตัวหนังสือจางบนพื้นจาง (ไม่ใช่ขาวบนเทาอ่อน) */
 .btn.primary:disabled, .btn.primary:disabled:hover { filter: none; cursor: default; transform: none; background: var(--r-chip); color: color-mix(in srgb, var(--r-text) 62%, transparent); box-shadow: none; }
 .btn.ghost { background: none; box-shadow: none; color: var(--r-text-2); padding-inline: 14px; }
@@ -383,7 +383,7 @@ h2 { font: 600 26px/1.15 var(--f-ui); margin: 0; }
 .ip.dim .k { background: color-mix(in srgb, var(--r-text) 35%, transparent); color: var(--r-plate); }
 .copy { border: 0; border-radius: 999px; background: #1a9be6; color: #fff; font: 700 13px/1 var(--f-ui); padding: 9px 16px; transform: none; box-shadow: none; }
 .copy:hover { background: var(--r-hot); color: #fff; }
-.badge { border: 0; border-radius: 999px; background: var(--r-hot); color: #fff; font: 700 13px/1 var(--f-ui); transform: none; box-shadow: none; }
+.badge { border: 0; border-radius: 999px; background: var(--r-purple); color: #fff; font: 700 13px/1 var(--f-ui); transform: none; box-shadow: none; }
 .field label { display: inline-block; align-self: flex-start; padding: 0 2px; background: none; color: var(--r-text-2); font: 700 13px/1 var(--f-ui); transform: none; }
 .input { border: 1px solid var(--r-line); border-radius: 16px; box-shadow: none; background: var(--r-chip); color: var(--r-text); font: 700 24px/1 var(--f-ui); }
 .input:focus { outline: none; border-color: var(--r-sky); box-shadow: 0 0 0 4px color-mix(in srgb, var(--r-sky) 30%, transparent); }

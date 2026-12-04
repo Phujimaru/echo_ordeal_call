@@ -22,7 +22,7 @@ export const REGION_GEO = [
 ];
 
 export const COLORS = {
-  azure: 0x3d8bd9, sky: 0x7fb8e6, ice: 0xbee3f8, ink: 0x1c3f6e, echo: 0xff7a1a, echoGlow: 0xffb27a, // echo = ส้มธีม RISING RESONANCE (เดิมม่วง 0x9b4f96)
+  azure: 0x3d8bd9, sky: 0x7fb8e6, ice: 0xbee3f8, ink: 0x1c3f6e, echo: 0x1f8fd0, echoGlow: 0x8fd0f0, // echo = ฟ้า (ผู้ใช้ 2026-12-04: ขาว > ฟ้า > ม่วงน้อยสุด · เลิกส้ม)
   mute: 0x8ba3c2,
 };
 

@@ -300,7 +300,7 @@ export default function CharacterSelect({ roster, position, color: myColor, name
   };
   const hideDesc = (i) => () => setDesc((d) => (d && d.i === i ? null : d));
 
-  const raceTabs = [{ key: ALL, label: "ทั้งหมด", color: "#ff7a1a", n: orderedRoster.length }, ...grouped.map((g) => ({ key: g.key, label: g.label, color: g.color, n: g.chars.length }))];
+  const raceTabs = [{ key: ALL, label: "ทั้งหมด", color: "#1f8fd0", n: orderedRoster.length }, ...grouped.map((g) => ({ key: g.key, label: g.label, color: g.color, n: g.chars.length }))];
   const descRow = desc && skills[desc.i];
 
   return (
@@ -378,7 +378,7 @@ export default function CharacterSelect({ roster, position, color: myColor, name
       {/* แผงใหญ่ขวา */}
       <aside
         className={`csg-panel${shown ? "" : " empty"}${preview ? " preview" : ""}`}
-        style={{ "--g": shownGroup?.color || "#ff7a1a", "--g-ink": inkOn(shownGroup?.color || "#ff7a1a") }}
+        style={{ "--g": shownGroup?.color || "#1f8fd0", "--g-ink": inkOn(shownGroup?.color || "#1f8fd0") }}
         aria-live="polite"
       >
         {!shown ? (
