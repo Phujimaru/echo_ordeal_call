@@ -13,7 +13,8 @@
 
 /* ---------- แถบบน: ป้ายผู้เล่น + แท็บเผ่า ---------- */
 .csg-top {
-  position: absolute; z-index: 6; top: 26px; left: var(--csg-pad); right: var(--csg-pad);
+  /* left +110px = พ้นป้าย "ECHO x.y" มุมซ้ายบน (.oc-mark top 22 / left 52) — ผู้ใช้แจ้ง 2026-12-04 ซ้อนกัน */
+  position: absolute; z-index: 6; top: 26px; left: calc(var(--csg-pad) + 110px); right: var(--csg-pad);
   display: flex; align-items: center; gap: 14px 22px; flex-wrap: wrap; pointer-events: none;
 }
 .csg-top > * { pointer-events: auto; }
