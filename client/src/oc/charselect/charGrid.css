@@ -143,14 +143,14 @@
 /* สกิล: หกเหลี่ยมเรียงแถว · ติดตัว = ฟ้าอ่อน · พื้นฐาน = ฟ้า · รอง = กรมท่า · ท่าไม้ตาย = ส้ม (ใหญ่สุด) */
 .csg-skills { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 10px; padding: 4px 0 0; }
 .csg-sk {
-  --k: var(--csg-b); --kw: 58px;
+  --k: var(--csg-b); --kw: 70px;
   flex: none; position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: help; outline: none;
   animation: csgSk 0.36s cubic-bezier(0.2, 1.2, 0.3, 1) calc(0.12s + var(--i, 0) * 0.04s) both;
 }
 @keyframes csgSk { from { opacity: 0; transform: translateY(14px) scale(0.8); } }
-.csg-sk.k-passive { --k: #7fb8e6; --kw: 48px; }
+.csg-sk.k-passive { --k: #7fb8e6; --kw: 52px; }
 .csg-sk.k-sec { --k: var(--csg-n); }
-.csg-sk.k-ult { --k: var(--csg-o); --kw: 68px; }
+.csg-sk.k-ult { --k: var(--csg-o); --kw: 84px; }
 .csg-sk-hex {
   position: relative; width: var(--kw); height: calc(var(--kw) * 8 / 7); display: grid; place-items: center;
   clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: var(--k);
@@ -159,6 +159,9 @@
 .csg-sk-hex::before { content: ""; position: absolute; inset: 4px; clip-path: inherit; background: var(--csg-plate); }
 .csg-sk-hex svg { position: relative; width: 52%; height: 52%; color: var(--k); transition: color 0.15s; }
 .csg-sk.k-sec .csg-sk-hex svg { color: var(--csg-on); }
+/* รูปสกิลจริง: เต็มหกเหลี่ยมด้านใน (ขอบสีประเภท 4px) */
+.csg-sk-hex img { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); object-fit: cover; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); transition: transform 0.2s; }
+.csg-sk:hover .csg-sk-hex.has-img img, .csg-sk.on .csg-sk-hex.has-img img { transform: scale(1.08); }
 /* แต้มที่ใช้: ป้ายเฉียงเล็กมุมขวาล่างของหกเหลี่ยม */
 .csg-sk-cost { position: absolute; right: -6px; top: calc(var(--kw) * 8 / 7 - 20px); min-width: 20px; padding: 2px 5px; text-align: center; font: italic 800 13px/1.1 var(--oc-f-ui); color: #fff; background: var(--k); transform: skewX(-12deg); box-shadow: 2px 2px 0 var(--csg-n); }
 .csg-sk.k-sec .csg-sk-cost { color: #fff; }

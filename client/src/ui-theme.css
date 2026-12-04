@@ -547,3 +547,7 @@
 :root[data-ui="dark"] .rt-yt { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 0 2px rgba(127, 184, 230, 0.5); }
 :root[data-ui="dark"] .oc-screen .ocl-rt-dot { box-shadow: 0 0 0 3px #0d1a33, 0 0 0 4px color-mix(in srgb, var(--c) 60%, transparent); }
 :root[data-ui="dark"] .oc-screen .ocl-rt-loop span { box-shadow: 0 0 0 3px #0d1a33; }
+
+/* ---------- พื้นหลังช่วงโหลด/เปลี่ยนฉาก (body · หน้าเกมก่อนกระดานวาดเสร็จ) — เดิมขาวตายตัว โหมดมืดเห็นจอขาววาบ (2026-12-04) ---------- */
+:root[data-ui="dark"] body { background: radial-gradient(120% 90% at 50% 42%, #0e1c38 0%, #070d1d 50%, #020409 100%) fixed; }
+:root[data-ui="dark"] .game-root { background: #0b1830 !important; }

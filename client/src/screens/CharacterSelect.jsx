@@ -99,6 +99,12 @@ const SK_ICON = {
   sec: <svg {...SKI}><path d="M12 4l2.2 6.3L20 12l-5.8 1.8L12 20l-2.2-6.2L4 12l5.8-1.7z" /><path d="M23 16l1.4 3.6L28 21l-3.6 1.4L23 26l-1.4-3.6L18 21l3.6-1.4z" /></svg>,
   ult: <svg {...SKI}><path d="M16 3l2.6 7.4L26 8l-3.6 6.9L29 18l-7.3 1.6L23 27l-7-4.2L9 27l1.3-7.4L3 18l6.6-3.1L6 8l7.4 2.4z" /><circle cx="16" cy="16" r="3.2" /></svg>,
 };
+// รูปสกิลในหกเหลี่ยม — โหลดไม่ได้ = ไอคอนประเภทแทน
+function SkillArt({ src, fallback }) {
+  const [bad, setBad] = useState(false);
+  if (bad) return fallback;
+  return <img src={src} alt="" draggable={false} decoding="async" onError={() => setBad(true)} />;
+}
 const skillKind = (label) => (label.startsWith("ท่าไม้ตาย") ? "ult" : label.startsWith("ติดตัว") ? "passive" : label.startsWith("สกิลรอง") ? "sec" : "basic");
 
 // สีตัวอักษรบนพื้นสีเผ่า — พื้นสว่างใช้ตัวเข้ม
@@ -431,8 +437,8 @@ export default function CharacterSelect({ roster, position, color: myColor, name
                       onMouseLeave={hideDesc(i)}
                       onBlur={hideDesc(i)}
                     >
-                      {/* หกเหลี่ยมสกิล: ไอคอนตามประเภท (ยังไม่มีรูปสกิล — ผู้ใช้เลือก 2026-12-04) · ป้ายเล็ก = แต้ม · ธาตุมุมขวาบน · ชี้ = ชื่อ + คำอธิบายเหนือแถว */}
-                      <span className="csg-sk-hex" aria-hidden="true">{SK_ICON[kind]}</span>
+                      {/* หกเหลี่ยมสกิล: รูปสกิลจริง (skill.img — มีเกือบทุกตัว) · ไม่มีรูป (ติดตัว) = ไอคอนตามประเภท (ผู้ใช้เลือก 2026-12-04) · ป้ายเล็ก = แต้ม · ธาตุมุมขวาบน · ชี้ = ชื่อ + คำอธิบายเหนือแถว */}
+                      <span className={`csg-sk-hex${s.skill.img ? " has-img" : ""}`} aria-hidden="true">{s.skill.img ? <SkillArt src={s.skill.img} fallback={SK_ICON[kind]} /> : SK_ICON[kind]}</span>
                       {s.skill.cost != null && <span className="csg-sk-cost" aria-hidden="true">{s.skill.cost}</span>}
                       <span className="csg-sk-k" aria-hidden="true">{s.label}</span>
                       {s.els && (

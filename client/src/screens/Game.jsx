@@ -1102,7 +1102,7 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
     />
   ) : null;
   return (
-    <div className="fixed inset-0 overflow-hidden" style={{ background: nightNow ? "#0b1830" : "#dfeaf6" }}>
+    <div className="game-root fixed inset-0 overflow-hidden" style={{ background: nightNow ? "#0b1830" : "#dfeaf6" }}>
       {state.board ? (
         <BoardStage state={state} me={me} onRtSelect={setRtSel} lowQ={lowQ} vp={vp} pick={boardPick} onInspect={setStatusViewId} registerOther={registerOther}
           atkSignal={atkSignal} onAttackables={setAttackables} onOverlay={setFcOpen} statusOf={forecastStatusItems} />

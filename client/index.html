@@ -3,6 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- โหมดมืด: ตั้งก่อนวาดหน้าแรก (ไม่ให้จอขาววาบระหว่างโหลด) — ค่าเดียวกับ src/uiTheme.js -->
+    <script>try { if (localStorage.getItem("echo_ui_theme") === "dark") { document.documentElement.dataset.ui = "dark"; document.documentElement.style.background = "#0b1830"; } } catch (e) { /* ไม่มีที่เก็บ */ }</script>
     <title>ECHO — RISING RESONANCE</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

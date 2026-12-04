@@ -9,8 +9,12 @@ const listeners = new Set();
 export function readUiTheme() {
   try { return localStorage.getItem(KEY) === "dark" ? "dark" : "light"; } catch { return "light"; }
 }
+// พื้นหลัง <html> (ช่วงโหลด/ระหว่างเปลี่ยนฉาก) ตามโหมด — เดิมขาวตายตัวใน index.html → โหมดมืดเห็นจอขาววาบ (2026-12-04)
+const HTML_BG = { light: "#f7fafd", dark: "#0b1830" };
 function apply(t) {
-  if (typeof document !== "undefined") document.documentElement.dataset.ui = t;
+  if (typeof document === "undefined") return;
+  document.documentElement.dataset.ui = t;
+  document.documentElement.style.background = HTML_BG[t] || HTML_BG.light;
 }
 export function setUiTheme(t) {
   const v = t === "dark" ? "dark" : "light";
