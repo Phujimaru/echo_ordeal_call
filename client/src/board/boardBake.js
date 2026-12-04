@@ -11,7 +11,6 @@ import { MAPS as RULE_MAPS } from "./boardRules";
 import { eosFast, setEosFast } from "./fodlan/stage6";
 import { bakeHeal, bakeSpecial, healClusters } from "./boardProps";
 import { themeOf, worldRange } from "./regionThemes";
-import { isRtArea, rtState } from "./roadtrip/theme";
 import { normRot, setCamera } from "./boardCamera";
 
 export const EOS_HEAL_AREA = 45; // สนาม Eos (boardRules EOS_AREA = FODLAN_AREA + FODLAN_STAGES)
@@ -31,9 +30,7 @@ export function ptList(list) {
 // ลายเซ็นของแผนที่ — ใช้ตัดสินว่าต้องอบชั้นนิ่งใหม่ไหม (state จาก server เป็นอ็อบเจกต์ใหม่ทุกครั้ง)
 export function mapSignature(map) {
   if (!map) return "none";
-  // Road Trip: พื้น/ฟ้าขึ้นกับภูมิภาค (ชั้นกระดานอบใหม่เมื่อภูมิภาคเปลี่ยน — board/roadtrip/theme.js)
-  const rt = isRtArea(map.area) ? `|${map.rtRegion || rtState().region}` : "";
-  return JSON.stringify([map.area, map.cols, map.rows, map.terrain || {}, ptList(map.heal), ptList(map.spawns), map.special || {}, map.flow || {}]) + rt;
+  return JSON.stringify([map.area, map.cols, map.rows, map.terrain || {}, ptList(map.heal), ptList(map.spawns), map.special || {}, map.flow || {}]);
 }
 // แปลง map (รูปแบบ state.board) เป็นข้อมูลพร้อมวาด
 export function prepareMap(map) {
@@ -66,7 +63,6 @@ export function prepareMap(map) {
   return {
     cols, rows, area, terrain, terrainKind: tMap, heal, plaza, spawns: ptList(map && map.spawns), special,
     healClusters: healClusters(heal), lavaTiles: special.filter((s) => s.kind === "lava"),
-    rtProps: (map && Array.isArray(map.rtProps) && map.rtProps) || null, rtRegion: (map && map.rtRegion) || null, // Road Trip (ไม่ส่ง = ใช้ผังใน roadtrip/maps.gen.js)
   };
 }
 
@@ -152,7 +148,7 @@ export function drawBoardLayer(g, info, view, night, noLight = false, flat = fal
   // ช่องพิเศษ
   for (const sp of info.special) if (!flat || isStaticSp(info, sp)) bakeSpecial(g, sp, { night, C, area: info.area }); // flat (ภาพพื้นผิว) = เฉพาะช่องพิเศษของผัง · ที่เกิดระหว่างเกมวาดสดทับ
   // จุดเกิด
-  for (const { x, y } of isRtArea(info.area) ? [] : info.spawns) { // Road Trip: ไม่มีวงจุดเกิด (ผู้ใช้สั่ง 2026-11-15 — วงกลมโล่งๆ ดูไม่สวยในแคมป์/จุดพัก)
+  for (const { x, y } of info.spawns) {
     g.strokeStyle = C.spawn; g.lineWidth = 1.5;
     gEllipse(g, x + 0.5, y + 0.5, 0.36, 0, 24); g.stroke(); gEllipse(g, x + 0.5, y + 0.5, 0.2, 0, 24); g.stroke();
   }
@@ -334,7 +330,7 @@ function drawPlazaStatic(g, pz, C, night) {
 // ป้ายร้านค้าลอยเหนือแผง ("🏪 N" = เหลือ N เทิร์น) — วาดทับของบนกระดาน จึงตามซูม/เลื่อน/หมุนเอง · (x, y) = มุมบนซ้าย · n = ขนาดร้าน (กึ่งกลาง n×n)
 // ป้ายนับเทิร์นของร้าน (ผู้ใช้สั่ง 2026-11-09 — เดิมเป็นกล่องเหลืองลอยเหนือร้าน): ป้ายไม้เล็กห้อยด้วยเชือกสองเส้นใต้ตราของร้าน
 //  ขอบ/หัวเชือกสีประจำร้าน · นาฬิกาทราย + ตัวเลขเทิร์นที่เหลือ · z = ระดับตราของร้าน (SHOP_TOP_Z)
-const SHOP_SIGN_ACCENT = { apoth: "#2fa58c", forge: "#c8662e", cara: "#8a5cc8", capsule: "#d9a531" };
+const SHOP_SIGN_ACCENT = { apoth: "#2fa58c", forge: "#c8662e", cara: "#8a5cc8" };
 export function drawShopLabel(g, x, y, turns, w = 1, h = 1, z = 2.1, kind = "apoth", night = false) {
   const [ax, ay, s] = P(x + w / 2, y + h / 2, z);
   const k = Math.max(0.55, Math.min(1.4, s / 64));

@@ -21,12 +21,10 @@ import { EMIYA_REPEAT_MS } from "../emiyaFx";
 import { KAZUMA_FX, kazumaFourDur, kazumaSonicDur } from "../kazumaFx";
 import { ROLAND_FX } from "../rolandFx";
 import { sideAlive } from "../../duo";
-import { rtFxPlay } from "../roadtrip/rtTimeline";
-import { rtDefOf } from "../roadtrip/theme";
 import { key, samePos, sizeOfP, boxOfP, isDoubleP, BIG_ART, spikeOfId, boardSpikeLv } from "./stageRules";
 
 export default function useStateDiffFx(ctx) {
-  const { autoCam, byId, celineHitAt, dashHold, dashSkip, diegoDeferMs, eosFxSeq, finishIceRef, fxSeq, hitFx, hkPushTo, iceRun, isShadowBusy, later, lawHitAt, look, lowQ, me, phase, prevBoard, prevPlayers, prevPos, prevVit, pushFx, rtWorld, ryougiHitAt, ryougiSlain, seeded, seenAttack, seenDash, setAnimQ, setCinema, setDiegoGhosts, setFaces, setGhost, setGlides, setHold, setIceLv, setShake, setVitHold, setWallHold, state, wallClaim } = ctx;
+  const { autoCam, byId, celineHitAt, dashHold, dashSkip, diegoDeferMs, eosFxSeq, finishIceRef, fxSeq, hitFx, hkPushTo, iceRun, isShadowBusy, later, lawHitAt, look, lowQ, me, phase, prevBoard, prevPlayers, prevPos, prevVit, pushFx, ryougiHitAt, ryougiSlain, seeded, seenAttack, seenDash, setAnimQ, setCinema, setDiegoGhosts, setFaces, setGhost, setHold, setIceLv, setShake, setVitHold, setWallHold, state, wallClaim } = ctx;
   useEffect(() => {
     const atk = phase === "ATTACKING" ? state.attack : null;
     const freshAtk = atk && atk.id !== seenAttack.current ? atk : null;
@@ -249,8 +247,7 @@ export default function useStateDiffFx(ctx) {
       // คาซุมะ ฟันดาบ/หมัด: ท่าเฉพาะตัวที่พุ่งเข้าด้วย anim "lunge" (ห่าง ≤ 2) — STYLE_HIT ของสองท่านี้ = จังหวะชนของ lunge (~385 ms) · ฉากปะทะของ kazumaFx แทนแสงแตกเดิม
       //  ลอว์ (law* — lawFx.js): ฉากปะทะ (รอยตัด/ใบมีดเขียว/มือ) อยู่ในท่าตีแล้วเช่นกัน · lawSlash ไม่พุ่ง (ตัดจากที่ยืน)
       const kz = !!style && (style.startsWith("kazuma") || style.startsWith("law") || style.startsWith("faiz") || style.startsWith("kiri") || style in ZECT_FX_DUR); // ไรเดอร์ ZECT (zectFx.js): ฉากปะทะอยู่ในท่าตี
-      //  ฮาคุโนะชาย (hakunoM — moonFx.js): หมัดโค้ดช็อกพุ่งเข้าด้วย lunge แบบเดียวกัน
-      const kzLunge = (ZECT_LUNGE.has(style) || style === "faizFist" || style === "faizKnuckle" || style === "kazumaBlade" || style === "kazumaPunch" || style === "kazumaKing" || style === "kazumaStraight" || style === "hakunoM") && Math.abs(fromPos.x - tPos.x) + Math.abs(fromPos.y - tPos.y) <= 2;
+      const kzLunge = (ZECT_LUNGE.has(style) || style === "faizFist" || style === "faizKnuckle" || style === "kazumaBlade" || style === "kazumaPunch" || style === "kazumaKing" || style === "kazumaStraight") && Math.abs(fromPos.x - tPos.x) + Math.abs(fromPos.y - tPos.y) <= 2;
       const ZOOM_IN = lowQ ? 0 : 480;
       const HIT = ZOOM_IN + (beam ? BEAM_T.charge + BEAM_T.extend : style ? STYLE_HIT[style] : melee && !lowQ ? 385 : 120);
       if (beam) later(ZOOM_IN, () => pushFx([{ kind: "beam", x: fromPos.x, y: fromPos.y, to: tPos, len: a.byBeam, hitId: a.targetId, tone: a.byBeamTone || null }]));
@@ -404,29 +401,6 @@ export default function useStateDiffFx(ctx) {
         } else if (e.delay > 0) eosDelay = Math.max(eosDelay, e.delay);
       }
       eosFxSeq.current = Math.max(eosFxSeq.current || 0, top);
-    }
-    // Road Trip (board/roadtrip/rtTimeline.js): เดินในจุดพักทีละช่อง · ตามอนเล่นทีละตัว (เดิน → พุ่งตี → เลข) · ท่าบอส — คนที่ฉากดูแลไม่ต้องเลื่อน/ขึ้นเลขซ้ำ
-    if (rtWorld) {
-      const unset = (setter, id, key) => setter((h) => { if (!h[id] || (key && h[id].key !== key)) return h; const n = { ...h }; delete n[id]; return n; });
-      const rtIds = rtFxPlay(state.roadtrip, {
-        now: () => performance.now(), later,
-        glide: (id, path, stepMs, delay) => {
-          const key = `rt${++fxSeq.current}`, end = path[path.length - 1], a = path[path.length - 2];
-          setGlides((g) => ({ ...g, [id]: { key, path, stepMs, delay } }));
-          later(delay, () => setFaces((f) => ({ ...f, [id]: { x: Math.sign(end.x - a.x), y: Math.sign(end.y - a.y) } })));
-          later(delay + (path.length - 1) * stepMs + 250, () => unset(setGlides, id, key));
-        },
-        hold: (id, pos) => { setHold((h) => ({ ...h, [id]: pos })); later(9000, () => unset(setHold, id)); },
-        knock: (id, a, b) => { unset(setHold, id); setAnimQ((q) => [...q, { kind: "push", id, from: a, to: b, collide: false, seq: ++fxSeq.current }]); },
-        vitHold: (id) => { const was = lastPlayers[id]; if (!was) return; setVitHold((h) => ({ ...h, [id]: { hp: was.hp ?? 0, armor: was.armor ?? 0 } })); later(9000, () => unset(setVitHold, id)); },
-        vitUnhold: (id) => unset(setVitHold, id),
-        lunge: (id, from, to, hitId) => setAnimQ((q) => [...q, { kind: "lunge", id, from, to, hitId: hitId || undefined, seq: ++fxSeq.current }]),
-        fx: pushFx, sfx: playSfx, shake: () => { if (!lowQ) setShake((n) => n + 1); },
-        prevPos: (id) => prevPos.current[id] || null, nextPos: (id) => nextPos[id] || null,
-        vanAt: () => { const d = rtDefOf(state.board && state.board.area), v = d && d.vanBlock; return v ? { x: Math.round((v.x0 + v.x1) / 2), y: Math.round((v.y0 + v.y1) / 2) } : null; },
-        look: (pos, delay) => { if (pos) later(delay || 0, () => look(pos)); },
-      });
-      for (const id of rtIds) involved.add(id);
     }
     // เลือด/เกราะเปลี่ยนนอกฉากตี (สกิล/สถานะ/ช่องพิเศษ) → ตัวเลขลอย (กล้องตามคนแรกที่โดน)
     let hurtPos = null;

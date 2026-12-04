@@ -68,17 +68,6 @@ test('เฟสระหว่างแมตช์นับว่าอยู�
 });
 
 
-test('Colony: เพลงตามปล้อง I/II/III · นับถอยหลังระเบิด = colony_alert ทับเพลงท่าไม้ตาย', () => {
-  const col = (c, extra = {}) => ({ gameState: 'ACTION', cycle: 'night', colony: { sealed: 0, countdown: null, ...c }, ...extra });
-  assert.equal(policy.musicForState(col({ sealed: 0 })).name, 'colony_1');
-  assert.equal(policy.musicForState(col({ sealed: 1 })).name, 'colony_2');
-  assert.equal(policy.musicForState(col({ sealed: 2 })).name, 'colony_3');
-  assert.equal(policy.musicForState(col({ sealed: 3, countdown: 10 })).name, 'colony_alert');
-  assert.equal(policy.musicForState(col({ sealed: 1 }, { skillMusic: 'dummy' })).name, 'dummy');
-  assert.equal(policy.musicForState(col({ sealed: 3, countdown: 2 }, { skillMusic: 'dummy' })).name, 'colony_alert');
-  assert.equal(policy.musicForState(col({ sealed: 3, countdown: 1 }, { gameState: 'CUTSCENE', cutscene: null })).name, 'colony_alert');
-});
-
 test('Eos: ฉากเปิด = Somnus (eos_intro) · หน้าจบเกม = Omnis Lacrima (eos_end)', async () => {
   const { musicForState } = await import('../client/src/audioPolicy.js');
   assert.equal(musicForState({ gameState: 'ACTION', world: 'eos', fodlan: { board: {} } }, { intro: true }).name, 'eos_intro');

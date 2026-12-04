@@ -9,10 +9,9 @@ import "./index.css";
 import "./uiTheme.js";
 import "./ui-theme.css";
 
-// ?moon = หน้าดูฉากบินจากโลกไปดวงจันทร์ (เฉพาะ dev · เก็บไว้ให้โหมดในอนาคต) — ดู oc/intro/MoonFlightPreview.jsx
-// ?colony = หน้าดูฉากเข้าด่าน Colony (หมุนรอบโลกแล้วพุ่งเข้าโคโลนี · ใช้หน้าเดียวกัน)
-const MoonPreview = import.meta.env.DEV && (new URLSearchParams(location.search).has("moon") || new URLSearchParams(location.search).has("colony") || new URLSearchParams(location.search).has("ntglobe"))
-  ? React.lazy(() => import("./oc/intro/MoonFlightPreview.jsx"))
+// ?ntglobe = หน้าดูฉากลูกโลกของ Nautilus → ฉากดำน้ำ (เฉพาะ dev) — ดู oc/intro/NtGlobePreview.jsx
+const NtGlobePreview = import.meta.env.DEV && new URLSearchParams(location.search).has("ntglobe")
+  ? React.lazy(() => import("./oc/intro/NtGlobePreview.jsx"))
   : null;
 // ?arena=1..3 = หน้าดูสนาม 2.5D (เฉพาะ dev) — ดู journey/arena/ArenaPreview.jsx
 const ArenaPreview = import.meta.env.DEV && new URLSearchParams(location.search).has("arena")
@@ -66,22 +65,11 @@ const FreddyPreview = import.meta.env.DEV && hudQ.has("freddy")
   ? React.lazy(() => import("./screens/hud/FreddyDoorsPreview.jsx"))
   : null;
 
-// ?roadtrip=ui = หน้าดูแผงของโหมด Road Trip ด้วย state จำลอง (เฉพาะ dev) — ดู roadtrip/RoadtripUiPreview.jsx
-const RoadtripUiPreview = import.meta.env.DEV && hudQ.get("roadtrip") === "ui"
-  ? React.lazy(() => import("./roadtrip/RoadtripUiPreview.jsx"))
-  : null;
-
-// ?roadtrip=stop = หน้าดูกระดานโหมด Road Trip (ถนน/บนรถตู้/ปั๊ม 3 แบบ/โมเต็ล × 5 ภูมิภาค × กลางคืน) (เฉพาะ dev) — ดู board/roadtrip/StopPreview.jsx
-const RtStopPreview = import.meta.env.DEV && hudQ.get("roadtrip") === "stop" ? React.lazy(() => import("./board/roadtrip/StopPreview.jsx")) : null;
-
-// ?roadtrip=drive = หน้าดูฉากขับ 3D ของโหมด Road Trip ด้วย state จำลองที่เดินเอง (เฉพาะ dev · &combat=onvan|road = ฉากใต้กระดานตอนต่อสู้ · &fps=1) — ดู roadtrip/RoadtripDrivePreview.jsx
-const RtDrivePreview = import.meta.env.DEV && hudQ.get("roadtrip") === "drive" ? React.lazy(() => import("./roadtrip/RoadtripDrivePreview.jsx")) : null;
-
 // ?court=1 = ลองเล่นฉากศาลของนารุโฮโดะ (เฉพาะ dev) — ดู court/CourtPreview.jsx
 const CourtPreview = import.meta.env.DEV && hudQ.has("court") ? React.lazy(() => import("./court/CourtPreview.jsx")) : null;
 
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    {CourtPreview ? <React.Suspense fallback={null}><CourtPreview /></React.Suspense> : NtDivePreview ? <React.Suspense fallback={null}><NtDivePreview /></React.Suspense> : RtDrivePreview ? <React.Suspense fallback={null}><RtDrivePreview /></React.Suspense> : RtStopPreview ? <React.Suspense fallback={null}><RtStopPreview /></React.Suspense> : RoadtripUiPreview ? <React.Suspense fallback={null}><RoadtripUiPreview /></React.Suspense> : FreddyPreview ? <React.Suspense fallback={null}><FreddyPreview /></React.Suspense> : EosPreview ? <React.Suspense fallback={null}><EosPreview /></React.Suspense> : ArjunaPreview ? <React.Suspense fallback={null}><ArjunaPreview /></React.Suspense> : FodlanPreview ? <React.Suspense fallback={null}><FodlanPreview /></React.Suspense> : RebirthPreview ? <React.Suspense fallback={null}><RebirthPreview /></React.Suspense> : TravelPreview ? <React.Suspense fallback={null}><TravelPreview /></React.Suspense> : VictoryPreview ?<React.Suspense fallback={null}><VictoryPreview /></React.Suspense> : BoardPreview ? <React.Suspense fallback={null}><BoardPreview /></React.Suspense> : HudPreview ? <React.Suspense fallback={null}><HudPreview /></React.Suspense> : ArenaPreview ? <React.Suspense fallback={null}><ArenaPreview /></React.Suspense> : MoonPreview ? <React.Suspense fallback={null}><MoonPreview /></React.Suspense> : <App />}
+    {CourtPreview ? <React.Suspense fallback={null}><CourtPreview /></React.Suspense> : NtDivePreview ? <React.Suspense fallback={null}><NtDivePreview /></React.Suspense> : FreddyPreview ? <React.Suspense fallback={null}><FreddyPreview /></React.Suspense> : EosPreview ? <React.Suspense fallback={null}><EosPreview /></React.Suspense> : ArjunaPreview ? <React.Suspense fallback={null}><ArjunaPreview /></React.Suspense> : FodlanPreview ? <React.Suspense fallback={null}><FodlanPreview /></React.Suspense> : RebirthPreview ? <React.Suspense fallback={null}><RebirthPreview /></React.Suspense> : TravelPreview ? <React.Suspense fallback={null}><TravelPreview /></React.Suspense> : VictoryPreview ?<React.Suspense fallback={null}><VictoryPreview /></React.Suspense> : BoardPreview ? <React.Suspense fallback={null}><BoardPreview /></React.Suspense> : HudPreview ? <React.Suspense fallback={null}><HudPreview /></React.Suspense> : ArenaPreview ? <React.Suspense fallback={null}><ArenaPreview /></React.Suspense> : NtGlobePreview ? <React.Suspense fallback={null}><NtGlobePreview /></React.Suspense> : <App />}
   </React.StrictMode>
 );

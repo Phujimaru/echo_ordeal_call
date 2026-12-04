@@ -103,7 +103,6 @@ function canEnter(p) {
   if (owns()) return "join";
   const actor = match.players[match.actorId];
   if (!actor || actor.id === p.id || !match.action || match.action.extra) return null;
-  if (actor.summon && actor.summon.side && String(actor.summon.side).startsWith("moon")) return null; // บอส AI (Moon Cell)
   return "interrupt";
 }
 // กดนอกตาตัวเอง: เข้าร่วม หรือแทรกเป็นตาพิเศษ (ตาที่ถูกแทรกเดินต่อหลังช่วงจบ)

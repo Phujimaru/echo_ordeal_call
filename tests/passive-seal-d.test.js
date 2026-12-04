@@ -229,7 +229,7 @@ test('เฟรดดี้: ติดลบสกิลติดตัว = ก
 
 test('เฟรดดี้: ติดลบสกิลติดตัวใน PVE = พลังโจมตี 3 (ไม่ใช่ 6) · คริ 0', () => {
   const P = setup([['F', 'freddy_fazbear', 4, 7], ['D', 'dummy', 5, 7]]);
-  engine.setGameMode('moon');
+  engine.setGameMode('eos');
   seal(P.F);
   assert.equal(fz.attackBaseOverride(engine, P.F, P.D), fz.ATK.night);
   assert.equal(fz.critPct(P.F), 0);

@@ -10,7 +10,7 @@
 //     ไม่มีเลย 1 · 1 คน 2 · 2 คนขึ้นไป 3 (ผู้ใช้: สูงสุดไม่เกิน 3 — 2026-11-08)
 //     นับยูนิตที่ถูกเรียกเฉพาะฮาคุโนะ (ร่างแยก/ตัวเหมือนของวาเลนไทน์ไม่นับ — Claude ตัดสิน)
 //   สกิลรอง ดนตรีในหัวใจ (4): สีไวโอลินมอบบัฟให้ 1 คนในระยะ 8 (แมนฮัตตัน ทะลุทุกอย่าง — แค่เลือกเป้า)
-//     ffa ใครก็ได้ · duo/trio/Moon Cell เพื่อนร่วมทีมเท่านั้น · ไม่รวมตัวเอง
+//     ffa ใครก็ได้ · duo/trio เพื่อนร่วมทีมเท่านั้น · ไม่รวมตัวเอง
 //     บัฟ: พลังโจมตี +1 · เยียวยา 1/เทิร์น · คริติคอล +25% · แต้มสกิล +1/เทิร์น — อยู่ตราบที่ยังไม่ยกเลิก
 //     ระหว่างสี: เดิน/ตีปกติ/ใช้สกิลอื่นไม่ได้ (ใช้ไอเทมกับกดยกเลิกได้) · ยกเลิกฟรี ไม่กินโควตา แล้วทำอย่างอื่นต่อได้
 //     จบเอง: เป้าออกนอกระยะ · เป้าตาย · โอโตยะตาย · โอโตยะติดสตั้น/หลับใหล (เป้าติดสตั้น = บัฟยังอยู่)
@@ -150,10 +150,10 @@ function fx(engine, p, kind, extra = {}) {
 }
 
 // ---------- เพศ (ปากหวาน) ----------
-//  ทุกคนที่ยังอยู่ในเกม ทุกฝ่าย · ยูนิตที่ถูกเรียกนับเฉพาะฮาคุโนะ (Moon Cell)
+//  ทุกคนที่ยังอยู่ในเกม ทุกฝ่าย · ไม่นับยูนิตที่ถูกเรียก
 function femaleCount(engine, p) {
   return Object.values(engine.players).filter((u) => u.alive && u.id !== p.id
-    && (!u.summon || u.summon.moon === "f") && genderOf(u) === "f").length;
+    && !u.summon && genderOf(u) === "f").length;
 }
 const sweetHeal = (engine, p) => Math.min(SWEET_MAX, 1 + femaleCount(engine, p));
 
@@ -176,7 +176,6 @@ function heartGiverOf(engine, t) {
 }
 function heartRecipientOk(engine, p, t) {
   if (!t || !t.alive || t.id === p.id || !t.pos) return false;
-  if (t.summon && t.summon.moon) return false; // Moon Cell / ฮาคุโนะ (AI)
   if (engine.teamModeActive() && !engine.isAlly(p, t)) return false;
   return true;
 }

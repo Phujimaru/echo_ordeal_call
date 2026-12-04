@@ -50,8 +50,6 @@ if (NEW_HUD) {
 import { HudCommand, BagButton } from "./hud/HudPhases";
 import { HandDock, CardFxLayer, TakeCardAsk, useHandSelection } from "./hud/HandDock";
 import { withCard } from "../cardPick";
-import CampPanel from "../roadtrip/CampPanel"; // Road Trip: หน้าแคมป์ (กองไฟ — ทำอาหาร/กิจกรรมกลางคืน)
-import CampSpot from "../roadtrip/CampSpot"; // Road Trip แคมป์: แผงเล็กของแต่ละจุด (ขอนเล่าเรื่อง/เรือ/ปิ้ง/กล้อง/ฟืน/ท่าเรือ/แม่แรง)
 import { ELEMENTS } from "../data/elements";
 import { shopName } from "../board/shopProps";
 import HikaruForms from "./hud/HikaruForms";
@@ -69,18 +67,6 @@ import YukiBoom from "../board/YukiBoom";
 import ArjunaUlt from "../board/ArjunaUlt";
 import { preloadArjunaUlt } from "../board/arjunaFx";
 import * as Rules from "../board/boardRules";
-// Road Trip (GRID_PLAN §8.8): ช่วงขับ = จอ 3D (RoadtripScreen) · จุดพัก/ต่อสู้ = กระดานเดิม + แถบจุดพัก/อู่/สถานะรถ · จบ = สรุป
-import RoadtripScreen, { RT_DRIVE_PHASES } from "../roadtrip/RoadtripScreen";
-import { rtVanButtons, useRtVanHotkeys, turretTiles, canRear as rtCanRear } from "../roadtrip/rtVanActions";
-import { rtEmit } from "../roadtrip/rtSocket";
-import { rtMyPopups, rtOwnIds } from "../roadtrip/rtMine";
-import { RT_DEFS } from "../board/roadtrip/maps.gen";
-import RoadtripSummary from "../roadtrip/RoadtripSummary";
-import { RtGuideButton } from "../roadtrip/RtGuideButton"; // คู่มือ Road Trip (ปุ่ม ? ตลอดทริป)
-import RtTransitions, { useRtView } from "../roadtrip/RtTransitions"; // ฉากเปลี่ยนของโหมด (เข้าจุดพัก/ต่อสู้/บอส/ชนะ/แพ้/ภูมิภาค)
-import StopBar from "../roadtrip/StopBar";
-import Garage from "../roadtrip/Garage";
-import "../roadtrip/roadtrip.css";
 import { P_DISPLAY, teamAccent, COOP_ONE_TEAM, useViewport, isTargetable, resolveAttackPick, rankTiers, useCardFlights } from "./game/gameHelpers";
 import { statusEntries, forecastStatusItems } from "./game/statusData";
 import { StatusChips } from "./game/StatusViews";
@@ -97,37 +83,13 @@ const SCENE_MS = { cycle: 3500, draw: 2000, atk: 2200, shop: 3700 };
 // ระบบการ์ดใหม่: ทุกการใช้สกิลแนบใบที่เลือกทิ้งไว้ (cardPick.js) — สกิลที่ไม่ทำความเสียหาย server ไม่สนค่านี้
 const emitSkill = (payload) => socket.emit("useSkill", withCard(payload)); // ผูกการ์ดที่เลือกไว้ (ทิ้งตอนสกิลทำความเสียหาย)
 
-// Road Trip: เลือกจอตามเฟสของโหมด — ช่วงขับไม่ mount กระดาน (ไม่มีการ์ด/สกิล/ปุ่มตัวละครเลย — ผู้ใช้สั่ง 2026-11-14)
-//  ภาพที่โชว์ (drive/board/over) ตามหลังเฟสจริงเล็กน้อยเพื่อเล่นฉากเปลี่ยน (roadtrip/RtTransitions.jsx useRtView) — ระหว่างค้างภาพกระดานเดิมใช้ state ชุดสุดท้ายของกระดาน
 // นารุโฮโดะ แลกข้อมูล: ตัวเลือกเป็นหลักฐาน × รางวัล (choice.evId + reward) → แผง TradePanel แทน SkillChoices
 const isTradeChoices = (choices) => Array.isArray(choices) && choices.length > 0 && choices.every((c) => c && c.evId != null && c.reward);
 // ฉากศาลของนารุโฮโดะ (state.court — ทั้งจอ): โหลดเมื่อมีคดีเท่านั้น · glob = ไฟล์ยังไม่มีก็ build ผ่าน (court agent ทำ CourtOverlay.jsx)
 const COURT_MODS = import.meta.glob("../court/CourtOverlay.jsx");
 const CourtOverlay = COURT_MODS["../court/CourtOverlay.jsx"] ? lazy(COURT_MODS["../court/CourtOverlay.jsx"]) : null;
 
-export default function GameBoard(props) {
-  const { state } = props;
-  const rt = state && state.gameMode === "roadtrip" ? state.roadtrip : null;
-  const rtv = useRtView(state);
-  if (!rt) return <GameBoardCore {...props} />;
-  const view = rtv.view || (RT_DRIVE_PHASES.has(rt.phase) ? "drive" : "board");
-  // ฉากขับ 3D mount ค้างไว้ตลอดทริป (ซ่อน + หยุดวาดตอนจุดพัก/ต่อสู้) — สร้างใหม่ทุกครั้งที่กลับมาขับ = ค้าง ~0.8 วิ (วัดแล้ว 2026-11-14)
-  return (
-    <>
-      {view !== "over" && <RoadtripScreen key="rt-drive" state={state} lowQ={props.lowQ} active={view === "drive"} />}
-      {view === "board" && <GameBoardCore key={`rt-board-${rtv.boardKey}`} {...props} state={rtv.boardState} />}
-      {view === "over" && (
-        <div className="rtx-sumfade">
-          <RoadtripSummary summary={rt.summary || { km: rt.km, region: rt.region, diff: rt.diff }} players={state.players || []} />
-        </div>
-      )}
-      <RtTransitions state={state} view={view} act={rtv.act} endAct={rtv.endAct} lowQ={props.lowQ} />
-      {view !== "over" && <RtGuideButton state={state} />}
-    </>
-  );
-}
-
-function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
+export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
   // หยุดเวลา (ดิเอโก้ — state.timeFreeze): ไม่มีเพลงพื้นหลังเลย (ผู้ใช้สั่ง · เสียงนาฬิกาวนเอาออกแล้ว — ผู้ใช้: น่ารำคาญ) · เสียงการกระทำ/เอฟเฟกต์ยังดังตามปกติ
   const frozenBy = state?.timeFreeze?.by || null;
   useEffect(() => (frozenBy ? suspendMusic() : undefined), [frozenBy]);
@@ -173,50 +135,6 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
   const [deckTab, setDeckTab] = useState(false);     // แถบกองการ์ดกลาง (จอคอม): หุบไว้เป็นค่าเริ่ม
   const [handSlot, setHandSlot] = useState(null);   // ช่องพัดบนแผงตัวเรา (P5) — HandDock ส่งไพ่เข้ามาวางที่นี่
   const [handOpen, setHandOpen] = useState(false);   // สกิน P5: เมนูมือการ์ด (กดพัดการ์ดบนแผงตัวเรา = กาง/หุบ · ผู้ใช้ 2026-12-03)
-  // Road Trip: จุดพัก (phase stop) = ช่วงเดินทาง → ไม่มีการ์ด/สกิล/ปุ่มตัวละคร (มีเฉพาะตอนต่อสู้) · อู่เปิดจากแถบจุดพัก หรือ fx { k: "garage", pid }
-  const rtOn = state.gameMode === "roadtrip" && !!state.roadtrip;
-  const rtTravel = rtOn && state.roadtrip.phase !== "combat";
-  const rtStop = rtOn && state.roadtrip.phase === "stop" ? state.roadtrip.stop : null;
-  const [garageOpen, setGarageOpen] = useState(false);
-  if (garageOpen && (!rtStop || rtStop.kind !== "gas")) setGarageOpen(false);
-  const [campOpen, setCampOpen] = useState(false); // แคมป์: แผงทำอาหาร (fx camp spot cook — กองไฟ/ครัว)
-  if (campOpen && (!rtStop || rtStop.kind !== "camp")) setCampOpen(false);
-  const [campSpot, setCampSpot] = useState(null); // แคมป์: แผงของจุดอื่น (fx camp { spot })
-  if (campSpot && (!rtStop || rtStop.kind !== "camp")) setCampSpot(null);
-  // ฟ้าสาง (ทุกคนนอนเต็นท์ครบ — fx sunrise ทุกเครื่อง)
-  const [sunrise, setSunrise] = useState(0);
-  const sunSeen = useRef(null);
-  useEffect(() => {
-    const fx = rtOn && Array.isArray(state.roadtrip.fx) ? state.roadtrip.fx : [];
-    const last = fx.filter((f) => f.k === "sunrise" && typeof f.key === "number").pop();
-    if (sunSeen.current == null) { sunSeen.current = last ? last.key : 0; return; }
-    if (last && last.key > sunSeen.current) { sunSeen.current = last.key; setSunrise(last.key); }
-  }, [rtOn, state.roadtrip?.fx]); // eslint-disable-line react-hooks/exhaustive-deps
-  const rtGarageSeen = useRef(new Set());
-  useEffect(() => {
-    const fx = rtOn && Array.isArray(state.roadtrip.fx) ? state.roadtrip.fx : [];
-    // หน้าอู่/หน้าร้าน = เฉพาะเครื่องที่ตัวของตัวเองเป็นคนกด (รวมตัวที่สองของระบบคู่ — roadtrip/rtMine.js) · fx ของคนอื่นข้าม
-    // จุดพัก: อาคารมินิมาร์ท/สำนักงาน = ร้าน (server ส่ง fx { k: "shop", pid, shopId } ตอนเล่นอาคาร) → เปิดหน้าร้านเดิม (server ยืนยันไปแล้ว ไม่ต้อง emit viewShop ซ้ำ)
-    for (const f of rtMyPopups(fx, rtOwnIds(state.players, state.youId), rtGarageSeen.current)) {
-      if (f.k === "shop") { if (f.shopId) setShopId(f.shopId); }
-      else if (f.k === "stash") setBagOpen(true); // ยืนติดรถตู้แล้ว = กระเป๋า + กล่องรถ
-      else if (f.k === "camp") { if (f.spot === "cook") { setCampSpot(null); setCampOpen(true); } else { setCampOpen(false); setCampSpot(f.spot); } }
-      else setGarageOpen(true);
-    }
-  }, [rtOn, state.roadtrip?.fx, state.youId]); // eslint-disable-line react-hooks/exhaustive-deps
-  // ปุ่มอู่บนแถบจุดพัก: server อัปเกรดได้เฉพาะคนที่ยืนใกล้อู่ (stop.upgrade ≤ 2 ช่อง) → เดินไปอู่ก่อน (rt:walk — ถึงแล้ว server ส่ง fx garage กลับมาเปิดหน้าอู่)
-  //  เดิมเปิดหน้าอู่ทันทีจากที่ไหนก็ได้ → กดอัปเกรดแล้วเงียบ (QA 2026-11-14) · เดินไปไม่ได้ (ตาย/ไม่มีตำแหน่ง/ไม่มีอู่) = เปิดหน้าอู่ไว้แต่งรถได้อย่างเดียว
-  const rtGarageOf = () => (rtStop && state.board ? ((RT_DEFS[state.board.area] || {}).props || []).find((o) => o.kind === "garage" && o.spot) || null : null);
-  const rtGarageFar = () => {
-    const garage = rtGarageOf(), meU = me; // ตัวที่เลือกอยู่ (ระบบคู่ — เอมิลิโกะเดินไปอู่ได้)
-    return !garage || !meU || !meU.alive || !meU.pos || Math.max(garage.x0 - meU.pos.x, 0, meU.pos.x - garage.x1) + Math.max(garage.y0 - meU.pos.y, 0, meU.pos.y - garage.y1) > 2;
-  };
-  const rtGarageGo = () => {
-    const garage = rtGarageOf(), meU = me;
-    const far = !!garage && !!meU && meU.alive && !!meU.pos && rtGarageFar();
-    if (far) rtEmit("rt:act", { id: garage.id, ...rtUnitArg }); // server เดินไปช่องไหนก็ได้ที่ติดอู่ แล้วส่ง fx garage (rt:act อู่ = เปิดหน้าอู่อย่างเดียวแล้ว · เดิม rt:walk ช่อง spot — มีคนยืนอยู่ = เงียบ)
-    else setGarageOpen(true);
-  };
   const shopSeen = useRef(new Set());                // ร้านที่ประกาศ "ปรากฏ" ไปแล้ว (id ร้าน — กันเด้งซ้ำ)
   const vp = useViewport();
   const { flights: cardFlights, removeFlight: removeCardFlight, deckRef, selfHandRef, registerOther } = useCardFlights(state);
@@ -259,15 +177,7 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
   // ระบบคู่ (เคท & เอมิลิโกะ): hand = ระเบียนผู้เล่น (ไพ่/แต้ม/จั่ว) · me = ตัวที่คุมอยู่ (controlId — แผงตัวเรา/สกิล/ระยะเดิน)
   //  ตัวละครทั่วไป controlId = youId → hand กับ me เป็นตัวเดียวกัน
   const hand = state.players.find((p) => p.id === state.youId);
-  // Road Trip จุดพัก (ไม่มีตาเดิน — Duo.controlledId ไม่สลับ): ระบบคู่เลือกตัวเองที่เครื่องนี้ (กดตัวบนกระดาน/รูปเล็กเหนือรูปหลัก) แล้วส่ง unitId
-  const [rtSel, setRtSel] = useState(null);
-  if (rtSel && !rtStop) setRtSel(null); // ออกจากจุดพัก = กลับไปคุมตามตาเดินปกติ
-  const rtSelU = rtStop && rtSel ? state.players.find((p) => p.id === rtSel && (p.id === state.youId || p.duoOf === state.youId) && p.alive && p.pos) || null : null;
-  const me = rtSelU || (state.controlId && state.players.find((p) => p.id === state.controlId)) || hand;
-  const rtUnitArg = rtStop && me && me.id !== state.youId ? { unitId: me.id } : {};
-  // กล่องรถที่จุดพัก: ยืนติดรถตู้ที่จอดเท่านั้น (ผู้ใช้สั่ง 2026-11-14 · server/roadtrip/stash.js near)
-  const rtVanB = rtStop && state.board ? (RT_DEFS[state.board.area] || {}).vanBlock : null;
-  const rtAtVan = !!rtVanB && !!me && me.alive && !!me.pos && Math.max(rtVanB.x0 - me.pos.x, 0, me.pos.x - rtVanB.x1) + Math.max(rtVanB.y0 - me.pos.y, 0, me.pos.y - rtVanB.y1) === 1;
+  const me = (state.controlId && state.players.find((p) => p.id === state.controlId)) || hand;
   const roster = rosterOf(state.players); // ผู้เล่นจริง (ตัดตัวที่สองของระบบคู่)
   const duoUnits = hand && hand.duoWith ? unitsOfSide(hand, state.players) : null;
   const handAlive = !!hand && sideAlive(hand, state.players);
@@ -346,15 +256,13 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
   const teamMode = state.gameMode === "duo" || state.gameMode === "trio" || state.gameMode === "eos"; // eos = PVE ทุกคนทีมเดียว
   // ยืนติดร้าน (ระยะ 1) — ตัวใหญ่ (Echo / ร่างใหญ่ของไรโด ฮิคารุ) นับจากขอบตัวทุกช่อง ตรงกับ server Board.nearShop(boxOf)
   const boxOfP = (p) => ({ x: p.pos.x, y: p.pos.y, size: p.size || 1 }); // ตัวใหญ่ = กล่อง (ระยะนับจากขอบตัว)
-  //  ร้านบนกระดาน = state.shops (สูงสุด 3 ร้าน 2×2 · Colony = แคปซูล 1 ช่อง) — ติดร้านไหนก็เปิดร้านนั้น
+  //  ร้านบนกระดาน = state.shops (สูงสุด 3 ร้าน 2×2) — ติดร้านไหนก็เปิดร้านนั้น
   const shopList = Array.isArray(state.shops) ? state.shops.filter((sh) => sh && Number.isFinite(sh.x) && Number.isFinite(sh.y)) : [];
   const nearShops = me?.pos ? shopList.filter((sh) => Rules.nearShop(boxOfP(me), sh) || (sh.kind === "nautilus" && state.fodlan?.board?.ship?.driver === me.id)) : []; // Nautilus: คนขับยืนบนเรือ = ติดร้านเรือ
   const bagFull = (me?.inventory || []).filter((it) => it && it.type !== "kebread").length >= (me?.bagSlots || state.bagSlots || 5);
   const openShop = shopId ? shopList.find((sh) => sh.id === shopId) || null : null; // ข้อมูลสดของร้านที่เปิดอยู่ (ร้านหายไป = ปิดเอง)
   // Gate of Babylon (me.remoteShop — กิลกาเมช): ซื้อจากร้านไหนก็ได้บนแผนที่ ไม่ต้องยืนติด
-  // Road Trip จุดพัก: ไม่มีตาเดิน — ทุกคนซื้อพร้อมกันได้ (server shop.js freeShop) · ผู้ใช้แจ้งบัค 2026-11-14
-  const rtShopFree = state.gameMode === "roadtrip" && state.roadtrip && state.roadtrip.phase === "stop" && !!me?.alive;
-  const shopBlock = !rtShopFree && (!myTurn || canto) ? "ไม่ใช่ตาของคุณ" : !openShop || (!nearShops.includes(openShop) && !me?.remoteShop) ? "ต้องอยู่ติดร้าน" : bagFull && !(openShop.kind === "rtfood" || openShop.kind === "rtcart") ? "กระเป๋าเต็ม" : null; // แผงวัตถุดิบ: ซ้อนกองเดิมได้แม้กระเป๋าเต็ม (server ตัดสิน)
+  const shopBlock = !myTurn || canto ? "ไม่ใช่ตาของคุณ" : !openShop || (!nearShops.includes(openShop) && !me?.remoteShop) ? "ต้องอยู่ติดร้าน" : bagFull ? "กระเป๋าเต็ม" : null;
   const viewShop = (sh) => { if (!sh) return; clickSound(); socket.emit("viewShop", { shopId: sh.id }); setShopId(sh.id); };
   // ป้ายระยะบนปุ่มสกิล (GRID_PLAN §7.2)
   //  target รูปเฉพาะ (area.cells — ไม่มี range) = ไม่มีป้ายระยะ
@@ -667,16 +575,6 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
     if (!me?.ophy?.calc || state.actorId !== me?.id || canto || (ophyThrowAct && ophyThrowAct.disabled) || !ophyThrowAct) { setOphyAuto(false); return; }
     if (!pickReq && myTurn && ophyThrowLive) setPickReq({ kind: "action", key: "ophy:throw" });
   }, [ophyAuto, me?.ophy?.calc, me?.id, state.actorId, canto, ophyThrowAct, ophyThrowLive, pickReq, myTurn]);
-  // Road Trip: ปุ่มรถตู้ตอนสู้บนรถ (หักรถชน · ยิงป้อมปืน · ขึ้น/ลงหลังคา) — เข้าแถวปุ่มพิเศษของ HUD · ปุ่มลัด G H T Y (roadtrip/rtVanActions.jsx)
-  const rtVanBtns = rtVanButtons({
-    rt: state.gameMode === "roadtrip" ? state.roadtrip : null, youId: state.youId, me, round: state.roundNumber,
-    defs: state.board ? RT_DEFS[state.board.area] : null, enabled: myTurn && !canto,
-    picking: pickReq?.kind === "rtTurret",
-    onTurret: () => setPickReq((r) => (r && r.kind === "rtTurret" ? null : { kind: "rtTurret" })),
-  });
-  useRtVanHotkeys(rtVanBtns);
-  const rtTurretOk = rtVanBtns.some((b) => b.key === "rt:turret" && !b.disabled);
-  useEffect(() => { if (pickReq?.kind === "rtTurret" && !rtTurretOk) setPickReq(null); }, [pickReq, rtTurretOk]);
   // โหมดเลือกเป้าที่ส่งให้ BoardStage
   let boardPick = null;
   if (pickReq && me) {
@@ -708,15 +606,6 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
       // ระเบิดธาตุ (GRID_PLAN §8.7): เลือกช่องกลางในระยะเดินปกติ · กรอบ 3×3 ตามเมาส์
       const el = ELEMENTS[pickReq.el] || ELEMENTS.fire;
       boardPick = { kind: "tile", range: me.baseMov || me.mov || 0, place: "any", square: 3, label: `💣 ${el.icon} ${el.name}`, onPick: (tile) => { clickSound(); socket.emit("useInventoryItem", { uid: pickReq.uid, tile, element: pickReq.el }); done(); }, onCancel: done };
-    } else if (pickReq.kind === "rtTurret") {
-      // Road Trip: ยิงป้อมปืน = เลือกช่องในระยะ 4 จากรถตู้ → rt:turret { x, y }
-      const tiles = turretTiles(state.roadtrip, state.board, state.board ? RT_DEFS[state.board.area] : null);
-      boardPick = { kind: "tile", place: "list", tiles, foot: 1, label: "🎯 ยิงป้อมปืน", onPick: (tile) => {
-        // ยิงได้เฉพาะช่องที่มีมอน (server ตรวจซ้ำ) — ช่องว่าง = เลือกต่อ
-        const mob = (state.players || []).some((o) => o.alive && o.summon && o.summon.ownerId === "rt" && o.pos && o.pos.x === tile.x && o.pos.y === tile.y);
-        if (!mob) return;
-        clickSound(); rtEmit("rt:turret", { x: tile.x, y: tile.y }); done();
-      }, onCancel: done };
     } else if (pickReq.kind === "naruMove") {
       // รอเดี๋ยว!!! → เดิน 2 ช่อง (เดินปกติ) · server ส่ง holdIt.tiles มาก็ใช้ · ไม่มี = คำนวณเองจากกระดาน
       const hi = state.holdIt || {};
@@ -1056,8 +945,7 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
     active: u.id === me?.id,
     done: duoDone.has(u.id),
     dead: !u.alive,
-    onClick: rtStop ? (u.id !== me?.id && u.alive && u.pos ? () => { clickSound(); setRtSel(u.id); } : null) // จุดพัก: สลับตัวได้เลย ไม่ใช่สกิล
-      : canSwitchTo(u) ? () => { clickSound(); emitSkill({ tier: "basic" }); } : null,
+    onClick: canSwitchTo(u) ? () => { clickSound(); emitSkill({ tier: "basic" }); } : null,
   })) : null;
   // ปุ่มหลายตัวเลือก: ตัวเลือกนี้ใช้ได้ตอนนี้ไหม (แต้ม · โควตา · มีเป้าในระยะ · ล็อก)
   const choiceOk = (c) => !c.locked && !c.active && ((me?.skillPoints ?? 0) < 0 || (me?.skillPoints || 0) >= (c.cost || 0) || !!c.payable) && (!(c.ember > 0) || (me?.shinra?.ember || 0) >= c.ember) && (!me?.skillUsed || choiceFree(c)) && !noTargetInRange(c.area);
@@ -1107,7 +995,7 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
   return (
     <div className="game-root fixed inset-0 overflow-hidden" style={{ background: nightNow ? "#0b1830" : "#dfeaf6" }}>
       {state.board ? (
-        <BoardStage state={state} me={me} onRtSelect={setRtSel} lowQ={lowQ} vp={vp} pick={boardPick} onInspect={setStatusViewId} registerOther={registerOther}
+        <BoardStage state={state} me={me} lowQ={lowQ} vp={vp} pick={boardPick} onInspect={setStatusViewId} registerOther={registerOther}
           atkSignal={atkSignal} onAttackables={setAttackables} onOverlay={setFcOpen} statusOf={forecastStatusItems} />
       ) : (
         <GameBackground cycle={state.cycle} round={state.roundNumber} lowQ={lowQ} journey={arenaJourney} />
@@ -1119,12 +1007,12 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
       {/* กองการ์ดกลาง: แถบสไลด์ขอบซ้ายกลางจอ — ค่าเริ่ม = หุบ (ผู้ใช้สั่ง 2026-10-09 · เกะกะจอ) · การ์ดยังบินออกจากตรงนี้ไปมือเรา */}
       {/*  สนาม Eos (ผู้ใช้สั่ง 2026-11-10 "รวมทั้ง 3 อันในอันเดียว สไลด์ออกมาแล้วกดได้"): ปุ่มแผนที่ + คู่มืออยู่ในถาดเดียวกับกองการ์ด */}
       {/* สกิน P5 (?newhud=1): เหลือปุ่มหกเหลี่ยมอันเดียว — กด = เปิดสมุดการ์ดกองกลางทันที ไม่มีถาด · การ์ดบินออกจากปุ่มนี้ (ผู้ใช้ 2026-12-03) · Eos ยังใช้ถาด (มีปุ่มแผนที่/คู่มือ) */}
-      {!rtTravel && NEW_HUD && !(state.world === "eos" && state.board) && <div className="deck-drawer" data-solo="true" data-away={fcOpen || (!!state.board && phase === "ATTACKING") ? "true" : "false"}>
+      {NEW_HUD && !(state.world === "eos" && state.board) && <div className="deck-drawer" data-solo="true" data-away={fcOpen || (!!state.board && phase === "ATTACKING") ? "true" : "false"}>
         <button type="button" ref={deckRef} className="deck-drawer-tab" aria-label="กองการ์ดกลาง" onClick={() => { clickSound(); setDeckOpen(true); }}>
           <span className="deck-drawer-ico" aria-hidden="true" />
         </button>
       </div>}
-      {!rtTravel && !(NEW_HUD && !(state.world === "eos" && state.board)) && <div className="deck-drawer" data-eos={state.world === "eos" && state.board ? "true" : undefined} data-open={deckTab ? "true" : "false"} data-away={fcOpen || (!!state.board && phase === "ATTACKING") ? "true" : "false"}>
+      {!(NEW_HUD && !(state.world === "eos" && state.board)) && <div className="deck-drawer" data-eos={state.world === "eos" && state.board ? "true" : undefined} data-open={deckTab ? "true" : "false"} data-away={fcOpen || (!!state.board && phase === "ATTACKING") ? "true" : "false"}>
         <div className="deck-drawer-pile"><DeckPile hostRef={deckRef} size="md" count={state.deckCount} discard={state.discardCount} onClick={() => setDeckOpen(true)} /></div>
         {state.world === "eos" && state.board && (
           <div className="deck-drawer-extra">
@@ -1154,16 +1042,12 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
       {/* QTE — ลอยกลางจอ */}
       {me?.qte && <QtePanel key={me.qte.idx} qte={me.qte} />}
 
-      {/* สนาม Colony: ขอบจอแดงกะพริบ — ประตูปิดเทิร์นนี้ / นับถอยหลังระเบิด 3 เทิร์นสุดท้าย */}
-      {state.colony && (phase === "PLAYING" || inBoardTurn) && ((state.colony.countdown == null && state.colony.sealIn != null && state.colony.sealIn <= 1) || (state.colony.countdown != null && state.colony.countdown <= 3)) && (
-        <div className="colony-alarm" data-boom={state.colony.countdown != null ? "true" : "false"} aria-hidden="true" />
-      )}
       {/* แถบซ้ายบน: กลางวัน/คืน · รอบ · เวลา · ภูมิภาค */}
       {!fcOpen && !(state.board && phase === "ATTACKING") && <HudTopBar
         night={nightNow}
         round={phase === "PLAYING" || inBoardTurn ? state.roundNumber : null}
         timer={<BoardTimer phaseKey={`${phase}-${state.roundNumber}-${state.actorId || ""}`} mine={myTurn} />}
-        journey={state.journey && !state.colony && !state.moon && (phase === "PLAYING" || inBoardTurn)
+        journey={state.journey && (phase === "PLAYING" || inBoardTurn)
           ? { ...journeyArea(state.journey.area), name: state.journey.name, turnsLeft: state.journey.turnsLeft }
           : state.fodlan && state.world === "eos" && (phase === "PLAYING" || inBoardTurn) // Eos (§8.6): ชื่อสนาม + สภาพอากาศ
             ? (() => { const sit = eosSituation(state).filter((s) => s.key !== "diff"); return { numeral: "✦", color: "#2f5f9c", glow: "#9fe2ff", name: "Eos", eos: true, sit, alert: sitCount(sit) }; })()
@@ -1172,21 +1056,8 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
             : null}
         onJourney={state.world === "eos" ? () => { clickSound(); setEosSitOpen(true); } : state.world === "nautilus" ? () => { clickSound(); setNtWxOpen(true); } : state.fodlan ? undefined : () => { clickSound(); setJourneyInfoOpen(true); }}
         onGuide={state.world === "nautilus" ? () => { clickSound(); setNtGuideOpen(true); } : undefined}
-        colony={state.colony && (phase === "PLAYING" || inBoardTurn) ? state.colony : null}
-        moon={state.moon && (phase === "PLAYING" || inBoardTurn) ? state.moon : null}
-        roadtrip={rtOn ? { rt: state.roadtrip, myTurn: myTurn && !canto && rtCanRear(state.roadtrip, state.youId) } : null}
-        players={state.players}
         zoom={hudZ}
       />}
-      {/* Road Trip: แถบจุดพัก (เวลา · ความพร้อม · อู่) + อู่ */}
-      {rtStop && !fcOpen && <StopBar rt={state.roadtrip} players={state.players || []} youId={state.youId} zoom={hudZ} onGarage={rtStop.kind === "gas" ? rtGarageGo : null} />}
-      {campSpot && rtStop && rtStop.kind === "camp" && <CampSpot key={campSpot} spot={campSpot} state={state} me={me} unitArg={rtUnitArg} zoom={hudZ} onClose={() => setCampSpot(null)} />}
-      {sunrise > 0 && <div key={sunrise} className="rt-sunrise" onAnimationEnd={() => setSunrise(0)} />}
-      {campOpen && rtStop && rtStop.kind === "camp" && <CampPanel state={state} me={me} unitArg={rtUnitArg} zoom={hudZ} onClose={() => setCampOpen(false)} />}
-      {garageOpen && rtStop && (
-        <Garage van={state.roadtrip.van || {}} gold={me?.gold || 0} far={rtGarageFar()} unitId={rtUnitArg.unitId} diff={state.roadtrip.diff} night={!!state.roadtrip.night} onClose={() => setGarageOpen(false)} />
-      )}
-
       {/* ---------- แผงตัวเรา (ดีไซน์ HudMain — กระจกน้ำเงินตัดมุม) ----------
           ซ้ายล่าง = แผงผู้เล่น · ขอบซ้าย = ลิ้นชักสถานะ · กลางล่าง = แต้ม · มือไพ่ · จั่ว/พอ (ช่วงจั่ว) หรือ ย้อน/รอ (ตาเดิน)
           ขวาล่าง = แต้มสกิล · กระเป๋า · ร้านค้า · สกิล 3 ช่อง (ป้ายระยะ) — ส่วนวาดอยู่ที่ hud/SelfHud.jsx */}
@@ -1222,7 +1093,7 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
               duo={duoPick}
               name={me.character?.name || me.name}
               onName={() => { clickSound(); setShowChar(true); }}
-              teamId={COOP_ONE_TEAM.has(state.gameMode) ? null : me.teamId} // ร่วมมือทีมเดียว (Eos · Road Trip · Moon Cell) ไม่ต้องมีป้ายทีม (ผู้ใช้ 2026-11-10 · 2026-11-15)
+              teamId={COOP_ONE_TEAM.has(state.gameMode) ? null : me.teamId} // ร่วมมือทีมเดียว (Eos) ไม่ต้องมีป้ายทีม (ผู้ใช้ 2026-11-10 · 2026-11-15)
               teamColor={teamAccent(me.teamId)}
               sp={me.skillPoints}
               spMax={me.maxSkill}
@@ -1249,7 +1120,7 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
             />
           }
           mode={hudMode}
-          center={rtTravel ? <span /> : (() => {
+          center={(() => {
             // ระบบการ์ดใหม่: มือการ์ดถาวร (hud/HandDock.jsx) · เจ้าหญิง Echo = สมุดไดอารี่วางคู่ข้างมือ
             const dock = NEW_HUD ? null : dockEl; // สกิน P5: มือการ์ดอยู่ในแผงที่กางจากปุ่มการ์ดหกเหลี่ยม (ผู้ใช้ 2026-12-03)
             const diary = ch?.basic?.book ? (
@@ -1286,7 +1157,7 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
               shops={canto ? null : nearShops.map((sh) => ({ id: sh.id, kind: sh.kind, name: sh.name || shopName(sh.kind), onClick: () => viewShop(sh) }))}
               ride={rideNear && !canto ? { disabled: !!state.action?.locked || !!state.rideAsk, onClick: () => { clickSound(); setPickReq({ kind: "ride" }); } } : null}
               drop={me && (state.players || []).some((p) => p.alive && p.ride === me.id) ? { onClick: () => { clickSound(); socket.emit("rideDrop"); } } : null}
-              extra={[...rtVanBtns, ...(me?.actions || []).filter((x) => x.key !== "ophy:throw").map((x) => {
+              extra={[...(me?.actions || []).filter((x) => x.key !== "ophy:throw").map((x) => {
                 // tiles = เลือกช่องบนกระดานก่อน (กดซ้ำ = ยกเลิก) · ไม่มี = ส่งทันที (ม้าของไจโร/ดิเอโก้)
                 const picking = pickReq?.kind === "action" && pickReq.key === x.key;
                 const tiles = Array.isArray(x.tiles) && x.tiles.length ? x.tiles : null;
@@ -1319,7 +1190,7 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
           onAnswer={(take) => { clickSound(); socket.emit("answerTakeCard", { take }); }}
           onAuto={() => { clickSound(); socket.emit("setAutoTakeCard", { on: true }); }} />
       )}
-      {!rtTravel && <CardFxLayer fx={state.cardFx} mine={!!state.cardFx && !!hand && (state.cardFx.id === hand.id || (() => { const u = state.players.find((q) => q.id === state.cardFx.id); return !!u && sameSide(u, hand); })())}
+      {<CardFxLayer fx={state.cardFx} mine={!!state.cardFx && !!hand && (state.cardFx.id === hand.id || (() => { const u = state.players.find((q) => q.id === state.cardFx.id); return !!u && sameSide(u, hand); })())}
         who={state.cardFx ? state.players.find((q) => q.id === state.cardFx.id) || null : null} lowQ={lowQ} />}
 
       {/* ---------- overlay ที่ใช้ร่วมกับมือถือ (ฉากตีวาดบนกระดานแทน AttackFx) ---------- */}
@@ -1343,8 +1214,6 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
         shop={openShop} onCloseShop={() => setShopId(null)} shopBlock={shopBlock}
         bagOpen={bagOpen} onCloseBag={() => setBagOpen(false)} players={state.players} gameState={state.gameState} roundNumber={state.roundNumber}
         myTurn={myTurn && !canto && !me?.summon} bagSlots={me?.bagSlots || state.bagSlots} newBag={!!state.board} drawBag={drawBag} onDrawUse={useDrawFromBag}
-        rtFree={state.gameMode === "roadtrip" && !!state.roadtrip && state.roadtrip.phase === "stop"}
-        rtStash={rtAtVan && state.roadtrip.van ? state.roadtrip.van.stash || null : null}
         skillConfirm={skillConfirm} onConfirmSkill={confirmSkillUse} onCancelSkill={cancelSkillConfirm}
         remoteShops={me?.remoteShop ? shopList : null} onRemoteShop={(sh) => { setBagOpen(false); viewShop(sh); }}
         onBomb={(it, el) => { setBagOpen(false); setPickReq({ kind: "bomb", uid: it.uid, el }); }}
@@ -1406,7 +1275,7 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
           ophy={me.ophy}
           me={me}
           players={state.players}
-          teamMode={state.gameMode === "duo" || state.gameMode === "trio" || state.gameMode === "eos" || !!state.roadtrip}
+          teamMode={state.gameMode === "duo" || state.gameMode === "trio" || state.gameMode === "eos"}
           canAct={myTurn && !canto}
           onClose={() => setOphyOpen(false)}
           onBrew={(refs) => emitSkill({ tier: "basic", form: `brew:${refs.join(",")}` })}
@@ -1455,15 +1324,15 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
         />
       )}
       {/* ดิโอ บรันโด: แถบ Time Meter/BloodStack · ปุ่มแทรกตา · ดวล Last Stand */}
-      {me?.dio && !hudAway && !rtTravel && <DioGauge dio={me.dio} />}
+      {me?.dio && !hudAway && <DioGauge dio={me.dio} />}
       {/* คุซาคาเบะ ชินระ: แถบเปลวเพลง */}
-      {me?.shinra && !hudAway && !rtTravel && <ShinraEmber shinra={me.shinra} lowQ={lowQ} />}
+      {me?.shinra && !hudAway && <ShinraEmber shinra={me.shinra} lowQ={lowQ} />}
       {/* Bamboo-hatted Kim: Poise · เหรียญ · Mark */}
       {/* โรลันด์: แถบ EGO Page — Emotion + บัฟที่เลือกแล้ว (×ซ้อน) */}
-      {me?.roland && !hudAway && !rtTravel && <RolandEgo roland={me.roland} lowQ={lowQ} />}
+      {me?.roland && !hudAway && <RolandEgo roland={me.roland} lowQ={lowQ} />}
       {/* ยูกิ มุโต้: การ์ดบนมือ + เด็ค (เจ้าตัวเห็นเท่านั้น — server ส่ง hand ให้เจ้าตัว)
           แสดงเฉพาะช่วงตาเดิน (ACTION) — ช่วงจั่วไพ่ปกติ/ลำดับเดิน/จบเกม ห้ามโผล่ทับ (ผู้ใช้ 2026-11-24) */}
-      {me?.yugi?.hand && phase === "ACTION" && !hudAway && !rtTravel && (
+      {me?.yugi?.hand && phase === "ACTION" && !hudAway && (
         <YugiHand
           yugi={me.yugi}
           basic={ch?.basic}
@@ -1476,15 +1345,15 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
         />
       )}
       {/* แม็กน่า สวิง: แถบ OverHeat */}
-      {me?.magna && !hudAway && !rtTravel && <MagnaHeat magna={me.magna} lowQ={lowQ} />}
+      {me?.magna && !hudAway && <MagnaHeat magna={me.magna} lowQ={lowQ} />}
       {/* นารุโฮโดะ ริวอิจิ: แฟ้มหลักฐาน · ปุ่ม รอเดี๋ยว!!! · ตาแทรก · ข้อแก้ตัว 📍 (hud/NaruhodoHud.jsx) */}
-      {state.board && !rtTravel && (me?.naruhodo || state.holdIt) && (
+      {state.board && (me?.naruhodo || state.holdIt) && (
         <NaruhodoHud state={state} me={me} hidden={hudAway} zoom={hudZ} emit={(e, p) => socket.emit(e, p)}
           movePicking={pickReq?.kind === "naruMove"} onPickMove={() => { clickSound(); setPickReq((r) => (r && r.kind === "naruMove" ? null : { kind: "naruMove" })); }} />
       )}
-      {me?.dio && !rtTravel && <DioInterrupt dio={me.dio} onPress={() => { clickSound(); socket.emit("charAction", { key: "dio:world" }); }} />}
+      {me?.dio && <DioInterrupt dio={me.dio} onPress={() => { clickSound(); socket.emit("charAction", { key: "dio:world" }); }} />}
       {/* ช่วง Clock Up (ไรเดอร์ ZECT / Faiz Start Up — server/clockUp.js): ปุ่มแทรก/เข้าร่วมนอกตา · หมากชนกันกดรัว */}
-      <ClockUpButton me={rtTravel ? null : me} onPress={(key) => () => { clickSound(); socket.emit("charAction", { key }); }} />
+      <ClockUpButton me={me} onPress={(key) => () => { clickSound(); socket.emit("charAction", { key }); }} />
       <ClockDuel clock={state.clockUp || null} players={state.players} myId={me?.id} onMash={mashClock} />
       {/* เฟรดดี้ ฟาซแบร์: มินิเกมประตู 10 วิ (state.freddyDoor — characters/freddy_fazbear.js) */}
       <FreddyDoors door={state.freddyDoor || null} onPick={(d) => { clickSound(); socket.emit("freddyDoor", { door: d }); }} />
@@ -1494,7 +1363,7 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
       {/* คัตซีนวีดีโอ: ทับกระดานทั้งจอ (กระดานยัง mount อยู่ข้างใต้ — จบคัตซีนแล้วไม่ต้องสร้างฉากใหม่) */}
       {cutsceneEl && <div style={{ position: "fixed", inset: 0, zIndex: 150 }}>{cutsceneEl}</div>}
       {/* เวอจิล: ตัวนับ HIT + แถบเวลาต่อคอมโบ (me.vergil — characters/vergil.js) */}
-      {vp.w >= 768 && <VergilCombo v={rtTravel ? null : me?.vergil || null} live={myTurn && phase === "ACTION"} />}
+      {vp.w >= 768 && <VergilCombo v={me?.vergil || null} live={myTurn && phase === "ACTION"} />}
       {/* อาร์มสตรอง: กดรัวซ้อนบนคลิป (state.armQte — characters/armstrong.js) */}
       <ArmstrongMash qte={state.armQte || null} players={state.players} myIds={[state.youId, state.controlId].filter(Boolean)} onMash={mashArm} />
       {/* ยูกิ: ฉากระเบิดเกิดใหม่เป็นประตู 14 วิ (state.yukiBoom) — บนสุดเหนือ HUD/คัตซีน เล่นจนจบแม้เข้า GAMEOVER แล้ว */}

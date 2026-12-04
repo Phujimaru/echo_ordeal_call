@@ -37,12 +37,9 @@ const Voice = require("../voice");
 const TimeStop = require("../timeStop");
 const Dim = require("../dimension");
 const Summon = require("../summon");
-const Colony = require("../colony");
-const Moon = require("../moonCell");
 const UnitAi = { order: () => require("../unitAi").order(), isAi: (u) => require("../unitAi").isAi(u), start: (u) => require("../unitAi").start(u) }; // ตัวอัญเชิญที่ AI คุม (require ตอนเรียก — กัน require วน)
 const Fodlan = require("../fodlan");
 const ClockUp = require("../clockUp");
-const RT = require("../roadtrip"); // Road Trip: ประตูท้ายเปิด = ระยะตี +1 (rangeOf)
 
 // ---------- ตำแหน่งบนกระดาน ----------
 //  สิ่งกีดขวางที่ถูกพังในภูมิภาคนี้ (Echo ตัวใหญ่เดินพัง) = match.board.broken ["x,y"…] — เปลี่ยนภูมิภาคแล้วกลับมาครบ
@@ -52,10 +49,9 @@ function boardMap() {
   const b = match.board;
   const base = Board.mapOf(b ? b.area : 1);
   if (b && Board.isOberonArea(b.area)) return base; // สนามกลืนกินของโอเบรอน (server/oberonField.js): ไม่มีชั้นของภูมิภาค/ด่าน
-  const cv = Colony.layerVer(); // Colony: รอยรั่ว + ปล้องที่ปิดผนึก (server/colony.js)
   const fv = Fodlan.layerVer(); // Fodlan: ชั้นของด่าน (เรือ ไฟลาม สะพานน้ำแข็ง … — server/fodlan/stageN.js)
-  if (!(b && b.broken && b.broken.length) && !Ice.hasOverlay(b) && !(b && b.chasm && b.chasm.length) && !cv && !fv) return base;
-  const ver = `${b.brokenVer || 0}|${b.iceVer || 0}|${b.chasmVer || 0}|${cv}|${fv}`;
+  if (!(b && b.broken && b.broken.length) && !Ice.hasOverlay(b) && !(b && b.chasm && b.chasm.length) && !fv) return base;
+  const ver = `${b.brokenVer || 0}|${b.iceVer || 0}|${b.chasmVer || 0}|${fv}`;
   if (b.mapCache && b.mapCache.ver === ver && b.mapCache.base === base) return b.mapCache.map;
   const map = layeredMap(b, base);
   b.mapCache = { ver, base, map };
@@ -73,7 +69,7 @@ function layeredMap(b, base) {
     for (const k of b.chasm) { terrain[k] = "chasm"; delete special[k]; }
     heal = new Set([...base.heal].filter((k) => !b.chasm.includes(k)));
   }
-  return Fodlan.mapLayer(Colony.mapLayer({ ...base, terrain, special, heal }));
+  return Fodlan.mapLayer({ ...base, terrain, special, heal });
 }
 // ทำให้ช่องพัง (เดิน/ยืนไม่ได้จนเปลี่ยนภูมิภาค) → คีย์ที่เพิ่งพัง (ช่องที่พังอยู่แล้ว/นอกกระดานข้าม)
 function addChasm(keys) {
@@ -164,12 +160,10 @@ function boardBlocked(selfId = null) {
   const corpses = Duo.corpseKeys();
   const trap = selfId ? Soot.blockedFor(match.players[selfId]) : null;
   const shopKeys = shop.shopTiles(); // ร้านค้า 2×2 (หลายร้าน) — กินช่องทั้งก้อน
-  const offVan = RT.offVan(selfId); // Road Trip สู้บนรถตู้: ฝั่งผู้เล่นออกนอกรถไม่ได้ (ช่องถนน = สิ่งกีดขวาง)
-  if (!shopKeys.size && !corpses.length && !trap && !offVan) return null;
+  if (!shopKeys.size && !corpses.length && !trap) return null;
   const out = new Set(corpses);
   for (const k of shopKeys) out.add(k);
-  const extra = [trap, offVan].filter(Boolean);
-  return extra.length ? { has: (k) => out.has(k) || extra.some((e) => e.has(k)) } : out;
+  return trap ? { has: (k) => out.has(k) || trap.has(k) } : out;
 }
 // เดินตามช่องดอกไม้ไม่เสียก้าว (Board.reachable opts.flowerWalk — ฮุค flowerWalk(p) · เซลิน: ราชาดอกไม้) · ถูกตรึง = ไม่ได้
 function flowerWalk(p) {
@@ -259,7 +253,7 @@ function movOf(p) {
   const n = Ice.movCutImmune(p) ? Math.max(0, baseMovOf(p) + Math.max(0, fod))
     : Math.max(0, baseMovOf(p) - Ice.slowAmt(p) - (walksThrough(p) ? 0 : movPenalty(p, a)) + fod);
   // รองเท้าวายุ (ไอเทมร้านค้า): ระยะเดินตานี้ +a.movBonus — บวกหลังหักโทษ (ใช้ตอนไม่มีระยะเลยก็ยังเดินได้ตามรองเท้า)
-  const total = n + ((a && a.movBonus) || 0) + Colony.movBonus(p); // Colony: แรงโน้มถ่วงดับ +2
+  const total = n + ((a && a.movBonus) || 0);
   return a && a.movLeft != null ? Math.min(total, a.movLeft) : total;
 }
 // โทษระยะเดินจากของบนกระดานของคนอื่น (ฮุค broadcast movPenalty(engine, p, from) → จำนวน · ดิเอโก้: เริ่มตาเดินบนน้ำมัน −1)
@@ -322,7 +316,7 @@ function counters(p, card) {
 // ระยะโจมตีปกติ [rmin, rmax] — ฮุค range(p) ของตัวละครแทนได้ (โซระ: ปืน)
 function rangeOf(p) {
   if (p.summon && Array.isArray(p.summon.range)) return p.summon.range; // ยูนิตที่ถูกเรียก (server/summon.js)
-  return RT.rangeMod(p, Fodlan.rangeMod(p, Colony.rangeMod(p, baseRangeOf(p)))); // Road Trip: ประตูท้าย +1 · Colony: หอสังเกตการณ์ +1 · ไฟดับ −1 (server/colony.js) · Eos: Bow of the Clever +2
+  return Fodlan.rangeMod(p, baseRangeOf(p)); // Eos: Bow of the Clever +2
 }
 function baseRangeOf(p) {
   const morph = require("../morph").range(p); // ไก่ประชิด / นกตีไม่ได้ (server/morph.js)
@@ -451,7 +445,7 @@ function placeOnBoard(area) {
   Summon.removeAll({ keepOnMap: true }); // ยูนิตที่ถูกเรียก (server/summon.js) หายหมด — ยกเว้นตัวที่ตั้ง keepOnMap (ตัวอัญเชิญของ Master: เจ้าของวางใหม่ใน onBoardPlaced)
   Dim.resetAll(); // ชั้นมิติ (server/dimension.js): ทุกคนกลับกระดานหลัก
   match.board = { area };
-  Board.setWrap(Board.isColonyArea(area) ? Board.COLONY.cols : 0); // Colony: กระดานต่อวงรอบ (dist/covers ใช้ค่านี้)
+  Board.setWrap(0); // แผนที่ภูมิภาค/ด่านไม่ต่อวงรอบ (dist/covers ใช้ค่านี้)
   shop.clearShops(); // ยกร้านออก — ต้นเทิร์นถัดไป (maybeMoveShop) ร้านปรากฏบนแผนที่ใหม่
   const map = boardMap();
   const alive = combat.alivePlayers();
@@ -571,7 +565,7 @@ function chargeTiles(p, dir, len) {
 // ระยะของสกิล (area.range) — "mov" = ระยะเดินปกติสูงสุดของผู้ใช้ (บัฟของโอเบรอน — ผู้ใช้ตัดสิน)
 function areaRange(p, area) {
   if (!area) return 0;
-  return area.range === "mov" ? baseMovOf(p) : RT.areaRangeMod(p, Colony.areaRangeMod(p, Number(area.range) || 0)); // Colony: ไฟดับ −1 · Road Trip: ประตูท้าย +1
+  return area.range === "mov" ? baseMovOf(p) : Number(area.range) || 0;
 }
 // ตรวจระยะสกิลบนกระดาน แล้วคืนรายชื่อผู้โดน (playerId[]) ที่ส่งต่อให้ hook ของตัวละคร — null = ใช้ไม่ได้
 //  self: ไม่สนเป้า · target: เป้า 1 คนในระยะ (self = เลือกตัวเองได้) · aoe: ทุกคนในรัศมี (self = รวมตัวเอง)
@@ -682,9 +676,8 @@ function beginOrder() {
   //  ขี่ผู้เล่นอื่น (server/ride.js): ตัวที่ขี่ไม่อยู่บนกระดาน (pos = null) แต่ยังได้ตาเดิน
   const alive = Duo.cardHolders().filter((p) => Duo.unitsOf(p).some((u) => u.alive && (u.pos || Ride.riding(u))));
   const order = turnOrderOf(alive);
-  // Moon Cell (GRID_PLAN §8.4): ฮาคุโนะเดินก่อนผู้เล่นเสมอ (ไม่จั่วไพ่)
   // ยูนิตที่ AI คุม (server/unitAi.js — ตัวอัญเชิญของ Master): เดินหลังผู้เล่นทุกคน
-  match.turnOrder = [...Moon.bossOrder(), ...order, ...UnitAi.order()];
+  match.turnOrder = [...order, ...UnitAi.order()];
   match.actorIndex = -1;
   match.actorId = null;
   match.action = null;
@@ -793,8 +786,7 @@ function nextActor() {
     }
     if (match.gameState !== "ACTION") return; // ฉากต้นตาเดินพักตาไว้แล้ว (บรอดแคสต์เอง)
     view.broadcastState();
-    if (Moon.isBoss(units[0])) Moon.startAi(units[0]); // Moon Cell: ตาของฮาคุโนะคุมโดย AI (server/moonCell.js)
-    else if (UnitAi.isAi(units[0])) UnitAi.start(units[0]); // ตัวอัญเชิญที่ AI คุม (server/unitAi.js)
+    if (UnitAi.isAi(units[0])) UnitAi.start(units[0]); // ตัวอัญเชิญที่ AI คุม (server/unitAi.js)
     return;
   }
 }
@@ -880,7 +872,7 @@ function actionTimeUp() {
 // เดินไปแล้วในเทิร์นนี้ไหม (ตาของคนนี้ผ่านไปแล้ว — ไม่นับคนที่กำลังเดินอยู่)
 //  ระบบคู่: นับตามลำดับของเจ้าของ · ตาของฝ่ายนี้กำลังเล่น = ตัวที่จบแล้ว (ตี/รอ) นับว่าเดินแล้ว
 function hasActed(id) {
-  //  มีชื่อตัวเองในลำดับ (ฮาคุโนะของ Moon Cell — summon.side = ฝ่ายบอส ไม่ใช่ id ในลำดับ) = ใช้ id ตรงๆ
+  //  มีชื่อตัวเองในลำดับ (ยูนิตที่ AI คุม — server/unitAi.js) = ใช้ id ตรงๆ
   const side = match.turnOrder.includes(id) ? id : (Duo.sideKey(match.players[id]) || id);
   const idx = match.turnOrder.indexOf(side);
   if (idx < 0) return false;
@@ -1279,22 +1271,6 @@ function strikeTarget(id, targetId) {
     Ice.attackSpike(p, spikeK, done);
     return true;
   }
- // Colony: ป้อมปืนรักษาการณ์ ("col:turret:i") — ระยะเหมือนตีคน · ครั้งละ 1 (server/colony.js strikeTurret)
-  const turretI = typeof targetId === "string" && targetId.startsWith("col:turret:") ? Number(targetId.slice(11)) : -1;
-  if (turretI >= 0) {
-    if (!canAct(p) || (match.action && match.action.noStrike) || !Colony.canHitTurret(p, turretI)) return false;
-    timers.clearPhaseTimer();
-    match.action.locked = true;
-    p.didAttackRound = true;
-    Visibility.onHostileAct(p, "strike");
-    const t = Colony.turretById(turretI);
-    if (t) strikeObject(p, { x: t.x, y: t.y });
-    Colony.strikeTurret(p, turretI);
-    match.gameState = "ATTACKING";
-    timers.startPhaseTimer(1.2, done);
-    view.broadcastState();
-    return true;
-  }
   // ของบนกระดานของด่าน Fodlan ("fd:…" — เสาเวทมืด / ต้นไม้แห้ง / กองหิมะ …): ระยะเหมือนตีคน · ผลอยู่ที่ server/fodlan/stageN.js strikeObject
   if (typeof targetId === "string" && targetId.startsWith("fd:")) {
     const obj = Fodlan.objects().find((o) => o.id === targetId);
@@ -1580,7 +1556,6 @@ function endUnitTile(p) {
   // ฮุค groundImmune(p) → true = ไม่โดนผลของพื้นตอนจบตา (จุดฟื้นฟู/ลาวา/หนาม/พื้นไฟ/น้ำวน/คราบธาตุจากพื้น — โจชัว ร่างนกฟีนิกซ์บินอยู่)
   const gh = p && CHAR_HOOKS[p.characterId];
   if (gh && gh.groundImmune && gh.groundImmune(p)) {
-    if (p.alive && p.pos) RT.onUnitEnd(p);
     if (p.alive && p.pos) Fodlan.onUnitEnd(p);
     return;
   }
@@ -1591,7 +1566,6 @@ function endUnitTile(p) {
   }
   if (p && p.alive && p.pos) tileEndEffect(p);
   if (p && p.alive && p.pos) require("../element").terrainAura(p); // พื้นธาตุ (server/element.js · GRID_PLAN §8.7): จบตาบนพื้นไฟ/น้ำแข็ง/น้ำ = ติดคราบ
-  if (p && p.alive && p.pos) RT.onUnitEnd(p); // Road Trip สู้บนรถตู้: ใครหลุดออกนอกรถ (พุ่ง/วาร์ป/ผลัก) = ร่วง
   if (p && p.alive && p.pos) Fodlan.onUnitEnd(p); // Fodlan: ยึดธง · ยืนบนไฟ · นั่งบัลลังก์ … (server/fodlan/stageN.js)
 }
 // ผลของช่องพิเศษตอนจบตาบนช่องนั้น (GRID_PLAN §3.1) — กติกาอยู่ที่ Board.endTurnTile · ที่นี่แค่ลงผลกับผู้เล่น
@@ -1626,12 +1600,6 @@ function tileEndEffect(p) {
     const r = require("../whistle").flameEnd(p, fx);
     if (r === null) return null;
     match.lastLog.push(r ? `${info.icon} ${p.name} จบตาบน${info.name} — ติดลุกไหม้ ${fx.turns} เทิร์น` : `${info.icon} ${p.name} จบตาบน${info.name} — แต่ต้านสถานะผิดปกติไว้ได้`);
-  } else if (fx.kind === "lift") {
-    Colony.liftUnit(p); // Colony: ลิฟต์แกนกลาง ดีดขึ้น 4 แถว
-  } else if (fx.kind === "belt") {
-    Colony.beltUnit(p, fx.dir); // Colony: สายพานทางด่วน
-  } else if (fx.kind === "warp") {
-    Colony.warpUnit(p, fx.x, fx.y); // Colony: ประตูวาร์ป
   } else if (fx.kind === "whirl") {
     if (fx.to) {
       const from = { ...p.pos };

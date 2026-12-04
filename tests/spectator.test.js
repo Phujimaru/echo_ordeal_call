@@ -39,9 +39,9 @@ test('มุมมองผู้ชมสร้างได้กับตั�
   }
 });
 
-test('Colony / Moon Cell: มุมมองผู้ชมไม่ล้ม', () => {
-  setup(['muimi', 'fern'], 'ffa', 'colony');
+test('Fodlan / Nautilus: มุมมองผู้ชมไม่ล้ม', () => {
+  setup(['muimi', 'fern'], 'ffa', 'fodlan');
   assert.doesNotThrow(() => view.spectatorState());
-  setup(['muimi', 'fern'], 'moon', 'moon');
+  setup(['muimi', 'fern'], 'ffa', 'nautilus');
   assert.doesNotThrow(() => view.spectatorState());
 });

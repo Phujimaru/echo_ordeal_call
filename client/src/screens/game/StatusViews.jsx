@@ -1,7 +1,6 @@
 // ชิปสถานะ · หน้าต่างสถานะผู้เล่น · หน้าต่างข้อมูลตัวละคร
 //  แยกออกจาก screens/Game.jsx
 import { AvModal } from "../../components/avalon";
-import RtMobInfo, { isRtMobUnit } from "../../roadtrip/RtMobInfo"; // การ์ดมอน Road Trip (คลิกมอน)
 import { statusEntries, STATUS_GRID_MAX, isPermanentTurnValue, isPermanentStatus, showStatusValue } from "./statusData";
 
 export function StatusChips({ p, left, compact, grid, max = 5 }) {
@@ -81,19 +80,18 @@ export function StatusChips({ p, left, compact, grid, max = 5 }) {
 export function StatusModal({ p, onClose, statusOnly }) {
   const items = statusEntries(p, true);
   const ch = p.character;
-  const rtMob = isRtMobUnit(p); // Road Trip: มอน = การ์ดมอน (พลังโจมตี/ระยะเดิน/ความสามารถ/บทบาท/ระยะบอส)
   const skillRows = !statusOnly && ch
     ? [["สกิลติดตัว", ch.passive], ["สกิลพื้นฐาน", ch.basic], ["สกิลรอง", ch.secondary], ["ท่าไม้ตาย", ch.ultimate]]
     : [];
   return (
     <AvModal
       tone="white"
-      label={rtMob ? "มอน" : statusOnly ? "สถานะ" : "ข้อมูลผู้เล่น"}
+      label={statusOnly ? "สถานะ" : "ข้อมูลผู้เล่น"}
       title={p.name}
       width="min(34rem, 94vw)"
       onClose={onClose}
       right={
-        !statusOnly && p.img && !rtMob ? (
+        !statusOnly && p.img ? (
           <span className="av-frame relative block w-12 h-12 overflow-hidden shrink-0" style={{ border: `1px solid ${p.color}` }}>
             <img src={p.character?.cover || p.img} alt="" className="w-full h-full object-cover" />
           </span>
@@ -101,8 +99,7 @@ export function StatusModal({ p, onClose, statusOnly }) {
       }
     >
       <>
-        {rtMob && <RtMobInfo p={p} />}
-        {!statusOnly && !rtMob && (
+        {!statusOnly && (
           <div className="av-heading text-sm mb-4" style={{ color: "var(--avm-dim, rgba(234,243,252,.6))" }}>
             {p.character?.name}
             {!p.connected && <span className="ml-2 text-xs" style={{ color: "var(--av-blood)" }}>• reconnecting</span>}

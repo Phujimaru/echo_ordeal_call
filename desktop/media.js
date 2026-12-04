@@ -39,14 +39,15 @@ async function sha256File(file) {
   return hash.digest("hex");
 }
 
-async function buildManifest(publicDir, dirs) {
+// skip(rel) = true → ไม่ใส่ใน manifest (สื่อของตัวละคร/โหมดที่ถอดแล้ว — server/retiredMedia.js)
+async function buildManifest(publicDir, dirs, skip = () => false) {
   const files = {};
   async function walk(dir) {
     for (const entry of await fsp.readdir(dir, { withFileTypes: true })) {
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) { await walk(full); continue; }
       const rel = "/" + path.relative(publicDir, full).split(path.sep).join("/");
-      if (SKIP_FILES.test(rel)) continue;
+      if (SKIP_FILES.test(rel) || skip(rel)) continue;
       files[rel] = { size: (await fsp.stat(full)).size, sha256: await sha256File(full) };
     }
   }

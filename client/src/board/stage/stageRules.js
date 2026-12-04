@@ -67,7 +67,7 @@ export function dirToward(from, to, size = 1) {
 }
 // ทิศบนจอ → ทิศบนกระดาน ตามมุมที่หมุน (rotation = จำนวน 90° ตามเข็ม · เหมือน boardGeo.toView)
 //  ขวาบนจอ = (cos, −sin) · ลงล่างจอ (เข้าหากล้อง) = (sin, cos)
-//  สนาม Colony (มีตัวฉายภาพทรงกระบอก): เลือกก้าว 1 ใน 4 ทิศของกระดานที่ไปทางเดียวกับปุ่มบนจอมากที่สุด ณ ตำแหน่งตัวละคร (at)
+//  มีตัวฉายภาพแทนที่ (boardGeo customProjection): เลือกก้าว 1 ใน 4 ทิศของกระดานที่ไปทางเดียวกับปุ่มบนจอมากที่สุด ณ ตำแหน่งตัวละคร (at)
 export const SCREEN_KEY = { KeyD: [1, 0], KeyA: [-1, 0], KeyS: [0, 1], KeyW: [0, -1] };
 export function screenDir(rotation, code, at) {
   const cp = customProjection();

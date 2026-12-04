@@ -560,9 +560,4 @@ module.exports = {
     return out;
   },
   kimState(engine, p) { return isMe(p) ? pub(engine, p) : undefined; },
-  cancelFlow(p) {
-    if (!isMe(p)) return;
-    const s = st(p);
-    s.counterQ = null; s.flowQueued = false;
-  },
 };

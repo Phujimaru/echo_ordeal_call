@@ -15,14 +15,10 @@
 //    X = L + 2900 → onOutro() — App คืน { area, durationMs } ถ้า server ยังพักเกมรอฉากดิ่ง (โหมดการเดินทาง)
 //      มีฉากดิ่ง: ยาว D = durationMs (≤ 7 วิ) · ส่งต่อที่ชน (0.82D + 0.1 ของช่วงเผย) · onDone ที่ X + D
 //      ไม่มี: การ์ดไหลออก + ม่านขาว · ส่งต่อที่ X+600 · onDone ที่ X+1300 (server พักเกินนี้อย่างน้อย 1 วิ)
-//      { colony }: กล้องเหวี่ยงรอบโลก → ควงสว่าน → พุ่งเข้าท่าเทียบยานของโคโลนี (colonyFlight.js · โหมด Colony GRID_PLAN §8.3)
-//      { moon }: กล้องโค้งอ้อมหลังโลก เห็นดวงจันทร์ + ลูกบาศก์ Moon Cell แล้วซูมเข้า (moonFlight.js · โหมด Moon Cell GRID_PLAN §8.4 · ดูได้ที่ ?moon)
 //      { fodlan, stage, weather }: ดิ่งลงหมุด Fodlan → ทะลุเมฆ → แผนที่ทวีป → โฉบลงด่าน → ฉากเข้าด่าน (fodlan/fodlanFlight.js · GRID_PLAN §8.5 · ?fodlan)
 //       prop fodlan = { stage, weather } (รู้ตั้งแต่เริ่มฉาก) = เริ่มสร้างแผนที่/ฉากด่านระหว่างการ์ดโคจร ไม่ต้องรอ onOutro
 //      { eos, board, self, night }: ฉากเข้าสนาม Eos (GRID_PLAN §8.6) — โลกหมุนหาหมุด Eos → ดิ่งชน (eos/eosFlight.js) → แฟลชฟ้า
 //       → ฉาก 3 มิติดินแดน Lucis (eos/eosTheatre.js) + ชั้น DOM (eos/EosCine.jsx) → แฟลชขาวส่งต่อ (D − 240)
-//      { roadtrip }: โลกหมุนหาหมุดส้ม Road Trip → ดิ่งชน → แฟลชส้ม-ขาว (roadtrip/rtFlight.js + RtDiveCine) → ส่งต่อ (D − 200)
-//       จอขับ 3D mount ใต้แฟลช แล้วฉากเปิดทริป (roadtrip/RtTransitions.jsx RtIntro) รับแฟลชเดิมต่อ · title = หัวข้อช่วงรวมแถว
 //      { nautilus }: โลกหมุนหาหมุด Nautilus กลางมหาสมุทร → ดิ่งลงผิวทะเล → แฟลชละอองน้ำ (nautilus/ntFlight.js + NtGlobeCine) → ส่งต่อ (D − 200)
 //       App เปิดฉากดำน้ำ (nautilus/NautilusDive.jsx mode "start" เริ่มที่ผิวทะเล) ใต้แฟลช
 // ============================================================
@@ -36,16 +32,12 @@ import {
 import { DiveStreaks, DiveReticle, RegionTag, DiveImpact, Chrome } from "./DiveFx";
 import "./dive.css";
 import "./intro.css";
-import { createMoonFlight } from "./moonFlight";
-import { createColonyFlight, COLONY_T } from "./colonyFlight";
 import { createFodlanFlight } from "../../fodlan/fodlanFlight";
 import FodlanCine from "../../fodlan/FodlanCine";
 import { FODLAN_INTRO_MS, clampFodlanStage } from "../../fodlan/stages";
 import EosCine from "../../eos/EosCine";
 import { EOS_INTRO_MS } from "../../eos/eosMeta";
 import { createEosFlight } from "../../eos/eosFlight";
-import { createRtFlight, RT_DIVE_T } from "../../roadtrip/rtFlight";
-import { RtDiveCine } from "../../roadtrip/RtTransitions";
 import { createNtFlight } from "../../nautilus/ntFlight";
 import NtGlobeCine from "../../nautilus/NtGlobeCine";
 
@@ -141,13 +133,8 @@ export default function MatchIntro({ players, area = 1, lowQ = false, fodlan: fo
   const [dive, setDive] = useState(null);         // { area, D }
   const [dphase, setDphase] = useState(0);        // ช่วงดิ่ง: 0 หมุนเข้า · 1 หัวข้อ · 2 ล็อก · 3 ดิ่ง · 4 ชน/เผย
   const [handed, setHanded] = useState(false);    // ส่งต่อแล้ว — ลูกโลกร่วมปิด ห้าม render GlobeCanvas อีก
-  const [moon, setMoon] = useState(null);         // ปลายฉากบินอ้อมโลกไปดวงจันทร์ { D }
-  const [colony, setColony] = useState(null);     // ปลายฉากพุ่งเข้าโคโลนี { D }
-  const [cdash, setCdash] = useState(false);      // ช่วงพุ่งเข้าท่าเทียบยาน (เส้นพุ่ง)
   const [fodlan, setFodlan] = useState(null);     // ฉากเข้าโหมด Fodlan { D, stage, weather }
   const [eos, setEos] = useState(null);           // ฉากเข้าสนาม Eos { D, live, board, self, night }
-  const [rtrip, setRtrip] = useState(null);       // ฉากเข้าโหมด Road Trip { D }
-  const [rdash, setRdash] = useState(false);      // Road Trip: ช่วงดิ่ง (เส้นความเร็ว)
   const [ntrip, setNtrip] = useState(null);       // ฉากเข้าโหมด Nautilus ช่วงลูกโลก { D }
   const prepRef = useRef(fodlanPrep);
   const mapRef = useRef(onFodlanMap); // Fodlan: เห็นแผนที่ทวีปแล้ว (App สลับเพลง)
@@ -202,16 +189,6 @@ export default function MatchIntro({ players, area = 1, lowQ = false, fodlan: fo
         setMode("eos");
         at(D - 240, handoff);
         at(D, done);
-      } else if (spec && spec.roadtrip) {
-        // Road Trip: การ์ดไหลออก → โลกหมุนหาหมุดส้ม → ดิ่งชน → แฟลชส้ม-ขาวทึบ → ส่งต่อจอขับ 3D ใต้แฟลช
-        const D = Math.max(2200, Number(spec.durationMs) || 3200);
-        tlRef.current.out = true;
-        tlRef.current.rtrip = { at: performance.now(), D };
-        setRtrip({ D });
-        setMode("roadtrip");
-        at(RT_DIVE_T.dive * D, () => setRdash(true));
-        at(D - 200, handoff);
-        at(D, done);
       } else if (spec && spec.nautilus) {
         // Nautilus: การ์ดไหลออก → โลกหมุนหาหมุด Nautilus → ดิ่งลงผิวทะเล → แฟลชละอองน้ำทึบ → ส่งต่อ (App เปิดฉากดำน้ำใต้แฟลช)
         const D = Math.max(2400, Number(spec.durationMs) || 3600);
@@ -220,25 +197,6 @@ export default function MatchIntro({ players, area = 1, lowQ = false, fodlan: fo
         setNtrip({ D });
         setMode("nautilus");
         at(D - 200, handoff);
-        at(D, done);
-      } else if (spec && spec.colony) {
-        // โคโลนี: การ์ดไหลออก → เหวี่ยงรอบโลก → ควงสว่าน → พุ่งเข้าท่าเทียบยาน → แฟลชขาวส่งต่อ
-        const D = Math.max(3200, Number(spec.durationMs) || 6800);
-        tlRef.current.out = true;
-        tlRef.current.colony = { at: performance.now(), D };
-        setColony({ D });
-        setMode("colony");
-        at(COLONY_T.dash * D, () => setCdash(true));
-        at(D - 300, handoff);
-        at(D, done);
-      } else if (spec && spec.moon) {
-        // ดวงจันทร์: การ์ดไหลออก → กล้องโค้งอ้อมหลังโลก → ดวงจันทร์โผล่ → ซูมเข้า → แฟลชขาวส่งต่อ
-        const D = Math.max(2400, Number(spec.durationMs) || 5600);
-        tlRef.current.out = true;
-        tlRef.current.moon = { at: performance.now(), D };
-        setMoon({ D });
-        setMode("moon");
-        at(D - 300, handoff);
         at(D, done);
       } else if (spec && spec.durationMs > 0) {
         const D = Math.max(3000, Number(spec.durationMs) || 7000);
@@ -289,12 +247,9 @@ export default function MatchIntro({ players, area = 1, lowQ = false, fodlan: fo
 
     let diveCam = null;
     let marker = null;
-    let moonCam = null;
-    let colonyCam = null;
     // Fodlan: รู้ด่าน/สภาพอากาศตั้งแต่ต้น = เริ่มสร้างเลย (ไม่งั้นสร้างตอน onOutro — ภาพค้างใต้แฟลชจนเสร็จ)
     let fodlanCam = null;
     let eosCam = null;
-    let rtCam = null;
     let ntCam = null;
     const makeFodlan = (spec) => createFodlanFlight(core, { stage: clampFodlanStage(spec.sceneStage ?? spec.stage), ambStage: spec.title ?? spec.stage, ...(spec.geo ? { geo: spec.geo } : {}), weather: !!spec.weather, lowQ, wrapEl: stageEl, start, music: spec.music !== false, onMap: () => mapRef.current?.() });
     if (prepRef.current) fodlanCam = makeFodlan(prepRef.current);
@@ -386,32 +341,11 @@ export default function MatchIntro({ players, area = 1, lowQ = false, fodlan: fo
         eosCam.frame(import.meta.env.DEV && window.__eosGU != null ? window.__eosGU : clamp01((now - ev.at) / ev.D), (now - start) / 1000);
         return;
       }
-      // ---------- Road Trip: หมุน → ดิ่งลงหมุด ----------
-      const rv = tlRef.current.rtrip;
-      if (rv) {
-        if (!rtCam) rtCam = createRtFlight(core, { lowQ, wrapEl: stageEl, start });
-        rtCam.frame(clamp01((now - rv.at) / rv.D));
-        return;
-      }
       // ---------- Nautilus: หมุน → ดิ่งลงผิวทะเล ----------
       const nv = tlRef.current.ntrip;
       if (nv) {
         if (!ntCam) ntCam = createNtFlight(core, { lowQ, wrapEl: stageEl, start });
         ntCam.frame(clamp01((now - nv.at) / nv.D));
-        return;
-      }
-      // ---------- บินอ้อมโลกไปดวงจันทร์ ----------
-      const mv = tlRef.current.moon;
-      if (mv) {
-        if (!moonCam) moonCam = createMoonFlight(core, { lowQ });
-        moonCam.frame(clamp01((now - mv.at) / mv.D));
-        return;
-      }
-      // ---------- พุ่งเข้าโคโลนี ----------
-      const cv = tlRef.current.colony;
-      if (cv) {
-        if (!colonyCam) colonyCam = createColonyFlight(core, { lowQ });
-        colonyCam.frame(clamp01((now - cv.at) / cv.D), dt);
         return;
       }
 
@@ -442,11 +376,8 @@ export default function MatchIntro({ players, area = 1, lowQ = false, fodlan: fo
       off();
       // ฉากร่วมอาจอยู่ต่อ (เช่นกลับห้องรอกลางฉาก) — คืนค่าที่ฉากนี้แก้ไว้ (ของ 3D/กล้อง/world ถูก scopeCore เก็บกวาด)
       diveCam?.restore();
-      moonCam?.restore();
-      colonyCam?.restore();
       fodlanCam?.dispose();
       eosCam?.dispose();
-      rtCam?.dispose();
       ntCam?.dispose();
       if (core.sand) core.sand.visible = sandShown;
       core.world.rotation.set(0, 0, 0);
@@ -461,11 +392,8 @@ export default function MatchIntro({ players, area = 1, lowQ = false, fodlan: fo
     "ocd ocx",
     leaving ? "is-leaving" : "",
     mode === "out" ? "is-out" : "",
-    mode === "moon" ? "is-moon" : "",
-    mode === "colony" ? "is-colony" : "",
     mode === "fodlan" ? "is-fodlan" : "",
     mode === "eos" ? "is-eos" : "",
-    mode === "roadtrip" ? "is-roadtrip" : "",
     diving ? `ocd-p${dphase}` : "",
     crash ? "is-crash" : "",
     lineup ? "is-lineup" : "",
@@ -476,7 +404,7 @@ export default function MatchIntro({ players, area = 1, lowQ = false, fodlan: fo
   return (
     <div
       className={rootCls}
-      style={{ "--moon": `${moon ? moon.D : 5600}ms`, "--colony": `${colony ? colony.D : 6800}ms`, "--rev": `${Math.round((1 - T.crash) * D)}ms`, "--hex": n > 4 ? "clamp(60px, 8.5vh, 84px)" : "clamp(68px, 10vh, 96px)" }}
+      style={{ "--rev": `${Math.round((1 - T.crash) * D)}ms`, "--hex": n > 4 ? "clamp(60px, 8.5vh, 84px)" : "clamp(68px, 10vh, 96px)" }}
     >
       <div className="ocd-bg" aria-hidden="true" />
       {!handed && (
@@ -519,29 +447,10 @@ export default function MatchIntro({ players, area = 1, lowQ = false, fodlan: fo
       </Chrome>
 
       {mode === "out" && <div className="ocx-veil" aria-hidden="true" />}
-      {moon && (
-        <>
-          <div className="ocx-moon-tag" aria-hidden="true"><span className="oc-latin">SE.RA.PH</span><b className="oc-latin">MOON CELL</b></div>
-          <div className="ocx-moon-flash" aria-hidden="true" />
-        </>
-      )}
-      {colony && (
-        <>
-          <DiveStreaks show={cdash} seed={9} lowQ={lowQ} />
-          <div className="ocx-colony-tag" aria-hidden="true"><span className="oc-latin">SPACE COLONY</span><b className="oc-latin">COLONY</b></div>
-          <div className="ocx-colony-flash" aria-hidden="true" />
-        </>
-      )}
       {diving && <DiveImpact area={A} lowQ={lowQ} />}
       {fodlan && <FodlanCine D={fodlan.D} stage={fodlan.title ?? fodlan.stage} {...(fodlan.mark ? { mark: fodlan.mark } : {})} />}
       {eos && <EosCine D={eos.D} self={eos.self} />}
       {ntrip && <NtGlobeCine D={ntrip.D} />}
-      {rtrip && (
-        <>
-          <DiveStreaks show={rdash} seed={4} lowQ={lowQ} />
-          <RtDiveCine D={rtrip.D} />
-        </>
-      )}
     </div>
   );
 }

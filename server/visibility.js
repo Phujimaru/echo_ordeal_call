@@ -86,10 +86,8 @@ function hiddenFromOne(viewer, target) {
   if (combat.firstHook("exposesAll", engine, viewer, target)) return false;
   // ติดโซ่ Soul Chain Deathmatch (server/soulChain.js · แม็กน่า): ทั้งคู่ถูกทุกคนมองเห็นตลอด — ล่องหน/พุ่มไม้/หมอก/ม่านไม่ซ่อน (ผู้ใช้ 2026-11-20 · ชั้นมิติยังบังตามด้านบน)
   if (require("./soulChain").linked(target)) return false;
-  // Fodlan: หมอก (ด่าน II — server/fodlan/stage2.js hides) · ฮาคุโนะไม่มีในโหมดนี้
+  // Fodlan: หมอก (ด่าน II — server/fodlan/stage2.js hides)
   if (require("./fodlan").hides(eyeOf(viewer), target)) return true;
-  // เห็นทะลุทุกอย่างบนกระดานหลัก (summon.trueSight — ฮาคุโนะของ Moon Cell server/moonCell.js): ล่องหน · พุ่มหญ้า · ม่านแดง (ชั้นมิติยังบังตามด้านบน)
-  if (viewer.summon && viewer.summon.trueSight) return false;
   // ฮุคของผู้มอง trueSight(engine, viewer) → true = เห็นทะลุล่องหน/พุ่มหญ้า/ม่านแดง ช่วงนั้น (โซระ Orca Echo — เห็นคนเดียว)
   const vHook = hookOf(viewer);
   if (vHook && vHook.trueSight && vHook.trueSight(engine, viewer)) return false;
@@ -103,7 +101,7 @@ function hiddenFromOne(viewer, target) {
   if (hookStealth(target) && !seenBy(eye, target)) return true;
   if (potionInvis(target) && !hookStealth(target) && !(eye.pos && target.pos && Board.dist(Board.boxOf(eye), Board.boxOf(target)) <= INVIS_SEEN)) return true;
   if (Soot.hiddenByStorm(viewer, target)) return true; // ม่านแดง (ระบำเขม่า): คนละฝั่งของม่านมองไม่เห็นกัน
-  if (require("./pveMode").isPveMob(target)) return false; // มอนของโหมด PVE (Eos eosmob + Road Trip rtmob): ไม่ซ่อนในป่า/พุ่ม (บังแค่หมอก/พายุทราย — fodlan hides ด้านบน)
+  if (require("./pveMode").isPveMob(target)) return false; // มอนของโหมด PVE (Eos eosmob): ไม่ซ่อนในป่า/พุ่ม (บังแค่หมอก/พายุทราย — fodlan hides ด้านบน)
   if (!inBush(target)) return false;
   if (!viewer.alive || !viewer.pos) return true;
   const map = engine.boardMap();

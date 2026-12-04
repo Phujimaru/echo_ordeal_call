@@ -30,8 +30,6 @@ import { dinoAuraBack, dinoAuraFront, drawDinoStandee, isDinoStandee } from "./d
 import { kazumaKingAuraBack, kazumaKingAuraFront } from "./kazumaFx";
 import { otoUnitBack, otoUnitFront } from "./otoyaFx";
 import { elemUnitBack, elemUnitFront } from "./elementFx";
-import { drawMoonCell } from "./moonFx";
-import { drawRtMob, isRtMob } from "./roadtrip/mobArt";
 import { yukiAuraBack, yukiAuraFront, yukiNoteUnit } from "./yukiFx";
 import { REDUCED } from "./boardCamera";
 
@@ -130,46 +128,10 @@ function cloakShimmer(g, cx, cy, r, now) {
   g.restore();
 }
 // u = { id, rx, ry, ox, oy, color, img, name, hp, maxHp, armor, maxArmor, isMe, isActor, tag, alpha, reticle, hitT, hovered, cloak }
-// สนาม Colony: ขยายแถบเลือด/ป้าย (หมากถูกย่อตามระยะกล้อง + จอถูกย่อ → แถบบางจนอ่านไม่ออก) — ตั้งจาก onWall ของ drawFrame
 // สถานะวาดหมากของเฟรม (drawFrame ตั้ง · ตัววาดหมากอ่าน) — รวมเป็นอ็อบเจกต์เพราะแยกไฟล์แล้ว (import แก้ค่า let ข้ามไฟล์ไม่ได้)
-//  uiK = ตัวคูณแถบเลือด/ป้าย (Colony) · night = กลางคืนของเฟรมนี้ (มอน Road Trip — drawAnyUnit ไม่ได้รับ night)
+//  uiK = ตัวคูณแถบเลือด/ป้าย (ค่าเริ่ม 1)
 //  uiPiece = สนาม Eos (กล้องใกล้): แถบเลือด/เกราะ/ป้ายวัดจากขนาดหมาก — เล็กกว่ารูปตัวละครเสมอ (ผู้ใช้สั่ง 2026-11-09) · ขอบหกเหลี่ยมบางตามขนาด
-//  piece3d = Colony: หมาก = เหรียญหกเหลี่ยมหนา 3 มิติ (จุดยอดเป็นพิกัดกระดาน ฉายผ่านกล้อง 3D → ยึดพื้น ไม่หันตามกล้อง) + ป้ายรูปตั้งบนเสา (ผู้ใช้ขอดู 2026-11-09)
-export const UNIT_FRAME = { uiK: 1, night: false, uiPiece: false, piece3d: false };
-export const COLONY_FLOOR = new Set(["shallow", "lift", "belt", "rail", "warp", "watch"]);
-const COIN_LIGHT = [-0.6, -0.8]; // ทิศแสง (พิกัดกระดาน) ให้ด้านข้างเหรียญสว่าง/มืดต่างกัน
-function hexCoin(g, u, wx, wy, K, now) {
-  const r = 0.36 * K, H = 0.13, n = 6, a0 = Math.PI / 6;
-  const ring = (rr, z, dx = 0, dy = 0) => Array.from({ length: n }, (_, i) => { const a = a0 + i * Math.PI * 2 / n; return P(wx + dx + Math.cos(a) * rr, wy + dy + Math.sin(a) * rr, z); });
-  const poly = (pts) => { g.beginPath(); pts.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.closePath(); };
-  // เงา
-  poly(ring(r * 1.08, 0, 0.06, 0.08)); g.fillStyle = "rgba(0,0,0,.26)"; g.fill();
-  const B = ring(r, 0), T = ring(r, H);
-  if (!B.concat(T).every((q) => Number.isFinite(q[0]))) return;
-  // ด้านข้าง: เรียงไกล → ใกล้ · แรเงาตามทิศแสง
-  const sides = [];
-  for (let i = 0; i < n; i++) {
-    const j = (i + 1) % n, am = a0 + (i + 0.5) * Math.PI * 2 / n, nx = Math.cos(am), ny = Math.sin(am);
-    sides.push({ i, j, d: depthOf(wx + nx * r, wy + ny * r), lit: nx * COIN_LIGHT[0] + ny * COIN_LIGHT[1] });
-  }
-  sides.sort((p, q) => p.d - q.d);
-  for (const f of sides) {
-    poly([B[f.i], B[f.j], T[f.j], T[f.i]]);
-    g.fillStyle = shadeHex(u.color, -0.42 + f.lit * 0.22); g.fill();
-    g.strokeStyle = "rgba(0,0,0,.18)"; g.lineWidth = 1; g.stroke();
-  }
-  // หน้าบน: สีที่นั่ง + ขอบขาว + ร่องหกเหลี่ยมด้านใน
-  poly(T); g.fillStyle = u.color; g.fill();
-  g.strokeStyle = "rgba(255,255,255,.92)"; g.lineWidth = 2; g.stroke();
-  poly(ring(r * 0.66, H)); g.fillStyle = shadeHex(u.color, -0.18); g.fill();
-  g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 1; g.stroke();
-  // ตัวเรา = ขอบทองรอบเหรียญ · เพื่อน = เขียว
-  if (u.isMe || u.ally) { poly(ring(r * 1.16, 0.01)); g.strokeStyle = u.isMe ? "#f0c868" : ALLY; g.lineWidth = 2.5; g.stroke(); }
-  if (u.isActor) {
-    const p = (now / 1100) % 1;
-    g.save(); g.globalAlpha *= 1 - p; poly(ring(r * (1.1 + p * 0.9), 0.02)); g.strokeStyle = "#fff"; g.lineWidth = 2; g.stroke(); g.restore();
-  }
-}
+export const UNIT_FRAME = { uiK: 1, uiPiece: false };
 // ---------- หลอดพลังชีวิต/เกราะบนหมาก (ผู้ใช้สั่งออกแบบใหม่ 2026-10-25 — ต้องอ่านง่ายทั้งค่าปกติ 7/3 และค่าเยอะแบบบอส 15/5 · 25/5) ----------
 //  เกราะ = แคปซูลบางด้านบน · เลือด = แคปซูลหนาด้านล่าง · ยาวเท่ากัน (แต่ละหลอดเต็ม = เพดานของมันเอง)
 //  ≤ VITAL_TICK_ALL หน่วย = ขีดแบ่งทุกหน่วย · มากกว่า = ขีดเข้มทุก 5 หน่วย + เหรียญตัวเลขเลือดที่หัวหลอด + หลอดยาวขึ้น
@@ -224,7 +186,7 @@ export function drawVitalBar(g, cx, y, w, u, UK = 1) {
   }
   return bottom;
 }
-// เพื่อนร่วมทีม (โหมดร่วมมือ duo/trio/Moon Cell): วงเขียว + ป้าย "ทีม" ตำแหน่งเดียวกับป้าย "คุณ"
+// เพื่อนร่วมทีม (โหมดร่วมมือ duo/trio/eos): วงเขียว + ป้าย "ทีม" ตำแหน่งเดียวกับป้าย "คุณ"
 const ALLY = "#5fe0a4";
 function allyBadge(g, mx, my, UK) {
   g.font = `600 ${11 * UK}px ${F_TH}`; g.textAlign = "center"; g.textBaseline = "middle";
@@ -347,10 +309,8 @@ function drawUnit(g, u, now, boxes) {
     }
     g.globalAlpha = a;
   } else faizTrailClear(u.id);
-  // ฐานแบบที่นั่ง (ทรงกระบอก) · Colony = เหรียญหกเหลี่ยม 3 มิติ (hexCoin)
-  const P1 = P(wx, wy, UNIT_FRAME.piece3d ? 0.13 : 0.12);
-  if (UNIT_FRAME.piece3d) hexCoin(g, u, wx, wy, K, now);
-  else if (u.inCar) { /* สนาม Eos: นั่งในรถ — ไม่มีฐานบนพื้น (รถวาดแทน · board/fodlan/stage6.js) */ }
+  // ฐานแบบที่นั่ง (ทรงกระบอก)
+  if (u.inCar) { /* สนาม Eos: นั่งในรถ — ไม่มีฐานบนพื้น (รถวาดแทน · board/fodlan/stage6.js) */ }
   else {
   // ฐานหินทรงกระบอก + แถบสีประจำตัว (ผู้ใช้ 2026-12-03: ปรับหมากได้ แต่ไม่เอาเสา)
   gEllipse(g, wx + 0.05, wy + 0.07, 0.36 * K, 0, 28); g.fillStyle = "rgba(0,0,0,.22)"; g.fill();
@@ -377,18 +337,12 @@ function drawUnit(g, u, now, boxes) {
   const hexR = s * 0.4 * K;
   // สนาม Eos มองจากด้านบน: หกเหลี่ยมวางตรงกลางช่องของตัวเอง (ไม่ลอยขึ้นไปทับช่องข้างบน — ผู้ใช้แจ้ง 2026-11-09)
   // นั่งในรถ (สนาม Eos — ผู้ใช้สั่ง 2026-11-09 "ให้เป็น 1 เดียวกับรถ ไม่ต้องมีขาหมาก"): รูปอยู่ระดับห้องโดยสาร ไม่ลอย
-  let hy = (UNIT_FRAME.uiPiece && pitchOf() >= 80 ? by : u.inCar ? by - s * 0.5 * K : by - s * (UNIT_FRAME.piece3d ? 0.86 : 0.66) * K) + (u.isActor ? Math.sin(now / 280) * s * 0.04 : 0) - (u.hz || 0) * s * 0.85;
+  let hy = (UNIT_FRAME.uiPiece && pitchOf() >= 80 ? by : u.inCar ? by - s * 0.5 * K : by - s * 0.66 * K) + (u.isActor ? Math.sin(now / 280) * s * 0.04 : 0) - (u.hz || 0) * s * 0.85;
   // ร่างรถ (รถบรรทุกเก่า / รถบรรทุก): รถทั้งคัน ไม่มีคนขี่ — ไม่มีเสา/หกเหลี่ยม เหลือหลอดพลังเหนือรถ · กล่องคลิกเท่ารูปรถ
   //  เฟรดดี้ ฟาซแบร์ (freddyFx.js): ภาพตัวเต็มแทนหมาก — ไม่มีเสา/หกเหลี่ยม เหมือนร่างรถ
   const tb = otRides(u) ? otTruck(g, u, now, wx, wy, (u.hz || 0) - OT_RIDE_Z) : hasStandee(u) ? (u.jbird ? drawPhoenixBird(g, u, now, wx, wy, u.hz || 0) : u.master ? drawMasterUnit(g, u, now, wx, wy, u.hz || 0) : isDinoStandee(u) ? drawDinoStandee(g, u, now, wx, wy, u.hz || 0) : drawStandee(g, u, now, wx, wy, u.hz || 0)) : null;
   if (tb) hy = tb.top - vitalHeight(u, UNIT_FRAME.uiK) - 4 * UNIT_FRAME.uiK - hexR * 0.87 - 4 * UNIT_FRAME.uiK;
-  if (UNIT_FRAME.piece3d && !u.fly && !tb) {
-    // เสาโลหะทรงกลม (ด้านซ้ายสว่าง/ขวามืด) ตั้งจากกลางเหรียญถึงป้ายรูป
-    const pw = Math.max(4, s * 0.05), sg = g.createLinearGradient(bx - pw / 2, 0, bx + pw / 2, 0);
-    sg.addColorStop(0, "#f4f7fb"); sg.addColorStop(0.45, "#b9c3cf"); sg.addColorStop(1, "#5d6876");
-    g.fillStyle = sg; g.fillRect(bx - pw / 2, hy, pw, P1[1] - hy);
-    g.fillStyle = hexA(u.color, 0.55); g.fillRect(bx - pw / 2, hy, pw, (P1[1] - hy) * 0.35);
-  } // ไม่มีเสา/ลำแสงต่อลงฐาน (ผู้ใช้ 2026-12-03) — รูปลอยเหนือฐานหิน
+  // ไม่มีเสา/ลำแสงต่อลงฐาน (ผู้ใช้ 2026-12-03) — รูปลอยเหนือฐานหิน
   if (u.isActor && !tb) {
     const gl = g.createRadialGradient(bx, hy, hexR * 0.6, bx, hy, hexR * 1.7);
     gl.addColorStop(0, "rgba(255,255,255,.35)"); gl.addColorStop(1, "rgba(255,255,255,0)");
@@ -403,8 +357,6 @@ function drawUnit(g, u, now, boxes) {
   if (tb) { /* ร่างรถ: วาดรถไปแล้วด้านบน — ไม่มีหกเหลี่ยม */ }
   else if (u.sq) { g.save(); g.translate(bx, hy + hexR); g.scale(1 + u.sq, 1 - u.sq); g.translate(-bx, -hy - hexR); unitHex(g, u, bx, hy, hexR); g.restore(); }
   else {
-    // Colony: ป้ายรูปมีความหนา — แผ่นหลังสีเข้มเยื้องลงขวา
-    if (UNIT_FRAME.piece3d) { const d = Math.max(2, hexR * 0.09); hexPath(g, bx + d * 0.6, hy + d, hexR + 3); g.fillStyle = shadeHex(u.color, -0.55); g.fill(); }
     unitHex(g, u, bx, hy, hexR);
   }
   if (u.isActor && !tb) { const q = UNIT_FRAME.uiPiece ? Math.min(1, hexR / 26) : 1; hexPath(g, bx, hy, hexR + 5 * q); g.strokeStyle = "#ffffff"; g.lineWidth = 2 * q; g.stroke(); }
@@ -624,16 +576,6 @@ function drawCorpse(g, u, now, boxes) {
 export function drawAnyUnit(g, u, now, boxes) {
   // ยูกิกำลังนับถอยหลัง: จดตำแหน่งบนจอของหมากทุกตัว (ฉากระเบิด YukiBoom.jsx ใช้)
   yukiNoteUnit(g, u);
-  // Moon Cell (moonFx.js): โมเดลลูกบาศก์ลอย แทนหมาก
-  if (u.summon && u.summon.kind === "moonCell" && !u.corpse) { drawMoonCell(g, u, now, boxes, { UK: UNIT_FRAME.uiK, vitalBar: drawVitalBar, vitalHeight }); return; }
-  // มอนโหมด Road Trip (board/roadtrip/mobArt.js): ตัวมอนแทนหมาก · แถบเลือดแดง · เป้าเล็ง · กล่องคลิก
-  if (isRtMob(u) && !u.corpse) {
-    const m = drawRtMob(g, u, now, UNIT_FRAME.night), UK = UNIT_FRAME.uiK;
-    if (!u.masked && !u.noBar) { const w = Math.max(m.half * 1.9, 46 * UK); drawVitalBar(g, m.cx, m.top - vitalHeight(u, UK) - 3 * UK, w, { ...u, hpTone: null }, UK); }
-    if (u.reticle) drawReticle(g, m.cx, (m.top + m.bottom) / 2, Math.max(12, (m.bottom - m.top) * 0.42), u.reticle, now, false, 4);
-    if (boxes) boxes.push({ id: u.id, x: u.rx, y: u.ry, d: m.d, x0: m.cx - m.half, y0: m.top - vitalHeight(u, UK) - 4, x1: m.cx + m.half, y1: m.bottom });
-    return;
-  }
   // มอนเตอร์ของสนาม Eos (ยูนิตที่ถูกเรียก — server/fodlan/stage6.js): ภาพตัว/หลอดเลือดวาดใน fodlan/stage6.js items · ที่นี่แค่กรอบคลิก + เป้าเล็ง
   if (u.summon && (u.summon.kind === "eosMob" || u.summon.kind === "eosConvoy" || u.summon.kind === "eosCivilian") && !u.corpse) { // รถเสบียง/พลเรือนวาดใน stage6 items เช่นกัน
     const cx = u.rx + 0.5, cy = u.ry + 0.55, [sx, sy, s] = P(cx, cy, 0);

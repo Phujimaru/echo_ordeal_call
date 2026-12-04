@@ -29,12 +29,12 @@ const SCORE_TABLE = [0, 1, 2, 4, 6, 8]; // ปรับสมดุล 2026-11-1
 const PILLAR_HP = 2;          // มอนตีเสาครบกี่ครั้ง = เสาหลุด
 const PVE = "pve";            // ฝ่ายของผู้เล่นทุกคน
 const MOB_SIDE = "eosmob";    // ฝ่ายของมอนเตอร์ทุกตัว (summon.side)
-const MOB_OWNER = { id: "eos", name: "Eos", position: 0, customColor: null, teamId: null }; // เจ้าของสมมติของมอนเตอร์ (แบบ Moon Cell)
+const MOB_OWNER = { id: "eos", name: "Eos", position: 0, customColor: null, teamId: null }; // เจ้าของสมมติของมอนเตอร์
 const SEIZE_SECS = 1.4;
 const REVIVE_TURNS = 3;       // ตายแล้วฟื้นหลัง 3 เทิร์น
 const SIGHT_EXTRA = 4;        // เห็นผู้เล่นอื่นในระยะเดิน + 4 ช่อง
 const MOB_WALK_MS = 1000; // (เดิม) ช่วงมอนเดินพร้อมกัน — ตอนนี้ใช้ MOB_SEQ (ทีละตัว) แทน
-// ตามอนทีละตัวแบบ Road Trip (ผู้ใช้ 2026-11-14 "ทำให้มอนขยับแบบเดียวกัน กล้องคงไว้ตามเดิม"):
+// ตามอนทีละตัว (ผู้ใช้ 2026-11-14 "ทำให้มอนขยับแบบเดียวกัน กล้องคงไว้ตามเดิม"):
 //  ตามลำดับที่ server คิด แต่ละตัว = เดินทีละช่อง (step ms/ช่อง) แล้วพุ่งตี (hit ms) — ตัวถัดไปรอ · รวมยาวเกิน max = เร่งทั้งชุด (ช้าสุด ×minK)
 const MOB_SEQ = { step: 130, hit: 560, gap: 60, max: 7000, minK: 0.3 };
 const SECS = { dropship: 1.8, mobs: 1.4, revive: 1.2, lightning: 1.8, daemonSpawn: 1.6, daemonAct: 1.4, dawn: 1.4 };

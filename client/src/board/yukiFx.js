@@ -2,8 +2,7 @@
 //  เอฟเฟกต์บนกระดานของยูกิ มาโคโตะ (characters/yuki_makoto.js) — ท่าไม้ตาย "เกิดใหม่เป็นประตู"
 //  ระหว่างนับถอยหลัง (players[].yuki = { left, at } → units[].yuki):
 //    กระดานมืดลง ~25% ค่อยๆ มืดใน 1.5 วิ (drawYukiDim — ใต้ไฮไลต์/ตัวละคร)
-//    ออร่าฟ้า-ขาวแบบ Persona ไหลเข้าหาตัววนไม่หยุด เข้มขึ้นตาม left ที่น้อยลง (yukiAuraBack/Front — วาดคู่กับ drawUnit
-//    จึงอยู่ในกรอบหมุนของ Colony เอง) + ตัวเลขนับถอยหลังมุมขวาบนของหมาก
+//    ออร่าฟ้า-ขาวแบบ Persona ไหลเข้าหาตัววนไม่หยุด เข้มขึ้นตาม left ที่น้อยลง (yukiAuraBack/Front — วาดคู่กับ drawUnit) + ตัวเลขนับถอยหลังมุมขวาบนของหมาก
 //  จดตำแหน่งบนจอของหมากทุกตัวระหว่างชาร์จ (yukiNoteUnit) → ฉากระเบิด (YukiBoom.jsx) ใช้หาจุดระเบิด + เงาดำของยูนิต
 //  lowQ = อนุภาคน้อยลง ไม่มีเสาแสง/คลื่นดูด · ลดการเคลื่อนไหว = ออร่านิ่ง
 // ============================================================
@@ -42,7 +41,7 @@ export function drawYukiDim(g, units, view, now) {
 
 // ---------- ตำแหน่งบนจอของหมาก (ให้ฉากระเบิด) ----------
 const seen = new Map(); // id → { x, y, fx, fy, r, cv, t } (พิกเซลของแคนวาส)
-//  เรียกจาก drawAnyUnit (อยู่ในกรอบหมุนของ Colony แล้ว — getTransform รวมการหมุน/ซูมให้)
+//  เรียกจาก drawAnyUnit (getTransform รวมการหมุน/ซูมให้)
 export function yukiNoteUnit(g, u) {
   if (!tracking || !u || u.corpse || typeof g.getTransform !== "function") return;
   const n = Math.max(1, u.size | 0), K = n > 1 ? 1 + (n - 1) * 0.6 : 1;
@@ -104,7 +103,7 @@ export function yukiAuraBack(g, wx, wy, now, lowQ, left, alpha = 1, K = 1) {
   g.restore();
 }
 //  ชั้นหน้า (หลังตัวละคร): เสาแสง · อนุภาคไหลวนเข้าหาตัว · แสงที่อก · ดาว 4 แฉก (เทิร์นสุดท้าย) · ตัวเลขนับถอยหลัง
-//  bx, hy, hexR = ตำแหน่ง/ขนาดหกเหลี่ยมบนจอ (จาก drawUnit) · UK = ตัวคูณขนาดป้าย (Colony)
+//  bx, hy, hexR = ตำแหน่ง/ขนาดหกเหลี่ยมบนจอ (จาก drawUnit) · UK = ตัวคูณขนาดป้าย
 export function yukiAuraFront(g, u, wx, wy, bx, by, hy, hexR, now, lowQ, UK = 1) {
   const left = u.yuki.left | 0, a0 = u.alpha == null ? 1 : u.alpha, k = yukiPower(left) * a0, t = REDUCED ? 0 : now;
   const K = u.k || 1;

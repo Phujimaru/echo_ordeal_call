@@ -88,7 +88,7 @@ test('บัฟร่าง: ทุกร่างที่ไม่ใช่ม
     P.S.sora.gun = true; // ปืน = ไม่มีโบนัสมีด
     assert.equal(engine.attackPowerAgainst(P.S, P.B), 2, `ร่าง ${f || 'My-Th'}`);
   }
-  engine.setGameMode('roadtrip');
+  engine.setGameMode('eos');
   assert.equal(engine.attackPowerAgainst(P.S, P.B), 3, 'โหมด PVE +2');
 });
 
@@ -313,7 +313,7 @@ test('โหมด PVE: ท่าไม้ตายทุกท่า ดาเ�
   const P = setup([['S', 'sora_otosumi', 1, 5], ['B', 'dummy', 3, 5]]);
   frame(P.S, null);
   Math.random = () => 0.99;
-  engine.setGameMode('roadtrip');
+  engine.setGameMode('eos');
   engine.setActor('S');
   engine.useSkill('S', 'ultimate', [], { dir: 'right' });
   flush(t, 8000);

@@ -37,8 +37,6 @@ const skills = require("./skills");
 const Ride = require("./ride");
 const TimeStop = require("./timeStop");
 const ClockUp = require("./clockUp");
-const Colony = require("./colony");
-const Moon = require("./moonCell");
 const Fodlan = require("./fodlan");
 const Dim = require("./dimension");
 
@@ -110,8 +108,7 @@ function boardPublic() {
     storms: Soot.publicInfo(), // ม่านแดง (ระบำเขม่า — เคท)
     elemFields: require("./element").fieldsPub(), // หมอกพิษ / หลุมดำ (ปฏิกิริยาธาตุของ Master — server/element.js)
     spawns: m.spawns, shopSpots: m.shopSpots,
-    ...(match.world === "roadtrip" && match.roadtrip ? { rtRegion: match.roadtrip.region.id, rtNight: !!match.roadtrip.night } : {}), // Road Trip: ภูมิภาค/กลางคืน (client เปลี่ยนชุดสีพื้นเมื่อเปลี่ยน)
-    // Colony (GRID_PLAN §8.3): กระดานต่อวงรอบ · กำแพงกั้นปล้อง + ประตู · แถวแรกที่ยังไม่ปิดผนึก · แถบกระจก
+    // กระดานต่อวงรอบ (map.wrap — server/board.js) · กำแพงกั้นปล้อง + ประตู · แถวแรกที่ยังไม่ปิดผนึก · แถบกระจก
     ...(m.wrap ? { wrap: true, walls: m.walls, doors: m.doors, minRow: m.minRow | 0, glass: m.glass, section: m.section } : {}),
     ...boardExtras(), // ชั้นบนพื้นของตัวละคร (ฮุค boardPublic — ดิเอโก้: น้ำมัน/กองไฟ/ขี้เถ้า → diego)
   };
@@ -165,16 +162,6 @@ function publicStatuses(p) {
   return out;
 }
 // ช่วง Clock Up (server/clockUp.js): สมาชิกที่ไม่ได้ถือตาเห็นตาของตัวเอง (actorId/action/คาดการณ์/เวลา)
-// Road Trip: มอนบนถนน (summon side "rtmob") — ข้อมูลการ์ดมอนตอนคลิก/ชี้ (ชนิด · พลังโจมตี · ระยะเดิน · บทบาท · หัวหน้า/บอส/ระยะบอส)
-//  ทุกค่าเห็นได้บนกระดานอยู่แล้ว (ไม่มีข้อมูลซ่อน — แผนท่าบอสส่งผ่าน roadtrip.combat.warn ตามเดิม)
-function rtMobView(p) {
-  const s = p.summon;
-  if (!s || s.side !== "rtmob") return {};
-  return {
-    side: "rtmob", mobType: s.mobType || null,
-    rtMob: { atk: s.atk | 0, mov: s.mov == null ? null : s.mov | 0, role: s.boss ? null : s.role || "hunter", elite: !!s.elite, boss: !!s.boss, phase: s.boss ? s.phase || 1 : null, enraged: !!s.enraged, decoy: !!s.decoy, gold: s.gold | 0 },
-  };
-}
 function buildStateFor(viewerId) {
   return ClockUp.asViewer(Duo.controlledId(viewerId) || viewerId, () => buildStateInner(viewerId));
 }
@@ -183,7 +170,7 @@ function buildStateInner(viewerId) {
   const drawingCutscene = match.gameState === "CUTSCENE" && Duo.cardHolders().some((p) => !p.locked);
   const revealAll = !drawingCutscene && match.gameState !== "PLAYING" && match.gameState !== "LOBBY" && match.gameState !== "TEAM_MODE" && match.gameState !== "TEAM_SETUP";
   const nightNow = dayNight.isNightRound(match.roundNumber);
-  const sm = require("./roadtrip").traveling() ? null : activeSkillMusic(); // Road Trip: ช่วงเดินทางไม่มีเพลงท่าไม้ตาย (สถานะค้างไว้แต่ไม่เล่น — กฎผู้ใช้ 2026-11-14)
+  const sm = activeSkillMusic();
   const viewer = match.players[viewerId];
   // ระบบคู่ (server/duo.js): ตัวที่ผู้เล่นคนนี้คุมอยู่ — แผงตัวเรา/ปุ่มสกิล/คาดการณ์ผลใช้ตัวนี้
   const controlId = viewer ? Duo.controlledId(viewerId) : null;
@@ -198,11 +185,8 @@ function buildStateInner(viewerId) {
   return {
     gameState: match.gameState,
     gameMode: match.gameMode,
-    world: match.world, // earth | fodlan (GRID_PLAN §8.5) | colony (§8.3) | moon (§8.4)
+    world: match.world, // earth | fodlan (GRID_PLAN §8.5) | eos (§8.6) | nautilus (§8.9)
     fodlan: Fodlan.publicInfo(), // Fodlan: ด่าน/สภาพอากาศ/เทิร์นที่เหลือ/ฉากเข้า-เปลี่ยนแผนที่ — null = ไม่ได้อยู่ใน Fodlan
-    colony: Colony.publicInfo(), // Colony: ปล้อง/ประตู/เป้าอันตราย/รอยรั่ว/แคปซูล/ฉากต้นเทิร์น — null = ไม่ได้อยู่ใน Colony
-    roadtrip: require("./roadtrip").publicInfo(viewerId), // Road Trip (GRID_PLAN §8.8 · contract §4) — null = ไม่ได้อยู่
-    moon: Moon.publicInfo(), // Moon Cell (GRID_PLAN §8.4): ฮาคุโนะ/ฟื้นคืนชีพ/คำสาปที่เตือนไว้/ผลแพ้ชนะ/ฉากต้นเทิร์น — null = ไม่ได้อยู่
     teamSize: match.teamSize,
     teamCount: match.teamCount,
     teamOptions: lobby.currentTeamOptions(),
@@ -260,7 +244,7 @@ function buildStateInner(viewerId) {
     attack: match.gameState === "ATTACKING" && !attackUnseen(viewer, match.lastAttack) ? match.lastAttack : null,
     dash: match.dash, // การพุ่งล่าสุดบนกระดาน (โซระ: Mouse Separade) — client เล่นตาม seq ใหม่
     log: masked ? [] : ((match.gameState === "ORDER" || match.gameState === "TRANSITION" || match.gameState === "GAMEOVER") ? Visibility.filterLog(match.lastLog, viewer) : []),
-    shops: shop.publicShops(), // ร้านค้าบนแผนที่ 2×2 (ร้านยาเจริญชัย / โรงช่างลุงเริง / พ่อค้าเร่ · Colony แคปซูล 1×1): { id, kind, name, x, y, size, turnsLeft, items }
+    shops: shop.publicShops(), // ร้านค้าบนแผนที่ 2×2 (ร้านยาเจริญชัย / โรงช่างลุงเริง / พ่อค้าเร่): { id, kind, name, x, y, size, turnsLeft, items }
     bagSlots: BAG_SLOTS,
     deckCount: (match.centralDeck || []).length, // ระบบการ์ดใหม่: ใบที่เหลือในกองกลาง · กองทิ้ง
     discardCount: (match.discardPile || []).length,
@@ -337,7 +321,7 @@ function buildStateInner(viewerId) {
         // ชั้นมิติ (server/dimension.js): null = กระดานหลัก · คนคนละชั้นกับตัวที่คุม client วาดโปร่ง กดไม่ได้
         dim: p.dim || null,
         // ยูนิตที่ถูกเรียก: { kind: "clone" | "double", ownerId, look?, targetId?, until? }
-        summon: p.summon ? { kind: p.summon.kind, ownerId: p.summon.ownerId, look: p.summon.look || null, targetId: p.summon.targetId || null, until: p.summon.until == null ? null : p.summon.until, ...rtMobView(p) } : null,
+        summon: p.summon ? { kind: p.summon.kind, ownerId: p.summon.ownerId, look: p.summon.look || null, targetId: p.summon.targetId || null, until: p.summon.until == null ? null : p.summon.until } : null,
         duoWith: p.duoWith || null,
         corpse: Duo.corpseKept(p) ? Duo.corpseOf(p) : null, // + ศพค้าง (ยูนะ — ฮุค keepsCorpses)
         ride: p.alive && p.mountId && match.players[p.mountId] ? p.mountId : null, // ขี่ผู้เล่นอื่น (server/ride.js): id ตัวที่ถูกขี่ — วาดบนหลัง
@@ -354,9 +338,7 @@ function buildStateInner(viewerId) {
         modeVote: p.modeVote || null,
         modeWorld: p.modeVote ? p.modeWorld || "earth" : null,
         eosDiff: p.modeVote ? p.eosDiff || null : null, // ความยากที่โหวต (สนาม Eos)
-        rtDiff: p.modeVote ? p.rtDiff || null : null, // ความยากที่โหวต (Road Trip)
         ntWhale: p.modeVote && typeof p.ntWhale === "boolean" ? p.ntWhale : null, // Nautilus: เปิด/ปิดทาลัสซาที่โหวต
-        colony: Colony.playerInfo(p), // Colony: { jumpCd }
         fodlan: Fodlan.playerInfo(p), // Fodlan: ความอบอุ่น · ศิลาตรา · ชีพจรเทพ … (server/fodlan/stageN.js playerInfo)
         iceHurt: CHAR_HOOKS.ice_spike && CHAR_HOOKS.ice_spike.isIceSpike(p) ? (p.iceHurt || 0) : undefined, // Ice Spike: ดาเมจสะสม (ครบ 3 = ระเบิด)
         iceLv: CHAR_HOOKS.ice_spike && CHAR_HOOKS.ice_spike.isIceSpike(p) ? CHAR_HOOKS.ice_spike.eosInfo() || undefined : undefined, // Ice Spike ในสนาม Eos: LV ปัจจุบัน + ค่าตาม LV
@@ -499,12 +481,11 @@ function buildStateInner(viewerId) {
         leash: mine ? action.leashOf(p) || undefined : undefined, // สายจูง { x, y, r }: ช่องที่หยุดได้ต้องห่างจุดนี้ไม่เกิน r
         taunt: (() => { const t = action.tauntOf(p); return t ? [...t] : undefined; })(), // ถูกล่อเป้า: id ตัวล่อที่ต้องเล็ง
         // ปุ่มพิเศษบน HUD (ไม่ใช่ช่องสกิล — ฮุค hudActions) เห็นเจ้าตัว · กด = socket charAction { key } · มี tiles = เลือกช่องก่อน → { key, tile }
-        actions: mine ? (() => { // + ปุ่มกระโดดของสนาม Colony (ทุกตัวละคร)
+        actions: mine ? (() => {
           const own = [...(hook && hook.hudActions ? hook.hudActions(engine, p) || [] : []), ...CHAR_HOOKS.echo.queenActions(engine, p)]; // + ไดอารี่คืนร่างของเจ้าหญิง Echo
-          const cj = Colony.hudAction(p);
           const sc = require("./originShip").hudAction(p); // ด่าน Origin IV: ปืนใหญ่บนเรือกลางกระดาน (ยืนติดเรือ)
           const fd = Fodlan.hudActions(p); // Fodlan: ปุ่มกิมมิกของด่าน (ตกปลา · ขับเรือ · เครื่องยิงหิน · วางคบเพลิง … — key "fd:…")
-          const all = [...own, ...(cj ? [cj] : []), ...(sc ? [sc] : []), ...fd];
+          const all = [...own, ...(sc ? [sc] : []), ...fd];
           return all.length ? all : undefined;
         })() : undefined,
         //  ระยะเดินเทิร์นนี้หักไพ่แตก −1 → ส่งค่าจริงเฉพาะคนที่เห็นแต้มอยู่แล้ว ไม่งั้นค่า mov บอกใบ้ว่าไพ่แตกตั้งแต่ช่วงจั่ว
@@ -570,7 +551,6 @@ function unseenPub(o, p) {
   };
 }
 function broadcastState() {
-  Colony.normalize(); // Colony: พิกัด x ทุกคนกลับเข้าช่วง 0..15 (กระดานต่อวงรอบ)
   for (const p of Object.values(match.players)) if (!p.duoOf && !p.summon) io.to(p.id).emit("state", buildStateFor(p.id)); // ตัวที่สองของระบบคู่ / ยูนิตที่ถูกเรียก ไม่มี socket
   if (spectatorCount() > 0) io.to("spectators").emit("state", spectatorState());
 }

@@ -17,7 +17,7 @@ const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const LINE_DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
 const key = (x, y) => `${x},${y}`;
-// ---------- กระดานต่อวงรอบ (โหมด Colony — GRID_PLAN §8.3) ----------
+// ---------- กระดานต่อวงรอบ (ความสามารถกลางของกระดาน — ตอนนี้ไม่มีแผนที่ใช้) ----------
 //  แผนที่ที่ map.wrap = true: คอลัมน์ต่อกันเป็นวง (x = -1 คือ cols-1) · ระยะ/เดิน/พื้นที่สกิลนับแบบวงรอบ
 //  WRAP = จำนวนคอลัมน์ของกระดานที่ใช้อยู่ (0 = กระดานธรรมดา) — engine ตั้งตอนวางกระดาน (setWrap) เพราะ dist/covers ไม่ได้รับ map
 //  พิกัด x ที่ฟังก์ชันในไฟล์นี้คืนออกไป ถูกจัดเข้าช่วง 0..cols-1 เสมอ (wx) · ค้นช่อง/คนด้วย x นอกช่วงได้ (จัดให้เอง)
@@ -39,7 +39,7 @@ function wallBlocks(map, x, y, ny) {
   return map.walls.includes(lo) && !(map.doors || []).includes(wx(x));
 }
 // สิ่งกีดขวางที่พังไม่ได้ (ตัวใหญ่เดิน/ขยายทับไม่ได้)
-const UNBREAKABLE = new Set(["chasm", "breach"]); // breach = รอยรั่วของ Colony (server/colony.js) // chasm = ช่องพังของเรียวกิ (GRID_PLAN §7.17) — ตัวใหญ่เดินพังไม่ได้
+const UNBREAKABLE = new Set(["chasm"]); // chasm = ช่องพังของเรียวกิ (GRID_PLAN §7.17) — ตัวใหญ่เดินพังไม่ได้
 
 // ---------- ช่องพิเศษ (GRID_PLAN §3.1 — แนว Fire Emblem) ----------
 //  ยืน/เดินผ่านได้ทุกชนิด (ต่างจากสิ่งกีดขวาง) · ไม่มีผลกับระยะตี/สกิล
@@ -67,13 +67,7 @@ const TERRAIN_INFO = {
   lava: { name: "ลาวา", icon: "🌋", desc: "จบตา เสียหาย 1", end: "lava", dmg: 1 },
   flame: { name: "พื้นไฟ", icon: "🔥", desc: "จบตา ติดลุกไหม้ 2", end: "flame", burn: 2 }, // Judgment Bolt ของนกหวีดอัญเชิญ (server/whistle.js) — ทีมผู้เป่าไม่โดน
   power: { name: "แท่นพลัง", icon: "🔮", desc: "พลังโจมตี +1", atk: 1 },
-  lift: { name: "ลิฟต์แกนกลาง", icon: "⏫", desc: "จบตา ดีดขึ้น 4 แถว", end: "lift" }, // Colony (GRID_PLAN §8.3)
-  // Colony ยกเครื่อง 2026-11-09 (GRID_PLAN §8.3.1) — ไม่มี desc (กฎห้ามข้อความอธิบายใน UI)
-  belt: { name: "สายพานทางด่วน", icon: "⏩", end: "belt" },      // จบตา = ถูกพาไป 3 ช่องตามทิศ (map.flow)
-  rail: { name: "รางรถราง", icon: "🛤️" },                       // เดินได้ปกติ · รถรางวิ่งตามรางเป็นอีเวนต์ (server/colony.js)
-  warp: { name: "ประตูวาร์ป", icon: "🌀", end: "warp" },          // จบตา = โผล่แท่นคู่ (คูลดาวน์รายคน)
-  watch: { name: "หอสังเกตการณ์", icon: "🔭" },                   // ยืนอยู่ = ระยะตีปกติ +1 · เห็นเป้าอีเวนต์ล่วงหน้า 2 เทิร์น
-  fountain: { name: "น้ำพุ", icon: "⛲" },                        // จุดฟื้นฟูของ Colony (map.heal · healKind) — จบตา เลือด +1
+  fountain: { name: "น้ำพุ", icon: "⛲" },                        // จุดฟื้นฟู (map.heal · healKind — อ่างน้ำพุ Eos) — จบตา เลือด +1
 };
 
 // ---------- แผนที่รายภูมิภาค ----------
@@ -231,108 +225,6 @@ const MAPS = {
   }),
 };
 
-// ---------- Colony (GRID_PLAN §8.3) ----------
-//  ผิวด้านในของกระบอก คลี่เป็น 16 คอลัมน์ (ต่อวงรอบ) × 40 แถว · ปล้องละ 10 แถว (0–9 · 10–19 · 20–29 · ปล้องสุดท้าย 30–39)
-//  กำแพงกั้นปล้องอยู่ระหว่างแถว 9|10 · 19|20 · 29|30 ประตู 6 บาน (คอลัมน์ 0 · 4 · 8 · 12 · 16 · 20)
-//  แถบกระจก (คอลัมน์ 2 · 10 · 18) = พื้นธรรมดา (ใช้แค่ตอนวาด) · ลิฟต์ 9 จุด (จบตา = ดีดขึ้น 4 แถว)
-//  เขตตามปล้อง (ผู้ใช้สั่ง: สภาพแวดล้อมจำลองจากโลก): บ้านพัก · ป่า + บึง (น้ำตื้น) · ใจกลางเมือง (ตึก) · สวนชมวิว (ต้นไม้ + สระ)
-//  ผังสุ่มแบบกำหนดค่า (seed คงที่ — ต้นแบบ .claude/plans/colony.html genMap) · จุดเกิด 7 จุดแถว 1 กระจายรอบวง
-const COLONY_AREA = 20;
-// 24 คอลัมน์ (ผู้ใช้สั่ง 2026-11-09 "ขยายพื้นที่รอบวงให้กว้างขึ้น" — เดิม 16) · ประตู 6 · กระจก 3 · ลิฟต์ 9
-//  ยกเครื่องเป็นเมือง (ผู้ใช้สั่ง 2026-11-09 — GRID_PLAN §8.3.1): ถนนสายพานรอบวงปล้องละ 1 เส้น · รางรถราง 2 สาย (คอลัมน์ประตู 4 · 16 — วิ่งทะลุทุกปล้อง)
-//   แท่นวาร์ปคู่ปล้องละ 1 คู่ (ห่างครึ่งวง) · หอสังเกตการณ์ปล้องละ 1 · น้ำพุ (จุดฟื้นฟู) · ป้อมปืนรักษาการณ์ (ปล้อง 2–4)
-const COLONY = { cols: 24, rows: 40, section: 10, walls: [9, 19, 29], doors: [0, 4, 8, 12, 16, 20], glass: [2, 10, 18],
-  lifts: [[3, 7], [11, 7], [19, 7], [6, 17], [14, 17], [22, 17], [9, 27], [17, 27], [1, 27]],
-  belts: [4, 14, 24, 34],            // แถวสายพาน (ทั้งวง) · ทิศสลับ ขวา/ซ้าย
-  rails: [4, 16],                    // คอลัมน์รางรถราง (ตรงประตู — รถวิ่งทะลุกำแพงกั้นปล้อง)
-  warps: [[[7, 6], [19, 6]], [[1, 16], [13, 16]], [[7, 26], [19, 26]], [[1, 36], [13, 36]]],
-  watch: [[14, 8], [9, 12], [21, 22], [11, 32]],
-  turrets: [[17, 12], [6, 22], [13, 28], [21, 33]],
-  fountains: [[13, 6], [20, 12], [11, 21], [5, 32], [17, 37]],
-};
-function buildColonyMap() {
-  let s = 11;
-  const R = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-  const C = COLONY.cols, SEC = COLONY.section;
-  const m = (x) => ((x % C) + C) % C;
-  const used = {}; // key → ชนิด
-  const keep = new Set();
-  const spawns = [1, 5, 8, 12, 15, 19, 22].map((x, i) => ({ x, y: i % 2 ? 2 : 1 }));
-  for (const sp of spawns) for (const d of [[0, 0], [1, 0], [-1, 0], [0, 1]]) keep.add(key(m(sp.x + d[0]), sp.y + d[1]));
-  for (const [x, y] of COLONY.lifts) for (const d of [0, 3, 4, 5]) keep.add(key(x, y + d));
-  for (const y of COLONY.belts) for (let x = 0; x < C; x++) keep.add(key(x, y));
-  for (const x of COLONY.rails) for (let y = 0; y < COLONY.rows; y++) keep.add(key(x, y));
-  // ช่องลูกเล่น + รอบตัว 1 ช่อง เว้นว่าง (เดินเข้าถึงได้เสมอ)
-  const feats = [...COLONY.warps.flat(), ...COLONY.watch, ...COLONY.fountains, ...COLONY.turrets];
-  for (const [x, y] of feats) for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) keep.add(key(m(x + dx), y + dy));
-  const free = (x, y, sec) => !COLONY.glass.includes(x) && !used[key(x, y)] && !keep.has(key(x, y)) && !(sec === 0 && y <= 2) && y % SEC !== SEC - 1 && y % SEC !== 0;
-  const place = (sec, n, kind, shapes) => {
-    let placed = 0, guard = 0;
-    while (placed < n && guard++ < 1200) {
-      const x = Math.floor(R() * C), y = sec * SEC + 1 + Math.floor(R() * (SEC - 2));
-      const sh = shapes[Math.floor(R() * shapes.length)];
-      const cells = sh.map(([dx, dy]) => [m(x + dx), y + dy]);
-      if (!cells.every(([cx, cy]) => free(cx, cy, sec))) continue;
-      for (const [cx, cy] of cells) used[key(cx, cy)] = kind;
-      placed++;
-    }
-  };
-  const pond = (sec, w, h) => {
-    for (let g = 0; g < 300; g++) {
-      const x = Math.floor(R() * C), y = sec * SEC + 1 + Math.floor(R() * (SEC - 2 - h));
-      const cells = [];
-      for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) if (!((i === 0 || i === w - 1) && (j === 0 || j === h - 1)) || w < 3) cells.push([m(x + i), y + j]);
-      if (!cells.every(([cx, cy]) => free(cx, cy, sec))) continue;
-      for (const [cx, cy] of cells) used[key(cx, cy)] = "water";
-      return;
-    }
-  };
-  const ONE = [[0, 0]], H2 = [[0, 0], [1, 0]], V2 = [[0, 0], [0, 1]], SQ = [[0, 0], [1, 0], [0, 1], [1, 1]];
-  // ปล้อง 1 ย่านบ้านพัก · ปล้อง 2 ป่า + บึง · ปล้อง 3 ใจกลางเมือง (ตึกเป็นบล็อก) · ปล้อง 4 สวนชมวิว (ทะเลสาบ)
-  place(0, 15, "house", [ONE, H2, ONE, V2]); place(0, 4, "tree", [ONE]);
-  pond(1, 4, 3); pond(1, 3, 2); place(1, 20, "tree", [ONE, ONE, V2]);
-  place(2, 5, "tower", [SQ]); place(2, 9, "tower", [ONE, V2, H2]); place(2, 4, "tree", [ONE]);
-  pond(3, 5, 3); pond(3, 3, 2); place(3, 12, "tree", [ONE]); place(3, 3, "house", [ONE]);
-  const terrain = {}, special = {}, flow = {};
-  for (const [k, kind] of Object.entries(used)) { if (kind === "water") special[k] = "shallow"; else terrain[k] = kind; }
-  for (const [x, y] of COLONY.lifts) special[key(x, y)] = "lift";
-  COLONY.belts.forEach((y, i) => { for (let x = 0; x < C; x++) { if (COLONY.rails.includes(x)) continue; special[key(x, y)] = "belt"; flow[key(x, y)] = i % 2 ? "left" : "right"; } });
-  for (const x of COLONY.rails) for (let y = 0; y < COLONY.rows; y++) if (!special[key(x, y)]) special[key(x, y)] = "rail";
-  for (const pair of COLONY.warps) for (const [x, y] of pair) special[key(x, y)] = "warp";
-  for (const [x, y] of COLONY.watch) special[key(x, y)] = "watch";
-  for (const [x, y] of COLONY.turrets) terrain[key(x, y)] = "turret";
-  return {
-    area: COLONY_AREA, name: "Colony", cols: C, rows: COLONY.rows, wrap: true, minRow: 0,
-    walls: COLONY.walls, doors: COLONY.doors, glass: COLONY.glass, section: SEC,
-    terrain, special, flow, heal: new Set(COLONY.fountains.map(([x, y]) => key(x, y))), healKind: "fountain",
-    spawns,
-    shopSpots: [], // ร้านค้า = แคปซูลเสบียง 3 แบบ (server/colony.js) ไม่ใช้จุดร้านค้า
-  };
-}
-MAPS[COLONY_AREA] = buildColonyMap();
-const isColonyArea = (area) => Number(area) === COLONY_AREA;
-
-// ---------- Moon Cell — Raid Boss (GRID_PLAN §8.4) ----------
-//  ลานโรงเรียน 20×20 (ผู้ใช้สั่ง: มีโรงเรียน + ต้นซากุระ กลีบโปรยตลอด) · อาคารเรียนเต็มแถวบนสุด (y = 0)
-//  Moon Cell ตัวใหญ่ 3×3 (ผู้ใช้สั่ง — เดิม 2×2) ลอยหน้าอาคารกลางกระดาน (คอลัมน์ 8–10 · แถว 1–3) · ฮาคุโนะ 2 ตัวยืนหน้า Moon Cell ซ้าย/ขวา · ผู้เล่นเกิดขอบใต้ (แถว 18–19)
-//  ต้นซากุระ/ม้านั่ง = สิ่งกีดขวางประปราย (ไม่ปิดทางจากจุดเกิดถึง Moon Cell)
-const MOON_AREA = 30;
-const MOON = { cols: 20, rows: 20, cell: { x: 8, y: 1 }, cellSize: 3, bosses: [{ x: 6, y: 3 }, { x: 13, y: 3 }] };
-MAPS[MOON_AREA] = buildMap({
-  area: MOON_AREA,
-  name: "Moon Cell",
-  cols: MOON.cols, rows: MOON.rows,
-  terrain: {
-    school: Array.from({ length: 20 }, (_, x) => [x, 0]),
-    sakura: [[4, 2], [15, 2], [5, 6], [14, 6], [3, 8], [16, 8], [7, 11], [12, 11], [2, 14], [17, 14], [4, 16], [15, 16]],
-    bench: [[9, 7], [10, 7], [9, 14], [10, 14]],
-  },
-  heal: [],
-  spawns: [[3, 18], [6, 19], [8, 18], [10, 19], [12, 18], [14, 19], [17, 18]],
-  shopSpots: [[1, 11], [18, 11], [9, 17]],
-});
-const isMoonArea = (area) => Number(area) === MOON_AREA;
-
 // ---------- Fodlan (GRID_PLAN §8.5) ----------
 //  area 40–44 = ด่าน I–V · ⚠️ ตอนนี้ยังเป็นแผนที่ชั่วคราว (ยืมผังภูมิภาคเดิมที่บรรยากาศใกล้กัน) — ผังจริง + กิมมิกทีละด่านเป็นขั้นถัดไป
 //   I แม่น้ำแอร์มิด ← IV วังวนน้ำ · II เรเมียร์ ← III ป่าต้องสาป · III ชายฝั่งเดอร์ดริว ← VII สุดขอบโลก · IV เทือกเขาฟาร์กัส ← VI แดนน้ำแข็ง · V หลุมศพ ← I
@@ -374,14 +266,6 @@ NAUTILUS_DEFS.forEach((def, i) => {
   MAPS[NAUTILUS_AREA + i] = buildMap({ ...def.map, area: NAUTILUS_AREA + i, name: NAUTILUS_NAMES[i] });
 });
 const isNautilusArea = (area) => Number(area) >= NAUTILUS_AREA && Number(area) < NAUTILUS_AREA + NAUTILUS_STAGES;
-
-// ---------- Road Trip (GRID_PLAN §8.8 · .claude/plans/roadtrip-contract.md §6) ----------
-//  area 70 ถนน (ดักทาง) · 71 บนรถตู้ · 72–74 ปั๊ม 3 แบบ · 75 โมเต็ล — ข้อมูลล้วนใน server/roadtrip/maps.js (props/vanTiles/… server/roadtrip ใช้เอง)
-const RT_DEF = require("./roadtrip/maps");
-Object.assign(TERRAIN_INFO, RT_DEF.TERRAIN || {});
-for (const [area, d] of Object.entries(RT_DEF.defs)) MAPS[area] = buildMap({ ...d, area: Number(area), name: d.name });
-const RT_AREAS = Object.keys(RT_DEF.defs).map(Number);
-const isRoadtripArea = (area) => RT_AREAS.includes(Number(area));
 
 // ---------- สนธยายามค่ำคืน — สนามเฉพาะของโอเบรอน (วอร์ติเกิร์น) (GRID_PLAN §7.46) ----------
 //  หลุมกลืนกิน 10×10 พื้นเดินได้ทุกช่อง (ผู้ใช้สั่ง: ภาพอุโมงค์หลุมหมุนวน · ไม่มีสิ่งกีดขวาง) · ไม่มีจุดฟื้นฟู/ร้าน
@@ -1070,7 +954,7 @@ function coneToward(map, x, y, size, target, len) {
 // ตีปกติเป็นแนวยิง (ฮุค strikeRay(p) → { len, width, diag } — ไจกะ ตั้งปืน · GRID_PLAN §7.48)
 //  diag = เล็งได้รอบทิศ 360° (ผู้ใช้ 2026-12-04): เส้นจากกลางตัวผ่านกลางเป้าไปจนยาว len (นับแบบเชบีเชฟ = ช่องตามแกนหลัก)
 //   · width 3 = เส้นขนานเยื้องตั้งฉากข้างละ 1 ช่อง · ไม่ใส่ diag = 4 ทิศตรงแบบเดิม (rayTiles)
-//  เป้าเล็งได้ = ห่างแบบเชบีเชฟไม่เกิน len · ตัดขอบกระดาน · Colony ไม่เกินครึ่งวง → { dir: [vx, vy], tiles } · null = เล็งไม่ได้
+//  เป้าเล็งได้ = ห่างแบบเชบีเชฟไม่เกิน len · ตัดขอบกระดาน · กระดานต่อวงรอบไม่เกินครึ่งวง → { dir: [vx, vy], tiles } · null = เล็งไม่ได้
 const RAY_DIRS8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
 function rayCap(len) { const W = wrapCols(); return Math.max(1, Math.min(len | 0 || 1, W ? Math.floor(W / 2) : 99)); }
 function rayTiles(map, x, y, size, dir, len, width) {
@@ -1198,9 +1082,6 @@ function endTurnTile(map, x, y, units = [], { selfId = null, blocked = null } = 
   if (info.end === "thorns") return { kind, turns: info.poison };
   if (info.end === "lava") return { kind, dmg: info.dmg };
   if (info.end === "flame") return { kind, turns: info.burn, x, y }; // พื้นไฟ (server/whistle.js flameEnd — เช็คทีมเจ้าของ)
-  if (info.end === "lift") return { kind }; // Colony: ดีดขึ้น 4 แถว (server/colony.js liftUnit)
-  if (info.end === "belt") return { kind, dir: (map.flow && map.flow[key(x, y)]) || "right" }; // Colony: สายพาน (server/colony.js beltUnit)
-  if (info.end === "warp") return { kind, x, y }; // Colony: วาร์ปไปแท่นคู่ (server/colony.js warpUnit)
   if (info.end === "whirl") {
     const dir = map.flow && map.flow[key(x, y)];
     const v = LINE_DIRS[dir];
@@ -1280,8 +1161,8 @@ function nearShop(pos, shop) {
 }
 
 module.exports = {
-  COLS, ROWS, DIRS, LINE_DIRS, MAPS, TERRAIN_INFO, MOON_AREA, MOON, isMoonArea, UNBREAKABLE,
-  COLONY_AREA, COLONY, isColonyArea, FODLAN_AREA, FODLAN_STAGES, isFodlanArea, EOS_AREA, isEosArea, NAUTILUS_AREA, NAUTILUS_STAGES, isNautilusArea, RT_AREAS, isRoadtripArea,
+  COLS, ROWS, DIRS, LINE_DIRS, MAPS, TERRAIN_INFO, UNBREAKABLE,
+  FODLAN_AREA, FODLAN_STAGES, isFodlanArea, EOS_AREA, isEosArea, NAUTILUS_AREA, NAUTILUS_STAGES, isNautilusArea,
   OBERON_AREA, OBERON_FIELD, isOberonArea,
   key, mapOf, inBounds, isObstacle, isHeal, dist, inRange, unitAt,
   setWrap, wrapCols, wx, wdx, wallBlocks,

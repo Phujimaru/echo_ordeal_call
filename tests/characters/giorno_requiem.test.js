@@ -433,9 +433,7 @@ test('Return to Zero: ทอยไม่ติด = ตีลงปกติ · 
   assert.equal(gio.counterFires(engine, P.G, P.B), true);
   P.G.giorno.rollSeq = null;
   P.B.ultRound = 0;
-  P.B.summon = { kind: 'x', moon: 'm' };
   Math.random = () => 0;
-  assert.equal(gio.counterFires(engine, P.G, P.B), false, 'ฮาคุโนะไม่ย้อน');
   P.B.summon = { kind: 'clone', controlled: true, side: 'B' };
   P.G.giorno.rollSeq = null;
   assert.equal(gio.counterFires(engine, P.G, P.B), true, 'ร่างแยกที่ผู้เล่นคุมย้อน');

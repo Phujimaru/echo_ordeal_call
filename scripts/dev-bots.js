@@ -1,6 +1,6 @@
 // บอทสำหรับทดสอบกระดาน (เฉพาะ dev) — เข้าห้อง server ที่รันอยู่ แล้วเล่นแบบง่ายๆ
 //  ใช้คู่กับ ?autoplay=muimi ฝั่ง client (ผู้เล่นจริงนั่งที่ 1 · บอทนั่งที่ 2..)
-//  รัน: node scripts/dev-bots.js [จำนวนบอท=3] [url=http://localhost:3000] [โหมด=ffa|duo|trio] [สนาม=earth|colony]
+//  รัน: node scripts/dev-bots.js [จำนวนบอท=3] [url=http://localhost:3000] [โหมด=ffa|duo|trio] [สนาม=earth|fodlan|nautilus]
 //  บอท: พร้อม → โหวตโหมด (ทีม: เลือกทีมสลับกัน + ยืนยัน) → จั่วจนแต้ม ≥ 16 แล้ว "พอ"
 //   → ตาของตัวเอง: เดินก่อน (มีเหรียญ = แวะร้านบ้าง ไม่งั้นเข้าหาศัตรูใกล้สุด) แล้วสุ่มทำ (ให้ทดสอบครอบคลุม):
 //     ใช้สกิลที่แต้มพอ · ใช้ของในกระเป๋า · ซื้อของถ้ายืนติดร้าน → ตีถ้าถึง ไม่งั้น "รอ"
@@ -11,7 +11,7 @@ const Board = require("../server/board");
 const N = Math.max(1, Math.min(6, Number(process.argv[2]) || 3));
 const URL = process.argv[3] || "http://localhost:3000";
 const MODE = ["ffa", "duo", "trio"].includes(process.argv[4]) ? process.argv[4] : "ffa";
-const WORLD = process.argv[5] === "colony" ? "colony" : "earth";
+const WORLD = ["fodlan", "nautilus"].includes(process.argv[5]) ? process.argv[5] : "earth";
 const CHARS = ["oberon_summer", "muimi", "sliver_bullet"];
 const COLORS = ["#C0392B", "#2E9E4B", "#E5B33B", "#9B4F96", "#E86A2B", "#1C3F6E"];
 const TEAMS = ["A", "B", "C"];

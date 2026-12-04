@@ -1,7 +1,7 @@
 // ============================================================
 //  useCharSocketFx — ส่วนของ BoardStage: เหตุการณ์ socket เฉพาะตัวละคร (ชุดสอง)
 //    เคท & เอมิลิโกะ · ไจโร · Clock Up เดินพร้อมกัน · ดิเอโก้ · ดิโอ · ZECT · คริซุงุ · ชินระ · นักบินปริศนา
-//    วาเลนไทน์ · เซลิน · เรียวกิ · ชิโร่ · คาซุมะ · โรลันด์ · ลอว์ · Moon Cell · นกหวีดอัญเชิญ
+//    วาเลนไทน์ · เซลิน · เรียวกิ · ชิโร่ · คาซุมะ · โรลันด์ · ลอว์ · นกหวีดอัญเชิญ
 //    ย้ายมาจาก BoardStage.jsx ทั้งก้อน (โค้ดเดิม · ค่าที่ใช้ส่งมาทาง ctx)
 // ============================================================
 /* eslint-disable react-hooks/exhaustive-deps, react-hooks/immutability -- โค้ดย้ายมาจาก BoardStage ทั้งก้อน:
@@ -36,7 +36,6 @@ import { kazumaEventFx } from "../kazumaFx";
 import { rolandEventFx } from "../rolandFx";
 import { kimEventFx } from "../kimFx";
 import { LAW_ON_HIT, lawEventFx } from "../lawFx";
-import { moonEventFx } from "../moonFx";
 import { divineEventFx } from "../divineFx";
 import { NARU_EVENTS, NARU_STATE, naruEventFx } from "../naruhodoFx";
 import { sameSide } from "../../duo";
@@ -594,25 +593,6 @@ export default function useCharSocketFx(ctx) {
     };
     socket.on("lawFx", onLaw);
     return () => socket.off("lawFx", onLaw);
-  }, [pushFx, look, lowQ]);
-  // Moon Cell (GRID_PLAN §8.4): socket "moonScene" (ฉากต้นเทิร์นระหว่างพักเกม) → moonFx.js — เสาข้อมูลพุ่ง · ฟื้นคืนชีพ · คำสาปลง/เตือน/สลาย
-  useEffect(() => {
-    let lastSeq = null;
-    const recOf = (id) => byIdRef.current[id] || (prevPlayers.current || {})[id] || null;
-    const posOf = (id) => { const p = recOf(id); return p && p.pos ? p.pos : null; };
-    const at = (ms, fn) => (ms > 0 ? timers.current.push(setTimeout(fn, ms)) : fn());
-    const z = (list) => list.map((f) => (f.kind === "float" ? { ...f, z: lowQ ? 2.4 : 1.5 } : f));
-    const onMoon = (scene) => {
-      if (!scene || scene.seq === lastSeq) return;
-      lastSeq = scene.seq;
-      const out = moonEventFx(scene, { posOf });
-      if (out.fx.length) pushFx(z(out.fx));
-      for (const [pos, ms] of out.look) at(ms, () => look(pos));
-      if (!lowQ) for (const ms of out.shake) at(ms, () => setShake((n) => n + 1));
-      for (const [ms, list] of out.later) at(ms, () => pushFx(z(list)));
-    };
-    socket.on("moonScene", onMoon);
-    return () => socket.off("moonScene", onMoon);
   }, [pushFx, look, lowQ]);
   // นกหวีดอัญเชิญมนต์อสูรเทพ (server/whistle.js): socket "divineFx" → divineFx.js — มนต์ลงสนาม / สายฟ้าพิพากษาฟาดช่องไฟ
   useEffect(() => {

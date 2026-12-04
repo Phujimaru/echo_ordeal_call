@@ -1,7 +1,7 @@
 // หน้าร้านค้าแบบเต็มจอ (ต้นแบบที่ผู้ใช้อนุมัติ .claude/plans/shop-three.html) — ธีมขาว ORDEAL CALL
 //  เวที 1920 × 1080 ย่อพอดีจอ · หน้าตาแยกตาม shop.kind:
 //   apoth = ร้านยาเจริญชัย (ตู้ชั้นวาง + โหลแก้ว + เคาน์เตอร์) · forge = โรงช่างลุงเริง (ผนังรูพรุน + ป้ายแขวน + โต๊ะทั่ง)
-//   cara = พ่อค้าเร่ (ผ้าใบ + พรม + การ์ดพลิก) · capsule = แคปซูลเสบียง (Colony — หน้าตาแบบ apoth แบ่งชั้น ช่วงจั่ว/ตาเดิน/ถาวร)
+//   cara = พ่อค้าเร่ (ผ้าใบ + พรม + การ์ดพลิก)
 //   kind อื่น = หน้าตาแบบ apoth
 //  คีย์: ←→↑↓/WASD เลือก · Enter ซื้อ · Esc ปิด · ดับเบิลคลิกของ = ซื้อ
 import { useEffect, useRef, useState } from "react";
@@ -14,14 +14,6 @@ const LOOKS = {
   apoth: { look: "apoth", theme: "apoth", crest: "⚗️", name: "ร้านยาเจริญชัย", latin: "Charoenchai Pharmacy" },
   forge: { look: "forge", theme: "forge", crest: "⚙️", name: "โรงช่างลุงเริง", latin: "Uncle Roeng's Workshop" },
   cara: { look: "cara", theme: "cara", crest: "🐎", name: "พ่อค้าเร่", latin: "Wandering Merchant" },
-  capsule: { look: "apoth", theme: "capsule", crest: "📦", name: "แคปซูลเสบียง", latin: "Supply Capsule" },
-  // Road Trip จุดพัก (ร้านคืออาคาร — server/roadtrip/stop.js) · เดิมไม่มีในตาราง = ขึ้นชื่อร้านยาเจริญชัย (QA 2026-11-14)
-  rtmart: { look: "apoth", theme: "apoth", crest: "🏪", name: "มินิมาร์ท", latin: "24h Mini Mart" },
-  rtoffice: { look: "apoth", theme: "apoth", crest: "🛎️", name: "สำนักงานโมเต็ล", latin: "Motel Office" },
-  rtfood: { look: "apoth", theme: "apoth", crest: "🥬", name: "แผงวัตถุดิบ", latin: "Grocer" },
-  rtcart: { look: "apoth", theme: "apoth", crest: "🥬", name: "แผงวัตถุดิบ", latin: "Night Market" },
-  rtsnack: { look: "apoth", theme: "apoth", crest: "🚚", name: "รถฟู้ดทรัค", latin: "Food Truck" },
-  rtsupply: { look: "apoth", theme: "apoth", crest: "⛺", name: "แผงของแคมป์", latin: "Camp Supply" },
   // โหมด Nautilus: ร้าน = เรือ Nautilus ที่ท่าจอด (server/fodlan/nautilusShip.js)
   nautilus: { look: "apoth", theme: "apoth", crest: "🚢", name: "นอติลุส", latin: "Nautilus" },
 };
@@ -29,9 +21,8 @@ const LOOKS = {
 //  ผู้ใช้ 2026-11-19: "กด tab เปลี่ยนร้านค้าได้ ไม่ใช่เอาทุกอย่างมาอัดไว้ร้านเดียว" · ปุ่ม Tab = แท็บถัดไป (Shift+Tab ย้อน)
 const TAB_ORDER = ["ship", "apoth", "forge", "cara"];
 const TAB_LOOK = { ship: "nautilus", apoth: "apoth", forge: "forge", cara: "cara" };
-const KEEP_TYPES = ["lifeCrystal", "armorCrystal", "battery"]; // ของถาวร/ชาร์จเก็บ (ชั้นที่ 3 ของแคปซูล)
-const SHELF_LABEL = { draw: "ช่วงจั่ว", turn: "ตาเดิน", keep: "ถาวร" };
-const SHELF_ORDER = ["draw", "turn", "keep"];
+const SHELF_LABEL = { draw: "ช่วงจั่ว", turn: "ตาเดิน" };
+const SHELF_ORDER = ["draw", "turn"];
 const HANG_POS = [[110, 110], [520, 230]]; // ตำแหน่งป้ายแขวน 2 ชิ้นตามต้นแบบ (ผนังรูพรุน 980 × 720)
 const BUY = "ซื้อ";
 
@@ -89,15 +80,14 @@ export default function ShopScreen({ shop, me, block = null, bagSlots = 5, onClo
   const [tabSel, setTab] = useState(null);
   const tab = tabs.length ? (tabs.includes(tabSel) ? tabSel : tabs[0]) : null;
   const meta = tab ? LOOKS[TAB_LOOK[tab]] || LOOKS.apoth : LOOKS[shop?.kind] || LOOKS.apoth;
-  const capsule = meta.theme === "capsule";
   const items = tab ? allItems.filter((it) => it.tab === tab) : allItems;
   const nextTab = (d) => { if (tabs.length < 2) return; clickSound(); setTab(tabs[(tabs.indexOf(tab) + d + tabs.length) % tabs.length]); setSelId(null); setFlipN(0); };
   const gold = me?.gold ?? 0;
   const inv = me?.inventory || [];
   const bagItems = inv.filter((it) => it.type !== "kebread"); // ขนมปังเอมิลิโกะไม่กินช่อง
 
-  // ชั้นวาง (apoth/capsule) — ลำดับรายการเลือกด้วยคีย์ = ลำดับที่เห็นบนจอ
-  const groupOf = (type) => (DRAW_ITEM_TYPES.includes(type) ? "draw" : capsule && KEEP_TYPES.includes(type) ? "keep" : "turn");
+  // ชั้นวาง (apoth) — ลำดับรายการเลือกด้วยคีย์ = ลำดับที่เห็นบนจอ
+  const groupOf = (type) => (DRAW_ITEM_TYPES.includes(type) ? "draw" : "turn");
   const shelves = meta.look === "apoth"
     ? SHELF_ORDER.map((g) => ({ g, list: items.filter((it) => groupOf(it.type) === g) })).filter((s) => s.list.length)
     : [];

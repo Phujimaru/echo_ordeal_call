@@ -24,27 +24,17 @@ const timers = require("../timers");
 const view = require("../view");
 const Duo = require("../duo");
 const Soot = require("../soot");
-const Colony = require("../colony");
-const Moon = require("../moonCell");
 const Fodlan = require("../fodlan");
-const RT = require("../roadtrip"); // Road Trip (GRID_PLAN §8.8)
 
 function dealRound() {
   timers.clearPhaseTimer();
-  // Road Trip: นอกการต่อสู้ไม่มีเทิร์น/ไม่แจกไพ่ (ตัวจับเวลาเก่าที่ค้างมาเรียก = ไม่ทำอะไร) · ต้นเทิร์นของการต่อสู้ = มอนเดิน/ถนนเลื่อน/ป้อมปืน ก่อนแจกไพ่
-  if (RT.blocksDeal()) return;
-  if (RT.preRound(dealRound)) return;
-  // Colony: อีเวนต์ต้นเทิร์น (อุกกาบาต/ลำแสง/แคปซูล/ดูด/หมุน) ลงผลก่อนแจกไพ่ — มีฉาก = พักเกมแล้วกลับมาที่นี่อีกรอบ
-  if (Colony.preRound(dealRound)) return;
-  // Moon Cell: ฟื้นคืนชีพ / คำสาปแห่งดวงจันทร์ลงผล (คลิป) / เล็งคำสาปใหม่ — มีฉาก = พักเกมแล้วกลับมาที่นี่อีกรอบ
-  if (Moon.preRound(dealRound)) return;
   // Fodlan: เหตุการณ์ต้นเทิร์นของด่าน (ฟ้าผ่า · ห่าธนู · ไฟมังกร · ซึนามิ …) — มีฉาก = พักเกมแล้วกลับมาที่นี่อีกรอบ
   if (Fodlan.preRound(dealRound)) return;
   match.roundNumber++;
   require("../soloDummy").ensure(); // เล่นคนเดียว (ทดสอบ): หุ่นยืนเฉย 1 ตัว (server/soloDummy.js)
   // ระบบการ์ดใหม่ (server/deck.js): กองกลาง + กองทิ้งอยู่ทั้งแมตช์ (สับใหม่ตอนเริ่มแมตช์ใน lobby.startMatch) — ไม่มีกอง = สร้างให้ (เทสต์/โหมดที่เรียก dealRound ตรงๆ)
   if (!Array.isArray(match.centralDeck) || (!match.centralDeck.length && !(match.discardPile || []).length && !Object.values(match.players).some((q) => (q.cards || []).length))) cardDeck.resetMatchDeck();
-  match.lastLog = Moon.takeLog(); // บันทึกต้นเทิร์นของ Moon Cell (ไม่มี = ว่าง)
+  match.lastLog = [];
   match.turnOrder = [];
   match.actorIndex = -1;
   match.actorId = null;

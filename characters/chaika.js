@@ -40,7 +40,7 @@ const BLIND_TURNS = 2, CONCEAL_TURNS = 2, CONCEAL_MEND = 2, DELAY_TURNS = 1;
 const BLEED = 2, SHOCK_TURNS = 1, POISON_TURNS = 2, HEAL_PER = 2, HEAL_MAX = 4;
 const BURNER_BURN = 4, BUSTER_BURN = 1, BUSTER_FLAME = 3;
 const SLUG_MAX = 4, TENSE_BACK = 4, STANCE_HEAL = 1;
-// บัฟ PVE (Eos + Road Trip — server/pveMode.js pveActive · ผู้ใช้สั่ง 2026-12-04 เทียบ Ice Spike): ดาเมจพื้นฐานต่อนัด (บัฟพลังโจมตียังบวกเพิ่ม)
+// บัฟ PVE (Eos — server/pveMode.js pveActive · ผู้ใช้สั่ง 2026-12-04 เทียบ Ice Spike): ดาเมจพื้นฐานต่อนัด (บัฟพลังโจมตียังบวกเพิ่ม)
 //  ยิงธรรมดา/Slugger/Tense Air = plain · กระสุนไม่มีดาเมจไม่เปลี่ยน · ดาเมจย้อนกระสุนเทพ (3/5) ไม่เปลี่ยน · PVP ไม่เปลี่ยน
 const PVE_DMG = { plain: 3, ripper: 10, boiler: 8, commander: 8, intruder: 6, buster: 8, annihilator: 20, meraviglios: 30 };
 const PVE_SLUG_MAX = 8;

@@ -152,8 +152,8 @@ function rotTier(p) {
 }
 function rotBlocks(p, tier) { return rotTier(p) === tier; }
 
-// ---------- กติกาแพ้ชนะของโหมดที่ผูกกับแผนที่ (Moon Cell / Eos) ระหว่างอยู่ในสนาม ----------
-//  Moon.active / Fodlan.active เช็คจากพื้นที่ของกระดาน → ในสนาม (area 90) เป็น false → endTurn.gameOver ตกไปใช้กติกาทีมสุดท้ายที่รอด = ผู้เล่นชนะทันทีผิดๆ (บั๊กที่เจอ 2026-11-27)
+// ---------- กติกาแพ้ชนะของโหมดที่ผูกกับแผนที่ (Eos) ระหว่างอยู่ในสนาม ----------
+//  Fodlan.active เช็คจากพื้นที่ของกระดาน → ในสนาม (area 90) เป็น false → endTurn.gameOver ตกไปใช้กติกาทีมสุดท้ายที่รอด = ผู้เล่นชนะทันทีผิดๆ (บั๊กที่เจอ 2026-11-27)
 //  savedArea() = พื้นที่ของกระดานเดิม · withSavedBoard(fn) = อ่านผลแพ้ชนะของโหมดโดยสลับกระดานเดิมกลับมาชั่วคราว
 function savedArea() {
   const f = match.oberonField;

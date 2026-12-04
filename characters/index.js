@@ -119,8 +119,6 @@ const CHARACTER_MODULES = [
 
 const CHAR_HOOKS = {};
 for (const mod of CHARACTER_MODULES) CHAR_HOOKS[mod.id] = mod;
-// บอสของโหมด Moon Cell (characters/_hakuno.js) — ฮุครายตัว (CHAR_HOOKS[characterId]) ได้ แต่ไม่อยู่ใน MODULES (ไม่รับฮุคแบบกระจาย)
-CHAR_HOOKS.kishinami_hakuno = require("./_hakuno");
 // ตัวอัญเชิญของ Master (characters/_master_summon.js) — ฮุครายตัว ไม่อยู่ใน MODULES
 CHAR_HOOKS.master_summon = require("./_master_summon");
 // ไคจูของไอเซ็น มาโคโตะ (characters/_aizen_kaiju.js) — ฮุครายตัว ไม่อยู่ใน MODULES

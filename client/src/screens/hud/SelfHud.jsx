@@ -3,7 +3,6 @@
 //  คอมโพเนนต์ในไฟล์นี้วาดอย่างเดียว — เงื่อนไขกดได้/ไม่ได้ทั้งหมดส่งมาจาก GameBoard (Game.jsx) ผ่าน props
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { PERMANENT_STATUS_KEYS } from "../../data/permanentStatus";
-import VanStatus from "../../roadtrip/VanStatus";
 import "./hud.css";
 
 // สีประจำหมวดสถานะ (จาก cls ของ STATUS_INFO) — ใช้ย้อมช่องไอคอนกับตัวเลข
@@ -532,114 +531,20 @@ function MoonIcon() {
     </svg>
   );
 }
-// สนาม Colony (state.colony): แทนป้ายภูมิภาค — ปล้องที่จะปิดถัดไป + เทิร์นที่เหลือ · ปิดครบแล้ว = นับถอยหลังระเบิดตัวเอง
-//  แถบ 4 ปล้อง: ปิดแล้ว = แดงมืด · ปล้องที่จะปิด = ส้ม (เหลือ 1 = กะพริบ) · เปิด = ฟ้า
-const COLONY_SEC = ["I", "II", "III", "IV"];
-const COLONY_NAME = ["เมือง", "ป่า", "เมืองตึก", "สวน"];
-function ColonyIcon({ name }) {
-  if (name === "boom") {
-    return (
-      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-        <circle cx="11" cy="14" r="7" fill="currentColor" />
-        <path d="M15 8l3-3M18 5l1.5-1.5M19 7h2M17 3V1.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-      </svg>
-    );
-  }
-  return (
-    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-      <path d="M4 21V5.5L12 2l8 3.5V21" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-      <path d="M8 21V9h8v12M8 13h8M8 17h8" fill="none" stroke="currentColor" strokeWidth="1.6" />
-    </svg>
-  );
-}
-function ColonyChip({ colony }) {
-  const sealed = Math.max(0, colony.sealed | 0);
-  const cd = colony.countdown != null ? Math.max(0, colony.countdown | 0) : null;
-  const left = cd != null ? cd : colony.sealIn != null ? Math.max(0, colony.sealIn | 0) : null;
-  const next = Math.min(3, sealed);
-  const urgent = left != null && left <= 1;
-  return (
-    <div className="hud-top-region hud-top-colony" data-mode={cd != null ? "boom" : "seal"} data-urgent={urgent ? "true" : "false"}>
-      <span className="hud-top-gem hud-colony-gem"><span>{cd != null ? "!" : COLONY_SEC[next]}</span></span>
-      <span className="hud-top-text">
-        <span className="hud-top-name">{cd != null ? "ระเบิดตัวเอง" : "ปล้อง " + COLONY_SEC[next] + " · " + COLONY_NAME[next]}</span>
-        {left != null && <span className="hud-top-sub hud-colony-left"><ColonyIcon name={cd != null ? "boom" : "door"} />เหลือ <b>{left}</b> เทิร์น</span>}
-      </span>
-      <span className="hud-colony-secs">
-        {COLONY_SEC.map((n, i) => <i key={n} data-s={i < sealed ? "sealed" : cd == null && i === sealed ? "next" : "open"} />)}
-      </span>
-    </div>
-  );
-}
-// สนาม Moon Cell (state.moon — GRID_PLAN §8.4): แทนป้ายภูมิภาค — คำสาปแห่งดวงจันทร์อีกกี่เทิร์นลง + ฮาคุโนะ 2 ตัว (ล้ม = เทาพร้อมเทิร์นที่จะฟื้น)
-//  ไม่มีคำสาปที่เตือนอยู่ = นับถึงต้นเทิร์นที่ท่าลง (เล็งต้นเทิร์น nextCurse → ลงเทิร์นถัดไป) · เหลือ 1 = แดงกะพริบ
-function MoonGlyph() {
-  return (
-    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-      <path d="M15 3a9 9 0 1 0 6 12A7 7 0 1 1 15 3Z" fill="currentColor" />
-    </svg>
-  );
-}
-function MoonChip({ moon, round, players }) {
-  const r = Number(round) || 0;
-  const lands = moon.curse ? moon.curse.land : moon.nextCurse != null ? moon.nextCurse + 1 : null;
-  const left = lands != null ? Math.max(0, lands - r) : null;
-  const urgent = !!moon.curse && left != null && left <= 1;
-  const byId = Object.fromEntries((players || []).map((p) => [p.id, p]));
-  return (
-    <div className="hud-top-region hud-top-moon" data-urgent={urgent ? "true" : "false"}>
-      <span className="hud-top-gem hud-moon-gem"><MoonGlyph /></span>
-      <span className="hud-top-text">
-        <span className="hud-top-name oc-latin">Moon Cell</span>
-        {left != null && <span className="hud-top-sub hud-moon-left"><MoonGlyph />เหลือ <b>{left}</b> เทิร์น</span>}
-      </span>
-      <span className="hud-moon-bosses">
-        {(moon.bosses || []).map((b) => {
-          const p = b.alive ? byId[b.id] : null;
-          const back = b.reviveAt != null ? Math.max(0, b.reviveAt - r) : null;
-          return (
-            <span key={b.key} className="hud-moon-boss" data-alive={b.alive ? "true" : "false"}>
-              <img src={b.key === "f" ? "/mooncell/hakuno_f.webp" : "/mooncell/hakuno_m.png"} alt="" draggable="false" />
-              {b.alive && p ? <i style={{ width: `${Math.max(0, Math.min(1, (p.hp || 0) / Math.max(1, p.maxHp || 1))) * 100}%` }} /> : back != null && <b>{back}</b>}
-            </span>
-          );
-        })}
-      </span>
-    </div>
-  );
-}
 // Fodlan: ไอคอนสภาพอากาศของด่าน (server/fodlan.js WEATHER_KINDS)
 const WEATHER_ICON = { storm: "⛈️", miasma: "☠️", tsunami: "🌊", blizzard: "🌨️", aura: "✳️", eos_storm: "⛈️", eos_fog: "🌫️", eos_sand: "🌪️", eos_snow: "🌨️", eos_magnet: "🧲", nt_storm: "🌀", nt_sharks: "🦈", nt_silt: "🟤", nt_eruption: "🌋", nt_quake: "💥", nt_maelstrom: "🌀", nt_cold: "🥶", nt_dark: "🌑" };
-// Road Trip (state.roadtrip — GRID_PLAN §8.8): แทนป้ายภูมิภาค — ภูมิภาค/รอบวน · กม. · HP รถ · น้ำมัน (+ รอบที่รอด/ประตูท้ายตอนสู้บนรถ) — roadtrip/VanStatus.jsx
-//  roadtrip = { rt: state.roadtrip, myTurn } · กลางวัน/กลางคืนตาม rt.night (ไม่ใช่ cycle ของเกมเดิม)
-export function HudTopBar({ night, round, timer, journey, onJourney, onGuide, colony, moon, roadtrip, players, zoom = 1 }) {
-  if (round == null && !journey && !colony && !moon && !roadtrip) return null;
-  const nightNow = roadtrip ? !!roadtrip.rt.night : night;
+export function HudTopBar({ night, round, timer, journey, onJourney, onGuide, zoom = 1 }) {
+  if (round == null && !journey) return null;
   return (
-    <div className="hud-top hud-glass" style={{ "--hud-k": zoom }} data-colony={colony ? (colony.countdown != null ? "boom" : "seal") : undefined} data-roadtrip={roadtrip ? "true" : undefined}>
-      <span className="hud-top-cycle" title={nightNow ? "กลางคืน" : "กลางวัน"}>{nightNow ? <MoonIcon /> : <SunIcon />}</span>
+    <div className="hud-top hud-glass" style={{ "--hud-k": zoom }}>
+      <span className="hud-top-cycle" title={night ? "กลางคืน" : "กลางวัน"}>{night ? <MoonIcon /> : <SunIcon />}</span>
       {round != null && (
         <>
           <span className="hud-top-round"><span className="hud-top-k">รอบที่</span><span className="hud-top-n">{round}</span></span>
           {timer}
         </>
       )}
-      {roadtrip ? (
-        <>
-          <span className="hud-top-div" aria-hidden="true" />
-          <VanStatus rt={roadtrip.rt} myTurn={!!roadtrip.myTurn} />
-        </>
-      ) : colony ? (
-        <>
-          {round != null && <span className="hud-top-div" aria-hidden="true" />}
-          <ColonyChip colony={colony} />
-        </>
-      ) : moon ? (
-        <>
-          {round != null && <span className="hud-top-div" aria-hidden="true" />}
-          <MoonChip moon={moon} round={round} players={players} />
-        </>
-      ) : journey && (
+      {journey && (
         <>
           {round != null && <span className="hud-top-div" aria-hidden="true" />}
           <button type="button" className="hud-top-region" onClick={onJourney} title="ผลของภูมิภาคนี้">

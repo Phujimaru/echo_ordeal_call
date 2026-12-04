@@ -36,9 +36,6 @@ import { rosterAlive, sameSide, sideAlive, sideOf } from "../duo";
 import { announceArenaLand, noteArenaShown, onArenaLandRequest, onArenaLeaveRequest, shouldLandOnMount } from "../journey/arena/arenaLandBus";
 import KateStorm from "../oc/intro/KateStorm";
 import "./boardStage.css";
-import { setRoadtripState } from "./roadtrip/theme";
-import { rtPropAt } from "./roadtrip/props";
-import { rtDefOf } from "./roadtrip/theme";
 import { key, samePos, sizeOfP, boxOfP, onBody, dimOf, isDoubleP, veiledP, fliesP, leashReach, teamOfP, GHOST_ALPHA, reachOf, stepOf, EOS_MOB_RANGE, threatOf, BIG_ART, dirToward, screenDir, HEX_PTS, ICE_DIRS, squareKeys } from "./stage/stageRules";
 import { AttackTags, UpNext } from "./stage/StageBits";
 import useStateDiffFx from "./stage/useStateDiffFx";
@@ -50,15 +47,15 @@ import useTileInfo from "./stage/useTileInfo";
 import { withCard } from "../cardPick";
 
 
-export default function BoardStage({ state, me, onRtSelect, lowQ, vp, pick, onInspect, registerOther, hidden, atkSignal = 0, onAttackables, onOverlay, statusOf }) {
+export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, registerOther, hidden, atkSignal = 0, onAttackables, onOverlay, statusOf }) {
   const phase = state.gameState;
   const map = useMemo(() => Rules.normalizeMap(state.board), [state.board]);
   const mapRef = useRef(map);
   useLayoutEffect(() => { mapRef.current = map; });
   const teamMode = state.gameMode === "duo" || state.gameMode === "trio" || state.gameMode === "eos"; // eos = PVE ทุกคนทีมเดียว
-  // โหมดร่วมมือ (duo/trio/Moon Cell): หมากเพื่อนร่วมทีมมีวงเขียว + ป้าย "ทีม" (ผู้ใช้สั่ง 2026-10-27)
-  const coopMode = teamMode || state.gameMode === "moon";
-  // ร้านบนกระดาน (state.shops — สูงสุด 3 ร้าน · ร้านปกติ 1×1 · พ่อค้าเร่ 2×1 · Colony = แคปซูล 1 ช่อง): ทุกช่องของร้านขวางทาง/ยืนไม่ได้
+  // โหมดร่วมมือ (duo/trio/eos): หมากเพื่อนร่วมทีมมีวงเขียว + ป้าย "ทีม" (ผู้ใช้สั่ง 2026-10-27)
+  const coopMode = teamMode;
+  // ร้านบนกระดาน (state.shops — สูงสุด 3 ร้าน · ร้านปกติ 1×1 · พ่อค้าเร่ 2×1): ทุกช่องของร้านขวางทาง/ยืนไม่ได้
   const shops = useMemo(() => (Array.isArray(state.shops) ? state.shops.filter((sh) => sh && Number.isFinite(sh.x) && Number.isFinite(sh.y)) : []), [state.shops]);
   const shopSig = shops.map((sh) => `${sh.x},${sh.y},${shopDims(sh).join(",")}`).join("|");
   const shopTiles = useMemo(() => {
@@ -79,11 +76,7 @@ export default function BoardStage({ state, me, onRtSelect, lowQ, vp, pick, onIn
     for (const k of shopTiles) b.add(k);
     return b;
   }, [shopTiles, hop]);
-  // Road Trip: กลางวัน/กลางคืนตามระยะทาง (state.roadtrip.night) · ส่ง state.roadtrip ให้ตัววาดกระดาน (theme.setRoadtripState — ภูมิภาค/fx/รถตู้) ทั้งจุดพักและตอนต่อสู้
-  const rtWorld = (state.world === "roadtrip" || state.gameMode === "roadtrip") && !!state.roadtrip;
-  const night = rtWorld ? !!state.roadtrip.night : state.cycle === "night";
-  if (rtWorld) setRoadtripState(state.roadtrip, state.youId, (state.players || []).filter((p) => p.duoOf === state.youId).map((p) => p.id)); // + ตัวที่สองของระบบคู่ = ของเครื่องนี้
-  const rtUnit = rtWorld && me && me.id !== state.youId ? { unitId: me.id } : {}; // จุดพัก: ระบบคู่คุมตัวที่สอง (Game.jsx rtSel)
+  const night = state.cycle === "night";
 
   // ผู้เล่นบนกระดาน (รูปที่ boardRules ใช้)
   const byId = useMemo(() => Object.fromEntries(state.players.map((p) => [p.id, p])), [state.players]);
@@ -250,14 +243,9 @@ export default function BoardStage({ state, me, onRtSelect, lowQ, vp, pick, onIn
   const fdBoard = state.fodlan && state.fodlan.board ? state.fodlan.board : null;
   const fodlanProp = useMemo(() => (fdBoard ? { ...fdBoard, stage: state.fodlan.stage, weather: state.fodlan.weather, vision: state.fodlanVision || null } : null),
     [fdBoard, state.fodlan, state.fodlanVision]);
-  //  + Colony: ป้อมปืนรักษาการณ์ (id "col:turret:i" — server/colony.js strikeTurret) ใช้ทางเดียวกัน
-  const colTurrets = state.colony && Array.isArray(state.colony.turrets) ? state.colony.turrets : null;
-  const fdFoes = useMemo(() => [
-    ...(fdBoard && Array.isArray(fdBoard.objects)
-      ? fdBoard.objects.filter((o) => o && o.strike && Number.isFinite(o.x) && Number.isFinite(o.y)).map((o) => ({ id: o.id, pos: { x: o.x, y: o.y }, alive: true, size: 1, isFodlan: true, name: o.name || "" }))
-      : []),
-    ...(colTurrets || []).map((t) => ({ id: `col:turret:${t.i}`, pos: { x: t.x, y: t.y }, alive: true, size: 1, isFodlan: true, name: "ป้อมปืนรักษาการณ์" })),
-  ], [fdBoard, colTurrets]);
+  const fdFoes = useMemo(() => (fdBoard && Array.isArray(fdBoard.objects)
+    ? fdBoard.objects.filter((o) => o && o.strike && Number.isFinite(o.x) && Number.isFinite(o.y)).map((o) => ({ id: o.id, pos: { x: o.x, y: o.y }, alive: true, size: 1, isFodlan: true, name: o.name || "" }))
+    : []), [fdBoard]);
   const hoverFd = hover && !hoverUnit && !hoverSpike && !hoverCorpse ? fdFoes.find((s) => samePos(s.pos, hover)) || null : null;
   const hasIceSpike = state.players.some((p) => p.character && p.character.id === "ice_spike");
   useEffect(() => { if (hasIceSpike) preloadIceArt(); }, [hasIceSpike]);
@@ -677,7 +665,7 @@ export default function BoardStage({ state, me, onRtSelect, lowQ, vp, pick, onIn
   const finishIceRef = useRef(null); // finishIce ล่าสุด (ประกาศทีหลัง — effect ด้านล่างเรียกผ่านตัวนี้)
   const prevBoard = useRef(state.board || null);
 
-  useStateDiffFx({ autoCam, byId, celineHitAt, dashHold, dashSkip, diegoDeferMs, eosFxSeq, finishIceRef, fxSeq, hitFx, hkPushTo, iceRun, isShadowBusy, later, lawHitAt, look, lowQ, me, phase, prevBoard, prevPlayers, prevPos, prevVit, pushFx, rtWorld, ryougiHitAt, ryougiSlain, seeded, seenAttack, seenDash, setAnimQ, setCinema, setDiegoGhosts, setFaces, setGhost, setGlides, setHold, setIceLv, setShake, setVitHold, setWallHold, state, wallClaim });
+  useStateDiffFx({ autoCam, byId, celineHitAt, dashHold, dashSkip, diegoDeferMs, eosFxSeq, finishIceRef, fxSeq, hitFx, hkPushTo, iceRun, isShadowBusy, later, lawHitAt, look, lowQ, me, phase, prevBoard, prevPlayers, prevPos, prevVit, pushFx, ryougiHitAt, ryougiSlain, seeded, seenAttack, seenDash, setAnimQ, setCinema, setDiegoGhosts, setFaces, setGhost, setGlides, setHold, setIceLv, setShake, setVitHold, setWallHold, state, wallClaim });
 
   const boardRef = useRef(state.board);
   useLayoutEffect(() => { boardRef.current = state.board; });
@@ -694,14 +682,6 @@ export default function BoardStage({ state, me, onRtSelect, lowQ, vp, pick, onIn
   useIceFx({ boardRef, byIdRef, finishIceRef, fxSeq, hitFx, iceRun, iceSeen, isShadowBusy, later, look, lowQ, prevPlayers, pushFx, setAnimQ, setFaces, setIceGhosts, setIceHold, setIceLv, setIceMask, setShake });
 
   useCharSocketFx({ boardRef, byIdRef, celineHitAt, dashSkip, diegoDefer, hitFx, lawHitAt, look, lowQ, mapRef, myIdRef, pendingAttack, prevPlayers, pushFx, ryougiHitAt, ryougiSlain, setDiegoGhosts, setFaces, setGlides, setShake, shadowBusy, timers, wallClaim });
-  // สนาม Colony (GRID_PLAN §8.3): เหตุการณ์ของสนาม → ฉาก 3D ใน BoardCanvas (colony3d.js onEvent) · ค้างไว้ 24 อันล่าสุด (key กันเล่นซ้ำ)
-  const [colonyEvents, setColonyEvents] = useState([]);
-  // หอสังเกตการณ์: เป้าอีเวนต์ของเทิร์น +2 ที่เห็นเฉพาะเรา (me.colony.foresee) รวมเข้าชั้นเตือน (ติดธง foresee — วาดจางกว่า)
-  const myForesee = me && me.colony && Array.isArray(me.colony.foresee) ? me.colony.foresee : null;
-  const colonyView = useMemo(() => (state.colony && myForesee && myForesee.length
-    ? { ...state.colony, tele: [...(state.colony.tele || []), ...myForesee.map((t) => ({ ...t, foresee: true }))] }
-    : state.colony || null), [state.colony, myForesee]);
-  const [colonyHome, setColonyHome] = useState(0); // ปุ่มเป้า (Colony) = กล้องกลับมาที่ตัวเรา
   // สนาม Eos (GRID_PLAN §8.6): กล้อง RTS — Space / ปุ่มเป้า = กลับมาที่ตัวเรา
   const eosRts = state.world === "eos";
   const [camHome, setCamHome] = useState(0);
@@ -726,31 +706,6 @@ export default function BoardStage({ state, me, onRtSelect, lowQ, vp, pick, onIn
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [eosRts, goHome]);
-  const [colonyAway, setColonyAway] = useState(false); // กล้อง Colony ออกห่างตัวเรา → ปุ่มกลับที่หมาก (หกเหลี่ยมรูปตัวเรา)
-  useEffect(() => {
-    let seq = 0;
-    const kinds = ["colonyScene", "colonySeal", "colonyBoom", "colonyJump", "colonyLift", "colonyBelt", "colonyWarp", "colonyTurret", "colonyTurretHit"];
-    // ตายตอนปิดผนึก/ระเบิด (event มาก่อน state): ค้างร่างไว้ (ระบบร่างค้างเดียวกับดิเอโก้) จนม่านเหล็กปิด/แฟลช แล้วค่อยระเบิดตกรอบ
-    const DEATH_AT = { colonySeal: 2300, colonyBoom: 2600 };
-    const holdDead = (kind, data) => {
-      const ms = DEATH_AT[kind], ids = data && Array.isArray(data.dead) ? data.dead : [];
-      if (!ms || !ids.length) return;
-      const t0 = performance.now(), add = {};
-      for (const id of ids) { const p = byIdRef.current[id]; if (p && p.pos) { add[id] = { ...p }; diegoDefer.current[id] = Math.max(diegoDefer.current[id] || 0, t0 + ms); } }
-      if (!Object.keys(add).length) return;
-      setDiegoGhosts((g) => ({ ...g, ...add }));
-      for (const id of Object.keys(add)) timers.current.push(setTimeout(() => setDiegoGhosts((g) => { if (!g[id]) return g; const n = { ...g }; delete n[id]; return n; }), ms + 1500));
-    };
-    // กระโดดผ่านแกน / ลิฟต์ = ย้ายตำแหน่งตรงๆ (ไม่ใช่การเดิน) → จบฉากแล้วโฟกัสกล้องไปจุดลง (ไม่งั้นกล้องกลับไปค้างที่จุดเดิม)
-    const LAND_AT = { colonyJump: 1000, colonyLift: 900, colonyWarp: 900, colonyBelt: 700 };
-    const followLand = (kind, data) => {
-      const ms = LAND_AT[kind], to = data && (data.to || (Array.isArray(data.path) && data.path[data.path.length - 1]));
-      if (ms && to && Number.isFinite(to.x) && Number.isFinite(to.y)) timers.current.push(setTimeout(() => look(to), ms));
-    };
-    const handlers = kinds.map((kind) => [kind, (data) => { holdDead(kind, data); followLand(kind, data); setColonyEvents((l) => [...l.slice(-23), { key: `${Date.now()}-${++seq}`, kind, data }]); }]);
-    for (const [k, fn] of handlers) socket.on(k, fn);
-    return () => { for (const [k, fn] of handlers) socket.off(k, fn); };
-  }, [look]);
 
   // เดินแล้วตีต่อ: รอแอนิเมชันเดินจบก่อนค่อยสั่งตี (pendingAttack ประกาศไว้ข้างบน — onClockWalk ใช้ด้วย)
   const animRef = useRef(null);
@@ -1000,8 +955,6 @@ export default function BoardStage({ state, me, onRtSelect, lowQ, vp, pick, onIn
     if (cp) { onTileClick(cp.x, cp.y); return; } // ร่าง = ช่องธรรมดา (เลือกช่อง/เดิน)
     const p = byId[id];
     if (!p) return;
-    // Road Trip จุดพัก: กดตัวเองอีกตัว (ระบบคู่) = เลือกคุมตัวนั้น — นอกตาเดินไม่มีกระจกเงา (QA 2026-11-14)
-    if (rtWorld && state.roadtrip.phase === "stop" && !pick && onRtSelect && p.id !== me?.id && (p.id === state.youId || p.duoOf === state.youId) && p.alive && p.pos) { clickSound(); onRtSelect(p.id); return; }
     // คนคนละชั้นมิติ = กดตัวไม่ได้ (คลิก = คลิกช่องใต้ภาพโปร่ง — ชั้นเราเดินไปยืนช่องนั้นได้)
     if (!sameDim(p)) { const t = hover && onBody(p, hover) ? hover : p.pos; if (t) onTileClick(t.x, t.y); return; }
     if (pick) {
@@ -1020,17 +973,6 @@ export default function BoardStage({ state, me, onRtSelect, lowQ, vp, pick, onIn
   };
   const onTileClick = (x, y) => {
     const k = key(x, y);
-    // Road Trip จุดพัก: เดินอิสระ (rt:walk) · คลิกวัตถุที่มีกิจกรรม = rt:act (server เดินไปช่องเล่นให้ — มินิมาร์ท/สำนักงาน = เปิดร้าน fx "shop" → Game.jsx)
-    if (rtWorld && state.roadtrip.phase === "stop" && !pick) {
-      const pr = rtPropAt(state.board && state.board.area, x, y);
-      if (pr && !pr.spot) return;
-      clickSound();
-      // รถตู้ที่จอด = กล่องเก็บของกลาง (ผู้ใช้สั่ง 2026-11-14): server เดินไปติดรถแล้วเปิดกระเป๋า + กล่องรถ (fx stash)
-      const vb = !pr ? (rtDefOf(state.board && state.board.area) || {}).vanBlock : null;
-      if (vb && x >= vb.x0 && x <= vb.x1 && y >= vb.y0 && y <= vb.y1) { socket.emit("rt:act", { id: "van", ...rtUnit }); return; }
-      if (pr) socket.emit("rt:act", { id: pr.id, ...rtUnit }); else socket.emit("rt:walk", { x, y, ...rtUnit });
-      return;
-    }
     if (pick) {
       if (pick.kind === "tile") { pickTileAt(x, y); return; }
       if (pick.kind === "aoe" && pickInfo && pickInfo.aoe.includes(k)) { clickSound(); pick.onConfirm(); }
@@ -1070,27 +1012,6 @@ export default function BoardStage({ state, me, onRtSelect, lowQ, vp, pick, onIn
   //  W A S D อ่านจากตำแหน่งปุ่ม (e.code) — แป้นภาษาไทยก็ใช้ได้ · กดแล้วตัวละครก้าวทันที 1 ช่องตามทิศบนจอ (ไม่มีเส้นนำทาง)
   //  ไปได้ทุกช่องที่อยู่ในระยะเดินจากจุดเริ่มตา (server ตรวจซ้ำ — move { step: true }) · ใช้สกิล/ไอเทม/ซื้อ/ตีแล้ว = ล็อก
   const stepSent = useRef(null); // ก้าวที่ส่งไปแล้วแต่ state ยังไม่กลับมา (กันส่งซ้ำจากตำแหน่งเก่า)
-  // Road Trip จุดพัก (ไม่มีตาเดิน — ผู้ใช้แจ้ง 2026-11-14 "เดินด้วย WASD ไม่ได้"): ก้าวทีละช่องผ่าน rt:walk (server เช็คช่องว่าง/ทางผ่าน)
-  const rtStopWalk = rtWorld && state.roadtrip.phase === "stop" && !!me && me.alive && !!me.pos;
-  useEffect(() => {
-    if (!rtStopWalk || pick) return undefined;
-    const onKey = (e) => {
-      if (e.ctrlKey || e.metaKey || e.altKey || (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))) return;
-      if (document.querySelector('.rt-scrim, .shs-veil, .bag-veil, [aria-modal="true"]')) return; // หน้าอู่/ร้าน/กระเป๋าเปิดอยู่ = ไม่เดิน (QA 2026-11-14 — กด S ในหน้าอู่แล้วตัวเดินออกจนปุ่มอัปเกรดใช้ไม่ได้)
-      const dir = screenDir(rotation, e.code, me.pos);
-      if (!dir) return;
-      e.preventDefault();
-      const sent = stepSent.current;
-      if (sent && (samePos(me.pos, sent.to) || performance.now() - sent.t > 400)) stepSent.current = null;
-      if (stepSent.current) return;
-      const to = { x: me.pos.x + dir.x, y: me.pos.y + dir.y };
-      stepSent.current = { to, t: performance.now() };
-      look(to);
-      socket.emit("rt:walk", { x: to.x, y: to.y, ...rtUnit });
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [rtStopWalk, pick, me, rotation, look]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!myTurn || pick || fcId) return undefined;
     const onKey = (e) => {
@@ -1148,7 +1069,7 @@ export default function BoardStage({ state, me, onRtSelect, lowQ, vp, pick, onIn
     return () => el.removeEventListener("wheel", onWheel, { capture: true });
   }, [wallMode, dirPick, flipWall]);
 
-  const { tallTiles, tileInfo } = useTileInfo({ board, celFlora, hover, map, rtWorld, shops, spikeList, state });
+  const { tallTiles, tileInfo } = useTileInfo({ board, celFlora, hover, map, shops, spikeList, state });
 
   // ---------- เปลี่ยนภูมิภาค: กระดานเดิมซูมออก (ลอยขึ้นไปหาลูกโลก) → รอฉาก RegionTravel ชนผิวโลก → กระดานใหม่ซูมเข้า ----------
   //  เริ่มแมตช์ (ต่อจาก MatchIntro) ก็ซูมเข้า · mount ใหม่ในภูมิภาคเดิม (หลังคัตซีน) ไม่เล่นซ้ำ — ดู journey/arena/arenaLandBus.js
@@ -1273,11 +1194,10 @@ export default function BoardStage({ state, me, onRtSelect, lowQ, vp, pick, onIn
   }, [tileInfo, orderSig, orderLow, orderDx, state.actorId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // สนาม Eos: แผงแต้ม/เสามุมขวาบน (EosScoreboard — พับ/กางได้) อยู่ที่เดียวกับคิวคนถัดไป → คิวลงไปอยู่ใต้แผง (ผู้ใช้แจ้ง 2026-11-12 ซ้อนบังกัน)
-  //  Road Trip: ปุ่ม "?" คู่มือ (roadtrip/RtGuideButton .rtg-btn) อยู่ใต้แถวปุ่มระบบมุมขวาบนตลอดทริป → คิวลงไปใต้ปุ่ม (ผู้ใช้แจ้ง 2026-11-15 ปุ่มทับลำดับ)
   const [queueTop, setQueueTop] = useState(0);
   useEffect(() => {
     const upd = () => {
-      const el = document.querySelector(".eos-score") || document.querySelector(".rtg-btn"), root = rootRef.current;
+      const el = document.querySelector(".eos-score"), root = rootRef.current;
       const r = el ? el.getBoundingClientRect() : null;
       const rt = root ? root.getBoundingClientRect() : null;
       const v = r && r.height > 0 && rt ? Math.round(Math.min(r.bottom - rt.top + 10, rt.height - 250)) : 0; // แผงกางยาว = ไม่ดันคิวตกจอ
@@ -1313,18 +1233,12 @@ export default function BoardStage({ state, me, onRtSelect, lowQ, vp, pick, onIn
         ice={iceProp}
         storms={state.board ? state.board.storms : null}
         elemFields={state.board ? state.board.elemFields : null}
-        colony={colonyView}
-        roadtrip={(state.world === "roadtrip" || state.gameMode === "roadtrip") && state.roadtrip && state.roadtrip.phase === "combat" && !(state.oberonField && state.oberonField.on) ? state.roadtrip : null /* สนธยายามค่ำคืน = กระดาน 2D ของสนาม ไม่ใช่ถนน 3D */}
-        moon={state.moon || null}
         fodlan={fodlanProp}
-        colonyEvents={colonyEvents}
-        colonyHome={colonyHome}
         rts={eosRts}
         camHome={camHome}
         selfPos={eosRts && me && me.alive !== false ? me.pos : null}
         selfFollow={eosRts ? myTurn : undefined}
         onYawSettle={eosRts ? setRotation : undefined}
-        onColonyAway={setColonyAway}
         songs={songs}
         grays={grays}
         gils={gils}
@@ -1393,16 +1307,6 @@ export default function BoardStage({ state, me, onRtSelect, lowQ, vp, pick, onIn
         <button type="button" className="bs-cancel" onClick={() => { clickSound(); pick.onCancel(); }}>✕ ยกเลิก</button>
       )}
 
-      {/* Colony: กล้องออกห่างตัวเรา → ปุ่มกลับที่หมาก (รูปตัวเรา · กด = กล้องกลับ เหมือน Space) */}
-      {state.colony && colonyAway && me && me.alive !== false && (
-        <button type="button" className="bs-home" title="กลับที่ตัวเรา (Space)" style={{ "--c": me.color || "#3B82C4" }}
-          onClick={() => { clickSound(); setColonyHome((n) => n + 1); }}>
-          <svg className="bs-home-hex" viewBox="0 0 100 114" aria-hidden="true"><polygon points={HEX_PTS} /></svg>
-          {me.img && <img src={me.img} alt="" style={faceStyle(me)} onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} />}
-          <svg className="bs-home-aim" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5" /><circle cx="12" cy="12" r="1.6" /><path d="M12 2.5 V6 M12 18 V21.5 M2.5 12 H6 M18 12 H21.5" /></svg>
-        </button>
-      )}
-
       {/* มุมขวาบน (จัดใหม่ 2026-11-14 · ผู้ใช้ยืนยันแบบร่าง .claude/plans/element-ui.html): แถวเดียวกับปุ่มระบบ (VolumeControl)
           กลุ่มกล้อง (หมุน · ซูม · มุมมอง · กลับที่ตัวเรา) · กลุ่มข้อมูลกระดาน (ระยะอันตราย · ตารางปฏิกิริยาธาตุ) */}
       <div className="bs-tools">
@@ -1420,8 +1324,8 @@ export default function BoardStage({ state, me, onRtSelect, lowQ, vp, pick, onIn
               ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18 L9 7 H15 L19 18 Z" /><path d="M7 13 H17 M12 7 V18" /></svg>
               : <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" /><path d="M4 12 H20 M12 4 V20" /></svg>}
           </button>
-          {(state.colony || eosRts) && (
-            <button type="button" className="bs-tool bs-view" title="กลับที่ตัวเรา (Space)" onClick={() => { clickSound(); if (eosRts) goHome(); else setColonyHome((n) => n + 1); }}>
+          {eosRts && (
+            <button type="button" className="bs-tool bs-view" title="กลับที่ตัวเรา (Space)" onClick={() => { clickSound(); goHome(); }}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5" /><circle cx="12" cy="12" r="1.6" /><path d="M12 2.5 V6 M12 18 V21.5 M2.5 12 H6 M18 12 H21.5" /></svg>
             </button>
           )}

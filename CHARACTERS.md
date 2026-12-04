@@ -58,4 +58,4 @@
 
 - นกหวีดอัญเชิญมนต์อสูรเทพ (ช่องพิเศษที่ 6 ของกระเป๋าทุกคน · `server/whistle.js` · GAME_SYSTEM §39)
 - การเดินทาง 7 ภูมิภาค
-- โหมดเหลือ ffa / duo / trio + **Moon Cell (Raid Boss — `server/moonCell.js` · GRID_PLAN §8.4 · ฮาคุโนะ 2 ตัวคุมโดย AI)** + **สนาม Eos = PVE ร่วมมือ (`gameMode "eos"` · มอนเป็นยูนิตที่ถูกเรียก · ระบบรอบสอง `server/fodlan/eosEvents.js` · รอบสาม `server/fodlan/eosExtra.js` · GRID_PLAN §8.6)**
+- โหมดเหลือ ffa / duo / trio + **สนาม Eos = PVE ร่วมมือ (`gameMode "eos"` · มอนเป็นยูนิตที่ถูกเรียก · ระบบรอบสอง `server/fodlan/eosEvents.js` · รอบสาม `server/fodlan/eosExtra.js` · GRID_PLAN §8.6)**

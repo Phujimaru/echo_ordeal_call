@@ -17,6 +17,7 @@ const path = require("path");
 const { buildManifest, encodePath } = require("../media");
 const { R2_PUBLIC_URL } = require("../config");
 const MEDIA_DIRS = require("../../server/mediaDirs");
+const Retired = require("../../server/retiredMedia");
 
 const args = new Set(process.argv.slice(2));
 const DRY = args.has("--dry-run");
@@ -49,9 +50,10 @@ async function fetchPublic(key) {
   return res.text();
 }
 
-// รายชื่อไฟล์สื่อบน R2 ที่ไม่อยู่ใน manifest (เฉพาะโฟลเดอร์สื่อ — โฟลเดอร์อื่นใน bucket ไม่แตะ)
+// รายชื่อไฟล์สื่อบน R2 ที่ไม่อยู่ใน manifest (เฉพาะโฟลเดอร์สื่อ + โฟลเดอร์ที่ถอดแล้ว — โฟลเดอร์อื่นใน bucket ไม่แตะ)
 async function staleMedia(r2, manifest) {
-  const keys = (await Promise.all(MEDIA_DIRS.map((d) => r2.list(`${d}/`)))).flat();
+  // + โฟลเดอร์ที่ถอดทั้งโฟลเดอร์ (server/retiredMedia.js — Colony/Road Trip/Moon Cell) ไล่ลบด้วย
+  const keys = (await Promise.all([...MEDIA_DIRS, ...Retired.dirs].map((d) => r2.list(`${d}/`)))).flat();
   const stale = keys.filter((k) => !manifest.files["/" + k]);
   console.log(`• ไฟล์สื่อบน R2 ที่ไม่ใช้แล้ว (จะลบ): ${stale.length} ไฟล์`);
   for (const k of stale.slice(0, 30)) console.log(`    - ${k}`);
@@ -143,7 +145,7 @@ function readLatestYml(text) {
   console.log(`ECHO ${version} — ปล่อยขึ้น R2${DRY ? " (dry-run: ไม่อัปจริง)" : ""}\n`);
 
   if (PRUNE_ONLY) {
-    const manifest = await buildManifest(publicDir, MEDIA_DIRS);
+    const manifest = await buildManifest(publicDir, MEDIA_DIRS, Retired.isRetired);
     const r2 = r2Client();
     const stale = await staleMedia(r2, manifest);
     if (DRY || !stale.length) return console.log(DRY ? "\ndry-run จบ — ยังไม่ได้ลบอะไร" : "ไม่มีอะไรต้องลบ");
@@ -158,7 +160,7 @@ function readLatestYml(text) {
   if (releasedVersion === version) fail(`เวอร์ชัน ${version} ปล่อยไปแล้ว — แก้ "version" ใน desktop/package.json ก่อน (เช่น 5.0.1)`);
 
   // 1) manifest ไฟล์สื่อจาก client/public
-  const manifest = await buildManifest(publicDir, MEDIA_DIRS);
+  const manifest = await buildManifest(publicDir, MEDIA_DIRS, Retired.isRetired);
   // --keep-remote=roadtrip,… : โฟลเดอร์ที่ในเครื่องเป็นไฟล์ดิบ (ตัวที่ประมวลผลแล้วอยู่บน R2 เท่านั้น) → ใช้รายการจาก manifest บน R2 ตามเดิม ไม่อัปทับ
   const keepRemote = [...args].filter((a) => a.startsWith("--keep-remote=")).flatMap((a) => a.slice(14).split(",")).filter(Boolean);
   if (keepRemote.length) {

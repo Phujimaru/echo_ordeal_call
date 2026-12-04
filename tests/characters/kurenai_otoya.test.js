@@ -71,8 +71,6 @@ test('ข้อมูล: ยาก · เดิน 4 ประชิด · 2 / 
   assert.equal(genderOf({ characterId: 'emiliko' }), 'f');
   assert.equal(genderOf({ characterId: 'ice_spike' }), 'n');
   assert.equal(genderOf({ characterId: 'kira' }), 'm');
-  assert.equal(genderOf({ characterId: 'kishinami_hakuno', summon: { moon: 'f' } }), 'f');
-  assert.equal(genderOf({ characterId: 'moon_cell', summon: { moon: 'cell' } }), 'n');
 });
 
 test('ปากหวาน: ฟื้น 1 + จำนวนตัวละครหญิง (ทุกฝ่าย) สูงสุด 3 · คูลดาวน์ 2 · เลือดเต็มกดไม่ได้', () => {

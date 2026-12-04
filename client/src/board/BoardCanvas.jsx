@@ -72,12 +72,6 @@
 //               fx val* ซ่อน/ตัด/บีบ/เจาะรูหมากเอง (valentineMod) · ตัวเหมือนวิ่ง (valentinePose)
 //   dimView     "par" | "veil" | null — ชั้นมิติของตัวที่เราคุม: โลกคู่ขนาน / มองจากมิติหลบสายตา (ค่อยๆ เปลี่ยน 600ms)
 //   storms      state.board.storms [{ x0, y0, x1, y1, owner, left }] — ม่านแดง (ระบำเขม่า · เคท) วาดค้าง/กลืนพื้นที่/จางหาย — sootStorm.js
-//   colony      state.colony (สนาม Colony — map.wrap) → ฉาก 3D (colony3d.js) ใต้แคนวาสนี้ + ตัวฉายภาพทรงกระบอก (boardGeo.setCustomProjection)
-//               กล้อง 3D แทนกล้องเอียง: rotation = หมุน 90° · zoom = ระยะ · view "top" = ก้มสุด · focus = ตามตัวเมื่อหลุดจอ · ลากซ้าย = หมุนรอบ 360°/ก้มเงย · ลากขวา/Shift/ลูกศร = เลื่อน · ล้อ = ซูม · Space = กลับที่ตัวเรา
-//   roadtrip    state.roadtrip ตอนต่อสู้ (phase combat) → ฉากถนน/รถตู้ 3D (roadtrip/road3d.js createRoadUnderlay) ใต้แคนวาสนี้ · ตัวฉายภาพพื้นเรียบ (ช่องในรถตู้ยกสูงเท่าพื้นรถ) · null = กระดานปกติ
-//   onColonyAway(bool)  กล้อง Colony ออกห่างจากตัวเรา (อิสระ/หมากหลุดจอ) เปลี่ยน → แจ้ง (ปุ่มกลับที่หมาก)
-//   colonyHome  ตัวเลขใดๆ — เปลี่ยนค่า = กล้อง Colony กลับมาที่ตัวเรา (ปุ่มเป้าใน BoardStage)
-//   colonyEvents [{ key, kind, data }] — boardFx ของ Colony (colonyScene/colonySeal/colonyBoom/colonyJump/colonyLift) เล่นเมื่อเห็น key ใหม่
 //  ขนาด: เต็มกล่องแม่ (ResizeObserver) · devicePixelRatio สูงสุด 2 (lowQ = 1)
 //  พิกัด DOM ↔ กระดาน ภายนอก: tileCenter(x, y, z) (ตรรกะ ณ กล้องที่วาดล่าสุด) → computeView(w, h, cam) — cam อยู่ภายในคอมโพเนนต์นี้
 //   ป้ายที่ต้องเกาะช่องให้วาดในแคนวาสแทน (เช่นป้ายร้าน)
@@ -125,11 +119,7 @@ function dimLayersOf(st, kind, now) {
 }
 // ช่อง (x, y) อยู่ในตัวของ u ไหม (ตัวใหญ่ = size × size ช่อง นับจากมุมบนซ้าย)
 const onBody = (u, x, y) => x >= u.x && x < u.x + Math.max(1, u.size | 0) && y >= u.y && y < u.y + Math.max(1, u.size | 0);
-import { P as projectZ, PITCH_BIRD, PITCH_LOW, PITCH_NORMAL, PV, setPitch, setCustomProjection, customProjection, setViewCenter } from "./boardGeo";
-import { createColonyView } from "./colony3d";
-import { createRoadUnderlay } from "../roadtrip/road3d";
-import { setRtMobRun } from "./roadtrip/mobArt";
-import { rtBusy } from "./roadtrip/rtTimeline";
+import { P as projectZ, PITCH_BIRD, PITCH_LOW, PITCH_NORMAL, PV, setPitch, setViewCenter } from "./boardGeo";
 import { setEosFast } from "./fodlan/stage6";
 import { groundGLReady } from "./groundGL";
 
@@ -238,7 +228,6 @@ function validAnim(a) {
 export default function BoardCanvas(props) {
   const wrapRef = useRef(null);
   const cvRef = useRef(null);
-  const glRef = useRef(null); // สนาม Colony: แคนวาส WebGL ใต้ชั้น 2D
   const propsRef = useRef(props);
   // สถานะภายในทั้งหมดอยู่ใน ref เดียว — ลูป rAF อ่านค่าล่าสุดโดยไม่ต้องเริ่มใหม่
   const S = useRef(null);
@@ -292,9 +281,7 @@ export default function BoardCanvas(props) {
       //  (ผู้ใช้ 2026-11-09 "เกมกระตุกตลอดเวลา": วาดทั้งกระดานใหม่ทุกเฟรมแม้ไม่มีอะไรเปลี่ยน — ลดงานครึ่งหนึ่งในเวลาส่วนใหญ่ของเกม)
       const hovKey = st.hover ? `${st.hover.x},${st.hover.y}` : "";
       const busyNow = p !== st.busyProps || hovKey !== st.busyHov || !!st.camAnim || !!st.drag || st.keys.size > 0
-        || st.fxActive.length > 0 || (st.anim && !st.anim.done) || st.turnFrom !== st.turnTo || !!p.cinema || !!(p.glides && Object.keys(p.glides).length)
-        || rtBusy(now) // Road Trip: ฉากมอน/ท่าบอสกำลังเล่น (rtTimeline)
-        || !!(st.cv3 && st.cv3.busy && st.cv3.busy()); // Road Trip 3D: ถนนกำลังเลื่อน/กล้องหมุน/ซูม = วาดเต็ม 60
+        || st.fxActive.length > 0 || (st.anim && !st.anim.done) || st.turnFrom !== st.turnTo || !!p.cinema || !!(p.glides && Object.keys(p.glides).length);
       st.busyProps = p; st.busyHov = hovKey;
       if (busyNow) st.busyUntil = now + BUSY_HOLD;
       const idle = now > (st.busyUntil || 0);
@@ -312,50 +299,16 @@ export default function BoardCanvas(props) {
         if (sig !== st.sig || !st.info) { st.sig = sig; st.info = prepareMap(p.map); }
       }
       const info = st.info;
-      // --- สนาม Colony: ฉาก 3D + ตัวฉายภาพทรงกระบอก (ไม่ใช่ Colony = คืนกล้องเอียงปกติ)
-      const colony = !!(p.colony && p.map && p.map.wrap);
-      // Road Trip ตอนต่อสู้ (p.roadtrip = state.roadtrip): ฉากถนน 3D ใต้กระดาน (roadtrip/road3d.js) — ใช้ช่อง st.cv3 เดียวกับ Colony (API เดียวกัน · isRoad)
-      const road3 = !colony && !!(p.roadtrip && p.map);
-      const want3 = colony ? "colony" : road3 ? "road" : null;
-      if (st.cv3 && st.cv3Kind !== want3) { st.cv3.dispose(); st.cv3 = null; setCustomProjection(null); }
-      // WebGL context หาย (การ์ดจอรีเซ็ต / เบราว์เซอร์ทิ้ง context เก่าเมื่อหน้าเปิด WebGL หลายตัว) = ทิ้งฉาก 3D แล้วสร้างใหม่บนแคนวาสใหม่
-      //  เดิมไม่ฟัง webglcontextlost เลย → ฉากถนนใต้กระดานหายเป็นจอว่าง (ผู้ใช้แจ้ง 2026-11-15 "จอขาว") จนกว่าจะออกจากกระดาน
-      if (st.cv3 && st.cv3Lost) {
-        try { st.cv3.dispose(); } catch { /* context หายไปแล้ว */ }
-        st.cv3 = null; st.cv3Lost = false; setCustomProjection(null);
-        if (glRef.current) glRef.current.__lost = true;
-      }
-      if (want3 && !st.cv3 && glRef.current && !(st.cv3Retry && now < st.cv3Retry)) {
-        // แคนวาสที่ context ถูกปล่อยไปแล้ว (ออกจากกระดานก่อนหน้า / StrictMode) หรือ context หาย = เปลี่ยนเป็นแคนวาสใหม่ก่อนสร้าง
-        //  (หน้าเดียวมี WebGL หลายตัว: ฉากขับที่ซ่อนค้างไว้ · รถตู้สไปรต์ · ฉากนี้ — context เก่าที่ค้างไม่คืน = เบราว์เซอร์ทิ้งตัวเก่าสุด)
-        const freshGl = () => { const old = glRef.current, c = old.cloneNode(false); old.replaceWith(c); glRef.current = c; return c; };
-        if (glRef.current.__lost) freshGl();
-        const make = () => (want3 === "colony" ? createColonyView(glRef.current, { lowQ }) : createRoadUnderlay(glRef.current, { lowQ }));
-        try { st.cv3 = make(); st.cv3Kind = want3; st.cv3Retry = 0; }
-        catch (err) {
-          console.error(want3 === "colony" ? "colony3d" : "road3d", err); st.cv3 = null;
-          try { freshGl(); st.cv3 = make(); st.cv3Kind = want3; st.cv3Retry = 0; } // ลองอีกครั้งบนแคนวาสใหม่
-          catch (err2) { console.error("3d retry", err2); st.cv3 = null; st.cv3Retry = now + 2000; }
-        }
-        if (st.cv3 && glRef.current && !glRef.current.__lossHook) {
-          const c = glRef.current;
-          c.__lossHook = true;
-          c.addEventListener("webglcontextlost", (e) => { e.preventDefault(); if (glRef.current === c) st.cv3Lost = true; });
-        }
-      }
-      if (import.meta.env.DEV && st.cv3) window[want3 === "road" ? "__road3d" : "__colony3d"] = st.cv3; // dev (เฉพาะแคนวาสที่เป็น Colony — แคนวาสอื่นในหน้าไม่ทับเป็น null): เรียกฉากซ้ำจาก console (__colony3d.onEvent("colonyBoom", { dead: [] }))
-      if (!st.cv3 && customProjection()) setCustomProjection(null);
-      if (glRef.current) glRef.current.style.display = st.cv3 ? "block" : "none";
       // --- ขนาด + ชั้นนิ่ง
       const dpr = Math.min(lowQ ? 1 : 2, window.devicePixelRatio || 1);
       const { w, h } = st.size;
       const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
       if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
       // เฟรมปกติ (ชั้นอบใช้อันนี้เสมอ) · กล้อง RTS (สนาม Eos): ถอยเฟรมออก (z 0.62) ให้ชั้นอบครอบเลยขอบกระดาน — ยืนชิดขอบแผนที่แล้วตัวเรายังอยู่กลางจอได้
-      const base = p.rts && !st.cv3 ? computeView(w, h, { z: RTS_BASE_Z, cx: LW / 2, cy: LH / 2 }) : computeView(w, h);
+      const base = p.rts ? computeView(w, h, { z: RTS_BASE_Z, cx: LW / 2, cy: LH / 2 }) : computeView(w, h);
       st.base = base;
       // --- มุมมอง (หมุนนุ่มๆ ไปทางที่สั้นกว่า)
-      const target = st.cv3 ? 0 : normRot(p.rotation); // Colony: หมุนมุมมองด้วยกล้อง 3D แทน
+      const target = normRot(p.rotation);
       if (st.rotTarget === null) { st.rotTarget = target; st.turn = st.turnFrom = st.turnTo = target; }
       else if (target !== st.rotTarget) {
         // มุมใกล้: จำจุดบนกระดานที่อยู่กลางส่วนที่มองเห็น แล้วหมุนรอบจุดนั้น
@@ -368,7 +321,7 @@ export default function BoardCanvas(props) {
           // กล้อง RTS (สนาม Eos): Q/E หมุนรอบจุดที่กล้องมองอยู่ (ปกติ = ตัวเรา) และย้ายศูนย์กลางมุมมองไปที่จุดนั้นด้วย
           //  ผู้ใช้แจ้ง 2026-11-10 "หมุน 4 ทิศ ขยาย/หด และเอียงไม่เท่ากันสักมุม": เดิมมุมมองหมุนรอบตัวเรา/กลางแผนที่ แต่กล้องมองอีกจุด
           //  (เลื่อนกล้องออก / ผู้ชมไม่มีหมาก) → จุดที่มองเข้าใกล้/ห่างกล้องต่างกันแต่ละทิศ · ตอนนี้จุดที่มองอยู่ที่ศูนย์กลางเสมอ = ทุกทิศเท่ากัน
-          if (p.rts && !st.cv3) {
+          if (p.rts) {
             const ge = unproject(st.cam.cx, st.cam.cy - 50 / (st.cam.z * RTS_BASE_Z));
             const sp = p.selfPos && Number.isFinite(p.selfPos.x) ? { x: p.selfPos.x + 0.5, y: p.selfPos.y + 0.5 } : null;
             const pt = ge ? { x: cl(ge.x, info.cols), y: cl(ge.y, info.rows) } : sp || st.pivot;
@@ -391,7 +344,7 @@ export default function BoardCanvas(props) {
       // กล้อง RTS (สนาม Eos — ผู้ใช้สั่ง 2026-11-09): ค้าง Q/E = หมุนนุ่มต่อเนื่องทุกองศารอบตัวเรา (ไม่กระตุกทีละ 90°)
       const yawDt = st.yawT ? Math.min(50, now - st.yawT) : 0;
       st.yawT = st.yaw ? now : 0;
-      if (p.rts && !st.cv3 && st.yaw && !turning) {
+      if (p.rts && st.yaw && !turning) {
         st.turn = (((st.turn + st.yaw * YAW_SPEED * yawDt / 1000) % 4) + 4) % 4;
         st.turnFrom = st.turnTo = st.turn;
         turning = true; // วาดสด (ไม่อบ) ระหว่างหมุน
@@ -404,7 +357,7 @@ export default function BoardCanvas(props) {
         if (typeof p.onYawSettle === "function") p.onYawSettle(st.rotTarget);
       }
       // --- มุมกล้อง: มองจากด้านบน = 90° (ชั้นอบแยกตามมุม)
-      const pitch = p.view === "top" && !st.cv3 ? PITCH_BIRD : p.rts && !st.cv3 ? PITCH_LOW : PITCH_NORMAL;
+      const pitch = p.view === "top" ? PITCH_BIRD : p.rts ? PITCH_LOW : PITCH_NORMAL;
       if (pitch !== st.pitch) {
         // เปลี่ยนมุมมอง: กล้องมุมใกล้คงจุดกลางบนกระดานไว้ (ตำแหน่งบนจอเปลี่ยนตามมุม)
         const was = st.pitch;
@@ -419,7 +372,7 @@ export default function BoardCanvas(props) {
       setPitch(pitch);
       // กล้อง RTS (สนาม Eos): จุดหมุนของมุมมอง = ตัวเรา (ไม่ใช่กลางกระดาน) — หมุนแล้วตัวเราไม่เข้าใกล้/ห่างกล้อง ขนาดคงที่
       //  ตัวเราเดินไปช่องใหม่ = จุดหมุนเลื่อนตามนุ่มๆ (FOCUS_MS)
-      if (p.rts && !st.cv3) {
+      if (p.rts) {
         // ศูนย์กลางมุมมอง = จุดที่หมุนรอบล่าสุด (vcLock — ค้างจนตัวเราเดิน/กดกลับที่ตัวเรา) · ไม่งั้น = ตัวเรา
         const tgt = st.vcLock || (p.selfPos && Number.isFinite(p.selfPos.x) ? { x: p.selfPos.x + 0.5, y: p.selfPos.y + 0.5 } : st.vcTo || { x: info.cols / 2, y: info.rows / 2 });
         if (!st.vcTo || tgt.x !== st.vcTo.x || tgt.y !== st.vcTo.y) {
@@ -443,9 +396,9 @@ export default function BoardCanvas(props) {
         st.camAnim = { from: { ...st.cam }, to, t0: now, dur };
       };
       const focusPt = (f) => (f && Number.isFinite(f.x) && Number.isFinite(f.y) ? project(f.x + 0.5, f.y + 0.5) : null);
-      const zl = st.cv3 ? 0 : clampZoom(p.zoom); // Colony: ซูมด้วยกล้อง 3D (กล้อง 2D อยู่กับที่)
+      const zl = clampZoom(p.zoom);
       // กล้อง RTS ของแผนที่ใหญ่ (p.rts — สนาม Eos · GRID_PLAN §8.6): จออยู่ในแผนที่ตลอด (ไม่เห็นขอบ) · ซูมต่อเนื่อง · ลาก/ชิดขอบจอ/ลูกศร = เลื่อนได้ทุกระดับ
-      const rts = !!p.rts && !st.cv3;
+      const rts = !!p.rts;
       const rr = rts ? rtsZoomRange(info, base, pitch === PITCH_BIRD) : null;
       st.rts = rts; st.rtsRange = rr;
       if (import.meta.env.DEV && rts) window.__eosCam = { cam: st.cam, rr, zl: p.zoom, turn: st.turn, vc: st.vc, pitch, eye: PV(0, 0), tile: (() => { const q0 = PV(-0.5, 0), q1 = PV(0.5, 0), q2 = PV(0, -0.5), q3 = PV(0, 0.5); return [q1[0] - q0[0], q3[1] - q2[1]]; })() }; // dev: ดูระดับซูม/มุมกล้อง RTS (ขนาดช่องที่ตัวเรา กว้าง × ลึก)
@@ -454,7 +407,7 @@ export default function BoardCanvas(props) {
       // จุดบนจอ (sx, sy) → กลางกล้อง: RTS = กลางจอจริง (เผื่อ HUD ล่างเล็กน้อย) · ปกติ = กลางส่วนที่มองเห็นเหนือ HUD
       const eyeTo = (z, sx, sy) => (rts ? { cx: sx, cy: sy + 50 / (z * RTS_BASE_Z) } : camFromEye(base, z, sx, sy));
       // กล้องฉากตี: เข้า = จำกล้องเดิมแล้วซูมเข้ากลางคู่ที่ตีกัน · ออก = คืนกล้องเดิม (ระหว่างฉากไม่สนใจ focus/ซูม)
-      const cin = !st.cv3 && p.cinema && p.cinema.a && p.cinema.b ? p.cinema : null;
+      const cin = p.cinema && p.cinema.a && p.cinema.b ? p.cinema : null;
       if (cin !== st.cinemaRef) {
         const was = st.cinemaRef;
         st.cinemaRef = cin;
@@ -586,11 +539,11 @@ export default function BoardCanvas(props) {
       // สนาม Eos (กล้อง RTS) + WebGL ใช้ได้: พื้นกระดานมาจากภาพพื้นผิว WebGL ทุกเฟรม (นิ่งหรือขยับก็ภาพเดียวกัน) + ฉากรอบนอกวาดสดที่มุมกล้องจริง
       //  ผู้ใช้แจ้ง 2026-11-10 "กระตุกตลอด คุณภาพแย่ลง": เดิมขยับ = พื้นแบบหนึ่ง · นิ่ง = อบชั้นคม (สะดุด ~145ms ทุกครั้งที่หยุด) แล้วสลับภาพ
       //  ไม่มีการอบชั้นคมอีก — ไม่สะดุดตอนหยุด ไม่สลับภาพ · WebGL ใช้ไม่ได้ = แบบเดิม
-      const warpAll = rts && !lowQ && !st.cv3 && groundGLReady();
-      const scTo = st.cv3 || warpAll ? { scene: null, fore: null, marks: {} } : rts && st.yaw && st.lastSc ? st.lastSc : (st.lastSc = sceneOf(turning ? st.turnTo : st.turn));
-      const scFrom = !st.cv3 && !warpAll && turning && normRot(st.turnFrom) % 2 !== normRot(st.turnTo) % 2 ? sceneOf(st.turnFrom) : null;
+      const warpAll = rts && !lowQ && groundGLReady();
+      const scTo = warpAll ? { scene: null, fore: null, marks: {} } : rts && st.yaw && st.lastSc ? st.lastSc : (st.lastSc = sceneOf(turning ? st.turnTo : st.turn));
+      const scFrom = !warpAll && turning && normRot(st.turnFrom) % 2 !== normRot(st.turnTo) % 2 ? sceneOf(st.turnFrom) : null;
       let boardCv = null;
-      if (!turning && !st.cv3 && !(rts && !lowQ)) {
+      if (!turning && !(rts && !lowQ)) {
         const rk = rts ? Math.round(st.turn * 1000) / 1000 : normRot(st.turn);
         const bk = `${st.sig}|${w}x${h}|${res}|${night}|${rk}|${pitch}|${vcK}`;
         boardCv = st.boards.get(bk);
@@ -619,7 +572,7 @@ export default function BoardCanvas(props) {
         if (st.liveK !== lk || !st.liveSc) { st.liveSc = bakeScene(info, view, dpr, night, lowQ, st.turn, true); st.liveK = lk; }
         bake = { ...bake, scene: st.liveSc.scene, fore: st.liveSc.fore || bake.fore, marks: st.liveSc.marks, sceneFrom: null, board: null, view, res: dpr };
         st.sharpBase = null; st.sharpPend = null;
-      } else if (rts && !turning && !lowQ && !st.cv3) {
+      } else if (rts && !turning && !lowQ) {
         const still = !camMoving && !st.pivot && !forceWarp;
         // ชั้นคมอบกว้างกว่าจอ RTS_SHARP_PAD เท่า (ซูม/มุม/จุดหมุนเดียวกัน) → เลื่อนกล้อง (ลาก/ขอบจอ/ลูกศร) = เลื่อนภาพเดิม ไม่ต้องวาดพื้นสดทุกเฟรม
         //  (ผู้ใช้แจ้ง 2026-11-09 "กดเมาส์ค้าง ภาพเบลอและหายบางส่วน" + วาดสดกิน ~20ms/เฟรม) · เลื่อนจนพ้นขอบชั้นคม = วาดสดจนนิ่งแล้วอบใหม่
@@ -762,18 +715,6 @@ export default function BoardCanvas(props) {
       st.fxActive = st.fxActive.filter((f) => now - f.t0 < (f.dur || FX_DUR[f.kind] || 1000));
       for (const f of st.fxActive) if (f.hitU != null && !f.hit2 && now - f.t0 >= SORA_T.slash2) { f.hit2 = true; st.hitT.set(f.hitU, now); }
 
-      // --- สนาม Colony: เหตุการณ์ใหม่ → ฉาก 3D · อัปเดตกล้อง/ฉาก แล้วตั้งตัวฉายภาพก่อนวาดชั้น 2D
-      if (st.cv3) {
-        for (const ev of Array.isArray(p.colonyEvents) ? p.colonyEvents : []) {
-          if (!ev || ev.key == null || st.fxSeen.has("c" + ev.key)) continue;
-          st.fxSeen.add("c" + ev.key);
-          st.cv3.onEvent(ev.kind, ev.data);
-        }
-        if (p.colonyHome !== st.colonyHome) { if (st.colonyHome !== undefined) { st.cv3.skipShot(); st.cv3.home(); } st.colonyHome = p.colonyHome; }
-        st.cv3.update(now, dt, { map: p.map, colony: p.colony, units, focus: p.focus, rotation: p.rotation, zoom: p.zoom, view: p.view, night, size: { w, h }, base, cinema: p.cinema, hl, roadtrip: p.roadtrip || null });
-        setCustomProjection(st.cv3);
-      }
-      setRtMobRun(st.cv3 && st.cv3.isRoad ? st.cv3.runSpeed() : 0); // Road Trip สู้บนรถตู้: มอนวิ่งไล่รถตามความเร็วถนน
       // --- ตัวละครพร้อมวาด
       const targeting = hl.skill.size > 0 || hl.aoe.size > 0;
       const hov = st.hover;
@@ -794,7 +735,7 @@ export default function BoardCanvas(props) {
         const gl = p.glides && p.glides[u.id];
         if (gl && Array.isArray(gl.path) && gl.path.length > 1 && !(an && !an.done && an.obj.id === u.id)) {
           let rec = st.glides.get(u.id);
-          if (!rec || rec.key !== gl.key) { rec = { key: gl.key, t0: now + (gl.delay > 0 ? gl.delay : 0) }; st.glides.set(u.id, rec); } // delay = รอคิว (ลำดับฉากมอน Road Trip — ค้างที่ช่องแรกจนถึงตา)
+          if (!rec || rec.key !== gl.key) { rec = { key: gl.key, t0: now + (gl.delay > 0 ? gl.delay : 0) }; st.glides.set(u.id, rec); } // delay = รอคิว (ค้างที่ช่องแรกจนถึงตา)
           const gp = animPose({ kind: "move", path: gl.path, stepMs: gl.stepMs }, Math.max(0, now - rec.t0));
           if (!gp.done) { rx = gp.x; ry = gp.y; ox = 0; oy = 0; }
         }
@@ -835,14 +776,6 @@ export default function BoardCanvas(props) {
         if (u.vg && u.vg.air && !u.corpse) hz += VG_AIR_Z + (reducedMotion() ? 0 : 0.06 * Math.sin(now / 300));
         const vgp = sp || gp || dp || vp || cpo || rpo || gio || u.corpse ? null : vergilPose(st.fxActive, { id: u.id, rx, ry }, now);
         if (vgp) { rx = vgp.x; ry = vgp.y; ox = 0; oy = 0; hz = vgp.hz || 0; sq = 0; }
-        // สนาม Colony: ถูกดูด/โคโลนีหมุน (ขยับตามฉาก) · กำลังลอยผ่านแกน/ลิฟต์ (ฉาก 3D วาดแทน)
-        if (st.cv3) {
-          if (st.cv3.hidden(u.id, now)) continue;
-          const cpo2 = st.cv3.pose(u.id, now);
-          if (cpo2) { rx = cpo2.x; ry = cpo2.y; ox = 0; oy = 0; }
-        }
-        // Road Trip 3D: ความสูงของหมาก — ช่องรถตู้ = พื้นรถ · คนบนหลังคา = หลังคา · ข้ามระดับ (กระโดดขึ้น/ลงรถ) = โค้งกระโดด
-        if (st.cv3 && st.cv3.isRoad && st.cv3.unitLift) { const hs = Math.max(1, u.size | 0) / 2; hz += st.cv3.unitLift(u.id, rx + hs, ry + hs); }
         const vmod = u.corpse ? null : valentineMod(st.fxActive, u, now);
         const k = key(u.x, u.y), us = Math.max(1, u.size | 0);
         // ตัวใหญ่: ช่องไหนของตัวอยู่ในไฮไลต์ก็นับ
@@ -904,41 +837,11 @@ export default function BoardCanvas(props) {
         shops: p.shops || null, hover: hov, fx: st.fxActive,
         hitT: st.hitT, storms, songs: p.songs || null, grays: p.grays || null, gils: p.gils || null, ferns: p.ferns || null, gyroBalls: p.gyroBalls || null, ophyGround: p.ophyGround || null,
         diego: p.diego || null, timeFreeze: p.timeFreeze || null, kiri: p.kiri || null, elemFields: p.elemFields || null, soraShells: p.soraShells || null,
-        valentine: p.valentine || null, celine: p.celine || null, moon: p.moon || null, ryougi: p.ryougi || null, otoya: p.otoya || null, naruSight: p.naruSight || null, emiya: p.emiya || null, law: p.law || null, fodlan: p.fodlan || null, dimLayers: dimLayersOf(st, p.dimView, now),
-        colony: !!st.cv3 && !st.cv3.isRoad, roadtrip3d: !!(st.cv3 && st.cv3.isRoad), colonyNear: st.cv3 ? st.cv3.focusDist() : null, colonyCapsule: st.cv3 ? st.cv3.capsuleAt(now) : null, colonyTurrets: p.colony && p.colony.turrets ? p.colony.turrets : null, colonyOcclude: st.cv3 ? st.cv3.occludeBelow() : null, colonyBurn: st.cv3 ? st.cv3.burnFrom() : null,
+        valentine: p.valentine || null, celine: p.celine || null, ryougi: p.ryougi || null, otoya: p.otoya || null, naruSight: p.naruSight || null, emiya: p.emiya || null, law: p.law || null, fodlan: p.fodlan || null, dimLayers: dimLayersOf(st, p.dimView, now),
       }, now);
       st.boxes = frame(g);
       // dev: window.__boardBench(n) วาดเฟรมล่าสุดซ้ำ n ครั้งแบบ synchronous → เวลาเฉลี่ยต่อเฟรม (ms) — วัดได้แม้หน้าต่างถูกซ่อน/หน่วงเฟรม
       if (import.meta.env.DEV) window.__boardBench = (n = 60) => { const t0 = performance.now(); for (let i = 0; i < n; i++) frame(g); return (performance.now() - t0) / n; };
-      // Colony: แฟลชขาวตอนระเบิด/ปิดผนึก
-      // Colony: ลูกศรขอบจอชี้หมากที่อยู่นอกจอ (สีประจำตัว · ตัวเราขอบทอง) — เห็นทุกคนเสมอแม้หมุนกล้องไปทางอื่น
-      if (st.cv3 && !(st.cv3.flash() > 0.5)) {
-        const inset = { l: 70, r: 70, t: 96, b: 170 };
-        g.setTransform(dpr, 0, 0, dpr, 0, 0);
-        for (const u of list) {
-          if (u.corpse || st.cv3.hidden(u.id, now)) continue;
-          const hs = Math.max(1, u.size | 0) / 2, m = st.cv3.edgeMark(u.rx + hs, u.ry + hs, inset);
-          if (!m) continue;
-          const r = u.isMe ? 17 : 14;
-          g.save(); g.translate(m.x, m.y); g.globalAlpha = u.isMe ? 1 : 0.9;
-          g.rotate(m.ang);
-          g.fillStyle = u.color || "#7fb8e6"; g.strokeStyle = u.isMe ? "#f0c868" : "#ffffff"; g.lineWidth = u.isMe ? 3 : 2;
-          g.beginPath(); g.moveTo(r + 13, 0); g.lineTo(r - 2, -10); g.lineTo(r - 2, 10); g.closePath(); g.fill(); g.stroke();
-          g.rotate(-m.ang);
-          g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill(); g.stroke();
-          // เลือดที่เหลือ = วงขาวรอบใน (เต็มวง = เลือดเต็ม)
-          const hpK = u.maxHp > 0 ? Math.max(0, Math.min(1, (u.hp || 0) / u.maxHp)) : 1;
-          g.strokeStyle = "rgba(255,255,255,.95)"; g.lineWidth = 3;
-          g.beginPath(); g.arc(0, 0, r - 5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * hpK); g.stroke();
-          if (u.ally) { g.fillStyle = "#ffffff"; g.beginPath(); g.arc(0, 0, 3.5, 0, Math.PI * 2); g.fill(); }
-          g.restore();
-        }
-        // กล้องออกห่างตัวเรา → BoardStage โชว์ปุ่มกลับที่หมาก
-        const away = st.cv3.away();
-        if (away !== st.colonyAway) { st.colonyAway = away; if (typeof p.onColonyAway === "function") p.onColonyAway(away); }
-      }
-      const fl = st.cv3 ? st.cv3.flash() : 0;
-      if (fl > 0.01) { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = `rgba(${st.cv3.flashColor()},${Math.min(1, fl)})`; g.fillRect(0, 0, cv.width, cv.height); }
       // กล้องขยับ (ซูม/เลื่อน/หมุน) ใต้เมาส์ที่อยู่นิ่ง → ช่องที่ชี้เปลี่ยน
       const vs = `${view.k}|${view.ox}|${view.oy}|${st.turn}`;
       if (vs !== st.viewSig) { st.viewSig = vs; if (st.refreshHover) st.refreshHover(); }
@@ -947,7 +850,6 @@ export default function BoardCanvas(props) {
 
     // ล้อเมาส์: ขึ้น = มุมใกล้ (ซูมเข้าหาจุดใต้เมาส์) · ลง = มุมปกติ (ต้อง passive: false เพื่อกันหน้าเลื่อน)
     const onWheel = (e) => {
-      if (st.cv3 && !st.cv3.isRoad && !e.ctrlKey && e.deltaY) { e.preventDefault(); st.cv3.zoomBy(e.deltaY); return; } // Colony: ซูมต่อเนื่อง (Road Trip 3D = ซูม 5 ขั้นแบบกระดานปกติ)
       // RTS (สนาม Eos): ล้อ = ซูมต่อเนื่องเข้าหาจุดใต้เมาส์ (ไม่ผ่านระดับ +/−)
       if (st.rts && st.rtsRange && st.view && !e.ctrlKey && e.deltaY) {
         e.preventDefault();
@@ -977,14 +879,6 @@ export default function BoardCanvas(props) {
     // ปุ่มลูกศร = เลื่อนกล้อง (มุมใกล้เท่านั้น · ค้างไว้ = เลื่อนต่อเนื่อง)
     const typing = (e) => e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
     const onKeyDown = (e) => {
-      // Colony: ลูกศร = เลื่อนกล้อง (WASD = เดินตัวละคร — BoardStage) · Space = กลับมาที่ตัว (กลางฉากอีเวนต์ = ข้ามฉาก) · V = มุมมองตามแกน
-      if (st.cv3 && st.cv3.isRoad && ARROWS[e.code]) return; // Road Trip 3D: กล้องล็อก (ไม่เลื่อนด้วยลูกศร)
-      if (st.cv3 && !st.cv3.isRoad && !typing(e) && !e.ctrlKey && !e.metaKey && !e.altKey) {
-        const mv = { ArrowUp: [0, -70], ArrowDown: [0, 70], ArrowLeft: [-70, 0], ArrowRight: [70, 0] }[e.code];
-        if (mv) { e.preventDefault(); st.cv3.pan(-mv[0], -mv[1]); return; }
-        if (e.code === "Space") { e.preventDefault(); st.cv3.skipShot(); st.cv3.home(); return; }
-        if (e.code === "KeyV") { st.cv3.toggleAxis(); return; }
-      }
       if (!ARROWS[e.code] || !(st.rts || clampZoom(propsRef.current.zoom) > 0) || typing(e) || e.ctrlKey || e.metaKey || e.altKey) return;
       e.preventDefault();
       // กดครั้งแรก = ขยับทันทีหนึ่งก้าว (กดแล้วปล่อยเร็วกว่า 1 เฟรมก็ยังขยับ) · ค้าง = เลื่อนต่อเนื่องในลูปวาด
@@ -1001,8 +895,6 @@ export default function BoardCanvas(props) {
     window.addEventListener("blur", onBlur);
     return () => {
       alive = false; cancelAnimationFrame(raf); ro.disconnect();
-      // ออกจากกระดาน: คืน WebGL context ทันที (ไม่รอ GC — หลายรอบต่อสู้ context ค้างสะสม) · แคนวาสนี้ใช้สร้างใหม่ไม่ได้แล้ว (ติดธง __lost)
-      if (st.cv3) { st.cv3.dispose(true); st.cv3 = null; setCustomProjection(null); if (glRef.current) glRef.current.__lost = true; }
       wrap.removeEventListener("wheel", onWheel);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
@@ -1061,13 +953,6 @@ export default function BoardCanvas(props) {
   const onPointerDown = (e) => {
     const st = S.current;
     st.suppressClick = false;
-    if (st.cv3 && e.button <= 2) {
-      if (e.button === 1) e.preventDefault();
-      // Colony: ลากซ้าย = หมุนกล้องรอบตัวอิสระ 360° + ก้มเงย (ผู้ใช้สั่ง 2026-11-09 "ควรจะหมุนได้รอบ") · ลากขวา/กลาง หรือ Shift + ลากซ้าย = เลื่อน (ลากพื้น)
-      st.drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, lx: e.clientX, ly: e.clientY, moved: e.button !== 0, button: e.button, pan: e.button !== 0 || e.shiftKey };
-      try { cvRef.current.setPointerCapture(e.pointerId); } catch { /* ไม่รองรับ */ }
-      return;
-    }
     if (!(st.rts || clampZoom(propsRef.current.zoom) > 0) || e.button > 2) return;
     if (e.button === 1) e.preventDefault(); // กันเมาส์กลางเลื่อนหน้าอัตโนมัติ
     st.drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, lx: e.clientX, ly: e.clientY, moved: e.button !== 0, button: e.button };
@@ -1096,13 +981,6 @@ export default function BoardCanvas(props) {
     st.ptr = { clientX: e.clientX, clientY: e.clientY };
     if (d && d.id === e.pointerId) {
       if (!d.moved && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > DRAG_PX) d.moved = true;
-      if (d.moved && st.cv3) {
-        const dx = e.clientX - d.lx, dy = e.clientY - d.ly;
-        if (d.pan) st.cv3.pan(dx, dy); else st.cv3.orbit(dx, dy);
-        d.lx = e.clientX; d.ly = e.clientY;
-        cvRef.current.style.cursor = "grabbing";
-        return;
-      }
       if (d.moved) {
         const k = (st.base ? st.base.k : 1) * st.cam.z;
         st.camAnim = null;
@@ -1127,10 +1005,9 @@ export default function BoardCanvas(props) {
 
   return (
     <div ref={wrapRef} style={{ position: "absolute", inset: 0, overflow: "hidden" }}>
-      <canvas ref={glRef} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "none", pointerEvents: "none" }} />
       <canvas
         ref={cvRef}
-        style={{ position: "relative", display: "block", width: "100%", height: "100%", touchAction: props.colony || props.rts || clampZoom(props.zoom) > 0 ? "none" : "manipulation" }}
+        style={{ position: "relative", display: "block", width: "100%", height: "100%", touchAction: props.rts || clampZoom(props.zoom) > 0 ? "none" : "manipulation" }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}

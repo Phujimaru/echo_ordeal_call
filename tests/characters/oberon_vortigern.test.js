@@ -245,7 +245,7 @@ test('ป้ายฉากตี (onStrikeLanded) เป็น array ไม่�
   assert.deepEqual(obv.onStrikeLanded(engine, O, T, { counter: true }), []);
 });
 
-test('Moon Cell/Eos: เปิดสนามแล้วไม่ตัดสินชนะผิด (กติกาทีมสุดท้ายที่รอด) · ยูนิตที่ไม่มีที่ลงกลับกระดานเดิม', () => {
+test('Eos: เปิดสนามแล้วไม่ตัดสินชนะผิด (กติกาทีมสุดท้ายที่รอด) · ยูนิตที่ไม่มีที่ลงกลับกระดานเดิม', () => {
   const Field = require('../../server/oberonField.js');
   const endTurn = require('../../server/phases/endTurn.js');
   const { O, T } = setup();
@@ -260,29 +260,3 @@ test('Moon Cell/Eos: เปิดสนามแล้วไม่ตัดส�
   assert.equal(typeof endTurn.gameOver, 'function');
 });
 
-test('Moon Cell: เปิดสนามกลืนกินแล้วเกมไม่จบด้วยกติกาทีม (เดิมผู้เล่นชนะทันที) · ฮาคุโนะ/Moon Cell ถูกกลืนด้วย', () => {
-  const match = require('../../server/match.js');
-  const Moon = require('../../server/moonCell.js');
-  const endTurn = require('../../server/phases/endTurn.js');
-  for (const id of Object.keys(engine.players)) delete engine.players[id];
-  engine.players.O = { ...blank('O', 'oberon_vortigern', 'A'), position: 1, teamConfirmed: true };
-  engine.players.Q = { ...blank('Q', 'dummy', 'A'), position: 2, teamConfirmed: true };
-  engine.setGameMode('moon');
-  match.world = 'moon';
-  Moon.setAiDelay(0);
-  engine.startMatch(); require("../cardHelper").stockHands();
-  engine.clearPhaseTimer();
-  const O = engine.players.O;
-  O.skillPoints = 8; O.skillUsedRound = false;
-  engine.setActor('O');
-  engine.useSkill('O', 'ultimate', []);
-  assert.equal(engine.oberonField.active(), true);
-  assert.equal(endTurn.gameOver(), false, 'บอสยังอยู่ = เกมยังไม่จบ');
-  assert.notEqual(engine.gameState, 'GAMEOVER');
-  const units = Object.values(engine.players).filter((u) => u.alive && u.pos);
-  assert.ok(units.some((u) => u.summon), 'ฮาคุโนะ/Moon Cell อยู่ในสนามด้วย');
-  engine.oberonField.exit('end');
-  Moon.setAiDelay(700);
-  match.world = 'earth';
-  engine.setGameMode('ffa');
-});

@@ -14,10 +14,8 @@
 // ============================================================
 import { LW, OX, P, PS, depthOf, gPoly, glow, rng, sceneSize, unprojectScene, viewAxes } from "./boardGeo";
 import { cactusShape, deadTreeShape, drawTree, pineShape, prism, SNOW_PINE, windmillSails } from "./boardProps";
-import { MOON_THEMES } from "./schoolTheme";
 import { OBERON_THEMES } from "./oberonTheme";
 import { fodlanThemes } from "./fodlan/index";
-import { roadtripThemes } from "./roadtrip/theme";
 import { ambient3, ambient5, ambient6, ambient7, butterflies, deco1, deco2, deco3, deco4, deco5, deco6, deco7 } from "./regionDeco";
 
 const TAU = Math.PI * 2;
@@ -1026,8 +1024,6 @@ const T7 = {
 
 const THEMES = { 1: T1, 2: T2, 3: T3, 4: T4, 5: T5, 6: T6, 7: T7 };
 for (const a of Object.keys(THEMES)) THEMES[a].pal = PAL[a];
-// Moon Cell (area 30 = ลานโรงเรียน + ซากุระ — schoolTheme.js)
-Object.assign(THEMES, MOON_THEMES);
 // Fodlan (area 40–44 = ด่าน I–V · GRID_PLAN §8.5) — ⚠️ ชั่วคราว: ยืมธีมภูมิภาคเดิมที่บรรยากาศใกล้กัน (ตรงกับแผนที่ชั่วคราวใน server/board.js)
 //  ธีมของ Fodlan จริงทีละด่านเป็นขั้นถัดไป
 [4, 3, 7, 6, 1].forEach((src, i) => { THEMES[40 + i] = THEMES[src]; });
@@ -1035,8 +1031,6 @@ Object.assign(THEMES, MOON_THEMES);
 for (const [area, th] of Object.entries(fodlanThemes())) { if (th.pal) THEMES[area] = th; }
 
 // ธีมของภูมิภาค (ไม่รู้จัก = ภูมิภาค I)
-// Road Trip (area 70–75 · board/roadtrip/theme.js) — ธีมตามภูมิภาคปัจจุบันของการเดินทาง
-Object.assign(THEMES, roadtripThemes());
 // สนธยายามค่ำคืน — สนามกลืนกิน 10×10 ของโอเบรอน (วอร์ติเกิร์น) (area 90 · oberonTheme.js)
 Object.assign(THEMES, OBERON_THEMES);
 export function themeOf(area) { return THEMES[area] || THEMES[1]; }

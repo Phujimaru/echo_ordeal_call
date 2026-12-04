@@ -1,7 +1,7 @@
 // Socket.io: เชื่อมต่อ/หลุด/กลับเข้า + รับคำสั่งผู้เล่น
 // export ก่อน require: ไฟล์ใน server/ require วนกันเอง — function declaration ถูก hoist จึงพร้อมใช้ตั้งแต่บรรทัดแรก
 Object.assign(module.exports, {
-  scheduleDisconnectedRemoval, newPlayerRecord, kickPlayer, isHostSocket, dropPlayerNow: removeDisconnectedPlayer, combatOnly,
+  scheduleDisconnectedRemoval, newPlayerRecord, kickPlayer, isHostSocket, dropPlayerNow: removeDisconnectedPlayer,
 });
 
 const crypto = require("crypto");
@@ -26,9 +26,7 @@ const endTurnPhase = require("./phases/endTurn");
 const TimeStop = require("./timeStop");
 const ClockUp = require("./clockUp");
 const { engine } = require("./engine");
-const Colony = require("./colony");
 const CharStats = require("./charStats");
-const RT = require("./roadtrip"); // โหมด Road Trip (GRID_PLAN §8.8)
 
 // playerId is independent from socket.id so a reconnect can reclaim the same player.
 const sessions = new Map();          // sessionToken -> playerId
@@ -146,7 +144,6 @@ function kickPlayer(targetId, byId = null) {
   }
   delete match.players[targetId];
   const others = Object.keys(match.players);
-  RT.presenceChanged(); // Road Trip: โหวต/พร้อมไม่ต้องรอคนที่ออก · ทุกคนออก = ล้างสถานะโหมด
   if (!others.length) {
     match.gameState = 'LOBBY';
     timers.clearPhaseTimer();
@@ -196,12 +193,6 @@ function onUnitEvent(socket, event, handler, limit = 20, windowMs = 1000) {
   }, limit, windowMs);
 }
 
-// Road Trip (กฎผู้ใช้ 2026-11-14): ช่วงเดินทาง (ขับ/ทางแยก/เหตุการณ์/จุดพัก) ใช้สกิล/ท่าไม้ตาย/ตี/ปุ่มตัวละครไม่ได้ — ได้เฉพาะตอนต่อสู้
-function combatOnly(handler) {
-  return (id, payload) => (RT.blocksCombatCmd() ? false : handler(id, payload));
-}
-// คำสั่งของโหมด Road Trip (contract §5) — ใช้ได้ทุกคนไม่ต้องเป็นตาตัวเอง (ยกเว้น rt:rear) · ตัวคุมตรวจข้อมูลเอง
-const RT_COMMANDS = { seat: 6, steer: 12, throttle: 16, nitro: 4, horn: 4, vote: 6, event: 6, walk: 8, act: 6, ready: 4, upg: 6, decor: 10, style: 6, paint: 6, plate: 4, radio: 4, rear: 4, use: 6, swerve: 4, turret: 6, roof: 4, vanWalk: 10, vanProp: 8, fun: 12, alive: 2, stash: 6, camp: 8 }; // camp = แคมป์ (โหวต/ทำอาหาร/กิจกรรมกลางคืน — server/roadtrip/camp.js)
 
 // ระเบียนผู้เล่นใหม่ (ค่าเริ่มต้นของทุกฟิลด์) — ใช้ตอน join
 function newPlayerRecord({ playerId, sessionToken, socketId, name, color, pos, ch, mode = null }) {
@@ -327,8 +318,6 @@ io.on('connection', (socket) => {
 
   // ปุ่มเล่นคนเดียว (ทดสอบ): คนเดียวในห้อง -> เข้าหน้าเลือกโหมดเหมือนเกมปกติ (หลายคนเริ่มได้ทางกดพร้อมครบเท่านั้น)
   onPlayerEvent(socket, 'startGame', (id) => lobby.startSoloTest(id), 2);
-  // Colony: กระโดดข้ามแกนกลางไปฝั่งตรงข้าม (server/colony.js)
-  onPlayerEvent(socket, 'colonyJump', (id) => Colony.jump(id), 4);
   onPlayerEvent(socket, 'selectGameMode', (id, { mode, world, diff, whale } = {}) => {
     if (match.gameState !== 'TEAM_MODE') return;
     lobby.voteGameMode(id, mode, world, diff, whale); // whale = Nautilus เปิด/ปิดทาลัสซา (§8.9)
@@ -366,9 +355,9 @@ io.on('connection', (socket) => {
     if (!u || !u.alive) return;
     io.emit('gameEmote', { id: unitId, emoji });
   }, 1, 1200);
-  // ปักหมุดบนกระดาน (โหมดทีม / Moon Cell): เพื่อนร่วมทีมเท่านั้นที่เห็น (รวมตัวเอง) · Alt + คลิกช่อง
+  // ปักหมุดบนกระดาน (โหมดทีม): เพื่อนร่วมทีมเท่านั้นที่เห็น (รวมตัวเอง) · Alt + คลิกช่อง
   onPlayerEvent(socket, 'teamPing', (id, { x, y } = {}) => {
-    if (lobby.pregameStateActive() || !(lobby.teamModeActive() || match.gameMode === 'moon')) return;
+    if (lobby.pregameStateActive() || !lobby.teamModeActive()) return;
     const p = match.players[id];
     if (!p || !p.teamId || !Number.isInteger(x) || !Number.isInteger(y) || x < -64 || y < -64 || x > 256 || y > 256) return;
     const payload = { x, y, by: id, color: lobby.colorOf(p) };
@@ -379,8 +368,7 @@ io.on('connection', (socket) => {
   onPlayerEvent(socket, 'lock', (id) => draw.lock(id), 4);
   // ไอเทมช่วงจั่วไพ่ (ยาโชคลาภ / ยาเปลี่ยนสีการ์ด) — ผู้ถือไพ่ = เจ้าของ (ระบบคู่)
   onPlayerEvent(socket, 'useDrawItem', (id, { uid, cardIndex, color } = {}) => shop.useDrawItem(id, uid, { cardIndex, color }), 8);
-  for (const [name, limit] of Object.entries(RT_COMMANDS)) onPlayerEvent(socket, `rt:${name}`, (id, payload) => RT.command(id, name, payload), limit);
-  onUnitEvent(socket, 'useSkill', combatOnly((id, { tier, targets, dir, form, tile, tiles, orient, cardIndex } = {}) => {
+  onUnitEvent(socket, 'useSkill', (id, { tier, targets, dir, form, tile, tiles, orient, cardIndex } = {}) => {
     const okTile = (t) => !!t && Number.isInteger(t.x) && Number.isInteger(t.y);
     // เลือกหลายช่อง (area tile place "list" + count — ลอว์: Shambles / Shamble เลือก 2 อย่าง) · ช่องแรกใช้เป็น tile ของด่านระยะ
     const list = Array.isArray(tiles) ? tiles.slice(0, 4).filter(okTile).map((t) => ({ x: t.x, y: t.y })) : undefined;
@@ -392,11 +380,11 @@ io.on('connection', (socket) => {
       orient: orient === 'h' || orient === 'v' ? orient : undefined, // แนวของพื้นที่ rect (เซลิน: กำแพงน้ำแข็ง 3×1 / 1×3)
       cardIndex: Number.isInteger(cardIndex) ? cardIndex : undefined, // ระบบการ์ดใหม่: ใบที่ทิ้งเมื่อสกิลทำความเสียหาย (server/deck.js skillNeedsCard)
     });
-  }), 12);
+  }, 12);
   onUnitEvent(socket, 'viewShop', (id, { shopId } = {}) => shop.viewShop(id, shopId), 8); // เปิดดูร้าน = ล็อกการเดิน
   onUnitEvent(socket, 'buyShopItem', (id, { shopId, itemId } = {}) => shop.buyShopItem(id, shopId, itemId), 8);
   onUnitEvent(socket, 'useInventoryItem', (id, { uid, targetId, amount, status, tile, element } = {}) => combat.withEffectSource(match.players[id], () => shop.useInventoryItem(id, uid, { targetId, amount, status, tile, element })), 8);
-  onUnitEvent(socket, 'blowWhistle', combatOnly((id) => combat.withEffectSource(match.players[id], () => require('./whistle').blow(id))), 8); // นกหวีดอัญเชิญมนต์อสูรเทพ (ช่องพิเศษที่ 6)
+  onUnitEvent(socket, 'blowWhistle', (id) => combat.withEffectSource(match.players[id], () => require('./whistle').blow(id)), 8); // นกหวีดอัญเชิญมนต์อสูรเทพ (ช่องพิเศษที่ 6)
   onUnitEvent(socket, 'dropItem', (id, { uid } = {}) => shop.dropItem(id, uid), 8); // ทิ้งของ (ตาตัวเอง · ไม่นับเป็นการใช้)
   // ให้/แลกของกับเพื่อนร่วมทีมที่ยืนติดกัน (โหมดร่วมมือ · ตาตัวเอง · ทันที)
   onUnitEvent(socket, 'giveItem', (id, { uid, toId } = {}) => shop.giveItem(id, uid, toId), 8);
@@ -404,9 +392,9 @@ io.on('connection', (socket) => {
   // กระดาน (GRID_PLAN.md): ตาเดินของตัวเอง — เดิน / ย้อน / โจมตี (ในระยะ) / รอ (จบตา)
   onUnitEvent(socket, 'move', (id, { x, y, step, cardIndex } = {}) => action.moveTo(id, x, y, { step: step === true, cardIndex: Number.isInteger(cardIndex) ? cardIndex : undefined }), 12); // cardIndex = ใบที่เลือกทิ้งถ้าเดินแล้วไถลชน (Ice Spike)
   onUnitEvent(socket, 'undoMove', (id) => action.undoMove(id), 8);
-  onUnitEvent(socket, 'attack', combatOnly((id, { targetId, cardIndex } = {}) => action.attackTarget(id, targetId, Number.isInteger(cardIndex) ? cardIndex : undefined)), 6);
+  onUnitEvent(socket, 'attack', (id, { targetId, cardIndex } = {}) => action.attackTarget(id, targetId, Number.isInteger(cardIndex) ? cardIndex : undefined), 6);
   // ระบบการ์ดใหม่ (server/deck.js): ชุดสีเดียวกัน 3 ใบ (ตาตัวเอง) · ปุ่มสลับรับการ์ดตอนจบตา (ได้ทุกเมื่อ)
-  onUnitEvent(socket, 'useCardSet', combatOnly((id, { color, indices } = {}) => action.useCardSet(id, color, Array.isArray(indices) ? indices.slice(0, 3).map(Number) : undefined)), 6);
+  onUnitEvent(socket, 'useCardSet', (id, { color, indices } = {}) => action.useCardSet(id, color, Array.isArray(indices) ? indices.slice(0, 3).map(Number) : undefined), 6);
   onPlayerEvent(socket, 'setTakeCard', (id, { on } = {}) => action.setTakeCard(id, on === true), 8);
   onPlayerEvent(socket, 'setAutoTakeCard', (id, { on } = {}) => action.setAutoTakeCard(id, on === true), 8); // ปุ่มรับการ์ดอัตโนมัติ
   onPlayerEvent(socket, 'answerTakeCard', (id, { take } = {}) => action.answerTakeCard(id, take === true), 6); // หน้าต่างถามรับการ์ดตอนจบตา
@@ -417,9 +405,8 @@ io.on('connection', (socket) => {
   onUnitEvent(socket, 'rideDrop', (id) => Ride.drop(id), 6); // ตัวที่ถูกขี่สั่งให้ลง (ตาของตัวเอง)
   // ปุ่มพิเศษบน HUD ของตัวละคร (ไม่ใช่ช่องสกิล — state.players[].actions จากฮุค hudActions) → ฮุค charAction(engine, p, key, { tile })
   //  ไจโร: ขึ้น/ลงม้า · ปุ่มที่มี tiles = client ให้เลือกช่องแล้วส่ง tile · ฮุคเช็คตาเดินเอง (engine.canAct) และบรอดแคสต์เอง
-  onUnitEvent(socket, 'charAction', combatOnly((id, { key, tile, cardIndex } = {}) => {
+  onUnitEvent(socket, 'charAction', (id, { key, tile, cardIndex } = {}) => {
     const p = match.players[id];
-    if (key === 'colonyJump') { Colony.jump(id); return; } // สนาม Colony: ปุ่มกระโดด (ทุกตัวละคร)
     if (key === 'shipCannon') { // ด่าน Origin IV: ปืนใหญ่บนเรือ (server/originShip.js · ทุกตัวละคร)
       const st = tile && Number.isInteger(tile.x) && Number.isInteger(tile.y) ? { x: tile.x, y: tile.y } : null;
       if (p) combat.withEffectSource(p, () => require('./originShip').fire(id, st));
@@ -440,14 +427,14 @@ io.on('connection', (socket) => {
     if (require('./soulChain').actionBlocked(p, key)) return; // โซ่ Soul Chain: ปุ่มเคลื่อนที่ (พุ่ง/วาร์ป) ใช้ไม่ได้
     const t = tile && Number.isInteger(tile.x) && Number.isInteger(tile.y) ? { x: tile.x, y: tile.y } : null;
     combat.withEffectSource(p, () => combat.runHook(hook, 'charAction', engine, p, key, { tile: t, cardIndex: Number.isInteger(cardIndex) ? cardIndex : undefined })); // cardIndex = ใบที่เลือกทิ้ง (Ophy: ยิงยา)
-  }), 8);
+  }, 8);
   // Last Stand ของดิโอ: จั่ว/พอ ของสองฝ่ายที่ดวลกัน (characters/dio_brando.js)
-  onUnitEvent(socket, 'dioDuel', combatOnly((id, { action: act } = {}) => {
+  onUnitEvent(socket, 'dioDuel', (id, { action: act } = {}) => {
     if (act === 'draw' || act === 'stand') CHAR_HOOKS.dio_brando.duelAction(engine, id, act);
-  }), 12);
+  }, 12);
   // ศาลของนารุโฮโดะ (server/court.js · สัญญา .claude/plans/naruhodo-contract.md) — ทุกคำสั่งเช็คบทบาท/ขั้นเอง
   const Court = require('./court');
-  const courtCmd = (fn) => combatOnly((id, payload) => { if (fn(id, payload && typeof payload === 'object' ? payload : {})) return true; return false; });
+  const courtCmd = (fn) => (id, payload) => { if (fn(id, payload && typeof payload === 'object' ? payload : {})) return true; return false; };
   onPlayerEvent(socket, 'courtTestimony', courtCmd((id, { picks }) => Court.testimony(id, picks)), 6);
   onPlayerEvent(socket, 'courtAct', courtCmd((id, { type, idx, evId, evKey }) => Court.act(id, { type, idx, evId, evKey })), 12);
   onPlayerEvent(socket, 'courtObject', courtCmd((id) => Court.object(id)), 6);
@@ -461,13 +448,13 @@ io.on('connection', (socket) => {
   onPlayerEvent(socket, 'holdItAct', courtCmd((id, { kind, tile, evId }) => combat.withEffectSource(match.players[id], () => Court.holdItAct(id, { kind, tile, evId }))), 6);
   onPlayerEvent(socket, 'holdItAlibi', courtCmd((id) => Court.holdItAlibi(Duo.controlledId(id))), 4);
   // มินิเกมประตูของเฟรดดี้: เป้าเลือกประตูที่จะปิด / เฟรดดี้เลือกประตูที่จะเข้า (characters/freddy_fazbear.js)
-  onUnitEvent(socket, 'freddyDoor', combatOnly((id, { door } = {}) => {
+  onUnitEvent(socket, 'freddyDoor', (id, { door } = {}) => {
     if (door === 'left' || door === 'right') CHAR_HOOKS.freddy_fazbear.doorAction(engine, id, door);
-  }), 12);
+  }, 12);
   // QTE กลาง — กดปุ่มทีละตัว · limit สูงกว่าปกติเผื่อกดรัวตอนตื่นเต้น
-  onPlayerEvent(socket, 'clockMash', combatOnly((id) => ClockUp.mash(Duo.controlledId(id))), 40, 1000); // Clock Up ชนกัน: กดรัว
-  onPlayerEvent(socket, 'armMash', combatOnly((id) => CHAR_HOOKS.armstrong.mash(engine, id, Duo.controlledId(id))), 40, 1000); // อาร์มสตรอง: กดรัว (Space/คลิก)
-  onPlayerEvent(socket, 'qteKey', combatOnly((id, { key } = {}) => qteSystem.qteKey(id, key)), 40);
+  onPlayerEvent(socket, 'clockMash', (id) => ClockUp.mash(Duo.controlledId(id)), 40, 1000); // Clock Up ชนกัน: กดรัว
+  onPlayerEvent(socket, 'armMash', (id) => CHAR_HOOKS.armstrong.mash(engine, id, Duo.controlledId(id)), 40, 1000); // อาร์มสตรอง: กดรัว (Space/คลิก)
+  onPlayerEvent(socket, 'qteKey', (id, { key } = {}) => qteSystem.qteKey(id, key), 40);
   onPlayerEvent(socket, 'qteTimeout', (id) => qteSystem.qteTimeout(id), 10);
   onPlayerEvent(socket, 'backToLobby', () => { if (match.gameState === 'GAMEOVER') lobby.backToLobby(); }, 2);
   onPlayerEvent(socket, 'rematch', (id) => lobby.rematchVote(id), 4); // หน้าจบเกม: เล่นอีกรอบ (ครบทุกคน = เริ่มใหม่โหมดเดิม)
@@ -501,7 +488,7 @@ io.on('connection', (socket) => {
       // During a match the player is parked indefinitely and may reclaim this
       // exact character/session whenever they return. Lobby slots still expire.
       if (lobby.pregameStateActive()) scheduleDisconnectedRemoval(playerId);
-      else { draw.checkAllLocked(); RT.presenceChanged(); } // ช่วงจั่วไพ่: ไม่ต้องรอคนที่หลุด (phases/draw.js) · Road Trip: โหวต/พร้อม
+      else draw.checkAllLocked(); // ช่วงจั่วไพ่: ไม่ต้องรอคนที่หลุด (phases/draw.js)
       view.broadcastState();
     }
     view.broadcastPositions();

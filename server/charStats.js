@@ -2,9 +2,9 @@
 //  ไฟล์ JSON: ECHO_STATS_FILE (โปรแกรม ECHO ส่ง path ใน userData มาให้ — desktop/room.js) · ไม่ตั้ง = data/char-stats.json ข้างโปรเจกต์
 //  ระหว่างรันเทสต์ (node --test ตั้ง NODE_TEST_CONTEXT) และไม่ได้ตั้ง ECHO_STATS_FILE = เก็บในหน่วยความจำอย่างเดียว ไม่เขียนไฟล์
 //  บันทึกครั้งเดียวต่อแมตช์ ตอน phases/endTurn.js gameOver ตัดสินผล (match.statsRecorded กันซ้ำ — รีเซ็ทใน lobby.startMatch)
-//  นับเฉพาะผู้เล่นจริง (ไม่นับยูนิตที่ถูกเรียก/บอส AI · ระบบคู่นับที่ตัวเจ้าของ) · แมตช์ที่มีผู้เล่นคนเดียว (ทดสอบ) ไม่นับ ยกเว้น Moon Cell
+//  นับเฉพาะผู้เล่นจริง (ไม่นับยูนิตที่ถูกเรียก/บอส AI · ระบบคู่นับที่ตัวเจ้าของ) · แมตช์ที่มีผู้เล่นคนเดียว (ทดสอบ) ไม่นับ
 //  + ประวัติแมตช์ล่าสุด HISTORY_MAX แมตช์ (history: { at, mode, world, rounds, players: [{ characterId, name, result, teamId }] })
-//  + ตัวต่อตัว (matchups["a|b"] = { games, wins } — a เจอ b ฝั่งตรงข้ามกี่แมตช์ · a ชนะกี่แมตช์) · ทีมเดียวกัน/Moon Cell ไม่นับ
+//  + ตัวต่อตัว (matchups["a|b"] = { games, wins } — a เจอ b ฝั่งตรงข้ามกี่แมตช์ · a ชนะกี่แมตช์) · ทีมเดียวกันไม่นับ
 const fs = require("fs");
 const path = require("path");
 
@@ -65,14 +65,12 @@ function recordMatch(entries, meta = {}) {
     else s.draws += 1;
   }
   // ตัวต่อตัว: ทุกคู่ที่อยู่คนละฝั่ง (ทีมเดียวกัน = ไม่นับ · ตัวละครเดียวกัน = ไม่นับ)
-  if (meta.mode !== "moon") {
-    for (const a of list) for (const b of list) {
-      if (a === b || a.characterId === b.characterId || (a.teamId && a.teamId === b.teamId)) continue;
-      const k = `${a.characterId}|${b.characterId}`;
-      const m = data.matchups[k] || (data.matchups[k] = { games: 0, wins: 0 });
-      m.games += 1;
-      if (a.result === "win") m.wins += 1;
-    }
+  for (const a of list) for (const b of list) {
+    if (a === b || a.characterId === b.characterId || (a.teamId && a.teamId === b.teamId)) continue;
+    const k = `${a.characterId}|${b.characterId}`;
+    const m = data.matchups[k] || (data.matchups[k] = { games: 0, wins: 0 });
+    m.games += 1;
+    if (a.result === "win") m.wins += 1;
   }
   data.history.push({
     at: new Date().toISOString(),

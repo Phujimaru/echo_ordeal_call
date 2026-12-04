@@ -149,7 +149,6 @@
 .ocl-modetag[data-mode="ffa"] { --a: #9b4f96; }
 .ocl-modetag[data-mode="duo"] { --a: #3d8bd9; }
 .ocl-modetag[data-mode="trio"] { --a: #1f8a6b; }
-.ocl-modetag[data-mode="moon"] { --a: #b8862a; }
 .ocl-modetag:hover, .ocl-modetag:focus-visible { outline: none; }
 .ocl-mt-body {
   position: relative; display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 18px 0 5px;
@@ -163,10 +162,8 @@
   background: var(--a);
 }
 .ocl-mt-disc svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.ocl-modetag[data-mode="moon"] .ocl-mt-disc svg { fill: #fff; stroke: none; }
 .ocl-mt-ring { position: absolute; inset: -3px; border-radius: 50%; border: 1.5px dashed #fff; opacity: 0; transition: opacity 0.25s; }
 .ocl-mt-name { white-space: nowrap; position: relative; }
-.ocl-modetag[data-mode="moon"] .ocl-mt-name { font: 400 13px/1 var(--oc-f-logo); letter-spacing: 0.14em; }
 /* แสงวิ่งผ่านแคปซูล */
 .ocl-mt-body::after {
   content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 35%; pointer-events: none; opacity: 0;
@@ -194,7 +191,6 @@
 .ocl-modetag.on { --pin-bg: var(--a); --pin-ink: #fff; --pin-edge: transparent; color: #fff; }
 .ocl-modetag.on .ocl-mt-disc { background: #fff; }
 .ocl-modetag.on .ocl-mt-disc svg { stroke: var(--a); }
-.ocl-modetag.on[data-mode="moon"] .ocl-mt-disc svg { fill: var(--a); }
 .ocl-modetag.on .ocl-mt-ring { border-color: var(--a); }
 /* เล่นไม่ได้ (คนไม่พอ/ปิดอยู่): ซีด */
 .ocl-modetag[data-blocked="true"] { --pin-ink: var(--oc-ink-3); }
@@ -205,7 +201,7 @@
   .ocl-modetag.focus .ocl-mt-ring, .ocl-modetag.focus .ocl-mt-body::after, .ocl-modetag.focus .ocl-mt-tail::after { animation: none; }
 }
 
-/* ป้ายสนาม (ชั้นแรกของหน้าเลือกโหมด): โลก / Colony / ดวงจันทร์ + หมุด Origin / Fodlan บนโลก — แคปซูลมีจุดเรืองแสงนำหน้า + หางชี้ลง */
+/* ป้ายสนาม (ชั้นแรกของหน้าเลือกโหมด): โลก + หมุด Origin / Fodlan บนโลก — แคปซูลมีจุดเรืองแสงนำหน้า + หางชี้ลง */
 .ocl-worldtag {
   --a: var(--oc-azure); --pin-bg: rgba(255, 255, 255, 0.96); --pin-ink: var(--oc-ink);
   gap: 10px; padding: 10px 22px 10px 16px; font: 600 16px/1 var(--oc-f-ui); letter-spacing: 0.02em; color: var(--pin-ink);
@@ -223,8 +219,6 @@
   content: ""; position: absolute; left: 50%; top: 100%; width: 2px; height: 18px; margin-left: -1px;
   background: var(--a); pointer-events: none;
 }
-.ocl-worldtag[data-world="colony"] { --a: #3d8bd9; }
-.ocl-worldtag[data-world="moon"] { --a: #9b4f96; }
 .ocl-worldtag[data-world="origin"] { --a: #3d8bd9; }
 .ocl-worldtag[data-world="fodlan"] { --a: #b8862a; }
 
@@ -258,7 +252,6 @@
 .ocl-seclabel span { order: 2; font-variant-numeric: tabular-nums; color: var(--oc-azure); }
 .ocl-route { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .ocl-route li { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center; padding: 6px 0; border-top: 1px dashed var(--oc-frost); font-size: 13.5px; }
-.ocl-bosses img.n { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; object-position: 50% 15%; box-shadow: 0 0 0 1.5px var(--oc-frost); }
 .ocl-route li:first-child { border-top: 0; }
 .ocl-route .n { font: 400 11px/1 var(--oc-f-logo); color: var(--oc-azure); letter-spacing: 0.06em; }
 .ocl-route .tt { font: 500 12px/1 var(--oc-f-ui); color: var(--oc-ink-2); font-variant-numeric: tabular-nums; }
@@ -359,7 +352,6 @@
 :is(.ocl-tl-bar i, .ocl-tl-vote)[data-mode="ffa"] { --a: #9b4f96; }
 :is(.ocl-tl-bar i, .ocl-tl-vote)[data-mode="duo"] { --a: #3d8bd9; }
 :is(.ocl-tl-bar i, .ocl-tl-vote)[data-mode="trio"] { --a: #1f8a6b; }
-:is(.ocl-tl-bar i, .ocl-tl-vote)[data-mode="moon"] { --a: #b8862a; }
 .ocl-tl-bar { display: flex; gap: 3px; height: 5px; }
 .ocl-tl-bar i { flex: 1; background: var(--oc-frost); transform: skewX(-24deg); transition: background 0.3s; }
 .ocl-tl-bar i[data-mode] { background: var(--a); }
@@ -386,7 +378,6 @@
 .ocl-tl-vote small { font: 500 10px/1 var(--oc-f-ui); padding-left: 6px; border-left: 1px solid rgba(255, 255, 255, 0.5); }
 .ocl-tl-ico { display: grid; place-items: center; }
 .ocl-tl-ico svg { width: 13px; height: 13px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.ocl-tl-vote[data-mode="moon"] .ocl-tl-ico svg { fill: #fff; stroke: none; }
 @keyframes ocl-tl-pop { from { transform: translateX(8px); opacity: 0; } }
 .ocl-tl-wait { flex: none; display: inline-flex; gap: 5px; padding: 0 8px; }
 .ocl-tl-wait i { width: 5px; height: 5px; background: var(--oc-ink-3); transform: rotate(45deg); animation: ocl-tl-dot 1.2s steps(1) infinite; }
@@ -394,60 +385,6 @@
 .ocl-tl-wait i:nth-child(3) { animation-delay: 0.8s; }
 @keyframes ocl-tl-dot { 0%, 66% { background: var(--oc-ink-3); } 33% { background: var(--oc-azure); } }
 @media (prefers-reduced-motion: reduce) { .ocl-tally li, .ocl-tl-vote, .ocl-tl-wait i { animation: none; } }
-
-/* ---------- Moon Cell: แผ่นบอส ---------- */
-.ocl-boss-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.ocl-boss {
-  --c: #9b4f96;
-  position: relative; display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 14px;
-  background: var(--ocp-plate); border: 1px solid var(--oc-line); clip-path: var(--ocp-cut);
-}
-.ocl-boss::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--c); }
-.ocl-boss.core { --c: #b8862a; }
-.ocl-boss-face { position: relative; flex: none; width: 42px; height: 48px; clip-path: var(--ocp-hex); background: var(--c); }
-.ocl-boss-face img { position: absolute; inset: 2px; width: calc(100% - 4px); height: calc(100% - 4px); clip-path: var(--ocp-hex); object-fit: cover; object-position: 50% 15%; background: #0d1a33; }
-.ocl-boss-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-.ocl-boss-info b { font: 600 14px/1.2 var(--oc-f-ui); color: var(--oc-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ocl-boss-info b.oc-latin { font: 400 13px/1.2 var(--oc-f-logo); letter-spacing: 0.12em; }
-.ocl-boss-stats { display: flex; flex-direction: column; gap: 4px; }
-.ocl-boss-stats > span { display: flex; align-items: center; gap: 6px; font: 600 11px/1 var(--oc-f-ui); color: var(--oc-ink-2); font-variant-numeric: tabular-nums; }
-.ocl-boss-stats i { font-style: normal; width: 12px; text-align: center; }
-.ocl-boss-stats .hp i { color: #d2455b; }
-.ocl-boss-stats .ar i { color: #3d8bd9; }
-.ocl-boss-stats em { flex: none; height: 4px; max-width: 120px; transform: skewX(-24deg); }
-.ocl-boss-stats .hp em { background: #d2455b; }
-.ocl-boss-stats .ar em { background: #3d8bd9; }
-
-/* ---------- Colony: ปล้องตามเวลา · กุญแจ = เทิร์นที่ปิดผนึก · ท้ายสุด = เทิร์นที่ระเบิด ---------- */
-.ocl-colony { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.ocl-cl-step { --c: #3d8bd9; display: flex; flex-direction: column; }
-.ocl-cl-step:nth-child(2) { --c: #1f8a6b; }
-.ocl-cl-step:nth-child(3) { --c: #b8862a; }
-.ocl-cl-step:nth-child(4) { --c: #c0392b; }
-.ocl-cl-row {
-  position: relative; display: flex; align-items: center; gap: 10px; padding: 7px 10px 7px 14px;
-  background: var(--ocp-plate); border: 1px solid var(--oc-line); clip-path: var(--ocp-cut);
-}
-.ocl-cl-row::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--c); }
-.ocl-cl-badge {
-  flex: none; display: grid; place-items: center; width: 26px; height: 30px; clip-path: var(--ocp-hex);
-  background: color-mix(in srgb, var(--c) 80%, #0b1a35); color: #fff; font: 400 10px/1 var(--oc-f-logo);
-}
-.ocl-cl-row b { flex: 1; font: 600 14px/1.2 var(--oc-f-ui); color: var(--oc-ink); }
-.ocl-cl-turns { flex: none; padding: 5px 10px; clip-path: var(--ocp-tag); font: 600 11.5px/1 var(--oc-f-ui); color: var(--oc-ink); background: var(--oc-frost); font-variant-numeric: tabular-nums; }
-.ocl-cl-link {
-  display: flex; align-items: center; gap: 6px; margin-left: 26px; padding: 4px 0 4px 12px;
-  border-left: 2px solid var(--oc-line); font: 700 11px/1 var(--oc-f-ui); color: var(--oc-ink-2); font-variant-numeric: tabular-nums;
-}
-.ocl-cl-link .ico { display: grid; place-items: center; width: 20px; height: 20px; }
-.ocl-cl-link svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
-.ocl-cl-link.boom { border-left-color: transparent; padding-left: 0; margin-left: 14px; }
-.ocl-cl-link.boom .ico { width: auto; height: auto; }
-.ocl-cl-link.boom { color: #fff; }
-.ocl-cl-link.boom > span:last-child, .ocl-cl-link.boom .ico { background: #c0392b; padding: 5px 8px; clip-path: var(--ocp-tag); }
-.ocl-cl-link.boom svg { fill: #fff; stroke: none; animation: ocl-cl-boom 1.6s ease-in-out infinite; }
-@keyframes ocl-cl-boom { 50% { transform: rotate(45deg); } }
-@media (prefers-reduced-motion: reduce) { .ocl-cl-link.boom svg { animation: none; } }
 
 /* ความยากของ Eos (ModeVote แผงโหวต — ผู้ใช้สั่ง 2026-11-10) */
 .ocl-diff { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
@@ -461,25 +398,6 @@
 .ocl-diff-pips { display: flex; gap: 3px; }
 .ocl-diff-pips i { width: 7px; height: 7px; transform: rotate(45deg); border: 1.5px solid currentColor; opacity: .5; }
 .ocl-diff-pips i[data-on="true"] { background: currentColor; opacity: 1; }
-
-/* ===== Road Trip (GRID_PLAN §8.8) — หมุดย่อยบนโลก + แผงโหวต (ความยาก 3 ระดับ · เส้นทาง 5 ภูมิภาค) ===== */
-.ocl-modetag[data-mode="roadtrip"] { --a: #e0702e; }
-.ocl-worldtag[data-world="roadtrip"] { --a: #e0702e; }
-:is(.ocl-tl-bar i, .ocl-tl-vote)[data-mode="roadtrip"] { --a: #e0702e; }
-.ocl-modetag[data-mode="roadtrip"] .ocl-mt-name { font: 400 13px/1 var(--oc-f-logo); letter-spacing: 0.12em; }
-.ocl-diff[data-n="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.ocl-rt-route { list-style: none; margin: 0; padding: 2px 0 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) 26px; align-items: start; position: relative; }
-.ocl-rt-route::before { content: ""; position: absolute; left: 10%; right: 26px; top: 9px; height: 3px; border-radius: 2px;
-  background: linear-gradient(90deg, #7cc46a, #e3b25a 25%, #3f8f5a 50%, #8cc8ea 75%, #8a7aa8); opacity: .85; }
-.ocl-rt-route li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
-.ocl-rt-dot { width: 16px; height: 16px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px var(--oc-paper, #fff), 0 0 0 4px color-mix(in srgb, var(--c) 60%, transparent); position: relative; z-index: 1; }
-.ocl-rt-route li b { font: 600 13px/1.15 var(--oc-f-ui); color: var(--oc-ink); white-space: nowrap; }
-.ocl-rt-km { font: 700 11px/1 var(--oc-f-ui); color: var(--oc-ink-3); font-variant-numeric: tabular-nums; }
-.ocl-rt-km small { font-size: 9px; margin-left: 2px; font-weight: 600; }
-.ocl-rt-loop span { display: grid; place-items: center; width: 22px; height: 22px; margin-top: -3px; border-radius: 50%; font: 700 14px/1 var(--oc-f-ui);
-  color: #fff; background: #e0702e; box-shadow: 0 0 0 3px var(--oc-paper, #fff); animation: ocl-rt-loop 4s linear infinite; }
-@keyframes ocl-rt-loop { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .ocl-rt-loop span { animation: none; } }
 
 /* Nautilus (GRID_PLAN §8.9): หมุดสนาม + สวิตช์ทาลัสซา */
 .ocl-worldtag[data-world="nautilus"] { --a: #1fb8c4; }

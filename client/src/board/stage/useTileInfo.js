@@ -1,29 +1,17 @@
 // ============================================================
-//  useTileInfo — ส่วนของ BoardStage: ช่องที่ของสูงยื่นบัง (tallTiles — Eos / จุดพัก Road Trip) + ป้ายข้อมูลช่องที่ชี้ (tileInfo)
+//  useTileInfo — ส่วนของ BoardStage: ช่องที่ของสูงยื่นบัง (tallTiles — Eos / Nautilus) + ป้ายข้อมูลช่องที่ชี้ (tileInfo)
 //    ย้ายมาจาก BoardStage.jsx ทั้งก้อน (โค้ดเดิม · ค่าที่ใช้ส่งมาทาง ctx)
 // ============================================================
 import { eosTileInfo, eosTerrainInfo, EOS_NAME_DESC } from "../../eos/eosTileInfo";
-import { rtMobTileInfo } from "../../roadtrip/RtMobInfo";
 import { useMemo } from "react";
 import { shopCovers, shopName } from "../shopProps";
 import * as Rules from "../boardRules";
-import { rtPropAt, rtPropInfo } from "../roadtrip/props";
-import { rtDefOf } from "../roadtrip/theme";
 import { samePos } from "./stageRules";
 
 export default function useTileInfo(ctx) {
-  const { board, celFlora, hover, map, rtWorld, shops, spikeList, state } = ctx;
+  const { board, celFlora, hover, map, shops, spikeList, state } = ctx;
   // สนาม Eos: ของที่ตัวสูงยื่นบังช่องหลัง → ชี้ที่ตัวของก็ขึ้นป้ายของชิ้นนั้น (ผู้ใช้ 2026-11-10 "บางมุมรถพัง ชี้แล้วไม่บอก")
-  const rtStopArea = rtWorld && state.roadtrip && state.roadtrip.phase === "stop" && state.board ? state.board.area : null;
   const tallTiles = useMemo(() => {
-    // Road Trip จุดพัก: กดที่ตัวตู้/อาคารที่สูงยื่นบังช่องหลัง = กดวัตถุนั้น (QA 2026-11-14 — กดตู้คีบตุ๊กตาแล้วเดินไปช่องหลังตู้แทน)
-    if (rtStopArea != null) {
-      const d = rtDefOf(rtStopArea), out = [];
-      for (const p of (d && d.props) || []) if (p.spot && !p.walk) for (let y = p.y0; y <= p.y1; y++) for (let x = p.x0; x <= p.x1; x++) out.push({ x, y, h: Math.min(3, p.h || 1) });
-      const vb = d && d.vanBlock; // รถตู้จอด = กล่องรถ (กดได้)
-      if (vb) for (let y = vb.y0; y <= vb.y1; y++) for (let x = vb.x0; x <= vb.x1; x++) out.push({ x, y, h: 2 });
-      return out;
-    }
     // Nautilus: ทาลัสซาว่ายลอยสูงเหนือพื้น → กดที่ตัวปลาวาฬ = ช่องลำตัว (ตีได้) · เดิมกดแล้วได้ช่องพื้นด้านหลัง = ตีไม่ได้ (ผู้ใช้แจ้ง 2026-11-19)
     if (state.world === "nautilus") {
       const objs = state.fodlan && state.fodlan.board && state.fodlan.board.objects;
@@ -53,17 +41,11 @@ export default function useTileInfo(ctx) {
       add(x, y, TALL[kind]);
     }
     return out;
-  }, [state.world, state.fodlan, map, rtStopArea]);
+  }, [state.world, state.fodlan, map]);
 
   // ---------- ป้ายข้อมูลช่อง ----------
   const tileInfo = useMemo(() => {
     if (!hover || !map) return null;
-    if (rtStopArea != null) { const ri = rtPropInfo(rtPropAt(rtStopArea, hover.x, hover.y), state.roadtrip); if (ri) return ri; } // Road Trip จุดพัก: ชี้วัตถุ = ชื่อ/ราคา/ผล
-    if (rtStopArea != null) { // รถตู้จอด = กล่องรถ (จำนวนของ/ความจุ)
-      const vb = (rtDefOf(rtStopArea) || {}).vanBlock, st = state.roadtrip.van && state.roadtrip.van.stash;
-      if (vb && st && hover.x >= vb.x0 && hover.x <= vb.x1 && hover.y >= vb.y0 && hover.y <= vb.y1) return { icon: "📦", name: "กล่องรถ", desc: `${(st.items || []).length}/${st.cap}` };
-    }
-    if (rtWorld) { const mi = rtMobTileInfo(state.players, hover.x, hover.y); if (mi) return mi; } // Road Trip: ชี้มอน = ตัวเลข + ความสามารถ (แบบมอนสนาม Eos)
     const shopHit = shops.find((sh) => shopCovers(sh, hover.x, hover.y));
     if (shopHit) return { icon: "🏪", name: shopHit.name || shopName(shopHit.kind), desc: shopHit.turnsLeft > 0 ? `เหลือ ${shopHit.turnsLeft} เทิร์น` : "" };
     // Ice Spike: หนามน้ำแข็ง · ธารน้ำแข็ง (น้ำแข็งที่สร้างระหว่างเกม)
@@ -88,6 +70,6 @@ export default function useTileInfo(ctx) {
       return !ri.desc && EOS_NAME_DESC[ri.name] ? { ...ri, desc: EOS_NAME_DESC[ri.name] } : ri;
     }
     return Rules.tileInfo(map, hover.x, hover.y); // ช่องพิเศษ / จุดฟื้นฟู (ชื่อตามภูมิภาค) · พื้นธรรมดา = null
-  }, [hover, map, shops, spikeList, board, celFlora, state.world, state.fodlan, state.players, state.roundNumber, rtStopArea, state.roadtrip, rtWorld]);
+  }, [hover, map, shops, spikeList, board, celFlora, state.world, state.fodlan, state.players, state.roundNumber]);
   return { tallTiles, tileInfo };
 }

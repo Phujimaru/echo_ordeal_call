@@ -59,7 +59,7 @@ const PAL = {
 };
 
 // =================================================================== helpers
-// กล่องตั้งบนพื้น (หน่วยช่อง) — แบบ schoolTheme.box
+// กล่องตั้งบนพื้น (หน่วยช่อง)
 function box(g, x0, y0, x1, y1, z0, z1, col) {
   const fd = viewAxes();
   const sides = [

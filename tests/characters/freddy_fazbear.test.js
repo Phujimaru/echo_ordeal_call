@@ -153,27 +153,13 @@ test('สังหารผู้เล่น ฟื้นพลังชีว�
   assert.equal(P.F.hp, 5);
 });
 
-test('PVE (Eos/Moon Cell): ร่างกลางคืน · พลังโจมตี 6 · คริ 50%', () => {
+test('PVE (Eos): ร่างกลางคืน · พลังโจมตี 6 · คริ 50%', () => {
   const P = setup([['F', 'freddy_fazbear', 4, 7], ['D', 'dummy', 5, 7]]);
-  engine.setGameMode('moon');
+  engine.setGameMode('eos');
   assert.equal(fz.stealthed(P.F), false);
   assert.equal(engine.movOf(P.F), 9);
   assert.equal(fz.attackBaseOverride(engine, P.F, P.D), 6);
   assert.equal(fz.critPct(P.F), 50);
-});
-
-test('PVE: Road Trip ก็ร่างกลางคืน · พลังโจมตี 5 · คริ 50% (ผู้ใช้สั่ง 2026-11-14)', () => {
-  const P = setup([['F', 'freddy_fazbear', 4, 7], ['D', 'dummy', 5, 7]]);
-  const match = require('../../server/match.js');
-  const prev = match.world;
-  match.world = 'roadtrip';
-  try {
-    assert.equal(fz.stealthed(P.F), false);
-    assert.equal(engine.movOf(P.F), 9);
-    assert.equal(fz.attackBaseOverride(engine, P.F, P.D), 5);
-    assert.equal(fz.critPct(P.F), 50);
-  } finally { match.world = prev; }
-  assert.equal(fz.critPct(P.F), 0, 'นอก PVE ไม่มีคริ');
 });
 
 test('เพลง: ศัตรูห่าง ≤ 3 ช่องได้ยิน (กลางวัน)', () => {

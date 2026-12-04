@@ -195,7 +195,7 @@ const SHOP_ROLL = {
   ],
 };
 const SOLD = new Set(["apoth:1"]);
-const SHOP_DIM = { apoth: [1, 1], forge: [1, 1], cara: [2, 1], capsule: [1, 1] }; // ร้านปกติ 1×1 · พ่อค้าเร่ 2×1 (server/shop.js SHOP_DIMS)
+const SHOP_DIM = { apoth: [1, 1], forge: [1, 1], cara: [2, 1] }; // ร้านปกติ 1×1 · พ่อค้าเร่ 2×1 (server/shop.js SHOP_DIMS)
 
 // กระเป๋าของเรา (5 ช่อง — รูปเดียวกับ p.inventory ใน server/shop.js)
 const MY_BAG = [
@@ -301,7 +301,7 @@ function mockShops(s, round, nearMe, nearKind = "apoth") {
       items: all.map((it, i) => ({ id: `nautilus_${i}`, type: it.type, tab: it.tab, price: it.price, ...(it.value != null ? { value: it.value } : {}), stock: it.stockBase, stockMax: it.stockBase, sold: false, closed: false })) });
     return out;
   }
-  const kinds = nearKind === "capsule" ? ["capsule", "apoth", "forge", "cara"] : ["apoth", "forge", "cara"];
+  const kinds = ["apoth", "forge", "cara"];
   for (const kind of kinds) {
     const dim = SHOP_DIM[kind] || [1, 1];
     const pos = fitShop(s, out, kind === nearKind ? nearMe : null, dim) || fitShop(s, out, null, dim);

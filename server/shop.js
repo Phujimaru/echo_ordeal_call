@@ -3,7 +3,7 @@
 Object.assign(module.exports, {
   goldCapOf, addGold, shopCatalog, shopItemName, openShop, openShopAt, refreshShopForJourney, journeyGiftItem,
   shopDue, relocateShop, maybeMoveShop, shopTurnsLeft, shopTurnsLeftOf, bagFull, dropItem,
-  shopAt, shopTiles, shopById, restockAll, bagSlotsOf, remoteShop, razeShopsIn, capsule, capsules, placeCapsule, clearCapsule, clearShops, publicShops, nearShopOf, tickMerchant,
+  shopAt, shopTiles, shopById, restockAll, bagSlotsOf, remoteShop, razeShopsIn, clearShops, publicShops, nearShopOf, tickMerchant,
   giveItem, swapItem, tradeMate,
   grantInventoryItem, asleep, viewShop, buyShopItem,
   cardLabel, useInventoryItem, useDrawItem, chargeBatteries, cleansableOf,
@@ -27,7 +27,6 @@ const action = require("./phases/action");
 const combat = require("./combat");
 const view = require("./view");
 const Dim = require("./dimension");
-const Colony = require("./colony");
 
 // เพดานเหรียญรายบุคคล
 //  ฮุค goldCap(p) → เพดานเฉพาะตัว (กิลกาเมช: 999)
@@ -50,18 +49,16 @@ function addGold(p, n) {
 //  match.shops = [{ id, kind, x, y, w, h, items, openedRound, leaves, razed }]  (x, y = มุมบนซ้าย · กว้าง w ตามแกน x · สูง h ตามแกน y)
 //   apoth = ร้านยาเจริญชัย · forge = โรงช่างลุงเริง — ปรากฏพร้อมกันทุก SHOP_INTERVAL_TURNS เทิร์น คนละจุด (1×1)
 //   cara = พ่อค้าเร่ (ร้านพิเศษ) — สุ่มโผล่ MERCHANT_PCT% ต่อเทิร์น อยู่ MERCHANT_TURNS เทิร์น · 2×1 · ของหายาก ช่องละ MERCHANT_STOCK ชิ้น
-//   Colony: ร้านทั้ง 3 มาเป็น "แคปซูลเสบียง" 1×1 ตกจากแกนกลาง (ผู้ใช้สั่ง 2026-11-09) — kind เดิม (apoth/forge/cara) + capsule: true ·
-//     server/colony.js วาง/เก็บผ่าน placeCapsule(kind, …)/clearCapsule(kind) · ชนิด "capsule" (ขายทุกอย่าง) ยังรองรับสำหรับเซฟเก่า
-//  ขนาดร้าน (ผู้ใช้สั่ง 2026-11-09 — 2×2 ใหญ่เกิน): ร้านปกติ 1 ช่อง · ร้านพิเศษ 2×1 = SHOP_DIMS · แคปซูลทุกชนิด 1×1
+//  ขนาดร้าน (ผู้ใช้สั่ง 2026-11-09 — 2×2 ใหญ่เกิน): ร้านปกติ 1 ช่อง · ร้านพิเศษ 2×1 = SHOP_DIMS
 //  ทุกร้านกินช่องทั้งก้อน · ซื้อได้เมื่อยืนติดขอบร้าน (ระยะ 1) · ร้านถูกพัง = หายจนถึงรอบปรากฏถัดไปของร้านนั้น
 //  ของในร้าน: ชนิดละช่องเดียว ไม่ซ้ำ · สุ่มจำนวนที่ซื้อได้ต่อช่อง (ของกลาง ใครถึงก่อนได้ก่อน)
-const SHOP_NAMES = { apoth: "ร้านยาเจริญชัย", forge: "โรงช่างลุงเริง", cara: "พ่อค้าเร่", capsule: "แคปซูลเสบียง", rtmart: "มินิมาร์ท", rtoffice: "สำนักงานโมเต็ล", rtfood: "แผงวัตถุดิบ", rtcart: "แผงวัตถุดิบ", rtsnack: "รถฟู้ดทรัค", rtsupply: "แผงของแคมป์", nautilus: "นอติลุส" }; // rt* = Road Trip · nautilus = เรือ Nautilus (โหมด Nautilus — server/fodlan/nautilusShip.js: ร้าน = ตัวเรือ 6×2 ที่ท่าจอด): ร้านคืออาคารบนแผนที่ (server/roadtrip/stop.js)
+const SHOP_NAMES = { apoth: "ร้านยาเจริญชัย", forge: "โรงช่างลุงเริง", cara: "พ่อค้าเร่", nautilus: "นอติลุส" }; // nautilus = เรือ Nautilus (โหมด Nautilus — server/fodlan/nautilusShip.js: ร้าน = ตัวเรือ 6×2 ที่ท่าจอด)
 const SHOP_ITEMS = {
   apoth: ["fortune", "cardColor", "cardCut", "armor", "cleanse", "resist"],
   forge: ["windBoots", "battery", "elemBomb"],
   cara: ["lifeCrystal", "armorCrystal"],
 };
-const SHOP_DIMS = { apoth: [1, 1], forge: [1, 1], cara: [2, 1], capsule: [1, 1], nautilus: [6, 2] };
+const SHOP_DIMS = { apoth: [1, 1], forge: [1, 1], cara: [2, 1], nautilus: [6, 2] };
 const MERCHANT_PCT = 25;
 const MERCHANT_TURNS = 2;
 const MERCHANT_STOCK = [1, 2];
@@ -79,13 +76,12 @@ function shopCatalog(kind) {
     { type: "lifeCrystal", price: SHOP_LIFE_CRYSTAL_PRICE },
     { type: "armorCrystal", price: SHOP_ARMOR_CRYSTAL_PRICE },
   ];
-  return SHOP_ITEMS[kind] ? all.filter((it) => SHOP_ITEMS[kind].includes(it.type)) : all; // capsule / ไม่ระบุ = ทุกอย่าง
+  return SHOP_ITEMS[kind] ? all.filter((it) => SHOP_ITEMS[kind].includes(it.type)) : all; // ไม่ระบุ = ทุกอย่าง
 }
 // ราคาตั้งต้นของไอเทมตามชนิด (ของที่ได้ฟรีจากเหตุการณ์/รางวัลไม่มีราคาติดมา — ใช้คิดค่าที่ผูกกับราคา เช่น ลาทัมของชินระ)
-const EXTRA_BASE_PRICE = { rtFish: 2, rtRevive: 10, ...Object.fromEntries(Object.entries(require("./roadtrip/food").ING).map(([k, v]) => [k, v.price])) }; // + วัตถุดิบ Road Trip (roadtrip/food.js)
 function basePriceOf(type) {
   const it = shopCatalog().find((c) => c.type === type);
-  return it ? it.price : EXTRA_BASE_PRICE[type] || 0;
+  return it ? it.price : 0;
 }
 const rollRange = ([a, b]) => a + Math.floor(Math.random() * (b - a + 1));
 const rollStock = (kind) => rollRange(kind === "cara" ? MERCHANT_STOCK : [SHOP_STOCK_MIN, SHOP_STOCK_MAX]);
@@ -110,22 +106,15 @@ function shopItemName(item) {
   if (item.type === "pillarWard") return "เกราะเสา";
   if (item.type === "barricade") return "กำแพงไม้";
   if (item.type === "eosRevive") return "ขนนกคืนชีพ";
-  if (item.type === "rtRevive") return "ขนนกคืนชีพ"; // Road Trip (server/roadtrip)
-  if (item.type === "rtFish") return "ปลาย่าง";      // Road Trip: บ่อตกปลา
   if (item.type === "o2Tank") return "ถังออกซิเจนสำรอง"; // Nautilus: ร้านเรือ
   if (item.type === "whaleBait") return "เหยื่อล่อทาลัสซา"; // Nautilus: ร้านเรือ (ปาใส่ศัตรู — server/fodlan/nautilus.js)
-  const rtFood = require("./roadtrip/food").itemName(item); // Road Trip: วัตถุดิบ/อาหาร (แคมป์)
-  if (rtFood) return rtFood;
   return "สินค้า";
 }
 function shopsList() { return match.shops || (match.shops = []); }
 // รีสต็อกทุกร้านที่ตั้งอยู่ (ของใหม่ จำนวนสุ่มใหม่ · ไม่ย้ายจุด — ราชาที่แท้จริงของกิลกาเมช) → มีร้านให้รีสต็อกไหม
 function restockAll() {
   const list = shopsList();
-  for (const s of list) {
-    stockShop(s);
-    if (s.final) for (const it of s.items) it.price = Math.ceil(it.price * 1.5); // แคปซูลสุดท้ายของ Colony แพงกว่า
-  }
+  for (const s of list) stockShop(s);
   refreshShopForJourney();
   return list.length > 0;
 }
@@ -162,11 +151,9 @@ function stockShop(s) {
   //  it.tab = apoth / forge / cara (จำนวนในร้านสุ่มตามร้านนั้น) · ของเฉพาะเรือ (ถังออกซิเจน · เหยื่อล่อ) = tab "ship" (syncStageItems)
   const tabOf = (type) => (s.kind === "nautilus" ? Object.keys(SHOP_ITEMS).find((k) => SHOP_ITEMS[k].includes(type)) || null : null);
   s.items = shopCatalog(s.kind).map((it, i) => { const tab = tabOf(it.type); return { id: `${s.id}_${match.shopRoundSeq}_${i}`, ...it, ...(tab ? { tab } : {}), stockBase: rollStock(tab || s.kind), bought: 0, sold: false, soldTo: null }; });
-  const mul = eosPriceMul() * rtPriceMul();
-  if (mul !== 1) for (const it of s.items) it.price = Math.ceil(it.price * mul); // Eos Lament: ร้านแพง ×1.5 · Road Trip: ราคาตามความยาก
+  const mul = eosPriceMul();
+  if (mul !== 1) for (const it of s.items) it.price = Math.ceil(it.price * mul); // Eos Lament: ร้านแพง ×1.5
 }
-const rtActive = () => match.world === "roadtrip" && !!match.roadtrip; // Road Trip (GRID_PLAN §8.8 · server/roadtrip)
-function rtPriceMul() { return rtActive() ? require("./roadtrip/diff").diffOf(match.roadtrip).price : 1; }
 function eosPriceMul() { try { return require("./fodlan/stage6").eosPriceMul(); } catch { return 1; } }
 // เปิดร้าน kind ที่จุด (x, y) — แทนร้าน kind เดิม (ถ้ามี)
 //  (เดิมรับ size เป็นอาร์กิวเมนต์ที่ 4 — ยังรับได้ แต่ขนาดจริงมาจาก SHOP_DIMS)
@@ -195,7 +182,7 @@ function refreshShopForJourney() {
   syncStageItems();
   for (const s of shopsList()) for (const it of s.items || []) {
     if (it.type === "o2Tank" || it.type === "whaleBait") { it.sold = false; continue; } // ถังออกซิเจนสำรอง (Nautilus): ซื้อได้ไม่จำกัด
-    if (it.type === "torch" || it.type === "gysahl" || it.type === "pillarWard" || it.type === "barricade" || it.type === "eosRevive" || (it.type === "rtRevive" && it.unlimited)) { it.sold = false; continue; } // คบเพลิง (Fodlan ด่าน II) / ผักกิซาล (Eos): ซื้อได้ไม่จำกัด
+    if (it.type === "torch" || it.type === "gysahl" || it.type === "pillarWard" || it.type === "barricade" || it.type === "eosRevive") { it.sold = false; continue; } // คบเพลิง (Fodlan ด่าน II) / ผักกิซาล (Eos): ซื้อได้ไม่จำกัด
     if (it.bought == null) it.bought = it.sold ? 1 : 0;
     if (it.stockBase == null) it.stockBase = 1;
     const limit = it.stockBase + Journey.shopStockBonus(engine);
@@ -207,16 +194,6 @@ function refreshShopForJourney() {
 }
 // Fodlan ด่าน II เรเมียร์ (server/fodlan/stage2.js): คบเพลิงขายที่ร้านยาเจริญชัยเฉพาะตอนอยู่ด่านนี้ · ออกจากด่าน = เอาออก
 function syncStageItems() {
-  // Road Trip: ขนนกคืนชีพขายประจำที่มินิมาร์ท (ร้านยา) ง่าย 6 / ปกติ 10 · ยาก = ไม่ขายประจำ (สุ่มของหายาก — server/roadtrip/stop.js)
-  if (rtActive()) {
-    const price = require("./roadtrip/diff").diffOf(match.roadtrip).revive;
-    for (const s of shopsList()) {
-      if (!s.rt || s.rtFood) continue; // แผงวัตถุดิบ (rtFood) ขายวัตถุดิบอย่างเดียว
-      if (price != null && !(s.items || []).some((it) => it.type === "rtRevive")) s.items.push({ id: `${s.id}_rtrevive_${match.shopRoundSeq}`, type: "rtRevive", price, sold: false, soldTo: null, bought: 0, unlimited: true });
-      if (!(s.items || []).some((it) => it.type === "rtFish")) s.items.push({ id: `${s.id}_rtfish_${match.shopRoundSeq}`, type: "rtFish", price: Math.ceil(2 * rtPriceMul()), sold: false, soldTo: null, bought: 0, stockBase: 3 });
-    }
-    return;
-  }
   // Nautilus (GRID_PLAN §8.9): ถังออกซิเจนสำรองขายเฉพาะร้านเรือ Nautilus (ร้านนี้มีแค่ในโหมด Nautilus)
   for (const s of shopsList()) {
     if (s.kind !== "nautilus" || (s.items || []).some((it) => it.type === "o2Tank")) continue;
@@ -228,7 +205,7 @@ function syncStageItems() {
   }
   const want = require("./fodlan/stage2").torchOnSale();
   for (const s of shopsList()) {
-    if (s.kind !== "apoth" && s.kind !== "capsule") continue;
+    if (s.kind !== "apoth") continue;
     const has = (s.items || []).some((it) => it.type === "torch");
     if (want && !has) s.items.push({ id: `${s.id}_torch_${match.shopRoundSeq}`, type: "torch", price: SHOP_TORCH_PRICE, sold: false, soldTo: null, bought: 0 });
     else if (!want && has) s.items = s.items.filter((it) => it.type !== "torch");
@@ -330,8 +307,6 @@ function tickMerchant() {
 // ต้นเทิร์น (dealRound): ครบกำหนด = ร้านยา/โรงช่างปรากฏจุดใหม่ + ของใหม่ · พ่อค้าเร่สุ่มโผล่/จากไป · คิดผลของภูมิภาคใหม่
 function maybeMoveShop() {
   if (require("./oberonField").blocksWorld()) return; // สนธยายามค่ำคืน: นาฬิกาโลกหยุด — ร้านค้างอยู่บนกระดานเดิม ไม่ย้าย/ไม่นับ
-  if (rtActive()) { refreshShopForJourney(); return; } // Road Trip: ร้านมีเฉพาะที่จุดพัก (server/roadtrip/stop.js เปิด/ปิดเอง)
-  if (Colony.active()) { refreshShopForJourney(); return; } // Colony: ร้าน = แคปซูลเสบียง (server/colony.js ตั้ง/เก็บเอง)
   if (ntShipShop()) { refreshShopForJourney(); return; } // Nautilus: ร้าน = เรือ Nautilus ที่ท่าจอดของชั้น (ไม่มีแผงร้าน ไม่ย้าย · ของใหม่ทุกชั้น)
   if (shopDue()) relocateShop();
   tickMerchant();
@@ -348,9 +323,7 @@ function ntShipShop() {
 function shopTurnsLeftOf(s) {
   if (!s) return 0;
   if (s.ship) return 0; // เรือ Nautilus: จอดทั้งชั้น ไม่มีนับถอยหลัง
-  if (s.rt) return 0; // Road Trip จุดพัก: ร้านอยู่จนออกจากจุดพัก (นับเวลาที่แถบจุดพัก) — ไม่มีเทิร์นให้นับ
   const now = match.roundNumber;
-  if (s.capsule || s.kind === "capsule") return Math.max(1, (s.openedRound || now) + (s.kind === "cara" ? 2 : SHOP_INTERVAL_TURNS) - now);
   if (s.kind === "cara") return Math.max(1, (s.leaves || now) - now);
   return Math.max(1, (match.shopCycleRound || now) + SHOP_INTERVAL_TURNS - now);
 }
@@ -361,24 +334,12 @@ function razeShopsIn(keys) {
   if (hit.length) match.shops = shopsList().filter((s) => !hit.includes(s));
   return hit;
 }
-// Colony: แคปซูลเสบียง 1×1
-function capsules() { return shopsList().filter((s) => s.capsule || s.kind === "capsule"); }
-function capsule() { return capsules()[0] || null; }
-// วางแคปซูลชนิด kind (apoth | forge | cara) — แทนแคปซูลชนิดเดียวกันที่มีอยู่ · final = แคปซูลสุดท้าย (ของแพงกว่า ×1.5)
-function placeCapsule(kind, x, y, final) {
-  if (typeof kind === "number") { final = y; y = x; x = kind; kind = "apoth"; } // ลายเซ็นเดิม placeCapsule(x, y, final)
-  const s = openShopAt(kind, x, y, { openedRound: match.roundNumber + 1, capsule: true, final: !!final, w: 1, h: 1 });
-  if (final) for (const it of s.items) it.price = Math.ceil(it.price * 1.5);
-  return s;
-}
-// เก็บแคปซูล (kind = ชนิดเดียว · ไม่ระบุ = ทุกแคปซูล)
-function clearCapsule(kind) { match.shops = shopsList().filter((s) => !((s.capsule || s.kind === "capsule") && (!kind || s.kind === kind))); }
 function clearShops() { match.shops = []; match.shopCycleRound = null; match.merchantCycle = null; }
 // สถานะที่ส่งให้ client (view.js)
 function publicShops() {
   return shopsList().map((s) => {
     const [w, h] = dimsOf(s);
-    return { id: s.id, kind: s.kind, name: SHOP_NAMES[s.kind] || "ร้านค้า", x: s.x, y: s.y, w, h, turnsLeft: shopTurnsLeftOf(s), items: s.items || [], ...(s.capsule ? { capsule: true } : {}), ...(s.building ? { building: true, prop: s.prop || null } : {}) }; // building = ร้านคืออาคารบนแผนที่ (Road Trip) — client ไม่วาดแผงร้าน
+    return { id: s.id, kind: s.kind, name: SHOP_NAMES[s.kind] || "ร้านค้า", x: s.x, y: s.y, w, h, turnsLeft: shopTurnsLeftOf(s), items: s.items || [], ...(s.building ? { building: true, prop: s.prop || null } : {}) }; // building = ร้านคืออาคารบนแผนที่ (เรือ Nautilus) — client ไม่วาดแผงร้าน
   });
 }
 // ผู้เล่นยืนติดร้านนี้ไหม (ตัวใหญ่นับจากขอบตัว)
@@ -390,8 +351,6 @@ function bagSlotsOf(p) {
   const hook = p && CHAR_HOOKS[p.characterId];
   const n = hook && hook.bagSlots ? hook.bagSlots(p) : null;
   if (Number.isFinite(n)) return n;
-  // Road Trip: อัปเกรดที่เก็บของ = ช่องเพิ่มให้ทุกคน +0..+3 (ไม่เกิน 8)
-  if (rtActive() && !(p && p.summon)) return Math.max(BAG_SLOTS, Math.min(require("./roadtrip/van").BAG_CAP, BAG_SLOTS + require("./roadtrip").bagBonus()));
   return BAG_SLOTS;
 }
 function bagFull(p) {
@@ -405,9 +364,7 @@ function remoteShop(p) {
 // ทิ้งของ: เฉพาะตาตัวเอง · ไม่นับเป็นการใช้ (ยังเดิน/ย้อนได้)
 function dropItem(id, uid) {
   const p = match.players[id];
-  // Road Trip ช่วงเดินทาง (ขับ/ทางแยก/เหตุการณ์/จุดพัก): ไม่มีตาเดิน — ทิ้งได้ตลอด (QA 2026-11-14)
-  const rtFree = !!p && p.alive && !p.summon && require("./roadtrip").traveling();
-  if (!rtFree && !action.canAct(p)) return false;
+  if (!action.canAct(p)) return false;
   const idx = (p.inventory || []).findIndex((it) => it.uid === uid);
   if (idx < 0) return false;
   if (p.inventory[idx].type === "kebread" || p.inventory[idx].type === "giornoArrow") return false; // ขนมปังของเอมิลิโกะ/ธนู Requiem ทิ้งไม่ได้
@@ -420,7 +377,7 @@ function dropItem(id, uid) {
   return true;
 }
 
-// ---------- ให้/แลกของกับเพื่อนร่วมทีม (โหมดร่วมมือ duo/trio/Moon Cell · ผู้ใช้สั่ง 2026-10-27) ----------
+// ---------- ให้/แลกของกับเพื่อนร่วมทีม (โหมดร่วมมือ duo/trio · ผู้ใช้สั่ง 2026-10-27) ----------
 //  ตาตัวเอง · ยืนติดเพื่อน (ระยะ 1 · ชั้นมิติเดียวกัน) · ทันที ไม่ต้องรอเพื่อนยืนยัน · ไม่นับเป็นการใช้ (ยังเดิน/ตีได้)
 //  ของประจำตัวละคร (ขนมปังเอมิลิโกะ · หัวใจของลอว์ · ธนู Requiem) ส่งต่อไม่ได้
 const BOUND_ITEMS = ["kebread", "lawHeart", "giornoArrow"];
@@ -434,8 +391,7 @@ function tradeMate(p, mateId) {
 const tradable = (it) => !!it && !BOUND_ITEMS.includes(it.type);
 function tradeReady(id) {
   const p = match.players[id];
-  // Road Trip จุดพัก: ไม่มีตาเดิน — ให้/แลกกับเพื่อนที่ยืนติดกันได้ทุกเมื่อ (QA 2026-11-14 · แบบซื้อของ RT.freeShop)
-  if (!p || !p.alive || p.summon || (!require("./roadtrip").freeShop(p) && !action.canAct(p)) || asleep(p)) return null;
+  if (!p || !p.alive || p.summon || !action.canAct(p) || asleep(p)) return null;
   return p;
 }
 function giveItem(id, uid, mateId) {
@@ -469,8 +425,6 @@ function swapItem(id, uid, mateId, theirUid) {
 //  item = { type, value?, size? } รูปแบบเดียวกับของในร้าน — คืน item ที่เข้าคลังจริง · กระเป๋าเต็ม = ไม่ได้ (null)
 function grantInventoryItem(p, item) {
   if (!p || !item || !item.type) return null;
-  const Food = require("./roadtrip/food");
-  if (Food.isIng(item.type) || Food.isDish(item.type)) return Food.addTo(p, item.type); // Road Trip: วัตถุดิบซ้อนกอง
   if (bagFull(p)) return null;
   p.inventory = p.inventory || [];
   const entry = { uid: `grant_${item.type}_${p.inventory.length}_${Date.now()}`, type: item.type, value: item.value, price: item.price || 0 };
@@ -489,7 +443,6 @@ const adjacentShop = (p, shopId) => (shopId ? [shopById(shopId)] : shopsList()).
 function viewShop(id, shopId) {
   const p = match.players[id];
   if (!p || !p.alive || (p.summon && !p.summon.controlled)) return;
-  if (require("./roadtrip").freeShop(p)) { const s = adjacentShop(p, shopId) || require("./duo").unitsOf(p).map((u) => adjacentShop(u, shopId)).find(Boolean); if (s) { require("./roadtrip").fx("shop", { pid: p.id, shopId: s.id }); view.broadcastState(); } return; } // Road Trip จุดพัก: ไม่มีตาเดิน
   if (!action.canAct(p)) return;
   if (remoteShop(p)) { if (!shopId || !shopById(shopId)) return; view.broadcastState(); return; } // ซื้อจากระยะไกล = ไม่ล็อกการเดิน
   if (match.action.locked) return;
@@ -503,18 +456,14 @@ function buyShopItem(id, shopId, itemId) {
   if (itemId === undefined) { itemId = shopId; shopId = null; } // ทางเข้าเดิม buyShopItem(id, itemId) — หาร้านที่มีของชิ้นนี้
   const p = match.players[id];
   if (!p || !p.alive || (p.summon && !p.summon.controlled)) return; // ร่างแยกที่คุมได้ซื้อให้เจ้าของได้ (เหรียญ/กระเป๋าใช้ร่วม — ผู้ใช้สั่ง 2026-10-21) · ตัวเหมือนซื้อไม่ได้
-  const rtFree = require("./roadtrip").freeShop(p); // Road Trip จุดพัก: ซื้อได้นอกตาเดิน (ยืนติดร้าน)
-  if (!rtFree && !action.canAct(p)) return; // ซื้อได้เฉพาะตาเดินของตัวเอง
+  if (!action.canAct(p)) return; // ซื้อได้เฉพาะตาเดินของตัวเอง
   if (require("./possess").blocksItems(p)) return; // ถูกควบคุมร่าง: ซื้อของไม่ได้ (server/possess.js)
   if (asleep(p)) return; // หลับไหล: ซื้อของไม่ได้
   const sh = shopId ? shopById(shopId) : shopsList().find((s) => (s.items || []).some((it) => it.id === itemId));
   const remote = remoteShop(p);
-  // Road Trip จุดพัก + ระบบคู่: ตัวไหนของผู้เล่นยืนติดร้านก็ซื้อได้ (นอกตาเดินคุมเอมิลิโกะได้ — server/roadtrip/stop.js unitId)
-  const rtNear = rtFree && !!sh && require("./duo").unitsOf(p).some((u) => require("./roadtrip").freeShop(u) && nearShopOf(u, sh));
-  if (!sh || (!remote && !rtNear && !nearShopOf(p, sh))) return; // ต้องยืนติดร้าน (ระยะ 1 จากขอบร้าน) — GRID_PLAN §8.1 · Gate of Babylon ซื้อจากไหนก็ได้
+  if (!sh || (!remote && !nearShopOf(p, sh))) return; // ต้องยืนติดร้าน (ระยะ 1 จากขอบร้าน) — GRID_PLAN §8.1 · Gate of Babylon ซื้อจากไหนก็ได้
   const item = (sh.items || []).find((it) => it.id === itemId);
-  const Food = require("./roadtrip/food");
-  if (bagFull(p) && !(item && Food.stackRoom(p.inventory, item.type))) return; // กระเป๋าเต็ม (วัตถุดิบซ้อนกองเดิมได้)
+  if (bagFull(p)) return; // กระเป๋าเต็ม
   if (!item || item.sold) return;
   if ((p.gold || 0) < item.price) return;
   p.inventory = p.inventory || [];
@@ -526,11 +475,10 @@ function buyShopItem(id, shopId, itemId) {
   item.soldTo = p.id;
   refreshShopForJourney();
   p.gold -= item.price;
-  if (!remote && !rtFree) action.lockMove(p, "shop"); // ซื้อแล้วเดินไม่ได้อีก (ยังตีได้) · ซื้อจากระยะไกล (Gate of Babylon) ยังเดินได้
+  if (!remote) action.lockMove(p, "shop"); // ซื้อแล้วเดินไม่ได้อีก (ยังตีได้) · ซื้อจากระยะไกล (Gate of Babylon) ยังเดินได้
   const entry = { uid: `${item.id}_${p.inventory.length}_${Date.now()}`, type: item.type, value: item.value, price: item.price };
   if (item.type === "battery") entry.charge = 0; // วงจรพลังงาน: ซื้อมาว่าง ชาร์จเองทุกจบเทิร์น
-  if (Food.isIng(item.type)) Food.addTo(p, item.type, { price: item.price }); // วัตถุดิบ: ซ้อนกองละ 5
-  else p.inventory.push(entry);
+  p.inventory.push(entry);
   match.lastLog.push(`🛍️ ${p.name} ซื้อ ${shopItemName(item)} จาก${SHOP_NAMES[sh.kind] || "ร้านค้า"} (-${item.price} เหรียญ)`);
   view.broadcastState();
 }
@@ -665,22 +613,10 @@ function useInventoryItem(id, uid, opts = {}) {
   } else if (item.type === "eosRevive") {
     // ขนนกคืนชีพ (Eos Lament — server/fodlan/stage6.js): ยืนติดร่างเพื่อน → ฟื้นทันที ไม่นับการล้ม · ไม่มีร่างติดตัว = ไม่เสียของ
     if (!require("./fodlan/stage6").useRevive(p)) return;
-  } else if (item.type === "rtRevive") {
-    // ขนนกคืนชีพ (Road Trip): ฟื้นเพื่อนที่ล้ม (opts.targetId หรือคนแรกที่ล้ม) เลือด 50% ข้างตัวคนใช้
-    const RT = require("./roadtrip");
-    const t = (opts.targetId && match.players[opts.targetId]) || RT.crew().find((u) => !u.alive);
-    if (!RT.inCombat() || !t || t.alive || t.summon || !p.pos) return;
-    const spot = RT.placeSpot(p.pos, t.id) || (require("./roadtrip/fight").onvanNow() ? null : action.nearFreeTile(p.pos)); // บนรถตู้ = ในรถเท่านั้น
-    if (!spot) return;
-    RT.raise(t, 0.5, spot);
   } else if (item.type === "o2Tank") {
     // ถังออกซิเจนสำรอง (Nautilus — server/fodlan/nautilusO2.js): ออกซิเจน +5 · ถังเต็ม/นอกโหมด = ใช้ไม่ได้ ไม่เสียของ
     const F = require("./fodlan");
     if (!F.isNautilus() || !F.active() || !require("./fodlan/nautilusO2").useTank(F.makeCtx(), p)) return;
-  } else if (item.type === "rtFish") {
-    // ปลาย่าง (Road Trip): ฟื้นพลังชีวิต 3
-    if (p.hp >= combat.maxHpOf(p)) return;
-    combat.healHp(p, 3);
   } else if (item.type === "barricade") {
     // กำแพงไม้ (Eos — server/fodlan/eosPerks.js): ได้สิทธิ์วางกำแพง 1 ครั้ง (ปุ่ม "กำแพง") · ถือเต็ม 2 = ไม่เสียของ
     if (!require("./fodlan/stage6").useBarricade(p)) return;

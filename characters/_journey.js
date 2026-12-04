@@ -76,8 +76,8 @@ const AREAS = [
 const roll = (pct) => Math.random() * 100 < pct;
 
 function active(engine) {
-  // สนาม Colony (§8.3) / Moon Cell (§8.4) / Fodlan (§8.5 — มีลำดับด่านของตัวเอง server/fodlan.js): ไม่มีการเดินทาง/ผลภูมิภาค
-  if (engine.world === "colony" || engine.world === "moon" || engine.world === "fodlan" || engine.world === "eos" || engine.world === "nautilus" || engine.world === "roadtrip") return false; // Eos (§8.6) · Nautilus (§8.9) เหมือน Fodlan · Road Trip (§8.8) มีภูมิภาคของตัวเอง
+  // Fodlan (§8.5 — มีลำดับด่านของตัวเอง server/fodlan.js): ไม่มีการเดินทาง/ผลภูมิภาค
+  if (engine.world === "fodlan" || engine.world === "eos" || engine.world === "nautilus") return false; // Eos (§8.6) · Nautilus (§8.9) เหมือน Fodlan
   return ["ffa", "duo", "trio"].includes(engine.gameMode);
 }
 function areaNow(engine) {
@@ -128,13 +128,13 @@ module.exports = {
   // ---------- กฎวัน/คืนเดิมที่ภูมิภาคเข้ามาแทน ----------
   // ภาษีสกิลกลางคืน (สุ่มพื้นฐาน/รอง +1) — ในการเดินทางเหลือเฉพาะ 1 กลางคืน
   nightTaxOn(engine, legacyNight) {
-    if (engine.world === "fodlan" || engine.world === "eos" || engine.world === "nautilus" || engine.world === "roadtrip") return false; // Fodlan + Eos + Nautilus + Road Trip: กลางวัน/กลางคืนไม่มีผล (ผู้ใช้สั่ง)
+    if (engine.world === "fodlan" || engine.world === "eos" || engine.world === "nautilus") return false; // Fodlan + Eos + Nautilus: กลางวัน/กลางคืนไม่มีผล (ผู้ใช้สั่ง)
     if (require("../server/oberonField").active()) return false; // สนธยายามค่ำคืน: ไม่ใช่กลางคืนของภูมิภาค
     return active(engine) ? is(engine, 1, "night") : legacyNight;
   },
   // แต้มสกิลโบนัสจบเทิร์น (ต่อคน) — ในการเดินทางแทนโบนัสเช้าคู่เดิมทั้งหมด
   skillBonus(engine, legacyMorning) {
-    if (engine.world === "fodlan" || engine.world === "eos" || engine.world === "nautilus" || engine.world === "roadtrip") return 0; // Fodlan + Eos + Nautilus + Road Trip: ไม่มีแต้มเช้า (ผู้ใช้สั่ง)
+    if (engine.world === "fodlan" || engine.world === "eos" || engine.world === "nautilus") return 0; // Fodlan + Eos + Nautilus: ไม่มีแต้มเช้า (ผู้ใช้สั่ง)
     if (!active(engine)) return legacyMorning ? 1 : 0;
     let n = 0;
     if (is(engine, 1, "day") && worldRoundOf(engine) % 2 === 0) n += 1;
@@ -271,11 +271,6 @@ module.exports = {
 
   // ---------- ข้อมูลที่ส่งให้ client ----------
   publicInfo(engine, scene) {
-    // Colony / Moon Cell: ไม่มีภูมิภาค — ส่งแค่ฉากเปิดแมตช์ (start) ให้ client รู้ว่าต้องเล่นฉากพุ่งเข้าโคโลนี / บินไปดวงจันทร์
-    if (engine.world === "colony" || engine.world === "moon") {
-      const w = engine.world === "colony" ? { colony: true } : { moon: true };
-      return scene && scene.mode === "start" ? { ...w, area: 1, night: false, scene: { seq: scene.seq, active: !!scene.active, mode: scene.mode, area: 1, fromArea: null, route: null, casterId: null } } : null;
-    }
     if (!active(engine)) return null;
     // ระหว่างฉากเดินทางไปภูมิภาคใหม่ (advance) ให้ client เห็นภูมิภาคปลายทางแล้ว (ฉากหลัง/เพลงเปลี่ยนใต้ฉากแผนที่)
     //  ฉาก "rebirth" (ท่าไม้ตาย Echo) ไม่ใช่: ภูมิภาค/กระดานเปลี่ยนตอนฉากจบ — ระหว่างฉาก client ยังเห็นภูมิภาคเดิม

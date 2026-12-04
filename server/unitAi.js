@@ -6,7 +6,6 @@
 //   · ตาเดิน: เล็งศัตรูที่ใกล้ที่สุดเสมอ (ระยะจากตัว · เท่ากัน = เลือดน้อย) → เดินไปช่องที่ตีถึงแล้วตี · ตีไม่ถึง = เดินเข้าหา
 //   · ระยะตีจาก action.rangeOf + ฮุค strikeAllows ของ characterId ยูนิต (กรอบ 5×5 ของ Raider / Holy Crusader)
 //   · ผู้เล่นคุมไม่ได้ · ตาละ Summon.CONTROL_SECONDS (AI ทำเสร็จก่อนเสมอ)
-//  แบบเดียวกับฮาคุโนะ (server/moonCell.js planTurn/startAi) แต่ไม่มีสายจูง
 // ============================================================
 Object.assign(module.exports, { isAi, order, planTurn, start, setAiDelay });
 

@@ -5,7 +5,7 @@ Object.assign(module.exports, {
   resetModeVotes, resetPregameFlowToLobby, validGameMode, modeOptionsFor, currentTeamOptions, normWorld,
   modeVoteSummary, voteGameMode, chooseTeam, confirmTeam, remainingTeamWinInfo, releaseReservation,
   reservePosition, positionsFor, positionUsedByOther, checkLobbyReady, startSoloTest, startMatch, backToLobby,
-  relayLobbyEmote, modeSelectBackToLobby, rematchVote, rtDiffOf, ntWhaleOf,
+  relayLobbyEmote, modeSelectBackToLobby, rematchVote, ntWhaleOf,
 });
 
 const { POSITION_COLORS } = require("../characters");
@@ -26,11 +26,8 @@ const socketLayer = require("./socket");
 const timers = require("./timers");
 const view = require("./view");
 const Duo = require("./duo");
-const Colony = require("./colony");
 const Fodlan = require("./fodlan");
-const Moon = require("./moonCell");
 const Board = require("./board");
-const RT = require("./roadtrip"); // โหมด Road Trip (GRID_PLAN §8.8 · server/roadtrip/)
 
 // สีประจำตัว: ผู้เล่นปรับเองได้ตอนตั้งค่าก่อนเข้าเกม — ไม่ได้ตั้งไว้ก็ใช้สีประจำตำแหน่งเดิม
 const CUSTOM_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
@@ -41,9 +38,9 @@ function colorOf(p) {
   if (!p) return "#9B4F96";
   return p.customColor || POSITION_COLORS[p.position] || "#9B4F96";
 }
-// Moon Cell (GRID_PLAN §8.4): ผู้เล่นทุกคนเป็นทีมเดียวกัน (ทีม A) สู้บอส — ใช้กติกาทีมเดิม (ตีกันไม่ได้ · ผลดีถึงเพื่อน)
+// Eos PVE: ผู้เล่นทุกคนเป็นทีมเดียวกัน (ทีม A) สู้มอนเตอร์ — ใช้กติกาทีมเดิม (ตีกันไม่ได้ · ผลดีถึงเพื่อน)
 function teamModeActive() {
-  return match.gameMode === "duo" || match.gameMode === "trio" || match.gameMode === "moon" || match.gameMode === "eos" || match.gameMode === "roadtrip";
+  return match.gameMode === "duo" || match.gameMode === "trio" || match.gameMode === "eos";
 }
 // "เป็นพวกเดียวกัน" สำหรับการมอบผลดี (ซัพพอร์ต) — duo/trio: ทีมเดียวกัน
 function isAlly(a, b) {
@@ -69,7 +66,7 @@ function resetTeamAssignments(resetMode = false) {
 }
 function resetModeVotes() {
   match.modeVotes = {};
-  for (const p of Object.values(match.players)) { p.modeVote = null; p.modeWorld = null; p.eosDiff = null; p.rtDiff = null; p.ntWhale = null; }
+  for (const p of Object.values(match.players)) { p.modeVote = null; p.modeWorld = null; p.eosDiff = null; p.ntWhale = null; }
 }
 function resetPregameFlowToLobby() {
   match.gameState = "LOBBY";
@@ -81,23 +78,17 @@ function validGameMode(mode, count = Object.keys(match.players).length) {
   if (mode === "ffa") return count >= 1; // 1 คน = เล่นทดสอบคนเดียว (ปุ่ม "เล่นคนเดียว" ในห้องรอ)
   if (mode === "duo") return count >= 4 && count % 2 === 0;
   if (mode === "trio") return count === 6;
-  if (mode === "moon") return count >= 1; // Moon Cell: ผู้เล่นทุกคนร่วมทีมเดียว (1 คนก็ได้)
   if (mode === "eos") return count >= 1; // Eos PVE (ผู้ใช้สั่ง 2026-11-10): ผู้เล่นทุกคนร่วมทีมเดียวสู้มอนเตอร์
-  if (mode === "roadtrip") return count >= 1 && count <= RT_MAX_PLAYERS; // Road Trip (GRID_PLAN §8.8): 1–6 คน ทีมเดียว
   return false;
 }
 // โหมดที่ "พักใช้งาน" — โค้ดยังอยู่ครบ แต่ไม่โผล่ในหน้าโหวตโหมด และโหวตเข้าไม่ได้
 const SUSPENDED_MODES = new Set(); // โหมดที่พักใช้งานชั่วคราว (ตอนนี้ไม่มี)
 // group: "normal" = สงครามทั่วไป · "special" = สงครามพิเศษ (หน้าโหวตแยกเป็น 2 ชั้น)
 //  โหมดที่พักใช้งานยังโผล่ในหมวดของมัน แต่เป็นปุ่มสีเทาพร้อมป้าย "พักใช้งาน" (suspended) และโหวตไม่ได้
-//  สนามดวงจันทร์ (world "moon") มีโหมดเดียว "moon" (Raid Boss — GRID_PLAN §8.4) · โลก/โคโลนีมี ffa / duo / trio
+//  สนาม Eos มีโหมดเดียว "eos" (PVE) · สนามอื่นมี ffa / duo / trio
 function modeOptionsFor(count = Object.keys(match.players).length, world = "earth") {
-  const list = world === "moon"
-    ? [{ mode: "moon", label: "Moon Cell", size: count, group: "special" }]
-    : world === "eos"
+  const list = world === "eos"
     ? [{ mode: "eos", label: "Eos", size: count, group: "special" }] // Eos PVE: โหมดเดียว ไม่มี ffa/duo/trio (ผู้ใช้สั่ง 2026-11-10)
-    : world === "roadtrip"
-    ? [{ mode: "roadtrip", label: "Road Trip", size: count, group: "special" }] // Road Trip: โหมดเดียว + ความยาก (contract §1)
     : [
       { mode: "ffa", label: "Free For All", size: 1, group: "normal" },
       { mode: "duo", label: "Duo", size: 2, group: "normal" },
@@ -108,11 +99,10 @@ function modeOptionsFor(count = Object.keys(match.players).length, world = "eart
     return { ...opt, suspended, enabled: !suspended && validGameMode(opt.mode, count) };
   });
 }
-// สนามที่โหวตได้: โลก (Origin — การเดินทาง) / Fodlan (บนโลก — GRID_PLAN §8.5) / โคโลนี — มีโหมด ffa / duo / trio ชุดเดียวกัน · ดวงจันทร์ = โหมด moon อย่างเดียว
-const RT_MAX_PLAYERS = 6;
-const WORLDS = ["earth", "fodlan", "eos", "colony", "moon", "roadtrip", "nautilus"]; // eos = สนาม Eos แผนที่เดียว 32×32 (GRID_PLAN §8.6) · nautilus = ดิ่งใต้ทะเล 5 ชั้น ffa/duo/trio (§8.9)
-// โหมดนี้เล่นในสนามนี้ได้ไหม (moon คู่กับสนามดวงจันทร์เท่านั้น)
-function worldHasMode(world, mode) { return (world === "moon") === (mode === "moon") && (world === "eos") === (mode === "eos") && (world === "roadtrip") === (mode === "roadtrip"); } // ดวงจันทร์ = moon · Eos = eos (PVE) อย่างเดียว
+// สนามที่โหวตได้: โลก (Origin — การเดินทาง) / Fodlan (บนโลก — GRID_PLAN §8.5) / Nautilus — มีโหมด ffa / duo / trio ชุดเดียวกัน · Eos = โหมด eos อย่างเดียว
+const WORLDS = ["earth", "fodlan", "eos", "nautilus"]; // eos = สนาม Eos แผนที่เดียว 32×32 (GRID_PLAN §8.6) · nautilus = ดิ่งใต้ทะเล 5 ชั้น ffa/duo/trio (§8.9)
+// โหมดนี้เล่นในสนามนี้ได้ไหม (eos คู่กับสนาม Eos เท่านั้น)
+function worldHasMode(world, mode) { return (world === "eos") === (mode === "eos"); } // Eos = eos (PVE) อย่างเดียว
 function normWorld(w) { return WORLDS.includes(w) ? w : "earth"; }
 const voteKey = (world, mode) => `${world}:${mode}`;
 function currentTeamOptions() {
@@ -135,16 +125,6 @@ function eosDiffOf(list) {
   const win = EOS_DIFFS.filter((d) => n[d] === top);
   return win.length === 1 ? win[0] : "normal";
 }
-// ความยากของ Road Trip (contract §1): ง่าย/ปกติ/ยาก · เสียงมากสุดชนะ เท่ากัน = ปกติ
-const RT_DIFFS = ["easy", "normal", "hard"];
-function rtDiffOf(list) {
-  const n = Object.fromEntries(RT_DIFFS.map((d) => [d, 0]));
-  for (const p of list) if (RT_DIFFS.includes(p.rtDiff)) n[p.rtDiff]++;
-  const top = Math.max(...RT_DIFFS.map((d) => n[d]));
-  if (!top) return "normal";
-  const win = RT_DIFFS.filter((d) => n[d] === top);
-  return win.length === 1 ? win[0] : "normal";
-}
 // Nautilus (GRID_PLAN §8.9 · ผู้ใช้สั่ง 2026-11-19): เปิด/ปิดปลาวาฬทาลัสซา — เสียงข้างมากของคนที่โหวต Nautilus (เสมอ/ไม่มีข้อมูล = เปิด)
 //  prev = ค่าของแมตช์ก่อน (เล่นอีกรอบโดยไม่มีโหวตใหม่ = ค่าเดิม)
 function ntWhaleOf(list, prev = null) {
@@ -161,7 +141,6 @@ function voteGameMode(playerId, mode, world = "earth", diff = null, whale = null
   if (!worldHasMode(w, mode)) return;
   match.modeVotes[playerId] = voteKey(w, mode);
   p.eosDiff = w === "eos" && EOS_DIFFS.includes(diff) ? diff : w === "eos" ? "normal" : null;
-  p.rtDiff = w === "roadtrip" ? (RT_DIFFS.includes(diff) ? diff : "normal") : null;
   p.ntWhale = w === "nautilus" ? whale !== false : null; // ค่าเริ่ม = เปิด
   p.modeVote = mode;
   p.modeWorld = w;
@@ -197,20 +176,15 @@ function startTeamSetup(mode, world = "earth") {
   const count = Object.keys(match.players).length;
   if (!validGameMode(mode, count)) return;
   const eosDiff = eosDiffOf(Object.values(match.players)); // ก่อนล้างโหวต (resetModeVotes ล้าง p.eosDiff)
-  const rtDiff = rtDiffOf(Object.values(match.players));
   const ntWhale = ntWhaleOf(Object.values(match.players), match.nautilusWhale);
   resetModeVotes();
   match.world = normWorld(world);
   if (!worldHasMode(match.world, mode)) { match.world = "earth"; return; }
   if (match.world === "eos") mode = "eos"; // Eos (ผู้ใช้สั่ง 2026-11-10): PVE เสมอ — ผู้เล่นทุกคนทีมเดียวสู้มอนเตอร์
   match.eosDiff = mode === "eos" ? eosDiff : null;
-  if (match.world === "roadtrip") mode = "roadtrip";
-  // Road Trip: ความยากที่โหวต · เล่นอีกรอบ (rematch) = ความยากเดิม (ไม่มีโหวตใหม่)
-  if (mode === "roadtrip") match.rtDiff = Object.values(match.players).some((p) => p.rtDiff) || !RT_DIFFS.includes(match.rtDiff) ? rtDiff : match.rtDiff;
-  else match.rtDiff = null;
   match.nautilusWhale = match.world === "nautilus" ? ntWhale : null; // Nautilus: ทาลัสซาเปิด/ปิด (ขั้น 2 อ่านค่านี้ — state.fodlan.whaleEnabled)
-  if (mode === "moon" || mode === "eos" || mode === "roadtrip") {
-    // Moon Cell / Eos PVE: ทุกคนทีม A ยืนยันแล้ว → เข้าแมตช์ทันที (ไม่มีหน้าเลือกทีม)
+  if (mode === "eos") {
+    // Eos PVE: ทุกคนทีม A ยืนยันแล้ว → เข้าแมตช์ทันที (ไม่มีหน้าเลือกทีม)
     match.gameMode = mode;
     match.teamSize = count;
     match.teamCount = 1;
@@ -266,7 +240,7 @@ function maybeStartTeamMatch() {
   const fullTeams = currentTeamOptions().every((t) => list.filter((p) => p.teamId === t.id).length === match.teamSize);
   if (fullTeams && list.every((p) => p.teamId && p.teamConfirmed)) startMatch();
 }
-function aliveTeamIds(list = combat.alivePlayers()) { // Moon Cell ตัดสินแพ้ชนะเอง (Moon.outcome — phases/endTurn.js gameOver)
+function aliveTeamIds(list = combat.alivePlayers()) {
   return [...new Set(list.filter((p) => !p.summon).map((p) => p.teamId).filter(Boolean))]; // ยูนิตที่ถูกเรียกไม่นับ
 }
 function remainingTeamWinInfo(stillAlive = combat.alivePlayers(), total = Duo.sideCount(Object.values(match.players))) {
@@ -381,23 +355,9 @@ function startMatch() {
   const startArea = devStartArea() || (startRound > Journey.AREA_TURNS ? Journey.pickNextArea(1) : 1);
   match.journeyArea = startArea;
   match.journeyRoute = startArea === 1 ? [1] : [1, startArea];
-  match.colony = null;
-  match.moon = null;
   match.fodlan = null;
   match.originShip = null; // ปืนใหญ่บนเรือด่าน IV (server/originShip.js)
-  RT.reset(); // Road Trip: สถานะเก่า + ตัวจับเวลาขับ (เริ่มใหม่ด้านล่างถ้าเป็นโหมดนี้)
-  if (RT.inWorld()) {
-    // Road Trip (GRID_PLAN §8.8): ไม่มีการจั่วการ์ดนอกการต่อสู้ — ตัวคุมของโหมดดูแลทุกช่วงเอง (ฉากเปิด → ขับ …)
-    match.shops = []; match.shopCycleRound = null; match.merchantCycle = null;
-    match.cutsceneQueue = []; match.skillBeats = []; match.dash = null;
-    match.clockUp = null; match.extraTurns = []; match.timeFreeze = null; match.tsSnap = null; match.flowWanted = false; match.flowHandoff = null;
-    RT.start(JOURNEY_START_SECONDS > 0 ? gameIntroHoldSeconds() : 0);
-    view.broadcastState();
-    return;
-  }
   if (Fodlan.inWorld()) Fodlan.start(); // Fodlan: ด่าน I เสมอ (สภาพอากาศเกิดเร็วสุดเทิร์น 3 — GRID_PLAN §8.5)
-  else if (Colony.inWorld()) Colony.start(); // สนาม Colony: กระดานโคโลนี 16×40 ต่อวงรอบ (GRID_PLAN §8.3)
-  else if (Moon.inWorld()) Moon.start(); // Moon Cell: กระดานดวงจันทร์ 20×20 + ฮาคุโนะ 2 ตัว + Moon Cell (GRID_PLAN §8.4)
   else action.placeOnBoard(startArea); // กระดานภูมิภาคแรก (ปกติ I) · แจกจุดเกิด (GRID_PLAN §3)
   CHAR_HOOKS.sliver_bullet.refresh(engine); // นักบินปริศนา: เริ่มเกมล่องหนทันที (ถ้าเข้าเงื่อนไข)
   match.shops = []; match.shopCycleRound = null; match.merchantCycle = null; // ล้างสต็อกร้านค้าเก่าค้างจากแมตช์ก่อน (placeOnBoard ยกร้านออก — ตั้งใหม่ตอนเทิร์นแรก)
@@ -407,8 +367,7 @@ function startMatch() {
   match.clockUp = null; match.extraTurns = []; match.timeFreeze = null; match.tsSnap = null; match.flowWanted = false; match.flowHandoff = null; // หยุดเวลา (server/timeStop.js)
   // การเดินทาง: ฉากแผนที่ "การเดินทางเริ่มต้นขึ้น" ต่อท้ายฉากเปิดตัวผู้เล่น — พักรวมทั้งสองฉาก
   //  (client นับเวลาฉากแผนที่จาก timeLeft ของเฟสนี้ จึงจบพร้อมกันทุกเครื่องแม้ฉากเปิดตัวของแต่ละคนจะช้าเร็วต่างกัน)
-  // Colony ใช้ช่วงพักเดียวกัน (ฉากพุ่งเข้าโคโลนีแทนดิ่งลงโลก) · Moon Cell = ฉากบินอ้อมโลกไปดวงจันทร์ (client oc/intro/moonFlight.js)
-  const journeyStart = (Journey.active(engine) || Colony.inWorld() || Moon.inWorld() || Fodlan.inWorld()) && JOURNEY_START_SECONDS > 0;
+  const journeyStart = (Journey.active(engine) || Fodlan.inWorld()) && JOURNEY_START_SECONDS > 0;
   // Eos (§8.6): พักให้ฉากเปิดตัวผู้เล่นจบเหมือนสนามอื่น แต่ไม่มีฉากเดินทาง (แผนที่เดียว)
   if (journeyStart && !Fodlan.isEos()) match.journeyScene = { seq: ++match.journeySceneSeq, active: true, mode: "start", area: Fodlan.inWorld() ? Fodlan.stageNow() : startArea, fromArea: null }; // Fodlan/Nautilus: area = ด่านแรก (1 / 7)
   if (journeyStart) {
@@ -483,11 +442,8 @@ function backToLobby() {
   match.journeyScene = null;
   match.journeyArea = 1;
   match.journeyRoute = [1];
-  match.colony = null;
-  match.moon = null;
   match.fodlan = null;
   match.originShip = null;
-  RT.reset(); // Road Trip: หยุดตัวจับเวลาขับ + ล้างสถานะ
   Board.setWrap(0);
   match.lastLog = [];
   match.cutsceneQueue = [];

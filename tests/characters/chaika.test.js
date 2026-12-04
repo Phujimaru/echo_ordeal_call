@@ -829,7 +829,7 @@ test("แรงสะท้อนกระสุนเทพถูก Silencer �
   assert.equal(p.alive, false, "ตายหลังคลิปจบ");
 });
 
-test("บัฟ PVE (Eos/Road Trip): ดาเมจต่อนัด ยิงธรรมดา 3 · Ripper 10 · Boiler 8 · Commander 8 · Intruder 6 · Buster 8 · Annihilator 20 · Meraviglios 30 · Slugger ชนสูงสุด 8 (ผู้ใช้ 2026-12-04)", () => {
+test("บัฟ PVE (Eos): ดาเมจต่อนัด ยิงธรรมดา 3 · Ripper 10 · Boiler 8 · Commander 8 · Intruder 6 · Buster 8 · Annihilator 20 · Meraviglios 30 · Slugger ชนสูงสุด 8 (ผู้ใช้ 2026-12-04)", () => {
   const PVE = require("../../server/pveMode");
   const real = PVE.pveActive;
   const { p, t: b } = setup();

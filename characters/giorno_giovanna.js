@@ -383,10 +383,10 @@ module.exports = {
   // ---------- นี่แหละ คือ Requiem: Return to Zero (server/timeStop.js) ----------
   counterArmed(engine, p) { return reqLive(p); },
   rewindsTurn: true,
-  // ทอยครั้งเดียวต่อคำสั่ง (ตีหลายฮิต/ท่าพื้นที่) · ฮาคุโนะ (AI Moon Cell) ไม่ย้อน · ร่างแยกที่ผู้เล่นคุมย้อนตามปกติ
+  // ทอยครั้งเดียวต่อคำสั่ง (ตีหลายฮิต/ท่าพื้นที่) · ร่างแยกที่ผู้เล่นคุมย้อนตามปกติ
   //  sure = นกหวีด ย้อน 100% (TimeStop.checkSure)
   counterFires(engine, p, src, sure) {
-    if (!reqLive(p) || require("../server/moonCell").isBoss(src)) return false;
+    if (!reqLive(p)) return false;
     if (sure) return true;
     const s = st(p);
     if (s.rollSeq !== engine.cmdSeq) {

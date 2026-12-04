@@ -21,7 +21,7 @@
 //    เยียวยาบนตัวเองฟื้น ×2 (ฮุค mendMult — characters/_universal_status.tickMend)
 //    ระหว่าง Full Cowl การโจมตีทุกแบบ (ตีปกติ + Smash) เป็นธาตุลม แล้วติดคราบไฟฟ้าตาม (ไม่มีดาเมจเอง แต่ทำปฏิกิริยาได้)
 //    ลบสกิลติดตัว (server/passiveSeal.js): เยียวยาไม่คูณ · ไม่ติดไฟฟ้าตาม · ตีปกติไม่เป็นลม (ลมของ Smash เป็นของสกิล — ยังอยู่)
-//  PVE = สนาม Eos + Road Trip + Moon Cell
+//  PVE = สนาม Eos
 // ============================================================
 const PassiveSeal = require("../server/passiveSeal");
 const Board = require("../server/board");
@@ -71,7 +71,7 @@ function fresh() {
 }
 function st(p) { return p.midoriya || (p.midoriya = fresh()); }
 const cowlOn = (p, r = round()) => isMe(p) && r < st(p).cowlEnd;
-const pve = () => { const M = require("../server/pveMode"); return M.isPveCoop() || M.isMoon(); };
+const pve = () => require("../server/pveMode").isPveCoop();
 const passiveOn = (p) => PassiveSeal.on(p);
 const dmgOf = (f) => (pve() ? f.pve : f.dmg);
 const cutOf = (p) => (cowlOn(p) ? (pve() ? COWL.cutPve : COWL.cut) : 0);

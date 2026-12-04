@@ -40,7 +40,7 @@ test.after(() => {
   for (const id of Object.keys(engine.players)) delete engine.players[id];
 });
 
-test('โหวต: สนาม nautilus มีโหมด ffa / duo / trio · ไม่มี moon/eos · โหวตครบ = แมตช์อยู่ในโลก nautilus', () => {
+test('โหวต: สนาม nautilus มีโหมด ffa / duo / trio · ไม่มี eos · โหวตครบ = แมตช์อยู่ในโลก nautilus', () => {
   for (const id of Object.keys(engine.players)) delete engine.players[id];
   engine.players.p0 = { id: 'p0', name: 'P0', position: 1, characterId: 'dummy', alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {}, seen: {}, inventory: [], ready: true };
   const opts = lobby.modeVoteSummary().filter((o) => o.world === 'nautilus');

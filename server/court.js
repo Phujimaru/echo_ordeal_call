@@ -473,7 +473,7 @@ function start(lawyer, t) {
   const others = Object.values(match.players).filter((q) => !q.summon && q.alive && q.id !== lawyer.id && !uids.includes(q.id));
   const coIds = others.filter((q) => combat.sameTeam(q, lawyer)).map((q) => q.id);
   const counselIds = others.filter((q) => !coIds.includes(q.id) && combat.sameTeam(q, t)).map((q) => q.id);
-  const pveMode = pve.isPveCoop() || pve.isMoon();
+  const pveMode = pve.isPveCoop();
   const galleryIds = pveMode ? [] : others.filter((q) => !coIds.includes(q.id) && !counselIds.includes(q.id)).map((q) => q.id);
   const counsel0 = counselIds.length ? match.players[counselIds[0]] : null;
   match.court = {
@@ -1177,7 +1177,6 @@ function canHold(p) {
   if (round() < s.holdReady || (p.statuses.stun || 0) > 0 || ((p.statuses.sleep || 0) > 0 && !p.sleepFresh)) return false;
   if (match.gameState !== "ACTION" || !match.action || match.action.extra || match.court || match.holdIt || match.timeFreeze) return false;
   if (require("./clockUp").active()) return false;
-  if (require("./roadtrip").blocksCombatCmd()) return false;
   const actor = match.players[match.actorId];
   if (!actor || actor.id === p.id || !actor.alive || !actor.pos || actor.summon) return false;
   if (lazy.combat().sameTeam(p, actor) || (require("./duo").sideKey(actor) || actor.id) === (require("./duo").sideKey(p) || p.id)) return false;

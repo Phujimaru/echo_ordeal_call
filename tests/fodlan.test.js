@@ -39,14 +39,14 @@ test.after(() => {
   for (const id of Object.keys(engine.players)) delete engine.players[id];
 });
 
-test('โหวต: สนาม Fodlan มีโหมด ffa / duo / trio · ไม่มี moon · โหวตครบ = แมตช์อยู่ในโลก fodlan', () => {
+test('โหวต: สนาม Fodlan มีโหมด ffa / duo / trio · ไม่มี eos · โหวตครบ = แมตช์อยู่ในโลก fodlan', () => {
   for (const id of Object.keys(engine.players)) delete engine.players[id];
   engine.players.p0 = { id: 'p0', name: 'P0', position: 1, characterId: 'dummy', alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {}, seen: {}, inventory: [], ready: true };
   const opts = lobby.modeVoteSummary().filter((o) => o.world === 'fodlan');
   assert.deepEqual(opts.map((o) => o.mode).sort(), ['duo', 'ffa', 'trio']);
   match.gameState = 'TEAM_MODE';
-  lobby.voteGameMode('p0', 'moon', 'fodlan');
-  assert.equal(match.gameState, 'TEAM_MODE', 'moon บน Fodlan = โหวตไม่ได้');
+  lobby.voteGameMode('p0', 'eos', 'fodlan');
+  assert.equal(match.gameState, 'TEAM_MODE', 'eos บน Fodlan = โหวตไม่ได้');
   lobby.voteGameMode('p0', 'ffa', 'fodlan');
   engine.clearPhaseTimer();
   assert.equal(match.world, 'fodlan');
@@ -161,7 +161,7 @@ test('กลางวัน/กลางคืนไม่มีผลใน Fod
   assert.equal(Journey.nightTaxOn(engine, true), false);
   assert.equal(Journey.skillBonus(engine, true), 0);
   match.world = 'earth';
-  engine.setGameMode('moon'); // ไม่ใช่การเดินทาง = กฎวัน/คืนเดิม
+  engine.setGameMode('eos'); // ไม่ใช่การเดินทาง = กฎวัน/คืนเดิม
   assert.equal(Journey.nightTaxOn(engine, true), true);
   assert.equal(Journey.skillBonus(engine, true), 1);
   engine.setGameMode('ffa');

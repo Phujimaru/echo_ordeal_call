@@ -130,7 +130,7 @@ function withEffectSource(source, fn) {
   try { return fn(); }
   finally { match.effectSourceId = prev; }
 }
-// ยูนิตที่ไม่ติดสถานะใดๆ (summon.noStatus — Moon Cell · server/moonCell.js)
+// ยูนิตที่ไม่ติดสถานะใดๆ (summon.noStatus — ธงกลางของยูนิตที่ถูกเรียก)
 const noStatus = (p) => !!(p && p.summon && p.summon.noStatus);
 function applyBuff(p, key, amount, turns) {
   if (noStatus(p)) return;

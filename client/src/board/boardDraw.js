@@ -20,10 +20,10 @@
 // ============================================================
 import {
   LH, LW, P, computeView, depthOf, gEllipse, key, normColor, parseKey, project, pitchOf, rgbOf, toLogical, toView, unproject, viewTurn, viewCenter,
-  frameToScreen, localFrame, withLocalFrame, setCullView, onScreen,
+  setCullView, onScreen,
 } from "./boardGeo";
 import { drawShopStall, shopDims, SHOP_TOP_Z } from "./shopProps";
-import { TALL_KINDS, animHeal, animSpecial, bakeSpecial, drawObstacle } from "./boardProps";
+import { TALL_KINDS, animHeal, animSpecial, drawObstacle } from "./boardProps";
 import { themeOf } from "./regionThemes";
 import { drawFodlanAir, drawFodlanGround, fodlanItems, isFodlanTall } from "./fodlan/index";
 import { HK_FX_DUR, hikaruFx, isHikaruFx } from "./hikaruFx";
@@ -66,12 +66,9 @@ import { ROLAND_FX_DUR, isRolandFx, rolandFx } from "./rolandFx";
 import { KIM_FX_DUR, isKimFx, kimFx } from "./kimFx";
 import { OTOYA_FX_DUR, isOtoyaFx, otoyaFx, otoyaLinks, otoyaMoon, otoyaNight } from "./otoyaFx";
 import { ELEM_FX_DUR, isElemFx, elemFx } from "./elementFx";
-import { MOON_FX_DUR, drawMoonGround, isMoonFx, moonFx } from "./moonFx";
 import { DIVINE_FX_DUR, divineFx, isDivineFx } from "./divineFx";
 import { LAW_FX_DUR, drawLawAir, drawLawGround, drawLawRock, isLawFx, isLawRock, lawFx, lawItems, lawRockRise, lawSliced } from "./lawFx";
 import { behindDome, clipOutDomes, drawStormAir, drawStormGround, stormWallItems } from "./sootStorm";
-import { drawRtObstacle, isRtObstacle, rtAir, rtGround, rtItems, rtSkipTerrain } from "./roadtrip/props";
-import { isRtArea } from "./roadtrip/theme";
 import { drawYukiDim } from "./yukiFx";
 import { EOS_HEAL_AREA, drawBoardLayer, drawGroundWarp, drawShop, drawShopLabel } from "./boardBake";
 import { REDUCED, setCamera } from "./boardCamera";
@@ -80,7 +77,7 @@ import { BEAM_T, beamFx, quakeFx } from "./boardFxBeam";
 import { SL_LIFE, SORA_T, boomFx, darkWaveFx, dashFx, mythSlashFx, wheelAt, wheelFx } from "./boardFxSora";
 import { SORA_FRAME_FX_DUR, drawSoraShell, isSoraFrameFx, soraFrameFx } from "./soraFrameFx";
 import { drawHighlights } from "./boardHighlights";
-import { COLONY_FLOOR, GROW_MS, UNIT_FRAME, drawAnyUnit, emoteFx, growFx, teamPingFx, unitHex } from "./boardUnits";
+import { GROW_MS, UNIT_FRAME, drawAnyUnit, emoteFx, growFx, teamPingFx, unitHex } from "./boardUnits";
 
 export { LW, LH, key, parseKey, project, unproject, computeView, toLogical };
 
@@ -100,7 +97,7 @@ export const FX_DUR = {
   darkWave: 3000, emote: 2600, teamPing: 3200,
   slash: 420, float: 1300, burst: 560, beam: BEAM_T.charge + BEAM_T.extend + BEAM_T.hold + BEAM_T.fade + 40, quake: 2200, grow: GROW_MS, smash: SMASH_MS,
   mythSlash: SORA_T.slash2 + SL_LIFE + 40, soraWheel: SORA_T.wheel, soraBoom: SORA_T.boom, soraDash: SORA_T.wheel + 2000, ...SORA_FRAME_FX_DUR, deathBoom: DEATH_BOOM_MS, ...STYLE_MS, ...HK_FX_DUR, ...ICE_FX_DUR, ...SH_FX_DUR,
-  ...FAIZ_FX_DUR, ...BAKE_FX_DUR, ...ZECT_FX_DUR, ...SHIP_FX_DUR, ...ROLAND_FX_DUR, ...KIM_FX_DUR, ...KIRA_FX_DUR, ...YUNA_FX_DUR, ...GRAY_FX_DUR, ...GYRO_FX_DUR, ...DIEGO_FX_DUR, ...VAL_FX_DUR, ...FERN_FX_DUR, ...CELINE_FX_DUR, ...RYOUGI_FX_DUR, ...EMIYA_FX_DUR, ...KAZUMA_FX_DUR, ...MOON_FX_DUR, ...LAW_FX_DUR, ...DIVINE_FX_DUR, ...OT_FX_DUR, ...GIO_FX_DUR, ...ARJ_FX_DUR, ...DIO_FX_DUR, ...VG_FX_DUR, ...OTOYA_FX_DUR, ...GIL_FX_DUR, ...KIRI_FX_DUR, ...SHINRA_FX_DUR, ...MIDORIYA_FX_DUR, ...JOSHUA_FX_DUR, ...OPHY_FX_DUR, ...MAGNA_FX_DUR, ...NARU_FX_DUR, ...DINO_FX_DUR, ...MASTER_FX_DUR, ...ELEM_FX_DUR, ...OBV_FX_DUR,
+  ...FAIZ_FX_DUR, ...BAKE_FX_DUR, ...ZECT_FX_DUR, ...SHIP_FX_DUR, ...ROLAND_FX_DUR, ...KIM_FX_DUR, ...KIRA_FX_DUR, ...YUNA_FX_DUR, ...GRAY_FX_DUR, ...GYRO_FX_DUR, ...DIEGO_FX_DUR, ...VAL_FX_DUR, ...FERN_FX_DUR, ...CELINE_FX_DUR, ...RYOUGI_FX_DUR, ...EMIYA_FX_DUR, ...KAZUMA_FX_DUR, ...LAW_FX_DUR, ...DIVINE_FX_DUR, ...OT_FX_DUR, ...GIO_FX_DUR, ...ARJ_FX_DUR, ...DIO_FX_DUR, ...VG_FX_DUR, ...OTOYA_FX_DUR, ...GIL_FX_DUR, ...KIRI_FX_DUR, ...SHINRA_FX_DUR, ...MIDORIYA_FX_DUR, ...JOSHUA_FX_DUR, ...OPHY_FX_DUR, ...MAGNA_FX_DUR, ...NARU_FX_DUR, ...DINO_FX_DUR, ...MASTER_FX_DUR, ...ELEM_FX_DUR, ...OBV_FX_DUR,
 };
 
 
@@ -116,7 +113,6 @@ export const FX_DUR = {
 //   ryougi? = { units: [{ id, eyes, mind, bloom }], blood: [{ x, y, size, id }] } เรียวกิ (ryougiFx.js) · terrain "chasm" = ช่องพัง (drawRyougiGround — ไม่ใช่สิ่งกีดขวาง)
 //   emiya? = { ubw, units: [{ id, weapon }] } ชิโร่ (emiyaFx.js) — โลกแห่งดาบ (พื้นซีเปีย/ดาบปัก/เฟือง) · อาวุธที่ถือลอยข้างตัว
 //   law? = { rooms, objects, marks, hearts, armed, rocks } ของค้างของลอว์ (lawFx.js) — Room · วัตถุลอย · มาร์ก · หัวใจ · terrain "icewall" ที่อยู่ใน rocks = หนามหิน
-//   moon? = state.moon ของโหมด Moon Cell { curse, pillars, … } (moonFx.js — พื้นที่คำสาป/ช่องเสาข้อมูล)
 //   valentine? = { flags } ธงปักของวาเลนไทน์ · dimLayers? = [{ kind: "par"|"veil", k }] มุมมองของมิติ (valentineFx.js)
 //   view = มุมมองที่แสดงจริง (มีซูม/เลื่อนได้)
 //   bake = { scene, sceneFrom?, mix?, board?, fore, marks, view?, res? } — board = null → วาดชั้นกระดานสด (ระหว่างหมุน)
@@ -160,12 +156,6 @@ export function drawFrame(g, st, now) {
     }
     L(); g.drawImage(cv, bv.x0, bv.y0, cv.width / (bres * bv.k), cv.height / (bres * bv.k));
   };
-  // สนาม Colony: พื้น/ผนังกั้น/โดม วาดเป็น 3D ใต้แคนวาสนี้ (colony3d.js) — ชั้นนี้โปร่ง วาดไฮไลต์ + สไปรต์ 2D (บ้าน ตึก ต้นไม้ แคปซูล ตัวละคร)
-  //  สไปรต์ยืนบนผิวโค้ง: วาดในกรอบหมุน (withLocalFrame) ให้ "ขึ้น" ชี้เข้าแกน — บนเพดานจึงเห็นกลับหัว
-  const colony = !!st.colony;
-  // Road Trip ตอนต่อสู้: ถนน/ฉาก/รถตู้วาดเป็น 3D ใต้แคนวาสนี้ (roadtrip/road3d.js createRoadUnderlay — ตัวฉายภาพแบบ Colony แต่พื้นเรียบ) — ชั้นนี้โปร่ง
-  const rt3d = !!st.roadtrip3d;
-  if (colony || rt3d) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, g.canvas.width, g.canvas.height); }
   if (bake && bake.scene) {
     if (bake.sceneFrom && bake.mix < 1) {
       blit(bake.sceneFrom);
@@ -174,37 +164,21 @@ export function drawFrame(g, st, now) {
   }
   L();
   // จันทร์แดง (Wake Up 1 ของคุเรไน โอโตยะ — otoyaFx.js): บนฟ้าของฉาก หลังชั้นกระดาน
-  if (st.otoya && st.otoya.night && !colony && !rt3d) otoyaMoon(g, now, lowQ);
+  if (st.otoya && st.otoya.night) otoyaMoon(g, now, lowQ);
   const f = { info, C, night, lowQ, view, marks: (bake && bake.marks) || {} };
-  if (T.animBack && !colony && !rt3d) T.animBack(g, f, lowQ ? 0 : now);
-  if (colony) {
-    // พื้นวาดใน 3D — ช่องพิเศษที่เกิดระหว่างเกม (ธารน้ำแข็ง พื้นเปียก พื้นไฟ ...) วาดทับที่นี่ (เดิมไม่วาดเลย = มองไม่เห็นพื้นน้ำแข็ง · บั๊ก 2026-11-09)
-    //  ช่องของสนามเอง (น้ำตื้น ลิฟต์ สายพาน ราง วาร์ป หอ) = ระบายลงพื้น 3D อยู่แล้ว — วาดซ้ำชั้น 2D = ขอบเส้นประลอยทับกำแพง/ตึก (เห็นทะลุ)
-    for (const sp of info.special) {
-      if (COLONY_FLOOR.has(sp.kind)) continue;
-      bakeSpecial(g, sp, { night, C, area: info.area });
-      animSpecial(g, sp, { night, lowQ, area: info.area }, lowQ ? 0 : now);
-    }
-  }
-  else if (rt3d) {
-    // Road Trip 3D: พื้นถนนวาดใน 3D — วาดเฉพาะช่องพิเศษที่เกิดระหว่างเกม (ไม่ใช่พื้นรถตู้)
-    for (const sp of info.special) {
-      if (sp.kind === "van") continue;
-      bakeSpecial(g, sp, { night, C, area: info.area });
-    }
-  }
-  else if (bake && bake.board) {
+  if (T.animBack) T.animBack(g, f, lowQ ? 0 : now);
+  if (bake && bake.board) {
     // ชั้นคมจางเข้าทับพื้นแบบพื้นผิว (กล้องเพิ่งหยุด) — ไม่สลับวูบ
     if (bake.boardFade != null && bake.boardFade < 1) { drawGroundWarp(g, info, view, night, view); g.globalAlpha = bake.boardFade; blit(bake.board); g.globalAlpha = 1; }
     else blit(bake.board);
     L();
   }
-  else if (st.warpGround && !colony) drawGroundWarp(g, info, bv, night, view); // กล้องขยับ: พื้นแบบพื้นผิว (เร็ว) แทนวาดสด
+  else if (st.warpGround) drawGroundWarp(g, info, bv, night, view); // กล้องขยับ: พื้นแบบพื้นผิว (เร็ว) แทนวาดสด
   else drawBoardLayer(g, info, bv, night);
   // กลางคืนจันทร์แดง (Wake Up 1 ของคุเรไน โอโตยะ — otoyaFx.js): ย้อมแดงทั้งจอ ใต้ตัวละคร
   if (st.otoya && st.otoya.night) otoyaNight(g);
   // วงเวทเคลื่อนไหว (ด่าน I)
-  const pz = colony ? null : info.plaza;
+  const pz = info.plaza;
   if (pz) {
     const pulse = 0.5 + 0.5 * Math.sin(now / 800);
     g.save(); gEllipse(g, pz.x, pz.y, 1.55 * pz.sc); g.clip();
@@ -216,8 +190,8 @@ export function drawFrame(g, st, now) {
   }
   // ช่องพิเศษ/จุดฟื้นฟูขยับเบาๆ (lowQ = หยุดนิ่ง)
   const tA = lowQ ? 0 : now;
-  if (!colony) for (const sp of info.special) if (!(rt3d && sp.kind === "van")) animSpecial(g, sp, { night, lowQ, area: info.area }, tA);
-  if (info.heal.length && !pz && !colony && info.area !== EOS_HEAL_AREA) animHeal(g, info, { night, C, area: info.area }, tA);
+  for (const sp of info.special) animSpecial(g, sp, { night, lowQ, area: info.area }, tA);
+  if (info.heal.length && !pz && info.area !== EOS_HEAL_AREA) animHeal(g, info, { night, C, area: info.area }, tA);
   // ผู้นำแห่งตระกูลเรียวกิ (ryougiFx.js): ช่องพัง (terrain "chasm") · กองเลือด · เนตรมณะ (มืดจาง + รอยร้าวแดง) · ส่วนบนพื้นของฉาก — ใต้ไฮไลต์
   const ry = st.ryougi || null, rFx = fx.some((e) => isRyougiFx(e.kind));
   drawRyougiGround(g, ry, info, fx, now, lowQ, { view, C });
@@ -251,82 +225,25 @@ export function drawFrame(g, st, now) {
   // เซลิน (celineFx.js): พรมกลีบใต้พุ่มดอกไม้ · วงเถาวัลย์ทองใต้ราชาดอกไม้ — ใต้ไฮไลต์
   const cel = st.celine || null, cFx = fx.some((e) => isCelineFx(e.kind));
   if (cel) drawCelineGround(g, cel, fx, now, lowQ, units);
-  // Moon Cell (moonFx.js): พื้นที่คำสาปที่เตือนไว้ · ช่องเสาข้อมูลที่จะพุ่ง — ใต้ไฮไลต์
-  if (st.moon && !colony) drawMoonGround(g, st.moon, info, now, lowQ);
   // Fodlan (board/fodlan/): ของบนพื้นของด่าน + ช่องเตือนกะพริบแดง — ใต้ไฮไลต์
   const fd = st.fodlan || null;
-  setCullView(st.uiK && !colony ? view : null); // สนาม Eos (กล้อง RTS): ตัดของนอกจอ
+  setCullView(st.uiK ? view : null); // สนาม Eos (กล้อง RTS): ตัดของนอกจอ
   if (fd) drawFodlanGround(g, fd, info, now, lowQ);
-  // Road Trip: เส้นถนนเลื่อน (บนรถตู้) · พื้นในรถ · รอยเท้า — ใต้ไฮไลต์
-  const rtOn = isRtArea(info.area);
-  if (rtOn) { UNIT_FRAME.night = !!night; if (!rt3d) rtGround(g, info, units, now, lowQ, night); }
   // ทราฟาก้า ลอว์ (lawFx.js): พื้น Room + ด้านหลังโดม — ใต้ไฮไลต์ (เรียกทุกเฟรม: จำ Room ที่มีอยู่แล้วตอนเฟรมแรก ไม่เล่นฉากกางซ้ำ)
   const law = st.law || null, lFx = fx.some((e) => isLawFx(e.kind));
   drawLawGround(g, law, fx, now, lowQ);
-  // Colony: ช่องไฮไลต์ (เดิน/ตี/สกิล/พื้นที่/อันตราย/เป้า) วาดลงพื้นในฉาก 3D (colony3d.paintHighlights) — กำแพง/ตึกบังได้ ไม่เห็นทะลุ
-  drawHighlights(g, info, colony ? { ...hl, danger: new Set(), move: new Set(), attack: new Set(), skill: new Set(), aoe: new Set(), ghost: new Set(), target: null } : hl, hover, now);
+  drawHighlights(g, info, hl, hover, now);
   // นารุโฮโดะ: วงระยะเห็นเหตุการณ์ 4 ช่อง (เส้นประจางบนพื้น เหนือไฮไลต์ · เฉพาะเจ้าตัว)
   if (st.naruSight) drawNaruSight(g, st.naruSight, now, lowQ);
   // ของบนพื้นใต้ตัวละครของธีม (ถ้ามี)
-  if (T.overBoard && !colony && !rt3d) T.overBoard(g, f, now);
+  if (T.overBoard) T.overBoard(g, f, now);
   // เรียงความลึก (ตามมุมมอง): สิ่งกีดขวาง + ร้าน + ตัวละคร
   const items = [];
   // ตัวใหญ่: จุดกลางตัว (เรียงความลึก/จางสิ่งกีดขวางที่อยู่หลัง)
-  const uv = units.map((u) => { const h = Math.max(1, u.size | 0) / 2; return colony || rt3d ? [0, depthOf(u.rx + h + (u.ox || 0), u.ry + h + (u.oy || 0))] : toView(u.rx + h + (u.ox || 0), u.ry + h + (u.oy || 0)); });
-  // Colony: จุดบนจอของหมาก (ตัดสินว่าสิ่งกีดขวางสูงบังตัวที่อยู่ไกลกว่าไหม — เทียบในกรอบหมุนของสิ่งกีดขวาง)
-  //  เทียบทั้งเท้าและหัว (z ≈ ความสูงหมาก) — หมากที่ยืนเยื้องหลังสิ่งปลูกสร้างแค่ครึ่งตัวก็ทำให้จาง
-  const usc = colony ? units.map((u) => { const h = Math.max(1, u.size | 0) / 2, x = u.rx + h + (u.ox || 0), y = u.ry + h + (u.oy || 0); return [P(x, y), P(x, y, 0.75 + (u.hz || 0))]; }) : null;
+  const uv = units.map((u) => { const h = Math.max(1, u.size | 0) / 2; return toView(u.rx + h + (u.ox || 0), u.ry + h + (u.oy || 0)); });
   const behind = (x, y) => {
-    if (rt3d) return false; // Road Trip 3D: ไม่จางสิ่งกีดขวาง (มุมกล้อง 3D)
-    if (colony) {
-      const fr = localFrame(x + 0.5, y + 0.5), d = depthOf(x + 0.5, y + 0.5);
-      if (!fr) return false;
-      const c = Math.cos(fr.th), s = Math.sin(fr.th);
-      const S = fr.s * fr.k;
-      return usc.some((pp, i) => {
-        if (!(uv[i][1] < d)) return false;
-        return pp.some((p) => {
-          if (!Number.isFinite(p[0])) return false;
-          const dx = p[0] - fr.x, dy = p[1] - fr.y, lx = dx * c + dy * s, ly = -dx * s + dy * c;
-          return Math.abs(lx) < S * 0.85 && ly < S * 0.3 && ly > -S * 2.6;
-        });
-      });
-    }
     const [vx, vy] = toView(x + 0.5, y + 0.5);
     return uv.some(([ux, uy]) => Math.abs(ux - vx) < 0.9 && uy < vy && uy >= vy - 2.2);
-  };
-  // Colony: วาด fn ในกรอบหมุนรอบ (ax, ay) · กล่องชี้ของหมาก (boxes) ที่เพิ่มระหว่างนั้น = แปลงกลับเป็นจอจริง
-  const occ = colony && st.colonyOcclude != null ? st.colonyOcclude : null, burn = colony && st.colonyBurn != null ? st.colonyBurn : null; // Colony: แถวหลังม่านเหล็กที่ปิดแล้ว = ไม่วาด
-  const UNIT_MIN_S = 62;
-  let frameK = 1;
-  const onWall = (ax, ay, fn, keep = false) => {
-    if (!colony) return fn;
-    return () => {
-      if (occ != null && ay < occ) return;
-      if (burn != null && ay > burn) return; // ระเบิดตอนจบ: กำแพงไฟกลืนไปแล้ว
-      const fr = localFrame(ax, ay);
-      if (!fr) return;
-      // หมาก (keep): ไกลแค่ไหนก็ไม่เล็กกว่าช่องขนาด UNIT_MIN_S บนจอ — รูป/หลอดเลือดอ่านออกเสมอ
-      if (keep) fr.k = Math.max(fr.k, Math.min(1.8, UNIT_MIN_S / fr.s));
-      frameK = fr.k;
-      const n0 = boxes.length;
-      // ไกลกล้อง = จางลงตามหมอกของฉาก 3D (ปลายอุโมงค์ไม่รก) · หมาก (keep) จางแค่นิดเดียว — ต้องเห็นศัตรูเสมอ
-      //  นับจากระยะโฟกัสของกล้อง (colonyNear) — ซูมออกแล้วสิ่งปลูกสร้างรอบตัวไม่หายไปตามหมอก (บั๊ก "ขยับกล้องแล้วตึกหาย" 2026-11-09)
-      const near = Number.isFinite(st.colonyNear) ? st.colonyNear : 5;
-      const dist = -depthOf(ax, ay);
-      let far = keep ? Math.min(0.3, Math.max(0, (dist - near - 10) / 30)) : Math.min(0.75, Math.max(0, (dist - near - 5) / 14));
-      // สิ่งปลูกสร้างที่อยู่ติดกล้อง (ผนังข้าง/เพดานเหนือหัว) = จางหาย แทนการขยายใหญ่จนแตกเต็มมุมจอ
-      if (!keep && dist < 3.2) far = Math.max(far, Math.min(1, (3.2 - dist) / 1.6));
-      if (far >= 0.99) return;
-      if (far > 0) { g.save(); g.globalAlpha *= 1 - far; }
-      withLocalFrame(g, fr, fn);
-      if (far > 0) g.restore();
-      for (let i = n0; i < boxes.length; i++) {
-        const b = boxes[i], pts = [[b.x0, b.y0], [b.x1, b.y0], [b.x0, b.y1], [b.x1, b.y1]].map(([x, y]) => frameToScreen(fr, x, y));
-        b.x0 = Math.min(...pts.map((q) => q[0])); b.x1 = Math.max(...pts.map((q) => q[0]));
-        b.y0 = Math.min(...pts.map((q) => q[1])); b.y1 = Math.max(...pts.map((q) => q[1]));
-      }
-    };
   };
   const boxes = [];
   const octx = { area: info.area, C, night, cols: info.cols, hitT: st.hitT || null };
@@ -341,13 +258,6 @@ export function drawFrame(g, st, now) {
   };
   for (const t of info.terrain) {
     if (t.kind === "chasm") continue; // ช่องพังของเรียวกิ = หลุมบนพื้น (drawRyougiGround) ไม่มีสไปรต์
-    if (t.kind === "breach") continue; // Colony: รูรั่ว = หลุมบนพื้น 3D (colony3d)
-    // Road Trip: ช่องของวัตถุ (rt_<ชนิด>) วาดทั้งชิ้นใน rtItems · ของข้างทาง (หิน ต้นไม้ ป้าย กรวย รถพัง) วาดที่นี่
-    if (rtOn && rtSkipTerrain(t.kind)) continue;
-    if (rtOn && rt3d && isRtObstacle(t.kind)) continue; // Road Trip 3D: สิ่งกีดขวางข้างทางเป็นโมเดล 3D ในฉากใต้กระดาน
-    if (rtOn && isRtObstacle(t.kind)) { if (onScreen(t.x + 0.5, t.y + 0.5, 3)) { const tt = t; items.push({ d: depthOf(t.x + 0.5, t.y + 0.5) + 0.05, f: () => drawRtObstacle(g, tt, { night, area: info.area, info, terrainKind: info.terrainKind }, now) }); } continue; }
-    // Colony: บ้าน · ตึก · ต้นไม้ · ป้อมปืน = โมเดล 3D ยึดพื้นในฉาก (colonyModels.js) — ชั้น 2D ไม่วาด
-    if (colony && (t.kind === "house" || t.kind === "tower" || t.kind === "tree" || t.kind === "turret")) continue;
     // กำแพงน้ำแข็งของเซลิน — งอกขึ้นตาม fx celineWall · ตัวละครยืนหลัง = จาง
     if (t.kind === "icewall") {
       // หนามหิน Takt ของลอว์ (ชั้นหนามเดียวกัน · look "lawRock") — พุ่งขึ้นตามฉาก lawTakt
@@ -365,9 +275,9 @@ export function drawFrame(g, st, now) {
     if (!onScreen(t.x + 0.5, t.y + 0.5, 4)) continue; // นอกจอ = ไม่วาด (เผื่อของสูง ~4 ช่อง)
     const fade = (TALL_KINDS.has(t.kind) || isFodlanTall(t.kind, info.area)) && behind(t.x, t.y);
     // สนาม Eos (กล้อง RTS): ตึก/กำแพง/ต้นไม้/หิน/อู่ ไม่ขยับ → เก็บไปวาดรวมเป็นภาพเดียว (STATIC_CACHE) ไม่วาดใหม่ทุกเฟรม
-    if (st.uiK && !colony && !fade && STATIC_OB.has(t.kind)) { statics.push({ d: depthOf(t.x + 0.5, t.y + 0.5) + 0.05, t }); continue; }
+    if (st.uiK && !fade && STATIC_OB.has(t.kind)) { statics.push({ d: depthOf(t.x + 0.5, t.y + 0.5) + 0.05, t }); continue; }
     const f0 = () => drawObstacle(g, t, octx, now);
-    items.push({ d: depthOf(t.x + 0.5, t.y + 0.5) + 0.05, f: onWall(t.x + 0.5, t.y + 0.5, fade ? () => { g.save(); g.globalAlpha = 0.38; f0(); g.restore(); } : f0) });
+    items.push({ d: depthOf(t.x + 0.5, t.y + 0.5) + 0.05, f: fade ? () => { g.save(); g.globalAlpha = 0.38; f0(); g.restore(); } : f0 });
   }
   // หนามที่ server เอาออกแล้วแต่ยังค้างไว้ (แตกตอนเหตุการณ์ถึง) / ยังไม่อยู่ใน terrain
   if (iceLv) for (const [k, lv] of Object.entries(iceLv)) {
@@ -375,13 +285,9 @@ export function drawFrame(g, st, now) {
     const [x, y] = parseKey(k);
     if (!iceSpikeLv(String((info.terrainKind && info.terrainKind[k]) || ""))) pushSpike(x, y, lv);
   }
-  // Colony: แคปซูลร้าน 3 แบบ · น้ำพุ · หอสังเกตการณ์ = โมเดล 3D ในฉาก (colonyModels.js)
-  const caps = colony && Array.isArray(st.colonyCapsule) ? st.colonyCapsule : []; // ใช้ตัดสินป้ายร้าน (ลงถึงพื้นแล้ว)
   // ร้านบนกระดาน (state.shops — สูงสุด 3 ร้าน · ร้านปกติ 1×1 · พ่อค้าเร่ 2×1 แบบ 2.5D) — เรียงความลึกที่กลางพื้นที่ · ตัวละครยืนหลังร้าน = ร้านจาง
   const shopList = Array.isArray(st.shops) ? st.shops.filter((sh) => sh && Number.isFinite(sh.x) && Number.isFinite(sh.y)) : [];
-  // Road Trip: ร้าน = อาคารมินิมาร์ท/สำนักงานบนแผนที่ (props.js) — ไม่วาดแผงร้านเล็ก/ป้ายร้าน
-  if (!colony && !rtOn) for (const sh of shopList) {
-    if (sh.kind === "capsule") continue;
+  for (const sh of shopList) {
     if (sh.kind === "nautilus") continue; // Nautilus: ร้าน = ตัวเรือที่ท่าจอด (board/fodlan/shipArt.js วาดเอง — ไม่วาดแผงร้านทับ)
     const [w, h] = shopDims(sh);
     if (!onScreen(sh.x + w / 2, sh.y + h / 2, 2.5, Math.max(w, h))) continue;
@@ -389,19 +295,14 @@ export function drawFrame(g, st, now) {
     for (let dy = 0; dy < h && !fade; dy++) for (let dx = 0; dx < w && !fade; dx++) fade = behind(sh.x + dx, sh.y + dy);
     items.push({ d: depthOf(sh.x + w / 2, sh.y + h / 2) + 0.05, f: () => { if (fade) { g.save(); g.globalAlpha = 0.45; } drawShopStall(g, sh.kind, sh.x, sh.y, now, night); if (fade) g.restore(); } });
   }
-  // Colony: แถบเลือด/ป้ายของหมากไม่ย่อตามระยะ (ชดเชย k ของกรอบหมุน) + หนาขึ้นอีกนิดให้อ่านง่ายบนผิวโค้ง
-  const unitDraw = (u, ax, ay) => () => {
+  const unitDraw = (u) => () => {
     // สนาม Eos (กล้อง RTS ซูมใกล้): ป้าย/แถบเลือดบนหมากขนาดบนจอคงที่ ไม่ขยายตามซูม (ผู้ใช้สั่ง 2026-11-09 — ป้ายใหญ่เต็มจอ)
-    if (!colony && st.uiK) { UNIT_FRAME.uiPiece = true; try { drawAnyUnit(g, u, now, boxes); } finally { UNIT_FRAME.uiPiece = false; } return; }
-    if (!colony) { drawAnyUnit(g, u, now, boxes); return; }
-    // แถบ/ป้ายบนหมาก: ขนาดบนจอคงที่ (ชดเชยการย่อ/ขยายของกรอบ) — หนาพอมองง่าย
-    UNIT_FRAME.uiK = Math.min(2.6, 1.3 / (frameK || 1));
-    UNIT_FRAME.piece3d = true;
-    try { drawAnyUnit(g, u, now, boxes); } finally { UNIT_FRAME.piece3d = false; UNIT_FRAME.uiK = 1; }
+    if (st.uiK) { UNIT_FRAME.uiPiece = true; try { drawAnyUnit(g, u, now, boxes); } finally { UNIT_FRAME.uiPiece = false; } return; }
+    drawAnyUnit(g, u, now, boxes);
   };
   // ลอว์: ตัวที่ถูกมาร์ก = ร่างถูกตัดเป็นชิ้นลอยแยก (lawSliced อัปเดต/อบชิ้นส่วน · หมากวาดแบบ lawCut)
   const lCut = law || lFx ? lawSliced(law, units, fx, now, g, (c, uu) => drawAnyUnit(c, uu, now, null)) : null;
-  units.forEach((u0, i) => { const u = lCut && lCut.has(u0.id) ? { ...u0, lawCut: true } : u0; const h = Math.max(1, u.size | 0) / 2, ax = u.rx + h + (u.ox || 0), ay = u.ry + h + (u.oy || 0); items.push({ d: (u.jbird ? 1e6 : 0) + uv[i][1] + (u.isActor ? 0.001 : 0), f: onWall(ax, ay, unitDraw(u, ax, ay), true) }); }); // โจชัว ร่างนกฟีนิกซ์: บินสูง = วาดทับทุกอย่างบนกระดาน
+  units.forEach((u0, i) => { const u = lCut && lCut.has(u0.id) ? { ...u0, lawCut: true } : u0; items.push({ d: (u.jbird ? 1e6 : 0) + uv[i][1] + (u.isActor ? 0.001 : 0), f: unitDraw(u) }); }); // โจชัว ร่างนกฟีนิกซ์: บินสูง = วาดทับทุกอย่างบนกระดาน
   // กรงจักรหนู (โซระ): ครึ่งหลังวาดก่อนตัวที่อยู่ข้างใน · ครึ่งหน้าวาดทับ
   for (const e of fx) {
     if (e.kind !== "soraWheel") continue;
@@ -440,8 +341,6 @@ export function drawFrame(g, st, now) {
   if (law || lCut) lawItems(items, g, law, units, fx, now, lowQ);
   // Fodlan: เรือ · เครื่องยิงหิน · ธง · กองไฟ · บัลลังก์ … (เรียงความลึกกับตัวละคร)
   if (fd) fodlanItems(items, g, fd, info, units, now, lowQ);
-  // Road Trip: มินิมาร์ท อู่ ตู้น้ำมัน ชิงช้าสวรรค์ … + รถตู้จอด/ห้องในรถตู้ (เรียงความลึกกับตัวละคร)
-  if (rtOn && !rt3d) rtItems(items, g, info, units, now, lowQ, night); // Road Trip 3D: รถตู้/ของในรถเป็นโมเดล 3D แล้ว
   // เรียวกิ: เงาติดตาตอนพุ่ง/ตี · ใบมีดที่มือ · กลีบวนรอบตัว · ตาเรือง
   if (ry || rFx) ryougiItems(items, g, ry, units, fx, now, lowQ, (u) => drawAnyUnit(g, u, now, null));
   // ชิโร่: ดาบปักพื้นในโลก UBW · อาวุธที่ถือลอยข้างตัว
@@ -486,13 +385,13 @@ export function drawFrame(g, st, now) {
   if (st.otoya && st.otoya.links && st.otoya.links.length) otoyaLinks(g, st.otoya.links, units, now, lowQ); // สายโน้ตดนตรีในหัวใจ (เหนือตัวละคร)
   if (units.some((u) => u.chain)) magnaChains(g, units, now, lowQ); // โซ่ Soul Chain ของแม็กน่า (เหนือตัวละคร · ฟ้า = Finisher รอทำงาน)
   if (storms) drawStormAir(g, storms, info, now, lowQ);
-  // ป้าย "🏪 N" (เหลือ N เทิร์น) เหนือกลางร้านแต่ละร้าน · Colony = เฉพาะแคปซูลที่ลงถึงพื้นแล้ว
-  if (!rtOn) for (const sh of shopList) {
-    if (!(sh.turnsLeft > 0) || (colony ? !caps.some((c) => c.x === sh.x && c.y === sh.y && !(c.z > 0.05)) : sh.kind === "capsule" || sh.capsule)) continue;
-    const [w, h] = colony ? [1, 1] : shopDims(sh);
+  // ป้าย "🏪 N" (เหลือ N เทิร์น) เหนือกลางร้านแต่ละร้าน
+  for (const sh of shopList) {
+    if (!(sh.turnsLeft > 0)) continue;
+    const [w, h] = shopDims(sh);
     // ร้านอยู่หลังโดมเขม่า (ม่านแดง — มุมคนนอก) = ป้ายถูกโดมบังส่วนที่ซ้อนกัน
     const hide = storms && behindDome(storms, sh.x, sh.y) && clipOutDomes(g, storms);
-    drawShopLabel(g, sh.x, sh.y, sh.turnsLeft, w, h, colony ? 1.7 : (SHOP_TOP_Z[sh.kind] || 1.6) - 0.05, sh.capsule ? "capsule" : sh.kind, night);
+    drawShopLabel(g, sh.x, sh.y, sh.turnsLeft, w, h, (SHOP_TOP_Z[sh.kind] || 1.6) - 0.05, sh.kind, night);
     if (hide) g.restore();
   }
   // อนุภาค (ข้ามเมื่อ lowQ) — ไม่วาดทับโดมเขม่าของม่านแดง (คนนอกต้องมองไม่เห็นข้างใน)
@@ -514,7 +413,7 @@ export function drawFrame(g, st, now) {
       }
       g.globalAlpha = 1;
     }
-    if (T.ambient && !colony && !rt3d) { g.save(); T.ambient(g, f, now); g.restore(); }
+    if (T.ambient) { g.save(); T.ambient(g, f, now); g.restore(); }
     if (domeClip) g.restore();
   }
   // หอกรองโกมิเนียตลอยเหนือหัวเกรย์ + ละอองทองวนเข้าหอก (ทับตัวละคร)
@@ -529,8 +428,6 @@ export function drawFrame(g, st, now) {
   if (law) drawLawAir(g, law, units, fx, now, lowQ);
   // Fodlan: สภาพอากาศ/ฉากเหตุการณ์ (ฝน ฟ้าผ่า ไฟมังกร ซึนามิ …) + หมอกนอกระยะมองเห็น — ทับตัวละคร
   if (fd) drawFodlanAir(g, fd, info, units, now, lowQ, view);
-  // Road Trip: หลังคาปั๊ม · สายโคม · อนุภาคกิจกรรม — ทับตัวละคร
-  if (rtOn) rtAir(g, info, units, now, lowQ, night);
   // เรียวกิหลังดับสิ้นซะ: กลีบซากุระปลิวทั่วกระดาน (ทับตัวละคร)
   if (ry) drawRyougiAir(g, ry, info, fx, now, lowQ);
   // โลก UBW ของชิโร่: เฟืองยักษ์ + ประกายไฟ (ทับตัวละคร)
@@ -546,7 +443,6 @@ export function drawFrame(g, st, now) {
   // เอฟเฟกต์ครั้งเดียว
   let rctx = null;
   for (const e of fx) {
-    if (occ != null && Number.isFinite(e.y) && e.y < occ) continue;
     const p = (now - e.t0) / (FX_DUR[e.kind] || 1000);
     if (e.kind === "emote") emoteFx(g, e, p);
     else if (e.kind === "teamPing") teamPingFx(g, e, p, now);
@@ -603,7 +499,6 @@ export function drawFrame(g, st, now) {
     else if (isOtoyaFx(e.kind)) otoyaFx(g, e, now, lowQ); // คุเรไน โอโตยะ (otoyaFx.js)
     else if (isElemFx(e.kind)) elemFx(g, e, now, lowQ); // ระบบธาตุ (elementFx.js)
     else if (lFx && isLawFx(e.kind)) lawFx(g, e, now, lowQ, law);
-    else if (isMoonFx(e.kind)) moonFx(g, e, now, lowQ, { info });
     else if (isDivineFx(e.kind)) divineFx(g, e, now, lowQ); // นกหวีดอัญเชิญมนต์อสูรเทพ (divineFx.js)
     else if (isIceFx(e.kind)) iceFx(g, e, now, lowQ);
     else if (isShadowFx(e.kind)) shadowFx(g, e, now, lowQ);

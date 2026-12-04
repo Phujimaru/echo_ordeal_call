@@ -5,11 +5,12 @@ const fs = require("fs");
 const path = require("path");
 const { buildManifest } = require("../media");
 const MEDIA_DIRS = require("../../server/mediaDirs");
+const Retired = require("../../server/retiredMedia");
 
 const publicDir = path.resolve(__dirname, "../../client/public");
 const out = path.resolve(process.argv[2] || path.join(__dirname, "../dist/updates/media-manifest.json"));
 
-buildManifest(publicDir, MEDIA_DIRS).then((manifest) => {
+buildManifest(publicDir, MEDIA_DIRS, Retired.isRetired).then((manifest) => {
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, JSON.stringify(manifest, null, 1));
   const entries = Object.values(manifest.files);

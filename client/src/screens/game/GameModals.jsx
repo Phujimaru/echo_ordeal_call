@@ -6,7 +6,6 @@ import { journeyArea } from "../../journey/areas";
 import { AvModal, AvButton } from "../../components/avalon";
 import { socket } from "../../socket";
 import BagScreen from "../hud/BagScreen";
-import StashPanel from "../../roadtrip/StashPanel"; // Road Trip: กล่องเก็บของกลางของรถ (ข้างกระเป๋า ตอนจุดพัก — ยืนติดรถตู้เท่านั้น)
 import ShopScreen from "../hud/shops/ShopScreen";
 import { shopName } from "../../board/shopProps";
 import { clickSound, playSfx } from "../../audio";
@@ -45,7 +44,7 @@ export function ModalMounts({
   statusView, statusViewIsSelf, onCloseStatus,
   shop = null, onCloseShop, shopBlock,
   bagOpen, onCloseBag, players, gameState, roundNumber,
-  myTurn, bagSlots, newBag = false, drawBag = null, onDrawUse, rtFree = false, rtStash = null,
+  myTurn, bagSlots, newBag = false, drawBag = null, onDrawUse,
   skillConfirm, onConfirmSkill, onCancelSkill, remoteShops = null, onRemoteShop, onBomb,
 }) {
   return (
@@ -55,8 +54,7 @@ export function ModalMounts({
       {shop && (newBag
         ? <ShopScreen shop={shop} me={me} block={shopBlock} bagSlots={bagSlots || 5} onClose={onCloseShop} />
         : <ShopModal shop={shop} me={me} block={shopBlock} onClose={onCloseShop} />)}
-      {bagOpen && newBag && <BagScreen me={me} players={players} myTurn={myTurn} rtFree={rtFree} bagSlots={bagSlots} draw={drawBag} onDrawUse={onDrawUse} statusOf={forecastStatusItems} onClose={onCloseBag} shops={remoteShops} onShop={onRemoteShop} onBomb={onBomb}
-        side={rtStash ? <StashPanel side stash={rtStash} me={me} players={players} bagSlots={bagSlots || 5} /> : null} />}
+      {bagOpen && newBag && <BagScreen me={me} players={players} myTurn={myTurn} bagSlots={bagSlots} draw={drawBag} onDrawUse={onDrawUse} statusOf={forecastStatusItems} onClose={onCloseBag} shops={remoteShops} onShop={onRemoteShop} onBomb={onBomb} />}
       {bagOpen && !newBag && <InventoryModal me={me} myTurn={myTurn} bagSlots={bagSlots} onClose={onCloseBag} />}
       {skillConfirm && <SkillConfirmModal confirm={skillConfirm} onConfirm={onConfirmSkill} onCancel={onCancelSkill} />}
       <CharVideoPreloader players={players} />

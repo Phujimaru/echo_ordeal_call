@@ -485,10 +485,4 @@ module.exports = {
       smoke: cdLeft(s.smokeReady, r),
     };
   },
-  // Road Trip: การต่อสู้จบกลางคัน
-  cancelFlow(p) {
-    if (!isMe(p)) return;
-    const s = st(p);
-    s.hold = null; s.counterQ = null; s.qte = null; s.flowQueued = false; s.landing = false;
-  },
 };

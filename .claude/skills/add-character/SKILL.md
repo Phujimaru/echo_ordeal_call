@@ -126,9 +126,6 @@ description: เพิ่มตัวละครใหม่หรือรื�
 - **โจมตีปกติ = จบตา** · สกิลไม่จบตา — สกิลที่ "ตีแล้วจบตา" ต้องถามผู้ใช้ก่อน (ผู้ใช้สั่งแล้ว = ฮุค `endsTurn`)
 - **"เทิร์น" ≠ "ตาเดิน"**: เทิร์น = รอบทั้งวง (`dealRound` → `endTurn`, `engine.roundNumber`) · ตาเดิน = ตาของคนหนึ่งในเทิร์น (`nextActor` → `finishActor`)
   สถานะทุกตัวลดเทิร์นที่ `endTurn()` (ทีละเทิร์น ไม่ใช่ทีละตาเดิน)
-- **สนาม Colony = กระดานต่อวงรอบ** (GAME_SYSTEM §32): คิดช่อง/ทิศเองต้องใช้ `Board.wx(x)` (จัด x เข้าช่วง) และ `Board.wdx(a, b)` (ส่วนต่างคอลัมน์ที่สั้นสุด) แทน `x ± n` / `b.x - a.x` ตรงๆ ·
-  เทียบตำแหน่งด้วย `Board.covers` / `Board.unitAt` · กระเด็น "ถึงขอบ" ไม่มีขอบด้านข้าง — จำกัดเองไม่เกินครึ่งวง (8 ช่อง) · กำแพงกั้นปล้อง `Board.wallBlocks`
-  ฝั่งวาด: ใน Colony ทุกอย่างที่วาดผ่าน `P`/`quad`/`gEllipse` ไปอยู่บนผิวกระบอกเอง · สไปรต์ที่ "ยืน" (ระยะบนจอแบบ `by − สูง`) ต้องห่อด้วย `boardGeo.withLocalFrame(g, localFrame(x, y), fn)` ให้ตั้งฉากผิวโค้ง (ใน drawFrame ใช้ `onWall`)
 - ข้อความเก่าที่เขียนว่า **"ก่อนเปิดไพ่" / "หลังเปิดไพ่" / "ช่วงจั่วการ์ด"** ใช้ไม่ได้แล้ว — ระบบการ์ดใหม่ (2026-12-03) ไม่มีช่วงจั่ว · ทุกอย่างเกิดในตาเดิน
   ต้องเขียนผลใหม่ให้เข้ากับตาเดิน: ผลที่ไปยุ่งกับไพ่/แต้ม (จั่วเพิ่ม, ทิ้งมือ, ปรับแต้ม) ไม่มีความหมายแล้ว
   (ยาลดไพ่เคยถูกถอดจากร้านด้วยเหตุผลนี้ · ยาโชคลาภ/ยาเปลี่ยนสีการ์ด/กรรไกรตัดไพ่ (= ยาลดไพ่ คืนมา 2026-11-08) เป็นข้อยกเว้นที่ผู้ใช้สั่ง — ใช้ในตาเดินของตัวเองจากกระเป๋าผ่าน `useDrawItem`) → ถามผู้ใช้ว่าจะแทนด้วยอะไร
@@ -309,8 +306,8 @@ description: เพิ่มตัวละครใหม่หรือรื�
 | สกิลพื้นที่ที่โดนจริงน้อยกว่าพื้นที่ที่ประกาศ (พุ่งแล้วชนหยุด) | `ownsAreaHit(p, tier, opts)` → true แล้วเรียก `skills.hitArea(p, tiles, ids)` เองกับช่องที่โดนจริง ในจังหวะที่ผลลง (ต้นแบบ ท่าไม้ตายโซระ) | `server/skills.js` |
 | ผลัก/ดึงคน (ตั้ง `pos` เอง) | หลังเอฟเฟกต์ผลัก เรียก `Ice.forcedSlides(moves, source)` (ลงน้ำแข็ง = ไถลต่อ) · ก่อนส่งพิกัดให้ client เรียก `Ice.revealPushed(u)` (ถูกดัน = เผยตัว) — GAME_SYSTEM §19 | `server/ice.js` |
 | ชั้นมิติ (มิติแยก/เดินทะลุ — คนต่างชั้นมองเห็นแต่ทำอะไรกันไม่ได้) | `engine.dim.enter(p, dim, { ghost })` / `leave(p)` (ช่องว่างใกล้สุดบนกระดานหลัก) / `same` / `ghost` / `membersOf` · `engine.boardUnits(ref)` แยกชั้น · state `players[].dim` — GAME_SYSTEM §26 | `server/dimension.js` |
-| ยูนิตที่ถูกเรียก (ร่างแยกคุมได้ / ตัวกลางที่ไม่มีตาเดิน) | `engine.summon.spawn(owner, { kind, controlled, hp, armor, mov, range, dim, characterId, name, img, look, targetId, until, data })` · `remove` · `ofOwner` · ตายแล้วฮุค `onSummonDeath(engine, owner, u)` ของโมดูลเจ้าของ · โมดูลที่ใช้ `characterId` ตัวเองกับยูนิตต้องแยก `p.summon` ในทุกฮุค · `data: { noStatus: true }` = ไม่ติดบัฟ/ดีบัฟใดๆ (Moon Cell) · `data: { trueSight: true }` = เห็นทะลุล่องหน/พุ่มหญ้า/ม่านแดง (ฮาคุโนะ) | `server/summon.js` |
-| ยูนิตที่ AI คุม (บอส) | ต้นแบบ `server/moonCell.js` — ยูนิตที่ถูกเรียกฝ่ายเดียวกัน (`summon.side`) ใส่หน้าลำดับเดิน (`beginOrder`) · `nextActor` เรียก `startAi` → `planTurn` (reachable + ระยะตี) → `action.moveTo` / `attackTarget` / `waitAction` · ฮุคตีปกติใช้ `characterId` ที่ลงทะเบียน `CHAR_HOOKS` แบบไม่กระจาย (`characters/_hakuno.js`) | `server/moonCell.js` |
+| ยูนิตที่ถูกเรียก (ร่างแยกคุมได้ / ตัวกลางที่ไม่มีตาเดิน) | `engine.summon.spawn(owner, { kind, controlled, hp, armor, mov, range, dim, characterId, name, img, look, targetId, until, data })` · `remove` · `ofOwner` · ตายแล้วฮุค `onSummonDeath(engine, owner, u)` ของโมดูลเจ้าของ · โมดูลที่ใช้ `characterId` ตัวเองกับยูนิตต้องแยก `p.summon` ในทุกฮุค · `data: { noStatus: true }` = ไม่ติดบัฟ/ดีบัฟใดๆ · `data: { trueSight: true }` = เห็นทะลุล่องหน/พุ่มหญ้า/ม่านแดง | `server/summon.js` |
+| ยูนิตที่ AI คุม (บอส) | ยูนิตที่ถูกเรียกฝ่ายเดียวกัน (`summon.side`) ใส่หน้าลำดับเดิน (`beginOrder`) · `nextActor` เรียก `startAi` → `planTurn` (reachable + ระยะตี) → `action.moveTo` / `attackTarget` / `waitAction` | `server/unitAi.js` |
 | ตัวอัญเชิญที่ AI คุม เดินหลังผู้เล่นทุกคน | `engine.summon.spawn(owner, { characterId, data: { ai: true, utype } })` + ตั้ง `summon.side` = ฝ่ายเจ้าของ · `server/unitAi.js` (เล็งใกล้สุด · ระยะ `rangeOf` + ฮุค `strikeAllows`) · ฮุคยูนิตใน CHAR_HOOKS แบบไม่กระจาย (`characters/_master_summon.js`) · ยูนิตฟื้นได้ = ฮุค `deathless` ของ characterId ยูนิต (Master — GAME_SYSTEM §58) | `server/unitAi.js` |
 | ตัวอัญเชิญ AI ตัวใหญ่ (3×3) · ผู้เล่นสิงร่างยูนิตของตัวเอง · ธาตุหิน (ตกผลึก) | `u.boardSize = 3` หลัง `summon.spawn` (unitAi เดินตามขนาด + `smashes`) · ท่าตีกรอบ/กรวยของยูนิตต้องมี `strikeAllows` เช็ครูปท่า · สิงร่าง = ระเบียนผู้เล่นรับ pos/ขนาด/เลือด/เกราะ/statuses แล้ว `summon.remove` + `preventDeath` คืนร่าง · ธาตุ `rock` (ไคจูเร็ดคิงของไอเซ็น — GAME_SYSTEM §68) | `server/unitAi.js` · `server/element.js` |
 | ธาตุ พิษ/แสง/มืด · ประเภท Zombie/Holy/Metal · ปฏิกิริยาค้างพื้นที่ | ธาตุผ่านฮุคเดิม (`attackElement`/`skillElement`) · ประเภท ฮุค `unitType(p)` · ดูตารางใน GAME_SYSTEM §58 | `server/element.js` |
@@ -346,7 +343,7 @@ description: เพิ่มตัวละครใหม่หรือรื�
 | คลิปพื้นใสซ้อนบนกระดาน (ตัดฉากเขียว) | `_transforms.js` `clear: true` + `.webm` VP9 alpha · `preAttackClip` ถูกเรียก **หลัง** คิดผลตี — ผลที่ใช้ทรัพยากรตัวเองไปแล้วต้องจดธงให้ฮุคนี้อ่าน (ฟ็อกซี่ — GAME_SYSTEM §61) | `cutscene.queueCutscene` · `GameScenes.jsx` |
 | เสียตาเดินเมื่อศัตรูตีโดนก่อนได้เดิน | broadcast `onDamageDealt` จดเทิร์น (เช็ค `engine.actorId` เป็นฝ่ายศัตรู + `!engine.hasActed(p.id)`) → `skipsTurn` (ฟ็อกซี่) | `action.nextActor` |
 | ข้ามตาเดินทั้งตา (ยืนนิ่ง/ชาร์จ) โดยไม่ใช้สตั้น | ฮุค `skipsTurn(engine, u)` → true (บันทึก log เอง) | `action.nextActor` |
-| จบเกมด้วยผู้ชนะที่กำหนด + พักฉากก่อนสรุปผล | `engine.declareWinner(p)` + `engine.holdEndTurn(sec)` (จากฮุค `onEndTurn`) + ข้อมูลฉากใน state (`engine.setYukiBoom`) | `endTurn.gameOver` / `colonyHoldThen` |
+| จบเกมด้วยผู้ชนะที่กำหนด + พักฉากก่อนสรุปผล | `engine.declareWinner(p)` + `engine.holdEndTurn(sec)` (จากฮุค `onEndTurn`) + ข้อมูลฉากใน state (`engine.setYukiBoom`) | `endTurn.gameOver` |
 | สกิลแนวกว้างเลขคู่ (4×4) | `area { kind: "line", width: 4 }` ได้แล้ว — เยื้องไปทางลบของแกนขวาง (−2…+1) | `Board.lineTiles` |
 | สกิลครึ่งวง 180° รอบตัว (เลือกทิศ) | `area { kind: "line", arc: 2 }` = ข้าวหลามตัดครึ่งหน้ารัศมี 2 รวมแถวข้างตัว (8 ช่อง · ป้าย "ครึ่งวง 2") (ออพติมัส ไพร์ม — GAME_SYSTEM §40) | `Board.lineTiles` |
 | สกิลทรงกรวยไปข้างหน้า (เลือกทิศ) | `area { kind: "line", cone: true, len: 5 }` = แถว i กว้าง 2i−1 (ป้าย "กรวย 5") (มิโดริยะ Smash — GAME_SYSTEM §57) | `Board.lineTiles` |
@@ -443,7 +440,6 @@ description: เพิ่มตัวละครใหม่หรือรื�
 - เป้าหมาย: สกิลทั่วไปไม่เกิน ~250 ตัวอักษร · สกิลติดตัวที่ซับซ้อนไม่เกิน ~500
 
 ## กับดักที่เคยพลาดมาแล้ว — อ่านก่อนเขียน
-- **โหมด Road Trip (GAME_SYSTEM §56)**: นอกการต่อสู้ไม่มีเทิร์น — อย่าใช้ `setTimeout` หรือเวลาจริงนับคูลดาวน์/ระยะเวลาสถานะ (ให้ผูกกับ `match.roundNumber`/ฮุคจบเทิร์นเท่านั้น จะได้หยุดนิ่งระหว่างทางเอง) · คำสั่งใหม่ของตัวละครที่ส่งผ่าน socket ต้องห่อ `combatOnly(...)` (ช่วงเดินทางใช้ไม่ได้) · ของที่ค้างข้ามตา (ฉาก/ดวล/มินิเกม) ต้องล้างได้เมื่อการต่อสู้จบกลางคัน (`RT.cancelCombatFlow` — เพิ่มฟิลด์ใหม่ลงในนั้นด้วย)
 
 **1. ล็อกมีสองตัว อย่าสับสน** — `p.locked` = กด "พอ" แล้วในช่วงจั่วไพ่ ถ้าตั้งให้คนอื่น `checkAllLocked()` จะนับว่าครบแล้วเปิดไพ่ทันที ·
 `match.action.locked` = ตาเดินนี้ย้อน/เดินไม่ได้แล้ว (ตั้งผ่าน `action.lockMove`) · จะแช่ผู้เล่นอื่นให้ใช้สถานะ `stun`/`sleep` ไม่ใช่ธงพวกนี้

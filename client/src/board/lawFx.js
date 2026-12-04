@@ -117,7 +117,7 @@ function sglowE(g, x, y, rx, ry, rgb, a) {
   g.globalAlpha = ga;
 }
 // ภาพอบของชิ้นที่ค้างบนกระดาน (ลูกบาศก์ · หนามหิน · ไอคอนหัวใจ · รอยตัด) — วาดเวกเตอร์ครั้งเดียวแล้ว drawImage ทุกเฟรม
-//  (เส้น/เติมเล็กๆ หลายสิบครั้งต่อเฟรมกินเวลาฝั่งการ์ดจอ — วัดแล้วกระตุกที่ DPR 2) · ระหว่างหมุนกระดาน/สนาม Colony = วาดสด (คีย์เปลี่ยนทุกเฟรม)
+//  (เส้น/เติมเล็กๆ หลายสิบครั้งต่อเฟรมกินเวลาฝั่งการ์ดจอ — วัดแล้วกระตุกที่ DPR 2) · ระหว่างหมุนกระดาน/ตัวฉายภาพแทนที่ = วาดสด (คีย์เปลี่ยนทุกเฟรม)
 const BAKE = new Map();
 const canBake = () => !customProjection() && Number.isInteger(viewTurn());
 function bakeRes(g) {
@@ -308,7 +308,7 @@ function roomGeo(r) {
   return { X0, Y0, X1, Y1, mx: (X0 + X1) / 2, my: (Y0 + Y1) / 2, hx, hy, H: 0.62 * mn + 0.12 * mx, big: mx > 3.4, px: cx, py: cy };
 }
 const zAt = (G, r) => G.H * Math.sqrt(Math.max(0, 1 - r * r));
-// ทิศเข้าหากล้อง (พิกัดกระดาน + สูง) · Colony = ไม่แยกหน้า/หลัง
+// ทิศเข้าหากล้อง (พิกัดกระดาน + สูง) · ตัวฉายภาพแทนที่ = ไม่แยกหน้า/หลัง
 function camDir() {
   if (customProjection()) return null;
   const a = viewAxes(), p = (pitchOf() * Math.PI) / 180;

@@ -15,7 +15,6 @@
 .shs-shop { position: absolute; inset: 70px 120px 60px; pointer-events: auto; animation: shsIn .45s cubic-bezier(.2,1.1,.4,1) both; user-select: none; }
 @keyframes shsIn { from { opacity: 0; transform: translateY(28px) scale(.98); } }
 .shs-apoth { --c1: #c8f2e2; --c2: #2fa58c; --c3: #1c6e63; --b1: #5fd0b3; --b2: #2fa58c; --b3: #1c6e63; --j1: #5fd0b3; --j2: 95,208,179; }
-.shs-capsule { --c1: #dce7f3; --c2: #3d8bd9; --c3: #1c3f6e; --b1: #7fb8e6; --b2: #3d8bd9; --b3: #1c3f6e; --j1: #7fb8e6; --j2: 127,184,230; }
 .shs-forge { --c1: #ffe1b8; --c2: #e07a2a; --c3: #8a4310; --b1: #ffa45c; --b2: #e07a2a; --b3: #8a4310; }
 .shs-cara { --c1: #f1e3ff; --c2: #9b4f96; --c3: #4b1a52; --b1: #c98ac4; --b2: #9b4f96; --b3: #4b1a52; }
 
@@ -84,9 +83,7 @@
 /* ============ 1) ร้านยาเจริญชัย / แคปซูลเสบียง ============ */
 .shs-cab { position: absolute; left: 64px; right: 64px; top: 140px; height: 478px; padding: 30px 40px 0;
   background: linear-gradient(180deg, rgba(255,255,255,.9), rgba(238,247,244,.9)); box-shadow: inset 0 0 0 3px #cfe6df, inset 0 0 0 12px #fff, inset 0 0 0 14px #bfe0d6, 0 14px 30px rgba(28,63,110,.12); }
-.shs-capsule .shs-cab { background: linear-gradient(180deg, rgba(255,255,255,.92), rgba(234,242,251,.92)); box-shadow: inset 0 0 0 3px #cbdcef, inset 0 0 0 12px #fff, inset 0 0 0 14px #b7cfe9, 0 14px 30px rgba(28,63,110,.12); }
 .shs-cab::before { content: ""; position: absolute; left: 0; right: 0; top: -22px; height: 34px; background: linear-gradient(180deg, #fff, #e5f3ee); box-shadow: inset 0 0 0 3px #cfe6df; clip-path: polygon(2% 0, 98% 0, 100% 100%, 0 100%); }
-.shs-capsule .shs-cab::before { background: linear-gradient(180deg, #fff, #e3edf8); box-shadow: inset 0 0 0 3px #cbdcef; }
 .shs-shelf { position: relative; height: 222px; display: flex; align-items: flex-end; justify-content: space-around; padding: 0 30px 26px; }
 .shs-shelf::after { content: ""; position: absolute; left: -10px; right: -10px; bottom: 0; height: 26px; background: linear-gradient(180deg, #fdfaf4, #e8dcc6); box-shadow: 0 10px 14px -6px rgba(90,60,20,.35), inset 0 -3px 0 #d8c7a6; }
 .shs-cab[data-rows="3"] .shs-shelf { height: 148px; padding-bottom: 20px; }

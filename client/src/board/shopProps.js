@@ -13,9 +13,9 @@ import { P, depthOf, faceVisible, glow, hexPath, shadeHex, viewAxes } from "./bo
 const TAU = Math.PI * 2;
 export const SHOP_KINDS = ["apoth", "forge", "cara"];
 // ขนาดตามชนิด [w, h] — ตรงกับ server/shop.js SHOP_DIMS
-export const SHOP_DIMS = { apoth: [1, 1], forge: [1, 1], cara: [2, 1], capsule: [1, 1] };
-// ชื่อร้านตามชนิด (state.shops[i].kind) — capsule = แคปซูลเสบียง (Colony · 1 ช่อง)
-export const SHOP_NAMES = { apoth: "ร้านยาเจริญชัย", forge: "โรงช่างลุงเริง", cara: "พ่อค้าเร่", capsule: "แคปซูลเสบียง" };
+export const SHOP_DIMS = { apoth: [1, 1], forge: [1, 1], cara: [2, 1] };
+// ชื่อร้านตามชนิด (state.shops[i].kind)
+export const SHOP_NAMES = { apoth: "ร้านยาเจริญชัย", forge: "โรงช่างลุงเริง", cara: "พ่อค้าเร่" };
 export const shopName = (kind) => SHOP_NAMES[kind] || SHOP_NAMES.apoth;
 // [w, h] ของร้าน (server ส่ง w/h · ข้อมูลเก่าที่มีแค่ size = จัตุรัส)
 export function shopDims(sh) {
@@ -136,7 +136,7 @@ function jarAt(g, x, y, z, s, liquid, night) {
 }
 const scaleAt = (x, y) => P(x, y, 0)[2];
 // ความสูงยอดป้ายตรา (boardDraw วางป้าย "🏪 N" เหนือจุดนี้)
-export const SHOP_TOP_Z = { apoth: 1.62, forge: 1.5, cara: 1.42, capsule: 1.2 };
+export const SHOP_TOP_Z = { apoth: 1.62, forge: 1.5, cara: 1.42 };
 
 // ============================================================ 1) ร้านยาเจริญชัย — ซุ้มยา 1 ช่อง
 const LIQ = ["#5fd0b3", "#7fbef5", "#f08aa8", "#f3c86a", "#b48af0", "#6fd28a"];
