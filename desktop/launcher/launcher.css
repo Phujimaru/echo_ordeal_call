@@ -310,6 +310,7 @@ h2 { font: 600 26px/1.15 var(--f-ui); margin: 0; }
 
 /* =====================================================================
    สกิน "มน" (ผู้ใช้ 2026-12-04: เลิกใช้กล่องเหลี่ยม) — แทนสกิน P5 แผ่นเฉียง/เงาทึบเดิม
+   พื้นโทนเย็น (ฟ้า/กรมท่า) ใช้ตัวหนังสือขาวเสมอ ไม่ใช้ตัวดำ (ผู้ใช้ 2026-12-04)
    ปุ่มแคปซูลโค้งมน · ไอคอนวงกลม · แผงมุมมนเงานุ่ม · ไม่เอียง/ไม่ skew · สีเดิม กรมท่า #1c3f6e / ฟ้า #2bb8ff / ส้ม #ff7a1a
    ===================================================================== */
 :root { --r-ink: #1c3f6e; --r-sky: #2bb8ff; --r-hot: #ff7a1a; --r-hot-2: #ffa45c; --r-plate: rgba(255, 255, 255, 0.92); --r-line: rgba(61, 139, 217, 0.28);
@@ -376,11 +377,11 @@ h2 { font: 600 26px/1.15 var(--f-ui); margin: 0; }
 .ip { background: var(--r-chip); border: 0; border-radius: 16px; box-shadow: none; transform: none; }
 .ip > * { transform: none; }
 .ip .k { display: inline-block; padding: 4px 10px; border-radius: 999px; background: var(--r-ink); color: #fff; font: 700 12px/1 var(--f-ui); }
-:root[data-ui="dark"] .ip .k { background: var(--r-sky); color: #0b1a2e; }
+:root[data-ui="dark"] .ip .k { background: #1a9be6; color: #fff; }
 .ip .v { font: 700 28px/1.1 var(--f-ui); color: var(--r-text); }
 .ip.dim { opacity: .65; }
 .ip.dim .k { background: color-mix(in srgb, var(--r-text) 35%, transparent); color: var(--r-plate); }
-.copy { border: 0; border-radius: 999px; background: var(--r-sky); color: #0b1a2e; font: 700 13px/1 var(--f-ui); padding: 9px 16px; transform: none; box-shadow: none; }
+.copy { border: 0; border-radius: 999px; background: #1a9be6; color: #fff; font: 700 13px/1 var(--f-ui); padding: 9px 16px; transform: none; box-shadow: none; }
 .copy:hover { background: var(--r-hot); color: #fff; }
 .badge { border: 0; border-radius: 999px; background: var(--r-hot); color: #fff; font: 700 13px/1 var(--f-ui); transform: none; box-shadow: none; }
 .field label { display: inline-block; align-self: flex-start; padding: 0 2px; background: none; color: var(--r-text-2); font: 700 13px/1 var(--f-ui); transform: none; }
@@ -395,7 +396,7 @@ h2 { font: 600 26px/1.15 var(--f-ui); margin: 0; }
 :is(.ocv-mute, .ocv-mute-ico, .ocv-row-btn, .ocm-item, .ocv-spec, .ocv-emo) { border-radius: 12px; clip-path: none; }
 
 /* โหมดมืด: ทับกฎเก่า (:root[data-ui=dark] :is(.btn, .ip, .input, .notice, .copy) พื้น #13284a) ให้เป็นสกินมน */
-:root[data-ui="dark"] .ip .copy.copy.copy { background: var(--r-sky); color: #0b1a2e; }
+:root[data-ui="dark"] .ip .copy.copy.copy { background: #1a9be6; color: #fff; }
 :root[data-ui="dark"] .ip .copy.copy.copy:hover { background: var(--r-hot); color: #fff; }
 :root[data-ui="dark"] :is(.ip, .input):not(.x1):not(.x2) { background: var(--r-chip); color: var(--r-text); }
 :root[data-ui="dark"] .notice:not(.x1):not(.x2) { background: var(--r-plate); color: var(--r-text); }
