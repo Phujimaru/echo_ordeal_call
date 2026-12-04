@@ -486,12 +486,43 @@ test("The Annihilator: คลื่นกว้าง 3 สุดแผนที
   load("annihilator");
   p.armor = 0; p.hp = 3;
   const u0 = u.hp;
+  // คิวคลิปจริง: ลำดับต้องเป็น คลิป death เล่นจบ → แล้วค่อยตาย (หมากระเบิด/เสียงตาย) — ผู้ใช้ 2026-12-04
+  match.cutsceneQueue.length = 0;
+  const stub = engine.queueCutscene;
+  engine.queueCutscene = realQueue;
+  const seen = [];
+  try {
+    assert.equal(engine.attackTarget("a", "b"), true);
+    assert.ok(u.hp < u0, "คนข้างแนวโดน");
+    for (let i = 0; i < 120 && p.alive; i++) {
+      t.mock.timers.tick(250);
+      const v = match.cutsceneInfo && engine.gameState === "CUTSCENE" ? match.cutsceneInfo.video.split("/").pop() : null;
+      if (v && seen[seen.length - 1] !== v) seen.push(v);
+      if (v === "death.mp4") assert.equal(p.alive, true, "ระหว่างคลิป death ไจกะยังไม่ตาย");
+    }
+  } finally { engine.queueCutscene = stub; }
+  assert.ok(seen.includes("death.mp4"), `คลิป death เล่น (${seen.join(" → ")})`);
+  assert.equal(p.alive, false, "แรงสะท้อน 3 ฆ่าได้ (หลังคลิป)");
+});
+
+test("แรงสะท้อนกระสุนเทพที่ไม่ถึงตาย: ลงทันที ไม่มีคลิป death", (t) => {
+  t.mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
+  const { p, t: b } = setup({ points: 8 });
+  b.pos = { x: 13, y: 6 };
+  engine.useSkill("a", "basic");
+  ck.charAction(engine, p, "chaika:god");
+  engine.useSkill("a", "ultimate", [], { form: "annihilator" });
+  nextRound(); p.skillPoints = 8;
+  load("annihilator");
+  p.armor = 2; p.hp = 10;
   clips.length = 0;
-  assert.equal(engine.attackTarget("a", "b"), true);
-  assert.ok(u.hp < u0, "คนข้างแนวโดน");
-  runTimers(t);
-  assert.equal(p.alive, false, "แรงสะท้อน 3 ฆ่าได้");
-  assert.ok(clips.includes(ck.CUT.death), "คลิป death ต่อท้าย");
+  const realDeal = engine.dealMixed, self = [];
+  engine.dealMixed = (q, n, ...r) => { if (q === p) self.push(n); return realDeal(q, n, ...r); };
+  try { engine.attackTarget("a", "b"); runTimers(t); } finally { engine.dealMixed = realDeal; }
+  assert.deepEqual(self, [3], "แรงสะท้อน 3 ลงครั้งเดียว");
+  assert.equal(p.alive, true);
+  assert.ok(!clips.includes(ck.CUT.death));
+  assert.equal(p.chaika.recoilPending, null);
 });
 
 test("The Breaker: ไม่มีดาเมจ · ทลายเกราะทั้งหมด · ติดน้ำแข็ง · พื้นตามแนวเป็นน้ำแข็ง", (t) => {

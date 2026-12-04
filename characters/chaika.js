@@ -18,7 +18,7 @@
 //   · ยิงจากปุ่ม HUD (เลือกจุด/ตัวเอง): Blinder · Locator · Silencer · Concealer = ไม่จบตา เดินได้เต็มระยะใหม่ + ยิงต่อได้ ·
 //     Tornado · Buster = จบตา (Buster ทิ้งการ์ด)
 //  คลิปผู้ใช้: start = ตอนบรรจุครั้งแรกของเกม · shoot = ก่อนฉากยิง · hit = หลังกระสุนโดนเป้า · ตั้งปืน/เปลี่ยนโหมด = ครั้งแรกของเกม
-//   · death = ตายจากดาเมจย้อนของกระสุนเทพ · การกระทำที่มีคลิปไม่มีเสียงเอฟเฟกต์ (กฎผู้ใช้ 2026-11-03)
+//   · death = ตายจากดาเมจย้อนของกระสุนเทพ (เล่นก่อนหมากระเบิด/เสียงตาย — actorOutro) · การกระทำที่มีคลิปไม่มีเสียงเอฟเฟกต์ (กฎผู้ใช้ 2026-11-03)
 //
 //  Claude ตัดสินเอง (บอกผู้ใช้แล้ว): ตั้งปืน/ลังเพลิง/ถอดกระสุน/โหมดเทพ ไม่กินโควตา · คูลดาวน์ตั้งปืน = ปลดเทิร์น N ตั้งใหม่ได้เทิร์น N+2 ·
 //   ร่ายเวทย์ระหว่างบรรจุไม่ได้ · นัดสำรองมีช่องเดียว · Slugger ทิศผลัก = แกนหลักจากไจกะไปเป้า · ชนตอนท้ายเสียเพิ่มขั้นต่ำ 1 ·
@@ -121,7 +121,7 @@ function fresh() {
     stance: null, stanceReady: 0, god: null, godReady: 0, loaded: null, reserve: null,
     crate: Object.fromEntries(KEYS.map((k) => [k, !BULLETS[k].god])),
     flareRound: null, roundHp: null, roundArmor: null,
-    hits: [], twoPre: false, firing: null, aim: null,
+    hits: [], twoPre: false, firing: null, aim: null, recoilPending: null,
   };
 }
 function st(p) { if (!p.chaika) p.chaika = fresh(); return p.chaika; }
@@ -518,6 +518,26 @@ function godOff(engine, p) {
   return true;
 }
 
+// ---------- ดาเมจย้อนของกระสุนเทพ ----------
+//  ประเมินว่าถึงตาย (ไม่ได้ติดดาเมจหน่วงของ Silencer) → เลื่อนไปลงหลังคลิป death (actorOutro)
+function recoilLethal(a, n) {
+  if (delayed(a)) return false;
+  return (a.hp || 0) + (a.armor || 0) + (a.shield || 0) + (a.tempHp || 0) <= n;
+}
+function applyRecoil(engine, a, k, { clipDone = false } = {}) {
+  const b = BULLETS[k];
+  const M = match();
+  M.chaikaGodSelf = true;
+  try { engine.withEffectSource(null, () => engine.dealMixed(a, b.self)); } finally { M.chaikaGodSelf = false; }
+  engine.log(`💀 ${a.name} รับแรงสะท้อน ${b.name} -${b.self}`);
+  if (!clipDone) boardFx(engine, "recoil", { id: a.id, bullet: k });
+  if (a.alive && a.hp <= 0) {
+    if (!clipDone) engine.queueCutscene(a, CUT.death); // ประเมินพลาด (เช่นเปราะบาง) = คลิปตามหลัง
+    engine.instantDeath(a);
+    if (!a.alive) a.pos = null;
+  }
+}
+
 module.exports = {
   id: ID, IMG, VIDEO, CUT, BULLETS, KEYS, DESC,
   CLIP_SEC: Object.fromEntries([...Object.entries(EXTRA_CLIP_SEC), ...KEYS.flatMap((k) => Object.entries(BULLETS[k].clip).map(([part, sec]) => [`${k}_${part}`, sec]))]),
@@ -640,17 +660,10 @@ module.exports = {
           if (ice.length) boardFx(engine, "breakerIce", { id: a.id, tiles: ice });
         }
         if (b.self && a.alive) {
-          // ดาเมจย้อนของกระสุนเทพ: ลงเกราะก่อน · ตายได้ → คลิป death ต่อท้าย (ผู้ใช้ 2026-12-04)
-          const M = match();
-          M.chaikaGodSelf = true;
-          try { engine.withEffectSource(null, () => engine.dealMixed(a, b.self)); } finally { M.chaikaGodSelf = false; }
-          engine.log(`💀 ${a.name} รับแรงสะท้อน ${b.name} -${b.self}`);
-          boardFx(engine, "recoil", { id: a.id, bullet: k });
-          if (a.alive && a.hp <= 0) {
-            engine.queueCutscene(a, CUT.death);
-            engine.instantDeath(a);
-            if (!a.alive) a.pos = null;
-          }
+          // ดาเมจย้อนของกระสุนเทพ: ลงเกราะก่อน · ตายได้ → คลิป death ก่อนหมากระเบิด/เสียงตาย (ผู้ใช้ 2026-12-04)
+          //  ถึงตายแน่ = เลื่อนดาเมจไปลงใน actorOutro หลังคลิป death เล่นจบ
+          if (recoilLethal(a, b.self)) { st(a).recoilPending = { k, clip: false }; boardFx(engine, "recoil", { id: a.id, bullet: k }); }
+          else applyRecoil(engine, a, k);
         }
         engine.broadcastState();
       }), AFTER_CLIP_GAP * 1000);
@@ -871,6 +884,15 @@ module.exports = {
     const s = st(p);
     s.roundHp = p.hp;
     s.roundArmor = p.armor;
+  },
+  // ฉากก่อนจบตา: แรงสะท้อนกระสุนเทพที่ถึงตาย — รอบแรกคิวคลิป death · รอบถัดไป (หลังคลิปจบ) ลงดาเมจ → หมากระเบิด + เสียงตาย
+  actorOutro(engine, p) {
+    if (!isChaika(p) || !p.chaika || !p.chaika.recoilPending) return;
+    const r = p.chaika.recoilPending;
+    if (!r.clip) { r.clip = true; engine.queueCutscene(p, CUT.death); return; }
+    p.chaika.recoilPending = null;
+    applyRecoil(engine, p, r.k, { clipDone: true });
+    engine.broadcastState();
   },
   onDeath(engine, p) {
     if (p) p.chaikaDelayQ = null;
