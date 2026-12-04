@@ -113,7 +113,10 @@ function runSkill(id, tier, targets, opts = {}) {
 
   p.skillPoints -= cost - blood;
   if (blood > 0) combat.withEffectSource(null, () => hook.payBlood(engine, p, blood, tier));
-  if (strikeCard) cardDeck.discardForAttack(p, Number.isInteger(opts.cardIndex) ? opts.cardIndex : undefined, "skill");
+  if (strikeCard) {
+    cardDeck.discardForAttack(p, Number.isInteger(opts.cardIndex) ? opts.cardIndex : undefined, "skill");
+    if (hook && hook.onSkillCard) combat.withEffectSource(p, () => combat.runHook(hook, "onSkillCard", engine, p, tier)); // นับการ์ดที่ทิ้ง (เวอจิล: ไม่เกิน 2 ใบต่อเทิร์น)
+  }
   // ใช้สกิลแล้วเดินไม่ได้อีก — ฮุค keepsMove = สกิลที่ใช้ก่อนเดินแล้วยังเดินได้ (Ice Spike: ธารน้ำแข็ง/หนามน้ำแข็ง ก่อนขยับ)
   if (!(hook && hook.keepsMove && hook.keepsMove(engine, p, tier, opts))) action.lockMove(p);
   if (blessFree) {

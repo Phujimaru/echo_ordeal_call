@@ -51,6 +51,7 @@ const UPPER = { dmg: 1, air: 1, hits: 2 }; // ฟันขึ้นโดน = +
 const DOPPEL = { turns: 2, dmg: 1, guard: 3, dash: 4 }; // dash = พุ่งไปข้างหน้าแนว 4×1 แล้วเริ่มคอมโบ (ผู้ใช้สั่ง 2026-11-21) // guard = เงากันคอมโบหลุดได้กี่ครั้ง
 const JCE = { at: 30, dmg: 3 }; // เฉพาะเป้าที่กำลังคอมโบ (ผู้ใช้สั่ง 2026-11-21 — เดิมศัตรูทุกตัวที่มองเห็น 6)
 const STORM = { sp: 2, armor: 1 }; // พายุไม่หยุด: ต้นเทิร์น
+const CARD_MAX = 2; // สกิลทิ้งการ์ดได้ไม่เกิน 2 ใบต่อเทิร์น (ผู้ใช้ 2026-12-04 — characters/_strikeSkills.js · onSkillCard)
 const CAP = 3; // ศัตรู 1 คนเสียจากเวอจิลได้ไม่เกิน 3 ต่อเทิร์น (ไม่นับ JCE ที่ระเบิดเพิ่มอีก 6 — ผู้ใช้สั่ง 2026-11-21: 6 → 4 → 3)
 const TICK_MS = 100;
 const HEAL_EVERY = 10; // ทุก 10 HIT ฟื้นพลังชีวิต 1
@@ -394,7 +395,7 @@ function judgmentCutEnd(engine, p, t) {
 
 module.exports = {
   id: ID,
-  IMG, VIDEO, CUT, CLIP_SEC, FX, FX_MS, MUSIC, NAME, RAPID, UPPER, DOPPEL, JCE, CAP,
+  IMG, VIDEO, CUT, CLIP_SEC, FX, FX_MS, MUSIC, NAME, RAPID, UPPER, DOPPEL, JCE, CAP, CARD_MAX,
   isVergil: isMe, duelOn, STORM, ROUTES, REFUND_MISS, windowMs, readPct,
 
   resetCombat(p) {
@@ -411,6 +412,14 @@ module.exports = {
   },
   // ฟันโหมกระหน่ำ/ฟันขึ้น: ไม่กินโควตา + กดได้แม้ใช้โควตาแล้ว (ลบสกิลติดตัว = โควตาปกติ)
   // ธาตุ (ผู้ใช้สั่ง 2026-11-21): ตีปกติ + ทุกสกิล (ฟันโหมกระหน่ำ/ฟันขึ้น/เงา/ท่าคอมโบ/พุ่ง) = ลม · Judgment Cut End = ไฟฟ้า (withElement ในฉากหลังคลิป)
+  // นับการ์ดที่สกิลทิ้งในเทิร์นนี้ (server/skills.js ฮุค onSkillCard) — ครบ CARD_MAX = สกิลไม่ทิ้งการ์ดอีก
+  onSkillCard(engine, p) {
+    if (!isMe(p)) return;
+    const s = st(p);
+    const round = require("../server/match").roundNumber;
+    if (s.cardRound !== round) { s.cardRound = round; s.cardsUsed = 0; }
+    s.cardsUsed = (s.cardsUsed || 0) + 1;
+  },
   attackElement(engine, p) { return isMe(p) ? "wind" : null; },
   skillElement(engine, p) { return isMe(p) ? "wind" : null; },
   ownsAreaHit(p, tier) { return isMe(p) && tier === "ultimate"; },

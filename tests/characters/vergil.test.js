@@ -378,3 +378,19 @@ test('ธาตุ: ตีปกติ + ทุกสกิลลม · Judgment
   const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../characters/vergil.js'), 'utf8');
   assert.match(src, /withElement\("bolt", \(\) => slash\(engine, p, t, NAME\.jce/);
 });
+
+test('ทิ้งการ์ดไม่เกิน 2 ใบต่อเทิร์น — ฟันต่อได้แม้การ์ดหมดมือ · เทิร์นใหม่นับใหม่ (ผู้ใช้ 2026-12-04)', () => {
+  const P = vergilVs();
+  P.V.cards = [{ value: 1, color: 'red' }, { value: 2, color: 'blue' }];
+  engine.useSkill('V', 'basic', ['D']);
+  engine.useSkill('V', 'secondary', ['D']);
+  assert.equal(P.V.cards.length, 0, 'สองครั้งแรกทิ้งการ์ด');
+  const combo = P.V.vergil.combo;
+  engine.useSkill('V', 'basic', ['D']);
+  assert.ok(P.V.vergil.combo > combo, 'มือว่างแล้วยังฟันต่อได้ (ครบ 2 ใบ)');
+  engine.setRoundNumber(2);
+  P.V.cards = [{ value: 3, color: 'red' }];
+  const D2 = engine.players.D; D2.hp = 10; D2.armor = 5;
+  engine.useSkill('V', 'basic', ['D']);
+  assert.equal(P.V.cards.length, 0, 'เทิร์นใหม่ทิ้งการ์ดอีก');
+});

@@ -9,10 +9,12 @@ const clockOn = (p) => !!require("../server/clockUp").activeMember(p); // ไร
 const zectUlt = (p) => !clockOn(p);
 
 function vergilCanHurt(p, targets) {
-  const ids = Array.isArray(targets) ? targets.filter((id) => id !== p.id) : [];
-  if (!ids.length) return true; // ยังไม่รู้เป้า (พุ่งตามทิศ / ปุ่มบน HUD) = ถือว่าทำความเสียหายได้
   const s = p.vergil;
   const round = require("../server/match").roundNumber;
+  // ทิ้งการ์ดไม่เกิน 2 ใบต่อเทิร์น (ผู้ใช้ 2026-12-04: ฟันทุกครั้งกินการ์ด → คอมโบไม่ได้) · ครบแล้ว = ฟันต่อไม่ทิ้งการ์ด
+  if (s && s.cardRound === round && (s.cardsUsed || 0) >= require("./vergil").CARD_MAX) return false;
+  const ids = Array.isArray(targets) ? targets.filter((id) => id !== p.id) : [];
+  if (!ids.length) return true; // ยังไม่รู้เป้า (พุ่งตามทิศ / ปุ่มบน HUD) = ถือว่าทำความเสียหายได้
   if (!s || s.dealtRound !== round || !s.dealt) return true;
   const cap = require("./vergil").CAP;
   return ids.some((id) => (s.dealt[id] || 0) < cap);
