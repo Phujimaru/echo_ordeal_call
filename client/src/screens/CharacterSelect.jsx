@@ -91,6 +91,14 @@ function FullArt({ c, imgRef }) {
 }
 
 // ประเภทสกิลจากป้าย — ใช้แต่งสีหัวแถว
+// ไอคอนประเภทสกิล (เส้น currentColor) — ติดตัว = โล่ · พื้นฐาน = ดาบ · รอง = ประกายคู่ · ท่าไม้ตาย = ระเบิดดาว
+const SKI = { viewBox: "0 0 32 32", fill: "none", stroke: "currentColor", strokeWidth: 2.4, strokeLinecap: "round", strokeLinejoin: "round" };
+const SK_ICON = {
+  passive: <svg {...SKI}><path d="M16 4l10 4v7c0 6.5-4.3 11-10 13C10.3 26 6 21.5 6 15V8z" /><path d="M11.5 16l3.2 3.2L21 12.8" /></svg>,
+  basic: <svg {...SKI}><path d="M24 4l4 4L13 23l-4-4z" /><path d="M8.5 18.5l5 5M6 26l4.2-4.2M5 22l5 5" /></svg>,
+  sec: <svg {...SKI}><path d="M12 4l2.2 6.3L20 12l-5.8 1.8L12 20l-2.2-6.2L4 12l5.8-1.7z" /><path d="M23 16l1.4 3.6L28 21l-3.6 1.4L23 26l-1.4-3.6L18 21l3.6-1.4z" /></svg>,
+  ult: <svg {...SKI}><path d="M16 3l2.6 7.4L26 8l-3.6 6.9L29 18l-7.3 1.6L23 27l-7-4.2L9 27l1.3-7.4L3 18l6.6-3.1L6 8l7.4 2.4z" /><circle cx="16" cy="16" r="3.2" /></svg>,
+};
 const skillKind = (label) => (label.startsWith("ท่าไม้ตาย") ? "ult" : label.startsWith("ติดตัว") ? "passive" : label.startsWith("สกิลรอง") ? "sec" : "basic");
 
 // สีตัวอักษรบนพื้นสีเผ่า — พื้นสว่างใช้ตัวเข้ม
@@ -423,8 +431,9 @@ export default function CharacterSelect({ roster, position, color: myColor, name
                       onMouseLeave={hideDesc(i)}
                       onBlur={hideDesc(i)}
                     >
-                      {/* หกเหลี่ยมสกิล (ภาพเต็มตัวใหญ่ · ผู้ใช้เลือก 2026-12-04): ตัวเลข = แต้ม · ไม่มีแต้ม = ลำดับติดตัว · ชี้ = ชื่อ + คำอธิบายเหนือแถว */}
-                      <span className="csg-sk-hex" aria-hidden="true"><b>{s.skill.cost != null ? s.skill.cost : (s.label.match(/\d+/)?.[0] || "1")}</b></span>
+                      {/* หกเหลี่ยมสกิล: ไอคอนตามประเภท (ยังไม่มีรูปสกิล — ผู้ใช้เลือก 2026-12-04) · ป้ายเล็ก = แต้ม · ธาตุมุมขวาบน · ชี้ = ชื่อ + คำอธิบายเหนือแถว */}
+                      <span className="csg-sk-hex" aria-hidden="true">{SK_ICON[kind]}</span>
+                      {s.skill.cost != null && <span className="csg-sk-cost" aria-hidden="true">{s.skill.cost}</span>}
                       <span className="csg-sk-k" aria-hidden="true">{s.label}</span>
                       {s.els && (
                         <span className="csg-sk-el" aria-hidden="true">
