@@ -54,7 +54,6 @@
 //   diego       { oil: [{x,y}], fire: [{x,y,left}], ash: [{x,y}], nets: [{x,y,color}] } | null — ชั้นพื้นของดิเอโก้ แบรนโด (diegoFx.js)
 //               units[].diego = { mounted, horseHp } — ซิลเวอร์ บูลเล็ตใต้หมาก · units[].dstat = { soaked, netted } — หยดน้ำมัน/ลวดรัดตัว
 //               fx diego* ย้ายหมากเองได้ (diegoPose — ถูกตาข่ายดึง · ควบกลอุบาย · กระเด็น)
-//   kiri        { mines: [{x,y,color}] } | null — กับดักระเบิดของเอมิยะ คริซุงุ (kiriFx.js drawKiriGround)
 //   soraShells  [{ x, y, on, by, left }] | null — กระดองเต่าของโซระ Tutle Frame (soraFrameFx.js drawSoraShell · on = ครอบคนอยู่ วาดตามตำแหน่งที่วาดของคนนั้น)
 //   timeFreeze  { by } | null — หยุดเวลาอยู่ (state.timeFreeze): กระดานซีเปีย ยกเว้นหมากของ by + นาฬิกาเดินติ๊ก (diegoTimeLayer)
 //   celine      { flora: [{ x, y, left, made }], kings: [{ id, x, y, size }], hold: [{ x, y }], preview: { tiles, orient, ok } } | null
@@ -836,7 +835,7 @@ export default function BoardCanvas(props) {
         info, view: dView, dpr, bake, ice: p.ice || null, turn: st.turn, night, lowQ, units: list, hl, warpGround: st.warpGround,
         shops: p.shops || null, hover: hov, fx: st.fxActive,
         hitT: st.hitT, storms, songs: p.songs || null, grays: p.grays || null, gils: p.gils || null, ferns: p.ferns || null, gyroBalls: p.gyroBalls || null, ophyGround: p.ophyGround || null,
-        diego: p.diego || null, timeFreeze: p.timeFreeze || null, kiri: p.kiri || null, elemFields: p.elemFields || null, soraShells: p.soraShells || null,
+        diego: p.diego || null, timeFreeze: p.timeFreeze || null, elemFields: p.elemFields || null, soraShells: p.soraShells || null,
         valentine: p.valentine || null, celine: p.celine || null, ryougi: p.ryougi || null, otoya: p.otoya || null, naruSight: p.naruSight || null, emiya: p.emiya || null, law: p.law || null, fodlan: p.fodlan || null, dimLayers: dimLayersOf(st, p.dimView, now),
       }, now);
       st.boxes = frame(g);

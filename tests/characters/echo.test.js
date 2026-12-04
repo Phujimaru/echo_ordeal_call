@@ -264,12 +264,12 @@ test('คลิปสกิลจากร่างที่สวม = Recollec
   engine.setArjunaUlt(null);
 });
 
-test('สวมร่างคริซุงุ: ระยะตีปกติ 1–3 ของคริซุงุ (ค่าสถานะคัดลอกตามร่าง — ผู้ใช้สั่ง 2026-11-12) · คืนร่างกลับประชิด', () => {
+test('สวมร่างเฟิร์น: ระยะตีปกติ 1–3 ของเฟิร์น (ค่าสถานะคัดลอกตามร่าง — ผู้ใช้สั่ง 2026-11-12) · คืนร่างกลับประชิด', () => {
   const P = setup([['E', 'echo', 1, 5], ['B', 'muimi', 8, 5]]);
   const E = P.E;
   actAs(E);
-  engine.useSkill('E', 'basic', [], { form: 'emiya_kiritsugu' });
-  assert.equal(E.characterId, 'emiya_kiritsugu');
+  engine.useSkill('E', 'basic', [], { form: 'fern' });
+  assert.equal(E.characterId, 'fern');
   assert.deepEqual(engine.rangeOf(E), [1, 3]);
   assert.deepEqual(pub(E).range, [1, 3], 'หน้าเกมได้ระยะ 1–3 (ไม่ต้องเดินเข้าไปประชิด)');
   actAs(E);

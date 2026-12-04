@@ -1,4 +1,4 @@
-// ลบสกิลติดตัว (noPassive · server/passiveSeal.js) — กลุ่ม e: ไรเดอร์ ZECT 4 ตัว · Ice Spike
+// ลบสกิลติดตัว (noPassive · server/passiveSeal.js) — กลุ่ม e: Ice Spike
 process.env.JOURNEY_START_SECONDS = '0';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -6,7 +6,6 @@ const { engine } = require('../server.js');
 const ClockUp = require('../server/clockUp');
 const Ice = require('../server/ice.js');
 const ice = require('../characters/ice_spike.js');
-const ZECT = ['daisuke', 'yaguruma', 'kagami', 'tsurugi'].map((id) => require(`../characters/${id}`));
 
 const blank = (id, characterId, position, teamId = null) => ({
   id, name: id, position, characterId, alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {},
@@ -47,36 +46,6 @@ test.before(() => {
 });
 test.after(() => { Object.assign(engine, saved); for (const id of Object.keys(engine.players)) delete engine.players[id]; });
 test.afterEach(() => { ClockUp.activeMember = realActive; engine.clockUp.activeMember = realActive; ClockUp.reset(); engine.setGameMode('ffa'); engine.clearPhaseTimer(); });
-
-// ---------- ZECT: หลบ 25% ระหว่าง Clock Up · ตีคน Clock Up ด้วยกัน +1 · PUT ON 3 เทิร์น ฟื้น 2 ----------
-for (const hook of ZECT) {
-  test(`${hook.id}: ลบสกิลติดตัว Zect → ไม่หลบ 25% · ไม่ได้ +1 ตีคน Clock Up · CAST OFF +1 ยังอยู่`, () => {
-    const P = setup([['a', hook.id, 2, 2], ['b', 'dummy', 3, 2]]);
-    const p = P.a;
-    p.zect.henshin = true; p.zect.castOff = true;
-    ClockUp.activeMember = engine.clockUp.activeMember = () => ({}); // จำลองทั้งสองคนอยู่ใน Clock Up
-    assert.equal(hook.ownEvade(p), 25, 'คุม: หลบ 25%');
-    assert.equal(hook.damageBonus(engine, p, P.b), 2, 'คุม: CAST OFF +1 + Zect +1');
-    p.statuses.noPassive = 2;
-    assert.equal(hook.ownEvade(p), 0);
-    assert.equal(hook.damageBonus(engine, p, P.b), 1, 'เหลือ CAST OFF +1 (ร่าง ไม่ใช่สกิลติดตัว)');
-  });
-}
-
-test('ZECT PUT ON: ลบสกิลติดตัว → ไม่นับเทิร์น/ไม่ฟื้น · ค่าที่นับไว้ไม่หาย · หมดสถานะ = นับต่อแล้วฟื้น', () => {
-  const P = setup([['a', 'daisuke', 2, 2], ['b', 'dummy', 6, 2]]);
-  const p = P.a, hook = ZECT[0];
-  p.zect.henshin = true; p.zect.castOff = false;
-  p.hp = 3; p.zect.putOnTurns = 2;
-  p.statuses.noPassive = 2;
-  hook.onRoundStartTick(engine, p);
-  assert.equal(p.hp, 3);
-  assert.equal(p.zect.putOnTurns, 2, 'ค่าสะสมไม่หาย ไม่เพิ่ม');
-  delete p.statuses.noPassive;
-  hook.onRoundStartTick(engine, p);
-  assert.equal(p.hp, 5, 'คุม: ครบ 3 เทิร์น ฟื้น 2');
-  assert.equal(p.zect.putOnTurns, 0);
-});
 
 // ---------- Ice Spike ----------
 test('Ice Spike ติดตัว 1: ลบสกิลติดตัว → เดินไม่วางธารน้ำแข็ง (คุม: วาง)', () => {

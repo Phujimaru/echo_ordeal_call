@@ -309,7 +309,7 @@ module.exports = {
   // socket charAction "echo:…" (ส่งตรงมาที่โมดูลนี้ไม่ว่าจะสวมร่างใครอยู่)
   queenAction(engine, p, key) {
     if (key !== "echo:diary" || !mimicking(p) || !p.alive || !engine.canAct(p)) return false;
-    if (inClockUp(p)) return false; // ช่วง Clock Up (ไรเดอร์ ZECT) — สมาชิกต้องจบช่วงก่อน
+    if (inClockUp(p)) return false; // ช่วง Clock Up (server/clockUp.js) — สมาชิกต้องจบช่วงก่อน
     revert(engine, p);
     return true;
   },

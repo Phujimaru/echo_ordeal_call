@@ -1144,7 +1144,7 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 - **เสียงที่ต้องหยุดกลางคัน** `startLoopSfx` + `pauseLoopSfx` / `resumeLoopSfx` (`client/src/audio.js`) — หลบคลิปโดยเล่นต่อจากจุดเดิม
 - ตัวเลือกใน `SkillChoices` ฟิลด์ `worn` = กรอบทองแต่ยังกดซ้ำได้ (ถอด)
 
-## 46. ช่วง Clock Up — หลายคนขยับพร้อมกันแบบเรียลไทม์ (ไรเดอร์ ZECT / Faiz Start Up — `server/clockUp.js` · `characters/_zect.js` · GRID_PLAN §7.28)
+## 46. ช่วง Clock Up — หลายคนขยับพร้อมกันแบบเรียลไทม์ (Faiz Start Up ของอินุอิ — `server/clockUp.js` · ระบบกลาง · ไรเดอร์ ZECT / คริซุงุที่เคยใช้ถอดออกจากเกม 2026-12-04)
 
 - **ช่วง = ตาเดินเดียวที่มีสมาชิกหลายคน** (`match.clockUp`): `engine.clockUp.start(p, { kind, secs, max, music })` ในตาที่ p ถือ · `engine.clockUp.enter(p, opts)` นอกตา = เข้าร่วม (`join`) หรือแทรกเป็นตาพิเศษ kind `"clockUp"` (`TimeStop.interrupt` → `startExtra` → `beginExtra`) · `canEnter(p)` ปิดเมื่อเวลาหยุด/ตาพิเศษอื่น (ดิโอ/ดิเอโก้) และบอส AI
 - **ถือตา**: socket `onUnitEvent` เรียก `ClockUp.claim(id)` ก่อนทุกคำสั่ง → สลับ `match.actorId/match.action` ไปหาสมาชิกคนนั้น (ตาของคนอื่นเก็บที่ `members[id].act` · เดินแล้วสลับออก = `rebaseMove`) · เทสต์เรียก `ClockUp.claim` เอง
@@ -1152,12 +1152,12 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 - **เดิน**: `walkTo` ในช่วง = `rebaseMove` ก่อน (เดินต่อจากช่องที่ยืน ไม่ย้อน) → `ClockUp.walked(p, path)` ส่ง socket `clockWalk { id, path, step, seq }` (client `glides` ใน BoardCanvas — หลายตัวเดินพร้อมกัน ไม่ต่อคิว anim) แล้วเช็คชน
 - **นับการตี**: `strikeTarget` done → `afterStrike` (ยังไม่ครบ = `freshMove` + `resumeAction`) · ท่าไม้ตายที่ตีเป้า = `engine.clockUp.countHit(p)` + ฮุค `endsTurn` เมื่อครบ · ครบ/รอ/หมดเวลา = Clock Over (ฮุค `onClockDone(engine, p, why)`) → `memberFinish` ส่งตาให้คนต่อไป · ทุกคนจบ = ตาคืนเจ้าของแล้ว `finishActor` ตามปกติ (ตาพิเศษ → `resume`)
 - **เสียตาเดิน**: แทรก/เข้าร่วมก่อนถึงคิว → `p.clockSkipRound` → `nextActor` ข้าม (เดินไปแล้ว/กดในตาตัวเอง = ไม่เสีย)
-- **ชนกัน**: เดินไปติดสมาชิกฝั่งตรงข้ามที่ยังไม่จบ (หรือตีกันเอง) → `startDuel(p, t, done, leadMs)`: ATTACKING ทันที → รอหมากเดินถึง → `zect_parry` + boardFx `zectFx` `zClash` → 0.65 วิ → `duel.open` หน้าต่างกดรัว 3 วิ (publicInfo เห็นเฉพาะตอนเปิด · mash นับเฉพาะตอนเปิด) · socket `clockMash` → `mash` · ผู้ชนะ `attack.boardAttack` 1 ครั้ง (นับเป็นการตีของผู้ชนะ) · เสมอไม่มีใครตี · `pushApart` แยกฝั่งละ 2 ช่อง · client `ClockDuel` (`hud/ZectHud.jsx`)
-- **client**: `state.clockUp` (`publicInfo`) → ภาพค้าง `faizTrail: "clock"` (นานกว่า Start Up) · `.axel-world.clock` สีซีด ขอบเบลอ + `.full-force-speed` เส้นความเร็ว · เพลง `full_force` (`musicOf` ชนะทุกเพลงสกิล) · ปุ่มนอกตา `ClockUpButton` (`charAction` `zect:clock` / `inui:startup`)
+- **ชนกัน**: เดินไปติดสมาชิกฝั่งตรงข้ามที่ยังไม่จบ (หรือตีกันเอง) → `startDuel(p, t, done, leadMs)`: ATTACKING ทันที → รอหมากเดินถึง → เสียง `zect_parry` (ไฟล์เดิมใต้ `/characters/zect`) + boardFx `clockFx` `clockClash` (`board/clockFx.js`) → 0.65 วิ → `duel.open` หน้าต่างกดรัว 3 วิ (publicInfo เห็นเฉพาะตอนเปิด · mash นับเฉพาะตอนเปิด) · socket `clockMash` → `mash` · ผู้ชนะ `attack.boardAttack` 1 ครั้ง (นับเป็นการตีของผู้ชนะ) · เสมอไม่มีใครตี · `pushApart` แยกฝั่งละ 2 ช่อง · client `ClockDuel` (`hud/ClockUpHud.jsx`)
+- **client**: `state.clockUp` (`publicInfo`) → ภาพค้าง `faizTrail: "clock"` (นานกว่า Start Up) · `.axel-world.clock` สีซีด ขอบเบลอ + `.full-force-speed` เส้นความเร็ว · เพลงประจำช่วงจาก `opts.music` (`musicOf` ชนะทุกเพลงสกิล — Start Up ไม่มี) · ปุ่มนอกตา `ClockUpButton` (`charAction` `inui:startup`)
 
 - **ระยะเดิน (2026-11-07):** สมาชิกเดินได้ระยะเต็ม (`baseMovOf`) จากช่องที่ยืนทุกครั้ง ไม่หักโทษ/ไม่สะสม · สกิล/ไอเทม/ไถล/กับดักไม่ล็อกการเดิน (`action.clockFresh`, `lockMove` ข้าม)
 - **คนดู:** ผู้เล่นที่ไม่ได้อยู่ในช่วง (หรือ Clock Over แล้ว) เห็นเจ้าของตาถือตาตลอดช่วง (`asViewer`) — ไม่เห็นการสลับคนถือตา ป้าย "ตาของ…" ไม่เด้งซ้ำ
-- **มองไม่เห็น:** ไรเดอร์ที่แปลงร่างแล้วขึ้นร่าง Masked (ฮุค `unseenLook`)
+- **มองไม่เห็น:** ฮุค `unseenLook` = หน้าตาที่คนมองไม่เห็นได้เห็น (เช่น เค็นโซแปลงร่างแล้ว)
 
 ## 47. เพศตัวละคร / กลางคืนบังคับ / บัฟค้างจากผู้สี (คุเรไน โอโตยะ — `characters/kurenai_otoya.js` · GRID_PLAN §7.29)
 
@@ -1294,11 +1294,7 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 
 ## 53. ดาเมจเลื่อนลงทีหลัง / ม่านควัน / กับดักที่ทุกคนเห็น / Time Alter ในระบบ Clock Up (เอมิยะ คริซุงุ — `characters/emiya_kiritsugu.js` · GRID_PLAN §7.31)
 
-- **ดาเมจเลื่อนลงทีหลัง (อดีนาลีน)**: ฮุคของเป้า `adjustIncomingDamage` คืน 0 แล้วจด `{ round, n, kind, src }` · ลงใน `onRoundStartTick` ผ่าน `engine.withEffectSource(src, () => engine.dealMixed/dealDirect/dealArmorOnly)` โดยตั้งธง `landing` ให้ฮุคปล่อยผ่าน · ตายเอง `engine.instantDeath` แล้วล้าง `pos`
-- **ม่านควัน**: `match.board.smoke = { "x,y": { owner, left } }` → `Ice.overlayOf` วาง special `"smoke"` (`Board.TERRAIN_INFO.smoke.bush` = ซ่อนตัวแบบพุ่ม) · `Ice.hasOverlay` นับด้วย · เปลี่ยนค่าต้อง `iceVer++` · client วาดใน `boardProps.js` (`bakeSpecial`/`animSpecial` case smoke)
-- **กับดักที่ทุกคนเห็น**: เก็บที่ตัวเจ้าของ (`p.kiri.mines`) · ทำงานผ่านฮุค broadcast `walkTrap`/`springTrap` (แบบตาข่ายดิเอโก้) · ส่งทุกคนผ่าน `boardPublic` → `state.board.kiritsugu.mines` → BoardCanvas prop `kiri` → `drawKiriGround`
-- **Time Alter = ช่วง Clock Up kind `"alter"`**: ตาตัวเอง `engine.clockUp.start` · นอกตา `charAction "kiri:double" | "kiri:square"` → `engine.clockUp.enter` (ปุ่ม 2 ปุ่มใน `ZectHud ClockUpButton`) · สกิลระหว่างช่วงเรียก `engine.clockUp.countHit` + ฮุค `endsTurn` เมื่อครบ · client: `faizTrail "alter"` = เงาค้างสีส้ม (`KIRI_GHOST`) · `.axel-world.alter` = จอโทนส้ม · ไม่มีเส้นความเร็ว FULL FORCE
-- เทสต์ `tests/characters/emiya_kiritsugu.test.js`
+ถอดออกจากเกม 2026-12-04 (ผู้ใช้สั่ง)
 
 ## 54. ระบบธาตุ + ปฏิกิริยาธาตุ / ระเบิดธาตุ / มุมขวาบนใหม่ (`server/element.js` · GRID_PLAN §8.7 · ผู้ใช้ตัดสิน 2026-11-14)
 
@@ -1434,7 +1430,7 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 - ลุกไหม้ฟื้นแทนเสียหาย = ฮุคเดิม `hburnHeals` (`_universal_status.tickBurn`)
 - ร่างเก็บเป็นสถานะ `joshuaPhoenix` (ลดที่ endTurn · ป้าย `statusData.js`) · ถูกโจมตี = ผู้โจมตีลุกไหม้ (`onAttacked` + คีย์ต่อการโจมตีแบบเฟิร์น)
 - ฉากตีปกติฟันไขว้ทอง `attackHitFx` → `"saberGold"` (`mythSlashFx` tone `gold`)
-- ลูปเสียงพื้นหลังระหว่างร่าง: `Game.jsx` เช็ค `players[].joshua.phoenix` → `startLoopSfx("joshua_fire_loop")` · คลิปเล่น = พัก · ลูปอินุอิ/คริซุงุมาก่อน · เพลงเฟรดดี้หลีก
+- ลูปเสียงพื้นหลังระหว่างร่าง: `Game.jsx` เช็ค `players[].joshua.phoenix` → `startLoopSfx("joshua_fire_loop")` · คลิปเล่น = พัก · ลูปอินุอิมาก่อน · เพลงเฟรดดี้หลีก
 - ออร่าหาง `units[].aura "joshuaPhoenix"` → `joshuaAuraBack/Front` (ริบบิ้นวาดทึบ source-over ให้เห็นบนพื้นสว่าง)
 - **ร่างนกฟีนิกซ์ (2026-11-23)**: ฮุคใหม่ `strikeCone(p)` → ความยาว = ตีปกติเป็นกรวยทางทิศของเป้า (`Board.coneToward` · `action.strikeCone` · client `players[].strikeCone`) · `groundImmune(p)` = ไม่โดนผลพื้นตอนจบตา (`action.endUnitTile`) · ตัวบิน 3×3 ใช้ `flies` + `boardSize` ตรงๆ (ซ้อนช่องได้ ไม่ผลักใคร) · client `units[].jbird` → `joshuaFx.drawPhoenixBird` (mesh warp กระพือปีก · depth +1e6 = วาดทับของบนกระดาน)
 - ฮุค `orderFirst(p)` → true = เดินลำดับแรกเสมอในเทิร์นนั้น (`action.turnOrderOf` — มาก่อน `orderLast`) · โจชัว นกฟีนิกซ์: เทิร์นที่ฟื้นจากกันตาย

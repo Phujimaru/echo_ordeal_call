@@ -231,9 +231,9 @@
 
 /* ---------- HUD เฉพาะตัวละคร ไม่ให้ทับ HUD P5 (ตรวจ 2026-12-03) ----------
    เกจกลางจอ (ดิโอ · แม็กน่า · โรลันด์ · ชินระ) เดิม bottom 158 = ทับแถวสกิลหกเหลี่ยม → ยกขึ้นเหนือแถวสกิล
-   ปุ่มขวา (ดิโอ ขัดจังหวะ · Clock Up ZECT · Time Alter คิริซึงุ) เดิม bottom 170 = ทับปุ่มโจมตี → ยกขึ้นเหนือคอลัมน์คำสั่ง */
+   ปุ่มขวา (ดิโอ ขัดจังหวะ · Start Up อินุอิ) เดิม bottom 170 = ทับปุ่มโจมตี → ยกขึ้นเหนือคอลัมน์คำสั่ง */
 :root[data-hud="p5"] :is(.dio-gauge, .mg-heat, .rl-ego, .sh-ember) { bottom: 236px; }
-:root[data-hud="p5"] :is(.dio-interrupt, .zect-clock, .kiri-alter-pick) { bottom: 290px; }
+:root[data-hud="p5"] :is(.dio-interrupt, .clockup-btn) { bottom: 290px; }
 
 /* ---------- HUD ชิดขอบจอ (ผู้ใช้ 2026-12-04 "UI ห่างจากจอ … พื้นที่ว่างโดยใช่เหตุ") — เดิมเว้น 18–22px ทุกมุม ---------- */
 :root[data-hud="p5"] .hud-left { left: 0; bottom: 0; }

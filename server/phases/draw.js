@@ -124,7 +124,7 @@ function dealRound() {
 
     // เกราะฟื้น 1 หน่วยทุก 2 เทิร์น (รอบเลขคู่) — เหมือนกันทั้งกลางวัน/กลางคืน (ยกเลิกโบนัสฟื้นทุกเทิร์นตอนกลางคืน patch 2.1.7)
     //  ผุพัง (สถานะ Universal): เกราะไม่ฟื้นระหว่างมีผล · การเดินทาง: ภูมิภาค 5-7 เกราะฟื้นทุกเทิร์น (Journey.armorRegenDue)
-    //  ฮุค blocksArmorRegen(p) → true = เกราะไม่ฟื้น (ไรเดอร์ ZECT: CAST OFF)
+    //  ฮุค blocksArmorRegen(p) → true = เกราะไม่ฟื้น (ฮุคกลาง — ตอนนี้ยังไม่มีตัวละครใช้)
     const armorHook = CHAR_HOOKS[p.characterId];
     const armorLocked = !!(armorHook && armorHook.blocksArmorRegen && armorHook.blocksArmorRegen(p));
     if (!armorLocked && !((p.statuses.decay || 0) > 0) && Journey.armorRegenDue(engine, world)) combat.healArmor(p, 1);

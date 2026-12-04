@@ -26,7 +26,6 @@ const yugi = require("./yugi_muto"); // ยูกิ มุโต้: เอ็�
 const oto = require("./kurenai_otoya"); // คุเรไน โอโตยะ: Wake Up 1/2 + ตีลง Wake Up 2 ทุกครั้ง · ที่เหลือครั้งเดียว (ผู้ใช้)
 const gio = require("./giorno_giovanna"); // โจรุโน่: คลิปท่าไม้ตาย/คริเล่นทุกครั้ง · ต้นไม้/เศษเดนมนุษย์ครั้งเดียว
 const ot = require("./old_truck"); // รถบรรทุกเก่า / ออพติมัส ไพร์ม: คลิปผู้ใช้ 4 ตัว เล่นครั้งแรกต่อเกมเท่านั้น (ผู้ใช้สั่ง)
-const kiri = require("./emiya_kiritsugu"); // เอมิยะ คริซุงุ: Time Alter ทุกครั้ง · Thompson ยิง/โดน ทุกครั้ง
 const shinra = require("./kusakabe_shinra"); // คุซาคาเบะ ชินระ: อุ่นเครื่องพอแล้ว ครั้งแรกของแมตช์ · ลาทัม ทุกครั้ง
 const arm = require("./armstrong"); // อาร์มสตรอง: ทุกคลิปเล่นทุกครั้ง ยกเว้นเปิดนาโน (ครั้งแรกของเกม — triggerCutscene) · ผู้ใช้ 2026-11-21
 const joshua = require("./joshua_rosfield"); // โจชัว รอสฟิลด์: สวมร่างนกเพลิง ทุกครั้งที่กด (ผู้ใช้ 2026-11-23)
@@ -38,7 +37,6 @@ const magna = require("./magna"); // แม็กน่า สวิง: Deathma
 const kenzo = require("./kenzo_suga"); // เค็นโซ ซุกะ: แปลงร่างครั้งแรกของเกมเท่านั้น (ผู้ใช้สั่ง)
 const obv = require("./oberon_vortigern"); // โอเบรอน (วอร์ติเกิร์น): Lie Like Vortigern ทุกครั้ง (สุ่ม 2 เวอร์ชัน — ผู้ใช้ส่ง 2026-11-27)
 const inui = require("./inui_takumi"); // อินุอิ ทาคุมิ: แปลงร่างครั้งแรกต่อเกม · คลิปอื่นเล่นทุกครั้ง
-const ZECT = ["daisuke", "yaguruma", "kagami", "tsurugi"].map((id) => require(`./${id}`)); // ไรเดอร์ ZECT (GRID_PLAN §7.28)
 const gil = require("./gilgamesh_fake"); // กิลกาเมช (Fake): ชัก EA / ตี EA ครั้งแรก / ประตูบาบิโลนครั้งแรก — ครั้งเดียวต่อเกม · EAชาร์จ ครั้งแรกเต็ม
 const chaika = require("./chaika"); // ไจกะ: ตั้งปืน + start ของกระสุน = ครั้งแรกของเกม · shoot ทุกครั้งที่ยิง · hit ทุกครั้งที่โดน (ผู้ใช้ 2026-12-03)
 const gray = require("./gray"); // เกรย์: รองโกมิเนียต intro (ตอนกด) / final (ตอนยิง) // ไรโด ฮิคารุ: ร่าง UltraLive 6 ร่าง / กิงกะ / สโตเรี่ยม / ท่าไม้ตาย 2 แบบ
@@ -192,28 +190,6 @@ module.exports = function buildTransforms() {
       ["timeOut", "axel_time_out", inui.IMG.faiz, "Time Out", "Faiz Axel", 6.9],
       ["timeOutIdle", "axel_time_out_no_use", inui.IMG.faiz, "Time Out", "Faiz Axel", 5.4],
     ].map(([k, v, img, title, label, seconds]) => [inui.CUT[k], { img, video: inui.VIDEO[v], title, label, seconds, music: null, afterReveal: false }])),
-    // ไรเดอร์ ZECT — ความยาวจริง (ffprobe) +0.4 วิ · [ลำดับใน ZECT, คีย์, ชื่อ, ป้าย, รูป, วินาที]
-    ...Object.fromEntries([
-      [0, "henshin", "", "แปลงร่าง", "putOn", 16.8],
-      [0, "castOff", "CAST OFF", "Change", "castOff", 11.8],
-      [0, "clockUp", "Clock Up", "ZECT", "clock", 1.8],
-      [0, "rider", "Rider Shooting", "ท่าไม้ตาย", "rider", 8.9],
-      [1, "henshin", "", "แปลงร่าง", "putOn", 11.7],
-      [1, "castOff", "CAST OFF", "Change", "castOff", 16.1],
-      [1, "clockUp", "Clock Up", "ZECT", "clock", 3.9],
-      [1, "rider", "Rider Sting", "ท่าไม้ตาย", "rider", 11.5],
-      [2, "henshin", "", "แปลงร่าง", "putOn", 8.9],
-      [2, "castOff", "CAST OFF", "Change", "castOff", 15.0],
-      [2, "clockUp", "Clock Up", "ZECT", "clock", 2.9],
-      [2, "kickOne", "Rider Kick", "One", "rider", 1.9],
-      [2, "kickThree", "Rider Kick", "Three", "rider", 2.7],
-      [2, "kickFinal", "Rider Kick", "ท่าไม้ตาย", "rider", 8.2],
-      [3, "henshin", "", "แปลงร่าง", "putOn", 11.9],
-      [3, "castOff", "CAST OFF", "Change", "castOff", 12.5],
-      [3, "clockUp", "Clock Up", "ZECT", "clock", 2.0],
-      [3, "slashFirst", "Rider Slash", "ท่าไม้ตาย", "rider", 7.9],
-      [3, "slashFinal", "Rider Slash", "ท่าไม้ตาย", "rider", 3.9],
-    ].map(([n, k, title, label, img, seconds]) => [ZECT[n].CUT[k], { img: ZECT[n].IMG[img], video: ZECT[n].VIDEO[k], title, label, seconds, music: null, afterReveal: false }])),
     // เฟรดดี้ — ความยาวจริง 1.5 วิ · ไม่มีการ์ดเปิด/ชื่อบนคลิป (ผู้ใช้สั่ง "ไม่ต้องใส่ชื่ออะไร")
     [freddy.CUT.scare]: { img: freddy.IMG.card, video: freddy.VIDEO.scare, title: "", label: "", seconds: 1.9, music: null, afterReveal: false, noIntro: true },
     // ฟ็อกซี่ — ไม่มีการ์ดเปิด/ชื่อบนคลิป (ผู้ใช้สั่ง "ไม่ต้องใส่ชื่ออะไร") · hit = คลิปพื้นใสซ้อนบนกระดาน (clear — webm VP9 alpha)
@@ -221,14 +197,6 @@ module.exports = function buildTransforms() {
     [foxy.CUT.brain]: { img: foxy.IMG.card, video: foxy.VIDEO.brain, title: "", label: "", seconds: 4.5, music: null, afterReveal: false, noIntro: true },
     [foxy.CUT.night]: { img: foxy.IMG.card, video: foxy.VIDEO.night, title: "", label: "", seconds: 11.0, music: null, afterReveal: false, noIntro: true },
     [freddy.CUT.night]: { img: freddy.IMG.card, video: freddy.VIDEO.night, title: "", label: "", seconds: 1.4, music: null, afterReveal: false, noIntro: true },
-    ...Object.fromEntries([
-      ["double", "double", kiri.IMG.alter, "Double Accel", "Time Alter", 7.2],
-      ["square", "square", kiri.IMG.alter, "Square Accel", "Time Alter", 6.8],
-      ["shoot", "shoot", kiri.IMG.thompson, "Thompson Contender", "Origin Bullet", 5.5],
-      ["hit", "hit", kiri.IMG.thompson, "Thompson Contender", "Origin Bullet", 6.0],
-      ["alterReload", "alterReload", kiri.IMG.contender, "Thompson Contender", "Time Alter", 7.4],
-      ["alterShoot", "alterShoot", kiri.IMG.thompson, "Thompson Contender", "Time Alter", 4.3],
-    ].map(([k, v, img, title, label, seconds]) => [kiri.CUT[k], { img, video: kiri.VIDEO[v], title, label, seconds, music: null, afterReveal: false, ...(k === "hit" ? { noIntro: true } : {}) }])), // คลิปโดนต่อจากคลิปยิงทันที
     // คุซาคาเบะ ชินระ (GRID_PLAN §7.32) — ความยาวจริง 9.1 / 15.5 วิ
     [shinra.CUT.warm]: { img: shinra.IMG.warm, video: shinra.VIDEO.warm, title: "อุ่นเครื่องพอแล้ว", label: "ปล่อยท่าไม้ตาย", seconds: 9.3, music: null, afterReveal: false },
     [shinra.CUT.latom]: { img: shinra.IMG.latom, video: shinra.VIDEO.latom, title: "ลาทัม", label: "ปล่อยท่าไม้ตาย", seconds: 15.7, music: null, afterReveal: false },

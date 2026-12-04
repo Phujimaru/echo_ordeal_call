@@ -46,7 +46,6 @@ test('ตีปกติที่มีธาตุตามร่าง/อา�
     ['celine', (p) => { p.celine.weapon = 'thunder'; }, 'bolt'],
     ['kensaki_kazuma', (p) => { p.kazuma.blade = true; p.kazuma.armed = { kind: 'cards', cards: { blizzard: 1 }, round: engine.roundNumber, at: 1 }; }, 'ice'],
     ['kensaki_kazuma', (p) => { p.kazuma.blade = true; p.kazuma.armed = { kind: 'blast', cards: {}, round: engine.roundNumber, at: 1 }; }, 'bolt'],
-    ['kagami', (p) => { p.zect.kickArmed = true; }, 'bolt'],
     ['kusakabe_shinra', () => {}, 'fire'], // ตีปกติไฟเสมอ (GRID_PLAN §7.32)
     ['kenzo_suga', () => {}, 'dark'], // ตีปกติมืดทั้งสองร่าง (GRID_PLAN §7.45)
     ['kenzo_suga', (p) => { p.kenzo.rider = true; }, 'dark'],
@@ -58,7 +57,6 @@ test('ตีปกติที่มีธาตุตามร่าง/อา�
   for (const [ch, prep, want] of cases) {
     const P = setup(ch);
     CHAR_HOOKS[ch].resetCombat && CHAR_HOOKS[ch].resetCombat(P.a);
-    if (ch === 'kagami') P.a.zect = P.a.zect || {};
     if (ch === 'raido_hikaru') P.a.hikaru = P.a.hikaru || {};
     if (ch === 'kensaki_kazuma') P.a.kazuma = P.a.kazuma || {};
     if (ch === 'celine') P.a.celine = P.a.celine || {};
@@ -96,8 +94,8 @@ test('เอมิลิโกะ: แจกันใส่น้ำ = น้ำ
 test('ตัวละครที่ตารางบอกว่าปกติทั้งตัว: ตีปกติไม่มีธาตุ', () => {
   const plain = ['muimi', 'oberon_summer', 'sliver_bullet', 'kira', 'gyro_zeppeli', 'dio_brando', 'funny_valentine', 'fern', 'ryougi',
     'emiya_shirou', 'yuki_makoto', 'old_truck', 'giorno_giovanna', 'kurenai_otoya', 'freddy_fazbear', 'gray', 'yuna', 'arjuna',
-    'emiya_kiritsugu', 'inui_takumi', 'trafalgar_law', 'diego_alt', 'gilgamesh_fake',
-    'daisuke', 'yaguruma', 'tsurugi', 'foxy', 'naruhodo_ryuichi'];
+    'inui_takumi', 'trafalgar_law', 'diego_alt', 'gilgamesh_fake',
+    'foxy', 'naruhodo_ryuichi'];
   for (const ch of plain) {
     if (!CHAR_BY_ID[ch]) continue;
     const P = setup(ch);
@@ -107,9 +105,9 @@ test('ตัวละครที่ตารางบอกว่าปกต�
 
 test('ทุกตัวละครที่เล่นได้อยู่ในตาราง (ไม่มีตัวที่ตกหล่น)', () => {
   const covered = new Set(['ice_spike', 'sora_otosumi', 'raido_hikaru', 'kate', 'emiliko', 'celine', 'diego_alt', 'kensaki_kazuma', 'trafalgar_law',
-    'kagami', 'gilgamesh_fake', 'roland', 'echo', 'muimi', 'oberon_summer', 'sliver_bullet', 'kira', 'gyro_zeppeli', 'dio_brando', 'funny_valentine',
+    'gilgamesh_fake', 'roland', 'echo', 'muimi', 'oberon_summer', 'sliver_bullet', 'kira', 'gyro_zeppeli', 'dio_brando', 'funny_valentine',
     'fern', 'ryougi', 'emiya_shirou', 'yuki_makoto', 'old_truck', 'giorno_giovanna', 'kurenai_otoya', 'freddy_fazbear', 'gray', 'yuna', 'arjuna',
-    'emiya_kiritsugu', 'inui_takumi', 'daisuke', 'yaguruma', 'tsurugi', 'kusakabe_shinra',
+    'inui_takumi', 'kusakabe_shinra',
     'master', // Master: ตี/สกิลเฟส 1 พิษ · เฟส 2 แสง · Knockdown ลม→แสง · Smite สายฟ้า→มืด — tests/characters/master.test.js
     'magna', // แม็กน่า สวิง: ไฟทุกการกระทำ — tests/characters/magna.test.js
     'diego_dino', // ดิเอโก้ อสูรกายดึกดำบรรพ์: ตีปกติพิษ (ลบสกิลติดตัว = ปกติ) · ร่างไดโนเสาร์ทุกสกิล + ฉันจะฆ่าแก พิษ — tests/characters/diego_dino.test.js

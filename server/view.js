@@ -66,7 +66,7 @@ function displayImg(p) {
 // เพลงสกิล: คนที่เปิดร่างล่าสุด — คืน { music, at } (at = ลำดับการเปิดร่าง ให้ client รู้ว่าเป็น "การเปิดครั้งใหม่"
 //  -> เพลงต้องเริ่มใหม่จากต้น)
 function activeSkillMusic() {
-  // ช่วง Clock Up ที่มีไรเดอร์ ZECT: FULL FORCE ตลอดช่วง (server/clockUp.js) — เล่นต่อเนื่องเมื่อมีคนเข้าร่วม
+  // ช่วง Clock Up ที่มีเพลงประจำช่วง (server/clockUp.js opts.music) — เล่นต่อเนื่องเมื่อมีคนเข้าร่วม
   const clock = match.gameState !== "GAMEOVER" ? ClockUp.musicOf() : null;
   if (clock) return clock;
   // มุยมิ: เพลงประจำท่าไม้ตายเล่นค้างตลอดช่วง “ดาบสะบั้น”
@@ -453,8 +453,6 @@ function buildStateInner(viewerId) {
         emiya: hook && hook.emiyaState ? hook.emiyaState(engine, p) : undefined, // ชิโร่: อาวุธ / เทิร์น+ครั้งที่เหลือ / คูลดาวน์ / UBW / ความจุที่เพิ่ม — GRID_PLAN §7.18
         kim: hook && hook.kimState ? hook.kimState(engine, p) : undefined, // Bamboo-hatted Kim: Poise · เหรียญ · ตั้งท่าฟาดฟันลง · Mark · เหลือศัตรูคนเดียว · ภาพท่าทางบนกระดาน — GRID_PLAN §7.47
         roland: hook && hook.rolandState ? hook.rolandState(engine, p) : undefined, // โรลันด์: Emotion / Furioso charge / BS Page ที่เหลือ
-        zect: hook && hook.zectState ? hook.zectState(engine, p) : undefined, // ไรเดอร์ ZECT: ร่าง / ปุ่ม Clock Up นอกตา — GRID_PLAN §7.28
-        kiritsugu: hook && hook.kiritsuguState ? hook.kiritsuguState(engine, p) : undefined, // เอมิยะ คริซุงุ: กระสุน Thompson / กับดัก / Time Alter / ปุ่มแทรกตา — GRID_PLAN §7.31
         obv: hook && hook.obvState ? hook.obvState(engine, p) : undefined, // โอเบรอน (วอร์ติเกิร์น): Vesper ใต้หมาก / เคียว / สนามของตัวเอง — GRID_PLAN §7.46
         kenzo: hook && hook.kenzoState ? hook.kenzoState(engine, p) : undefined, // เค็นโซ ซุกะ: ร่างไรเดอร์ / เคยเล่นคลิปแปลงร่าง — GRID_PLAN §7.45
         inui: hook && hook.inuiState ? hook.inuiState(engine, p) : undefined, // อินุอิ: เปิดกระเป๋า / ร่าง / กระสุน / อุปกรณ์ / Exceed / Start Up — GRID_PLAN §7.27
@@ -513,14 +511,14 @@ function maskPub(o) {
   return {
     ...o, masked: true, name: "", img: null, color: "#ffffff", teamId: null, position: null,
     hp: null, maxHp: null, armor: null, maxArmor: null, shield: null, skillPoints: -1, score: null, statuses: {}, statusAmt: {},
-    character: { ...o.character, name: "", img: null }, duoOf: null, duoWith: null, sora: undefined, hikaru: undefined, echo: undefined, sliver: undefined, shadow: undefined, yuna: undefined, gray: undefined, gyro: undefined, diego: undefined, fern: undefined, valentine: undefined, celine: undefined, emiya: undefined, kazuma: undefined, inui: undefined, zect: undefined, roland: undefined, law: undefined, gil: undefined,
+    character: { ...o.character, name: "", img: null }, duoOf: null, duoWith: null, sora: undefined, hikaru: undefined, echo: undefined, sliver: undefined, shadow: undefined, yuna: undefined, gray: undefined, gyro: undefined, diego: undefined, fern: undefined, valentine: undefined, celine: undefined, emiya: undefined, kazuma: undefined, inui: undefined, roland: undefined, law: undefined, gil: undefined,
   };
 }
 
 // ผู้ชมมองไม่เห็นคนนี้ (ล่องหน/พุ่มหญ้า/ม่านแดง — ผู้ใช้ตัดสิน "ข้อมูลอื่นซ่อน"): ค่าที่เปลี่ยนได้ลับๆ ไม่ส่ง
 //  (นักบินเปลี่ยนชิ้นส่วนระหว่างล่องหน = เลือด/แต้ม/แขนเปลี่ยน) · ค่าซ่อนเดียวกับ "ตาบอด"/"มืดบอด" ที่ client รับอยู่แล้ว
 //  (null = แถบ "???" · skillPoints -1 · ข้อมูลเฉพาะตัวละคร undefined) · ภาพประจำตัวตั้งต้น (ไม่บอกร่าง)
-//  ฮุค unseenLook(p) → { img, name } = หน้าตาที่คนมองไม่เห็นได้เห็นแทนภาพตั้งต้น (ไรเดอร์ ZECT: แปลงร่างแล้วเห็นร่าง Masked ไม่ใช่ภาพคน)
+//  ฮุค unseenLook(p) → { img, name } = หน้าตาที่คนมองไม่เห็นได้เห็นแทนภาพตั้งต้น (เคนโซ: แปลงร่างแล้วเห็นร่างไรเดอร์ ไม่ใช่ภาพคน)
 function unseenPub(o, p) {
   const hook = CHAR_HOOKS[p.characterId];
   // เจ้าหญิง Echo สวมร่างไรเดอร์ = ยังเป็นหน้าตา Echo (ไม่ใช่ร่าง Masked — ภาพไม่เปลี่ยนเด็ดขาด)
@@ -533,7 +531,7 @@ function unseenPub(o, p) {
     sliver: undefined, echo: undefined, sora: undefined, hikaru: undefined, shadow: undefined, yuna: undefined, gray: undefined,
     // ไจโร: ลูกเหล็กบนพื้นยังเห็น (ไม่บอกตำแหน่งเจ้าของ) · ค่าอื่นซ่อน
     gyro: o.gyro ? { balls: o.gyro.balls, hand: null, golden: null, mounted: null, horseHp: null, horseCd: null, empowered: false, ultCd: null } : undefined,
-    diego: undefined, celine: undefined, emiya: undefined, kazuma: undefined, inui: undefined, zect: undefined, law: undefined, giorno: undefined, otoya: undefined,
+    diego: undefined, celine: undefined, emiya: undefined, kazuma: undefined, inui: undefined, law: undefined, giorno: undefined, otoya: undefined,
     // Ophy: วัตถุดิบที่ตก/ช่องพลังงานยังเห็น (อยู่บนพื้น) · ลำดับยาบนหัว/สถานะซ่อน
     ophy: o.ophy ? { queue: [], drops: o.ophy.drops, nodes: o.ophy.nodes } : undefined, morph: undefined, chaika: undefined,
     // กิลกาเมช: อาวุธที่ปักค้าง/ช่องที่สายฟ้าเล็ง/แนว Enuma Elish ยังเห็น (อยู่บนพื้น ไม่บอกตำแหน่งตัว) · ค่าอื่นซ่อน

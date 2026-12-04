@@ -1,4 +1,4 @@
-// ลบสกิลติดตัว (noPassive · server/passiveSeal.js) — กลุ่ม d: โรลันด์ · ดิโอ · อินุอิ · โอโตยะ · กิลกาเมช (Fake) · เฟรดดี้ · คริซุงุ
+// ลบสกิลติดตัว (noPassive · server/passiveSeal.js) — กลุ่ม d: โรลันด์ · ดิโอ · อินุอิ · โอโตยะ · กิลกาเมช (Fake) · เฟรดดี้
 process.env.JOURNEY_START_SECONDS = '0';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -9,7 +9,6 @@ const inui = require('../characters/inui_takumi.js');
 const otoya = require('../characters/kurenai_otoya.js');
 const gil = require('../characters/gilgamesh_fake.js');
 const fz = require('../characters/freddy_fazbear.js');
-const kiri = require('../characters/emiya_kiritsugu.js');
 
 const realRandom = Math.random;
 const blank = (id, characterId, position) => ({
@@ -236,24 +235,4 @@ test('เฟรดดี้: ติดลบสกิลติดตัวใน
   unseal(P.F);
   assert.equal(fz.attackBaseOverride(engine, P.F, P.D), fz.ATK.pve);
   assert.equal(fz.critPct(P.F), fz.PVE_CRIT);
-});
-
-// ---------- คริซุงุ — เวทย์ตะกั่ว / อดีนาลีน / การเอาตัวรอดขั้นสุดยอด ----------
-test('คริซุงุ: ติดลบสกิลติดตัว = ไม่มีคริ 50% · ความเสียหายลงทันที · ไม่มีการเอาตัวรอด', () => {
-  const P = setup([['K', 'emiya_kiritsugu', 4, 7], ['D', 'dummy', 5, 7]]);
-  seal(P.K);
-  assert.equal(kiri.critPct(P.K), 0);
-  assert.equal(by(P.D, () => kiri.adjustIncomingDamage(engine, P.K, 2)), 2);
-  assert.equal(P.K.kiri.pending.length, 0);
-  Math.random = () => 0;
-  P.K.kiri.preHit = { hp: 3, armor: 0, shield: 0, tempHp: 0, seq: engine.cmdSeq, round: engine.roundNumber };
-  assert.equal(kiri.preventDeath(engine, P.K), false);
-  assert.equal(P.K.kiri.lastUsed, false, 'สิทธิ์ยังอยู่');
-
-  unseal(P.K);
-  assert.equal(kiri.critPct(P.K), 50);
-  assert.equal(by(P.D, () => kiri.adjustIncomingDamage(engine, P.K, 2)), 0);
-  assert.equal(P.K.kiri.pending.length, 1);
-  P.K.kiri.preHit = { hp: 3, armor: 0, shield: 0, tempHp: 0, seq: engine.cmdSeq, round: engine.roundNumber };
-  assert.equal(kiri.preventDeath(engine, P.K), true);
 });

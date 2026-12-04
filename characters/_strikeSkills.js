@@ -5,8 +5,6 @@
 //  ฟังก์ชันอ่านสถานะบน p แบบเดียวกับโค้ดตัวละคร (p.characterId เปลี่ยนตามร่างที่ Echo สวม — ตารางนี้จึงใช้กับ Echo ได้ด้วย)
 
 // ร่าง/โหมดที่เปลี่ยนผลของช่องสกิล — require ฝั่ง server แบบ lazy (กัน require วน)
-const clockOn = (p) => !!require("../server/clockUp").activeMember(p); // ไรเดอร์ ZECT: ระหว่าง Clock Up ท่าไม้ตาย = เสริมตีปกติครั้งถัดไป
-const zectUlt = (p) => !clockOn(p);
 
 function vergilCanHurt(p, targets) {
   const s = p.vergil;
@@ -160,11 +158,6 @@ module.exports = {
     secondary: false,
     ultimate: true, // เกิดใหม่เป็นประตู — ครบ 3 เทิร์นระเบิดทั้งแผนที่
   },
-  emiya_kiritsugu: {
-    basic: false, // ระเบิดควัน / กับดักระเบิด (ศัตรูเหยียบทีหลัง) / พันแผล
-    secondary: false, // Time Alter
-    ultimate: (p) => !p.kiri || p.kiri.loaded !== false, // มีกระสุน = ยิง Thompson Contender · ไม่มี = เติมกระสุน
-  },
   freddy_fazbear: {
     basic: false, // ไม่มีสกิล (มีแต่สกิลติดตัว)
     secondary: false,
@@ -189,26 +182,6 @@ module.exports = {
     basic: false, // ตะเกียงวิญญาณ
     secondary: false, // ขจัดสิ่งแปลกปลอม — เสริมตีปกติ
     ultimate: true, // Mahapralaya
-  },
-  daisuke: {
-    basic: false, // CAST OFF / PUT ON
-    secondary: false, // Clock Up
-    ultimate: zectUlt, // Rider Shooting · ระหว่าง Clock Up = เสริมตีปกติ
-  },
-  yaguruma: {
-    basic: false,
-    secondary: false,
-    ultimate: zectUlt, // Rider Sting · ระหว่าง Clock Up = เสริมตีปกติ
-  },
-  kagami: {
-    basic: false,
-    secondary: false,
-    ultimate: false, // Rider Kick — ชาร์จแล้วเสริมตีปกติครั้งถัดไปเสมอ
-  },
-  tsurugi: {
-    basic: false,
-    secondary: false,
-    ultimate: zectUlt, // Rider Slash (ทั้งครั้งแรกและครั้งสอง) · ระหว่าง Clock Up = เสริมตีปกติ
   },
   kurenai_otoya: {
     basic: false, // ปากหวาน / หลุมพราง

@@ -1,6 +1,6 @@
 // ============================================================
 //  useCharSocketFx — ส่วนของ BoardStage: เหตุการณ์ socket เฉพาะตัวละคร (ชุดสอง)
-//    เคท & เอมิลิโกะ · ไจโร · Clock Up เดินพร้อมกัน · ดิเอโก้ · ดิโอ · ZECT · คริซุงุ · ชินระ · นักบินปริศนา
+//    เคท & เอมิลิโกะ · ไจโร · Clock Up เดินพร้อมกัน · ดิเอโก้ · ดิโอ · ชินระ · นักบินปริศนา
 //    วาเลนไทน์ · เซลิน · เรียวกิ · ชิโร่ · คาซุมะ · โรลันด์ · ลอว์ · นกหวีดอัญเชิญ
 //    ย้ายมาจาก BoardStage.jsx ทั้งก้อน (โค้ดเดิม · ค่าที่ใช้ส่งมาทาง ctx)
 // ============================================================
@@ -15,9 +15,8 @@ import { gyroEventFx } from "../gyroFx";
 import { diegoEventFx } from "../diegoFx";
 import { dioEventFx } from "../dioFx";
 import { vergilEventFx } from "../vergilFx";
-import { ZECT_FX_DUR } from "../zectFx";
+import { CLOCK_FX_DUR } from "../clockFx";
 import { SHIP_FX_DUR, shipFxSound } from "../shipFx";
-import { KIRI_FX_DUR } from "../kiriFx";
 import { SHINRA_FX_DUR, SHINRA_T, latomBoomStart, latomFxDur } from "../shinraFx";
 import { MIDORIYA_T, smashDur } from "../midoriyaFx";
 import { HELL_T, JOSHUA_FX_DUR, JOSHUA_T } from "../joshuaFx";
@@ -125,15 +124,13 @@ export default function useCharSocketFx(ctx) {
       playOut(out);
       for (const [ms, name] of out.sfx) { if (ms > 0) timers.current.push(setTimeout(() => playSfx(name), ms)); else playSfx(name); }
     };
-    // ไรเดอร์ ZECT: ท่าไม้ตายที่เป็นสกิล (หลังคลิปจบ — zectFx.js)
-    const onZect = (ev) => {
-      if (!ev || !ev.from || !ev.to || !(ev.kind in ZECT_FX_DUR)) return;
-      pushFx([{ kind: ev.kind, x: ev.from.x, y: ev.from.y, to: { x: ev.to.x, y: ev.to.y }, final: !!ev.final }]);
-      // ชนกัน (Clock Up): จอสั่นทันทีพร้อมเสียงกระแทก แล้วสั่นซ้ำ
-      if (ev.kind === "zClash") { look({ x: Math.round((ev.from.x + ev.to.x) / 2), y: Math.round((ev.from.y + ev.to.y) / 2) }); if (!lowQ) { setShake((n) => n + 1); timers.current.push(setTimeout(() => setShake((n) => n + 1), 140)); } return; }
-      if (!lowQ) timers.current.push(setTimeout(() => setShake((n) => n + 1), ev.kind === "zUltSlash" ? 150 : 650));
+    // ช่วง Clock Up ชนกัน (server/clockUp.js startDuel — clockFx.js): จอสั่นทันทีพร้อมเสียงกระแทก แล้วสั่นซ้ำ
+    const onClock = (ev) => {
+      if (!ev || !ev.from || !ev.to || !(ev.kind in CLOCK_FX_DUR)) return;
+      pushFx([{ kind: ev.kind, x: ev.from.x, y: ev.from.y, to: { x: ev.to.x, y: ev.to.y } }]);
+      look({ x: Math.round((ev.from.x + ev.to.x) / 2), y: Math.round((ev.from.y + ev.to.y) / 2) });
+      if (!lowQ) { setShake((n) => n + 1); timers.current.push(setTimeout(() => setShake((n) => n + 1), 140)); }
     };
-    hitFx.current.zectFx = onZect; // ท่าไม้ตายเสริมตีปกติ (Clock Up): engine.boardFxAtHit — เล่นตรงจังหวะปะทะ
     // ช่วง Clock Up (server/clockUp.js walked): เดินเร็วตามเส้นทาง ทุกคนเห็นพร้อมกัน · มาก่อน state — state ที่ตามมาไม่ต้องเลื่อนซ้ำ (dashSkip)
     const onClockWalk = (ev) => {
       const path = ev && Array.isArray(ev.path) ? ev.path.filter((t) => t && Number.isFinite(t.x) && Number.isFinite(t.y)).map((t) => ({ x: t.x, y: t.y })) : [];
@@ -144,7 +141,7 @@ export default function useCharSocketFx(ctx) {
       setGlides((g) => ({ ...g, [ev.id]: { key: ev.seq, path, stepMs } }));
       setFaces((f) => ({ ...f, [ev.id]: { x: Math.sign(end.x - a.x), y: Math.sign(end.y - a.y) } }));
       // เดินแล้วตีต่อในช่วง Clock Up: การเดินแบบนี้ไม่ผ่านคิวแอนิเมชัน (anim) — ตีที่รอไว้ต้องส่งเองตอนวิ่งถึง
-      //  (บัค 2026-11-11: กดตีเป้าที่ต้องเดินไปก่อน = เดินแล้วไม่ตี + กดตีซ้ำไม่ได้ทั้งช่วง — คริซุงุ Time Alter / ไรเดอร์ ZECT / Start Up)
+      //  (บัค 2026-11-11: กดตีเป้าที่ต้องเดินไปก่อน = เดินแล้วไม่ตี + กดตีซ้ำไม่ได้ทั้งช่วง — Start Up)
       if (ev.id === myIdRef.current && pendingAttack.current) {
         const pa = pendingAttack.current;
         timers.current.push(setTimeout(() => {
@@ -158,7 +155,7 @@ export default function useCharSocketFx(ctx) {
     socket.on("diegoFx", onDiego);
     socket.on("dioFx", onDio);
     socket.on("vergilFx", onVergil);
-    socket.on("zectFx", onZect);
+    socket.on("clockFx", onClock);
     // ด่าน Origin IV: ปืนใหญ่บนเรือ (server/originShip.js · shipFx.js) — กล้องหันไปปลายแนว + จอสั่นตอนระเบิด
     const onShip = (ev) => {
       if (!ev || !ev.from || !ev.to || !(ev.kind in SHIP_FX_DUR)) return;
@@ -168,18 +165,6 @@ export default function useCharSocketFx(ctx) {
       if (!lowQ) { setShake((n) => n + 1); timers.current.push(setTimeout(() => setShake((n) => n + 1), 620)); }
     };
     socket.on("shipFx", onShip);
-    // เอมิยะ คริซุงุ (kiriFx.js): โยนของ / กับดักระเบิด / Thompson Contender
-    const KIRI_KIND = { throw: "kiriThrow", boom: "kiriBoom", shot: "kiriShot" };
-    const onKiri = (ev) => {
-      const kind = ev && KIRI_KIND[ev.kind];
-      const from = ev && (ev.from || ev.at);
-      if (!kind || !(kind in KIRI_FX_DUR) || !from) return;
-      const tiles = Array.isArray(ev.tiles) ? ev.tiles.filter((t) => t && Number.isFinite(t.x) && Number.isFinite(t.y)).map((t) => ({ x: t.x, y: t.y })) : null;
-      pushFx([{ kind, x: from.x, y: from.y, to: ev.to ? { x: ev.to.x, y: ev.to.y } : null, item: ev.item || null, tiles }]);
-      if (kind === "kiriBoom" && !lowQ) setShake((n) => n + 1);
-      if (kind === "kiriShot" && !lowQ) timers.current.push(setTimeout(() => setShake((n) => n + 1), 120));
-    };
-    socket.on("kiriFx", onKiri);
     // คุซาคาเบะ ชินระ (shinraFx.js): ฮีโร่ / พายุไฟ / อุ่นเครื่อง / ลาทัม (เส้นไฟ + ลูกไฟที่เป้า) / มอดไหม้
     const SHINRA_KIND = { hero: "shinraHero", storm: "shinraStorm", warm: "shinraWarm", latom: "shinraLatom", latomHit: "shinraLatomHit", detonate: "shinraDetonate", smolder: "shinraSmolder" };
     const onShinra = (ev) => {
@@ -368,7 +353,7 @@ export default function useCharSocketFx(ctx) {
     };
     socket.on("soraFx", onSora);
     hitFx.current.shinraFx = onShinra; // มอดไหม้จากภายใน: engine.boardFxAtHit — ระเบิดตรงจังหวะปะทะ
-    return () => { socket.off("diegoFx", onDiego); socket.off("dioFx", onDio); socket.off("vergilFx", onVergil); socket.off("zectFx", onZect); socket.off("shipFx", onShip); socket.off("kiriFx", onKiri); socket.off("shinraFx", onShinra); socket.off("midoriyaFx", onMidoriya); socket.off("joshuaFx", onJoshua); socket.off("ophyFx", onOphy); socket.off("chaikaFx", onChaika); socket.off("aizenFx", onAizen); socket.off("magnaFx", onMagna); socket.off("armFx", onArm); socket.off("dinoFx", onDino); socket.off("soraFx", onSora); socket.off("clockWalk", onClockWalk); };
+    return () => { socket.off("diegoFx", onDiego); socket.off("dioFx", onDio); socket.off("vergilFx", onVergil); socket.off("clockFx", onClock); socket.off("shipFx", onShip); socket.off("shinraFx", onShinra); socket.off("midoriyaFx", onMidoriya); socket.off("joshuaFx", onJoshua); socket.off("ophyFx", onOphy); socket.off("chaikaFx", onChaika); socket.off("aizenFx", onAizen); socket.off("magnaFx", onMagna); socket.off("armFx", onArm); socket.off("dinoFx", onDino); socket.off("soraFx", onSora); socket.off("clockWalk", onClockWalk); };
   }, [pushFx, look, lowQ]);
 
   // นักบินปริศนา / บานาจ ลิงซ์ (GRID_PLAN §7.5.1): socket "sliverFx" { kind, id, ... } — แสงแตก/จอสั่นตามเหตุการณ์ (ตำแหน่งใหม่มากับ state)

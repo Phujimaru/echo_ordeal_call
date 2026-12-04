@@ -18,7 +18,6 @@ import { VESPER_RIDE_Z, oberonVesper } from "./oberonFx";
 import { drawValUnit } from "./valentineFx";
 import { drawBloodCorpse } from "./ryougiFx";
 import { faizGhosts, faizTrailClear } from "./faizFx";
-import { KIRI_GHOST } from "./kiriFx";
 import { shinraAuraBack, shinraAuraFront } from "./shinraFx";
 import { midoriyaAuraBack, midoriyaAuraFront } from "./midoriyaFx";
 import { joshuaAuraBack, joshuaAuraFront, drawPhoenixBird } from "./joshuaFx";
@@ -299,13 +298,12 @@ function drawUnit(g, u, now, boxes) {
     g.strokeStyle = "#ff2433"; g.lineWidth = 3; g.globalAlpha = a * (1 - p); gEllipse(g, wx, wy, (0.42 + p * 0.3) * K, 0.04, 30); g.stroke(); g.globalAlpha = a;
   }
   if (u.faizTrail) {
-    // ช่วง Clock Up (ไรเดอร์ ZECT): เงาค้างนานขึ้น · ห่างกันขึ้น (ภาพค้างน้อยลง = วาดเบาลง) · "alter" = Time Alter ของคริซุงุ: เงาสีส้ม
-    const alter = u.faizTrail === "alter", clock = u.faizTrail === "clock" || alter;
+    // ช่วง Clock Up: เงาค้างนานขึ้น · ห่างกันขึ้น (ภาพค้างน้อยลง = วาดเบาลง)
+    const clock = u.faizTrail === "clock";
     for (const t of faizGhosts(u.id, now, wx, wy, clock ? 1300 : undefined, clock ? 0.62 : undefined, clock ? 55 : undefined)) {
       const [gx, gy, gs] = P(t.x, t.y);
       g.globalAlpha = a * t.a;
       unitHex(g, u, gx, gy - gs * 0.86 * K, gs * 0.4 * K);
-      if (alter) { hexPath(g, gx, gy - gs * 0.86 * K, gs * 0.4 * K + 3); g.fillStyle = `rgba(${KIRI_GHOST},0.62)`; g.fill(); }
     }
     g.globalAlpha = a;
   } else faizTrailClear(u.id);

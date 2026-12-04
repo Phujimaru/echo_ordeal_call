@@ -214,7 +214,7 @@ Object.defineProperties(engine, Object.getOwnPropertyDescriptors({
     queueExtra: TimeStop.queueExtra, extraKind: TimeStop.extraKind,
     interrupt: TimeStop.interrupt, denyPress: TimeStop.denyPress, freeze: TimeStop.freeze, unfreeze: TimeStop.unfreeze, frozen: TimeStop.frozen,
   },
-  // Clock Up (server/clockUp.js — ไรเดอร์ ZECT / Faiz Start Up): ช่วงที่หลายคนขยับพร้อมกัน
+  // Clock Up (server/clockUp.js — Faiz Start Up): ช่วงที่หลายคนขยับพร้อมกัน
   clockUp: {
     active: ClockUp.active, owns: ClockUp.owns, memberOf: ClockUp.memberOf, activeMember: ClockUp.activeMember,
     start: ClockUp.start, canEnter: ClockUp.canEnter, enter: ClockUp.enter, claim: ClockUp.claim, countHit: ClockUp.countHit,

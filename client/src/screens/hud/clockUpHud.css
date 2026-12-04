@@ -1,21 +1,15 @@
-/* ช่วง Clock Up (ZectHud.jsx) — ปุ่มแทรก/เข้าร่วม + ฉากหมากชนกัน · transform/opacity เท่านั้น */
-.zect-clock { position: fixed; right: 26px; bottom: 170px; z-index: 40; width: 196px; height: 92px; padding: 0; overflow: hidden; border-radius: 12px;
+/* ช่วง Clock Up (ClockUpHud.jsx) — ปุ่มแทรก/เข้าร่วม + ฉากหมากชนกัน · transform/opacity เท่านั้น */
+.clockup-btn { position: fixed; right: 26px; bottom: 170px; z-index: 40; width: 196px; height: 92px; padding: 0; overflow: hidden; border-radius: 12px;
   border: 2px solid #7fe3ff; cursor: pointer; background: #06121b; box-shadow: 0 0 22px rgba(80, 210, 255, .7);
-  animation: zectPulse 1.1s ease-in-out infinite; transition: transform .12s ease; }
-.zect-clock.faiz { border-color: #ff4a57; box-shadow: 0 0 22px rgba(255, 60, 80, .7); animation-name: zectPulseRed; }
-.zect-clock:hover { transform: scale(1.05); }
-/* เอมิยะ คริซุงุ: Time Alter 2 ปุ่มซ้อนแนวตั้ง — ส้ม */
-.kiri-alter-pick { position: fixed; right: 26px; bottom: 170px; z-index: 40; display: flex; flex-direction: column; gap: 10px; }
-.kiri-alter-pick .zect-clock { position: relative; right: auto; bottom: auto; }
-.zect-clock.kiri { border-color: #ff9a3c; box-shadow: 0 0 22px rgba(255, 140, 40, .7); animation-name: zectPulseOrange; }
-.zect-clock.kiri .zect-clock-name { text-shadow: 0 2px 4px #000, 0 0 8px #ff8a1e; }
-@keyframes zectPulseOrange { 50% { box-shadow: 0 0 36px rgba(255, 150, 50, 1); } }
-.zect-clock img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .82; }
-.zect-clock-name { position: absolute; left: 8px; bottom: 6px; font-size: 18px; font-weight: 900; color: #fff; letter-spacing: .04em; text-shadow: 0 2px 4px #000, 0 0 8px #3fc6ff; }
-.zect-clock.faiz .zect-clock-name { text-shadow: 0 2px 4px #000, 0 0 8px #ff3344; }
-.zect-clock-num { position: absolute; right: 8px; top: 4px; font-size: 24px; font-weight: 900; color: #dff7ff; text-shadow: 0 2px 4px #000; }
-@keyframes zectPulse { 50% { box-shadow: 0 0 36px rgba(80, 210, 255, 1); } }
-@keyframes zectPulseRed { 50% { box-shadow: 0 0 36px rgba(255, 60, 80, 1); } }
+  animation: clockPulse 1.1s ease-in-out infinite; transition: transform .12s ease; }
+.clockup-btn.faiz { border-color: #ff4a57; box-shadow: 0 0 22px rgba(255, 60, 80, .7); animation-name: clockPulseRed; }
+.clockup-btn:hover { transform: scale(1.05); }
+.clockup-btn img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .82; }
+.clockup-btn-name { position: absolute; left: 8px; bottom: 6px; font-size: 18px; font-weight: 900; color: #fff; letter-spacing: .04em; text-shadow: 0 2px 4px #000, 0 0 8px #3fc6ff; }
+.clockup-btn.faiz .clockup-btn-name { text-shadow: 0 2px 4px #000, 0 0 8px #ff3344; }
+.clockup-btn-num { position: absolute; right: 8px; top: 4px; font-size: 24px; font-weight: 900; color: #dff7ff; text-shadow: 0 2px 4px #000; }
+@keyframes clockPulse { 50% { box-shadow: 0 0 36px rgba(80, 210, 255, 1); } }
+@keyframes clockPulseRed { 50% { box-shadow: 0 0 36px rgba(255, 60, 80, 1); } }
 
 /* ---------- หมากชนกัน: สองฝั่งพุ่งเข้าหากัน ---------- */
 .zd-root { position: fixed; inset: 0; z-index: 72; overflow: hidden; pointer-events: none; background: rgba(2, 8, 14, .62); animation: zdIn .18s ease-out both; }
@@ -52,7 +46,7 @@
 @keyframes zdFlash { from { transform: scale(.2); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
 @keyframes zdRing { from { transform: scale(.9); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .zect-clock, .zd-root, .zd-a, .zd-b, .zd-side.win, .zd-count, .zd-flash, .zd-mash-ring { animation: none; }
+  .clockup-btn, .zd-root, .zd-a, .zd-b, .zd-side.win, .zd-count, .zd-flash, .zd-mash-ring { animation: none; }
 }
 
 /* ---------- ช่วง Clock Up: เส้นความเร็ว (ดีไซน์เดิม FULL FORCE ของ game_Echo) — เจาะกลางจอไม่บังกระดาน ---------- */

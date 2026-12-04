@@ -1,6 +1,6 @@
 // ============================================================
 //  useCharLayers — ส่วนของ BoardStage: ชั้นวาดเฉพาะตัวละครที่ส่งให้ BoardCanvas
-//    วงเพลงยูนะ · เสียงออร่ายูกิ · เกรย์ · กิลกาเมช · เฟิร์น · ลูกเหล็กไจโร · ดิเอโก้ · คริซุงุ
+//    วงเพลงยูนะ · เสียงออร่ายูกิ · เกรย์ · กิลกาเมช · เฟิร์น · ลูกเหล็กไจโร · ดิเอโก้
 //    เซลิน (พุ่ม/ราชา/กำแพง) · เรียวกิ · โอโตยะ · ชิโร่ · ลอว์ — สร้างจากลายเซ็น JSON (อ็อบเจกต์ใหม่เฉพาะตอนข้อมูลเปลี่ยน)
 //    ย้ายมาจาก BoardStage.jsx ทั้งก้อน (โค้ดเดิม · ค่าที่ใช้ส่งมาทาง ctx)
 // ============================================================
@@ -53,9 +53,6 @@ export default function useCharLayers(ctx) {
     oil: dBoard && Array.isArray(dBoard.oil) ? dBoard.oil : [], fire: dBoard && Array.isArray(dBoard.fire) ? dBoard.fire : [], ash: dBoard && Array.isArray(dBoard.ash) ? dBoard.ash : [],
     nets: state.players.filter((p) => p.diego && Array.isArray(p.diego.nets)).flatMap((p) => p.diego.nets.filter((n) => n && Number.isFinite(n.x) && Number.isFinite(n.y)).map((n) => ({ x: n.x, y: n.y, color: p.color }))),
   });
-  // เอมิยะ คริซุงุ: กับดักระเบิด board.kiritsugu.mines (ทุกคนเห็น · ม่านควันเป็นช่องพิเศษ "smoke" ในแผนที่อยู่แล้ว)
-  const kiriSig = JSON.stringify(state.board && state.board.kiritsugu && Array.isArray(state.board.kiritsugu.mines) ? state.board.kiritsugu.mines : []);
-  const kiriGround = useMemo(() => { const mines = JSON.parse(kiriSig); return mines.length ? { mines } : null; }, [kiriSig]);
   const diegoGround = useMemo(() => { const d = JSON.parse(diegoSig); return d.oil.length || d.fire.length || d.ash.length || d.nets.length ? d : null; }, [diegoSig]);
   // เซลิน (celineFx.js): พุ่มดอกไม้ · ราชาดอกไม้ (p.celine.king > 0 — มงกุฎ/กลีบโคจร) · กำแพงค้างถึงจังหวะปะทะ · พรีวิวกำแพงตอนเลือกช่อง
   const kingSig = JSON.stringify(state.players.filter((p) => p.alive && p.pos && p.celine && p.celine.king > 0 && sameDim(p))
@@ -102,5 +99,5 @@ export default function useCharLayers(ctx) {
     return { flora: celFlora, kings, hold: wallHold, preview: wallPreview };
   }, [celFlora, kingSig, wallHold, wallPreview]);
 
-  return { ophyGround, songs, grays, gils, ferns, gyroBalls, kiriGround, diegoGround, otoyaProp, ryougiProp, emiyaProp, lawProp, celineProp };
+  return { ophyGround, songs, grays, gils, ferns, gyroBalls, diegoGround, otoyaProp, ryougiProp, emiyaProp, lawProp, celineProp };
 }

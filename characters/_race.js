@@ -24,8 +24,8 @@ const RACE_OF = {
   // มนุษย์
   muimi: "human", sliver_bullet: "human", sora_otosumi: "human", raido_hikaru: "human", yuna: "human", gray: "human",
   gyro_zeppeli: "human", diego_alt: "human", funny_valentine: "human", kate: "human", emiliko: "human", fern: "human",
-  ryougi: "human", emiya_shirou: "human", emiya_kiritsugu: "human", trafalgar_law: "human", yuki_makoto: "human",
-  giorno_giovanna: "human", roland: "human", daisuke: "human", yaguruma: "human", kagami: "human", tsurugi: "human",
+  ryougi: "human", emiya_shirou: "human", trafalgar_law: "human", yuki_makoto: "human",
+  giorno_giovanna: "human", roland: "human",
   kusakabe_shinra: "human", midoriya_izuku: "human", magna: "human", naruhodo_ryuichi: "human", armstrong: "human",
   yugi_muto: "human", kenzo_suga: "human",
   // ปีศาจ — ครึ่งปีศาจ / ฟังไกร์ / ร่างกลืนกินของโอเบรอน / บอส Master

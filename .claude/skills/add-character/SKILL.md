@@ -219,7 +219,7 @@ description: เพิ่มตัวละครใหม่หรือรื�
 | ขี่ผู้เล่นอื่น | `canRide / onMount / onFall / rideSound` — ระบบกลาง `server/ride.js` (GAME_SYSTEM §21) | socket `rideAsk` / `rideAnswer` |
 | ไม่มีดาเมจ/ดีบัฟจากคนอื่นแตะได้ | `untouchable(engine, p)` | `combat.applyDebuff` / `adjustIncomingDamage` |
 | ชื่อ/ปกตัวละครตามร่าง | `characterPub(engine, p)` → `{ name, img }` | `server/view.js` |
-| หน้าตาตอนคนอื่นมองไม่เห็น (หมอก/พุ่มหญ้า/ล่องหน — ปกติเป็นภาพตั้งต้น) | `unseenLook(p)` → `{ img, name }` (ไรเดอร์ ZECT: แปลงร่างแล้ว = ร่าง Masked ไม่ย้อนเป็นภาพคน) | `server/view.js` `unseenPub` |
+| หน้าตาตอนคนอื่นมองไม่เห็น (หมอก/พุ่มหญ้า/ล่องหน — ปกติเป็นภาพตั้งต้น) | `unseenLook(p)` → `{ img, name }` (เค็นโซ: แปลงร่างแล้ว = ร่างไรเดอร์ ไม่ย้อนเป็นภาพคน) | `server/view.js` `unseenPub` |
 | ป้ายสกิลใช้ชื่อ/รูปของปุ่มตอนกด | `skillPub` คืน `flash: true` | `server/skills.js` |
 | เลือด/เกราะสูงสุดเฉพาะตัว | `maxHp(p)` / `maxArmor(p, base)` (base = MAX_ARMOR) | `combat.maxHpOf`/`maxArmorOf` |
 | ผลเมื่อเกราะลด (ทุกทาง) | `onArmorLost(engine, p)` (ฮิคารุ: ฟื้นพลังชีวิต 1) | `combat.loseArmor` |
@@ -238,7 +238,7 @@ description: เพิ่มตัวละครใหม่หรือรื�
 | ล่องหน | `stealthed(p)` + `onReveal(engine, p, kind, how)` (`act`/`hit`/`bump` · `act` ได้ `how` = `strike`/`slide`/`item`) + `logCut(p, round)` | `server/visibility.js` |
 | สกิลไม่นับโควตา / ไม่กินโควตา | `ignoresTurnQuota(p, tier)` / `skipsTurnQuota(p, tier)` | `server/skills.js` |
 | ช่องสกิลที่ใช้ได้แม้ติดห้ามสกิล | `ignoresNoSkill(p, tier)` + `skillLocks[tier].ignoresNoSkill` (โรลันด์: BS Page — GAME_SYSTEM §43) | `server/skills.js` · `Game.jsx slotOff` |
-| ดาเมจสกิลตามค่าท่า + พลังโจมตี (รับเสริมพลัง/อ่อนแอ) | `engine.skillStrike(p, t, ชื่อ, { bonus, sure, critMult, pierce })` — `pierce` = ทะลุเกราะ (มิโดริยะ PVE) — `sure` = ทอยหลบมาแล้ว (โรลันด์: การ์ด/Furioso) · `critMult` = คริที่ผู้เรียกทอยเอง คูณหลัง bonus (คริซุงุ Eos: Thompson) | `attack.skillStrike` |
+| ดาเมจสกิลตามค่าท่า + พลังโจมตี (รับเสริมพลัง/อ่อนแอ) | `engine.skillStrike(p, t, ชื่อ, { bonus, sure, critMult, pierce })` — `pierce` = ทะลุเกราะ (มิโดริยะ PVE) — `sure` = ทอยหลบมาแล้ว (โรลันด์: การ์ด/Furioso) · `critMult` = คริที่ผู้เรียกทอยเอง คูณหลัง bonus (กิมหมวกไผ่) | `attack.skillStrike` |
 | ใช้สกิลแล้วจบตาเดินทันที (หลังผล/คลิปจบ) | `endsTurn(engine, p, tier, opts)` → true (มุยมิ: ท่าไม้ตาย) | `server/skills.js` · `cutscene.pausePlayingForCutscene(after, { endTurn })` |
 | จบตาเดินตามผลที่เพิ่งลง (ทอยหลบ/ครบเงื่อนไขระหว่างผล) | `endsTurnAfter(engine, p, tier, opts)` → true (ถามหลัง `applyInstantSkill` — เวอจิล: คอมโบหลุด / JCE) | `server/skills.js` |
 | กดสกิลรัวในตาเดียว + หน้าต่างเวลาคอมโบ | `skipsTurnQuota` + `ignoresTurnQuota` + interval ระดับโมดูลนับเฉพาะ ACTION (เวอจิล — GAME_SYSTEM §64) | `characters/vergil.js` |
@@ -368,11 +368,11 @@ description: เพิ่มตัวละครใหม่หรือรื�
 | คลิปก่อนจบตาทุกทาง (หมดเวลา/รอ/ตีครบ) | ฮุค `actorOutro(engine, p)` คิวคลิปครั้งเดียว · ระบบเล่นจบแล้วจบตา (อินุอิ: Time Out) | `action.finishActor` |
 | ตีแล้วเดินต่อเต็มระยะ | `extraStrike` + `engine.freshMove(p)` (อินุอิ: Start Up) | `action.freshMove` |
 | HUD รูปเครื่องจริงกดรหัส / ของสวมกดซ้ำถอด | `FaizPhone.jsx` (รหัส = `useSkill` form) · `choices[].worn` | `client/src/screens/hud/` |
-| หลายคนขยับพร้อมกันแบบเรียลไทม์ (แทรกตา/เข้าร่วม · ชนกันกดรัว) | `engine.clockUp.start / enter / canEnter / countHit / activeMember` + ฮุค `onClockDone` · ตาพิเศษ kind `"clockUp"` (ต้นแบบ ไรเดอร์ ZECT + Faiz Start Up — GAME_SYSTEM §46) | `server/clockUp.js` |
-| ดาเมจจากศัตรูเลื่อนไปลงทีหลัง (หลายเทิร์น) | ฮุคของเป้า `adjustIncomingDamage` คืน 0 + จดคิว → ลงใน `onRoundStartTick` ด้วย `engine.withEffectSource(src, …dealMixed)` + ธงปล่อยผ่าน · ตายเอง `instantDeath` (เอมิยะ คริซุงุ อดีนาลีน — GAME_SYSTEM §53) | `combat.adjustIncomingDamage` |
-| ชั้นพื้นซ่อนตัวชั่วคราว (ม่านควัน) | `match.board.smoke` → special `"smoke"` ใน `Ice.overlayOf` (+ `hasOverlay`) · `iceVer++` ทุกครั้งที่เปลี่ยน · วาดใน `boardProps.js` | `server/ice.js` |
-| กับดักที่ทุกคนเห็น | เก็บที่ตัวเจ้าของ + `walkTrap`/`springTrap` + `boardPublic` → BoardCanvas prop ของตัวเอง (`kiri` → `drawKiriGround`) | `action.moveTo` |
-| ช่วง Clock Up แบบใหม่ (เงา/จอ/ปุ่มแทรกตาเฉพาะตัว) | `engine.clockUp.start/enter` ด้วย `kind` ใหม่ · client: `faizTrail` ตาม kind (BoardStage) · `.axel-world.<kind>` (Game.jsx + faizPhone.css) · ปุ่มใน `ZectHud ClockUpButton` (คริซุงุ: 2 ปุ่ม `kiri:double/square`) | `server/clockUp.js` |
+| หลายคนขยับพร้อมกันแบบเรียลไทม์ (แทรกตา/เข้าร่วม · ชนกันกดรัว) | `engine.clockUp.start / enter / canEnter / countHit / activeMember` + ฮุค `onClockDone` · ตาพิเศษ kind `"clockUp"` (ต้นแบบ Faiz Start Up ของอินุอิ — GAME_SYSTEM §46) | `server/clockUp.js` |
+| ดาเมจจากศัตรูเลื่อนไปลงทีหลัง (หลายเทิร์น) | ฮุคของเป้า `adjustIncomingDamage` คืน 0 + จดคิว → ลงใน `onRoundStartTick` ด้วย `engine.withEffectSource(src, …dealMixed)` + ธงปล่อยผ่าน · ตายเอง `instantDeath` (เคยใช้กับอดีนาลีนของเอมิยะ คริซุงุ — ถอดออกจากเกม 2026-12-04 · ตอนนี้ไม่มีโค้ดต้นแบบ) | `combat.adjustIncomingDamage` |
+| ชั้นพื้นซ่อนตัวชั่วคราว (เช่น ม่านควัน — ของเดิมถอดไปพร้อมคริซุงุ 2026-12-04) | เก็บชั้นใน `match.board.<ชื่อ>` → วาง special ใหม่ใน `Ice.overlayOf` (+ `hasOverlay`) แบบ `wet`/`flame` · เพิ่มชนิดใน `Board.TERRAIN_INFO` + `client/src/board/boardRules.js` (`bush: true` = ซ่อนตัว) · `iceVer++` ทุกครั้งที่เปลี่ยน · วาดใน `boardProps.js` (`bakeSpecial`/`animSpecial`) | `server/ice.js` |
+| กับดักที่ทุกคนเห็น | เก็บที่ตัวเจ้าของ + `walkTrap`/`springTrap` + `boardPublic` → BoardCanvas prop ของตัวเอง (เช่น `diego` → `drawDiegoGround`) | `action.moveTo` |
+| ช่วง Clock Up แบบใหม่ (เงา/จอ/ปุ่มแทรกตาเฉพาะตัว) | `engine.clockUp.start/enter` ด้วย `kind` ใหม่ · client: `faizTrail` ตาม kind (BoardStage) · `.axel-world.<kind>` (Game.jsx + faizPhone.css) · ปุ่มใน `ClockUpHud ClockUpButton` (`charAction` ของตัวเอง) | `server/clockUp.js` |
 | ใช้สกิล/ไอเทมแล้วไม่หยุดเดิน (เดินต่อด้วยระยะที่เหลือ) | ฮุค `keepsWalking(engine, p, kind)` → true (`kind` "shop" = เปิดร้าน/ซื้อ) — `action.lockMove` เรียก `rebaseMove` แทนล็อก (ชินระ ฉันนี่แหละฮีโร่ — GAME_SYSTEM §55) | `action.lockMove` |
 | สกิลรอบตัวเป็นกรอบสี่เหลี่ยม (นับทแยง) / ปุ่มจ่ายด้วยพลังงานที่สอง | `area { kind: "aoe", range: 1, square: true }` = 8 ช่อง · `choices[].ember` ป้าย 🔥 + `choiceOk` เช็ค `me.shinra.ember` (ชินระ) | `Board.aoeTiles` · `SkillChoices.jsx` |
 | ผลที่กันการโจมตีของคนอื่นใส่เป้า (ครอบ/คุ้มกัน — ผู้ให้ผลตีได้คนเดียว) | ฮุค broadcast `shieldsFrom(engine, เป้า, ผู้โจมตี)` → `{ name, img }` (โซระ: กระดองเต่า) | `combat.attackBlocked` |

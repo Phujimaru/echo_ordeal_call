@@ -30,7 +30,7 @@ import OphyPocket from "./hud/OphyPocket";
 import { MagnaHeat } from "./hud/MagnaHud";
 import NaruhodoHud, { TradePanel } from "./hud/NaruhodoHud";
 import { FreddyDoors } from "./hud/FreddyDoors";
-import { ClockUpButton, ClockDuel } from "./hud/ZectHud";
+import { ClockUpButton, ClockDuel } from "./hud/ClockUpHud";
 import ArmstrongMash from "./hud/ArmstrongMash";
 import VergilCombo, { vergilQuickTarget } from "./hud/VergilCombo";
 import { SelfHud, HudPanel, HudStatusDrawer, HudTopBar } from "./hud/SelfHud";
@@ -482,25 +482,15 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
   const inuiUp = (state.players || []).some((p) => p.inui?.startUp?.running);
   const clockWorld = !!state.clockUp && !state.clockUp.paused; // ช่วง Clock Up (server/clockUp.js) — ตัวหยุดเวลาแทรก = ปิด
   const faizClock = state.clockUp ? state.clockUp.members.find((m) => m.kind === "faiz" && !m.over) : null;
-  const alterWorld = clockWorld && state.clockUp.members.some((m) => m.kind === "alter" && !m.over); // เอมิยะ คริซุงุ Time Alter: จอโทนส้ม
   const inuiUpRef = useRef(false);
   useEffect(() => {
     if (inuiUp && !inuiUpRef.current) { inuiUpRef.current = true; startLoopSfx("inui_startup"); }
     else if (!inuiUp && inuiUpRef.current) { inuiUpRef.current = false; stopLoopSfx(); return; }
     if (inuiUp) { if (phase === "ACTION") resumeLoopSfx(); else pauseLoopSfx(); } // เดินตามนาฬิกา 10 วิ: ฉากตี/คลิปพักทั้งคู่
   }, [inuiUp, phase]);
-  // เอมิยะ คริซุงุ Time Alter: เสียงหัวใจเต้นวนตลอดช่วง (ผู้ใช้สั่ง 2026-11-11 · Mixkit "Fast Heartbeat") · คลิปเล่น = พัก (ห้ามซ้อนวีดีโอ) · Start Up ของอินุอิมาก่อน
-  const alterBeat = alterWorld && !inuiUp;
-  const alterBeatRef = useRef(false);
-  useEffect(() => {
-    if (alterBeat && !alterBeatRef.current) { alterBeatRef.current = true; startLoopSfx("kiri_heart"); }
-    else if (!alterBeat && alterBeatRef.current) { alterBeatRef.current = false; stopLoopSfx(); return; }
-    if (alterBeat) { if (phase === "CUTSCENE") pauseLoopSfx(); else resumeLoopSfx(); }
-  }, [alterBeat, phase]);
-  useEffect(() => () => { if (alterBeatRef.current) stopLoopSfx(); }, []);
-  // โจชัว รอสฟิลด์ ร่างนกเพลิง: เสียงไฟลุกวนเป็นพื้นหลัง (ทุกคนได้ยิน · ผู้ใช้ 2026-11-23) · คลิปเล่น = พัก (ห้ามซ้อนวีดีโอ) · ลูปของอินุอิ/คริซุงุมาก่อน
+  // โจชัว รอสฟิลด์ ร่างนกเพลิง: เสียงไฟลุกวนเป็นพื้นหลัง (ทุกคนได้ยิน · ผู้ใช้ 2026-11-23) · คลิปเล่น = พัก (ห้ามซ้อนวีดีโอ) · ลูปของอินุอิมาก่อน
   //  ร่างนกฟีนิกซ์ (นกเพลิงอมตะ): ไฟลุก + ปีกกระพือ (joshua_bird_loop — ผู้ใช้สั่งให้ปีกซ้อนกับไฟ) มาก่อนเสียงไฟของท่าไม้ตาย
-  const joshuaLoop = inuiUp || alterBeat ? null
+  const joshuaLoop = inuiUp ? null
     : (state.players || []).some((p) => p.alive !== false && p.joshua?.bird) ? "joshua_bird_loop"
       : (state.players || []).some((p) => p.alive !== false && p.joshua?.phoenix > 0) ? "joshua_fire_loop" : null;
   const joshuaFire = !!joshuaLoop;
@@ -517,7 +507,7 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
   useEffect(() => () => { if (joshuaFireRef.current) stopLoopSfx(); }, []);
   // เฟรดดี้ (กลางวัน): ผู้ชมอยู่ใกล้ = เพลงวนจนออกห่าง (state.freddyNear — per-viewer) · ไม่ทับลูปของคนอื่น
   //  มินิเกมประตู / คลิป = ไม่มีเพลงนี้
-  const freddyLoop = inuiUp || alterBeat || joshuaFire || phase === "CUTSCENE" || state.freddyDoor ? null : state.freddyNear ? "freddy_music" : null;
+  const freddyLoop = inuiUp || joshuaFire || phase === "CUTSCENE" || state.freddyDoor ? null : state.freddyNear ? "freddy_music" : null;
   const freddyLoopRef = useRef(null);
   useEffect(() => {
     if (freddyLoopRef.current === freddyLoop) return;
@@ -1000,10 +990,10 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
       ) : (
         <GameBackground cycle={state.cycle} round={state.roundNumber} lowQ={lowQ} journey={arenaJourney} />
       )}
-      {/* Start Up / ช่วง Clock Up (ไรเดอร์ ZECT): โลกสีซีด ขอบเบลอ · Start Up ในช่วง Clock Up ใช้เวลาของสมาชิก Faiz */}
-      {(inuiUp || clockWorld) && <div className={`axel-world ${alterWorld && !inuiUp ? "alter" : clockWorld && !inuiUp ? "clock" : ""}`} data-low={lowQ ? "true" : "false"} />}
+      {/* Start Up / ช่วง Clock Up: โลกสีซีด ขอบเบลอ · Start Up ในช่วง Clock Up ใช้เวลาของสมาชิก Faiz */}
+      {(inuiUp || clockWorld) && <div className={`axel-world ${clockWorld && !inuiUp ? "clock" : ""}`} data-low={lowQ ? "true" : "false"} />}
       {inuiUp && <AxelClock phase={phase} value={faizClock && faizClock.id !== me?.id ? faizClock.left : undefined} />}
-      {clockWorld && !alterWorld && !lowQ && <div className="full-force-speed" />}
+      {clockWorld && !lowQ && <div className="full-force-speed" />}
       {/* กองการ์ดกลาง: แถบสไลด์ขอบซ้ายกลางจอ — ค่าเริ่ม = หุบ (ผู้ใช้สั่ง 2026-10-09 · เกะกะจอ) · การ์ดยังบินออกจากตรงนี้ไปมือเรา */}
       {/*  สนาม Eos (ผู้ใช้สั่ง 2026-11-10 "รวมทั้ง 3 อันในอันเดียว สไลด์ออกมาแล้วกดได้"): ปุ่มแผนที่ + คู่มืออยู่ในถาดเดียวกับกองการ์ด */}
       {/* สกิน P5 (?newhud=1): เหลือปุ่มหกเหลี่ยมอันเดียว — กด = เปิดสมุดการ์ดกองกลางทันที ไม่มีถาด · การ์ดบินออกจากปุ่มนี้ (ผู้ใช้ 2026-12-03) · Eos ยังใช้ถาด (มีปุ่มแผนที่/คู่มือ) */}
@@ -1352,7 +1342,7 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
           movePicking={pickReq?.kind === "naruMove"} onPickMove={() => { clickSound(); setPickReq((r) => (r && r.kind === "naruMove" ? null : { kind: "naruMove" })); }} />
       )}
       {me?.dio && <DioInterrupt dio={me.dio} onPress={() => { clickSound(); socket.emit("charAction", { key: "dio:world" }); }} />}
-      {/* ช่วง Clock Up (ไรเดอร์ ZECT / Faiz Start Up — server/clockUp.js): ปุ่มแทรก/เข้าร่วมนอกตา · หมากชนกันกดรัว */}
+      {/* ช่วง Clock Up (Faiz Start Up — server/clockUp.js): ปุ่มแทรก/เข้าร่วมนอกตา · หมากชนกันกดรัว */}
       <ClockUpButton me={me} onPress={(key) => () => { clickSound(); socket.emit("charAction", { key }); }} />
       <ClockDuel clock={state.clockUp || null} players={state.players} myId={me?.id} onMash={mashClock} />
       {/* เฟรดดี้ ฟาซแบร์: มินิเกมประตู 10 วิ (state.freddyDoor — characters/freddy_fazbear.js) */}

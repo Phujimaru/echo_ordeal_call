@@ -63,7 +63,7 @@ export function Cutscene({ cs }) {
       )}
       {/* เจ้าหญิง Echo: คลิปของร่างที่สวมจากไดอารี่ = โปรไฟล์ Echo มุมขวาล่าง (cs.recall — characters/echo.js recallOf) */}
       <RecallBadge recall={cs.recall} />
-      {introDone && cs.title && ( // ไม่มีชื่อ (แปลงร่างไรเดอร์ ZECT) = ไม่ขึ้นตัวอักษรบนคลิป
+      {introDone && cs.title && ( // ไม่มีชื่อ (เช่น ฉากของอาร์มสตรอง/ฟ็อกซี่) = ไม่ขึ้นตัวอักษรบนคลิป
         <div className="absolute top-[8%] inset-x-0 text-center px-4 transition-opacity duration-200">
           <div className="cut-title glitch text-4xl sm:text-6xl font-black" data-text={cs.title}>{cs.title}</div>
         </div>

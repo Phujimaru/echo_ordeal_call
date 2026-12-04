@@ -1,45 +1,20 @@
 // ============================================================
-//  HUD ของช่วง Clock Up (server/clockUp.js — ไรเดอร์ ZECT / Faiz Start Up · GRID_PLAN §7.28)
-//   ClockUpButton  ปุ่มแทรก/เข้าร่วมนอกตาตัวเอง (Clock Up ของไรเดอร์ · Start Up ของอินุอิ)
+//  HUD ของช่วง Clock Up (server/clockUp.js — Faiz Start Up ของอินุอิ · GAME_SYSTEM §46)
+//   ClockUpButton  ปุ่มแทรก/เข้าร่วมนอกตาตัวเอง (Start Up ของอินุอิ)
 //   ClockDuel      หมากชนกัน: สองฝั่งพุ่งเข้าหากัน · คนที่ชนกดรัว (คลิก/คีย์ใดก็ได้) · คนอื่นดู
 //  จอคอม/แท็บเล็ตเท่านั้น · ไม่มีข้อความอธิบาย (ชื่อ ตัวเลข ไอคอน)
 // ============================================================
 import { useEffect, useRef, useState } from "react";
-import "./zectHud.css";
+import "./clockUpHud.css";
 
 export function ClockUpButton({ me, onPress }) {
-  const z = me && me.zect;
   const f = me && me.inui;
-  const k = me && me.kiritsugu;
-  // เอมิยะ คริซุงุ: Time Alter แทรก/เข้าร่วม — เลือกได้ 2 แบบ
-  if (k && k.canAlter) {
-    return (
-      <div className="kiri-alter-pick">
-        {[["double", "Double Accel"], ["square", "Square Accel"]].map(([key, name]) => (
-          <button key={key} type="button" className="zect-clock kiri" onClick={onPress(`kiri:${key}`)}>
-            <img src={k.img} alt="" draggable={false} />
-            <span className="zect-clock-name">{name}</span>
-            <span className="zect-clock-num">{k.alterCost}</span>
-          </button>
-        ))}
-      </div>
-    );
-  }
-  if (z && z.canClock) {
-    return (
-      <button type="button" className="zect-clock" onClick={onPress("zect:clock")}>
-        <img src={z.img} alt="" draggable={false} />
-        <span className="zect-clock-name">Clock Up</span>
-        <span className="zect-clock-num">{z.clockCost}</span>
-      </button>
-    );
-  }
   if (f && f.canStartUp) {
     return (
-      <button type="button" className="zect-clock faiz" onClick={onPress("inui:startup")}>
+      <button type="button" className="clockup-btn faiz" onClick={onPress("inui:startup")}>
         <img src="/characters/inui_takumi/start_up.webp" alt="" draggable={false} />
-        <span className="zect-clock-name">Start Up</span>
-        <span className="zect-clock-num">{f.startUpCost}</span>
+        <span className="clockup-btn-name">Start Up</span>
+        <span className="clockup-btn-num">{f.startUpCost}</span>
       </button>
     );
   }

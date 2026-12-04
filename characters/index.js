@@ -29,7 +29,6 @@ const old_truck = require("./old_truck"); // รถบรรทุกเก่�
 const arjuna = require("./arjuna"); // มหาเทพอรชุน — พิเศษ (จุติ · โบนัสตามชนิดดีบัฟ · แถบ 4 ช่องผ่าโลกทั้งแมพ)
 const roland = require("./roland"); // โรลันด์ Black Silence — ยาก · unique (การ์ดอาวุธ 9 แบบ · Emotion · Furioso)
 const giorno_giovanna = require("./giorno_giovanna"); // โจรุโน่ โจวาน่า — ปานกลาง (สะท้อน · ต้นไม้หลบ/ตรึง · Muda ฮีลแล้วสตั้น · ตีเพื่อน = ฮีล)
-const emiya_kiritsugu = require("./emiya_kiritsugu"); // เอมิยะ คริซุงุ — กลาง (คลังแสง ควัน/กับดัก/ผ่าพันแผล · Time Alter = Clock Up · Thompson Contender · อดีนาลีน)
 const kusakabe_shinra = require("./kusakabe_shinra"); // คุซาคาเบะ ชินระ — ยาก (เปลวเพลง · ฮีโร่เดินต่อ · พายุไฟ 3×3 · อุ่นเครื่อง / ลาทัมพุ่งสละไอเทม · มอดไหม้จากภายใน)
 const midoriya_izuku = require("./midoriya_izuku"); // มิโดริยะ อิซึคุ — กลาง (Smash 5 แบบ ไม่ใช้แต้ม ดาเมจเข้าตัวเอง · กรวย/แนว · ผลักสุดระยะ · Full Cowl · One for All เยียวยา ×2 ลม→ไฟฟ้า)
 const freddy_fazbear = require("./freddy_fazbear"); // เฟรดดี้ ฟาซแบร์ — เอาฮา (ไม่มีสกิล · กลางวันล่องหน + มินิเกมประตู · กลางคืนเดิน 9)
@@ -39,11 +38,6 @@ const Status = require("./_universal_status");
 // ลำดับในรายการนี้ = ลำดับที่ engine กระจายฮุคแบบ broadcast (resetCombat / onRoundStartTick / onEndTurn / onDeath — combat.broadcastHook)
 //  โอเบรอนมาก่อนมุยมิ และโซระมาก่อน Echo ตามลำดับที่ server/ เคยเรียกตรงๆ — ตัวใหม่ต่อท้ายได้เลย
 const inui_takumi = require("./inui_takumi"); // อินุอิ ทาคุมิ — ปานกลาง (Faiz Phone · Start Up)
-// ไรเดอร์ ZECT — ง่าย 4 ตัวแยกกัน (Henshin · CAST OFF/PUT ON · Clock Up server/clockUp.js · ท่าไม้ตายตามตัว — characters/_zect.js)
-const daisuke = require("./daisuke");
-const yaguruma = require("./yaguruma");
-const kagami = require("./kagami");
-const tsurugi = require("./tsurugi");
 const gilgamesh_fake = require("./gilgamesh_fake"); // กิลกาเมช (Fake) — มหันตภัย · unique (EA · Gate of Babylon ปืนกลสมบัติ · Enuma Elish · กระเป๋า 50)
 const kurenai_otoya = require("./kurenai_otoya");
 const foxy = require("./foxy"); // ฟ็อกซี่ — เอาฮา (กลางวันเดิน 3 ตี 5 / กลางคืนเดิน 9 ตี 3 · ท่าพุ่ง 7×1 · แต้มสมอง — GRID_PLAN §7.37)
@@ -90,14 +84,9 @@ const CHARACTER_MODULES = [
   roland,
   inui_takumi,
   dio_brando,
-  daisuke,
-  yaguruma,
-  kagami,
-  tsurugi,
   kurenai_otoya,
   gilgamesh_fake,
   freddy_fazbear,
-  emiya_kiritsugu,
   kusakabe_shinra,
   midoriya_izuku,
   master,

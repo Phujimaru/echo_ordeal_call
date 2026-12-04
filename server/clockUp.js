@@ -1,5 +1,5 @@
 // ============================================================
-//  Clock Up — หลายคนขยับพร้อมกันแบบเรียลไทม์ (ไรเดอร์ ZECT · Faiz Start Up — GRID_PLAN §7.28 · GAME_SYSTEM §46)
+//  Clock Up — หลายคนขยับพร้อมกันแบบเรียลไทม์ (Faiz Start Up ของอินุอิ — GAME_SYSTEM §46)
 //
 //  "ช่วง Clock Up" = ตาเดินหนึ่งตาที่มีสมาชิกหลายคน (คล้ายระบบคู่ server/duo.js แต่ทุกคนกดได้พร้อมกัน)
 //   · match.clockUp = { owner, seq, music, members: { id: { kind, left, hits, max, done, over, act } }, duel }
@@ -60,9 +60,9 @@ function owns() {
 function reset() { match.clockUp = null; }
 
 // ---------- เริ่ม / เข้าร่วม ----------
-//  opts = { kind: "zect" | "faiz", secs, max, music }
+//  opts = { kind: "faiz", secs, max, music }
 function newMember(p, opts) {
-  return { kind: opts.kind || "zect", left: Math.max(1, Math.ceil(opts.secs || 1)), hits: 0, max: opts.max || 2, done: false, over: false, act: null, at: engine.severStamp() };
+  return { kind: opts.kind || "faiz", left: Math.max(1, Math.ceil(opts.secs || 1)), hits: 0, max: opts.max || 2, done: false, over: false, act: null, at: engine.severStamp() };
 }
 // เริ่มช่วงใหม่ในตาเดินที่ p ถือตาอยู่ (ตาตัวเอง หรือตาพิเศษที่แทรกมา) — ระยะเดินนับใหม่จากช่องที่ยืน
 function start(p, opts) {
@@ -283,9 +283,9 @@ function startDuel(p, t, done, leadMs = 0) {
   const live = () => match.clockUp === s && s.duel === d;
   const clash = () => {
     if (!live()) return;
-    // เสียงชนแรง (parry) มาก่อนทุกอย่าง + แสงปะทะกลางสองหมาก (client/src/board/zectFx.js zClash)
-    engine.sfx("zect_parry");
-    if (p.pos && t.pos) engine.boardFx("zectFx", { kind: "zClash", from: { ...p.pos }, to: { ...t.pos } });
+    // เสียงชนแรง (parry) มาก่อนทุกอย่าง + แสงปะทะกลางสองหมาก (client/src/board/clockFx.js clockClash)
+    engine.sfx("zect_parry"); // ไฟล์เสียงเดิมใต้ /characters/zect (ไม่อยู่ใน retiredMedia — ยังใช้)
+    if (p.pos && t.pos) engine.boardFx("clockFx", { kind: "clockClash", from: { ...p.pos }, to: { ...t.pos } });
     timers.startPhaseTimer(CLASH_MS / 1000, open);
   };
   const open = () => {
@@ -428,7 +428,7 @@ function publicInfo() {
     paused: !owns(),
   };
 }
-// เพลงของช่วง (view.activeSkillMusic) — FULL FORCE ตั้งแต่ไรเดอร์คนแรก เล่นต่อเนื่องเมื่อมีคนเข้าร่วม
+// เพลงของช่วง (view.activeSkillMusic) — opts.music ของสมาชิกคนแรกที่มีเพลง เล่นต่อเนื่องเมื่อมีคนเข้าร่วม (ตอนนี้ Start Up ไม่มีเพลงประจำช่วง)
 function musicOf() {
   const s = match.clockUp;
   return s && s.music ? { music: s.music, at: s.seq } : null;

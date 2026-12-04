@@ -53,7 +53,6 @@ export const SKILL_ELEMENTS = {
   diego_alt: { basic: ["fire"] }, // ไม้ขีด · ระเบิดแอ่งน้ำมัน · กองไฟ
   kensaki_kazuma: { secondary: ["bolt", "fire", "ice", "wind"], ultimate: ["bolt", "fire", "ice", "wind"] }, // การ์ด THUNDER/FIRE/BLIZZARD/TORNADO · Lightning
   trafalgar_law: { ultimate: ["bolt"] }, // Gamma Knife
-  kagami: { ultimate: ["bolt"] }, // Rider Kick
   gilgamesh_fake: { basic: ["bolt"] }, // ถือ EA → พายุสายฟ้าแดง
   roland: { secondary: ["ice"] }, // Emotion A Kiss
   aizen_makoto: { basic: ["rock", "fire", "wind"] }, // เร็ดคิง หิน / กริจิโอ โบน ไฟ / เกลบาสซ่า ลม

@@ -876,8 +876,8 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
       offline: !mk && (() => { const ow = p.duoOf ? state.players.find((o) => o.id === p.duoOf) : p.summon ? state.players.find((o) => o.id === p.summon.ownerId) : p; return !!ow && ow.connected === false && !ow.summon; })(),
       // เคทยืนในม่านแดงของตัวเอง = ปีกเขม่ากางค้าง (มืดบอด = ไม่เห็น)
       wings: !mk && !!p.shadow && !!p.shadow.inStorm && (p.characterId || (p.character && p.character.id)) === "kate",
-      // อินุอิ Start Up / ช่วง Clock Up (ไรเดอร์ ZECT — state.clockUp): ภาพค้างตามตัว (faizFx.js)
-      faizTrail: state.clockUp && state.clockUp.members.some((m) => m.id === p.id && !m.over) ? (state.clockUp.members.some((m) => m.id === p.id && m.kind === "alter") ? "alter" : "clock") : !!(p.inui && p.inui.startUp && p.inui.startUp.running),
+      // อินุอิ Start Up / ช่วง Clock Up (state.clockUp): ภาพค้างตามตัว (faizFx.js)
+      faizTrail: state.clockUp && state.clockUp.members.some((m) => m.id === p.id && !m.over) ? "clock" : !!(p.inui && p.inui.startUp && p.inui.startUp.running),
       // แม็กน่า สวิง (magnaFx.js): บอลไฟวนรอบตัว · แสงร้อนตาม OverHeat · Fire Knuckle/Boost · โซ่ (เจ้าของโซ่วาดไปหาคู่โซ่ — server soulChain.publicOf)
       magna: !mk && p.magna ? { balls: p.magna.balls | 0, heat: p.magna.heat | 0, knuckle: p.magna.knuckle | 0, boost: p.magna.boost | 0 } : null,
       chain: p.soulChain && p.soulChain.by === p.id ? { to: p.soulChain.with, armed: !!(p.magna && p.magna.armed) } : null,
@@ -947,7 +947,7 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
       hp: t.hp ?? 0, maxHp: t.maxHp ?? 0, armor: t.armor ?? 0, maxArmor: t.maxArmor ?? 0, isMe: false, isActor: false, teamId: t.teamId || null,
     }))),
   [state.players, state.actorId, state.clockUp, me, myDim, naruScoutId, naruEv, hold, vitHold, threatIds, pickValid, ghost, faces, iceHold, iceGhosts, diegoGhosts, corpses, byId, riderOn, coopMode, carDrivers, state.world, vehicleBars]);
-  const { ophyGround, songs, grays, gils, ferns, gyroBalls, kiriGround, diegoGround, otoyaProp, ryougiProp, emiyaProp, lawProp, celineProp } = useCharLayers({ celFlora, dirPick, hover, pickInfo, sameDim, spikeList, state, wallHold, wallOrient, wallPlan });
+  const { ophyGround, songs, grays, gils, ferns, gyroBalls, diegoGround, otoyaProp, ryougiProp, emiyaProp, lawProp, celineProp } = useCharLayers({ celFlora, dirPick, hover, pickInfo, sameDim, spikeList, state, wallHold, wallOrient, wallPlan });
   // ---------- คลิก ----------
   const busy = !!anim;
   const onUnitClick = (id) => {
@@ -1251,7 +1251,6 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
         gyroBalls={gyroBalls}
         ophyGround={ophyGround}
         diego={diegoGround}
-        kiri={kiriGround}
         soraShells={state.board && Array.isArray(state.board.soraShells) ? state.board.soraShells : null}
         timeFreeze={state.timeFreeze || null}
         valentine={state.board && state.board.valentine ? state.board.valentine : null}

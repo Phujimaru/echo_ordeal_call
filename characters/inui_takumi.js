@@ -284,7 +284,7 @@ module.exports = {
     if (tier === "basic") { dial(engine, p, opts.form); return ""; }
     if (tier === "secondary") { wear(engine, p, opts.form); return ""; }
     if (tier === "ultimate") {
-      // ช่วง Clock Up (server/clockUp.js): 10 วิ นับเฉพาะเวลาที่กดได้ · ตี 3 ครั้ง · ไรเดอร์ ZECT แทรก/เข้าร่วมได้ (GRID_PLAN §7.28)
+      // ช่วง Clock Up (server/clockUp.js): 10 วิ นับเฉพาะเวลาที่กดได้ · ตี 3 ครั้ง
       s.startUp = { left: STARTUP_HITS, started: false, at: engine.severStamp() };
       s.startUp.started = !clipOnce(engine, p, CUT.startUp); // เพลงเริ่มหลังคลิปจบ (clockSeconds)
       engine.clockUp.start(p, startUpOpts());

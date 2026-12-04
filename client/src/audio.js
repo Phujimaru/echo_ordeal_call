@@ -634,15 +634,6 @@ const FILES = {
   // ไจกะ ทราบัน: Mixkit (ใช้ฟรี ไม่ต้องให้เครดิต · -16 LUFS) — shot = "Gun explosion with long echo" (1700) · load = "Shotgun long pump" (1666) ·
   //  bipod = "Handgun movement" (1668) · bipod_off = "Handgun click" (1660) · craft = "Scary wooden door opening" (190) — เล่นเฉพาะตอนไม่มีคลิป · ยังไม่มีคนฟัง
   ...Object.fromEntries(["shot", "load", "bipod", "bipod_off", "craft"].map((k) => [`chaika_${k}`, `/characters/chaika/sfx/chaika_${k}.mp3`])),
-  // เอมิยะ คริซุงุ: kiri_alter = time_altersong ของผู้ใช้ (ตลอด Time Alter) · smg/smoke/place สังเคราะห์ด้วย ffmpeg — ยังไม่มีคนฟัง
-  kiri_alter: "/characters/emiya_kiritsugu/kiri_alter_theme.m4a",
-  kiri_smg: "/characters/emiya_kiritsugu/sfx/kiri_smg.mp3",
-  kiri_smoke: "/characters/emiya_kiritsugu/sfx/kiri_smoke.mp3",
-  kiri_place: "/characters/emiya_kiritsugu/sfx/kiri_place.mp3",
-  // Mixkit (ใช้ฟรี ไม่ต้องให้เครดิต): reload = Handgun release + movement + click ผสมเป็นหักลำกล้อง-ใส่กระสุน-ปิด · bandage = "Duct tape bandage" · heart = "Fast Heartbeat" ตัดเป็นลูป 8.2 วิ (ลูปตลอด Time Alter)
-  kiri_reload: "/characters/emiya_kiritsugu/sfx/kiri_reload.mp3",
-  kiri_bandage: "/characters/emiya_kiritsugu/sfx/kiri_bandage.mp3",
-  kiri_heart: "/characters/emiya_kiritsugu/sfx/kiri_heart.mp3",
   // คุซาคาเบะ ชินระ (GRID_PLAN §7.32): shinra_inferno = เพลงของผู้ใช้ (ตลอดอุ่นเครื่องพอแล้ว · ปรับ −14 LUFS)
   //  เสียงไฟสังเคราะห์ .claude/plans/shinra-sfx.py (−16 LUFS · ยังไม่มีคนฟัง) — ตีปกติ: จุดปะทะ 0.30 วิ (SHINRA_HIT_P)
   shinra_inferno: "/characters/kusakabe_shinra/shinra_inferno.mp3",
@@ -676,18 +667,8 @@ const FILES = {
   ...Object.fromEntries(["melee", "slash", "wave", "revive", "roar", "death", "shockwave", "thunder", "raider", "meteor", "choir", "summon", "swing", "stomp"].map((k) => [`master_${k}`, `/characters/master/master_${k}.m4a`])),
   master_phase1: "/characters/master/phase1.ogg",
   master_phase2: "/characters/master/phase2.ogg",
-  // ไรเดอร์ ZECT (GRID_PLAN §7.28): FULL FORCE เล่นตลอดช่วง Clock Up · clock_up = เสียงจาก clock_up.mp4 ของผู้ใช้ (Clock Up รอบที่ไม่มีคลิป)
-  //  parry (ชนกัน) / clock_over / kick_charge = สังเคราะห์ด้วย ffmpeg — ยังไม่มีคนฟัง
-  full_force: "/theme_song/FULL FORCE.mp3",
-  zect_clockup: "/characters/zect/clock_up.m4a",
+  // ช่วง Clock Up ชนกัน (server/clockUp.js startDuel): เสียงปะทะสังเคราะห์ ffmpeg — ไฟล์เดิมของไรเดอร์ ZECT (ถอดตัวละคร 2026-12-04 · เสียงนี้ยังใช้)
   zect_parry: "/characters/zect/parry.m4a",
-  zect_clockover: "/characters/zect/clock_over.m4a",
-  zect_kick_charge: "/characters/zect/kick_charge.m4a",
-  //  ตีปกติตามร่าง (สังเคราะห์ ffmpeg · จุดปะทะอยู่ต้นไฟล์): Drake ปืน 2 นัด · TheBee แทง+หึ่ง · Gatack ดาบคู่ · Sasword ฟันหนัก+ฟู่พิษ
-  zect_atk_drake: "/characters/zect/atk_drake.m4a",
-  zect_atk_bee: "/characters/zect/atk_bee.m4a",
-  zect_atk_gatack: "/characters/zect/atk_gatack.m4a",
-  zect_atk_sasword: "/characters/zect/atk_sasword.m4a",
   inui_exceed_wait: "/characters/inui_takumi/inui_exceed_wait.m4a", // เพลงรอ Exceed Charge
   kazuma_king: "/characters/kensaki_kazuma/kazuma_king_theme.mp3", // Round ZERO ～BLADE BRAVE (ไฟล์จากผู้ใช้) เล่นตลอดร่างคิง
   ...Object.fromEntries(["loop", "scan", "absorb", "evolution"].map((k) => [`kazuma_king_${k}`, `/characters/kensaki_kazuma/sfx/king/kazuma_king_${k}.m4a`])),
@@ -851,7 +832,7 @@ const MUSIC_TRACK_SCALE = {
 };
 // เพลงเด่น: ระหว่างเล่น เพลงนี้ไม่ถูกหรี่โดยลูปเสียงเฉพาะกิจ และเอฟเฟกต์/ลูปเสียงทุกตัวเบาลงเหลือค่านี้ (หยุดเพลงเมื่อไหร่กลับปกติเอง)
 //  เพลงพื้นหลังภูมิภาคไม่ซ้อนอยู่แล้ว (เล่นได้ทีละเพลง — stopMusicExcept)
-const FEATURED_MUSIC = { kiri_alter: 1, inui_axel: 1, full_force: 1, kate_storm: 0.55, yuna_idol: 0.6, gray_ult: 0.6, joshua_phoenix_theme: 1 }; // โจชัว: เพลงนกไฟไม่ถูกลูปไฟ+ปีกกดเหลือ 25% (ผู้ใช้: เพลงเบาไป)
+const FEATURED_MUSIC = { inui_axel: 1, kate_storm: 0.55, yuna_idol: 0.6, gray_ult: 0.6, joshua_phoenix_theme: 1 }; // โจชัว: เพลงนกไฟไม่ถูกลูปไฟ+ปีกกดเหลือ 25% (ผู้ใช้: เพลงเบาไป)
 function sfxDuck() {
   const d = currentMusic && !musicSuspensions.size ? FEATURED_MUSIC[currentMusic] : undefined;
   return d ?? 1;
