@@ -200,6 +200,14 @@ test("เจ้าหญิง: แต้มไม่พอจ่ายส่ว
   load("boiler");
   assert.equal(s2.p.chaika.loaded, null);
   assert.equal(s2.p.hp, 3);
+  // โหมดอาวุธสังหารเทพ (3 แต้ม) มีแต้ม 1 = จ่ายเลือดแค่ส่วนต่าง 2 ไม่ใช่ 3
+  const s4 = setup({ points: 1 });
+  s4.p.armor = 1; s4.p.hp = 10;
+  engine.useSkill("a", "basic");
+  assert.equal(ck.charAction(engine, s4.p, "chaika:god"), true);
+  assert.equal(s4.p.skillPoints, 0);
+  assert.equal(s4.p.armor, 0);
+  assert.equal(s4.p.hp, 9, "ส่วนต่าง 2 = เกราะ 1 + เลือด 1");
   // ปุ่มจ่ายด้วยเลือดถูกแทนด้วยปุ่มโหมดอาวุธสังหารเทพ (ผู้ใช้ 2026-12-04)
   const s3 = setup({ points: 8 });
   assert.equal(ck.charAction(engine, engine.players.a, "chaika:blood"), false);
