@@ -285,8 +285,16 @@ module.exports = function buildTransforms() {
     // ไจกะ ทราบัน (GRID_PLAN §7.48) — ความยาวจริงปัดขึ้น (chaika.CLIP_SEC) · ไฟล์ผู้ใช้ ≤ 4.9 Mbps ไม่ต้องบีบ
     ...Object.fromEntries(Object.keys(chaika.CLIP_SEC).map((k) => {
       const [b, part] = k.split("_");
-      const title = k === "stance" ? "ประจำตำแหน่งกันโดะ" : chaika.BULLETS[b].name;
-      return [chaika.CUT[k], { img: k === "stance" ? chaika.IMG.basic : chaika.IMG.secondary, video: chaika.VIDEO[k], title, label: k === "stance" ? "ปล่อยสกิล" : part === "hit" ? "โดน" : "ยิง", seconds: chaika.CLIP_SEC[k], music: null, afterReveal: false, noIntro: part !== "start" && k !== "stance" }];
+      // ตั้งปืน / เปลี่ยนโหมดอาวุธสังหารเทพ / ตายจากแรงสะท้อนกระสุนเทพ (ผู้ใช้ 2026-12-04) · ที่เหลือ = คลิปกระสุน
+      const SPECIAL = {
+        stance: { img: chaika.IMG.basic, title: "ประจำตำแหน่งกันโดะ", label: "ปล่อยสกิล", noIntro: false },
+        god: { img: chaika.IMG.secondaryGod, title: "อาวุธสังหารเทพ", label: "เปลี่ยนโหมด", noIntro: false },
+        death: { img: chaika.IMG.base, title: "ไจกะ ทราบัน", label: "", noIntro: true },
+      };
+      const sp = SPECIAL[k];
+      if (sp) return [chaika.CUT[k], { img: sp.img, video: chaika.VIDEO[k], title: sp.title, label: sp.label, seconds: chaika.CLIP_SEC[k], music: null, afterReveal: false, noIntro: sp.noIntro }];
+      const title = chaika.BULLETS[b].name;
+      return [chaika.CUT[k], { img: chaika.BULLETS[b].god ? chaika.IMG.secondaryGod : chaika.IMG.secondary, video: chaika.VIDEO[k], title, label: part === "hit" ? "โดน" : "ยิง", seconds: chaika.CLIP_SEC[k], music: null, afterReveal: false, noIntro: part !== "start" }];
     })),
     otUlt: { img: ot.IMG.skill3, video: ot.VIDEO.ult, title: "ข้าคือ...ออพติมัส ไพร์ม", label: "ปล่อยท่าไม้ตาย", seconds: 17.5, music: null, afterReveal: false },
   };

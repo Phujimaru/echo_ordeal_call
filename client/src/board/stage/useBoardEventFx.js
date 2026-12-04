@@ -268,15 +268,35 @@ export default function useBoardEventFx(ctx) {
       pushFx([{ kind: "elBomb", el: e.el, from: e.from, to: e.to, tiles: e.tiles || [], x: e.to.x, y: e.to.y, size: 1 }]);
       if (!lowQ) timers.current.push(setTimeout(() => pushFx([{ kind: "iceShake", x: 0, y: 0, amp: e.el === "bolt" || e.el === "fire" ? 9 : 6, dur: 700 }]), 600)); // ตกพื้น (BOMB_FLY 0.3 × 2 วิ)
     };
+    // สนามธาตุค้าง (server/element.js tickFields ต้นเทิร์น): หลุมดำดูด/หมอกพิษ/หลุมดำระเบิด → วงพัลส์ที่กลางสนาม + ตัวเลขดาเมจของคนที่ถูกดูด
+    //  เดิมไม่มีตัวรับ ผู้เล่นเลยเห็นว่าหลุมดำไม่ทำดาเมจ (2026-12-04) · end = สนามหมด → แค่แสงจางเล็กๆ
+    const onField = (e) => {
+      if (!e || !e.at || !Number.isFinite(e.at.x) || !Number.isFinite(e.at.y)) return;
+      const at = { x: e.at.x, y: e.at.y };
+      if (e.end) { pushFx([{ kind: "elAura", at, x: at.x, y: at.y, size: 1, el: e.kind === "fog" ? "poison" : "dark" }]); return; }
+      look(at);
+      const fog = e.kind === "fog", big = e.kind === "holeBlast";
+      const box = big ? { x: at.x - 1, y: at.y - 1 } : at; // ระเบิด = วง 3×3 กลางเดิม
+      pushFx([{ kind: "elReact", rx: fog ? "fog" : "hole", a: fog ? "fire" : "light", b: fog ? "poison" : "dark", at: box, x: box.x, y: box.y, size: big ? 3 : 1, ringAt: (e.ids || []).map(posOf).filter(Boolean) }]);
+      if (big && !lowQ) timers.current.push(setTimeout(() => pushFx([{ kind: "iceShake", x: 0, y: 0, amp: 12, dur: 900 }]), 200));
+      // ตัวเลข: เฉพาะคนที่ถูกดูด (ฉากไถลของ iceFx ทำให้ useStateDiffFx ข้ามตัวเลขของคนนั้น) — คนอื่นได้ตัวเลขจาก state diff อยู่แล้ว (กันขึ้นซ้ำ)
+      const pulled = new Set(e.pulled || []);
+      const fl = (e.hits || []).filter((h) => h && pulled.has(h.id)).map((h) => {
+        const pos = h && h.at && Number.isFinite(h.at.x) ? h.at : h && posOf(h.id);
+        return pos && h.dmg > 0 ? { kind: "float", x: pos.x, y: pos.y, text: `-${h.dmg | 0}`, size: big ? 34 : 28, hitIds: [h.id], z: lowQ ? 2.4 : 1.5 } : null;
+      }).filter(Boolean);
+      if (fl.length) timers.current.push(setTimeout(() => pushFx(fl), big ? 450 : 350));
+    };
     socket.on("elemAura", onAura);
     socket.on("elemReact", onReact);
     socket.on("elemBomb", onBomb);
+    socket.on("elemField", onField);
     // เกิดระหว่างคิดผลตีปกติ = เล่นตรงจังหวะปะทะ (server engine.boardFx/sfx → card.hitFx) — ไม่ไปเล่นใต้คลิปก่อนฉากตี
     hitFx.current.elemAura = onAura;
     hitFx.current.elemReact = onReact;
     hitFx.current.elemBomb = onBomb;
     hitFx.current.sfx = (f) => { if (f && f.sound) playSfx(f.sound, f.voice ? { voice: true } : undefined); };
-    return () => { socket.off("elemAura", onAura); socket.off("elemReact", onReact); socket.off("elemBomb", onBomb); };
+    return () => { socket.off("elemAura", onAura); socket.off("elemReact", onReact); socket.off("elemBomb", onBomb); socket.off("elemField", onField); };
   }, [pushFx, look, lowQ]);
   // มหาเทพอรชุน: socket "arjunaFx" { kind, id, at, size } → arjunaBoardFx.js · จุติเล่นกับทุกคนที่ติดสถานะ
   useEffect(() => {

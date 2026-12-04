@@ -249,11 +249,15 @@ export default function useCharSocketFx(ctx) {
       if (!lowQ) for (const ms of out.shake) at(ms, () => setShake((n) => n + 1));
     };
     socket.on("ophyFx", onOphy);
-    // ไจกะ ทราบัน (chaikaFx.js): Blinder / Locator / ตั้งปืน / บรรจุ / สร้างกระสุน — เสียงเฉพาะตอนไม่มีคลิป
+    // ไจกะ ทราบัน (chaikaFx.js): กระสุนปุ่ม HUD / ตั้งปืน / บรรจุ / สร้างกระสุน / โหมดเทพ / น้ำแข็ง / แรงสะท้อน / ดาเมจหน่วง — เสียงเฉพาะตอนไม่มีคลิป
+    //  hits เป็น id → ตำแหน่งจากผู้เล่นบนกระดาน (คนที่เพิ่งตายใช้ตำแหน่งก่อนหน้า) · fx ที่มี delay เลื่อนตาม (ตัวเลขดาเมจหน่วง)
+    const chaikaPos = (id) => { const p = byIdRef.current[id] || (prevPlayers.current || {})[id]; return p && p.pos ? { x: p.pos.x, y: p.pos.y, size: sizeOfP(p) } : null; };
     const onChaika = (ev) => {
-      const out = chaikaEventFx(ev);
+      const out = chaikaEventFx(ev, { posOf: chaikaPos });
       const at = (ms, fn) => (ms > 0 ? timers.current.push(setTimeout(fn, ms)) : fn());
-      pushFx(out.fx);
+      const now = out.fx.filter((f) => !(f.delay > 0));
+      if (now.length) pushFx(now);
+      for (const f of out.fx) if (f.delay > 0) at(f.delay, () => pushFx([{ ...f, delay: undefined }]));
       for (const [name, ms] of out.sfx) at(ms, () => playSfx(name));
       if (!lowQ) for (const ms of out.shake) at(ms, () => setShake((n) => n + 1));
     };

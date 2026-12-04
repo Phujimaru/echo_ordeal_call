@@ -56,6 +56,7 @@ const STATUS_INFO = {
   manaSeal:  { icon: "⛔", label: "ผนึกพลังงาน", cls: "bg-echo-hp", desc: "ฟื้นแต้มสกิลไม่ได้ทุกช่องทาง" },
   noPassive: { icon: "🚫", label: "ลบสกิลติดตัว", cls: "bg-echo-hp", desc: "สกิลติดตัวไม่ทำงาน" },
   chaikaBlind: { icon: "✨", label: "The Blinder", cls: "bg-echo-hp", desc: "มองไม่เห็นไจกะและทีม" },
+  chaikaDelay: { icon: "🔇", label: "The Silencer", cls: "bg-slate-500", desc: "ความเสียหายที่ได้รับเทิร์นนี้ไปลงต้นเทิร์นหน้า" },
   manaLeech: { icon: "🩸", label: "ดูดซับเวท", cls: "bg-echo-magenta", desc: "ใช้สกิลหรือได้แต้มสกิล มีโอกาส 35% ถูกขโมยแต้มสกิล 1" },
   manaRupture: { icon: "💥", label: "ระเบิดมานา", cls: "bg-echo-hp", desc: "ครบ 2 เทิร์นแล้วระเบิด แต้มสกิลยิ่งน้อยยิ่งเสียหายมาก" },
   drunk: { icon: "🍷", label: "มึนเมา", cls: "bg-echo-magenta", desc: "ใช้สกิลหรือจั่วไพ่มีโอกาสติดห้ามจั่ว ห้ามสกิล หรือสตั้น" },

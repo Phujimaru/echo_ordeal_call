@@ -555,16 +555,18 @@ function tickField(f, src) {
   const C = combat();
   if (f.kind === "fog") {
     const hit = unitsAround(f.box, FOG_RADIUS, src);
-    const lines = [];
+    const lines = [], hits = [];
     for (const u of hit) {
       const before = hpArm(u);
       C.dealMixed(u, 1);
       blindTurns(u, 1);
-      lines.push(`${u.name} -${Math.max(0, before - hpArm(u))}`);
+      const d = Math.max(0, before - hpArm(u));
+      lines.push(`${u.name} -${d}`);
+      hits.push({ id: u.id, dmg: d, at: u.pos ? { ...u.pos } : null });
       killCheck(u, null);
     }
     if (hit.length) match.lastLog.push(`☠️ หมอกพิษ ${lines.join(" · ")}`);
-    fx("elemField", { kind: "fog", id: f.id, at: { x: f.box.x, y: f.box.y }, ids: hit.map((u) => u.id) });
+    fx("elemField", { kind: "fog", id: f.id, at: { x: f.box.x, y: f.box.y }, ids: hit.map((u) => u.id), hits });
     return;
   }
   if (f.kind === "hole") {
@@ -582,31 +584,36 @@ function tickField(f, src) {
       pulled.push(u);
     }
     Ice.flush(ctx);
-    const lines = [];
+    const lines = [], hits = [];
     for (const u of near) {
       if (!u.alive || !u.pos) continue;
       const centre = cheb(f.box, boxOfUnit(u)) === 0;
       const before = hpArm(u);
       C.dealMixed(u, centre ? 2 : 1);
-      lines.push(`${u.name} -${Math.max(0, before - hpArm(u))}`);
+      const d = Math.max(0, before - hpArm(u));
+      lines.push(`${u.name} -${d}`);
+      hits.push({ id: u.id, dmg: d, at: u.pos ? { ...u.pos } : null });
       killCheck(u, null);
     }
     if (lines.length) match.lastLog.push(`🕳️ หลุมดำดูด ${lines.join(" · ")}`);
-    fx("elemField", { kind: "hole", id: f.id, at: { x: f.box.x, y: f.box.y }, ids: near.map((u) => u.id), pulled: pulled.map((u) => u.id) });
+    // client (useBoardEventFx elemField): ตัวเลขดาเมจ + วงดูด — เดิมไม่มีตัวรับ ผู้เล่นเลยเห็นว่าหลุมดำไม่ทำดาเมจ (ผู้ใช้ 2026-12-04)
+    fx("elemField", { kind: "hole", id: f.id, at: { x: f.box.x, y: f.box.y }, ids: near.map((u) => u.id), pulled: pulled.map((u) => u.id), hits });
   }
 }
 function holeBlast(f, src) {
   const C = combat();
   const hit = unitsAround(f.box, HOLE_BLAST_RADIUS, src);
-  const lines = [];
+  const lines = [], hits = [];
   for (const u of hit) {
     const before = hpArm(u);
     C.dealMixed(u, HOLE_BLAST);
-    lines.push(`${u.name} -${Math.max(0, before - hpArm(u))}`);
+    const d = Math.max(0, before - hpArm(u));
+    lines.push(`${u.name} -${d}`);
+    hits.push({ id: u.id, dmg: d, at: u.pos ? { ...u.pos } : null });
     killCheck(u, null);
   }
   match.lastLog.push(`💥 หลุมดำระเบิด${lines.length ? ` ${lines.join(" · ")}` : ""}`);
-  fx("elemField", { kind: "holeBlast", id: f.id, at: { x: f.box.x, y: f.box.y }, ids: hit.map((u) => u.id) });
+  fx("elemField", { kind: "holeBlast", id: f.id, at: { x: f.box.x, y: f.box.y }, ids: hit.map((u) => u.id), hits });
   sfx("hole_blast");
 }
 

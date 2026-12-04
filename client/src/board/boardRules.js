@@ -2200,6 +2200,85 @@ function coneToward(map, x, y, size, target, len) {
   if (!tiles.some((t) => covers(target, t.x, t.y))) return null;
   return { dir, tiles: tiles.map((t) => ({ x: t.x, y: t.y })) };
 }
+// ตีปกติเป็นแนวยิง (ฮุค strikeRay(p) → { len, width, diag } — ไจกะ ตั้งปืน · GRID_PLAN §7.48)
+//  diag = เล็งได้รอบทิศ 360° (ผู้ใช้ 2026-12-04): เส้นจากกลางตัวผ่านกลางเป้าไปจนยาว len (นับแบบเชบีเชฟ = ช่องตามแกนหลัก)
+//   · width 3 = เส้นขนานเยื้องตั้งฉากข้างละ 1 ช่อง · ไม่ใส่ diag = 4 ทิศตรงแบบเดิม (rayTiles)
+//  เป้าเล็งได้ = ห่างแบบเชบีเชฟไม่เกิน len · ตัดขอบกระดาน · Colony ไม่เกินครึ่งวง → { dir: [vx, vy], tiles } · null = เล็งไม่ได้
+const RAY_DIRS8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+function rayCap(len) { const W = wrapCols(); return Math.max(1, Math.min(len | 0 || 1, W ? Math.floor(W / 2) : 99)); }
+function rayTiles(map, x, y, size, dir, len, width) {
+  syncWrap(map);
+  const n = Math.max(1, size | 0), c = Math.floor((n - 1) / 2);
+  const ox = x + c, oy = y + c;
+  const [dx, dy] = dir;
+  const half = Math.min(1, Math.floor((Math.max(1, width) - 1) / 2));
+  const W = wrapCols();
+  const L = rayCap(len);
+  const out = [], seen = new Set();
+  const add = (tx, ty) => {
+    if (!inBounds(map, tx, ty)) return;
+    const k = key(wx(tx), ty);
+    if (seen.has(k) || (tx >= x && tx < x + n && ty >= y && ty < y + n && !W)) return;
+    seen.add(k); out.push({ x: wx(tx), y: ty });
+  };
+  for (let d = 1; d <= L; d++) {
+    const cx = ox + dx * d, cy = oy + dy * d;
+    if (!inBounds(map, cx, cy) && !(half && (inBounds(map, cx - dx, cy) || inBounds(map, cx, cy - dy)))) break;
+    add(cx, cy);
+    if (!half) continue;
+    if (dx && dy) { add(cx - dx, cy); add(cx, cy - dy); }
+    else { add(cx - dy, cy + dx); add(cx + dy, cy - dx); }
+  }
+  return out;
+}
+// เส้นมุมใดก็ได้จากกลางตัว (ox+0.5, oy+0.5) ไปทาง (vx, vy) — สุ่มจุดถี่ตามเส้น (+ เส้นขนานเยื้อง ±1 ตั้งฉาก) แล้วเก็บช่องที่ผ่าน
+function rayLine(map, x, y, size, vx, vy, len, width) {
+  syncWrap(map);
+  const n = Math.max(1, size | 0);
+  const W = wrapCols();
+  const L = rayCap(len);
+  const m = Math.max(Math.abs(vx), Math.abs(vy)) || 1;
+  const ux = vx / m, uy = vy / m; // ก้าวละ 1 ช่องตามแกนหลัก
+  const e = Math.hypot(vx, vy) || 1, px = -vy / e, py = vx / e; // ตั้งฉาก (หน่วยยุคลิด)
+  const half = Math.min(1, Math.floor((Math.max(1, width) - 1) / 2));
+  const cx = x + n / 2, cy = y + n / 2;
+  const out = [], seen = new Set();
+  for (let o = -half; o <= half; o++) {
+    for (let t = 0.05; t <= L + n / 2 - 0.5 + 1e-6; t += 0.05) {
+      const fx = cx + ux * t + px * o, fy = cy + uy * t + py * o;
+      const tx = Math.floor(fx), ty = Math.floor(fy);
+      if (!inBounds(map, tx, ty)) continue;
+      if (!W && tx >= x && tx < x + n && ty >= y && ty < y + n) continue;
+      const k = key(wx(tx), ty);
+      if (seen.has(k)) continue;
+      seen.add(k); out.push({ x: wx(tx), y: ty });
+    }
+  }
+  return out;
+}
+function rayToward(map, x, y, size, target, len, width, diag) {
+  if (!target) return null;
+  const n = Math.max(1, size | 0), tn = Math.max(1, (target.size | 0) || 1);
+  const vx = wdx(x + (n - 1) / 2, target.x + (tn - 1) / 2), vy = (target.y + (tn - 1) / 2) - (y + (n - 1) / 2);
+  if (!vx && !vy) return null;
+  if (diag) {
+    // เชบีเชฟจากขอบตัวถึงขอบเป้า ≤ len
+    const gx = Math.max(0, Math.abs(vx) - (n - 1) / 2 - (tn - 1) / 2), gy = Math.max(0, Math.abs(vy) - (n - 1) / 2 - (tn - 1) / 2);
+    if (Math.max(gx, gy) > rayCap(len)) return null;
+    const tiles = rayLine(map, x, y, n, vx, vy, len, width);
+    return tiles.some((t) => covers(target, t.x, t.y)) ? { dir: [vx, vy], tiles } : null;
+  }
+  const va = Math.atan2(vy, vx);
+  let best = null;
+  for (const dir of RAY_DIRS8.slice(0, 4)) {
+    const tiles = rayTiles(map, x, y, n, dir, len, width);
+    if (!tiles.some((t) => covers(target, t.x, t.y))) continue;
+    let da = Math.abs(Math.atan2(dir[1], dir[0]) - va);
+    if (da > Math.PI) da = Math.PI * 2 - da;
+    if (!best || da < best.da) best = { dir, tiles, da };
+  }
+  return best ? { dir: best.dir, tiles: best.tiles } : null;
+}
 // ผู้เล่นที่ยังอยู่ซึ่งยืนในชุดช่องที่ให้มา (ตัวใหญ่ = ช่องไหนของตัวโดนก็นับ)
 function unitsOnTiles(units, tiles) {
   const set = new Set(tiles.map((t) => tk(t.x, t.y)));
@@ -2353,7 +2432,7 @@ export {
   sizeOf, boxOf, footprint, covers, bigFits, growPlan, pushOutTile, placeBig,
   specialAt, moveCost, stepCost, terrainEvade, terrainAtk, tileInfo, freeTile, bushPatchOf, isIce, slickFor, slideLine,
   reachable, reachableBig, reachableGhost, pathTo, trailCost, stepPath, patchMap,
-  tilesInRange, aoeTiles, bandTiles, lineTiles, laneSets, laneTiles, laneOf, rectToward, coneToward, unitsOnTiles, attackTargets,
+  tilesInRange, aoeTiles, bandTiles, lineTiles, laneSets, laneTiles, laneOf, rectToward, coneToward, rayTiles, rayLine, rayToward, unitsOnTiles, attackTargets,
   canCounter, pushback, threatZone, endTurnTile,
   assignSpawns, pickShopSpot, nearShop,
   normalizeMap,

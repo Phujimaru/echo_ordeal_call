@@ -79,22 +79,23 @@ function nextRound() {
 }
 const load = (k) => engine.useSkill("a", "secondary", [], { form: k });
 
-test("ข้อมูล: เดิน 3 · ยิง 1–4 · ลังเต็ม 7 แบบ", () => {
+test("ข้อมูล: เดิน 3 · ยิง 1–4 · ลังเต็ม 14 แบบ (กระสุนเทพไม่มีตอนเริ่ม)", () => {
   const { p } = setup();
   assert.deepEqual(action.rangeOf(p), [1, 4]);
   assert.equal(action.baseMovOf(p), 3);
-  assert.equal(ck.KEYS.length, 7);
-  assert.ok(ck.KEYS.every((k) => p.chaika.crate[k]));
+  assert.equal(ck.KEYS.length, 16);
+  assert.ok(ck.KEYS.every((k) => !!p.chaika.crate[k] === !ck.BULLETS[k].god));
+  assert.ok(!p.chaika.crate.annihilator && !p.chaika.crate.meraviglios);
 });
 
-test("ตั้งปืน: เดินไม่ได้ · ยิงแนว 7×1 · ปลด = คูลดาวน์ 1 เทิร์น · คลิปครั้งแรกของเกมเท่านั้น", () => {
+test("ตั้งปืน: เดินไม่ได้ · ระยะ 8 · ปลด = คูลดาวน์ 1 เทิร์น · คลิปครั้งแรกของเกมเท่านั้น", () => {
   const { p } = setup();
   engine.useSkill("a", "basic");
   assert.ok(p.chaika.stance);
   assert.deepEqual(clips, [ck.CUT.stance]);
   assert.equal(action.movOf(p), 0);
-  assert.deepEqual(action.rangeOf(p), [1, 7]);
-  assert.equal(ck.attackLane(p), true);
+  assert.deepEqual(action.rangeOf(p), [1, 8]);
+  assert.equal(action.strikeRay(p), null, "ยิงธรรมดา = เป้าเดี่ยว");
   assert.equal(p.skillUsedRound, false, "ไม่กินโควตา");
   engine.useSkill("a", "basic");
   assert.equal(p.chaika.stance, null, "ปลด");
@@ -121,15 +122,32 @@ test("คลิปครั้งเดียวต่อเกม: เริ่
   assert.deepEqual(clips, [ck.CUT.ripper_start]);
 });
 
-test("ตั้งปืน: ยิงโดนศัตรูทุกคนในแนว 7", (t) => {
+test("ตั้งปืน: ยิงธรรมดาเป้าเดี่ยว ระยะ 8 + ฟื้นเลือด 1 · กระสุนแนวเล็งรอบทิศ 360°", (t) => {
   t.mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
   const { p, t: b, u } = setup();
   u.pos = { x: 12, y: 6 }; // ห่าง 6 แนวเดียวกัน
+  p.hp = 5;
   engine.useSkill("a", "basic");
   const b0 = b.hp, u0 = u.hp;
+  const healed = [];
+  const realHeal = engine.healHp;
+  engine.healHp = (q, n) => { if (q === p) healed.push(n); return realHeal(q, n); };
+  try {
+    assert.equal(engine.attackTarget("a", "b"), true);
+    assert.equal(b.hp, b0 - 1);
+    assert.equal(u.hp, u0, "ยิงธรรมดา = เป้าเดี่ยว");
+    for (let i = 0; i < 20 && !healed.length; i++) t.mock.timers.tick(1000);
+  } finally { engine.healHp = realHeal; }
+  assert.deepEqual(healed, [1], "ฟื้นเลือด 1");
+  // กระสุนแนว: ทแยง 8 ช่อง โดนทุกคนในแนว
+  nextRound();
+  b.pos = { x: 8, y: 8 }; u.pos = { x: 11, y: 11 };
+  load("ripper");
+  assert.deepEqual(action.strikeRay(p), { len: 8, width: 1, diag: true });
+  const b1 = b.hp, u1 = u.hp;
   assert.equal(engine.attackTarget("a", "b"), true);
-  assert.equal(b.hp, b0 - 1);
-  assert.equal(u.hp, u0 - 1, "คนหลังเป้าในแนวโดนด้วย");
+  assert.equal(b.hp, b1 - 3);
+  assert.equal(u.hp, u1 - 3, "คนหลังเป้าในแนวทแยงโดนด้วย");
 });
 
 test("ร่ายเวทย์ The Ripper: 3 แต้ม · ออกจากลัง · ยิงแทนตีปกติ ดาเมจ 3 + เลือดไหล 2 · คลิป start ครั้งแรก + shoot + hit", (t) => {
@@ -168,7 +186,7 @@ test("ฉากยิงกระสุน: มีคลิป hit = ตัด�
   assert.equal(ck.attackFxTotal(engine, p), 0);
 });
 
-test("เจ้าหญิง: แต้มไม่พอจ่ายส่วนต่างด้วยเกราะ→เลือด · ห้ามจ่ายจนตาย · ปุ่มจ่ายด้วยเลือดทั้งหมด", () => {
+test("เจ้าหญิง: แต้มไม่พอจ่ายส่วนต่างด้วยเกราะ→เลือด · ห้ามจ่ายจนตาย · ไม่มีปุ่มจ่ายด้วยเลือดแล้ว", () => {
   const { p } = setup({ points: 1 });
   p.armor = 1; p.hp = 10;
   load("boiler");
@@ -182,13 +200,10 @@ test("เจ้าหญิง: แต้มไม่พอจ่ายส่ว
   load("boiler");
   assert.equal(s2.p.chaika.loaded, null);
   assert.equal(s2.p.hp, 3);
-  // ปุ่มจ่ายด้วยเลือด: แต้มพอก็จ่ายด้วยเลือด
+  // ปุ่มจ่ายด้วยเลือดถูกแทนด้วยปุ่มโหมดอาวุธสังหารเทพ (ผู้ใช้ 2026-12-04)
   const s3 = setup({ points: 8 });
-  s3.p.armor = 5; s3.p.hp = 10;
-  ck.charAction(engine, engine.players.a, "chaika:blood");
-  load("ripper");
-  assert.equal(s3.p.skillPoints, 8);
-  assert.equal(s3.p.armor, 2);
+  assert.equal(ck.charAction(engine, engine.players.a, "chaika:blood"), false);
+  assert.ok(!ck.hudActions(engine, s3.p).some((x) => x.key === "chaika:blood"));
 });
 
 test("ถอดกระสุน → นัดสำรอง · บรรจุนัดสำรอง 0 แต้ม", () => {
@@ -203,7 +218,9 @@ test("ถอดกระสุน → นัดสำรอง · บรรจ�
   assert.equal(p.skillPoints, sp, "0 แต้ม");
   assert.equal(p.chaika.loaded.k, "commander");
   assert.equal(p.chaika.reserve, null);
-  assert.deepEqual(ck.strikeRect(p), [4, 3]);
+  assert.deepEqual(action.strikeRay(p), { len: 4, width: 3, diag: false });
+  engine.useSkill("a", "basic");
+  assert.deepEqual(action.strikeRay(p), { len: 8, width: 3, diag: true }, "ตั้งปืน = 8×3 รวมทแยง");
 });
 
 test("การ์ดราชินี: ร่ายเวทย์ฟรี และกระสุนไม่หายจากลัง", () => {
@@ -215,19 +232,25 @@ test("การ์ดราชินี: ร่ายเวทย์ฟรี �
   assert.ok(!(p.statuses.freecast > 0));
 });
 
-test("ลังเพลิง: สร้างกระสุนที่ไม่มี = เลือด −1 ทะลุเกราะ · ไม่กินโควตา · มีอยู่แล้วสร้างไม่ได้", () => {
+test("ลังเพลิง: สร้างกระสุนที่ไม่มี = เสีย 1 ลงเกราะก่อน · ไม่กินโควตา · มีอยู่แล้วสร้างไม่ได้ · ห้ามจนตาย", () => {
   const { p } = setup();
   load("slugger");
-  const hp = p.hp, ar = p.armor;
+  p.armor = 2;
+  const hp = p.hp;
   engine.useSkill("a", "ultimate", [], { form: "slugger" });
   assert.equal(p.chaika.crate.slugger, true);
-  assert.equal(p.hp, hp - 1);
-  assert.equal(p.armor, ar);
+  assert.equal(p.hp, hp);
+  assert.equal(p.armor, 1, "เกราะก่อน");
   engine.useSkill("a", "ultimate", [], { form: "slugger" });
-  assert.equal(p.hp, hp - 1, "มีอยู่แล้ว");
+  assert.equal(p.armor, 1, "มีอยู่แล้ว");
+  const s2 = setup();
+  load("ripper");
+  s2.p.armor = 0; s2.p.hp = 1;
+  engine.useSkill("a", "ultimate", [], { form: "ripper" });
+  assert.equal(s2.p.chaika.crate.ripper, false, "เลือด 1 ไม่มีเกราะ = สร้างไม่ได้");
 });
 
-test("The Blinder: เลือกจุดในระยะยิง · ศัตรูในวงรัศมี 4 มองไม่เห็นไจกะ 2 เทิร์น · ไม่ทิ้งการ์ด · จบตา", () => {
+test("The Blinder: เลือกจุดในระยะยิง · ศัตรูในวงรัศมี 4 มองไม่เห็นไจกะ 2 เทิร์น · ไม่ทิ้งการ์ด · ไม่จบตา เดินใหม่เต็มระยะ", () => {
   const { p, t: b } = setup();
   load("blinder");
   assert.deepEqual(action.rangeOf(p), [1, 0], "ตีปกติไม่ได้ระหว่างบรรจุ");
@@ -239,6 +262,9 @@ test("The Blinder: เลือกจุดในระยะยิง · ศั
   assert.equal(p.cards.length, cards);
   assert.ok(clips.includes(ck.CUT.blinder_shoot));
   assert.ok(clips.includes(ck.CUT.blinder_hit));
+  assert.ok(!p.didAttackRound, "ยิงต่อได้");
+  assert.equal(engine.action.locked, false, "เดินต่อได้");
+  assert.equal(engine.action.moved, false, "นับระยะเดินใหม่");
   // นอกระยะยิงเลือกไม่ได้
   const s2 = setup();
   engine.useSkill("a", "secondary", [], { form: "blinder" });
@@ -288,6 +314,23 @@ test("The Slugger: ผลักไปสุดระยะยิง", (t) => {
   engine.attackTarget("a", "b");
   for (let i = 0; i < 60; i++) t.mock.timers.tick(1000);
   assert.deepEqual(b.pos, { x: 10, y: 6 }, "ห่าง 4 = สุดระยะ");
+});
+
+test("The Slugger ยิงเพื่อน: ผลักไปสุดระยะยิง ไม่มีดาเมจ", (t) => {
+  t.mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
+  const { p, t: b } = setup();
+  b.pos = { x: 8, y: 6 };
+  const hp = b.hp, ar = b.armor;
+  load("slugger");
+  engine.setGameMode("duo");
+  p.teamId = "T"; b.teamId = "T";
+  assert.equal(ck.strikesAllies(p), true);
+  assert.equal(engine.attackTarget("a", "b"), true);
+  for (let i = 0; i < 20; i++) t.mock.timers.tick(1000);
+  assert.deepEqual(b.pos, { x: 10, y: 6 });
+  assert.equal(b.hp, hp); assert.equal(b.armor, ar);
+  assert.equal(p.chaika.loaded, null);
+  delete p.teamId; delete b.teamId;
 });
 
 test("ลบสกิลติดตัว: จ่ายด้วยเลือดไม่ได้ · กระสุนไม่ติดเลือดไหล", (t) => {
@@ -369,4 +412,275 @@ test("กลางคืน: นัดสำรองยังฟรีจริ
   const sp = p.skillPoints;
   load("ripper");
   assert.equal(p.skillPoints, sp, "นัดสำรองไม่เสียแต้มแม้กลางคืน");
+});
+
+// ---------- บัฟ 2026-12-04 ----------
+const runTimers = (t, n = 30) => { for (let i = 0; i < n; i++) t.mock.timers.tick(1000); };
+
+test("The Boiler: ดาเมจ 2", (t) => {
+  t.mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
+  const { t: b } = setup();
+  b.statuses = {};
+  load("boiler");
+  const b0 = b.hp;
+  engine.attackTarget("a", "b");
+  assert.ok(b0 - b.hp >= 2, "ดาเมจ 2 (+ปฏิกิริยา)");
+  assert.equal(ck.BULLETS.boiler.dmg, 2);
+});
+
+test("โหมดอาวุธสังหารเทพ: ต้องตั้งปืน · 3 แต้ม · ระยะสุดแผนที่ · ปิด = คูลดาวน์ 3 เทิร์น · คลิปครั้งแรกของเกม · ลุกจากตั้งปืน = ปิด", () => {
+  const { p } = setup();
+  assert.equal(ck.charAction(engine, p, "chaika:god"), false, "ต้องตั้งปืนก่อน");
+  assert.ok(!ck.hudActions(engine, p).some((x) => x.key === "chaika:god"), "ปุ่มโผล่เฉพาะตอนตั้งปืน");
+  engine.useSkill("a", "basic");
+  clips.length = 0;
+  assert.ok(ck.hudActions(engine, p).some((x) => x.key === "chaika:god"));
+  assert.equal(ck.charAction(engine, p, "chaika:god"), true);
+  assert.equal(p.skillPoints, 5, "3 แต้ม");
+  assert.deepEqual(clips, [ck.CUT.god]);
+  assert.deepEqual(action.rangeOf(p), [1, 99]);
+  // กระสุนเทพ: สร้างฟรี บรรจุได้เฉพาะในโหมด
+  const hp = p.hp, ar = p.armor;
+  engine.useSkill("a", "ultimate", [], { form: "annihilator" });
+  assert.equal(p.chaika.crate.annihilator, true);
+  assert.equal(p.hp, hp); assert.equal(p.armor, ar, "สร้างกระสุนเทพไม่เสียอะไร");
+  load("annihilator");
+  assert.equal(p.chaika.loaded.k, "annihilator");
+  assert.deepEqual(action.strikeRay(p), { len: 99, width: 3, diag: true });
+  // ปิดโหมด = กระสุนเทพกลับลัง + คูลดาวน์ 3 เทิร์น · ปิดไม่เสียแต้ม
+  const sp = p.skillPoints;
+  assert.equal(ck.charAction(engine, p, "chaika:god"), true);
+  assert.equal(p.chaika.god, null);
+  assert.equal(p.skillPoints, sp);
+  assert.equal(p.chaika.loaded, null);
+  assert.equal(p.chaika.crate.annihilator, true);
+  for (let i = 0; i < 3; i++) { nextRound(); assert.equal(ck.charAction(engine, p, "chaika:god"), false, `คูลดาวน์ (${i + 1})`); }
+  nextRound();
+  p.skillPoints = 8;
+  clips.length = 0;
+  assert.equal(ck.charAction(engine, p, "chaika:god"), true, "ครบคูลดาวน์");
+  assert.deepEqual(clips, [], "คลิปเปลี่ยนโหมดครั้งเดียวต่อเกม");
+  engine.useSkill("a", "basic"); // ลุกจากตั้งปืน
+  assert.equal(p.chaika.god, null);
+  assert.ok(p.chaika.godReady > engine.roundNumber);
+});
+
+test("โหมดเทพ: แต้มไม่พอจ่ายด้วยเกราะ/เลือดได้ (สกิลติดตัว)", () => {
+  const { p } = setup({ points: 1 });
+  engine.useSkill("a", "basic");
+  p.armor = 5;
+  assert.equal(ck.charAction(engine, p, "chaika:god"), true);
+  assert.equal(p.skillPoints, 0);
+  assert.equal(p.armor, 3);
+});
+
+test("The Annihilator: คลื่นกว้าง 3 สุดแผนที่ · สายฟ้าแล้วไฟ · ยิงแล้วไจกะเสีย 3 (ตายได้ → คลิป death)", (t) => {
+  t.mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
+  const { p, t: b, u } = setup({ points: 8 });
+  b.statuses = {};
+  b.pos = { x: 13, y: 6 }; u.pos = { x: 11, y: 7 }; // คนข้างแนว (กว้าง 3)
+  engine.useSkill("a", "basic");
+  ck.charAction(engine, p, "chaika:god");
+  engine.useSkill("a", "ultimate", [], { form: "annihilator" });
+  nextRound(); p.skillPoints = 8;
+  load("annihilator");
+  p.armor = 0; p.hp = 3;
+  const u0 = u.hp;
+  // คิวคลิปจริง: ลำดับต้องเป็น คลิป death เล่นจบ → แล้วค่อยตาย (หมากระเบิด/เสียงตาย) — ผู้ใช้ 2026-12-04
+  match.cutsceneQueue.length = 0;
+  const stub = engine.queueCutscene;
+  engine.queueCutscene = realQueue;
+  const seen = [];
+  const view = require("../../server/view");
+  const realEmit = view.emitBoardFx;
+  view.emitBoardFx = (ev, payload) => { if (ev === "elemReact" || (ev === "chaikaFx" && payload && payload.kind === "recoil")) seen.push(ev === "elemReact" ? "react" : "recoil"); return realEmit(ev, payload); };
+  try {
+    assert.equal(engine.attackTarget("a", "b"), true);
+    assert.ok(u.hp < u0, "คนข้างแนวโดน");
+    for (let i = 0; i < 240 && p.alive; i++) {
+      t.mock.timers.tick(250);
+      const v = match.cutsceneInfo && engine.gameState === "CUTSCENE" ? match.cutsceneInfo.video.split("/").pop() : null;
+      if (v && seen[seen.length - 1] !== v) seen.push(v);
+      if (v === "death.mp4") assert.equal(p.alive, true, "ระหว่างคลิป death ไจกะยังไม่ตาย");
+    }
+  } finally { engine.queueCutscene = stub; view.emitBoardFx = realEmit; }
+  assert.ok(seen.includes("death.mp4"), `คลิป death เล่น (${seen.join(" → ")})`);
+  // ยิง → คลิป hit → ปฏิกิริยา/เอฟเฟกต์ → คลิป death (ผู้ใช้ 2026-12-04)
+  const iHit = seen.indexOf("annihilator_hit.mp4"), iReact = seen.indexOf("react"), iRecoil = seen.indexOf("recoil"), iDeath = seen.indexOf("death.mp4");
+  assert.ok(iHit >= 0 && iHit < iReact && iReact < iDeath && iRecoil < iDeath, `ลำดับ ${seen.join(" → ")}`);
+  assert.equal(p.alive, false, "แรงสะท้อน 3 ฆ่าได้ (หลังคลิป)");
+});
+
+test("แรงสะท้อนกระสุนเทพที่ไม่ถึงตาย: ลงทันที ไม่มีคลิป death", (t) => {
+  t.mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
+  const { p, t: b } = setup({ points: 8 });
+  b.pos = { x: 13, y: 6 };
+  engine.useSkill("a", "basic");
+  ck.charAction(engine, p, "chaika:god");
+  engine.useSkill("a", "ultimate", [], { form: "annihilator" });
+  nextRound(); p.skillPoints = 8;
+  load("annihilator");
+  p.armor = 2; p.hp = 10;
+  clips.length = 0;
+  const realDeal = engine.dealMixed, self = [];
+  engine.dealMixed = (q, n, ...r) => { if (q === p) self.push(n); return realDeal(q, n, ...r); };
+  try { engine.attackTarget("a", "b"); runTimers(t); } finally { engine.dealMixed = realDeal; }
+  assert.deepEqual(self, [3], "แรงสะท้อน 3 ลงครั้งเดียว");
+  assert.equal(p.alive, true);
+  assert.ok(!clips.includes(ck.CUT.death));
+  assert.equal(p.chaika.recoilPending, null);
+});
+
+test("The Breaker: ไม่มีดาเมจ · ทลายเกราะทั้งหมด · ติดน้ำแข็ง · พื้นตามแนวเป็นน้ำแข็ง", (t) => {
+  t.mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
+  const { p, t: b } = setup();
+  b.statuses = {}; b.armor = 4; b.hp = 20;
+  load("breaker");
+  engine.attackTarget("a", "b");
+  assert.equal(b.armor, 0);
+  assert.equal(b.hp, 20, "ไม่มีดาเมจ");
+  assert.ok(b.statuses.elIce > 0, "คราบน้ำแข็ง");
+  runTimers(t);
+  const Board = require("../../server/board");
+  assert.ok(Board.isIce(engine.boardMap(), 7, 6) || Board.isIce(engine.boardMap(), 8, 6), "พื้นตามแนวเป็นน้ำแข็ง");
+});
+
+test("The Burner: ไม่มีดาเมจ · แนว 8×3 · ไฟ · ลุกไหม้ 4", (t) => {
+  t.mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
+  const { p, t: b, u } = setup();
+  b.statuses = {}; u.statuses = {};
+  b.pos = { x: 12, y: 6 }; u.pos = { x: 10, y: 7 };
+  load("burner");
+  assert.deepEqual(action.strikeRay(p), { len: 8, width: 3, diag: false });
+  const b0 = b.hp;
+  assert.equal(engine.attackTarget("a", "b"), true);
+  assert.equal(b.hp, b0);
+  assert.ok(b.statuses.hburn >= 1 && u.statuses.hburn >= 1);
+  assert.ok(b.statuses.elFire > 0);
+});
+
+test("The Tense Air: ดาเมจตีปกติ · ไจกะถอยออกจากเป้า 4 ช่อง", (t) => {
+  t.mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
+  const { p, t: b } = setup();
+  b.pos = { x: 8, y: 6 };
+  load("tenseair");
+  const b0 = b.hp;
+  engine.attackTarget("a", "b");
+  assert.equal(b.hp, b0 - 1);
+  runTimers(t);
+  assert.deepEqual(p.pos, { x: 2, y: 6 });
+});
+
+test("The Silencer: ทุกคนในวง + ไจกะ — ความเสียหายเทิร์นนี้ไปลงต้นเทิร์นหน้า · ไม่จบตา", () => {
+  const { p, t: b } = setup();
+  load("silencer");
+  assert.equal(ck.charAction(engine, p, "chaika:fire", { tile: { x: 9, y: 6 } }), true);
+  runFlow();
+  assert.ok(b.statuses.chaikaDelay > 0 && p.statuses.chaikaDelay > 0);
+  assert.ok(!p.didAttackRound);
+  const hp = b.hp;
+  engine.withEffectSource(p, () => combat.dealMixed(b, 3));
+  assert.equal(b.hp, hp, "หน่วงไว้");
+  engine.endTurn(); engine.clearPhaseTimer();
+  require("../../server/phases/draw").dealRound(); engine.clearPhaseTimer();
+  assert.equal(b.hp, hp - 3, "ลงต้นเทิร์นหน้า");
+});
+
+test("The Concealer: ไจกะ + เพื่อนในวงล่องหน 2 เทิร์น + เยียวยา · ศัตรูไม่ได้", () => {
+  const { p, t: b } = setup();
+  load("concealer");
+  assert.equal(ck.charAction(engine, p, "chaika:fire", { tile: { x: 7, y: 6 } }), true);
+  runFlow();
+  assert.ok(p.statuses.invis >= 2);
+  assert.ok(p.statuses.mend >= 2);
+  assert.ok(!(b.statuses.invis > 0));
+  assert.ok(!p.didAttackRound);
+});
+
+test("The Tornado: ดูดศัตรูในรัศมี 5 เข้าหาจุดกลาง · จบตา", () => {
+  const { p, t: b, u } = setup();
+  b.pos = { x: 9, y: 6 }; u.pos = { x: 9, y: 11 };
+  load("tornado");
+  assert.equal(ck.charAction(engine, p, "chaika:fire", { tile: { x: 8, y: 8 } }), true);
+  runFlow();
+  assert.ok(Math.abs(b.pos.y - 8) + Math.abs(b.pos.x - 8) <= 1, `b เข้าใกล้กลาง (${JSON.stringify(b.pos)})`);
+  assert.ok(Math.abs(u.pos.y - 8) + Math.abs(u.pos.x - 8) <= 1, `u เข้าใกล้กลาง (${JSON.stringify(u.pos)})`);
+  assert.ok(p.didAttackRound);
+});
+
+test("The Buster: ดาเมจ 2 + ลุกไหม้ 1 ในรัศมี 3 · พื้นกองเพลิง · ทิ้งการ์ด", () => {
+  const { p, t: b } = setup();
+  b.statuses = {};
+  load("buster");
+  const cards = p.cards.length, b0 = b.hp;
+  assert.equal(ck.charAction(engine, p, "chaika:fire", { tile: { x: 9, y: 6 } }), true);
+  runFlow();
+  assert.equal(p.cards.length, cards - 1, "ทิ้งการ์ด");
+  assert.ok(b0 - b.hp >= 2);
+  assert.ok(b.statuses.hburn >= 1);
+  assert.ok(engine.ice.flameAt(9, 7));
+  assert.ok(engine.ice.flameAt(12, 6), "ห่าง 3 = ในวง");
+  assert.ok(!engine.ice.flameAt(13, 6), "ห่าง 4 = นอกวง");
+});
+
+test("หลุมดำ: ส่งตัวเลขดาเมจให้ client ทุกต้นเทิร์น (elemField hits)", () => {
+  const { p, t: b } = setup();
+  const Element = require("../../server/element");
+  b.statuses = {};
+  const seen = [];
+  const real = engine.boardFx;
+  engine.boardFx = (ev, payload) => { seen.push({ ev, payload }); };
+  try {
+    engine.withEffectSource(p, () => { Element.apply(b, "light", p); Element.apply(b, "dark", p); });
+    Element.tickFields();
+  } finally { engine.boardFx = real; }
+  const f = seen.find((x) => x.ev === "elemField" && x.payload.kind === "hole");
+  assert.ok(f && f.payload.hits.some((h) => h.id === "b" && h.dmg === 2));
+});
+
+test("ตั้งปืน: กระสุนแนวเล็งรอบทิศ 360° — มุมเฉียงใดก็ได้ โดนทุกคนบนเส้นผ่านเป้า · เกินระยะ 8 (เชบีเชฟ) เล็งไม่ได้", (t) => {
+  t.mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
+  const { p, t: b, u } = setup();
+  b.pos = { x: 8, y: 7 }; u.pos = { x: 12, y: 9 }; // มุม 2:1 จาก (6,6) — เส้นเดียวกัน
+  engine.useSkill("a", "basic");
+  load("ripper");
+  const Board = require("../../server/board");
+  const ray = Board.rayToward(engine.boardMap(), 6, 6, 1, { x: 8, y: 7, size: 1 }, 8, 1, true);
+  assert.ok(ray && ray.tiles.some((q) => q.x === 12 && q.y === 9), "เส้นต่อผ่านไปถึงคนด้านหลัง");
+  assert.equal(Board.rayToward(engine.boardMap(), 6, 6, 1, { x: 15, y: 7, size: 1 }, 8, 1, true), null, "ห่าง 9 เล็งไม่ได้");
+  const b0 = b.hp, u0 = u.hp;
+  assert.equal(engine.attackTarget("a", "b"), true);
+  assert.equal(b.hp, b0 - 3);
+  assert.equal(u.hp, u0 - 3, "คนหลังเป้าบนเส้นโดน");
+});
+
+test("แรงสะท้อนกระสุนเทพถูก Silencer หน่วง แล้วฆ่าไจกะต้นเทิร์นหน้า: คลิป death เล่นก่อน แล้วค่อยตาย", (t) => {
+  t.mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
+  const { p, t: b } = setup({ points: 8 });
+  b.pos = { x: 13, y: 6 };
+  engine.useSkill("a", "basic");
+  ck.charAction(engine, p, "chaika:god");
+  engine.useSkill("a", "ultimate", [], { form: "annihilator" });
+  nextRound(); p.skillPoints = 8;
+  load("annihilator");
+  p.armor = 0; p.hp = 3;
+  p.statuses.chaikaDelay = 1; // ติด Silencer อยู่
+  engine.attackTarget("a", "b");
+  for (let i = 0; i < 120 && !(p.chaikaDelayQ || []).some((e) => e.god); i++) t.mock.timers.tick(250);
+  assert.equal(p.alive, true, "หน่วงไว้ ยังไม่ตาย");
+  assert.ok((p.chaikaDelayQ || []).some((e) => e.god), "แรงสะท้อนอยู่ในคิวหน่วง");
+  engine.endTurn(); engine.clearPhaseTimer();
+  match.cutsceneQueue.length = 0;
+  const stub = engine.queueCutscene;
+  engine.queueCutscene = realQueue;
+  try {
+    require("../../server/phases/draw").dealRound();
+    const v = match.cutsceneInfo && match.cutsceneInfo.video;
+    assert.equal(engine.gameState, "CUTSCENE");
+    assert.ok(v && v.endsWith("death.mp4"), `คลิป death ต้นเทิร์น (${v})`);
+    assert.equal(p.alive, true, "ระหว่างคลิป death ยังไม่ตาย");
+    assert.ok(p.hp <= 0);
+    for (let i = 0; i < 30 && p.alive; i++) t.mock.timers.tick(1000);
+  } finally { engine.queueCutscene = stub; engine.clearPhaseTimer(); }
+  assert.equal(p.alive, false, "ตายหลังคลิปจบ");
 });
