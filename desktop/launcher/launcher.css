@@ -443,11 +443,9 @@ body.leaving .echo-hero { opacity: 0; }
 .splash { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
   visibility: hidden; opacity: 0; transition: opacity .8s ease, visibility 0s .8s; }
 body[data-screen="boot"] .splash { visibility: visible; opacity: 1; transition: opacity .8s ease; }
-.splash-echo { position: absolute; left: 0; top: 0; height: 100vh; width: auto; /* เต็มความสูงจอ ไม่มีขอบจาง (ผู้ใช้ 2026-12-05) */
+.splash-echo { position: absolute; right: 0; top: 0; height: 100vh; width: auto; /* ชิดขวา เต็มความสูงจอ ไม่มีขอบจาง (ผู้ใช้ 2026-12-05) · ขอบผมที่ภาพตัดตรง = ขอบจอขวาพอดี */
   transform-origin: 50% 50%; transform: scaleY(-1);
   filter: drop-shadow(0 10px 26px rgba(28, 63, 110, 0.16)); animation: splashFloat 6s ease-in-out infinite alternate; }
 :root[data-ui="dark"] .splash-echo { filter: drop-shadow(0 0 26px rgba(48, 168, 220, 0.25)); }
 @keyframes splashFloat { from { transform: scaleY(-1) rotate(-.6deg) translateY(0); } to { transform: scaleY(-1) rotate(.6deg) translateY(1vh); } } /* กลับหัวแบบพลิกบน-ล่าง = หันหน้าออกจากลูกโลก · รอยตัดอกชิดขอบบนจอ — ผู้ใช้ 2026-12-05 */
 @media (prefers-reduced-motion: reduce) { .splash-echo { animation: none; } }
-/* ป้ายเวอร์ชันมุมขวาล่าง — มุมซ้ายล่างเป็นที่ของเจ้าหญิง Echo (จอแตะเพื่อเริ่ม) */
-.foot { left: auto; right: 52px; }
