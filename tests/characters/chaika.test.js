@@ -316,6 +316,33 @@ test("The Slugger: ผลักไปสุดระยะยิง", (t) => {
   assert.deepEqual(b.pos, { x: 10, y: 6 }, "ห่าง 4 = สุดระยะ");
 });
 
+test("The Slugger ตั้งปืน: ผลักถึงขอบระยะ 8 แบบเล็ง 360° (เชบีเชฟ) (ผู้ใช้ 2026-12-04)", (t) => {
+  t.mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
+  const { p, t: b } = setup();
+  p.pos = { x: 2, y: 6 }; b.pos = { x: 5, y: 8 }; // ทแยง: เชบีเชฟ 3 (แมนฮัตตัน 5)
+  engine.useSkill("a", "basic");
+  load("slugger");
+  assert.equal(engine.attackTarget("a", "b"), true);
+  for (let i = 0; i < 60; i++) t.mock.timers.tick(1000);
+  assert.deepEqual(b.pos, { x: 10, y: 8 }, "8 − 3 = ผลัก 5 ตามแกนหลัก");
+});
+
+test("The Slugger โหมดเทพ: ไม่ตัดที่ 12 − ระยะ (เดิมไถลแค่ 7) — ไถลจนชนขอบแผนที่ (ผู้ใช้ 2026-12-04)", (t) => {
+  t.mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
+  const { p, t: b } = setup();
+  engine.useSkill("a", "basic");
+  assert.equal(ck.charAction(engine, p, "chaika:god"), true);
+  nextRound(); p.skillPoints = 8;
+  const map = engine.boardMap();
+  b.pos = { x: 1, y: 6 }; p.pos = { x: 0, y: 6 };
+  for (let x = 2; x < map.cols; x++) { delete map.terrain[`${x},6`]; if (map.special) delete map.special[`${x},6`]; }
+  for (const o of Object.values(engine.players)) if (o !== p && o !== b && o.pos && o.pos.y === 6) o.pos = { x: o.pos.x, y: 0 };
+  load("slugger");
+  assert.equal(engine.attackTarget("a", "b"), true);
+  for (let i = 0; i < 60; i++) { runFlow(); t.mock.timers.tick(1000); }
+  assert.equal(b.pos ? b.pos.x : null, map.cols - 1, "ไถลถึงขอบแผนที่");
+});
+
 test("The Slugger ยิงเพื่อน: ผลักไปสุดระยะยิง ไม่มีดาเมจ", (t) => {
   t.mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
   const { p, t: b } = setup();
@@ -569,6 +596,33 @@ test("The Tense Air: ดาเมจตีปกติ · ไจกะถอย�
   assert.equal(b.hp, b0 - 1);
   runTimers(t);
   assert.deepEqual(p.pos, { x: 2, y: 6 });
+});
+
+test("The Tense Air ตั้งปืน = 8 − ระยะ (เชบีเชฟ) · โหมดเทพ = ถอยสุดทาง (ผู้ใช้ 2026-12-04)", (t) => {
+  t.mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
+  const { p, t: b } = setup();
+  p.pos = { x: 10, y: 6 }; b.pos = { x: 12, y: 7 }; // เชบีเชฟ 2 → ถอย 6
+  engine.useSkill("a", "basic");
+  load("tenseair");
+  assert.equal(engine.attackTarget("a", "b"), true);
+  for (let i = 0; i < 60; i++) { runFlow(); t.mock.timers.tick(1000); }
+  assert.deepEqual(p.pos, { x: 4, y: 6 });
+});
+
+test("The Tense Air โหมดเทพ: ถอยจนชนขอบแผนที่", (t) => {
+  t.mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
+  const { p, t: b } = setup();
+  engine.useSkill("a", "basic");
+  assert.equal(ck.charAction(engine, p, "chaika:god"), true);
+  nextRound(); p.skillPoints = 8;
+  const map = engine.boardMap();
+  p.pos = { x: 12, y: 6 }; b.pos = { x: 13, y: 6 };
+  for (let x = 0; x < 12; x++) { delete map.terrain[`${x},6`]; if (map.special) delete map.special[`${x},6`]; }
+  for (const o of Object.values(engine.players)) if (o !== p && o !== b && o.pos && o.pos.y === 6) o.pos = { x: o.pos.x, y: 0 };
+  load("tenseair");
+  assert.equal(engine.attackTarget("a", "b"), true);
+  for (let i = 0; i < 60; i++) { runFlow(); t.mock.timers.tick(1000); }
+  assert.deepEqual(p.pos, { x: 0, y: 6 });
 });
 
 test("The Silencer: ทุกคนในวง + ไจกะ — ความเสียหายเทิร์นนี้ไปลงต้นเทิร์นหน้า · ไม่จบตา", () => {
