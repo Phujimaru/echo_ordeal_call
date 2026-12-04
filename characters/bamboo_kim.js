@@ -2,12 +2,13 @@
 //  Bamboo-hatted Kim — unique · id "bamboo_kim" (สเปกผู้ใช้ 2026-12-03 · GRID_PLAN §7.47)
 //  พลังชีวิต 13 / เกราะ 2 / แต้มสกิล 0/8 / พลังโจมตีพื้นฐาน 2 · มนุษย์ · กายภาพ · ธาตุปกติ
 //
-//  Poise 0–50 (p.kim.poise): คริ 1%/หน่วย ทั้งตีปกติและสกิล (ผู้ใช้ 2026-12-03) · ไม่หายเมื่อติดคริ
+//  Poise 0–50 (p.kim.poise): คริ 2%/หน่วย ทั้งตีปกติและสกิล (ผู้ใช้ 2026-12-04 · Poise 50 = คริ 100%) · ไม่หายเมื่อติดคริ
 //  ทอยลูกเต๋าแข่ง (clash): Kim d20 (+3 ระหว่างเหรียญหงายหัว · ท่าไม้ตาย −1 ทุก Poise 2) vs เป้า d20 · เสมอทอยใหม่
 //
 //  ติดตัว 1 วิชาดาบแห่งมาตุภูมิ: ต้นเทิร์น Poise +2 (+1 ทุกครั้งที่ใช้สกิลพื้นฐานครบ 2 ครั้ง · สูงสุด 8/เทิร์น)
 //    · ดูดเลือด 50% ของความเสียหายที่ทำ (ปัดขึ้น — นับต่อการกระทำ engine.cmdSeq)
-//    · เหลือศัตรูคนเดียว: พลังโจมตี +1 · คริติด = 10% ดาเมจ +1 · ทุก 4 เทิร์น Poise −4–16 · สกิลรอง −1 แต้ม · เพลงบอส
+//    · ทุก 2 เทิร์น (ตลอดเกม · นับต้นเทิร์นของ Kim: ครั้งที่ 2, 4, 6…) Poise −4–10 สุ่ม (ผู้ใช้ 2026-12-04)
+//    · เหลือศัตรูคนเดียว: พลังโจมตี +1 · คริติด = 10% ดาเมจ +1 · สกิลรอง −1 แต้ม · เพลงบอส
 //  ติดตัว 2 Yield My Flesh to Claim Their Bones (ครั้งเดียวต่อเกม — ผู้ใช้ 2026-12-03):
 //    HP ถึง 0 = ยกเลิกดาเมจก้อนนั้น (คืนเลือด/เกราะก่อนโดน) + HP ไม่ต่ำกว่า 1 ตลอดเทิร์นนี้
 //    · Poise ≥ 30 = เทิร์นถัดไปรับการ์ดไม่ได้ แต่เดินลำดับแรก (orderFirst + blocksTakeCard)
@@ -53,8 +54,9 @@ const BEAT = { dice: 0.75, swing: 0.32 };
 const MUSIC = "kim_theme";
 
 const HP = 13, ARMOR = 2, ATK = 2;
-const POISE = { max: 50, gainStart: 2, gainMax: 8, perBasic: 2, critPerUnit: 1 };
-const LAST = { atk: 1, critBonusPct: 10, every: 4, drainMin: 4, drainMax: 16, secondaryCut: 1 };
+const POISE = { max: 50, gainStart: 2, gainMax: 8, perBasic: 2, critPerUnit: 2 };
+const LAST = { atk: 1, critBonusPct: 10, secondaryCut: 1 };
+const DRAIN = { every: 2, min: 4, max: 10 };
 const YIELD = { poise: 30 };
 const COIN = { dice: 3, sp: 1, armor: 1, poise: 3 };
 const DASH = { len: 4, stepMs: 70 };
@@ -85,7 +87,7 @@ const fresh = () => ({
   stance: null, clash: null, counterQ: null, flowQueued: false,
   mark: null, markRoll: null,
   yieldUsed: false, floorRound: -1, firstRound: -1, freeUlt: false, snap: null,
-  ls: null, lastSince: null, lastAt: 0,
+  ls: null, ticks: 0, lastAt: 0,
 });
 function st(p) { return p.kim || (p.kim = fresh()); }
 
@@ -172,7 +174,7 @@ function enemiesLeft(engine, p) {
 }
 function lastStand(engine, p) { return isMe(p) && p.alive && passiveOn(p) && enemiesLeft(engine, p) === 1; }
 
-// ---------- คริของ Kim (Poise 1%/หน่วย + คริสนาม) ----------
+// ---------- คริของ Kim (Poise 2%/หน่วย + คริสนาม) ----------
 function critPctOf(engine, p) { return st(p).poise * POISE.critPerUnit + (engine.critBonusFor ? engine.critBonusFor(p) : 0); }
 function rollCrit(engine, p) { return Math.random() * 100 < critPctOf(engine, p); }
 // เหลือศัตรูคนเดียว: คริติด = 10% ดาเมจ +1 (ลงเพิ่มหลังผล)
@@ -368,7 +370,7 @@ function pub(engine, p) {
 
 module.exports = {
   id: ID,
-  IMG, SFX, MUSIC, DICE, POISE, LAST, YIELD, COIN, FORMS, OVER, ULT, CELLS_5X5,
+  IMG, SFX, MUSIC, DICE, POISE, LAST, DRAIN, YIELD, COIN, FORMS, OVER, ULT, CELLS_5X5,
   isMe, clash, poiseGain, lastStand,
 
   resetCombat(p) { p.kim = isMe(p) ? fresh() : null; },
@@ -379,20 +381,19 @@ module.exports = {
   critPct(p) { return isMe(p) ? st(p).poise * POISE.critPerUnit : 0; },
   attackSound(p) { return isMe(p) ? SFX.attack : undefined; },
 
-  // ---------- ต้นเทิร์น: เหรียญเริ่มเกม · Poise · เหลือศัตรูคนเดียว ----------
+  // ---------- ต้นเทิร์น: เหรียญเริ่มเกม · Poise +N · ทุก 2 เทิร์น Poise −4–10 ----------
+  //  นับต้นเทิร์นของ Kim เอง (s.ticks) ไม่ใช่เลขเทิร์นของแมตช์ — Echo สวมร่างกลางเกม/ฟื้นใน Eos เริ่มนับใหม่
   onRoundStartTick(engine, p) {
     if (!isMe(p) || !p.alive) return;
-    const s = st(p), r = engine.roundNumber;
+    const s = st(p);
     if (!passiveOn(p)) return;
     if (s.coinPending) { s.coinPending = false; coinEffect(engine, p); }
     addPoise(engine, p, poiseGain(p), "วิชาดาบแห่งมาตุภูมิ");
-    if (lastStand(engine, p)) {
-      if (s.lastSince == null) s.lastSince = r;
-      else if ((r - s.lastSince) % LAST.every === 0) {
-        const n = LAST.drainMin + Math.floor(Math.random() * (LAST.drainMax - LAST.drainMin + 1));
-        addPoise(engine, p, -n, "วิชาดาบแห่งมาตุภูมิ");
-      }
-    } else s.lastSince = null;
+    s.ticks = (s.ticks || 0) + 1;
+    if (s.ticks % DRAIN.every === 0) {
+      const n = DRAIN.min + Math.floor(Math.random() * (DRAIN.max - DRAIN.min + 1));
+      addPoise(engine, p, -n, "วิชาดาบแห่งมาตุภูมิ");
+    }
   },
   onActorStart(engine, p) {
     if (!isMe(p)) return;
