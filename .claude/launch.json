@@ -13,20 +13,6 @@
       "port": 5173
     },
     {
-      "name": "client-valentine",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": [
-        "--prefix",
-        "client",
-        "run",
-        "dev"
-      ],
-      "port": 5173,
-      "env": {
-        "ECHO_SERVER_PORT": "3005"
-      }
-    },
-    {
       "name": "plans",
       "runtimeExecutable": "python",
       "runtimeArgs": [
@@ -59,21 +45,6 @@
       }
     },
     {
-      "name": "server-valentine",
-      "runtimeExecutable": "node",
-      "runtimeArgs": [
-        "server.js"
-      ],
-      "port": 3005,
-      "env": {
-        "ECHO_DEV_START_ROUND": "3",
-        "ECHO_DEV_ACTION_TIME": "600",
-        "JOURNEY_START_SECONDS": "0",
-        "ECHO_DEV_RICH": "1",
-        "PORT": "3005"
-      }
-    },
-    {
       "name": "server-diego",
       "runtimeExecutable": "node",
       "runtimeArgs": [
@@ -102,38 +73,6 @@
       }
     },
     {
-      "name": "server-ryougi",
-      "runtimeExecutable": "node",
-      "runtimeArgs": [
-        "server.js"
-      ],
-      "port": 3009,
-      "env": {
-        "PORT": "3009",
-        "ECHO_DEV_RICH": "1",
-        "ECHO_DEV_ACTION_TIME": "600",
-        "JOURNEY_START_SECONDS": "0"
-      }
-    },
-    {
-      "name": "client-ryougi",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": [
-        "--prefix",
-        "client",
-        "run",
-        "dev",
-        "--",
-        "--port",
-        "5179",
-        "--strictPort"
-      ],
-      "port": 5179,
-      "env": {
-        "ECHO_SERVER_PORT": "3009"
-      }
-    },
-    {
       "name": "client-celine",
       "runtimeExecutable": "npm",
       "runtimeArgs": [
@@ -145,127 +84,6 @@
       "port": 5173,
       "env": {
         "ECHO_SERVER_PORT": "3007"
-      }
-    },
-    {
-      "name": "server-emiya",
-      "runtimeExecutable": "node",
-      "runtimeArgs": [
-        "server.js"
-      ],
-      "port": 3011,
-      "env": {
-        "PORT": "3011",
-        "ECHO_DEV_RICH": "1",
-        "ECHO_DEV_ACTION_TIME": "600",
-        "JOURNEY_START_SECONDS": "0",
-        "ECHO_DEV_EMIYA_CAP": "16"
-      }
-    },
-    {
-      "name": "client-emiya",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": [
-        "--prefix",
-        "client",
-        "run",
-        "dev",
-        "--",
-        "--port",
-        "5181",
-        "--strictPort"
-      ],
-      "port": 5181,
-      "env": {
-        "ECHO_SERVER_PORT": "3011"
-      }
-    },
-    {
-      "name": "server-banagher",
-      "runtimeExecutable": "node",
-      "runtimeArgs": [
-        "server.js"
-      ],
-      "port": 3013,
-      "env": {
-        "PORT": "3013",
-        "ECHO_DEV_RICH": "1",
-        "ECHO_DEV_ACTION_TIME": "600",
-        "JOURNEY_START_SECONDS": "0"
-      }
-    },
-    {
-      "name": "client-banagher",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": [
-        "--prefix",
-        "client",
-        "run",
-        "dev",
-        "--",
-        "--port",
-        "5183",
-        "--strictPort"
-      ],
-      "port": 5183,
-      "env": {
-        "ECHO_SERVER_PORT": "3013"
-      }
-    },
-    {
-      "name": "server-colony",
-      "runtimeExecutable": "node",
-      "runtimeArgs": [
-        "server.js"
-      ],
-      "port": 3015,
-      "env": {
-        "PORT": "3015",
-        "ECHO_DEV_ACTION_TIME": "600"
-      }
-    },
-    {
-      "name": "client-colony",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": [
-        "--prefix",
-        "client",
-        "run",
-        "dev",
-        "--",
-        "--port",
-        "5185",
-        "--strictPort"
-      ],
-      "port": 5185,
-      "env": {
-        "ECHO_SERVER_PORT": "3015"
-      }
-    },
-    {
-      "name": "server-colony-r5",
-      "runtimeExecutable": "node",
-      "runtimeArgs": [
-        "server.js"
-      ],
-      "port": 3015,
-      "env": {
-        "PORT": "3015",
-        "ECHO_DEV_ACTION_TIME": "600",
-        "ECHO_DEV_START_ROUND": "5"
-      }
-    },
-    {
-      "name": "server-colony-r23",
-      "runtimeExecutable": "node",
-      "runtimeArgs": [
-        "server.js"
-      ],
-      "port": 3015,
-      "env": {
-        "PORT": "3015",
-        "ECHO_DEV_ACTION_TIME": "600",
-        "ECHO_DEV_START_ROUND": "23"
       }
     },
     {
@@ -299,36 +117,6 @@
       "port": 5182,
       "env": {
         "ECHO_SERVER_PORT": "3012"
-      }
-    },
-    {
-      "name": "server-moon",
-      "runtimeExecutable": "node",
-      "runtimeArgs": [
-        "server.js"
-      ],
-      "port": 3014,
-      "env": {
-        "PORT": "3014",
-        "ECHO_DEV_ACTION_TIME": "600"
-      }
-    },
-    {
-      "name": "client-moon",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": [
-        "--prefix",
-        "client",
-        "run",
-        "dev",
-        "--",
-        "--port",
-        "5184",
-        "--strictPort"
-      ],
-      "port": 5184,
-      "env": {
-        "ECHO_SERVER_PORT": "3014"
       }
     },
     {
@@ -547,38 +335,6 @@
       }
     },
     {
-      "name": "server-zect",
-      "runtimeExecutable": "node",
-      "runtimeArgs": [
-        "server.js"
-      ],
-      "port": 3029,
-      "env": {
-        "PORT": "3029",
-        "ECHO_DEV_ACTION_TIME": "120",
-        "ECHO_DEV_RICH": "1",
-        "JOURNEY_START_SECONDS": "0"
-      }
-    },
-    {
-      "name": "client-zect",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": [
-        "--prefix",
-        "client",
-        "run",
-        "dev",
-        "--",
-        "--port",
-        "5199",
-        "--strictPort"
-      ],
-      "port": 5199,
-      "env": {
-        "ECHO_SERVER_PORT": "3029"
-      }
-    },
-    {
       "name": "server-ice",
       "runtimeExecutable": "node",
       "runtimeArgs": [
@@ -608,38 +364,6 @@
       "port": 5201,
       "env": {
         "ECHO_SERVER_PORT": "3031"
-      }
-    },
-    {
-      "name": "server-gil",
-      "runtimeExecutable": "node",
-      "runtimeArgs": [
-        "server.js"
-      ],
-      "port": 3033,
-      "env": {
-        "PORT": "3033",
-        "ECHO_DEV_ACTION_TIME": "600",
-        "ECHO_DEV_RICH": "1",
-        "JOURNEY_START_SECONDS": "0"
-      }
-    },
-    {
-      "name": "client-gil",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": [
-        "--prefix",
-        "client",
-        "run",
-        "dev",
-        "--",
-        "--port",
-        "5203",
-        "--strictPort"
-      ],
-      "port": 5203,
-      "env": {
-        "ECHO_SERVER_PORT": "3033"
       }
     },
     {
@@ -875,40 +599,6 @@
       }
     },
     {
-      "name": "server-kiri",
-      "runtimeExecutable": "node",
-      "runtimeArgs": [
-        "server.js"
-      ],
-      "port": 3047,
-      "env": {
-        "PORT": "3047",
-        "ECHO_DEV_ACTION_TIME": "600",
-        "ECHO_DEV_RICH": "1",
-        "JOURNEY_START_SECONDS": "0"
-      }
-    },
-    {
-      "name": "client-kiri",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": [
-        "--prefix",
-        "client",
-        "run",
-        "dev",
-        "--",
-        "--port",
-        "5211",
-        "--strictPort",
-        "--host",
-        "127.0.0.1"
-      ],
-      "port": 5211,
-      "env": {
-        "ECHO_SERVER_PORT": "3047"
-      }
-    },
-    {
       "name": "server-eos-at",
       "runtimeExecutable": "node",
       "runtimeArgs": [
@@ -960,274 +650,6 @@
         "desktop/launcher"
       ],
       "port": 5290
-    },
-    {
-      "name": "client-roadtrip",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": [
-        "--prefix",
-        "client",
-        "run",
-        "dev",
-        "--",
-        "--port",
-        "5241",
-        "--strictPort",
-        "--host",
-        "127.0.0.1"
-      ],
-      "port": 5241,
-      "env": {
-        "ECHO_SERVER_PORT": "3051"
-      }
-    },
-    {
-      "name": "server-roadtrip",
-      "runtimeExecutable": "node",
-      "runtimeArgs": [
-        "server.js"
-      ],
-      "port": 3051,
-      "env": {
-        "PORT": "3051",
-        "ECHO_DEV_ACTION_TIME": "600"
-      }
-    },
-    {
-      "name": "server-roadtrip-fork",
-      "runtimeExecutable": "node",
-      "runtimeArgs": [
-        "server.js"
-      ],
-      "port": 3051,
-      "env": {
-        "PORT": "3051",
-        "ECHO_DEV_ACTION_TIME": "600",
-        "ECHO_DEV_RT_PHASE": "fork"
-      }
-    },
-    {
-      "name": "server-roadtrip-event",
-      "runtimeExecutable": "node",
-      "runtimeArgs": [
-        "server.js"
-      ],
-      "port": 3051,
-      "env": {
-        "PORT": "3051",
-        "ECHO_DEV_ACTION_TIME": "600",
-        "ECHO_DEV_RT_PHASE": "event"
-      }
-    },
-    {
-      "name": "server-roadtrip-stop",
-      "runtimeExecutable": "node",
-      "runtimeArgs": [
-        "server.js"
-      ],
-      "port": 3051,
-      "env": {
-        "PORT": "3051",
-        "ECHO_DEV_ACTION_TIME": "600",
-        "ECHO_DEV_RT_PHASE": "stop",
-        "ECHO_DEV_RICH": "1"
-      }
-    },
-    {
-      "name": "server-roadtrip-motel",
-      "runtimeExecutable": "node",
-      "runtimeArgs": [
-        "server.js"
-      ],
-      "port": 3051,
-      "env": {
-        "PORT": "3051",
-        "ECHO_DEV_ACTION_TIME": "600",
-        "ECHO_DEV_RT_PHASE": "motel"
-      }
-    },
-    {
-      "name": "server-roadtrip-ambush",
-      "runtimeExecutable": "node",
-      "runtimeArgs": [
-        "server.js"
-      ],
-      "port": 3051,
-      "env": {
-        "PORT": "3051",
-        "ECHO_DEV_ACTION_TIME": "600",
-        "ECHO_DEV_RT_PHASE": "ambush"
-      }
-    },
-    {
-      "name": "server-roadtrip-onvan",
-      "runtimeExecutable": "node",
-      "runtimeArgs": [
-        "server.js"
-      ],
-      "port": 3051,
-      "env": {
-        "PORT": "3051",
-        "ECHO_DEV_ACTION_TIME": "600",
-        "ECHO_DEV_RT_PHASE": "onvan"
-      }
-    },
-    {
-      "name": "server-roadtrip-boss",
-      "runtimeExecutable": "node",
-      "runtimeArgs": [
-        "server.js"
-      ],
-      "port": 3051,
-      "env": {
-        "PORT": "3051",
-        "ECHO_DEV_ACTION_TIME": "600",
-        "ECHO_DEV_RT_PHASE": "boss",
-        "ECHO_DEV_RT_KM": "50"
-      }
-    },
-    {
-      "name": "server-roadtrip-far",
-      "runtimeExecutable": "node",
-      "runtimeArgs": [
-        "server.js"
-      ],
-      "port": 3051,
-      "env": {
-        "PORT": "3051",
-        "ECHO_DEV_ACTION_TIME": "600",
-        "ECHO_DEV_RT_KM": "260",
-        "ECHO_DEV_RT_DIFF": "hard"
-      }
-    },
-    {
-      "name": "client-rtboard",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": [
-        "--prefix",
-        "client",
-        "run",
-        "dev",
-        "--",
-        "--port",
-        "5233",
-        "--strictPort",
-        "--host",
-        "127.0.0.1"
-      ],
-      "port": 5233,
-      "env": {
-        "ECHO_SERVER_PORT": "3051"
-      }
-    },
-    {
-      "name": "server-rt-art",
-      "runtimeExecutable": "node",
-      "runtimeArgs": [
-        "server.js"
-      ],
-      "port": 3091,
-      "env": {
-        "PORT": "3091",
-        "ECHO_DEV_ACTION_TIME": "600",
-        "ECHO_DEV_RT_PHASE": "boss",
-        "ECHO_DEV_RT_KM": "50"
-      }
-    },
-    {
-      "name": "client-rt-art",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": [
-        "--prefix",
-        "client",
-        "run",
-        "dev",
-        "--",
-        "--port",
-        "5291",
-        "--strictPort",
-        "--host",
-        "127.0.0.1"
-      ],
-      "port": 5291,
-      "env": {
-        "ECHO_SERVER_PORT": "3091"
-      }
-    },
-    {
-      "name": "server-rtqa",
-      "runtimeExecutable": "node",
-      "runtimeArgs": [
-        "server.js"
-      ],
-      "port": 3063,
-      "env": {
-        "PORT": "3063",
-        "ECHO_DEV_ACTION_TIME": "600",
-        "JOURNEY_START_SECONDS": "0",
-        "ECHO_DEV_RT_PHASE": "stop"
-      }
-    },
-    {
-      "name": "server-rtqa-onvan",
-      "runtimeExecutable": "node",
-      "runtimeArgs": [
-        "server.js"
-      ],
-      "port": 3063,
-      "env": {
-        "PORT": "3063",
-        "ECHO_DEV_ACTION_TIME": "600",
-        "JOURNEY_START_SECONDS": "0",
-        "ECHO_DEV_RT_PHASE": "onvan"
-      }
-    },
-    {
-      "name": "server-rtqa-ambush",
-      "runtimeExecutable": "node",
-      "runtimeArgs": [
-        "server.js"
-      ],
-      "port": 3063,
-      "env": {
-        "PORT": "3063",
-        "ECHO_DEV_ACTION_TIME": "600",
-        "JOURNEY_START_SECONDS": "0",
-        "ECHO_DEV_RT_PHASE": "ambush"
-      }
-    },
-    {
-      "name": "client-rtqa",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": [
-        "--prefix",
-        "client",
-        "run",
-        "dev",
-        "--",
-        "--port",
-        "5263",
-        "--strictPort",
-        "--host",
-        "127.0.0.1"
-      ],
-      "port": 5263,
-      "env": {
-        "ECHO_SERVER_PORT": "3063"
-      }
-    },
-    {
-      "name": "server-roadtrip-over",
-      "runtimeExecutable": "node",
-      "runtimeArgs": [
-        "server.js"
-      ],
-      "port": 3051,
-      "env": {
-        "PORT": "3051",
-        "ECHO_DEV_ACTION_TIME": "600",
-        "ECHO_DEV_RT_PHASE": "over"
-      }
     },
     {
       "name": "server-naru",
@@ -1293,40 +715,6 @@
       "port": 5183,
       "env": {
         "ECHO_SERVER_PORT": "3013"
-      }
-    },
-    {
-      "name": "server-vergil",
-      "runtimeExecutable": "node",
-      "runtimeArgs": [
-        "server.js"
-      ],
-      "port": 3067,
-      "env": {
-        "PORT": "3067",
-        "ECHO_DEV_RICH": "1",
-        "ECHO_DEV_ACTION_TIME": "600",
-        "JOURNEY_START_SECONDS": "0"
-      }
-    },
-    {
-      "name": "client-vergil",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": [
-        "--prefix",
-        "client",
-        "run",
-        "dev",
-        "--",
-        "--port",
-        "5267",
-        "--strictPort",
-        "--host",
-        "127.0.0.1"
-      ],
-      "port": 5267,
-      "env": {
-        "ECHO_SERVER_PORT": "3067"
       }
     },
     {
@@ -1397,41 +785,6 @@
       "port": 5271,
       "env": {
         "ECHO_SERVER_PORT": "3071"
-      }
-    },
-    {
-      "name": "server-kenzo",
-      "runtimeExecutable": "node",
-      "runtimeArgs": [
-        "server.js"
-      ],
-      "port": 3073,
-      "env": {
-        "PORT": "3073",
-        "ECHO_DEV_RICH": "1",
-        "ECHO_DEV_ACTION_TIME": "600",
-        "JOURNEY_START_SECONDS": "0",
-        "NODE_PATH": "C:/Echo/node_modules"
-      }
-    },
-    {
-      "name": "client-kenzo",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": [
-        "--prefix",
-        "client",
-        "run",
-        "dev",
-        "--",
-        "--port",
-        "5273",
-        "--strictPort",
-        "--host",
-        "127.0.0.1"
-      ],
-      "port": 5273,
-      "env": {
-        "ECHO_SERVER_PORT": "3073"
       }
     },
     {
