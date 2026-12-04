@@ -101,6 +101,11 @@ for (const k of KEYS) for (const part of Object.keys(BULLETS[k].clip)) {
   CUT[`${k}_${part}`] = `chaika_${k}_${part}`;
   VIDEO[`${k}_${part}`] = `${DIR}/${k}_${part}.mp4`;
 }
+// เสียงปะทะของกระสุนแต่ละแบบ (ไฟล์เสียงธาตุกลาง effect_sound/element) — ตีปกติใช้ผ่าน attackSound · ปุ่ม HUD ใช้ใน client chaikaFx.js (HUD_SFX)
+const SHOT_SFX = {
+  ripper: "elem_hole_blast", boiler: "elem_vapor", slugger: "elem_blast", commander: "elem_bomb_wind", intruder: "elem_erode",
+  breaker: "elem_bomb_ice", burner: "elem_bomb_fire", tenseair: "elem_swirl", annihilator: "elem_bomb_bolt", meraviglios: "elem_glare",
+};
 const STYLE = {
   ripper: "chaikaRipper", boiler: "chaikaBoiler", slugger: "chaikaSlugger", commander: "chaikaCommander", intruder: "chaikaIntruder",
   breaker: "chaikaBreaker", burner: "chaikaBurner", tenseair: "chaikaTenseAir", annihilator: "chaikaAnnihilator", meraviglios: "chaikaMeraviglios",
@@ -699,7 +704,9 @@ module.exports = {
     const k = loadedKey(p);
     return k ? STYLE[k] || "chaikaShot" : "chaikaShot";
   },
-  attackSound(p) { return loadedKey(p) ? "chaika_mute" : "chaika_shot"; }, // กระสุนมีคลิป = ไม่มีเสียงเอฟเฟกต์
+  // เสียงปะทะตามกระสุน (ผู้ใช้ 2026-12-04: ยิงแล้วไม่มีเสียง) — เล่นตอนฉากยิงบนกระดาน (หลังคลิป shoot · ก่อนคลิป hit)
+  //  ตัวกันเสียงซ้อนคลิปของระบบกลาง (audio.js clipGate) ตัดเสียงทิ้งเองเมื่อคลิป hit เริ่ม · เสียงปล่อยกระสุน (chaika_shot) client เล่นตอนฉากเริ่ม
+  attackSound(p) { const k = loadedKey(p); return k ? SHOT_SFX[k] || "chaika_shot" : "chaika_shot"; },
   // ฉากยิงกระสุน: ซูม 0.48 + กระสุนวิ่งถึงเป้า ~0.5 + ระเบิด → มีคลิป hit = ตัดเข้าคลิปทันทีหลังระเบิด (ผู้ใช้ 2026-12-03 "เว้นนานเกิน")
   //  ไม่มีคลิป hit = รอเอฟเฟกต์จบ (ผลัก Slugger เล่นต่อหลังฉาก) · กระสุนเทพ = คลื่นลำแสงยาว
   attackFxTotal(engine, p) {

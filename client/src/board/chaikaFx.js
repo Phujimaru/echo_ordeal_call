@@ -1275,7 +1275,7 @@ export function chaikaFx(g, e, now, lowQ) {
 
 // เหตุการณ์ socket "chaikaFx" → { fx: [...], sfx: [[ชื่อ, ms]], shake: [ms] } · fx ที่มี delay (ms) = ผู้เรียกเลื่อนเอง
 //  เสียงเฉพาะจังหวะที่ไม่มีคลิป (กฎผู้ใช้ 2026-11-03): ตั้งปืน/บรรจุ/โหมดเทพครั้งที่ server ไม่คิวคลิป (ev.clip = false) · สร้างกระสุน · ปลดขาทราย ·
-//   Slugger ใส่เพื่อน (ไม่มีคลิป) · กระสุนปุ่ม HUD ทุกนัดมีคลิป shoot ก่อน = ไม่มีเสียง · หลังคลิป (น้ำแข็ง/แรงสะท้อน/ดาเมจหน่วง) = ไม่มีเสียง (ไม่มีไฟล์เสียงเฉพาะ)
+//   Slugger ใส่เพื่อน (ไม่มีคลิป) · กระสุนปุ่ม HUD: เสียงยิง+ปะทะช่วงฉากบนกระดานหลังคลิป shoot (HUD_SFX — ผู้ใช้ 2026-12-04) · หลังคลิป (น้ำแข็ง/แรงสะท้อน/ดาเมจหน่วง) = ไม่มีเสียง (ไม่มีไฟล์เสียงเฉพาะ)
 //  ctx.posOf(id) → { x, y, size } | null — ตำแหน่งคนที่โดน (hits เป็น id)
 function okT(t) { return !!t && Number.isFinite(t.x) && Number.isFinite(t.y); }
 const EV_KIND = {
@@ -1284,6 +1284,8 @@ const EV_KIND = {
   silencerHit: "chaikaSilencerHit", concealerHit: "chaikaConcealerHit", tornadoHit: "chaikaTornadoHit", busterHit: "chaikaBusterHit",
   slugAlly: "chaikaSlugAlly", breakerIce: "chaikaBreakerIce", recoil: "chaikaRecoil", godOn: "chaikaGodOn", godOff: "chaikaGodOff", delayBurst: "chaikaDelayBurst",
 };
+const HUD_SFX = { chaikaBlinder: "elem_glare", chaikaLocator: "elem_spread", chaikaSilencer: "elem_fog", chaikaConcealer: "elem_fog", chaikaTornado: "elem_swirl", chaikaBuster: "elem_bomb_fire" };
+const HUD_HIT_P = { chaikaBlinder: 0.32, chaikaLocator: 0.3, chaikaSilencer: 0.3, chaikaConcealer: 0.3, chaikaTornado: 0.28, chaikaBuster: 0.3 }; // = T1 ในฟังก์ชันวาดแต่ละแบบ
 const HIT_KINDS = new Set(["chaikaSilencerHit", "chaikaConcealerHit", "chaikaTornadoHit", "chaikaBusterHit"]);
 const EV_SHAKE = { chaikaBlinder: [700], chaikaLocator: [720], chaikaBuster: [570, 760], chaikaTornado: [620], chaikaSlugAlly: [330], chaikaDelayBurst: [500], chaikaGodOn: [100] };
 export function chaikaEventFx(ev, ctx = {}) {
@@ -1311,6 +1313,9 @@ export function chaikaEventFx(ev, ctx = {}) {
   // ตัวเลขดาเมจหน่วง: useStateDiffFx ขึ้นให้จากเลือด/เกราะที่ลดอยู่แล้ว (กันขึ้นซ้ำ)
   out.shake.push(...(EV_SHAKE[kind] || []));
   if (kind === "chaikaRecoil" && (ev.bullet === "annihilator" || ev.bullet === "meraviglios")) out.shake.push(0);
+  // กระสุนปุ่ม HUD: ฉากบนกระดานมาหลังคลิป shoot จบ → เสียงปล่อยกระสุน + เสียงปะทะตอนกระสุนถึง (ผู้ใช้ 2026-12-04: ยิงแล้วไม่มีเสียง)
+  //  ถ้าคลิป hit ตัดเข้ามา ตัวกันเสียงซ้อนคลิป (audio.js) ตัดเสียงเอง
+  if (HUD_SFX[kind]) { out.sfx.push(["chaika_shot", 0]); out.sfx.push([HUD_SFX[kind], Math.round(CHAIKA_FX_DUR[kind] * HUD_HIT_P[kind])]); }
   if (!ev.clip) {
     if (kind === "chaikaStanceOn") out.sfx.push(["chaika_bipod", 0]);
     else if (kind === "chaikaStanceOff") out.sfx.push(["chaika_bipod_off", 0]);

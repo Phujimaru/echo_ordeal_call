@@ -289,7 +289,7 @@ module.exports = function buildTransforms() {
       const SPECIAL = {
         stance: { img: chaika.IMG.basic, title: "ประจำตำแหน่งกันโดะ", label: "ปล่อยสกิล", noIntro: false },
         god: { img: chaika.IMG.secondaryGod, title: "อาวุธสังหารเทพ", label: "เปลี่ยนโหมด", noIntro: false },
-        death: { img: chaika.IMG.base, title: "ไจกะ ทราบัน", label: "", noIntro: true },
+        death: { img: chaika.IMG.base, title: "", label: "", noIntro: true }, // ไม่มีชื่อบนคลิป (ผู้ใช้ 2026-12-04)
       };
       const sp = SPECIAL[k];
       if (sp) return [chaika.CUT[k], { img: sp.img, video: chaika.VIDEO[k], title: sp.title, label: sp.label, seconds: chaika.CLIP_SEC[k], music: null, afterReveal: false, noIntro: sp.noIntro }];

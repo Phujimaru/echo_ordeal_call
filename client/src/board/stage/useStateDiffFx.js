@@ -270,6 +270,8 @@ export default function useStateDiffFx(ctx) {
       if (style && style.startsWith("ryougi")) ryougiHitAt.current = performance.now() + HIT;
       if (style && style.startsWith("law")) lawHitAt.current = performance.now() + HIT;
       if (rockHit) pushFx([{ kind: "lawRockBreak", tiles: [{ x: spikeT.x, y: spikeT.y }], hold: HIT, dur: HIT + 800, why: "hit" }]);
+      // ไจกะ กระสุนบรรจุ (chaika* ยกเว้นนัดธรรมดา): เสียงปล่อยกระสุนตอนฉากเริ่ม · เสียงปะทะ (byAttackSound) ตามจังหวะปะทะปกติ
+      if (style && style.startsWith("chaika") && style !== "chaikaShot") later(ZOOM_IN, () => playSfx("chaika_shot"));
       if (style) later(ZOOM_IN, () => pushFx([{ kind: style, x: fromPos.x, y: fromPos.y, size: a.bySize || 1, to: { x: tPos.x, y: tPos.y }, toSize: sizeOfP(byId[a.targetId]), color: a.byColor, lane: Array.isArray(a.byLane) ? a.byLane : null, by: a.byId, tid: a.targetId, dodge: !!a.dodge }]));
       // ท่าตีของฮิคารุ (hk*): ปะทะเป็นแสงตามสีร่าง + ทุกคนที่โดนสั่นพร้อมกัน (แทนแสงแตกกลาง)
       const hk = !!style && isHikaruFx(style);
