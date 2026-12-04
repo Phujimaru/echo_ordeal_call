@@ -428,3 +428,20 @@ h2 { font: 600 26px/1.15 var(--f-ui); margin: 0; }
 @media (prefers-reduced-motion: reduce) { .echo-hero { animation: none; } }
 /* จอแคบ: ไม่มีที่ยืน — ซ่อน (เมนูกับลูกโลกสำคัญกว่า) */
 @media (max-aspect-ratio: 4/3) { .echo-hero { display: none; } }
+
+/* ---------- จอแตะเพื่อเริ่ม: เจ้าหญิง Echo นอนหลับมุมขวาล่าง ใกล้จอ (ผู้ใช้ 2026-12-05) ----------
+   ภาพชิดขอบขวา/ล่าง (ตัวล้นขอบ) · อยู่หลังโลโก้/ตัวหนังสือ · หายใจช้าแบบหลับ · แตะแล้วจางไปพร้อมหน้าจอ
+   (ภาพลืมตายังไม่มี — ได้มาแล้วค่อยเพิ่มจังหวะลืมตาตอนแตะ) */
+.echo-sleep { position: fixed; z-index: 0; right: 0; bottom: 0; height: min(50vh, calc((50vw + 30.5vh - 130px) / 2.244)); /* สูงสุด 50vh · จอแคบลง = เล็กลง ให้ปลายผมเริ่มขวาของตัวหนังสือ (ภาพกว้าง:สูง 2.244) */ width: auto; max-width: 100vw;
+  pointer-events: none; user-select: none; transform-origin: 70% 100%;
+  filter: drop-shadow(0 10px 24px rgba(28, 63, 110, 0.14));
+  animation: sleepIn 1.4s ease both, sleepBreath 4.6s ease-in-out 1.4s infinite; }
+#boot .boot { position: relative; z-index: 1; }
+:root[data-ui="dark"] .echo-sleep { filter: drop-shadow(0 0 22px rgba(48, 168, 220, 0.22)); }
+@keyframes sleepIn { from { opacity: 0; transform: translateY(2vh); } }
+@keyframes sleepBreath { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-0.35vh) scaleY(1.006); } }
+@media (prefers-reduced-motion: reduce) { .echo-sleep { animation: none; } }
+/* โลโก้ + แตะเพื่อเริ่ม ใต้ลูกโลกซึ่งย้ายไปค่อนซ้าย (ศูนย์กลางลูกโลก = 50vw − 30.5vh) */
+#boot { justify-content: flex-start; padding-left: max(16px, calc(50vw - 30.5vh - 280px)); }
+#boot .boot { width: 560px; max-width: calc(100vw - 32px); }
+@media (max-aspect-ratio: 4/3) { .echo-sleep { opacity: .35; } }
