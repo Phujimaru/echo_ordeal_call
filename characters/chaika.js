@@ -40,6 +40,17 @@ const BLIND_TURNS = 2, CONCEAL_TURNS = 2, CONCEAL_MEND = 2, DELAY_TURNS = 1;
 const BLEED = 2, SHOCK_TURNS = 1, POISON_TURNS = 2, HEAL_PER = 2, HEAL_MAX = 4;
 const BURNER_BURN = 4, BUSTER_BURN = 1, BUSTER_FLAME = 3;
 const SLUG_MAX = 4, TENSE_BACK = 4, STANCE_HEAL = 1;
+// บัฟ PVE (Eos + Road Trip — server/pveMode.js pveActive · ผู้ใช้สั่ง 2026-12-04 เทียบ Ice Spike): ดาเมจพื้นฐานต่อนัด (บัฟพลังโจมตียังบวกเพิ่ม)
+//  ยิงธรรมดา/Slugger/Tense Air = plain · กระสุนไม่มีดาเมจไม่เปลี่ยน · ดาเมจย้อนกระสุนเทพ (3/5) ไม่เปลี่ยน · PVP ไม่เปลี่ยน
+const PVE_DMG = { plain: 3, ripper: 10, boiler: 8, commander: 8, intruder: 6, buster: 8, annihilator: 20, meraviglios: 30 };
+const PVE_SLUG_MAX = 8;
+const pveOn = () => require("../server/pveMode").pveActive();
+// ดาเมจพื้นฐานของนัด k (null = ยิงธรรมดา)
+function shotDmg(k) {
+  const b = k ? BULLETS[k] : null;
+  if (pveOn()) return k && PVE_DMG[k] != null ? PVE_DMG[k] : PVE_DMG.plain;
+  return b && b.dmg != null ? b.dmg : 1;
+}
 const STANCE_REGEN = 1, GOD_REGEN = 2; // แต้มสกิลฟื้นเพิ่มต่อเทิร์นตอนตั้งปืน / โหมดอาวุธสังหารเทพ (ผู้ใช้ 2026-12-04 · ไม่ซ้อนกัน)
 const LOCATOR_CLEANSE = 2;
 const BLAST_BEAT = 1.4;
@@ -388,7 +399,7 @@ function landBuster(engine, p, tiles) {
   const hits = [];
   engine.withElement("fire", () => {
     for (const t of foes) {
-      const r = engine.skillStrike(p, t, "The Buster", { bonus: BULLETS.buster.dmg - 1 });
+      const r = engine.skillStrike(p, t, "The Buster", { bonus: shotDmg("buster") - 1 });
       hits.push({ id: t.id, dmg: r.dmg || 0, dodge: !!r.dodge });
       if (!r.dodge && t.alive && passiveOn(p)) engine.applyBurn(t, BUSTER_BURN);
     }
@@ -418,7 +429,7 @@ function slugPush(engine, p, ids, { ally = false } = {}) {
     const collide = ctx.events.slice(mark).some((e) => e.kind === "knock" && e.id === t.id && e.collide);
     if (!collide || !t.alive) continue;
     const slid = t.pos ? dist(from, t.pos) : 0;
-    const extra = Math.min(SLUG_MAX, Math.max(1, slid));
+    const extra = Math.min(pveOn() ? PVE_SLUG_MAX : SLUG_MAX, Math.max(1, slid));
     engine.dealMixed(t, extra, false);
     engine.log(`🪨 ${t.name} ชนสิ่งกีดขวาง — เสียเพิ่ม -${extra}`);
     if (t.alive && t.hp <= 0) engine.instantDeath(t);
@@ -556,7 +567,7 @@ function applyRecoil(engine, a, k, { clipDone = false } = {}) {
 }
 
 module.exports = {
-  id: ID, IMG, VIDEO, CUT, BULLETS, KEYS, DESC,
+  id: ID, IMG, VIDEO, CUT, BULLETS, KEYS, DESC, PVE_DMG, PVE_SLUG_MAX, shotDmg,
   CLIP_SEC: Object.fromEntries([...Object.entries(EXTRA_CLIP_SEC), ...KEYS.flatMap((k) => Object.entries(BULLETS[k].clip).map(([part, sec]) => [`${k}_${part}`, sec]))]),
 
   resetCombat(p) { if (isChaika(p)) p.chaika = fresh(); },
@@ -586,8 +597,7 @@ module.exports = {
   },
 
   attackBaseOverride(engine, a) {
-    const k = loadedKey(a);
-    return k && BULLETS[k].dmg != null ? BULLETS[k].dmg : 1;
+    return shotDmg(loadedKey(a));
   },
   // ไม่มีดาเมจ (Breaker / Burner) = 0 ตายตัว ไม่รับบัฟ (ธาตุ/ผลลงใน beforeStrikeHit)
   fixedStrikeDamage(engine, a) {

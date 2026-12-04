@@ -785,3 +785,24 @@ test("แรงสะท้อนกระสุนเทพถูก Silencer �
   } finally { engine.queueCutscene = stub; engine.clearPhaseTimer(); }
   assert.equal(p.alive, false, "ตายหลังคลิปจบ");
 });
+
+test("บัฟ PVE (Eos/Road Trip): ดาเมจต่อนัด ยิงธรรมดา 3 · Ripper 10 · Boiler 8 · Commander 8 · Intruder 6 · Buster 8 · Annihilator 20 · Meraviglios 30 · Slugger ชนสูงสุด 8 (ผู้ใช้ 2026-12-04)", () => {
+  const PVE = require("../../server/pveMode");
+  const real = PVE.pveActive;
+  const { p, t: b } = setup();
+  try {
+    assert.equal(ck.attackBaseOverride(engine, p), 1, "PVP ยิงธรรมดา 1");
+    load("ripper");
+    assert.equal(ck.attackBaseOverride(engine, p), 3, "PVP Ripper 3");
+    PVE.pveActive = () => true;
+    assert.equal(ck.attackBaseOverride(engine, p), 10);
+    const want = { plain: 3, ripper: 10, boiler: 8, commander: 8, intruder: 6, buster: 8, annihilator: 20, meraviglios: 30, slugger: 3, tenseair: 3 };
+    for (const [k, v] of Object.entries(want)) assert.equal(ck.shotDmg(k === "plain" ? null : k), v, k);
+    assert.equal(ck.PVE_SLUG_MAX, 8);
+    // ยิงจริง: Ripper ใน PVE = 10 (เกราะ 0)
+    const hp = b.hp;
+    engine.attackTarget("a", "b");
+    assert.equal(hp - b.hp, 10);
+  } finally { PVE.pveActive = real; }
+});
+
