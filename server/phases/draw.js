@@ -92,6 +92,8 @@ function dealRound() {
 
     // ฮุคต้นเทิร์นของทุกตัวละคร — โอเบรอน: นกจาบยามเช้า (เป้าหมายเสียพลังชีวิต 2 ทะลุเกราะ)
     //  Echo: ราชินีขยายร่าง +1 · คุ้มครอง · ต้านสถานะ 20% · ขนาดตัว · ไรโด ฮิคารุ: กิงกะที่ขยายตัวไม่สำเร็จ ลองใหม่
+    // ค่าต้นเทิร์นก่อนดาเมจต้นเทิร์นใดๆ (ฮุคต้นเทิร์น · ดาเมจหน่วง Silencer · สถานะ DoT) — ไจกะ The Locator คืนเลือด/เกราะเป็นค่านี้
+    p.roundStartHp = p.hp; p.roundStartArmor = p.armor;
     combat.broadcastHook("onRoundStartTick", engine, p);
     if (!p.alive) { skipFallen(p, cardHolder); continue; }
 

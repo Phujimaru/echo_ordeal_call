@@ -677,6 +677,32 @@ test("กระสุนไม่จบตา (Blinder/Locator/Silencer/Conceale
   assert.equal(p.chaika.loaded && p.chaika.loaded.k, "ripper", "บรรจุนัดใหม่ได้");
 });
 
+test("The Locator คืนดาเมจต้นเทิร์นด้วย: ดาเมจหน่วง Silencer + ลุกไหม้ (ผู้ใช้แจ้ง 2026-12-04)", () => {
+  const { p } = setup({ points: 8 });
+  p.hp = 10; p.armor = 5;
+  load("silencer");
+  assert.equal(ck.charAction(engine, p, "chaika:fire", { tile: { x: p.pos.x, y: p.pos.y } }), true);
+  runFlow();
+  assert.ok(p.statuses.chaikaDelay > 0);
+  engine.withEffectSource(engine.players.b, () => combat.dealMixed(p, 4)); // หน่วงไว้
+  assert.equal(p.hp + p.armor, 15);
+  engine.endTurn(); engine.clearPhaseTimer();
+  p.statuses.hburn = 2; // ลุกไหม้ลงต้นเทิร์น
+  require("../../server/phases/draw").dealRound(); engine.clearPhaseTimer();
+  const startVit = p.chaika.roundHp + p.chaika.roundArmor;
+  assert.ok(p.hp + p.armor < startVit, "ต้นเทิร์นเสียทั้งดาเมจหน่วงและลุกไหม้");
+  match.roundNumber++;
+  for (const q of Object.values(engine.players)) q.skillUsedRound = false;
+  require("../cardHelper").stockHands();
+  engine.setActor("a");
+  p.skillPoints = 8;
+  load("locator");
+  assert.equal(ck.charAction(engine, p, "chaika:fire"), true);
+  runFlow();
+  assert.equal(p.hp + p.armor, startVit, "Locator คืนค่าก่อนดาเมจต้นเทิร์น");
+  assert.ok(startVit >= 14, `ค่าต้นเทิร์นจดก่อนดาเมจหน่วงลง (${startVit})`);
+});
+
 test("The Silencer: ทุกคนในวง + ไจกะ — ความเสียหายเทิร์นนี้ไปลงต้นเทิร์นหน้า · ไม่จบตา", () => {
   const { p, t: b } = setup();
   load("silencer");

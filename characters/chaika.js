@@ -915,11 +915,14 @@ module.exports = {
 
   // ---------- จังหวะ ----------
   onRoundStartTick(engine, p) {
+    // ค่าต้นเทิร์นของ The Locator = ก่อนดาเมจต้นเทิร์นทุกอย่าง (draw.js จด roundStartHp ก่อนฮุคนี้) — ดาเมจหน่วง Silencer / สถานะ / ฮุคต้นเทิร์นอื่น
+    //  คืนได้ด้วย (ผู้ใช้แจ้ง 2026-12-04 — เดิมจดหลังดาเมจหน่วงลง)
+    if (isChaika(p)) {
+      const s = st(p);
+      s.roundHp = p.roundStartHp != null ? p.roundStartHp : p.hp;
+      s.roundArmor = p.roundStartArmor != null ? p.roundStartArmor : p.armor;
+    }
     if (p && p.chaikaDelayQ && p.chaikaDelayQ.length) flushDelay(engine, p);
-    if (!isChaika(p)) return;
-    const s = st(p);
-    s.roundHp = p.hp;
-    s.roundArmor = p.armor;
   },
   // ฉากก่อนจบตา: แรงสะท้อนกระสุนเทพที่ถึงตาย — รอบแรกคิวคลิป death · รอบถัดไป (หลังคลิปจบ) ลงดาเมจ → หมากระเบิด + เสียงตาย
   actorOutro(engine, p) {
