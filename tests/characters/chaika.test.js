@@ -631,6 +631,7 @@ test("The Tense Air: ดาเมจตีปกติ · ไจกะถอย�
   assert.equal(b.hp, b0 - 1);
   runTimers(t);
   assert.deepEqual(p.pos, { x: 2, y: 6 });
+  assert.deepEqual(b.pos, { x: 10, y: 6 }, "ผลักเป้าไปสุดระยะยิง 4 (ผู้ใช้ 2026-12-04)");
 });
 
 test("The Tense Air ตั้งปืน = 8 − ระยะ (เชบีเชฟ) · โหมดเทพ = ถอยสุดทาง (ผู้ใช้ 2026-12-04)", (t) => {
@@ -642,6 +643,7 @@ test("The Tense Air ตั้งปืน = 8 − ระยะ (เชบีเ�
   assert.equal(engine.attackTarget("a", "b"), true);
   for (let i = 0; i < 60; i++) { runFlow(); t.mock.timers.tick(1000); }
   assert.deepEqual(p.pos, { x: 4, y: 6 });
+  assert.equal(b.pos.x, engine.boardMap().cols - 1, "เป้าถูกผลัก 6 → ชนขอบแผนที่");
 });
 
 test("The Tense Air โหมดเทพ: ถอยจนชนขอบแผนที่", (t) => {

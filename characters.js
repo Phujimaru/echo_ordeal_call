@@ -2269,7 +2269,7 @@ const CHARACTERS = [
     },
     passive2: {
       name: "กระสุนเวทย์",
-      desc: "ยิงธรรมดา (ไม่มีกระสุน) ฟื้นเลือด 1 · กระสุนยิงแทนตีปกติ · ดาเมจกระสุน + บัฟพลังโจมตี · Ripper 🌑 3 เลือดไหล 2 · Boiler 🔥💧 2 · Slugger 🪨 ผลักสุดระยะยิง (ยิงเพื่อนได้) · Commander 🌪️ 3 กว้าง 3 · Intruder ☠️ 2 ช็อต พิษร้าย ฟื้นเลือด · Breaker 🧊 ทลายเกราะ พื้นน้ำแข็ง · Burner 🔥 แนว 8×3 ลุกไหม้ 4 · Tense Air 💨 ถอยหลังยิง · เลือกจุด: Blinder ✨ · Locator 🎯 · Silencer 🔇 · Concealer 👻 (ไม่จบตา เดินใหม่เต็มระยะ) · Tornado 🌀 ดูดรัศมี 5 · Buster 💥 2 ลุกไหม้ กองเพลิง · โหมดเทพ: Annihilator ⚡ 3 · Meraviglios 🌗 5 (คลื่นกว้าง 3 สุดแผนที่ · ยิงแล้วเสีย 3/5 ตายได้) · PVE: ยิงธรรมดา/Slugger/Tense Air 3 · Ripper 10 · Boiler 8 · Commander 8 · Intruder 6 · Buster 8 · Slugger ชนสูงสุด 8 · Annihilator 20 · Meraviglios 30",
+      desc: "ยิงธรรมดา (ไม่มีกระสุน) ฟื้นเลือด 1 · กระสุนยิงแทนตีปกติ · ดาเมจกระสุน + บัฟพลังโจมตี · Ripper 🌑 3 เลือดไหล 2 · Boiler 🔥💧 2 · Slugger 🪨 ผลักสุดระยะยิง (ยิงเพื่อนได้) · Commander 🌪️ 3 กว้าง 3 · Intruder ☠️ 2 ช็อต พิษร้าย ฟื้นเลือด · Breaker 🧊 ทลายเกราะ พื้นน้ำแข็ง · Burner 🔥 แนว 8×3 ลุกไหม้ 4 · Tense Air 💨 ผลักเป้าสุดระยะยิง + ถอยหลังยิง · เลือกจุด: Blinder ✨ · Locator 🎯 · Silencer 🔇 · Concealer 👻 (ไม่จบตา เดินใหม่เต็มระยะ) · Tornado 🌀 ดูดรัศมี 5 · Buster 💥 2 ลุกไหม้ กองเพลิง · โหมดเทพ: Annihilator ⚡ 3 · Meraviglios 🌗 5 (คลื่นกว้าง 3 สุดแผนที่ · ยิงแล้วเสีย 3/5 ตายได้) · PVE: ยิงธรรมดา/Slugger/Tense Air 3 · Ripper 10 · Boiler 8 · Commander 8 · Intruder 6 · Buster 8 · Slugger ชนสูงสุด 8 · Annihilator 20 · Meraviglios 30",
     },
     basic: {
       name: "ประจำตำแหน่งกันโดะ",
