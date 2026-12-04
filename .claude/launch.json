@@ -1602,6 +1602,55 @@
         "PORT": "3081",
         "ECHO_DEV_ACTION_TIME": "600"
       }
+    },
+    {
+      "name": "server-broken",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "server.js"
+      ],
+      "port": 3097,
+      "env": {
+        "PORT": "3097",
+        "NODE_PATH": "C:/Echo/node_modules"
+      },
+      "autoPort": false
+    },
+    {
+      "name": "client-broken",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "client",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5298",
+        "--strictPort",
+        "--host",
+        "127.0.0.1"
+      ],
+      "port": 5298,
+      "env": {
+        "ECHO_SERVER_PORT": "3097"
+      },
+      "autoPort": false
+    },
+    {
+      "name": "launcher-broken",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "5296",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "desktop"
+      ],
+      "port": 5296,
+      "autoPort": false
     }
   ]
 }
