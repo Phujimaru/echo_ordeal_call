@@ -308,7 +308,7 @@ function makeBackdrop(THREE, uniT, uniDark, rand, dark) {
   });
   const cracks = new THREE.Mesh(cg, crackMat);
   cracks.frustumCulled = false;
-  group.add(cracks);
+  // เส้นแตกร้าวฉากหลัง: ผู้ใช้สั่งเอาออก 2026-12-04 (เหลือรอยฉีก + เศษมิติ) — โค้ดเก็บไว้ ไม่ใส่ลงฉาก
 
   // --- เศษมิติลอย (ชิ้นหลายเหลี่ยม ขยับใน vertex shader = ไม่มีงาน CPU ต่อเฟรม) ---
   const sp = [], sc = [], sl = [], se = [], si = [];
@@ -386,8 +386,7 @@ function makeBackdrop(THREE, uniT, uniDark, rand, dark) {
   lg.setAttribute("aInfo", new THREE.Float32BufferAttribute(li, 2));
   lg.setIndex(lx);
   const leakMesh = new THREE.Mesh(lg, leakMat);
-  leakMesh.frustumCulled = false;
-  group.add(leakMesh);
+  leakMesh.frustumCulled = false; // แสงรั่วต้นรอยร้าว — เอาออกพร้อมเส้นแตกร้าว (2026-12-04)
 
   leakMesh.renderOrder = -12; cracks.renderOrder = -11; shards.renderOrder = -10;
   // รอยฉีก [x, y, กว้าง, สูง, เอียง] (หน่วย: สูงครึ่งจอ = 1) — เลี่ยงหัวข้อมุมซ้ายบน/เมนู launcher ฝั่งซ้ายกลาง
@@ -412,8 +411,8 @@ export function createBrokenGlobe(THREE, { scene, camera, world, spin, globe, te
   const main = DAMAGE[0], c = dirFromLonLat(main[0], main[1]);
   const { list: shards } = makeShards(THREE, tex, dirFromLonLat, main, rand);
   shards.forEach((s) => spin.add(s.mesh));
+  // ลำแสงพุ่งออกจากรู: ผู้ใช้สั่งเอาออก 2026-12-04 — ยังสร้าง (ให้ลำดับสุ่มของชิ้นอื่นเหมือนเดิม) แต่ไม่ใส่ลงฉาก
   const beams = makeBeams(THREE, uniT, uniDark, c, rand, dark);
-  beams.forEach((b) => spin.add(b));
 
   const back = makeBackdrop(THREE, uniT, uniDark, rand, dark);
   back.group.position.z = -60;
