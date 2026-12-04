@@ -6,7 +6,7 @@
 //           กดวัตถุดิบ = ลงหม้อช่องว่างถัดไป · ยาต้องลากลงหม้อ · ครบ 3 = ปรุงทันที · กดช่องหม้อ = เอาออก (ปรับสมดุล 2026-11-24)
 //   เปิดดูได้ช่วงจั่ว/ตาคนอื่น (canAct = false → ดูอย่างเดียว)
 //   กันลากแล้วเบราว์เซอร์ลากข้อความ/ภาพของหน้า (เห็นเป็นภาพจอที่ถูกครอปติดเมาส์): mousedown/dragstart/selectstart ถูกกันทั้งแผ่น
-//   กดของในกระเป๋า = ดื่ม / ให้ (เพื่อนที่ยืนติดกัน) · ? = คู่มือ 3 หน้า · 📖 = หน้าสูตรทันที
+//   กดของในกระเป๋า = ดื่ม (≤4 ครั้ง/เทิร์น · พลังงาน 1) / แบ่งจำนวน (= จัดกระเป๋า ต้อง ✓) / ให้ (เพื่อนที่ยืนติดกัน) · ? = คู่มือ 3 หน้า · 📖 = หน้าสูตรทันที
 //   ✒️ = จดของในหม้อลงกระดาษ (หม้อว่าง = ลบ) · 📜 กระดาษ = ใส่ของตามสูตรที่จดจากกระเป๋าให้เอง (ของขาด = ไอคอนจาง)
 //  จอคอม/แท็บเล็ตเท่านั้น · ไม่มีข้อความอธิบาย (ชื่อ + ตัวเลข + ไอคอน)
 // ============================================================
@@ -50,7 +50,8 @@ export default function OphyPocket({ ophy, me, players, teamMode, canAct, onClos
   const serverSig = sigOf(server);
   const [lay, setLay] = useState(() => clone(server));
   const [pot, setPot] = useState([null, null, null]);
-  const [sel, setSel] = useState(null); // ref ที่กดเลือก (ดื่ม/ให้)
+  const [sel, setSel] = useState(null); // ref ที่กดเลือก (ดื่ม/แบ่ง/ให้)
+  const [splitAt, setSplitAt] = useState({ ref: null, n: 0 }); // แบ่งจำนวน: ช่อง + จำนวนที่จะแยกออก (ช่องอื่น/0 = ปิดแถบแบ่ง)
   const [page, setPage] = useState(0); // คู่มือ 1–3 · 0 = ปิด
   const [drag, setDrag] = useState(null); // { ref, x, y }
   const [hover, setHover] = useState(null); // { name, x, y }
@@ -215,8 +216,28 @@ export default function OphyPocket({ ophy, me, players, teamMode, canAct, onClos
   };
   const potClick = (i) => { if (!pot[i]) return; clickSound(); const n = pot.slice(); n[i] = null; setPot(n); };
 
-  // ดื่ม / ให้
+  // ดื่ม / แบ่ง / ให้
   const selItem = sel ? slotAt(sel) : null;
+  const split = splitAt.ref === sel ? splitAt.n : 0;
+  const setSplit = (n) => setSplitAt({ ref: sel, n });
+  const drinkLeft = ophy.drinkLeft ?? 4;
+  const canDrink = drinkLeft > 0 && (me?.skillPoints || 0) >= (ophy.drinkCost ?? 1);
+  // แบ่งจำนวน: ช่องว่างแรกในแถวเดียวกัน แล้วแถวยาอีกแถว (ผลค้างเป็นการจัดกระเป๋า → ✓ ยืนยัน)
+  const splitDest = (ref) => {
+    const { r } = parse(ref);
+    for (const rr of r === "c" ? ["c", "s"] : ["s", "c"]) { const i = lay[rowKey(rr)].findIndex((x) => !x); if (i >= 0) return `${rr}${i}`; }
+    return null;
+  };
+  const canSplit = !!(sel && selItem && sel[0] !== "m" && selItem.n >= 2 && !sortLocked && !pot.some(Boolean) && splitDest(sel));
+  const doSplit = () => {
+    const to = splitDest(sel);
+    if (!to || split < 1 || split >= selItem.n) return;
+    const next = clone(lay), a = parse(sel), b = parse(to);
+    next[rowKey(a.r)][a.i].n -= split;
+    next[rowKey(b.r)][b.i] = { k: selItem.k, n: split };
+    setLay(next); setSel(null);
+    playSfx("ophy_sort");
+  };
   const mates = useMemo(() => (teamMode && me && me.pos ? (players || []).filter((p) => p.id !== me.id && p.alive && p.pos && !p.summon && p.teamId && p.teamId === me.teamId
     && Math.abs(p.pos.x - me.pos.x) + Math.abs(p.pos.y - me.pos.y) === 1) : []), [players, me, teamMode]);
 
@@ -298,14 +319,27 @@ export default function OphyPocket({ ophy, me, players, teamMode, canAct, onClos
           return (
             <div className="op-pop" style={{ left: (x0 + x1) / 2, top: y0 - 6 }}>
               <span className="op-pop-name">{POTIONS[selItem.k]?.name}</span>
+              {split > 0 ? (
+                <div className="op-pop-row op-split">
+                  <button type="button" className="op-pop-step" disabled={split <= 1} onClick={() => { clickSound(); setSplit(split - 1); }} aria-label="−">−</button>
+                  <b className="op-split-n">{split}<i>/{selItem.n}</i></b>
+                  <button type="button" className="op-pop-step" disabled={split >= selItem.n - 1} onClick={() => { clickSound(); setSplit(split + 1); }} aria-label="+">+</button>
+                  <button type="button" className="op-pop-step ok" onClick={doSplit} aria-label="ยืนยัน">✓</button>
+                  <button type="button" className="op-pop-step no" onClick={() => { clickSound(); setSplit(0); }} aria-label="ยกเลิก">✘</button>
+                </div>
+              ) : (
               <div className="op-pop-row">
-                <button type="button" className="op-pop-btn" onClick={() => { clickSound(); onDrink(sel, selItem.k); setSel(null); }}><img src={potImg(selItem.k)} alt="" />ดื่ม</button>
+                <button type="button" className="op-pop-btn" disabled={!canDrink} onClick={() => { clickSound(); onDrink(sel, selItem.k); setSel(null); }}>
+                  <img src={potImg(selItem.k)} alt="" />ดื่ม<span className="op-pop-badge">{drinkLeft}</span>
+                </button>
+                {canSplit && <button type="button" className="op-pop-btn split" onClick={() => { clickSound(); setSplit(Math.floor(selItem.n / 2)); }}><span className="op-split-ic">✂️</span>แบ่ง</button>}
                 {mates.map((m) => (
                   <button key={m.id} type="button" className="op-pop-btn give" onClick={() => { clickSound(); onGive(sel, m.id); setSel(null); }}>
                     <img src={m.character?.img || m.img} alt="" className="face" />ให้
                   </button>
                 ))}
               </div>
+              )}
             </div>
           );
         })()}

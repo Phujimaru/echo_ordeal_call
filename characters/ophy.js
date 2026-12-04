@@ -18,6 +18,9 @@
 //   · ผิดสูตร = เสียของ 2 ใน 3 (สุ่ม) + ระเบิด 3×3 เสียหาย 1 (รวมตัวเอง) ผลัก 2 ช่อง + จบตาทันที · รีเซ็ตโบนัส
 //  สกิลรอง Lock in (2 · คูลดาวน์ 2): 1 เทิร์น — ถูกเล็ง/โจมตี = โยนยาสวนกลับตามลำดับ (ไม่จำกัดครั้ง · ยาหมด = ไม่โยน)
 //   · ผ่านไปครบโดยไม่เสียหาย = ยาสุ่ม 1 ขวด + วัตถุดิบสุ่ม 3–4 ชิ้น
+//  ปรับสมดุลครั้งที่ 2 (2026-12-04 · เพื่อนผู้ใช้): วัตถุดิบตก 3 · เดินพิเศษเฉพาะตอนยิงยา · ดื่ม ≤4/เทิร์น ครั้งละพลังงาน 1 · แบ่งจำนวน (client = จัดกระเป๋า) ·
+//   ยาซ้อนกองชื่อเดียวกันก่อน · วัตถุดิบชื่อเดียวกันตัน 15 · ฟื้นพลัง 1 ขั้น · ตั้งต้น 0 ขวด · Ophy ไม่ติดภูมิต่ำ · ล่องหน 1 เทิร์น ·
+//   แหล่งวัตถุดิบใหม่ (ดู CARD_MAT / waterFor / onDebuffLanded) · calculated: client ปุ่ม ✘ พักโหมดยิงต่อเนื่อง
 //  ท่าไม้ตาย calculated (0 · คูลดาวน์ 1 · ยิงยา/ใช้สกิลรองไปแล้วใช้ไม่ได้): ตานี้ยิงยาต่อเนื่องได้ — ครั้งแรกฟรี ครั้งต่อไป 2 พลังงาน (ตายตัว)
 //   · client: กดยิงยาครั้งเดียว = โหมดยิงต่อเนื่อง (เลือกช่องต่อได้เลย) · กดอีกที = พัก
 //  ปรับสมดุล 2026-11-24: เปิดกระเป๋าดูได้ช่วงจั่ว/ตาคนอื่น (ปรุง/เรียงเฉพาะตาตัวเอง) · กดวัตถุดิบ = ลงหม้อ ครบ 3 = ปรุงทันที ·
@@ -47,15 +50,19 @@ const CAP = 50;            // ยาจุรวมในกระเป๋า (
 const POT_STACK = 5;       // ยาชื่อเดียวกันซ้อนได้ต่อช่อง
 const MAT_STACK = 15;      // วัตถุดิบชื่อเดียวกันซ้อนได้ต่อช่อง
 const ROW = 6;
-const START_BASE = 5;      // เริ่มเกมพร้อมน้ำยาตั้งต้น 5 ขวด
+const START_BASE = 0;      // เริ่มเกมพร้อมน้ำยาตั้งต้น 0 ขวด (ปรับสมดุลครั้งที่ 2 · 2026-12-04 — เดิม 5)
 const THROW_RANGE = 3;     // ระยะยิงยา (แมนฮัตตันจากขอบตัว)
 const THROW_SIZE = 3;      // วง 3×3
 const DROP_TURNS = 3;      // วัตถุดิบที่ตกอยู่ 3 เทิร์น
 const DROP_ENERGY = 2;     // เก็บวัตถุดิบที่ตก = พลังงาน +2/ชิ้น
 const NODE_COUNT = 3, NODE_RANGE = 5, NODE_TURNS = 2; // ช่องพลังงานธาตุ: ต้นเทิร์นสุ่ม 3 จุดในระยะ 5 · อยู่ 2 เทิร์น (ปรับสมดุล 2026-11-24)
-const REACT_MOVE = 3;      // เดินพิเศษหลังทำปฏิกิริยา
+const REACT_MOVE = 3;      // เดินพิเศษหลังทำปฏิกิริยา (เฉพาะตอนยิงยา — ปรับสมดุลครั้งที่ 2)
+const DROP_COUNT = 3;      // วัตถุดิบตกจากปฏิกิริยา (ปรับสมดุลครั้งที่ 2 — เดิมสุ่ม 2–4)
 const FREE_BREW = 35;      // % ปรุงสำเร็จไม่เสียของ
-const STREAK = 3, STREAK_REGEN = 2;
+const STREAK = 3, STREAK_REGEN = 1; // ฟื้นพลัง 1 ขั้น (ปรับสมดุลครั้งที่ 2 — เดิม 2)
+const DRINK_MAX = 4, DRINK_COST = 1; // ดื่มได้ไม่เกิน 4 ครั้งต่อเทิร์น · ครั้งละพลังงาน 1 (ปรับสมดุลครั้งที่ 2)
+const CRYSTAL_PCT = 45;    // ใช้สกิล/ยิงยา → ผลึกเวท 1 (เดิม 35% 1–2)
+const RED_PER_CRYSTAL = 2; // การ์ดแดงครบ 2 ใบ (สะสมข้ามเทิร์น) = ผลึกเวท 1
 const SORT_CD = 1, LOCK_CD = 2, ULT_CD = 1;
 const CALC_COST = 2;       // calculated: ยิงครั้งที่ 2 ขึ้นไป (ตายตัว)
 const DOT_SHRUG = 40;      // % ไม่ได้รับผลสถานะต่อเทิร์น
@@ -71,7 +78,10 @@ const MATS = {
   spirit: { name: "สสารวิญญาณ", icon: "👻" },
 };
 const MAT_KEYS = Object.keys(MATS);
-const CARD_MAT = { green: "herb", blue: "orb", red: "orb", yellow: "crystal" }; // สีการ์ด → วัตถุดิบ (ใบละ 1)
+// การ์ดที่รับเข้ามือ → วัตถุดิบ (ปรับสมดุลครั้งที่ 2): เขียว สมุนไพร 1–2 · ฟ้า ลูกแก้ว 1–2 · เหลือง ผลึก 1 · แดง ครบ 2 ใบ = ผลึก 1
+const CARD_MAT = { green: ["herb", 1, 2], blue: ["orb", 1, 2], yellow: ["crystal", 1, 1] };
+// น้ำบริสุทธิ์: จบตา (หลังรับการ์ด) ตามแต้มรวมในมือ ≤6 = 0 · 7–15 = 1 · 16–20 = 2 · 21 = 3
+const waterFor = (score) => (score >= 21 ? 3 : score >= 16 ? 2 : score >= 7 ? 1 : 0);
 // สีของน้ำยา (RGB) ตามภาพขวดของเพื่อนผู้ใช้ PT_01–PT_11
 const POTIONS = {
   base: { n: 1, name: "น้ำยาตั้งต้น", icon: "⚗️", el: "water", rgb: "58,120,230" },
@@ -123,7 +133,7 @@ const Board = () => require("../server/board");
 // ---------- สถานะ ----------
 function fresh() {
   const call = Array(ROW).fill(null), store = Array(ROW).fill(null), mats = Array(ROW).fill(null);
-  store[0] = { k: "base", n: START_BASE };
+  if (START_BASE > 0) store[0] = { k: "base", n: START_BASE };
   // เครื่องมือ dev: ECHO_DEV_OPHY=1 = เริ่มแมตช์พร้อมวัตถุดิบทุกชนิด + ยาครบทุกขวด (ทดสอบกระเป๋า/เอฟเฟกต์) · ไม่ตั้ง = ปกติ
   if (process.env.ECHO_DEV_OPHY === "1") {
     MAT_KEYS.forEach((k, i) => { mats[i] = { k, n: 9 }; });
@@ -133,7 +143,7 @@ function fresh() {
   return {
     call, store, mats, cursor: 0, sortReady: 0, streak: 0, throwRound: -1,
     lockIn: null, lockReady: 0, lockRound: -1, calc: null, ultReady: 0,
-    drops: [], nodes: [], dropSeq: 0, walkCarry: 0, walkNow: 0, pulse: { round: -1, n: 0 },
+    drops: [], nodes: [], dropSeq: 0, walkCarry: 0, walkNow: 0, pulse: { round: -1, n: 0 }, drinks: { round: -1, n: 0 }, redCards: 0,
     reacted: false, wide: false, wideRound: -1, note: null, sound: null, fx: null, fxSeq: 0, counterQ: [],
   };
 }
@@ -156,20 +166,23 @@ function potionTotal(s) {
 function potionCount(s, k) {
   return [...s.call, ...s.store].reduce((n, x) => n + (x && x.k === k ? x.n : 0), 0);
 }
-// ใส่ยา 1 ขวด: กักตุน (ซ้อนกองเดิม → ช่องว่าง) แล้วล้นไปเรียกใช้ · เต็ม 50 / ไม่มีช่อง = ไม่ได้
+// ใส่ยา 1 ขวด: ซ้อนกองชื่อเดียวกันที่ยังไม่ครบ 5 ก่อน (กักตุนหรือเรียกใช้ก็ได้ — ปรับสมดุลครั้งที่ 2)
+//  → ช่องว่างกักตุน → ล้นไปช่องว่างเรียกใช้ · เต็ม 50 / ไม่มีช่อง = ไม่ได้
 function addPotion(s, k) {
   if (!POTIONS[k] || potionTotal(s) >= CAP) return false;
+  const same = [...s.store, ...s.call].find((x) => x && x.k === k && x.n < POT_STACK);
+  if (same) { same.n++; return true; }
   for (const row of [s.store, s.call]) {
-    const same = row.find((x) => x && x.k === k && x.n < POT_STACK);
-    if (same) { same.n++; return true; }
     const i = row.findIndex((x) => !x);
     if (i >= 0) { row[i] = { k, n: 1 }; return true; }
   }
   return false;
 }
-// ใส่วัตถุดิบ n ชิ้น → จำนวนที่ใส่ได้จริง (ช่องเต็มทั้งแถว = ส่วนที่เหลือหาย)
+// ใส่วัตถุดิบ n ชิ้น → จำนวนที่ใส่ได้จริง · ชื่อเดียวกันรวมทั้งกระเป๋าตันที่ 15 (ปรับสมดุลครั้งที่ 2) · ช่องเต็มทั้งแถว = ส่วนที่เหลือหาย
+function matCount(s, k) { return s.mats.reduce((t, x) => t + (x && x.k === k ? x.n : 0), 0); }
 function addMat(s, k, n = 1) {
   if (!MATS[k]) return 0;
+  n = Math.max(0, Math.min(n, MAT_STACK - matCount(s, k)));
   let left = n;
   for (const x of s.mats) if (left > 0 && x && x.k === k && x.n < MAT_STACK) { const d = Math.min(left, MAT_STACK - x.n); x.n += d; left -= d; }
   for (let i = 0; i < ROW && left > 0; i++) if (!s.mats[i]) { const d = Math.min(left, MAT_STACK); s.mats[i] = { k, n: d }; left -= d; }
@@ -271,7 +284,7 @@ function potionOn(engine, p, u, k, how) {
   }
   const T = (n) => turnsFor(engine, u, n);
   switch (k) {
-    case "base": if (harm) engine.applyDebuff(u, "immLow", null, T(2)); break;
+    case "base": if (harm && !isOphy(u)) engine.applyDebuff(u, "immLow", null, T(2)); break; // Ophy ติดภูมิต่ำไม่ได้ (ดื่ม/ยิงใส่ — ปรับสมดุลครั้งที่ 2)
     case "frost": if (harm) engine.ice.applySlow(u, 1); break;
     case "bolt": if (harm && (self || !engine.friendlyEffectBlocked(u))) engine.applyShock(u, T(1)); break;
     case "venom": if (harm && (self || !engine.friendlyEffectBlocked(u))) engine.applyPoison(u, T(1)); break;
@@ -279,7 +292,7 @@ function potionOn(engine, p, u, k, how) {
     case "heal": engine.healHp(u, 1); Status.applyMend(u, 1, 1); break;
     case "noheal": if (harm) engine.applyDebuff(u, "nohealing", null, T(1)); break;
     case "ward": Status.cleanseOneStep(u); engine.applyBuff(u, "immHigh", null, T(2)); break;
-    case "invis": engine.applyBuff(u, "invis", null, T(2)); break;
+    case "invis": engine.applyBuff(u, "invis", null, T(1)); break; // 1 เทิร์นทั้งยิง/ดื่ม (ปรับสมดุลครั้งที่ 2 — เดิม 2)
     case "warp": if (how === "throw") warpRandom(engine, p, u); break; // ดื่ม = เลือกช่องเอง (drinkSelf)
     case "morph":
       if (how === "drink") { engine.applyBuff(u, "bird", null, T(1)); engine.applyBuff(u, "evade", 100, 1); } else if (harm) engine.applyDebuff(u, "chicken", null, T(1));
@@ -403,7 +416,7 @@ function doThrow(engine, p, tile, cardIndex) {
   engine.broadcastState();
   return true;
 }
-// หลังการกระทำของ Ophy ในตาตัวเอง: ทำปฏิกิริยาไป = เดินพิเศษ 3 ช่องจากช่องที่ยืน (ไม่ซ้อน)
+// หลังยิงยา (ปกติ/calculated) ในตาตัวเอง: ทำปฏิกิริยาไป = เดินพิเศษ 3 ช่องจากช่องที่ยืน (ไม่ซ้อน) · ดื่มยาไม่ได้เดินพิเศษ (ปรับสมดุลครั้งที่ 2)
 function afterOwnAction(engine, p) {
   const s = st(p);
   if (!s.reacted || !p.alive) { s.reacted = false; return; }
@@ -473,23 +486,26 @@ function gainMat(engine, p, m, n, why) {
   return got;
 }
 function crystalRoll(engine, p) {
-  if (isOphy(p) && roll(35)) gainMat(engine, p, "crystal", rand(1, 2), "crystal");
+  if (isOphy(p) && roll(CRYSTAL_PCT)) gainMat(engine, p, "crystal", 1, "crystal");
 }
 function pulseRoll(engine, p) {
   if (!isOphy(p) || !p.alive) return;
   const s = st(p), r = roundOf(engine);
   if (s.pulse.round !== r) s.pulse = { round: r, n: 0 };
   if (s.pulse.n >= PULSE_CAP || !roll(85)) return;
-  const n = Math.min(rand(1, 2), PULSE_CAP - s.pulse.n);
+  const n = 1; // ปรับสมดุลครั้งที่ 2 — เดิม 1–2
   s.pulse.n += gainMat(engine, p, "pulse", n, "pulse");
 }
-// วัตถุดิบตกจากปฏิกิริยา (2–4 ชิ้น ในวงปฏิกิริยา 3×3 / 5×5)
+// วัตถุดิบตกจากปฏิกิริยา (3 ชิ้น ในวงปฏิกิริยา 3×3 / 5×5 · ช่องละ 1 ชิ้น)
+//  ไม่ทับยูนิต/สิ่งกีดขวาง/วัตถุดิบที่ตกอยู่แล้ว · ช่องว่างไม่พอ = ตกเท่าที่มี · ไม่มีเลย = ไม่ตก (ปรับสมดุลครั้งที่ 2)
 function dropAround(engine, p, at, r) {
   const s = st(p);
   const B = Board(), map = engine.boardMap(), spots = [];
   // ไม่วางทับช่องที่มียูนิตยืน (ตัวเป้า/คนอื่น · ปรับสมดุล 2026-11-24)
   const taken = new Set(Object.values(engine.players).filter((u) => u.alive && u.pos)
     .flatMap((u) => B.footprint(u.pos.x, u.pos.y, engine.sizeOf(u)).map((c) => `${c.x},${c.y}`)));
+  // + วัตถุดิบที่ตกอยู่แล้ว / ช่องพลังงานธาตุ (ของทุก Ophy — ไม่ให้ของบนพื้นซ้อนกัน)
+  for (const o of Object.values(engine.players)) if (o.ophy) for (const d of [...(o.ophy.drops || []), ...(o.ophy.nodes || [])]) taken.add(`${d.x},${d.y}`);
   for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
     const x = B.wx ? B.wx(at.x + dx) : at.x + dx, y = at.y + dy;
     if (!B.inBounds(map, x, y)) continue;
@@ -497,9 +513,9 @@ function dropAround(engine, p, at, r) {
     spots.push({ x, y });
   }
   if (!spots.length) return;
-  const n = rand(2, 4), made = [];
-  for (let i = 0; i < n; i++) {
-    const t = spots[Math.floor(Math.random() * spots.length)];
+  const made = [];
+  for (let i = 0; i < DROP_COUNT && spots.length; i++) {
+    const t = spots.splice(Math.floor(Math.random() * spots.length), 1)[0];
     const d = { id: ++s.dropSeq, x: t.x, y: t.y, k: MAT_KEYS[Math.floor(Math.random() * MAT_KEYS.length)], until: roundOf(engine) + DROP_TURNS - 1 };
     s.drops.push(d);
     made.push(d);
@@ -511,7 +527,8 @@ function rollNodes(engine, p) {
   const s = st(p), r = roundOf(engine);
   s.nodes = s.nodes.filter((n) => (n.until == null ? false : n.until >= r));
   if (!p.pos || !passiveOn(p)) return;
-  const had = new Set(s.nodes.map((n) => `${n.x},${n.y}`));
+  // ไม่ซ้ำจุดเดิม · ไม่ทับวัตถุดิบที่ตกอยู่ (ของทุก Ophy)
+  const had = new Set(Object.values(engine.players).flatMap((o) => (o.ophy ? [...(o.ophy.nodes || []), ...(o.ophy.drops || [])] : [])).map((n) => `${n.x},${n.y}`));
   const B = Board(), map = engine.boardMap(), box = { x: p.pos.x, y: p.pos.y, size: engine.sizeOf(p) }, spots = [];
   for (let dy = -NODE_RANGE - 2; dy <= NODE_RANGE + 2; dy++) for (let dx = -NODE_RANGE - 2; dx <= NODE_RANGE + 2; dx++) {
     const x = B.wx ? B.wx(p.pos.x + dx) : p.pos.x + dx, y = p.pos.y + dy;
@@ -523,6 +540,17 @@ function rollNodes(engine, p) {
   }
   for (let i = 0; i < NODE_COUNT && spots.length; i++) s.nodes.push({ ...spots.splice(Math.floor(Math.random() * spots.length), 1)[0], until: r + NODE_TURNS - 1 });
 }
+
+// สสารวิญญาณ: Ophy ได้รับดีบัฟ (ทุกต้นตอ) → 85% ได้ 1 ชิ้น · ดีบัฟเดียวกันในคำสั่งเดียวนับครั้งเดียว (ปรับสมดุลครั้งที่ 2 — แทนไพ่แตก)
+Status.onDebuffLanded((p, key) => {
+  if (!passiveOn(p) || !p.alive) return;
+  const engine = require("../server/engine").engine;
+  const s = st(p);
+  const tag = `${key}:${engine.cmdSeq || 0}:${engine.commandSeq || 0}:${roundOf(engine)}`;
+  if (s.spiritSeen === tag) return;
+  s.spiritSeen = tag;
+  if (roll(85)) gainMat(engine, p, "spirit", 1, "spirit");
+});
 
 // ---------- ปรุงยา ----------
 //  form = "brew:<ref>,<ref>,<ref>" (ref = c0–c5 / s0–s5 / m0–m5 · ช่องเดียวกันซ้ำได้ถ้ามีพอ)
@@ -637,17 +665,27 @@ function drinkSelf(engine, p, k2, tile) {
   engine.withEffectSource(p, () => potionOn(engine, p, p, k2, "drink"));
   return true;
 }
+// ดื่มได้อีกกี่ครั้งเทิร์นนี้ (สูงสุด 4 · ครั้งละพลังงาน 1 — ปรับสมดุลครั้งที่ 2)
+function drinksLeft(engine, p) {
+  const d = st(p).drinks;
+  return DRINK_MAX - (d && d.round === roundOf(engine) ? d.n : 0);
+}
 function doDrink(engine, p, ref, tile) {
   if (!engine.canAct(p)) return false;
   const s = st(p);
   const x = slotAt(s, ref);
   if (!x || ref[0] === "m") return false;
+  if (drinksLeft(engine, p) <= 0 || (p.skillPoints || 0) < DRINK_COST) return false;
   const k2 = x.k;
   if (!drinkSelf(engine, p, k2, tile)) return false;
   takeAt(s, ref);
+  p.skillPoints = Math.max(0, (p.skillPoints || 0) - DRINK_COST);
+  const r = roundOf(engine);
+  if (!s.drinks || s.drinks.round !== r) s.drinks = { round: r, n: 0 };
+  s.drinks.n++;
   boardFx(engine, { kind: "drink", id: p.id, at: p.pos ? { ...p.pos } : null, potion: k2, rgb: POTIONS[k2].rgb });
   engine.log(`🍶 ${p.name} ดื่ม${POTIONS[k2].name}`);
-  afterOwnAction(engine, p);
+  s.reacted = false; // ดื่มแล้วเกิดปฏิกิริยา = ไม่ได้เดินพิเศษ (ปรับสมดุลครั้งที่ 2)
   if (!p.alive) p.pos = null;
   engine.broadcastState();
   return true;
@@ -685,7 +723,7 @@ function setNote(p, str) {
 module.exports = {
   id: ID,
   IMG, MATS, POTIONS, RECIPES, CAP, POT_STACK, MAT_STACK, START_BASE, THROW_RANGE, REACT_MOVE, DROP_ENERGY,
-  isOphy, potImg, nextShot, queueOf, addPotion, addMat, potionTotal, potionCount, parseBrew, throwTiles, throwState, flushCounters,
+  isOphy, potImg, nextShot, waterFor, DRINK_MAX, DRINK_COST, queueOf, addPotion, addMat, potionTotal, potionCount, parseBrew, throwTiles, throwState, flushCounters,
   potionName: (k2) => (POTIONS[k2] ? POTIONS[k2].name : "น้ำยา"),
   drinkItem,
   // โซ่ Soul Chain (server/soulChain.js ACTIONS): ดื่มน้ำยาวาร์ป = สกิลเคลื่อนที่
@@ -827,7 +865,7 @@ module.exports = {
       });
       s.nodes = s.nodes.filter((n) => {
         if (!keys.has(`${n.x},${n.y}`)) return true;
-        const g = addMat(s, "orb", rand(1, 2));
+        const g = addMat(s, "orb", 1); // ปรับสมดุลครั้งที่ 2 — เดิม 1–2
         if (g) got.orb = (got.orb || 0) + g;
         return false;
       });
@@ -835,7 +873,7 @@ module.exports = {
     }
     return [{ undo() { s.mats = JSON.parse(snap.mats); s.drops = snap.drops; s.nodes = snap.nodes; p.skillPoints = snap.sp; s.walkNow = snap.walk; } }];
   },
-  // จบตา: ก้าวที่เดินจริง → สมุนไพร (ทุก 3 ก้าว 85% ได้ 1–2) · ท่าไม้ตายหมด
+  // จบตา: ก้าวที่เดินจริง → สมุนไพร (ทุก 3 ก้าว 85% ได้ 1–3 — ปรับสมดุลครั้งที่ 2) · ท่าไม้ตายหมด
   onActorEnd(engine, p) {
     if (!isOphy(p)) return;
     const s = st(p);
@@ -844,7 +882,7 @@ module.exports = {
     s.walkNow = 0;
     if (!passiveOn(p)) { s.walkCarry = total; return; }
     let gotHerb = 0;
-    for (let i = 0; i < Math.floor(total / 3); i++) if (roll(85)) gotHerb += addMat(s, "herb", rand(1, 2));
+    for (let i = 0; i < Math.floor(total / 3); i++) if (roll(85)) gotHerb += addMat(s, "herb", rand(1, 3));
     s.walkCarry = total % 3;
     if (gotHerb) { markFx(p, { kind: "gain", mats: { herb: gotHerb } }); engine.log(`🌿 ${p.name} เก็บสมุนไพรระหว่างทาง ×${gotHerb}`); }
   },
@@ -855,28 +893,33 @@ module.exports = {
   },
   // ต้นเทิร์น: ช่องพลังงานธาตุใหม่ 2 จุด
   onRoundStartTick(engine, p) { if (isOphy(p)) rollNodes(engine, p); },
-  // ต้นลำดับเดิน: คู่สีในมือ → วัตถุดิบ
-  //  ระบบการ์ดใหม่ (มือสะสมข้ามเทิร์น — ผู้ใช้ตัดสิน 2026-12-03): การ์ดใบหนึ่งนับเป็นคู่ได้ครั้งเดียว (ป้าย c.ophy) · เทิร์นหลังไพ่แตก (รอสตัน) = วิญญาณ
-  onOrderBegin(engine) {
-    for (const p of Object.values(engine.players)) {
-      if (!passiveOn(p) || !p.alive) continue;
-      // วัตถุดิบจากการ์ด = ใบละ 1 ชิ้นตอนรับเข้ามือ (onCardReceived · ผู้ใช้ 2026-12-03 ข้อ 5 ก — แทนระบบคู่สี)
-      const got = {};
-      const add = (m, n) => { const g = addMat(st(p), m, n); if (g) got[m] = (got[m] || 0) + g; };
-      if (roll(85)) add(p.bustStunRound === engine.roundNumber ? "spirit" : "water", rand(1, 2));
-      if (Object.keys(got).length) {
-        markFx(p, { kind: "gain", mats: got });
-        engine.log(`🎴 ${p.name} ได้วัตถุดิบจากไพ่ ${Object.entries(got).map(([m, c]) => `${MATS[m].icon}×${c}`).join(" ")}`);
-      }
-    }
-  },
-  // การ์ดทุกใบที่รับเข้ามือ = วัตถุดิบ 1 ชิ้นตามสีทันที (เขียว สมุนไพร · ฟ้า/แดง ลูกแก้ว · เหลือง ผลึก) · K/Q/J ไม่ให้ (server/deck.js received)
+  // การ์ดที่รับเข้ามือ (server/deck.js received) → วัตถุดิบตามสี · K/Q/J ไม่ให้ (ปรับสมดุลครั้งที่ 2)
+  //  เขียว สมุนไพร 1–2 · ฟ้า ลูกแก้ว 1–2 · เหลือง ผลึก 1 · แดง สะสมครบ 2 ใบ (ข้ามเทิร์นได้) = ผลึก 1
   onCardReceived(engine, p, card) {
     if (!isOphy(p) || !p.alive || !passiveOn(p) || !card || card.special) return;
-    const m = CARD_MAT[card.color];
-    if (!m || !addMat(st(p), m, 1)) return;
-    markFx(p, { kind: "gain", mats: { [m]: 1 } });
-    engine.log(`🎴 ${p.name} ได้วัตถุดิบจากการ์ด ${MATS[m].icon}×1`);
+    const s = st(p);
+    let m = null, n = 0;
+    if (card.color === "red") {
+      s.redCards = (s.redCards || 0) + 1;
+      if (s.redCards < RED_PER_CRYSTAL) return;
+      s.redCards = 0; m = "crystal"; n = 1;
+    } else if (CARD_MAT[card.color]) {
+      const [k, a, b] = CARD_MAT[card.color];
+      m = k; n = rand(a, b);
+    }
+    const got = m ? addMat(s, m, n) : 0;
+    if (!got) return;
+    markFx(p, { kind: "gain", mats: { [m]: got } });
+    engine.log(`🎴 ${p.name} ได้วัตถุดิบจากการ์ด ${MATS[m].icon}×${got}`);
+  },
+  // จบตาของฝ่ายนี้ หลังรับ/ไม่รับการ์ด (server/deck.js endOfOwnTurn · ครั้งเดียวต่อเทิร์น) → น้ำบริสุทธิ์ตามแต้มรวมในมือ (ปรับสมดุลครั้งที่ 2)
+  onCardTurnEnd(engine, p) {
+    if (!passiveOn(p) || !p.alive) return;
+    const n = waterFor(Deck().scoreOf(p));
+    const got = n ? addMat(st(p), "water", n) : 0;
+    if (!got) return;
+    markFx(p, { kind: "gain", mats: { water: got } });
+    engine.log(`💧 ${p.name} ได้น้ำบริสุทธิ์ ×${got}`);
   },
   onEndTurn(engine) {
     const r = roundOf(engine);
@@ -939,6 +982,7 @@ module.exports = {
       call: s.call, store: s.store, mats: s.mats, cursor: s.cursor,
       total: potionTotal(s), cap: CAP,
       sortCd: Math.max(0, s.sortReady - r), streak: s.streak % STREAK,
+      drinkLeft: drinksLeft(engine, p), drinkCost: DRINK_COST,
       note: s.note, fx: s.fx,
       canThrow: ts.ok, throwCost: ts.cost || 0,
     };

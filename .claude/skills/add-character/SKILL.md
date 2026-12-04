@@ -35,7 +35,7 @@ description: เพิ่มตัวละครใหม่หรือรื�
   · ทำความเสียหายตรงจากผลของสกิลเอง = `true` · บัฟ/ฮีล/สถานะล้วน/วางของ/เรียกยูนิต/เสริมตีปกติครั้งถัดไป = `false`
   · ขึ้นกับร่าง/ตัวเลือก/เพดานดาเมจ = ฟังก์ชัน (ตัวอย่าง: เวอจิล — เป้าทุกตัวครบเพดานแล้ว = ไม่กินการ์ด)
 - ทำความเสียหายผ่านทางอื่นที่ไม่ใช่ `attackTarget`/`useSkill` (ปุ่ม HUD · ไถลชน ฯลฯ) ต้องเรียก `deck.discardForAttack(p, cardIndex, "attack")` เอง + มือว่างทำไม่ได้ (`deck.needsCardToStrike` / `holderOf`) — ต้นแบบ Ice Spike ไถลชน (`move { cardIndex }`) · Ophy ยิงยา (`charAction { cardIndex }` · client ห่อ `withCard`) · ถามผู้ใช้ก่อนว่าการกระทำนั้นนับเป็นการโจมตีไหม
-- การ์ดเข้ามือ = ฮุค `onCardReceived(engine, ผู้ถือ, card)` (Ophy: วัตถุดิบ) · เผ่าต้านสถานะ = `unitType` + `server/element.js TYPE_IMMUNE` (Ice Spike `spirit` ต้านตรึง)
+- การ์ดเข้ามือ = ฮุค `onCardReceived(engine, ผู้ถือ, card)` (Ophy: วัตถุดิบ) · จบตาหลังรับ/ไม่รับการ์ด = ฮุค `onCardTurnEnd(engine, p)` (แต้มในมือนิ่งแล้ว — Ophy: น้ำบริสุทธิ์) · "เมื่อได้รับดีบัฟ" = `Status.onDebuffLanded(fn)` (GAME_SYSTEM §67) · เผ่าต้านสถานะ = `unitType` + `server/element.js TYPE_IMMUNE` (Ice Spike `spirit` ต้านตรึง)
 
 ## Echo ต้องสวมร่างตัวใหม่ได้ (กฎผู้ใช้ 2026-11-12)
 

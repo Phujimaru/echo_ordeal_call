@@ -130,6 +130,24 @@
 .op-pop-btn img { width: 22px; height: 22px; image-rendering: pixelated; }
 .op-pop-btn img.face { border-radius: 50%; object-fit: cover; image-rendering: auto; box-shadow: 0 0 0 2px #fff; }
 .op-pop-btn.give { background: linear-gradient(#5fd48a, #2c9c55); box-shadow: 0 3px 0 #1d6b3a; }
+.op-pop-btn:disabled { filter: grayscale(1) brightness(.85); opacity: .6; cursor: not-allowed; transform: none; }
+.op-pop-badge { min-width: 18px; margin-left: 2px; padding: 0 5px; border-radius: 9px; font: 800 12px/18px ui-monospace, monospace; color: #2b6fd1; background: #fff; }
+.op-pop-btn.split { background: linear-gradient(#f0b35a, #c7782a); box-shadow: 0 3px 0 #8a4f16; }
+.op-split-ic { font-size: 16px; line-height: 20px; }
+/* แบ่งจำนวน: − n + ✓ ✘ */
+.op-split { align-items: center; }
+.op-pop-step {
+  width: 32px; height: 30px; padding: 0; border: 0; border-radius: 9px; cursor: pointer;
+  font: 900 18px/30px system-ui, sans-serif; color: #fff; background: linear-gradient(#a3795a, #6b4226); box-shadow: 0 3px 0 #3f2412;
+  transition: transform .1s, filter .1s;
+}
+.op-pop-step:hover:not(:disabled) { filter: brightness(1.15); }
+.op-pop-step:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #3f2412; }
+.op-pop-step:disabled { opacity: .4; cursor: default; }
+.op-pop-step.ok { background: linear-gradient(#5fd48a, #2c9c55); box-shadow: 0 3px 0 #1d6b3a; }
+.op-pop-step.no { background: linear-gradient(#ff7a6b, #c9382a); box-shadow: 0 3px 0 #85211a; }
+.op-split-n { min-width: 46px; text-align: center; font: 900 20px/30px ui-monospace, monospace; color: #5c3418; }
+.op-split-n i { font-style: normal; font-size: 13px; opacity: .65; }
 
 .op-tip {
   position: absolute; transform: translate(-50%, calc(-100% - 6px)); padding: 3px 10px; border-radius: 8px; pointer-events: none; white-space: nowrap; z-index: 5;
