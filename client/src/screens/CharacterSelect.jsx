@@ -192,6 +192,17 @@ export default function CharacterSelect({ roster, position, color: myColor, name
 
   // ขนาดช่องให้ครบทุกตัวในกรอบตาราง
   const gridRef = useRef(null);
+  // แถบบน (ป้ายผู้เล่น + แท็บเผ่า) ขึ้น 2 แถวเมื่อจอแคบ → ตาราง/แผงเลื่อนลงตามความสูงจริง (ผู้ใช้แจ้ง 2026-12-04 แท็บสถิติทับตาราง)
+  const topRef = useRef(null);
+  useLayoutEffect(() => {
+    const el = topRef.current, root = el && el.parentElement;
+    if (!el || !root) return undefined;
+    const run = () => { const r = el.getBoundingClientRect(), rr = root.getBoundingClientRect(); root.style.setProperty("--csg-top", `${Math.round(r.bottom - rr.top + 16)}px`); };
+    run();
+    const ro = typeof ResizeObserver === "function" ? new ResizeObserver(run) : null;
+    ro?.observe(el);
+    return () => ro?.disconnect();
+  }, []);
   const [box, setBox] = useState({ w: 0, h: 0 });
   useLayoutEffect(() => {
     const el = gridRef.current;
@@ -282,7 +293,7 @@ export default function CharacterSelect({ roster, position, color: myColor, name
     <OcScreen className="cs-screen csg">
       <GlobeCanvas layout={GLOBE_LAYOUT} drag={false} />
 
-      <header className="csg-top oc-enter">
+      <header className="csg-top oc-enter" ref={topRef}>
         {position != null && (
           <span className="cs-me" style={{ "--pc": color }}>
             <span className="cs-me-orb"><i>P</i>{position}</span>
