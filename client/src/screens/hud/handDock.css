@@ -241,7 +241,7 @@
 
 /* ===== หน้าต่างถามรับการ์ดตอนจบตา (TakeCardAsk · ผู้ใช้สั่ง 2026-12-03 · ปรับโฉม 2026-12-04) — แผ่นเฉียงแบบแผง P5 · กลางจอค่อนล่าง เหนือ HUD
    สีธีม RISING RESONANCE (ส้ม/ฟ้า/กรมท่า) · โหมดสว่าง = แผ่นขาวตัวกรมท่า · โหมดมืด = แผ่นกรมท่าตัวขาว · ไม่มีแถบความเร็วยาว (ผู้ใช้ 2026-12-04 เอาออก) ===== */
-.tca { --tca-plate: #fbfdff; --tca-on: #1c3f6e; --tca-sub: #4f6e95; --tca-line: rgba(28,63,110,.14); --tca-hot: #ff7a1a; --tca-sky: #2bb8ff;
+.tca { --tca-plate: #fbfdff; --tca-on: #1c3f6e; --tca-sub: #4f6e95; --tca-line: rgba(28,63,110,.14); --tca-hot: #1f8fd0; --tca-sky: #30a8dc; /* ฟ้า/ม่วงจากโลโก้ — เลิกส้ม (ผู้ใช้ 2026-12-04) */
   position: fixed; left: 50%; bottom: calc(200px * var(--hud-k, 1)); transform: translateX(-50%); z-index: 1800; /* เหนือฉากประกาศ/คลิปทุกชั้น — คนที่ถูกถามต้องเห็นเสมอ ไม่งั้นหมดเวลา = ไม่ได้การ์ด */ pointer-events: auto;
   font-family: Kanit, "Chakra Petch", sans-serif; animation: tca-in .32s cubic-bezier(.2,1.3,.4,1) both; filter: drop-shadow(7px 7px 0 var(--tca-sky)) drop-shadow(0 14px 22px rgba(6,14,32,.28)); }
 :root[data-ui="dark"] .tca { --tca-plate: #13284a; --tca-on: #ffffff; --tca-sub: #9fc4ec; --tca-line: rgba(255,255,255,.12); }
@@ -250,7 +250,7 @@
 /* ลายเส้นเฉียงจางๆ + แถบส้มบน */
 .tca-in::before { content: ""; position: absolute; inset: 0; pointer-events: none;
   background: repeating-linear-gradient(115deg, var(--tca-line) 0 1px, transparent 1px 16px); opacity: .5; }
-.tca-in::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, var(--tca-hot), #ffa45c 55%, var(--tca-sky)); }
+.tca-in::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, var(--tca-hot), var(--tca-sky) 70%, #5b2a9e); }
 /* กองการ์ดหลังสีกรมท่า 3 ชั้น (ใบบนลอย) */
 .tca-deck { position: relative; flex: 0 0 70px; height: 98px; align-self: center; }
 .tca-deck i { position: absolute; inset: 0; border-radius: 6px;
@@ -258,7 +258,7 @@
   box-shadow: 0 0 0 2px #fff, 3px 3px 0 2px rgba(28,63,110,.35); }
 .tca-deck i:nth-child(1) { transform: translate(-6px, 6px) rotate(-8deg); opacity: .7; }
 .tca-deck i:nth-child(2) { transform: translate(-3px, 3px) rotate(-4deg); opacity: .85; }
-.tca-deck-top { display: grid !important; place-items: center; color: #ffa45c; animation: tca-float 1.6s ease-in-out infinite;
+.tca-deck-top { display: grid !important; place-items: center; color: #8fd0f0; animation: tca-float 1.6s ease-in-out infinite;
   box-shadow: 0 0 0 2px var(--tca-hot), 4px 4px 0 1px var(--tca-sky) !important; }
 .tca-deck-top svg { width: 38px; height: 38px; }
 @keyframes tca-float { 0%, 100% { transform: translateY(0) rotate(3deg); } 50% { transform: translateY(-6px) rotate(5deg); } }

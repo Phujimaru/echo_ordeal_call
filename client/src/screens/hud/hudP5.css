@@ -210,7 +210,7 @@
 :root[data-hud="p5"] .p5 .hand-pop :is(.hd-take, .hd-auto, .hd-buff, .hd-set, .hd-act, .hd-setpick) > * { transform: skewX(12deg); }
 /* ปุ่มรับการ์ดอัตโนมัติ (ผู้ใช้ 2026-12-04): ปิด = แผ่นขาวตัวกรมท่า · เปิด = ส้ม */
 :root[data-hud="p5"] .p5 .hand-pop .hd-auto { display: inline-flex; align-items: center; cursor: pointer; background: var(--p5-plate); color: var(--p5-on); box-shadow: inset 0 0 0 2px var(--p5-on), 3px 3px 0 var(--p5-ink); }
-:root[data-hud="p5"] .p5 .hand-pop .hd-auto[data-on="true"] { background: #ff7a1a; color: #fff; box-shadow: 3px 3px 0 var(--p5-ink); }
+:root[data-hud="p5"] .p5 .hand-pop .hd-auto[data-on="true"] { background: #1f8fd0; color: #fff; box-shadow: 3px 3px 0 var(--p5-ink); }
 :root[data-hud="p5"] .p5 .hand-pop .hd-auto b { font: italic 800 13px/1 Kanit, sans-serif; }
 :root[data-hud="p5"] .p5 .hand-pop .hd-auto-ico, :root[data-hud="p5"] .p5 .hand-pop .hd-auto-ico svg { width: 18px; height: 18px; display: block; }
 :root[data-hud="p5"] .p5 .hand-pop .hd-auto svg :is(rect, path) { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
