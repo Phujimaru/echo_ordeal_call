@@ -12,7 +12,7 @@ const css = ["arena.css", "index.css"]
 // ฉากประกาศแต่ละอันกินจอเต็มใบ เดิมต่างคนต่างตั้งเวลาของตัวเอง จึงเล่นทับกันได้
 //  (ที่ชนบ่อยที่สุด: กลางวัน-กลางคืนสลับทุก 3 เทิร์น เด้งพร้อม "เริ่มจั่วการ์ด" ที่ต้นเทิร์นพอดี)
 //  ทั้งหมดต้องไหลผ่านคิวเดียว ซึ่งเล่นทีละอันเสมอ
-const SCENE_PREFIX = { cycle: "cy", draw: "dc", atk: "ac", shop: "shh" }; // ป้ายร้านค้าออกแบบใหม่ 2026-11-10 (ShopHerald .shh-*)
+const SCENE_PREFIX = { cycle: "cs", draw: "dc", atk: "ac", shop: "shh" }; // ป้ายร้านค้าออกแบบใหม่ 2026-11-10 (ShopHerald .shh-*) · ฉากกลางวัน/กลางคืนใหม่ 2026-12-04 (CycleShift .cs-* ใน components/cycleShift.css)
 
 function sceneDurations() {
   const m = /const SCENE_MS = \{([^}]*)\}/.exec(game);
@@ -23,13 +23,18 @@ function sceneDurations() {
 }
 
 // ความยาวอนิเมชันที่ยาวที่สุดของฉากนั้น (วินาที)
-function longestAnimation(prefix) {
+// ฉากกลางวัน/กลางคืน (CycleShift .cs-*) อ่านจากไฟล์ของมันเอง — .cs-* ใน index.css เป็นของหน้าเลือกตัวละคร
+const SCENE_CSS = { cycle: fs.readFileSync(path.join(clientSrc, "components", "cycleShift.css"), "utf8") };
+function longestAnimation(prefix, src = css) {
   let longest = 0;
-  for (const [, selector, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    if (!selector.includes(`.${prefix}-`)) continue;
-    for (const [, dur] of body.matchAll(/animation:[^;]*?(\d+(?:\.\d+)?)s/g)) {
+  for (const [, selector, body] of src.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (!selector.includes(`.${prefix}-`) && !new RegExp(String.raw`\.${prefix}(?![\w-])`).test(selector)) continue; // .cs-* หรือราก .cs
+    for (const [decl, dur] of body.matchAll(/animation:[^;]*?(\d+(?:\.\d+)?)s[^;]*/g)) {
+      if (/\binfinite\b/.test(decl)) continue; // วนซ้ำตลอด (เช่น รัศมีหมุน) ไม่ใช่ความยาวฉาก — ถอดฉากเมื่อไรก็หยุดเอง
       longest = Math.max(longest, Number(dur));
     }
+    // ความยาวที่ตั้งเป็นตัวแปร (เช่น CycleShift: --cs-t: 3.3s แล้ว animation: … var(--cs-t))
+    for (const [, dur] of body.matchAll(/--[\w-]+:\s*(\d+(?:\.\d+)?)s;/g)) longest = Math.max(longest, Number(dur));
   }
   return longest;
 }
@@ -63,7 +68,7 @@ test("แต่ละฉากถูกเรนเดอร์จากหั�
 test("เวลาในคิวยาวพอให้อนิเมชันของฉากนั้นเล่นจบ", () => {
   const ms = sceneDurations();
   for (const [kind, prefix] of Object.entries(SCENE_PREFIX)) {
-    const cssSec = longestAnimation(prefix);
+    const cssSec = longestAnimation(prefix, SCENE_CSS[kind]);
     assert.ok(cssSec > 0, `หาอนิเมชันของฉาก ${kind} (.${prefix}-*) ใน css ไม่เจอ`);
     assert.ok(ms[kind], `SCENE_MS ไม่มีฉาก ${kind}`);
     assert.ok(

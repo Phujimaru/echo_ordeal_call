@@ -24,15 +24,4 @@
 
 /* ================= หน้าคาดการณ์ (Forecast): ใช้แบบเดิม — ผู้ใช้สั่ง 2026-12-03 ================= */
 
-/* ================= ป้ายร้านค้าปรากฏ: ป้ายแขวนแบบเดิม → แผ่นเฉียง P5 (ชื่อร้านบนแผ่น · ตราประทับ "ปรากฏ" แดงเอียง) ================= */
-:root[data-hud="p5"] .shh-chain { background: var(--p5-on); box-shadow: none; width: 4px; }
-:root[data-hud="p5"] .shh-board {
-  border: 0; border-radius: 0; overflow: visible; padding: 22px 46px 20px;
-  background: var(--p5-plate); box-shadow: 10px 10px 0 var(--p5-sky), inset 0 0 0 4px var(--p5-on); transform: rotate(-2deg) skewX(-8deg);
-}
-:root[data-hud="p5"] .shh-board > * { transform: skewX(8deg); }
-:root[data-hud="p5"] .shh-board::after, :root[data-hud="p5"] .shh-awning, :root[data-hud="p5"] .shh-dust { display: none; }
-:root[data-hud="p5"] .shh-bell { top: 18px; filter: none; }
-:root[data-hud="p5"] .shh-name { color: var(--p5-on); text-shadow: none; font-weight: 800; letter-spacing: 0; }
-:root[data-hud="p5"] .shh-stamp { border: 0; border-radius: 0; background: var(--p5-red); box-shadow: 6px 6px 0 var(--p5-on); transform: rotate(-6deg) skewX(-10deg); }
-:root[data-hud="p5"] .shh-stamp span { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #fff; filter: none; font-family: Kanit, sans-serif; font-style: italic; }
+/* ================= ป้ายร้านค้าปรากฏ: ใช้แบบเดิม (ป้ายแขวนโซ่ arena.css) — ผู้ใช้สั่ง 2026-12-04 "อันเดิมดีอยู่แล้ว" ================= */
