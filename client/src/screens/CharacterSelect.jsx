@@ -267,9 +267,11 @@ export default function CharacterSelect({ roster, position, color: myColor, name
   }, []);
 
   const showDesc = (i) => (e) => {
-    const row = e.currentTarget;
-    // offsetTop วัดจากแผง (.csg-panel เป็นกล่องอ้างอิงตัวเดียวที่มี position) ลบส่วนที่รายการเลื่อนไป
-    setDesc({ i, top: row.offsetTop + row.offsetHeight / 2 - (row.parentElement?.scrollTop || 0) });
+    // หกเหลี่ยมสกิลที่ชี้ → คำอธิบายลอยเหนือแถวสกิล ตรงกลางหกเหลี่ยมนั้น (พิกัดเทียบแผง .csg-panel)
+    const el = e.currentTarget, panel = el.closest(".csg-panel");
+    if (!panel) return;
+    const r = el.getBoundingClientRect(), pr = panel.getBoundingClientRect();
+    setDesc({ i, left: r.left + r.width / 2 - pr.left, top: r.top - pr.top });
   };
   const hideDesc = (i) => () => setDesc((d) => (d && d.i === i ? null : d));
 
@@ -395,7 +397,7 @@ export default function CharacterSelect({ roster, position, color: myColor, name
                 </div>
               )}
 
-              <div className="csg-skills" onScroll={() => setDesc(null)}>
+              <div className="csg-skills">
                 {skills.map((s, i) => {
                   const kind = skillKind(s.label);
                   return (
@@ -410,11 +412,9 @@ export default function CharacterSelect({ roster, position, color: myColor, name
                       onMouseLeave={hideDesc(i)}
                       onBlur={hideDesc(i)}
                     >
-                      <span className="csg-sk-cost" aria-hidden="true">{s.skill.cost != null ? s.skill.cost : ""}</span>
-                      <span className="csg-sk-txt">
-                        <span className="csg-sk-k">{s.label}</span>
-                        <span className="csg-sk-n">{s.skill.name}</span>
-                      </span>
+                      {/* หกเหลี่ยมสกิล (ภาพเต็มตัวใหญ่ · ผู้ใช้เลือก 2026-12-04): ตัวเลข = แต้ม · ไม่มีแต้ม = ลำดับติดตัว · ชี้ = ชื่อ + คำอธิบายเหนือแถว */}
+                      <span className="csg-sk-hex" aria-hidden="true"><b>{s.skill.cost != null ? s.skill.cost : (s.label.match(/\d+/)?.[0] || "1")}</b></span>
+                      <span className="csg-sk-k" aria-hidden="true">{s.label}</span>
                       {s.els && (
                         <span className="csg-sk-el" aria-hidden="true">
                           {s.els.map((e) => <i key={e} style={{ "--el": ELEMENTS[e].color }}>{ELEMENTS[e].icon}</i>)}
@@ -429,7 +429,8 @@ export default function CharacterSelect({ roster, position, color: myColor, name
         )}
 
         {descRow && descRow.skill.desc && (
-          <div className="csg-desc" role="tooltip" style={{ top: desc.top }}>
+          <div className={`csg-desc k-${skillKind(descRow.label)}`} role="tooltip" style={{ top: desc.top, left: desc.left }}>
+            <span className="csg-desc-k">{descRow.label}{descRow.skill.cost != null ? ` · ${descRow.skill.cost} แต้ม` : ""}</span>
             <b>{descRow.skill.name}</b>
             {descRow.skill.desc}
           </div>
