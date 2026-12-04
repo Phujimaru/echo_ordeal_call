@@ -452,7 +452,7 @@ body[data-screen="boot"] .splash { visibility: visible; opacity: 1; transition: 
 #boot .echo-logo { filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 14px rgba(255, 255, 255, .95)) drop-shadow(0 0 30px rgba(255, 255, 255, .8)); }
 #boot :is(.tap, .boot-status) { font-weight: 700; text-shadow: 0 0 4px #fff, 0 0 10px #fff, 0 0 18px rgba(255, 255, 255, .95); }
 #boot .boot-bar { box-shadow: 0 0 0 3px rgba(255, 255, 255, .9), 0 0 16px rgba(255, 255, 255, .9); }
-:root[data-ui="dark"] #boot .echo-logo { filter: drop-shadow(0 0 5px #061433) drop-shadow(0 0 14px rgba(6, 20, 51, .95)) drop-shadow(0 0 30px rgba(6, 20, 51, .8)); }
+:root[data-ui="dark"] #boot .echo-logo { filter: invert(1) hue-rotate(180deg); } /* คงการกลับสีของโหมดมืด (ไฟล์โลโก้พื้นขาว) — เงาเรืองเดิมทับ invert จนโลโก้หาย (ผู้ใช้แจ้ง 2026-12-05) · โลโก้อยู่บนพื้นว่างใต้ลูกโลกแล้ว ไม่ต้องเรือง */
 :root[data-ui="dark"] #boot :is(.tap, .boot-status) { color: #fff; text-shadow: 0 0 4px #061433, 0 0 10px #061433, 0 0 18px rgba(6, 20, 51, .95); }
 :root[data-ui="dark"] #boot .boot-bar { box-shadow: 0 0 0 3px rgba(6, 20, 51, .9), 0 0 16px rgba(6, 20, 51, .9); }
 /* โลโก้ย้ายไปใต้ลูกโลกฝั่งขวา ชิดๆ (ผู้ใช้ 2026-12-05) — ออกจากคอลัมน์ (หลอดโหลด/แตะเพื่อเริ่ม ยึดขอบล่าง ไม่ขยับ) */
