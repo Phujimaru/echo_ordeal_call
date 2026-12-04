@@ -249,16 +249,14 @@ function buildCracks(rand) {
       const l = len * (0.6 + rand() * 0.8);
       x += Math.cos(ang) * l; y += Math.sin(ang) * l;
       pts.push([x, y, w * (1 - (i + 1) / (n + 1.5))]);
-      if (depth < 2 && i > 0 && rand() < 0.32) walk(x, y, ang + (rand() < 0.5 ? -1 : 1) * (0.5 + rand() * 0.7), Math.max(3, Math.floor(n * 0.55)), len * 0.8, pts[pts.length - 1][2] * 0.8, depth + 1);
+      if (depth < 1 && i > 1 && rand() < 0.2) walk(x, y, ang + (rand() < 0.5 ? -1 : 1) * (0.5 + rand() * 0.7), Math.max(3, Math.floor(n * 0.55)), len * 0.8, pts[pts.length - 1][2] * 0.8, depth + 1);
     }
     lines.push(pts);
   };
   // จุดเริ่มจากขอบ/มุมจอ พุ่งเข้าใน (หน่วย: สูงครึ่งจอ = 1)
-  walk(-2.0, 1.05, -0.55, 11, 0.13, 1, 0);
-  walk(2.0, -0.35, 2.9, 10, 0.12, 0.95, 0);
-  walk(-0.6, -1.08, 1.25, 8, 0.11, 0.8, 0);
-  walk(1.35, 1.08, -2.2, 8, 0.1, 0.75, 0);
-  walk(-2.0, -0.6, 0.15, 7, 0.11, 0.7, 0);
+  walk(-2.0, 1.05, -0.55, 8, 0.13, 1, 0);
+  walk(2.0, -0.35, 2.9, 7, 0.12, 0.95, 0);
+  walk(-0.6, -1.08, 1.25, 6, 0.11, 0.8, 0);
   return lines;
 }
 
