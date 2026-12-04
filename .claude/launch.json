@@ -1570,6 +1570,38 @@
       "env": {
         "ECHO_SERVER_PORT": "3097"
       }
+    },
+    {
+      "name": "client-charselect",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "client",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5281",
+        "--strictPort",
+        "--host",
+        "127.0.0.1"
+      ],
+      "port": 5281,
+      "env": {
+        "ECHO_SERVER_PORT": "3081"
+      }
+    },
+    {
+      "name": "server-charselect",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "server.js"
+      ],
+      "port": 3081,
+      "env": {
+        "PORT": "3081",
+        "ECHO_DEV_ACTION_TIME": "600"
+      }
     }
   ]
 }

@@ -1,36 +1,27 @@
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { clickSound } from "../audio";
+import { socket } from "../socket";
 import { FALLBACK } from "../data/avatars";
 import { POSITION_COLORS } from "../data/positions";
 import GlobeCanvas from "../globe/GlobeCanvas";
 import { SharedGlobeContext } from "../globe/SharedGlobe";
 import { setHeroHandoff } from "../oc/heroHandoff";
 import { OcScreen, OcButton } from "../oc/ui";
-import { createCharRings } from "../oc/charselect/charRings";
 import { preloadPortraits, getPortrait, portraitDone } from "../oc/charselect/portraits";
 import "../oc/charselect/charselect.css";
+import "../oc/charselect/charGrid.css";
 import CharStats from "../oc/charselect/CharStats";
 import { ELEMENTS, SKILL_ELEMENTS } from "../data/elements";
 
-// หน้าเลือกตัวละคร (ORDEAL CALL): การ์ดตัวละครโคจรรอบลูกโลก หนึ่งวงต่อหนึ่งหมวด
-//  เปิดมา: วงทุกหมวดค่อยๆ ลากเส้นรอบโลก (แบบอะตอม) ระหว่างภาพตัวละครโหลดเบื้องหลัง การ์ดโผล่ทีละใบเมื่อภาพพร้อม
-//         + ปุ่มหมวดเรียงด้านซ้าย · ยังไม่มีแผงข้อมูลจนกว่าจะเลือกตัว
-//  กดหมวด/การ์ด = ซูมเข้าวงนั้นวงเดียว · เลือกการ์ด = การ์ดลอยออกจากวงไปเป็นภาพหลักข้างแผงข้อมูล (ช่องในวงจางลง)
-//         ระหว่างเลือกตัว ปุ่มหมวดซ่อน (ไม่บังการ์ดในวง) · ปุ่มยืนยันขวาล่าง (โผล่เฉพาะตอนเลือกตัว)
-//  กดที่ว่าง / Esc = เลิกเลือก + ถอยกลับภาพรวม (การ์ดบินกลับเข้าวง) · ปุ่มย้อนกลับอยู่มุมซ้ายล่างเสมอ
-//  การ์ด/ภาพหลักเป็นหกเหลี่ยมแบบตราโปรไฟล์ในห้องรอ · กดยืนยัน (ช่วงก่อนเข้าเกม) = ส่งตำแหน่งภาพหลักให้ห้องรอ (heroHandoff)
-//         ทำภาพลอยต่อจากจุดเดิม — ภาพหลักค้างนิ่งอยู่ที่เดิมจนหน้านี้ถูกถอด
-//  แผงข้อมูลไม่ใช่กล่อง: เส้นโคจรโค้งรอบภาพหลัก + แผ่นชื่อ/แผ่นสกิลแขวนบนเส้น (layoutArc) · คำอธิบายสกิลโผล่ใต้/เหนือแผ่นที่ชี้
-const LAYOUT_ALL = { x: 0.12, y: 0.04, s: 0.9 };
-const LAYOUT_RING = { x: 0.16, y: 0.27, s: 0.98 };
-const LAYOUT_SEL = { x: -1.12, y: 0.18, s: 0.78 };
-const OUT_MS = 720, BACK_MS = 560;
-const REDUCED = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-const mix = (a, b, e) => a + (b - a) * e;
+// หน้าเลือกตัวละคร (ผู้ใช้เลือกแบบ "ตารางรูป + แผงใหญ่" 2026-12-04 แทนการ์ดโคจรรอบลูกโลก)
+//  แท็บเผ่าด้านบน (ทั้งหมด + เผ่าจาก roster.race) · ตารางรูปหน้าหกเหลี่ยมเรียงแบบรังผึ้ง ขนาดคำนวณให้ครบทุกตัวในจอเดียว (fitHoneycomb)
+//  ชี้ = แผงขวาแสดงตัวนั้นชั่วคราว · กด = เลือก (ค้างบนแผง + ปุ่มยืนยันใช้ได้) · กดตัวเดิม/ที่ว่าง/Esc = เลิกเลือก
+//  แผง: ภาพเต็มตัว · ชื่อ · เผ่า · สถิติ (เลือก/ชนะ/อัตราชนะ จาก socket "charStats" ชุดเดียวกับแถบสถิติ) · สกิล (ชี้ = คำอธิบายลอยข้างแผง) · โหมด · ยืนยัน
+//  คีย์ลัด: Esc = ปิดสถิติ / เลิกเลือก · Enter = ยืนยัน · ลูกศร = เลื่อนตัวที่เลือกในตาราง
+//  ยืนยัน (ช่วงก่อนเข้าเกม) = ส่งกรอบภาพเต็มตัวให้ห้องรอ (heroHandoff) ทำภาพบินไปเป็นตราโปรไฟล์
+//  ลูกโลกร่วมยังอยู่ (เลื่อนไปหลังแผงขวา) เพื่อให้ฉากต่อเนื่องกับหน้าเลือกที่นั่ง/ห้องรอ
 
-// หมวดหน้าเลือกตัว = เผ่าพันธุ์ (ผู้ใช้สั่ง 2026-12-03 แทนระดับความยาก) — เผ่ามาจาก characters/_race.js ผ่าน roster.race
-//  order = ลำดับในวง (ตัวที่ไม่อยู่ใน order ต่อท้าย)
+// หมวด = เผ่าพันธุ์ (characters/_race.js ผ่าน roster.race) · order = ลำดับในตาราง (ตัวที่ไม่อยู่ใน order ต่อท้าย)
 const RACE_GROUPS = [
   { key: "human", label: "มนุษย์", color: "#3d8bd9", order: ["ophy", "muimi", "sliver_bullet", "sora_otosumi", "raido_hikaru", "yuna", "fern", "kate", "giorno_giovanna", "midoriya_izuku", "emiya_shirou", "emiya_kiritsugu", "roland", "magna", "kusakabe_shinra", "trafalgar_law", "naruhodo_ryuichi", "yugi_muto", "yuki_makoto", "gyro_zeppeli", "diego_alt", "funny_valentine", "gray", "armstrong", "ryougi", "daisuke", "yaguruma", "kagami", "tsurugi", "kenzo_suga"] },
   { key: "divine", label: "เทพ", color: "#e0a526", order: ["echo", "arjuna", "gilgamesh_fake"] },
@@ -41,16 +32,36 @@ const RACE_GROUPS = [
   { key: "beast", label: "สัตว์อสูร", color: "#c0392b", order: ["kira", "aizen_makoto"] },
   { key: "dragon", label: "มังกร", color: "#2e7d4b", order: ["diego_dino"] },
 ];
-// ตัวที่ยังไม่มีเผ่า (ข้อมูลใหม่) — รวมไว้วงสุดท้าย
+// ตัวที่ยังไม่มีเผ่า (ข้อมูลใหม่) — รวมไว้หมวดสุดท้าย
 const OTHER_GROUP = { key: "_other", label: "อื่นๆ", color: "#8BA3C2", order: [] };
+const ALL = "_all";
 
 function charsInGroup(roster, g) {
   const idx = (c) => { const i = g.order.indexOf(c.id); return i < 0 ? 999 : i; };
   return roster.filter((c) => !c.hidden && c.race === g.key).sort((a, b) => idx(a) - idx(b));
 }
 
-// ภาพการ์ดที่ลอยออกจากวง — วาดจากภาพที่ portraits.js ถอดรหัส+ครอปไว้แล้ว (ไม่ถอดรหัสไฟล์ใหญ่ซ้ำตอนกดเลือก)
-function CardArt({ c }) {
+// ลูกโลกร่วม: เลื่อนไปหลังแผงขวา
+const GLOBE_LAYOUT = { x: 0.62, y: 0.12, s: 0.82 };
+
+// ช่องหกเหลี่ยมยอดแหลม กว้าง:สูง = 7:8 (ตรงกับภาพครอปใน portraits.js 320×366) · แถวถัดไปเลื่อนขึ้น 1/4 ช่อง + เยื้องครึ่งช่อง
+const HEX_H = 8 / 7, GAP = 0.07, CELL_MAX = 128, CELL_MIN = 34;
+function fitHoneycomb(n, W, H) {
+  if (!n || W <= 0 || H <= 0) return { cols: Math.max(1, n), size: CELL_MIN };
+  let best = { cols: n, size: 0 };
+  for (let cols = 1; cols <= n; cols++) {
+    const rows = Math.ceil(n / cols);
+    const byW = W / ((cols + (rows > 1 ? 0.5 : 0)) * (1 + GAP));
+    const byH = H / (HEX_H * (1 + 0.75 * (rows - 1)) + GAP * 0.87 * (rows - 1));
+    const size = Math.min(byW, byH, CELL_MAX);
+    // ขนาดเท่ากัน (ชนเพดาน CELL_MAX) = เอาแบบแถวยาวกว่า (หมวดเล็กเรียงแถวเดียว ไม่ซิกแซก)
+    if (size >= best.size - 0.01) best = { cols, size };
+  }
+  return { cols: best.cols, size: Math.max(CELL_MIN, Math.floor(best.size)) };
+}
+
+// รูปหน้าในช่อง — วาดจากภาพที่ portraits.js ถอดรหัส+ครอปไว้แล้ว (ไม่ถอดรหัสไฟล์ใหญ่ 50 ไฟล์พร้อมกัน)
+function HexArt({ c }) {
   const cvRef = useRef(null);
   const [, bump] = useState(0);
   const e = c.img ? getPortrait(c.img) : null;
@@ -59,7 +70,7 @@ function CardArt({ c }) {
     if (!e || portraitDone(e)) return undefined;
     const fn = () => bump((n) => n + 1);
     getPortrait(e.url, fn);
-    if (portraitDone(e)) fn(); // เสร็จระหว่าง render กับ effect
+    if (portraitDone(e)) fn();
     return () => e.waiters.delete(fn);
   }, [e, state]);
   useLayoutEffect(() => {
@@ -68,54 +79,31 @@ function CardArt({ c }) {
     cv.width = e.bmp.width; cv.height = e.bmp.height;
     cv.getContext("2d").drawImage(e.bmp, 0, 0);
   }, [e, state]);
-  if (state === "fail") return <span className="cs-fly-emoji" aria-hidden="true">{FALLBACK[c.avatar] || "🙂"}</span>;
-  return <canvas ref={cvRef} className="cs-fly-art" width={1} height={1} />;
+  if (state === "fail") return <span className="csg-emoji" aria-hidden="true">{FALLBACK[c.avatar] || "🙂"}</span>;
+  return <canvas ref={cvRef} className={`csg-art${state === "ok" ? " ok" : ""}`} width={1} height={1} />;
 }
 
-// เส้นฟ้าด้านในกรอบหกเหลี่ยม (ตรงกับการ์ดในวง: ภาพ 224×256 เส้นห่างขอบ 9.5px)
-const HEX_LINE = "112,10.9 214.5,69.5 214.5,186.5 112,245.1 9.5,186.5 9.5,69.5";
-
-// เส้นโคจรของแผงข้อมูล: วงกลมรัศมี ARC_R ที่โค้งรอบภาพหลัก — ห่างขอบขวาของหกเหลี่ยม ARC_GAP ที่แนวกึ่งกลาง
-//  พิกัดในกล่อง .cs-side: x = 0 คือขอบซ้ายกล่อง (= ขอบขวาหกเหลี่ยม - ARC_OFF ตรงกับ --cs-arc-off ใน css) · y วัดจากกึ่งกลางภาพหลัก
-const ARC_R = 520, ARC_GAP = 58, ARC_OFF = 96, ARC_TAIL = 36;
-const arcX = (dy) => ARC_OFF + ARC_GAP - ARC_R + Math.sqrt(Math.max(0, ARC_R * ARC_R - dy * dy));
-
-// วางแถวตามเส้นโคจร: วัดตำแหน่งแนวตั้งจริงของแต่ละแถว [data-arc] (รวมตอนเลื่อนรายการ) → --ax = ตำแหน่งเส้นโค้งที่ระดับนั้น
-//  + วาดเส้นโคจรให้เต็มความสูงกล่อง · refit = เช็คใหม่ว่าสกิลล้นไหม (ล้น = แถวแบบกระชับ data-dense · ยังล้นอีก = เลื่อนได้ data-scroll)
-function layoutArc(box, list, refit) {
-  if (!box) return;
-  if (list && refit) {
-    delete list.dataset.dense;
-    if (list.scrollHeight > list.clientHeight + 1) list.dataset.dense = "1";
-  }
-  const br = box.getBoundingClientRect();
-  if (!br.height) return;
-  const mid = br.top + br.height / 2;
-  box.querySelectorAll("[data-arc]").forEach((el) => {
-    const r = el.getBoundingClientRect();
-    el.style.setProperty("--ax", `${Math.round(arcX(r.top + r.height / 2 - mid))}px`);
-  });
-  const h = br.height / 2 + ARC_TAIL, c = br.height / 2;
-  const d = `M ${arcX(-h).toFixed(1)} ${(c - h).toFixed(1)} A ${ARC_R} ${ARC_R} 0 0 1 ${arcX(h).toFixed(1)} ${(c + h).toFixed(1)}`;
-  box.querySelectorAll(".cs-orbit path").forEach((p) => p.setAttribute("d", d));
-  if (list) { if (list.scrollHeight > list.clientHeight + 1) list.dataset.scroll = "1"; else delete list.dataset.scroll; }
+// ภาพเต็มตัวบนแผง — โหลดไม่ได้ = อีโมจิสำรอง
+function FullArt({ c, imgRef }) {
+  const [bad, setBad] = useState(null);
+  if (!c.img || bad === c.img) return <span className="csg-full-emoji" aria-hidden="true">{FALLBACK[c.avatar] || "🙂"}</span>;
+  return <img ref={imgRef} key={c.img} className="csg-full-img" src={c.img} alt="" draggable={false} decoding="async" onError={() => setBad(c.img)} />;
 }
 
-// ประเภทสกิลจากป้าย — ใช้แต่งสีหัวแผ่น/หกเหลี่ยมแต้ม
+// ประเภทสกิลจากป้าย — ใช้แต่งสีหัวแถว
 const skillKind = (label) => (label.startsWith("ท่าไม้ตาย") ? "ult" : label.startsWith("ติดตัว") ? "passive" : label.startsWith("สกิลรอง") ? "sec" : "basic");
 
-// สีตัวอักษรบนปุ่มหมวดที่ถูกเลือก (พื้นเป็นสีหมวด) — พื้นสว่างใช้ตัวเข้ม
+// สีตัวอักษรบนพื้นสีเผ่า — พื้นสว่างใช้ตัวเข้ม
 function inkOn(hex) {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex || "");
   if (!m) return "#fff";
   const n = parseInt(m[1], 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
-  return 0.299 * r + 0.587 * g + 0.114 * b > 165 ? "var(--oc-ink)" : "#fff";
+  return 0.299 * r + 0.587 * g + 0.114 * b > 165 ? "#13305a" : "#fff";
 }
 
-// นาฬิกาเดียวกับ performance.now() (ห่อไว้ — ตัวตรวจ react-hooks/purity เข้าใจผิดว่าตัวจัดการคลิกถูกเรียกระหว่าง render)
 const nowMs = () => performance.now();
 
-// รายการสกิลที่แผงแสดง (สกิลติดตัว 2 มีเฉพาะบางตัว เช่น มุยมิ — ตัวอื่นเป็น null)
+// รายการสกิลที่แผงแสดง (สกิลติดตัว 2+ มีเฉพาะบางตัว)
 function skillRows(sel) {
   const skills = [];
   if (!sel) return skills;
@@ -132,6 +120,14 @@ function skillRows(sel) {
   return skills;
 }
 
+// สถิติจาก host (server/charStats.js) — ข้อมูลเก่า = { [id]: stats } ตรงๆ
+const statsOf = (data) => (data && typeof data === "object" ? data.chars || data : {});
+const rateText = (s) => {
+  if (!s || !(s.picks > 0)) return "—";
+  const r = (s.wins / s.picks) * 100;
+  return `${r % 1 === 0 ? r : r.toFixed(1)}%`;
+};
+
 // confirmLabel / backLabel / title: ปรับข้อความหน้าจอได้ (ค่าเริ่มต้นใช้ตอนเลือกตัวก่อนเข้าห้องรอ)
 export default function CharacterSelect({ roster, position, color: myColor, name, takenChars = [], confirmLabel = "ยืนยัน", backLabel = "ย้อนกลับ", title, onConfirm, onBack }) {
   const color = myColor || POSITION_COLORS[position] || "#9B4F96";
@@ -145,447 +141,314 @@ export default function CharacterSelect({ roster, position, color: myColor, name
     return gs;
   }, [roster]);
   const orderedRoster = useMemo(() => grouped.flatMap((g) => g.chars), [grouped]);
-  // ภาพตัวละคร: ดันขึ้นหน้าคิวตามลำดับวง (ส่วนใหญ่เริ่มโหลดไว้ตั้งแต่หน้าเลือกลำดับแล้ว)
+  const groupOf = useMemo(() => {
+    const m = new Map();
+    grouped.forEach((g) => g.chars.forEach((c) => m.set(c.id, g)));
+    return m;
+  }, [grouped]);
   useEffect(() => { preloadPortraits(orderedRoster.map((c) => c.img), { front: true }); }, [orderedRoster]);
 
   // ไม่บอกว่าผู้เล่นคนอื่นเลือกใคร — ปิดเฉพาะตัว unique ที่ server แจ้งว่าถูกเลือกไปแล้ว
   const isTaken = (c) => !!c && !!c.unique && takenChars.includes(c.id);
-  // เหตุผลที่เลือกตัวนี้ไม่ได้ (null = เลือกได้) — ตัวที่เลือกไม่ได้ยังกดดูข้อมูลได้
-  const blockReason = (c) => {
-    if (!c) return null;
-    if (isTaken(c)) return "ถูกเลือกไปแล้ว";
-    return null;
-  };
-  const cardStatus = (c) => {
-    const r = blockReason(c);
-    if (r) return { label: r, tone: "block" };
-    return c.locked ? { label: "ยังไม่ปลดล็อก", tone: "block" } : null;
-  };
+  const blockReason = (c) => (c && isTaken(c) ? "ถูกเลือกไปแล้ว" : null);
+  const statusOf = (c) => (!c ? null : blockReason(c) || (c.locked ? "ยังไม่ปลดล็อก" : null));
 
-  const [picked, setPicked] = useState(null); // เปิดหน้ามายังไม่เลือกใคร
-  const [shownId, setShownId] = useState(null); // ตัวที่แผงแสดง (ค้างไว้ระหว่างแผงเลื่อนออกตอนเลิกเลือก)
-  const [focus, setFocus] = useState(null); // key หมวดที่ซูมอยู่ | null = ภาพรวม
-  const [desc, setDesc] = useState(null); // คำอธิบายที่ลอยข้างแผง { key, title, text, top|bottom, right }
-  // การ์ดที่ลอยออกจากวง: [{ key, id, dir: "out" | "back", t0, dur, from }] — ตำแหน่งตั้งทุกเฟรมใน flyFrame
-  const [flies, setFlies] = useState([]);
-  const [statsOpen, setStatsOpen] = useState(false); // แถบสถิติตัวละคร (oc/charselect/CharStats.jsx) — เปิดได้เฉพาะตอนยังไม่เลือกตัว
+  const [race, setRace] = useState(ALL);
+  const [picked, setPicked] = useState(null);
+  const [hover, setHover] = useState(null);
+  const [statsOpen, setStatsOpen] = useState(false);
+  const [desc, setDesc] = useState(null); // { i, top } แถวสกิลที่ชี้อยู่
+  const [stats, setStats] = useState(null);
+  const [modeOf, setModeOf] = useState({}); // id → key โหมดที่เลือก (ไม่เลือก = โหมดแรก)
 
-  // โหมดของตัวละคร (roster modes — นักบินปริศนา: สายลับ / ผู้กอบกู้) · โหมดที่มีร่าง = ชื่อ/สกิลของร่างนั้นบนแผง
-  const [modeOf, setModeOf] = useState({}); // id → key ที่เลือก (ไม่เลือก = โหมดแรก)
+  useEffect(() => {
+    const on = (data) => setStats(statsOf(data));
+    socket.on("charStats", on);
+    socket.emit("charStats");
+    return () => socket.off("charStats", on);
+  }, []);
+
   const modeKey = (c) => (c && Array.isArray(c.modes) && c.modes.length ? (modeOf[c.id] || c.modes[0].key) : null);
   const withMode = (c) => {
     const m = c && Array.isArray(c.modes) ? c.modes.find((x) => x.key === modeKey(c)) : null;
     if (!m || !m.charName) return c;
     return { ...c, name: m.charName, img: m.img || c.img, passive: m.passive, passive2: m.passive2, passive3: m.passive3, passive4: m.passive4, passive5: m.passive5, basic: m.basic, secondary: m.secondary, ultimate: m.ultimate };
   };
-  const sel = roster.find((c) => c.id === picked);
-  const shown = withMode(roster.find((c) => c.id === (picked || shownId)));
+
+  const byId = useMemo(() => new Map(roster.map((c) => [c.id, c])), [roster]);
+  const sel = picked ? byId.get(picked) : null;
   const selMode = modeKey(sel);
-  const shownGroup = shown ? grouped.find((g) => g.chars.some((c) => c.id === shown.id)) : null;
-  const reason = blockReason(shown);
+  const shownBase = byId.get(hover || picked) || null;
+  const shown = withMode(shownBase);
+  const preview = !!hover && hover !== picked;
+  const shownGroup = shown ? groupOf.get(shown.id) : null;
+  const shownStatus = statusOf(shown);
   const canConfirm = !!sel && !sel.locked && !blockReason(sel);
-  const selWhy = sel ? blockReason(sel) || (sel.locked ? "ยังไม่ปลดล็อก" : null) : null;
   const skills = skillRows(shown);
+  const st = shown && stats ? stats[shown.id] : null;
 
-  const ringsRef = useRef(null);
-  const tipRef = useRef(null);
-  const panelRef = useRef(null);
-  const listRef = useRef(null);
-  const scrollRaf = useRef(0);
-  const slotRef = useRef(null);
-  const fliesRef = useRef([]);
-  const flyEls = useRef(new Map());
-  const flySeq = useRef(0);
-  // ฉาก 3 มิติ/ปุ่ม Esc เรียก callback ผ่าน ref เสมอ (ได้ค่าล่าสุดของหน้าจอ)
-  const cbRef = useRef(null);
-  // หลังกดยืนยัน (ส่งภาพต่อให้ห้องรอแล้ว) ภาพหลักต้องค้างที่เดิม — ไม่รับการเลือก/ถอยชั่วครู่ (server ปฏิเสธ = กลับมาใช้ได้เอง)
+  const activeGroup = race === ALL ? null : grouped.find((g) => g.key === race) || null;
+  const list = activeGroup ? activeGroup.chars : orderedRoster;
+
+  // ขนาดช่องให้ครบทุกตัวในกรอบตาราง
+  const gridRef = useRef(null);
+  const [box, setBox] = useState({ w: 0, h: 0 });
+  useLayoutEffect(() => {
+    const el = gridRef.current;
+    if (!el) return undefined;
+    const run = () => { const r = el.getBoundingClientRect(); setBox((b) => (b.w === r.width && b.h === r.height ? b : { w: r.width, h: r.height })); };
+    run();
+    const ro = typeof ResizeObserver === "function" ? new ResizeObserver(run) : null;
+    ro?.observe(el);
+    window.addEventListener("resize", run);
+    return () => { ro?.disconnect(); window.removeEventListener("resize", run); };
+  }, []);
+  const { cols, size } = fitHoneycomb(list.length, box.w, box.h);
+  const rows = [];
+  for (let i = 0; i < list.length; i += cols) rows.push(list.slice(i, i + cols));
+
   const holdUntil = useRef(0);
+  const fullRef = useRef(null);
+  const artRef = useRef(null);
 
-  const focusIdx = focus ? grouped.findIndex((g) => g.key === focus) : -1;
-  const focusGroup = focusIdx >= 0 ? grouped[focusIdx] : null;
-
-  const statusMap = {};
-  orderedRoster.forEach((c) => { const s = cardStatus(c); if (s) statusMap[c.id] = s; });
-  const statusKey = JSON.stringify(statusMap);
-  useEffect(() => { ringsRef.current?.setStatus(JSON.parse(statusKey)); }, [statusKey]);
-  // ลำดับสำคัญ: โฟกัสก่อน แล้วค่อยเลือก (select หมุนการ์ดมาหน้าสุดตามท่าทางของวงที่กำลังจะเป็น)
-  useEffect(() => { ringsRef.current?.setFocus(focusIdx >= 0 ? focusIdx : null); }, [focusIdx]);
-  useEffect(() => { ringsRef.current?.select(picked); }, [picked]);
-
-  // Esc = เลิกเลือก + ถอยกลับภาพรวม
-  const active = !!(focus || picked || statsOpen);
-  useEffect(() => {
-    if (!active) return undefined;
-    const onKey = (e) => {
-      if (e.key !== "Escape") return;
-      e.stopPropagation();
-      if (cbRef.current.statsOpen) cbRef.current.closeStats(); else cbRef.current.closeAll();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [active]);
-
-  // เปลี่ยนตัวที่เลือก: ตัวเดิมบินกลับเข้าวง · ตัวใหม่ลอยออกจากวงไปเป็นภาพหลัก
   const pick = (id) => {
-    if (id === picked || performance.now() < holdUntil.current) return;
-    flyEls.current.forEach((el) => { if (el.firstChild) el.firstChild.style.animationPlayState = ""; });
-    const now = performance.now();
-    let list = fliesRef.current;
-    if (picked) list = list.map((f) => (f.id === picked && f.dir === "out" ? { ...f, dir: "back", t0: now, dur: BACK_MS, from: f.cur || null } : f));
-    if (id) {
-      const ex = list.find((f) => f.id === id);
-      list = list.filter((f) => f.id !== id);
-      list.push({ key: ex ? ex.key : `f${++flySeq.current}`, id, dir: "out", t0: now, dur: OUT_MS, from: ex?.cur || null });
-      setShownId(id);
-    }
-    fliesRef.current = list;
-    setFlies(list);
-    ringsRef.current?.setLifted(list.map((f) => f.id));
-    if (tipRef.current) tipRef.current.hidden = true;
-    setDesc(null);
-    setPicked(id);
-  };
-
-  const choose = (id) => {
-    if (performance.now() < holdUntil.current) return;
+    if (nowMs() < holdUntil.current) return;
     clickSound();
     setStatsOpen(false);
-    if (id === picked) ringsRef.current?.select(id); // กดตัวเดิมซ้ำ (ที่หมุนออกไปแล้ว) = หมุนกลับมาหน้าสุด
-    pick(id);
-    const g = grouped.find((x) => x.chars.some((c) => c.id === id));
-    if (g) setFocus(g.key); // กดการ์ดจากภาพรวม = ซูมเข้าวงของการ์ดนั้นด้วย
-  };
-  // ตัวกรองหมวด: กดหมวด = ซูมวงนั้น · กดหมวดที่เปิดอยู่ซ้ำ / "ทั้งหมด" = กลับภาพรวม
-  const openGroup = (key) => {
-    ringsRef.current?.setHighlight(-1);
-    const next = key === focus ? null : key;
-    const g = next ? grouped.find((x) => x.key === next) : null;
-    if (picked && !(g && g.chars.some((c) => c.id === picked))) pick(null);
-    setFocus(next);
-  };
-  const closeAll = () => {
-    if ((!focus && !picked) || performance.now() < holdUntil.current) return;
-    clickSound();
-    pick(null);
-    setFocus(null);
-  };
-  const onCardHover = (h, ev) => {
-    const tip = tipRef.current;
-    if (!tip) return;
-    if (!h || !ev) { tip.hidden = true; return; }
-    const c = cbRef.current.byId.get(h.id);
-    const st = cbRef.current.statusMap[h.id];
-    tip.textContent = c ? (st ? `${c.name} · ${st.label}` : c.name) : "";
-    tip.hidden = false;
-    const r = tip.parentElement.getBoundingClientRect();
-    tip.style.transform = `translate(${ev.clientX - r.left}px, ${ev.clientY - r.top}px) translate(-50%, -150%)`;
-  };
-
-  // ทุกเฟรม: วางการ์ดที่ลอยอยู่ระหว่างช่องในวง (ตำแหน่งสด) กับที่ภาพหลัก
-  const flyFrame = (core) => {
-    const list = fliesRef.current;
-    const rings = ringsRef.current, slot = slotRef.current, scr = slot?.parentElement;
-    if (!list.length || !rings || !scr) return;
-    const sr = scr.getBoundingClientRect(), cr = core.canvas.getBoundingClientRect(), so = slot.getBoundingClientRect();
-    if (!so.width) return;
-    const dx = cr.left - sr.left, dy = cr.top - sr.top;
-    const show = { x: so.left - sr.left, y: so.top - sr.top, w: so.width, h: so.height, op: 1 };
-    const now = performance.now();
-    let finished = false;
-    for (const f of list) {
-      const el = flyEls.current.get(f.key);
-      const live = rings.cardRect(f.id);
-      const card = live && live.w > 0 ? { x: live.x + dx, y: live.y + dy, w: live.w, h: live.h, op: live.op } : { ...show, op: 0 };
-      const t = REDUCED ? 1 : Math.min(1, Math.max(0, (now - f.t0) / f.dur));
-      const e = ease(t);
-      const a = f.from || (f.dir === "out" ? card : show);
-      const b = f.dir === "out" ? show : card;
-      const r = { x: mix(a.x, b.x, e), y: mix(a.y, b.y, e), w: mix(a.w, b.w, e), h: mix(a.h, b.h, e), op: mix(a.op, b.op, e) };
-      f.cur = r;
-      if (f.dir === "back" && t >= 1) { f.done = true; finished = true; }
-      if (!el) continue;
-      el.style.transform = `translate(${r.x}px, ${r.y}px) scale(${r.w / so.width})`;
-      el.style.opacity = String(r.op);
-      el.dataset.placed = "1";
-      if (f.dir === "out" && t >= 1) el.dataset.landed = "1"; else delete el.dataset.landed;
-    }
-    if (finished) {
-      const next = list.filter((f) => !f.done);
-      fliesRef.current = next;
-      setFlies(next);
-      rings.setLifted(next.map((f) => f.id));
-    }
-  };
-
-  useLayoutEffect(() => {
-    cbRef.current = { choose, closeAll, statsOpen, closeStats: () => setStatsOpen(false), onCardHover, flyFrame, statusMap, focusIdx, picked, byId: new Map(roster.map((c) => [c.id, c])) };
-  });
-
-  const onReady = (core) => {
-    const rings = createCharRings(core, grouped, {
-      onSelect: (id) => cbRef.current.choose(id),
-      onHover: (h, ev) => cbRef.current.onCardHover(h, ev),
-      onEmpty: () => cbRef.current.closeAll(),
-    });
-    const cb = cbRef.current;
-    rings.setStatus(cb.statusMap);
-    rings.setLifted(fliesRef.current.map((f) => f.id));
-    if (cb.focusIdx >= 0) rings.setFocus(cb.focusIdx, true);
-    if (cb.picked) rings.select(cb.picked, true);
-    ringsRef.current = rings;
-    const offFly = core.onFrame(() => cbRef.current.flyFrame(core));
-    return () => { offFly(); rings.dispose(); ringsRef.current = null; };
-  };
-  const ringsKey = grouped.map((g) => `${g.key}:${g.chars.map((c) => c.id).join(",")}`).join("|");
-
-  // จัดแถวตามเส้นโคจรทุกครั้งที่ตัวที่แสดงเปลี่ยน / จอเปลี่ยนขนาด / ฟอนต์โหลดเสร็จ
-  const shownKey = shown ? `${shown.id}|${skills.length}` : "";
-  useLayoutEffect(() => { layoutArc(panelRef.current, listRef.current, true); }, [shownKey]);
-  useEffect(() => {
-    const run = () => layoutArc(panelRef.current, listRef.current, true);
-    const ro = typeof ResizeObserver === "function" ? new ResizeObserver(run) : null;
-    if (ro) { if (panelRef.current) ro.observe(panelRef.current); if (listRef.current) ro.observe(listRef.current); }
-    window.addEventListener("resize", run);
-    document.fonts?.ready?.then(run);
-    return () => { ro?.disconnect(); window.removeEventListener("resize", run); };
-  }, [shownKey]);
-  const onListScroll = () => {
     setDesc(null);
-    if (scrollRaf.current) return;
-    scrollRaf.current = requestAnimationFrame(() => { scrollRaf.current = 0; layoutArc(panelRef.current, listRef.current, false); });
+    setPicked((p) => (p === id ? null : id));
+  };
+  const openRace = (key) => {
+    if (key === race) return;
+    clickSound();
+    setRace(key);
+    setHover(null);
   };
 
-  // คำอธิบาย (ซ่อนไว้ จนกว่าจะชี้/โฟกัสแถว) — ลอยใต้/เหนือแผ่นที่ชี้ ในคอลัมน์ขวา ไม่ทับภาพหลัก
-  const showDesc = (key, titleText, text) => (e) => {
-    if (!text) return;
-    const el = e.currentTarget;
-    const row = el.getBoundingClientRect();
-    const plate = (el.querySelector(".cs-sk-plate") || el).getBoundingClientRect();
-    const panel = panelRef.current?.getBoundingClientRect();
-    const scr = panelRef.current?.closest(".oc-screen")?.getBoundingClientRect() || { left: 0, top: 0, width: innerWidth, height: innerHeight };
-    const colRight = panel ? panel.right : row.right;
-    const width = Math.max(300, colRight - plate.left);
-    const left = colRight - width - scr.left;
-    const mid = panel ? panel.top + panel.height / 2 : scr.top + scr.height / 2;
-    const low = row.top + row.height / 2 > mid + 40;
-    setDesc({ key, title: titleText, text, left, width, ...(low ? { bottom: scr.top + scr.height - row.top + 8 } : { top: row.bottom - scr.top + 8 }) });
-  };
-  const hideDesc = (key) => () => setDesc((d) => (d && d.key === key ? null : d));
-  const descProps = (key, titleText, text) => ({
-    onMouseEnter: showDesc(key, titleText, text),
-    onFocus: showDesc(key, titleText, text),
-    onMouseLeave: hideDesc(key),
-    onBlur: hideDesc(key),
-  });
-
-  // ส่งภาพหลักต่อให้ห้องรอ: ภาพเดียวกับตราโปรไฟล์ (c.img) + กรอบบนจอตอนนี้ · หยุดการลอยขึ้นลงไว้ ภาพจึงค้างตรงจุดที่ส่งไป
+  // ส่งภาพเต็มตัวต่อให้ห้องรอ (ภาพเดียวกับตราโปรไฟล์ c.img) + กรอบบนจอตอนนี้
   const handOffHero = () => {
     if (!preGame || !sel?.img) return;
-    const f = fliesRef.current.find((x) => x.id === sel.id && x.dir === "out");
-    const card = f ? flyEls.current.get(f.key)?.firstChild : null;
-    if (!card) return;
-    card.style.animationPlayState = "paused";
-    const r = card.getBoundingClientRect();
-    if (r.width > 0) { setHeroHandoff({ img: sel.img, rect: r, color }); holdUntil.current = nowMs() + 4000; }
+    const el = artRef.current || fullRef.current;
+    const r = el?.getBoundingClientRect();
+    if (r && r.width > 0) { setHeroHandoff({ img: withMode(sel).img || sel.img, rect: r, color }); holdUntil.current = nowMs() + 4000; }
   };
-
   const confirm = () => {
-    if (!picked || sel?.locked || blockReason(sel)) return;
+    if (!picked || !canConfirm || nowMs() < holdUntil.current) return;
+    setHover(null);
     handOffHero();
     onConfirm(picked, selMode ? { mode: selMode } : undefined);
   };
 
-  const byId = new Map(roster.map((c) => [c.id, c]));
+  // คีย์ลัด (ผ่าน ref = ค่าล่าสุดเสมอ)
+  const keyRef = useRef(null);
+  useLayoutEffect(() => {
+    keyRef.current = { statsOpen, picked, list, cols, confirm, pick };
+  });
+  useEffect(() => {
+    const onKey = (e) => {
+      const k = keyRef.current;
+      if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      if (e.key === "Escape") {
+        if (k.statsOpen) { e.stopPropagation(); setStatsOpen(false); return; }
+        if (k.picked && nowMs() >= holdUntil.current) { e.stopPropagation(); clickSound(); setPicked(null); }
+        return;
+      }
+      if (k.statsOpen) return;
+      if (e.key === "Enter" && k.picked && !(e.target && e.target.closest && e.target.closest("button"))) { e.preventDefault(); k.confirm(); return; }
+      const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -k.cols, ArrowDown: k.cols }[e.key];
+      if (!step || !k.list.length) return;
+      e.preventDefault();
+      const i = k.list.findIndex((c) => c.id === k.picked);
+      const next = i < 0 ? 0 : Math.max(0, Math.min(k.list.length - 1, i + step));
+      if (k.list[next].id !== k.picked) { setHover(null); k.pick(k.list[next].id); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const showDesc = (i) => (e) => {
+    const row = e.currentTarget;
+    // offsetTop วัดจากแผง (.csg-panel เป็นกล่องอ้างอิงตัวเดียวที่มี position) ลบส่วนที่รายการเลื่อนไป
+    setDesc({ i, top: row.offsetTop + row.offsetHeight / 2 - (row.parentElement?.scrollTop || 0) });
+  };
+  const hideDesc = (i) => () => setDesc((d) => (d && d.i === i ? null : d));
+
+  const raceTabs = [{ key: ALL, label: "ทั้งหมด", color: "#ff7a1a", n: orderedRoster.length }, ...grouped.map((g) => ({ key: g.key, label: g.label, color: g.color, n: g.chars.length }))];
+  const descRow = desc && skills[desc.i];
 
   return (
-    <OcScreen className="cs-screen">
-      <GlobeCanvas
-        key={ringsKey}
-        className={focusGroup ? "is-focus" : ""}
-        layout={sel ? LAYOUT_SEL : focusGroup ? LAYOUT_RING : LAYOUT_ALL}
-        drag={false}
-        onReady={onReady}
-      />
+    <OcScreen className="cs-screen csg">
+      <GlobeCanvas layout={GLOBE_LAYOUT} drag={false} />
 
-      {/* ฉากเปิด: เส้นสแกนกวาดผ่านโลก (คู่กับวงที่ลากเส้นตัวเองใน charRings) */}
-      <div className="cs-scan" aria-hidden="true" />
-
-      {/* ปุ่มหมวด: ปุ่มเล็กแยกกัน · ซ่อนระหว่างเลือกตัว (ไม่บังการ์ดในวง) */}
-      <div className={`cs-filter-wrap${sel ? " hide" : ""}`} aria-hidden={!!sel || undefined}>
-        <nav className="cs-filter" aria-label="หมวด" onMouseLeave={() => ringsRef.current?.setHighlight(-1)}>
-          <button
-            type="button"
-            className={`cs-chip all oc-enter${focusGroup ? "" : " on"}`}
-            aria-pressed={!focusGroup}
-            tabIndex={sel ? -1 : undefined}
-            style={{ "--c": "#3D8BD9", "--fg": "#fff" }}
-            onClick={() => openGroup(null)}
-          >
-            ทั้งหมด
-          </button>
-          {grouped.map((g, i) => (
-            <button
-              key={g.key}
-              type="button"
-              className={`cs-chip oc-enter${focus === g.key ? " on" : ""}`}
-              aria-pressed={focus === g.key}
-              tabIndex={sel ? -1 : undefined}
-              style={{ "--c": g.color, "--fg": inkOn(g.color), animationDelay: `${0.05 + (i + 1) * 0.035}s` }}
-              onClick={() => openGroup(g.key)}
-              onMouseEnter={() => ringsRef.current?.setHighlight(i)}
-              onFocus={() => ringsRef.current?.setHighlight(i)}
-              onBlur={() => ringsRef.current?.setHighlight(-1)}
-            >
-              <i className="cs-chip-dot" aria-hidden="true" />
-              {g.label}
-            </button>
-          ))}
-          <button
-            type="button"
-            className={`cs-chip stats oc-enter${statsOpen ? " on" : ""}`}
-            aria-pressed={statsOpen}
-            tabIndex={sel ? -1 : undefined}
-            style={{ "--c": "#1c3f6e", "--fg": "#fff", animationDelay: `${0.05 + (grouped.length + 1) * 0.035}s` }}
-            onClick={() => { clickSound(); setStatsOpen((v) => !v); }}
-          >
-            <svg className="cs-chip-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5h11M4.5 11V7.5M8 11V3.5M11.5 11V6" /></svg>
-            สถิติ
-          </button>
-        </nav>
-      </div>
-
-      {statsOpen && !sel && <CharStats groups={grouped} initialGroup={focus} onClose={() => setStatsOpen(false)} />}
-
-      <div className="cs-top oc-enter">
-        {title && <h1 className="oc-h2">{title}</h1>}
+      <header className="csg-top oc-enter">
         {position != null && (
           <span className="cs-me" style={{ "--pc": color }}>
             <span className="cs-me-orb"><i>P</i>{position}</span>
             <b>{name || "ผู้เล่น"}</b>
           </span>
         )}
-      </div>
-
-      {/* ที่วางภาพหลัก (มองไม่เห็น ใช้วัดตำแหน่ง) + การ์ดที่ลอยออกจากวง */}
-      <div className="cs-show-slot" ref={slotRef} aria-hidden="true" />
-      {flies.map((f) => {
-        const c = byId.get(f.id);
-        if (!c) return null;
-        const st = cardStatus(c);
-        return (
-          <div
-            key={f.key}
-            className="cs-fly"
-            aria-hidden="true"
-            ref={(el) => { if (el) flyEls.current.set(f.key, el); else flyEls.current.delete(f.key); }}
+        {title && <h1 className="oc-h2 csg-title">{title}</h1>}
+        <nav className="csg-tabs" aria-label="เผ่า">
+          {raceTabs.map((t) => (
+            <button
+              key={t.key}
+              type="button"
+              className={`csg-tab${race === t.key ? " on" : ""}`}
+              aria-pressed={race === t.key}
+              style={{ "--c": t.color, "--fg": inkOn(t.color) }}
+              onClick={() => openRace(t.key)}
+            >
+              <span>{t.label}</span>
+              <i>{t.n}</i>
+            </button>
+          ))}
+          <button
+            type="button"
+            className={`csg-tab stats${statsOpen ? " on" : ""}`}
+            aria-pressed={statsOpen}
+            style={{ "--c": "#1c3f6e", "--fg": "#fff" }}
+            onClick={() => { clickSound(); setStatsOpen((v) => !v); }}
           >
-            <div className={`cs-fly-card${blockReason(c) ? " dim" : ""}`}>
-              <div className="cs-fly-hex">
-                <div className={`cs-fly-face${c.img ? "" : " emoji"}`}>
-                  <CardArt c={c} />
-                  {st && <span className={`cs-fly-flag ${st.tone}`}>{st.label}</span>}
-                </div>
-              </div>
-              <svg className="cs-fly-line" viewBox="0 0 224 256" preserveAspectRatio="none" aria-hidden="true">
-                <polygon points={HEX_LINE} />
-              </svg>
-            </div>
-          </div>
-        );
-      })}
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5h11M4.5 11V7.5M8 11V3.5M11.5 11V6" /></svg>
+            <span>สถิติ</span>
+          </button>
+        </nav>
+      </header>
 
-      {/* แผงข้อมูล: แขวนอยู่บนเส้นโคจรที่โค้งรอบภาพหลัก — แผ่นชื่อด้านบน + แผ่นสกิลเรียงตามเส้น (หัวแผ่นเป็นหกเหลี่ยมแต้ม) */}
-      <div className={`cs-side${sel ? " open" : ""}`} ref={panelRef} aria-hidden={!sel} style={{ "--g": shownGroup?.color || "var(--oc-azure)", "--g-ink": inkOn(shownGroup?.color) }}>
-        <svg className="cs-orbit" key={`o${shown?.id}`} aria-hidden="true">
-          <defs>
-            <linearGradient id="cs-orbit-grad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" style={{ stopColor: "var(--g)", stopOpacity: 0 }} />
-              <stop offset="0.1" style={{ stopColor: "var(--g)", stopOpacity: 0.95 }} />
-              <stop offset="0.32" style={{ stopColor: "var(--oc-azure)", stopOpacity: 0.8 }} />
-              <stop offset="0.86" style={{ stopColor: "var(--oc-azure)", stopOpacity: 0.6 }} />
-              <stop offset="1" style={{ stopColor: "var(--oc-azure)", stopOpacity: 0 }} />
-            </linearGradient>
-          </defs>
-          <path className="cs-orbit-echo" />
-          <path className="cs-orbit-line" pathLength="1" />
-        </svg>
-        {shown && (
-          <div className="cs-title" data-arc key={`t${shown.id}`}>
-            <span className="cs-node cs-title-node" aria-hidden="true"><i /></span>
-            <div className="cs-title-plate">
-              <div className="cs-chips">
-                {shownGroup && <span className="cs-group">{shownGroup.label}</span>}
-                {reason && <span className="cs-flag bad">{reason}</span>}
-                {!reason && shown.locked && <span className="cs-flag">ยังไม่ปลดล็อก</span>}
-              </div>
-              <h2 className="cs-name">{shown.name}</h2>
-            </div>
-          </div>
-        )}
-
-        <div className="cs-skills" ref={listRef} key={`sk${shown?.id}`} onScroll={onListScroll}>
-          {skills.map((s, i) => {
-            const key = `s${i}`;
-            const kind = skillKind(s.label);
-            return (
-              <div
-                key={key}
-                data-arc
-                className={`cs-sk k-${kind}${desc?.key === key ? " on" : ""}`}
-                style={{ "--i": i }}
-                tabIndex={0}
-                aria-label={`${s.label} ${s.skill.name}${s.skill.cost != null ? ` ${s.skill.cost} แต้ม` : ""}. ${s.skill.desc || ""}`}
-                {...descProps(key, s.skill.name, s.skill.desc)}
-              >
-                <span className={`cs-node${s.skill.cost != null ? "" : " empty"}`} aria-hidden="true">
-                  {s.skill.cost != null ? s.skill.cost : <i />}
-                </span>
-                <span className={`cs-sk-plate${s.els ? " has-el" : ""}`}>
-                  <span className="cs-sk-k">{s.label}</span>
-                  <span className="cs-sk-n">{s.skill.name}</span>
-                  {s.els && (
-                    <span className="cs-sk-el" aria-hidden="true">
-                      {s.els.map((e) => <i key={e} style={{ "--el": ELEMENTS[e].color }}>{ELEMENTS[e].icon}</i>)}
+      {/* ตารางรูปหน้า — กดที่ว่าง = เลิกเลือก */}
+      <div className="csg-grid" ref={gridRef} onClick={(e) => { if (e.target === e.currentTarget && picked) pick(picked); }} onMouseLeave={() => setHover(null)}>
+        <div className="csg-comb" key={race} style={{ "--s": `${size}px` }}>
+          {rows.map((row, ri) => (
+            <div key={ri} className={`csg-row${ri % 2 ? " odd" : ""}`}>
+              {row.map((c, ci) => {
+                const g = groupOf.get(c.id);
+                const why = statusOf(c);
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    className={`csg-cell${picked === c.id ? " on" : ""}${hover === c.id ? " hov" : ""}${why ? " dim" : ""}`}
+                    style={{ "--g": g?.color || "#8BA3C2", "--d": `${Math.min(0.6, (ri * cols + ci) * 0.012)}s` }}
+                    aria-pressed={picked === c.id}
+                    aria-label={why ? `${c.name} · ${why}` : c.name}
+                    onClick={() => pick(c.id)}
+                    onMouseEnter={() => setHover(c.id)}
+                    onFocus={() => setHover(c.id)}
+                    onBlur={() => setHover((h) => (h === c.id ? null : h))}
+                  >
+                    <span className="csg-hex">
+                      <span className="csg-face"><HexArt c={c} /></span>
                     </span>
-                  )}
-                </span>
-              </div>
-            );
-          })}
+                    {why && <span className="csg-lock" aria-hidden="true">{blockReason(c) ? "✕" : "🔒"}</span>}
+                  </button>
+                );
+              })}
+            </div>
+          ))}
         </div>
-
       </div>
 
-      {/* ยืนยัน — มุมขวาล่าง โผล่เฉพาะตอนเลือกตัว · เลือกไม่ได้ = ปุ่มกดไม่ได้ + ป้ายเหตุผล */}
-      <div className={`cs-confirm-wrap${sel ? " open" : ""}`} aria-hidden={!sel}>
-        {sel && selWhy && <span className="cs-confirm-why">{selWhy}</span>}
-        {sel && Array.isArray(sel.modes) && sel.modes.length > 1 && (
-          <div className="cs-modes" role="radiogroup">
-            {sel.modes.map((m) => (
-              <button
-                key={m.key} type="button" role="radio" aria-checked={selMode === m.key}
-                className={`cs-mode${selMode === m.key ? " on" : ""}`}
-                onClick={() => setModeOf((o) => ({ ...o, [sel.id]: m.key }))}
-              >{m.name}</button>
-            ))}
+      {/* แผงใหญ่ขวา */}
+      <aside
+        className={`csg-panel${shown ? "" : " empty"}${preview ? " preview" : ""}`}
+        style={{ "--g": shownGroup?.color || "#ff7a1a", "--g-ink": inkOn(shownGroup?.color || "#ff7a1a") }}
+        aria-live="polite"
+      >
+        {!shown ? (
+          <div className="csg-idle">
+            <b>{activeGroup ? activeGroup.label : "ทั้งหมด"}</b>
+            <i>{list.length}</i>
+          </div>
+        ) : (
+          <>
+            <div className="csg-full" ref={fullRef} key={`f${shown.id}${shown.img}`}>
+              <div className="csg-full-slab" aria-hidden="true" />
+              <div className={`csg-full-art${shownStatus ? " dim" : ""}`} ref={artRef}>
+                <FullArt c={shown} />
+              </div>
+            </div>
+
+            <div className="csg-info" key={`i${shown.id}`}>
+              <div className="csg-head">
+                <div className="csg-tags">
+                  {shownGroup && <span className="csg-race">{shownGroup.label}</span>}
+                  {shownStatus && <span className="csg-flag">{shownStatus}</span>}
+                </div>
+                <h2 className="csg-name">{shown.name}</h2>
+              </div>
+
+              <dl className="csg-stats">
+                <div><dt>เลือก</dt><dd>{st ? st.picks || 0 : "—"}</dd></div>
+                <div><dt>ชนะ</dt><dd>{st ? st.wins || 0 : "—"}</dd></div>
+                <div><dt>อัตราชนะ</dt><dd>{rateText(st)}</dd></div>
+              </dl>
+
+              {Array.isArray(shownBase.modes) && shownBase.modes.length > 1 && (
+                <div className="csg-modes" role="radiogroup">
+                  {shownBase.modes.map((m) => (
+                    <button
+                      key={m.key} type="button" role="radio" aria-checked={modeKey(shownBase) === m.key}
+                      className={`csg-mode${modeKey(shownBase) === m.key ? " on" : ""}`}
+                      onClick={() => { clickSound(); setModeOf((o) => ({ ...o, [shownBase.id]: m.key })); }}
+                    >{m.name}</button>
+                  ))}
+                </div>
+              )}
+
+              <div className="csg-skills" onScroll={() => setDesc(null)}>
+                {skills.map((s, i) => {
+                  const kind = skillKind(s.label);
+                  return (
+                    <div
+                      key={`${s.label}${s.skill.name}`}
+                      className={`csg-sk k-${kind}${desc?.i === i ? " on" : ""}`}
+                      style={{ "--i": i }}
+                      tabIndex={0}
+                      aria-label={`${s.label} ${s.skill.name}${s.skill.cost != null ? ` ${s.skill.cost} แต้ม` : ""}. ${s.skill.desc || ""}`}
+                      onMouseEnter={showDesc(i)}
+                      onFocus={showDesc(i)}
+                      onMouseLeave={hideDesc(i)}
+                      onBlur={hideDesc(i)}
+                    >
+                      <span className="csg-sk-cost" aria-hidden="true">{s.skill.cost != null ? s.skill.cost : ""}</span>
+                      <span className="csg-sk-txt">
+                        <span className="csg-sk-k">{s.label}</span>
+                        <span className="csg-sk-n">{s.skill.name}</span>
+                      </span>
+                      {s.els && (
+                        <span className="csg-sk-el" aria-hidden="true">
+                          {s.els.map((e) => <i key={e} style={{ "--el": ELEMENTS[e].color }}>{ELEMENTS[e].icon}</i>)}
+                        </span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </>
+        )}
+
+        {descRow && descRow.skill.desc && (
+          <div className="csg-desc" role="tooltip" style={{ top: desc.top }}>
+            <b>{descRow.skill.name}</b>
+            {descRow.skill.desc}
           </div>
         )}
-        <OcButton variant="primary" className="cs-confirm" disabled={!canConfirm} tabIndex={sel ? undefined : -1} onClick={confirm}>{confirmLabel}</OcButton>
-      </div>
+
+        <div className="csg-go">
+          <button type="button" className="csg-confirm" disabled={!canConfirm} onClick={confirm}>
+            {sel && <span className="csg-confirm-who">{withMode(sel).name}</span>}
+            <span>{confirmLabel}</span>
+          </button>
+        </div>
+      </aside>
+
+      {statsOpen && <CharStats groups={grouped} initialGroup={activeGroup ? activeGroup.key : null} onClose={() => setStatsOpen(false)} />}
 
       <OcButton className="cs-back oc-back oc-enter d2" onClick={onBack}>
         <span aria-hidden="true">←</span>
         {backLabel}
       </OcButton>
-
-      {desc && (
-        <div className={`cs-desc${desc.bottom != null ? " up" : ""}`} role="tooltip" style={{ left: desc.left, width: desc.width, top: desc.top, bottom: desc.bottom }}>
-          {desc.title && <b>{desc.title}</b>}
-          {desc.text}
-        </div>
-      )}
-
-      <div className="cs-tip" ref={tipRef} hidden />
     </OcScreen>
   );
 }
