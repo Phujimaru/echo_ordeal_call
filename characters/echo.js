@@ -34,10 +34,10 @@ const CLONE_IMG = "/characters/echo/echo_cover_shadow.webp";
 const BLOCKED = new Set(["master"]); // Echo ต้องสวมร่างได้ทุกตัว (กฎผู้ใช้ 2026-11-12) — ข้อยกเว้นเดียว: Master (ผู้ใช้อนุญาต 2026-11-15 · GRID_PLAN §7.34) · ห้ามเพิ่มเองโดยไม่ถามผู้ใช้
 // ฟิลด์ที่ฮุค resetCombat ของบางตัวเขียนทับตอนเริ่มเกม แต่ตอนสวมร่างกลางเกมต้องคงของเดิม (ไม่งั้นเป็นช่องโกง/ล้างดีบัฟฟรี)
 //  ทรัพยากร: แต้ม (เฟิร์น = Energy เต็ม) · เหรียญ (กิลกาเมช = 100) · กระเป๋า (โจรุโน่ = ธนู) · เลือด/เกราะ/สถานะ
-//  ผลจากคนอื่นที่ติดบนตัว: TIME ของคาซุมะ · ม่าน/นกจาบ/ความฝันของโอเบรอน · คำอวยพรของยูนะ · การขี่ · ต้นไม้ของโจรุโน่ · ถูกเรียวกิสังหาร
+//  ผลจากคนอื่นที่ติดบนตัว: TIME ของคาซุมะ · ม่าน/นกจาบ/ความฝันของโอเบรอน · การขี่ · ต้นไม้ของโจรุโน่ · ถูกเรียวกิสังหาร
 const KEEP_ON_MIMIC = [
   "skillPoints", "gold", "inventory", "hp", "armor", "shield", "tempHp", "tempHpTurns", "statuses", "statusAmt",
-  "kazumaTimeCut", "obsVeilStack", "obsLarkStack", "obsDreamQueue", "obsDreamUseRound", "yunaBlessAt",
+  "kazumaTimeCut", "obsVeilStack", "obsLarkStack", "obsDreamQueue", "obsDreamUseRound",
   "mountId", "lastRidePos", "giornoTree", "ryougiSlain",
 ];
 // ของประจำตัวที่ resetCombat แจก — ได้ครั้งเดียวต่อเกม (ไม่ปั๊มด้วยการสวมร่างซ้ำ) และหายตอนคืนร่างถ้ายังไม่ใช้

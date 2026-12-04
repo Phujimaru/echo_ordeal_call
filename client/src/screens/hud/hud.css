@@ -951,7 +951,7 @@
 @keyframes bbHot { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.45) saturate(1.2); } }
 @keyframes bbWiggle { 0%, 70%, 100% { transform: none; } 76% { transform: rotate(-10deg); } 82% { transform: rotate(6deg); } 88% { transform: rotate(-4deg); } }
 @media (prefers-reduced-motion: reduce) { .bb, .bb *, .bb-bg::after { animation: none !important; transition: none !important; } }
-/* ยูนะ: ปุ่มขี่ (ขอขี่คนที่อยู่ติดกัน) */
+/* ปุ่มสีชมพูบนแถบคำสั่ง (ให้ลง / ปุ่มเฉพาะตัวละคร) */
 .hc-btn.ride { background: linear-gradient(115deg, #f7a8d2, #d863a5 50%, #8a2c6a); animation: hcPop .5s cubic-bezier(.2,1.5,.4,1) both; }
 .hc-btn.ride .ico { font-size: 30px; line-height: 1; display: grid; place-items: center; }
 .hc-btn.ride:disabled { background: rgba(16,34,66,.72); opacity: .55; cursor: not-allowed; }

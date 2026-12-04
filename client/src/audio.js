@@ -93,21 +93,6 @@ const FILES = {
   oberon_summer_skill1: "/characters/oberon(summer)/oberon_summer_skill1.m4a",
   oberon_summer_skill2: "/characters/oberon(summer)/oberon_summer_skill2.m4a",
   oberon_summer_skill3: "/characters/oberon(summer)/oberon_summer_skill3.m4a",
-  // นักบินปริศนา (sliver_bullet): บรรจุแขนใหม่ · ยิง (ตีปกติ + Beam Magnum)
-  sliver_reload: "/characters/sliver_bullet/sliver_bullet_reload_arm.m4a",
-  sliver_shot: "/characters/sliver_bullet/sliver_bullet.m4a",
-  // บานาจ ลิงซ์ (state.skillMusic): ยูนิคอร์น!!!! ระหว่างท่าไม้ตาย · กล่องของลาพลัสวนระหว่างกล่องอยู่บนสนาม (ไฟล์จากผู้ใช้ ปรับ -14 LUFS แล้ว)
-  banagher_unicorn: "/characters/sliver_bullet/banagher_unicorn.mp3",
-  laplace_box: "/characters/sliver_bullet/laplace_box.mp3",
-  // บานาจ ลิงซ์: เสียงเอฟเฟกต์สังเคราะห์ด้วย ffmpeg (~-16 LUFS) — ฟันดาบ BeamSaber / พุ่ง / โล่ดูดซับ / ล่อเป้า / กล่องตก / โล่บินได้เกิด / แตก
-  banagher_saber: "/characters/sliver_bullet/sfx/banagher_saber.mp3",
-  banagher_dash: "/characters/sliver_bullet/sfx/banagher_dash.mp3",
-  banagher_absorb: "/characters/sliver_bullet/sfx/banagher_absorb.mp3",
-  banagher_absorb_hit: "/characters/sliver_bullet/sfx/banagher_absorb_hit.mp3",
-  banagher_guard: "/characters/sliver_bullet/sfx/banagher_guard.mp3",
-  banagher_box: "/characters/sliver_bullet/sfx/banagher_box.mp3",
-  banagher_funnel: "/characters/sliver_bullet/sfx/banagher_funnel.mp3",
-  banagher_break: "/characters/sliver_bullet/sfx/banagher_break.mp3",
   // โซระ โอโตสุมิ: ตีปกติมีด (ฟัน 2 ครั้ง — ครั้งแรก ~0.25 วิ ครั้งสอง ~1.0 วิ) / ปืน · สลับ My-Th Edge เป็นมีด / ปืน
   sora_hit_knife: "/characters/sora_otosumi/sora_hit_knife.m4a",
   sora_hit_gun: "/characters/sora_otosumi/sora_hit_gun.m4a",
@@ -132,17 +117,6 @@ const FILES = {
   sora_orca_dash: "/characters/sora_otosumi/sora_orca_dash.mp3",
   sora_orca_storm: "/characters/sora_otosumi/sora_orca_storm.mp3",
   sora_orca_sonar: "/characters/sora_otosumi/sora_orca_sonar.mp3",
-  // ไรโด ฮิคารุ — เสียงตีปกติตามร่าง / ท่าไม้ตาย (Mixkit ฟรี · ตัดให้พอดีจังหวะแล้ว — ต้นฉบับอยู่ .claude/plans/raido-hikaru-sfx-src/)
-  hk_black: "/characters/raido_hikaru/sfx/hk_black.mp3",
-  hk_thunder: "/characters/raido_hikaru/sfx/hk_thunder.mp3",
-  hk_kemur: "/characters/raido_hikaru/sfx/hk_kemur.mp3",
-  hk_pandon: "/characters/raido_hikaru/sfx/hk_pandon.mp3",
-  hk_doragory: "/characters/raido_hikaru/sfx/hk_doragory.mp3",
-  hk_tiga: "/characters/raido_hikaru/sfx/hk_tiga.mp3",
-  hk_ginga: "/characters/raido_hikaru/sfx/hk_ginga.mp3",
-  hk_strium: "/characters/raido_hikaru/sfx/hk_strium.mp3",
-  hk_cross: "/characters/raido_hikaru/sfx/hk_cross.mp3",
-  hk_ray: "/characters/raido_hikaru/sfx/hk_ray.mp3",
   // กิระ (ราชาแมลงอวกาศ) — Mixkit ฟรี (ต้นฉบับ .claude/plans/kira-sfx-src/)
   //  armor/unarmor/ult = ป้ายสกิล · hit/sweep = ตีปกติ (กิระ / ราชา) · wave = เอฟเฟกต์คลื่นความมืด · squeeze/regen/revive = server ส่ง sfx/ป้าย
   kira_armor: "/characters/kira/sfx/kira_armor.mp3",
@@ -350,29 +324,6 @@ const FILES = {
   echo_queen: "/characters/echo/echo_queen_theme.mp3",
   // เคท: เพลงระหว่างมีม่านแดง (state.skillMusic "kate_storm") — intro ครั้งเดียว → loop วน (MUSIC_SEQUENCES) · ไฟล์ -14.4 LUFS ไม่ต้องลด
   kate_storm: "/characters/kate_emiliko/kate_theme_intro.m4a",
-  // ยูนะ — เสียงเฉพาะตัว (สังเคราะห์ด้วย ffmpeg ธีมดนตรี · .claude/plans/yuna-sfx.py) · เพลงจากผู้ใช้ (Downloads/yuna_new/song)
-  yuna_hit: "/characters/yuna/sfx/yuna_hit.mp3",
-  yuna_idol_hit: "/characters/yuna/sfx/yuna_idol_hit.mp3",
-  yuna_bless: "/characters/yuna/sfx/yuna_bless.mp3",
-  yuna_shadow: "/characters/yuna/sfx/yuna_shadow.mp3",
-  yuna_vanish: "/characters/yuna/sfx/yuna_vanish.mp3",
-  yuna_appear: "/characters/yuna/sfx/yuna_appear.mp3",
-  yuna_song_delete: "/characters/yuna/sfx/yuna_song_delete.mp3",
-  yuna_song_smile: "/characters/yuna/sfx/yuna_song_smile.mp3",
-  yuna_song_rest: "/characters/yuna/sfx/yuna_song_rest.mp3",
-  yuna_song_tick: "/characters/yuna/sfx/yuna_song_tick.mp3",
-  yuna_song_stop: "/characters/yuna/sfx/yuna_song_stop.mp3",
-  yuna_idol_cast: "/characters/yuna/sfx/yuna_idol_cast.mp3",
-  yuna_idol_end: "/characters/yuna/sfx/yuna_idol_end.mp3",
-  yuna_ride_ask: "/characters/yuna/sfx/yuna_ride_ask.mp3",
-  yuna_ride_no: "/characters/yuna/sfx/yuna_ride_no.mp3",
-  yuna_mount: "/characters/yuna/sfx/yuna_mount.mp3",
-  yuna_fall: "/characters/yuna/sfx/yuna_fall.mp3",
-  yuna_delete: "/characters/yuna/yuna_delete.mp3",   // บทเพลงแห่งชีวิต: Delete (เล่นค้างระหว่างเปิดเพลง)
-  yuna_smile: "/characters/yuna/yuna_smile.mp3",     // บทเพลงแห่งชีวิต: Smile for You
-  yuna_longing: "/characters/yuna/yuna_longing.mp3", // คำอวยพรสุดท้าย: เล่นจนคนที่ฟื้นตายอีกครั้งหรือบัฟหมด
-  // ร้อนแรงดังไฟ: Break Beat Bark! intro ครั้งเดียว → loop วน (MUSIC_SEQUENCES) · เพลงเด่น (FEATURED_MUSIC)
-  yuna_idol: "/characters/yuna/yuna_idol_intro.m4a",
   // เกรย์ — ซ้อน Mixkit ที่มีอยู่ (kate-emiliko / ice-spike / raido-hikaru sfx-src) + สังเคราะห์ ffmpeg · สคริปต์ gray-sfx.py · mono -16..-18 LUFS
   gray_scythe: "/characters/gray/sfx/gray_scythe.mp3", // ตีปกติ: เคียว
   gray_hammer: "/characters/gray/sfx/gray_hammer.mp3", // ตีปกติ: ค้อน (ทุบพื้น ~0.3 วิ)
@@ -417,7 +368,6 @@ const FILES = {
   // เวอจิล (vergilFx.js VG_SFX): ผสมจากเสียง Mixkit (Free License — ผู้ใช้สั่งหาเสียงภายนอก 2026-11-21) ซ้อน 2–3 ชั้น + เสียงก้องสั้น · จุดปะทะอยู่ราว 50–110 ms (ต้นไฟล์)
   // โจชัว รอสฟิลด์ (GRID_PLAN §7.41): ฟันดาบ = สำเนา vergil slash2 (Mixkit) · เสียงไฟจริงจาก Mixkit (ผู้ใช้สั่งโหลด 2026-11-23 · Mixkit Free License):
   //  กรวยไฟ = "Fire swoosh burning" #1328 · พร = "Soft woosh fire" #1346 · สวมร่าง = "Big fire flame burning" #1331 (ตัด 4.5 วิ) · พื้นหลัง = "Campfire crackles" #1330 (ครอสเฟดเป็นลูป 22 วิ)
-  // ยูกิ มุโต้: เสียงการ์ด (สังเคราะห์ 2026-11-23 · ยังไม่ผ่านหูผู้ใช้) — ดรอว์ / ทิ้ง / ไหจอมละโมบ / ชิ้นส่วนป้องกัน · ชนะ = คลิป exodia_boost (เสียงในคลิป)
   // Ophy (characters/ophy.js · GRID_PLAN §7.43): เสียงพากย์/เสียงกระเป๋า/หม้อ/ขวด = ไฟล์เพื่อนผู้ใช้ (wav → mp3 · loudnorm −15)
   //  เสียงเสริมจาก Mixkit (Free License — ผู้ใช้อนุญาตให้โหลด 2026-11-24): ดื่ม "Game magical potion drink" #2828 · เก็บของ "Magic sparkle touch" #3083 ·
   //  แปลงร่าง "Magic sparkle poof hit" #3082 · วาร์ป teleport #868 · ไก่ "Chicken hens clucking" #1768 · ล่องหน "Magic wand sparkle" #3062
@@ -425,11 +375,6 @@ const FILES = {
     ["nuh", "nuh_uh"], ["open", "mp_01"], ["sort", "mp_02"], ["calc", "mp_02"], ["put1", "bw_put_01"], ["put2", "bw_put_02"], ["put3", "bw_put_03"], ["brew", "bw_suc"],
     ["throw", "pt_throw_1"], ["shatter", "pt_throw_2"], ["drink", "drink"], ["pick", "pick"], ["poof", "poof"], ["warp", "warp"], ["cluck", "cluck"], ["invis", "invis"]]
     .map(([k, f]) => [`ophy_${k}`, `/characters/ophy/sfx/${f}.mp3`])),
-  yugi_draw: "/characters/yugi_muto/sfx/yugi_draw.mp3",
-  yugi_drop: "/characters/yugi_muto/sfx/yugi_drop.mp3",
-  yugi_greed: "/characters/yugi_muto/sfx/yugi_greed.mp3",
-  yugi_guard: "/characters/yugi_muto/sfx/yugi_guard.mp3",
-  yugi_destiny: "/characters/yugi_muto/destiny.m4a", // เพลงเมื่อชิ้นส่วนเอ็กโซเดียบนมือ 4 ชิ้นขึ้นไป (state.skillMusic — ไฟล์ผู้ใช้)
   joshua_slash: "/characters/joshua_rosfield/sfx/joshua_slash.mp3",
   joshua_fire: "/characters/joshua_rosfield/sfx/joshua_fire.mp3",
   joshua_heal: "/characters/joshua_rosfield/sfx/joshua_heal.mp3",
@@ -529,26 +474,6 @@ const FILES = {
   diego_v_skill3: "/characters/diego_alt/voice/diego_alt_skill3.m4a",
   diego_v_skill3_counter: "/characters/diego_alt/voice/diego_alt_skill3_counter_trigger.m4a",
   diego_v_skill3_normal: "/characters/diego_alt/voice/diego_alt_skill3_normal_trigger.m4a",
-  // ฟันนี่ วาเลนไทน์ (GRID_PLAN §7.13) — server เล่นผ่าน engine.sfx · ท่อนจาก "D4C Sound Design Concept" (ผู้ใช้ตัด a04/a06/a07 · ชุด b ใช้ได้ทั้งหมด)
-  //  หลายไฟล์ = สุ่ม · ปืน/มีด/กระสุนหมด = เสียงชุดดิเอโก้ (ปืนลูกโม่ที่ผู้ใช้เลือก) · ไม่มีไฟล์ = เงียบ (โหลดพลาดครั้งแรกแล้วข้ามไฟล์นั้น — missingSfx)
-  val_flag: "/characters/funny_valentine/sfx/val_flag.mp3",
-  val_veil_in: "/characters/funny_valentine/sfx/val_veil_in.mp3",
-  val_veil_out: ["/characters/funny_valentine/sfx/val_veil_out_1.mp3", "/characters/funny_valentine/sfx/val_veil_out_2.mp3"],
-  val_gun: "/characters/diego_alt/sfx/diego_shot.mp3",
-  val_knife: ["/characters/diego_alt/sfx/diego_knife_1.mp3", "/characters/diego_alt/sfx/diego_knife_2.mp3"],
-  val_reload: "/characters/funny_valentine/sfx/val_reload.mp3",
-  val_empty: "/characters/diego_alt/sfx/diego_empty.mp3",
-  val_parallel: ["/characters/funny_valentine/sfx/val_parallel_1.mp3", "/characters/funny_valentine/sfx/val_parallel_2.mp3"],
-  val_double: ["/characters/funny_valentine/sfx/val_double_1.mp3", "/characters/funny_valentine/sfx/val_double_2.mp3"],
-  val_menger: "/characters/funny_valentine/sfx/val_menger.mp3",
-  val_clones: "/characters/funny_valentine/sfx/val_clones.mp3",
-  val_justice: "/characters/funny_valentine/sfx/val_justice.mp3",
-  // เสียงพากย์ (ตัดจาก ASB-R ภาษาญี่ปุ่น — ตารางคำแปลใน Downloads\funny_valentine\voice\voices.json)
-  ...Object.fromEntries([
-    "turn1", "turn2", "turn3", "turn4", "strike1", "strike2", "strike3", "struck1", "struck2", "struck3",
-    "veil", "dojaan1", "dojaan2", "gun", "parallel1", "parallel2", "meet", "savor", "selves1", "selves2",
-    "clones_out", "know", "justice", "d4c", "death",
-  ].map((k) => [`val_v_${k}`, `/characters/funny_valentine/voice/val_v_${k}.m4a`])),
   // องค์หญิงดอกไม้ เซลิน (GRID_PLAN §7.15) — สังเคราะห์ numpy ล้วน (ไม่มีไฟล์ต้นฉบับ) · peak -1 dBFS ~-14 LUFS · ตีปกติดังสุดช่วง 0–15 ms = จังหวะปะทะ
   celine_atk_dagger: "/characters/celine/sfx/celine_atk_dagger.mp3",     // ตีปกติ: ดาบเล็ก (ฟันคู่)
   celine_atk_dragon: "/characters/celine/sfx/celine_atk_dragon.mp3",     // ตีปกติ: ดาบมังกรแดง
@@ -597,12 +522,6 @@ const FILES = {
   ...Object.fromEntries([
     "turn1", "turn2", "turn3", "turn4", "strike1", "strike2", "strike3", "struck1", "struck2", "basic1", "secondary1", "secondary2", "ult1", "ult2", "kill1", "death1",
   ].map((k) => [`ryougi_v_${k}`, `/characters/ryougi/voice/ryougi_v_${k}.m4a`])),
-  // เอมิยะ ชิโร่ (GRID_PLAN §7.18 · contract §4) — Mixkit ฟรี ปรับ ~-16 LUFS (แหล่งที่มา .claude/plans/emiya-sfx-sources.md)
-  //  ตีปกติ: จุดปะทะอยู่ต้นไฟล์ (BoardStage เล่นตรงจังหวะปะทะ) · K&B มี 2 จังหวะในไฟล์ (ฮิตที่ 2 ตามหลัง 0.3 วิ)
-  ...Object.fromEntries([
-    "trace", "trace_excalibur", "break", "capacity", "avalon", "atk_kb", "atk_hrunting", "atk_rule", "atk_nine", "atk_excalibur",
-    "throw", "caladbolg_shot", "caladbolg_blast", "smash", "rho", "excalibur", "ubw", "stun",
-  ].map((k) => [`emiya_${k}`, `/characters/emiya_shirou/sfx/emiya_${k}.mp3`])),
   // เคนซากิ คาซุมะ (GRID_PLAN §7.19) — ไฟล์จากผู้ใช้ ปรับ -14 LUFS (ffmpeg loudnorm)
   //  การ์ด = รูดการ์ด → ชื่อการ์ด → รูดการ์ดผ่าน ต่อกันในไฟล์เดียว · เล่นต่อคิว ไม่ซ้อนกัน (SFX_QUEUED) · open = กดเปิดแผงการ์ด (เล่นเฉพาะคนกด)
   ...Object.fromEntries([
@@ -634,15 +553,9 @@ const FILES = {
   // ไจกะ ทราบัน: Mixkit (ใช้ฟรี ไม่ต้องให้เครดิต · -16 LUFS) — shot = "Gun explosion with long echo" (1700) · load = "Shotgun long pump" (1666) ·
   //  bipod = "Handgun movement" (1668) · bipod_off = "Handgun click" (1660) · craft = "Scary wooden door opening" (190) — เล่นเฉพาะตอนไม่มีคลิป · ยังไม่มีคนฟัง
   ...Object.fromEntries(["shot", "load", "bipod", "bipod_off", "craft"].map((k) => [`chaika_${k}`, `/characters/chaika/sfx/chaika_${k}.mp3`])),
-  // คุซาคาเบะ ชินระ (GRID_PLAN §7.32): shinra_inferno = เพลงของผู้ใช้ (ตลอดอุ่นเครื่องพอแล้ว · ปรับ −14 LUFS)
-  //  เสียงไฟสังเคราะห์ .claude/plans/shinra-sfx.py (−16 LUFS · ยังไม่มีคนฟัง) — ตีปกติ: จุดปะทะ 0.30 วิ (SHINRA_HIT_P)
-  shinra_inferno: "/characters/kusakabe_shinra/shinra_inferno.mp3",
-  ...Object.fromEntries(["kick", "kick_blaze", "hero", "storm", "warm", "latom", "latom_boom", "detonate"].map((k) => [`shinra_${k}`, `/effect_sound/shinra/shinra_${k}.m4a`])),
   // มิโดริยะ อิซึคุ (GRID_PLAN §7.33): สังเคราะห์ .claude/plans/midoriya-sfx.py (−16 LUFS · ยังไม่มีคนฟัง) · midoriya_million = ช่วงไคลแมกซ์ตัดจากคลิปของผู้ใช้ (1,000,000% ครั้งที่ไม่มีคลิป)
   ...Object.fromEntries(["punch", "punch_cowl", "cowl", "recoil", "smash_storm", "million_storm"].map((k) => [`midoriya_${k}`, `/effect_sound/midoriya/midoriya_${k}.m4a`])),
   midoriya_million: "/characters/midoriya_izuku/million_sfx.m4a",
-  // แม็กน่า สวิง (GRID_PLAN §7.35): สังเคราะห์ .claude/plans/magna-sfx.py (−16 LUFS · ยังไม่มีคนฟัง) · ตีปกติ: จุดปะทะ 0.29 วิ (MAGNA_HIT_P)
-  ...Object.fromEntries(["swing", "knuckle", "ball", "bat", "bat_hit", "boost", "throw", "arm", "pull", "fin_hit", "chain_break"].map((k) => [`magna_${k}`, `/effect_sound/magna/magna_${k}.m4a`])),
   // นารุโฮโดะ ริวอิจิ (GRID_PLAN §7.38): เสียงเอฟเฟกต์สังเคราะห์ .claude/plans/naruhodo-sfx.py (−16 LUFS · บลิป −24 · คนดู −19 · ยังไม่มีคนฟัง)
   //  กระดาน (naruhodoFx.js naruEventFx) + HUD (NaruhodoHud.jsx) + ฉากศาล (court/courtAudio.js csfx → naru_<คีย์>)
   ...Object.fromEntries(["point", "scout", "trial_open", "holdit", "objection", "takethat", "gavel", "desk_slam", "blip_low", "blip_mid", "blip_high", "damage", "evidence_ding", "whoosh", "crowd_cheer", "crowd_boo", "splat", "stamp", "penalty"]
@@ -684,15 +597,6 @@ const FILES = {
     "room", "shambles", "takt", "gamma", "mess", "shock",
     "atk1", "atk2", "atk3", "atk4", "turn1", "turn2", "turn3", "hit1", "hit2",
   ].map((k) => [`law_v_${k}`, `/characters/trafalgar_law/voice/law_v_${k}.m4a`])),
-  // ยูกิ มาโคโตะ: เกิดใหม่เป็นประตู — ฉากระเบิด 14 วิ (riser → ระเบิดที่ 2.6 วิ → หางยาว fade 10–14 วิ · -13 LUFS ตั้งใจให้ดังกว่าเสียงอื่น ห้ามหรี่)
-  //  ออร่ารวมตัวตอนเริ่มนับถอยหลัง (6 วิ · -18 LUFS) — board/yukiFx.js · ฉากระเบิด board/YukiBoom.jsx
-  yuki_boom: "/characters/yuki_makoto/sfx/yuki_boom.mp3",
-  yuki_aura: "/characters/yuki_makoto/sfx/yuki_aura.mp3",  // เพลงระหว่างนับถอยหลัง (state.skillMusic "yuki_charge")
-  yuki_charge: "/characters/yuki_makoto/yuki_charge_theme.mp3",
-  // เสียงพากย์ (server/voice.js) — คีย์ = ชื่อไฟล์
-  ...Object.fromEntries([
-    "start1", "start2", "start3", "hit1", "hit2", "hit3", "hit4", "hit5", "hit6", "hit7", "hit8", "hit9",
-  ].map((k) => [`yuki_v_${k}`, `/characters/yuki_makoto/voice/yuki_v_${k}.m4a`])),
   action_button: "/effect_sound/click.mp3",
   // เสียง UI ทั้งระบบ (ผู้ใช้สั่ง 2026-11-14 · Kenney UI Audio + Interface Sounds CC0 — Claude เลือก · public/effect_sound/ui/LICENSE-kenney.txt) — เล่นผ่าน uiSound(kind)
   ui_hover: "/effect_sound/ui/hover.ogg",
@@ -721,7 +625,6 @@ const FILES = {
 //  intro กับ loop เป็นคนละ element (loop โหลดรอไว้ระหว่าง intro) แล้วสลับก่อน intro จบเล็กน้อย = ต่อกันไม่มีช่องเงียบ (ดู getMusic)
 const MUSIC_SEQUENCES = {
   kate_storm: ["/characters/kate_emiliko/kate_theme_intro.m4a", "/characters/kate_emiliko/kate_theme_loop.mp3"],
-  yuna_idol: ["/characters/yuna/yuna_idol_intro.m4a", "/characters/yuna/yuna_idol_loop.mp3"],
   gray_ult: ["/characters/gray/gray_skill3_contro.m4a", "/characters/gray/gray_skill3_standBy.m4a"],
 };
 
@@ -762,14 +665,7 @@ const LOUDNESS_GAIN = {
   "/theme_song/main_home_4.0.mp3": 0.69,
   "/theme_song/main5.0.mp3": 0.85, // Epic of Remnant (ผู้ใช้เปลี่ยน 2026-11-14) -12.6 LUFS
   "/theme_song/lobby5.0.mp3": 1, // Board Games (ผู้ใช้เปลี่ยน 2026-11-14) ต้นฉบับ -17.2 → ดันที่ไฟล์ loudnorm -14 LUFS
-  "/characters/yugi_muto/destiny.m4a": 0.75, // ยูกิ มุโต้ destiny -11.5 LUFS (60 วิแรก) → ~-14
   "/characters/echo/echo_queen_theme.mp3": 0.65, // -10.2 LUFS (ffmpeg ebur128 ช่วง 20 วิแรก)
-  // ยูนะ (ffmpeg ebur128 ช่วง 60 วิแรก) — Smile for You -14.8 / skill3.mp4 -13.9 อยู่ที่เป้าแล้ว
-  "/characters/yuna/yuna_delete.mp3": 0.58, // -9.2 LUFS
-  "/characters/yuna/yuna_longing.mp3": 0.63, // -10.0 LUFS
-  "/characters/yuna/yuna_idol_intro.m4a": 0.52, // -8.3 LUFS
-  "/characters/yuna/yuna_idol_loop.mp3": 0.52, // -8.4 LUFS
-  "/characters/yuki_makoto/yuki_charge_theme.mp3": 0.6, // -9.6 LUFS → ~-14
   // Fodlan (ffmpeg ebur128 ทั้งไฟล์) — ผู้ใช้ขอให้ดังกว่าเพลงอื่น (2026-10-27): เป้า -11.3 LUFS (เพลงอื่น -14)
   //  เพลงปกติ 5 เพลงดันที่ตัวไฟล์ + limiter แล้ว (-11.3) · เพลงสภาพอากาศดังเกินเป้า ลดด้วยตารางนี้
   "/fodlan/music/stage1_wx.mp3": 0.81, // -9.5 LUFS
@@ -786,17 +682,6 @@ const LOUDNESS_GAIN = {
   "/nautilus/bgm_3.mp3": 0.56, // -10.9 LUFS → −16
   "/nautilus/bgm_4.mp3": 0.47, // -9.4 LUFS → −16
   "/nautilus/bgm_5.mp3": 0.78, // -10.6 LUFS → ≈ −12.7 (เท่า Genjitsu — ชั้นลึกเพลงดังกว่าเสียงเอฟเฟกต์)
-  // บานาจ ลิงซ์: คลิปจากผู้ใช้ปรับไฟล์เป็น -13 LUFS แล้ว — ลดอีก ~1.5 dB ให้อยู่ช่วงเดียวกับคลิปอื่น (-14 ถึง -16)
-  "/characters/sliver_bullet/sliver_bullet_skill3.mp4": 0.84,
-  "/characters/sliver_bullet/banagher_ntd.mp4": 0.84,
-  "/characters/sliver_bullet/banagher_ntd_shot.mp4": 0.84,
-  "/characters/sliver_bullet/banagher_skill1.mp4": 0.84,
-  "/characters/sliver_bullet/banagher_guard.mp4": 0.84,
-  "/characters/sliver_bullet/banagher_reload.mp4": 0.84,
-  "/characters/sliver_bullet/banagher_beam.mp4": 0.84,
-  "/characters/sliver_bullet/banagher_beam_ntd.mp4": 0.84,
-  "/characters/sliver_bullet/banagher_beam_ult.mp4": 0.84,
-  "/characters/sliver_bullet/banagher_skill3.mp4": 0.84,
   // เกรย์ (ffmpeg ebur128 ทั้งไฟล์) — contro -14.6 / standBy -14.1 / skill3_intro.mp4 -16.2 / skill3_final.mp4 -15.5 อยู่ที่เป้าแล้ว ไม่อยู่ในตาราง
 };
 function pathGain(path) { return LOUDNESS_GAIN[path] ?? 1; }
@@ -822,8 +707,6 @@ const MUSIC_TRACK_SCALE = {
   journey_2_night: 1.78,
   // เพลงม่านแดงของเคท: ห้ามมีอะไรกลบ (ผู้ใช้สั่ง) — ดันเต็มหลอด (0.75 × 1.34 ≈ 1 × หลอดเสียง) ดู FEATURED_MUSIC
   kate_storm: 1.34,
-  // ร้อนแรงดังไฟของยูนะ: เพลงไอดอลต้องเด่นกว่าเพลงร้องปกติ (ผู้ใช้สั่ง "พิเศษและอลังการกว่า") — เต็มหลอดแบบม่านแดง
-  yuna_idol: 1.34,
   // รองโกมิเนียตของเกรย์: เพลงชาร์จ 2 เทิร์นต้องครองฉาก — เต็มหลอดแบบม่านแดง
   gray_ult: 1.34,
   // เพลงศาลของนารุโฮโดะ: ผู้ใช้ขอให้ดังกว่าเพลงต่อสู้ (2026-11-20 · ไฟล์ −12 LUFS แล้ว) — ดันเกือบเต็มหลอด (0.75 × 1.3 ≈ 0.98)
@@ -832,7 +715,7 @@ const MUSIC_TRACK_SCALE = {
 };
 // เพลงเด่น: ระหว่างเล่น เพลงนี้ไม่ถูกหรี่โดยลูปเสียงเฉพาะกิจ และเอฟเฟกต์/ลูปเสียงทุกตัวเบาลงเหลือค่านี้ (หยุดเพลงเมื่อไหร่กลับปกติเอง)
 //  เพลงพื้นหลังภูมิภาคไม่ซ้อนอยู่แล้ว (เล่นได้ทีละเพลง — stopMusicExcept)
-const FEATURED_MUSIC = { inui_axel: 1, kate_storm: 0.55, yuna_idol: 0.6, gray_ult: 0.6, joshua_phoenix_theme: 1 }; // โจชัว: เพลงนกไฟไม่ถูกลูปไฟ+ปีกกดเหลือ 25% (ผู้ใช้: เพลงเบาไป)
+const FEATURED_MUSIC = { inui_axel: 1, kate_storm: 0.55, gray_ult: 0.6, joshua_phoenix_theme: 1 }; // โจชัว: เพลงนกไฟไม่ถูกลูปไฟ+ปีกกดเหลือ 25% (ผู้ใช้: เพลงเบาไป)
 function sfxDuck() {
   const d = currentMusic && !musicSuspensions.size ? FEATURED_MUSIC[currentMusic] : undefined;
   return d ?? 1;

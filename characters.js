@@ -171,90 +171,6 @@ const CHARACTERS = [
     },
   },
   {
-    // ---------- นักบินปริศนา (Silver Bullet) — ง่าย · unique — ดู characters/sliver_bullet.js ----------
-    //  id สะกด "sliver_bullet" ตามโฟลเดอร์สื่อเดิม · พลังชีวิต 5 / เกราะ 2 (sliver_bullet.maxHp/maxArmor)
-    //  basic.cost 2 = ราคาตอนไม่มีแขน · มีแขน = 3 (sliver_bullet.skillCost — useSkill/buildStateFor สูตรเดียวกัน)
-    id: "sliver_bullet",
-    gender: "m", // เพศ — ปากหวาน/หนุ่มเจ้าเสน่ห์ของคุเรไน โอโตยะ (characters/_gender.js)
-    name: "นักบินปริศนา",
-    avatar: 0,
-    difficulty: "easy",
-    unique: true, // เลือกได้แค่ 1 คนต่อเกม
-    img: "/characters/sliver_bullet/sliver_bullet_banagher.png",
-    mov: 4,
-    range: [1, 4],   // ตีปกติเป็นลำแสงไกลเท่าระยะเดิน (ผู้ใช้สั่ง 2026-10-09)
-    passive: {
-      name: "ซุ่มโจมตี",
-      desc: "ผู้เล่นที่ยังรอด 3 คนขึ้นไป (โหมดทีม: เพื่อนร่วมทีม 2 คนขึ้นไป): ล่องหน ศัตรูมองไม่เห็นและเล็งไม่ได้ · ปรากฏตัว 2 เทิร์นเมื่อ ตีปกติ · ยิงปืน · ใช้ไอเทมใส่คนอื่น · Beam Magnum · อยู่ในพื้นที่สกิลโจมตีของศัตรู · ศัตรูเดินชน",
-    },
-    basic: {
-      name: "เปลี่ยนชิ้นส่วน",
-      desc: "ไม่นับเป็นการใช้สกิล · ไม่มีแขน (2 แต้ม): ได้แขนใหม่ · ฟื้นพลังชีวิต 1 · มีแขน (3 แต้ม): ฟื้นพลังชีวิต 2",
-      area: { kind: "self" },
-      cost: 2,
-      img: "/characters/sliver_bullet/sliver_bullet_skill1.png",
-      instant: true,
-      effect: null, // จัดการใน characters/sliver_bullet.js
-    },
-    secondary: {
-      name: "Beam Magnum",
-      desc: "ต้องมีแขน · เสียแขน: เลือกทิศ ยิงทะลุศัตรูทุกคนในแนว 8×1 ความเสียหาย 4 (เกราะรับก่อน)",
-      area: { kind: "line", len: 8, width: 1, hostile: true },
-      cost: 4,
-      img: "/characters/sliver_bullet/sliver_bullet_skill2.webp",
-      instant: true,
-      effect: null,
-    },
-    // ท่าไม้ตาย (โหมดสายลับ — GRID_PLAN §7.5.1): ช่องวางกล่องที่วางได้ (area.tiles) ใส่ตอนส่ง state (ฮุค skillArea)
-    ultimate: {
-      name: "ผมจำเป็นต้องไปต่อ",
-      desc: "ปรากฏตัว 2 เทิร์น: กล่องของลาพลัส 2×2 ตกลงช่องไหนก็ได้ทั้งสนาม (สิ่งกีดขวาง · พลังชีวิต 2 · เกราะ 1) · ทับผู้เล่นอื่น = ผลักออก + ศัตรูเสียหาย 2 (เกราะรับก่อน) · ยืนติดกล่องแล้วสวม = เป็นบานาจ ลิงซ์ถาวร (พลังชีวิตสูงสุด +2 ฟื้น 2 · เกราะสูงสุด +1 ฟื้น 2) · กล่องพังเรียกใหม่ได้",
-      area: { kind: "tile", range: 30, place: "list", foot: 2, hostile: true },
-      cost: 6,
-      img: "/characters/sliver_bullet/laplace_box.jpg",
-      instant: true,
-      effect: null,
-    },
-    // สองโหมดในหน้าเลือกตัว (socket join { mode }) — ผู้กอบกู้เริ่มเกมเป็นร่าง banagher · สายลับ = ชุดด้านบน
-    modes: [{ key: "sleeper", name: "สายลับ" }, { key: "savior", name: "ผู้กอบกู้", form: "banagher" }],
-    // ร่างบานาจ ลิงซ์ (ชุดสกิลแยกขาดจากนักบิน — ผู้ใช้สั่ง) · ปุ่ม/ชื่อ/รูปทับผ่านฮุค skillPub / characterPub ของ characters/sliver_bullet.js
-    forms: {
-      banagher: {
-        name: "บานาจ ลิงซ์",
-        img: "/characters/sliver_bullet/banagher_unicorn.png",
-        passive: {
-          name: "NT-D ทำงาน",
-          desc: "ปุ่มเปิด/ปิด (เทิร์นละครั้ง · ใช้แต้มสกิล 1 ตอนจบเทิร์น · แต้มไม่พอ = ปิดเอง): พลังโจมตี +1 · ระยะเดิน +1 · พุ่งเลือกทิศ 2 ช่องเทิร์นละครั้ง ก่อนหรือหลังเดินก็ได้ (ชนสิ่งกีดขวาง/คน = หยุดก่อนถึง)",
-        },
-        passive2: {
-          name: "New Type Paradise",
-          desc: "ระหว่างยูนิคอร์น!!!!: ได้ผลของ NT-D ทำงานโดยไม่ใช้แต้ม · โล่บินได้ 3 อัน (พลังชีวิต 1 · เกราะ 1 · บินทะลุสิ่งกีดขวาง ซ้อนช่องได้ ไม่ขวางทาง · อยู่ในระยะเดินของบานาจ · ตีปกติไม่ได้) จบตาเดินแล้วคุมทีละอัน · โล่ผู้พิทักษ์ (2 แต้ม · โล่ละครั้งต่อเทิร์น): ศัตรูในระยะ 2 รอบโล่เล็งได้เฉพาะโล่ ทั้งตีปกติและสกิล 1 เทิร์น · ท่าไม้ตายหมด = โล่หาย",
-        },
-        basic: {
-          name: "โล่ดูดซับ",
-          desc: "ดูดซับความเสียหายทุกแบบจนถึงตาเดินถัดไปของตัวเอง แล้วฟื้นพลังชีวิตเท่าที่ดูดซับ (สูงสุด 3) · กันการสังหารทันทีไม่ได้ (คูลดาวน์ 3 เทิร์นหลังหมดผล)",
-          area: { kind: "self" },
-          cost: 3,
-          img: "/characters/sliver_bullet/banagher_skill1.jpg",
-        },
-        secondary: {
-          name: "Beam Magnum",
-          desc: "กระสุน 5 นัดต่อเกม · เลือกทิศ ยิงทะลุทุกคนในแนว 8×1 ความเสียหาย 3 (เกราะรับก่อน) + พังสิ่งกีดขวางที่โดน · ยิงแล้วต้องรีโหลด (0 แต้ม) เทิร์นถัดไป · ระหว่างยูนิคอร์น!!!!: 4 แต้ม ไม่ใช้กระสุน ไม่ต้องรีโหลด",
-          area: { kind: "line", len: 8, width: 1, hostile: true },
-          cost: 2,
-          img: "/characters/sliver_bullet/sliver_bullet_skill2.webp",
-        },
-        ultimate: {
-          name: "ยูนิคอร์น!!!!",
-          desc: "5 เทิร์น: New Type Paradise ทำงาน (แทน NT-D ทำงาน) · Beam Magnum ไม่ใช้กระสุน ไม่ต้องรีโหลด ยิงได้แม้กระสุนหมด แต่ใช้ 4 แต้ม (คูลดาวน์ 5 เทิร์นหลังหมดผล)",
-          area: { kind: "self" },
-          cost: 6,
-          img: "/characters/sliver_bullet/banagher_skill3.jpg",
-        },
-      },
-    },
-  },
-  {
     // ---------- โซระ โอโตสุมิ — ระดับง่าย — ดู characters/sora_otosumi.js (GRID_PLAN §7.7) ----------
     //  ร่างโซระ ⇄ Kamen Rider My-Th · อาวุธมีด/ปืน (ปืน = ระยะตี [1, 3] ผ่านฮุค range) · ท่าไม้ตายพุ่งชนสลับที่
     id: "sora_otosumi",
@@ -297,54 +213,6 @@ const CHARACTERS = [
       area: { kind: "line", len: 4, width: 1, hostile: true },
       cost: 6,
       img: "/characters/sora_otosumi/sora_skill3.jpg",
-      instant: true,
-      effect: null,
-    },
-  },
-  {
-    // ---------- ไรโด ฮิคารุ — ระดับกลาง — ดู characters/raido_hikaru.js ----------
-    //  ร่าง UltraLive 6 ร่าง (ระยะ/แนวตี/เกราะผ่านฮุค range/attackLane/maxArmor) · Ultraman Ginga ตัว 3×3
-    //  ท่าไม้ตายสลับตามร่าง: Ginga Cross Shoot (4 แต้ม · 5×1) ⇄ Strium Ray (6 แต้ม · 5×3) — skillCost/skillArea/skillPub
-    id: "raido_hikaru",
-    gender: "m", // เพศ — ปากหวาน/หนุ่มเจ้าเสน่ห์ของคุเรไน โอโตยะ (characters/_gender.js)
-    name: "ไรโด ฮิคารุ",
-    avatar: 0,
-    difficulty: "medium",
-    img: "/characters/raido_hikaru/hikaru.jpg",
-    mov: 4,
-    range: [1, 1],
-    passive: {
-      name: "Strium Brace",
-      desc: "ช่วงกลางวัน: แปลงร่างกิงกะ +1 ทันที · จบเทิร์นในร่างกิงกะ +1 · ครบ 5 (รวมทั้งเกม): กลายเป็นกิงกะสโตเรี่ยมทันที และ Ultraman Ginga ครั้งต่อไปเป็นสโตเรี่ยมเสมอ · สโตเรี่ยม: ตีปกติ +1 อีก และติดลุกไหม้ 1 · ท่าไม้ตายเป็น Strium Ray",
-    },
-    passive2: {
-      name: "ร่าง UltraLive",
-      desc: "ทุกร่าง: อยู่ 3 เทิร์นแล้วคืนร่างเอง · เกราะสูงสุด +2 · เข้าร่างฟื้นเกราะ 2 (ฟื้นอีกได้หลัง 5 เทิร์น) · เกราะลดเท่าไร ฟื้นพลังชีวิตเท่านั้น · แบล็คคิง: ตีปกติแนวตรงยาว 3 จากขอบตัว โดนทุกศัตรูในแนว · ทันเดอร์ดารัมเบีย: ตีปกติติดช็อต 1 เทิร์น · มนุษย์ดาวเคมู: ตีปกติติดพิษร้าย 1 เทิร์น · ไม่ถูกโจมตีและไม่เสียหาย 2 เทิร์นติด = ล่องหนเทิร์นถัดไป 1 เทิร์น · คิงแพนด้อน: ระยะตี 3 · ตีปกติติดลุกไหม้ 1 · ดอรากอรี่: ตีปกติติดเลือดไหล 1 · Ultraman Tiga: พลังโจมตี +1 · แม่นยำ",
-    },
-    basic: {
-      name: "UltraLive",
-      desc: "ไม่นับเป็นการใช้สกิล · เทิร์นละ 1 ครั้ง: เปลี่ยนเป็น 1 ใน 6 ร่าง (ตัว 3×3 · เดิน 3 พังสิ่งกีดขวางที่ผ่าน) หรือคืนร่าง · ร่างอยู่ 3 เทิร์นแล้วคืนร่างเอง · ร่างจบ (หมดเวลา / เปลี่ยนร่าง / คืนร่าง) = ร่างนั้นคูลดาวน์ 5 เทิร์น · ใช้ไม่ได้ระหว่างร่างกิงกะ",
-      area: { kind: "self" },
-      cost: 0,
-      img: "/characters/raido_hikaru/hikaru_skill1.webp",
-      instant: true,
-      effect: null, // จัดการใน characters/raido_hikaru.js
-    },
-    secondary: {
-      name: "Ultraman Ginga",
-      desc: "ร่างปกติ: แปลงเป็น Ultraman Ginga 5 เทิร์น · ตัว 3×3 (ทับศัตรู = ผลักออก เสียหาย 1) · เดิน 3 พังสิ่งกีดขวางที่ผ่าน · ตีปกติ +1 โดนศัตรูทุกคนที่ติดตัวด้านที่ตี (1×3) · คูลดาวน์ 3 เทิร์น",
-      area: { kind: "self" },
-      cost: 4,
-      img: "/characters/raido_hikaru/hikaru_skill2.webp",
-      instant: true,
-      effect: null,
-    },
-    ultimate: {
-      name: "Ginga Cross Shoot",
-      desc: "ร่างกิงกะ · เลือกทิศ: ลำแสงแนว 5×1 ใส่ศัตรูทุกคนในแนว ความเสียหาย 2 (เกราะรับก่อน) · ลุกไหม้ 2",
-      area: { kind: "line", len: 5, width: 1, hostile: true },
-      cost: 4,
-      img: "/characters/raido_hikaru/hikaru_skill3.jpg",
       instant: true,
       effect: null,
     },
@@ -448,50 +316,6 @@ const CHARACTERS = [
       area: { kind: "self" },
       cost: 8,
       img: "/characters/kira/kira_skill3.webp",
-      instant: true,
-      effect: null,
-    },
-  },
-  {
-    // ---------- เด็กสาวเสื้อคลุมขาว (ยูนะ) — พิเศษ — ดู characters/yuna.js ----------
-    //  วงเพลง = รัศมีระยะเดินรอบตัว (ตามตัวไป · ขี่อยู่ = รอบคนที่ถูกขี่) · duo/trio: บัฟพวกเรา ดีบัฟศัตรู · ffa: ผลดีทุกคน ผลเสียทุกคนยกเว้นยูนะ
-    //  ศพค้างบนกระดานระหว่างที่ยูนะยังอยู่ (ฮุค keepsCorpses — server/duo.js) · ขี่ผู้เล่นอื่น (server/ride.js)
-    id: "yuna",
-    gender: "f", // เพศ — ปากหวาน/หนุ่มเจ้าเสน่ห์ของคุเรไน โอโตยะ (characters/_gender.js)
-    name: "เด็กสาวเสื้อคลุมขาว",
-    avatar: 0,
-    difficulty: "special",
-    img: "/characters/yuna/yuna.webp",
-    mov: 4,
-    range: [1, 1],
-    passive: {
-      name: "เสียงอันไพเราะ",
-      desc: "ผู้เล่นที่ตายทิ้งศพไว้บนกระดานจนกว่ายูนะจะตาย (ขวางทาง เดินข้ามได้) · ขี่ผู้เล่นที่อยู่ติดกันได้เมื่ออีกฝ่ายยินยอม: ยูนะถูกโจมตีไม่ได้ สกิลพื้นที่โดนแค่คนที่ถูกขี่ ขี่อยู่สร้างความเสียหายได้ไม่เกินครั้งละ 2 · เดินออก = ลง · คนที่ถูกขี่สั่งให้ลงได้ในตาของตัวเอง · ลงจากหลัง = ขี่ไม่ได้ 2 เทิร์น · คนที่ถูกขี่ถูกโจมตี = ยูนะร่วงลงข้างๆ และขี่ไม่ได้ 3 เทิร์น · ตายโดยยังไม่ใช้คำอวยพรสุดท้าย = คำอวยพรสุดท้ายทำงานกับตัวเอง",
-    },
-    basic: {
-      name: "คำอวยพรสุดท้าย",
-      desc: "1 ครั้งต่อเกม: เลือกศพในระยะเดิน ฟื้นคืนชีพด้วยพลังชีวิต 3 (ได้เดินเทิร์นนี้) · พลังโจมตี +1 และต้านสถานะ 3 เทิร์น · ใช้แล้วกลายเป็น “เป็นส่วนหนึ่งของเงา”",
-      area: { kind: "tile", range: "mov", place: "corpse" },
-      cost: 0,
-      img: "/characters/yuna/yuna_skill1.webp",
-      instant: true,
-      effect: null, // จัดการใน characters/yuna.js
-    },
-    secondary: {
-      name: "บทเพลงแห่งชีวิต",
-      desc: "เลือกเพลง (ไม่นับเป็นการใช้สกิล · ยังเดินได้ · ใช้ระหว่างร้อนแรงดังไฟไม่ได้) · เปิดเพลงเสียแต้มสกิลเทิร์นละ 2 (ไม่พอ = เพลงหยุด) · Delete: ศัตรูในวงได้รับความเสียหาย +1 · พวกเราในวงฟื้นแต้มสกิลเทิร์นละ +1 · Smile for You: พวกเราในวงได้รับความเสียหาย −1 · ฟื้นพลังชีวิตเทิร์นละ 1 · พักผ่อน: ปิดเพลง · ffa: ผลของวงลงทุกคนในวง (ยูนะไม่โดนผลเสีย)",
-      area: { kind: "self" },
-      cost: 0,
-      img: "/characters/yuna/yuna_skill2.webp",
-      instant: true,
-      effect: null,
-    },
-    ultimate: {
-      name: "ร้อนแรงดังไฟ",
-      desc: "เปลี่ยนเป็นยูนะ ไอดอล 5 เทิร์น (รวมเทิร์นนี้ · ปิดบทเพลงแห่งชีวิต): ระยะตีเท่าระยะเดิน · พวกเราในวงพลังโจมตี +1 (ยูนะ +2) แม่นยำ และฟื้นแต้มสกิลเทิร์นละ +1 (ffa: ทุกคนในวง) · หมดแล้วคูลดาวน์ 3 เทิร์น",
-      area: { kind: "self" },
-      cost: 8,
-      img: "/characters/yuna/yuna_skill3.webp",
       instant: true,
       effect: null,
     },
@@ -732,50 +556,6 @@ const CHARACTERS = [
       area: { kind: "self" },
       cost: 0,
       img: "/characters/dio_brando/dio_timestop.jpg",
-      instant: true,
-      effect: null,
-    },
-  },
-  {
-    // ---------- ฟันนี่ วาเลนไทน์ — พิเศษ · unique — ดู characters/funny_valentine.js (GRID_PLAN §7.13) ----------
-    //  ระบบกลาง: ชั้นมิติ server/dimension.js · ยูนิตที่ถูกเรียก server/summon.js · ฮุค afterActorEnd · target รูปเฉพาะ (cells)
-    id: "funny_valentine",
-    gender: "m", // เพศ — ปากหวาน/หนุ่มเจ้าเสน่ห์ของคุเรไน โอโตยะ (characters/_gender.js)
-    name: "ฟันนี่ วาเลนไทน์",
-    avatar: 0,
-    difficulty: "special",
-    unique: true, // เลือกได้แค่ 1 คนต่อเกม
-    img: "/characters/funny_valentine/valentine.webp",
-    mov: 4,
-    range: [1, 2],
-    passive: {
-      name: "สันติภาพและความยุติธรรม",
-      desc: "ทำความเสียหายใส่เป้า (ทุกรูปแบบ) = แต้มสกิล +1 ต่อการโจมตี 1 ครั้ง (ไม่นับจำนวนคนที่โดน · ยิงหลายนัดในการกดครั้งเดียว = +1) · ร่างแยกตีโดน / ตัวที่เหมือนกันชนเป้า ก็ได้",
-    },
-    basic: {
-      name: "หลบสายตา",
-      desc: "เข้าอีกมิติ 3 เทิร์น: ปักธงชาติที่ช่องที่เข้า (ผู้เล่นอื่นเห็นแค่ธง) · เดินทะลุทุกอย่าง ยกเว้นขอบกระดาน · ไม่โดนอะไร ทำอะไรใครไม่ได้ · แต้มสกิล +1 ต่อเทิร์น · ครบเวลา/กดอีกครั้ง (0 แต้ม) = โผล่ช่องที่ยืน (ไม่ว่าง = ช่องว่างใกล้สุด) · กดก่อนเดินยังเดินต่อได้ (คูลดาวน์ 3 เทิร์นนับจากตอนออก)",
-      area: { kind: "self" },
-      cost: 4,
-      img: "/characters/funny_valentine/funny_skill1.webp",
-      instant: true,
-      effect: null, // จัดการใน characters/funny_valentine.js
-    },
-    secondary: {
-      name: "ปืนแห่งสันติภาพ",
-      desc: "3 นัด · เลือกยิง 1–3 นัด ทิศเดียวกัน แนว 5×1: ทุกนัดโดนศัตรูคนแรกในแนว ความเสียหาย 1 (เกราะรับก่อน · หลบได้) · ยิงหมด = รีโหลด 5 เทิร์น · กดได้หลายครั้ง (ไม่นับเป็นการใช้สกิล) · ยิงแล้วเดินไม่ได้",
-      area: { kind: "line", len: 5, width: 1, hostile: true },
-      cost: 0,
-      img: "/characters/funny_valentine/funny_skill2.jpg",
-      instant: true,
-      effect: null,
-    },
-    ultimate: {
-      name: "ธงชาติแห่งสันติภาพ",
-      desc: "เลือก 1 แบบ: จงปลาบปลื้ม (6) · แด่ตัวฉันทุกคน (6) · รู้จักตัวเองอย่างแท้จริง (4) · ความยุติธรรมไม่มีวันตาย (4) (คูลดาวน์แยกกันแบบละ 3 เทิร์น)",
-      area: { kind: "self" },
-      cost: 4,
-      img: "/characters/funny_valentine/funny_skill3.webp",
       instant: true,
       effect: null,
     },
@@ -1045,50 +825,6 @@ const CHARACTERS = [
     },
   },
   {
-    // ---------- เอมิยะ ชิโร่ (Fate/stay night [UBW]) — ยาก — ดู characters/emiya_shirou.js (GRID_PLAN §7.18) ----------
-    //  พลังชีวิต 7 / เกราะ 3 (maxHp/maxArmor ในโมดูล) · พลังโจมตี 1 · แต้มสกิล 0/8 (ความจุเพิ่มได้ถึง 28 · สนาม Eos ไม่จำกัด — ฮุค maxSkill)
-    //  ระยะ/ระยะเดิน/ท่าตีเปลี่ยนตามอาวุธที่ Trace On (ฮุค range / mov / attackLane / strikeRect / strikeRepeat)
-    id: "emiya_shirou",
-    gender: "m", // เพศ — ปากหวาน/หนุ่มเจ้าเสน่ห์ของคุเรไน โอโตยะ (characters/_gender.js)
-    name: "เอมิยะ ชิโร่",
-    avatar: 0,
-    difficulty: "hard",
-    img: "/characters/emiya_shirou/emiya.webp",
-    mov: 4,
-    range: [1, 1],
-    passive: {
-      name: "Avalon Magecraft",
-      desc: "ได้รับความเสียหาย: เยียวยา 1 นาน 2 เทิร์น (คูลดาวน์ 3 เทิร์น) · ใช้สกิลแต่ละครั้ง ความจุแต้มสกิล +2 (เพิ่มได้ไม่เกิน 20 · สนาม Eos ไม่จำกัด) · ไอเทมฟื้นแต้มสกิลได้ · ตีปกติขณะถืออาวุธ แต้มสกิล +1",
-    },
-    basic: {
-      name: "Trace On",
-      desc: "เลือกอาวุธ 1 ใน 5: Kanshou & Bakuya (1) · Hrunting & Caladbolg II (2) · Rule Breaker (3) · Nine Lives Blade Works (4) · Excalibur (5 · เฉพาะตอน Unlimited Blade Works · 1 ครั้งต่อเกม) · อาวุธอยู่ 5 เทิร์น ตีปกติ+สกิลรองรวม 3 ครั้งหาย (Excalibur อยู่ 2 เทิร์น ไม่นับครั้ง) · กดใหม่ = เปลี่ยนอาวุธ (ไม่นับโควตาสกิล · ใช้แล้วยังเดินได้ · คูลดาวน์ 2 เทิร์น)",
-      area: { kind: "self" },
-      cost: 0, // ราคาจริงตามอาวุธที่เลือก (ตัวเลือกบอกเอง — skillCost)
-      img: "/characters/emiya_shirou/emiya_trace.webp",
-      instant: true,
-      effect: null, // จัดการใน characters/emiya_shirou.js (ปุ่ม 5 ตัวเลือก — skillPub choices)
-    },
-    secondary: {
-      name: "Weapon Skill",
-      desc: "สกิลของอาวุธที่ถืออยู่ (ไม่มีอาวุธ = ใช้ไม่ได้): Throwing Blade · Caladbolg II · Rho Aias · Ground Smash · Ex calibruuuu! (คูลดาวน์ร่วม 4 เทิร์น)",
-      area: { kind: "self" }, // พื้นที่จริงตามอาวุธ (skillArea)
-      cost: 0,
-      img: "/characters/emiya_shirou/emiya_ws.webp",
-      instant: true,
-      effect: null,
-    },
-    ultimate: {
-      name: "Unlimited Blade Works",
-      desc: "ดึงทุกคนเข้าโลก Unlimited Blade Works 6 เทิร์น: ต้นเทิร์นแต้มสกิล +1 · คูลดาวน์สกิลรองลดเพิ่ม 1 ทุกเทิร์น · Trace On ไม่มีคูลดาวน์ · ระยะเดิน +1 (คูลดาวน์ 6 เทิร์นหลังจบ)",
-      area: { kind: "field" },
-      cost: 12,
-      img: "/characters/emiya_shirou/emiya_ubw.webp",
-      instant: true,
-      effect: null,
-    },
-  },
-  {
     // ---------- เคนซากิ คาซุมะ (Kamen Rider Blade) — ยาก — ดู characters/kensaki_kazuma.js (GRID_PLAN §7.19) ----------
     //  พลังชีวิต 7 / เกราะ 3 (maxHp/maxArmor ในโมดูล) · พลังโจมตี 1 · ร่างมนุษย์/ร่าง Blade · กองการ์ด Blay Rouzer → Rouze
     //  ระยะ/ระยะเดิน/ท่าตีเปลี่ยนตามผลการ์ดที่ Rouze ไว้ (ฮุค range / mov / strikeRect / attackLane / fixedStrikeDamage)
@@ -1218,33 +954,6 @@ const CHARACTERS = [
       img: "/characters/trafalgar_law/law_ult.webp",
       instant: true,
       effect: null,
-    },
-  },
-  {
-    // ---------- ยูกิ มาโคโตะ (Persona 3) — เอาฮา — ดู characters/yuki_makoto.js (GRID_PLAN §7.21) ----------
-    //  พลังชีวิต 3 / เกราะ 2 (maxHp/maxArmor ในโมดูล) · พลังโจมตี 1 · มีแค่ท่าไม้ตาย
-    id: "yuki_makoto",
-    gender: "m", // เพศ — ปากหวาน/หนุ่มเจ้าเสน่ห์ของคุเรไน โอโตยะ (characters/_gender.js)
-    name: "ยูกิ มาโคโตะ",
-    avatar: 0,
-    difficulty: "fun",
-    img: "/characters/yuki_makoto/yuki_makoto.webp",
-    mov: 4,
-    range: [1, 1],
-    passive: {
-      name: "มิตรภาพ",
-      desc: "ไม่สามารถถูกสังหารได้ · ไม่สามารถตายได้ · ตายลงฟื้นคืนชีพทันทีด้วยพลังชีวิตเต็ม เกราะเต็ม",
-    },
-    basic: null,
-    secondary: null,
-    ultimate: {
-      name: "เกิดใหม่เป็นประตู",
-      desc: "ตั้งท่าระเบิดตัวเอง 3 เทิร์น (นับเทิร์นนี้) ระหว่างนั้นยืนนิ่ง ข้ามตาเดิน · ครบเวลา: ระเบิดทั้งแผนที่ ทุกคนตายทันที ฟื้นไม่ได้ แล้วจบเกม ยูกิ มาโคโตะเป็นผู้ชนะ (ใช้แล้วจบตาเดิน)",
-      area: { kind: "self" },
-      cost: 0,
-      img: "/characters/yuki_makoto/yuki_skill3.webp",
-      instant: true,
-      effect: null, // จัดการใน characters/yuki_makoto.js
     },
   },
   {
@@ -1543,50 +1252,6 @@ const CHARACTERS = [
     },
   },
   {
-    // ---------- คุซาคาเบะ ชินระ (Fire Force) — ยาก — ดู characters/kusakabe_shinra.js (GRID_PLAN §7.32) ----------
-    //  ไม่ระบุค่าพลัง → HP 7 / เกราะ 3 / โจมตี 1 · พลังงานแยก "เปลวเพลง" (p.shinra.ember)
-    //  พื้นฐาน/รอง = ปุ่ม 2 ตัวเลือก (จ่ายแต้มหรือเปลวเพลง) · ท่าไม้ตาย = เลือก อุ่นเครื่องพอแล้ว หรือ ลาทัม (ไอเทมที่สละ) — skillPub choices
-    id: "kusakabe_shinra",
-    gender: "m", // เพศ — ปากหวาน/หนุ่มเจ้าเสน่ห์ของคุเรไน โอโตยะ (characters/_gender.js)
-    name: "คุซาคาเบะ ชินระ",
-    avatar: 0,
-    difficulty: "hard",
-    img: "/characters/kusakabe_shinra/shinra.webp",
-    mov: 4,
-    range: [1, 1],
-    passive: {
-      name: "นักผจญเพลิง รุ่นที่ 3",
-      desc: "เปลวเพลง (แยกจากแต้มสกิล) เริ่มเกม 5/5 ฟื้น +1 ทุกต้นเทิร์น · ตีปกติธาตุไฟ ใช้เปลวเพลง 1 แต้ม ติดลุกไหม้ 1 (เปลวเพลงหมดยังตีได้ แต่ไม่ติดลุกไหม้) · ลุกไหม้บนตัวเองฟื้นพลังชีวิตแทนการเสียหาย",
-    },
-    basic: {
-      name: "ฉันนี่แหละฮีโร่",
-      desc: "3 แต้ม หรือ 2 เปลวเพลง · 3 เทิร์น: ระยะเดิน +2 · ใช้สกิลหรือไอเทมแล้วยังเดินต่อด้วยระยะที่เหลือได้",
-      area: { kind: "self" },
-      cost: 3,
-      img: "/characters/kusakabe_shinra/skill1.webp",
-      instant: true,
-      effect: null, // ปุ่ม 2 ตัวเลือก (skillPub choices)
-    },
-    secondary: {
-      name: "อุ้งเท้าปีศาจ",
-      desc: "4 แต้ม หรือ 3 เปลวเพลง · ธาตุไฟ · ศัตรูทุกคนรอบตัว 3×3 (8 ช่อง) เสียหาย 2 + พลังโจมตีที่เพิ่ม (ลดเกราะก่อน · หลบได้)",
-      area: { kind: "aoe", range: 1, square: true, hostile: true },
-      cost: 4,
-      img: "/characters/kusakabe_shinra/skill2.webp",
-      instant: true,
-      effect: null,
-    },
-    ultimate: {
-      name: "เอาจริง",
-      desc: "เลือก 1 ใน 2 · อุ่นเครื่องพอแล้ว (6 แต้ม): 5 เทิร์น เปลวเพลงสูงสุด 8 ฟื้นเพิ่ม +1 ต่อเทิร์น ตีปกติติดลุกไหม้ 2 · ฉันนี่แหละฮีโร่ ระยะเดิน +3 ใช้ 1 เปลวเพลง · อุ้งเท้าปีศาจ เสียหาย 3 + ลุกไหม้ 1 · ลาทัม ใช้ 2 เปลวเพลง พุ่ง 8 ช่อง ลุกไหม้ 3 · ติดลุกไหม้ตัวเอง 5 · ลาทัม (3 แต้ม + 4 เปลวเพลง · ธาตุไฟ): สละไอเทม 1 ชิ้น พุ่งแนว 6×1 ไปโผล่ปลายแนว ศัตรูที่พุ่งผ่านถูกล้างต้านสถานะ เสียหายเท่าราคาไอเทม + พลังโจมตีที่เพิ่ม (PVP สูงสุด 5) ติดลุกไหม้ 2 · ได้แม่นยำ 2 เทิร์นก่อนพุ่ง · เกิดปฏิกิริยา = มอดไหม้จากภายใน 2 เทิร์น (คูลดาวน์ 2 เทิร์น)",
-      area: { kind: "self" }, // พื้นที่จริงตามตัวเลือก (skillArea)
-      cost: 6,
-      img: "/characters/kusakabe_shinra/skill3.webp",
-      instant: true,
-      effect: null,
-    },
-  },
-  {
     // ---------- มิโดริยะ อิซึคุ (My Hero Academia) — กลาง — ดู characters/midoriya_izuku.js (GRID_PLAN §7.33) ----------
     //  ไม่ระบุค่าพลัง → ค่าตั้งต้น (HP 10 / เกราะ 5 รวมโบนัสกลาง) · พื้นฐาน = ปุ่ม 5 แบบ (skillPub choices) · ยังไม่มีท่าไม้ตาย
     id: "midoriya_izuku",
@@ -1677,49 +1342,6 @@ const CHARACTERS = [
       area: { kind: "field", hostile: true },
       cost: 0,
       img: "/characters/master/smite.webp",
-      instant: true,
-      effect: null,
-    },
-  },
-  {
-    // ---------- แม็กน่า สวิง (Black Clover) — ยาก — ดู characters/magna.js (GRID_PLAN §7.35) ----------
-    //  พลังชีวิต 7 / เกราะ 3 (+ โบนัสกลาง) · แต้ม 0/8 · OverHeat 0/8 · ติดโซ่ = ปุ่มทั้งสามช่องเปลี่ยน (skillPub/skillArea/skillCost)
-    id: "magna",
-    gender: "m",
-    name: "แม็กน่า สวิง",
-    avatar: 0,
-    difficulty: "hard",
-    img: "/characters/magna/magna.webp",
-    mov: 4,
-    range: [1, 1],
-    passive: {
-      name: "Soul vow Blazing",
-      desc: "OverHeat 0–8 · สร้างความเสียหาย +1 ต่อการโจมตี · ไม่สร้างความเสียหาย 4 เทิร์น −1 ทุกเทิร์นจนกว่าจะสร้างความเสียหาย · 3+ ระยะตี +1 · 5+ สร้างความเสียหายมีโอกาส 25% ลุกไหม้ 1 (ติดโซ่ 50%) · 8 ความเสียหายที่ได้รับ −1 ต่อครั้ง · ธาตุไฟทุกการโจมตี",
-    },
-    basic: {
-      name: "Fire Ball",
-      desc: "ธาตุไฟ · สร้างบอลไฟ 1 ลูก (เก็บได้ 3) · ติดโซ่: Fire Knuckle (2 แต้ม · ไม่นับเป็นการใช้สกิล · ยังเดินได้): 4 เทิร์น ตีปกติติดลุกไหม้ 1 (คูลดาวน์ 5 เทิร์น)",
-      area: { kind: "self" },
-      cost: 1,
-      img: "/characters/magna/fireball.webp",
-      instant: true,
-      effect: null,
-    },
-    secondary: {
-      name: "Baseball bat",
-      desc: "ธาตุไฟ · ลูกละ 1 แต้ม · เลือกทิศ แนว 4×1: ตีบอลไฟ 1–2 ลูกใส่ศัตรูคนแรกในแนว ลูกละ 1 (หลบได้แยกลูก · ลดเกราะก่อน) (คูลดาวน์ 2 เทิร์น) · ติดโซ่: Fire Boost (4 แต้ม · ยังเดินได้): 2 เทิร์น ตีปกติได้ 2 ครั้งต่อตาเดิน หลบหลีก 35% (คูลดาวน์ 4 เทิร์น)",
-      area: { kind: "line", len: 4, width: 1, hostile: true },
-      cost: 1,
-      img: "/characters/magna/bat.webp",
-      instant: true,
-      effect: null,
-    },
-    ultimate: {
-      name: "Soul Chain Deathmatch",
-      desc: "ธาตุไฟ · 5 แต้ม + บอลไฟ 1 · ไม่นับเป็นการใช้สกิล · ใช้แล้วยังเดินได้ · เลือกทิศ แนว 4×1: ปาบอลไฟใส่ศัตรูคนแรกในแนว (หลบได้) โดน = เชื่อมโซ่ 5 เทิร์น: ทุกคนมองเห็นทั้งคู่ (ล่องหน/พุ่มไม้ไม่ซ่อน) · แชร์แต้มสกิล · ห่างกันไม่เกิน 4 ช่อง · ใช้สกิลเคลื่อนที่ไม่ได้ · โจมตีและได้รับผลได้แค่จากกันเอง · ใช้ยาเปลี่ยนสีการ์ด/ยาโชคลาภ/กรรไกรตัดไพ่ไม่ได้ · ลดความเสียหายใส่กันได้ไม่ต่ำกว่า 1 (คูลดาวน์ 5 เทิร์นหลังโซ่หาย) · ติดโซ่: Soul Chain Finisher (4 แต้ม + OverHeat 8): คู่โซ่โจมตีใส่ = ยกเลิกแล้วสวน 3 · ไม่ถูกโจมตี = ต้นตาเดินถัดไปดึงมาติดตัว เสียหาย 3 ฟื้นพลังชีวิตเท่าจำนวนเทิร์นลุกไหม้บนเป้า · ติดตัว = ผลัก 5 ช่อง · โซ่ขาด",
-      area: { kind: "line", len: 4, width: 1, hostile: true },
-      cost: 5,
-      img: "/characters/magna/deathmatch.webp",
       instant: true,
       effect: null,
     },
@@ -1940,41 +1562,6 @@ const CHARACTERS = [
       instant: true,
       effect: null,
     },
-  },
-  {
-    // ---------- ยูกิ มุโต้ — เอาฮา — ดู characters/yugi_muto.js (GRID_PLAN §7.42) ----------
-    //  สเปกไม่ระบุค่าพลัง → HP 10 / เกราะ 5 / โจมตี 1 (ค่าฐานกลาง) · ไม่มีท่าไม้ตาย
-    id: "yugi_muto",
-    gender: "m", // เพศ — ปากหวาน/หนุ่มเจ้าเสน่ห์ของคุเรไน โอโตยะ (characters/_gender.js)
-    name: "ยูกิ มุโต้",
-    avatar: 0,
-    difficulty: "fun",
-    img: "/characters/yugi_muto/yugi.webp",
-    mov: 4,
-    range: [1, 1],
-    passive: {
-      name: "เครื่องรางพันปี",
-      desc: "มีเด็ค 40 ใบ: ชิ้นส่วนเอ็กโซเดีย 5 ใบ (หัว แขนขวา แขนซ้าย ขาขวา ขาซ้าย) + ไหจอมละโมบ 35 ใบ · เริ่มเกมสุ่มขึ้นมือ 5 ใบ · บนมือได้สูงสุด 7 ใบ · สกิลการ์ดใช้รวมกันได้ 5 ครั้งต่อเทิร์น (ไม่นับโควตาสกิล) · ชิ้นส่วนเอ็กโซเดียครบ 5 ชิ้นบนมือ = ชนะเกมทันที",
-    },
-    basic: {
-      name: "ดรอว์ / ทิ้งการ์ดบนมือ",
-      desc: "เลือก 1 แบบ · ดรอว์: สุ่มการ์ดจากเด็คขึ้นมือ 1 ใบ (มือเต็ม 7 ใบ = ดรอว์ไม่ได้) · ทิ้ง: เลือกการ์ดบนมือ 1 ใบกลับเข้าเด็ค",
-      area: { kind: "self" },
-      cost: 1,
-      img: "/characters/yugi_muto/skill1.webp",
-      instant: true,
-      effect: null, // จัดการใน characters/yugi_muto.js
-    },
-    secondary: {
-      name: "ขอเปิดใช้งาน",
-      desc: "เลือกการ์ดบนมือ 1 ใบ · ไหจอมละโมบ: ดรอว์ 2 ใบ (บนมือไม่เกิน 6 ใบ) · ชิ้นส่วนเอ็กโซเดีย: หลบการโจมตีแน่นอน 1 ครั้ง ภายใน 1 เทิร์น · การ์ดที่ใช้กลับเข้าเด็ค",
-      area: { kind: "self" },
-      cost: 2,
-      img: "/characters/yugi_muto/skill2.webp",
-      instant: true,
-      effect: null,
-    },
-    ultimate: null,
   },
   {
     // ---------- Ophy นักเล่นแร่แปรธาตุ — ยาก — ดู characters/ophy.js (GRID_PLAN §7.43) ----------

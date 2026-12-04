@@ -3,26 +3,20 @@
 //  ระเบิดตอนตาย (deathBoomFx) · ตัวเลขลอย · ฟัน · แตกกระจาย
 // ============================================================
 import { F_TH, F_UI, P, gEllipse, normColor, rgbOf } from "./boardGeo";
-import { HK_HIT_P, HK_MS } from "./hikaruFx";
 import { KIRA_HIT_P, KIRA_MS } from "./kiraFx";
 import { OT_HIT_P, OT_MS } from "./optimusFx";
 import { DIO_HIT_P, DIO_MS } from "./dioFx";
 import { GIO_HIT_P, GIO_MS } from "./giornoFx";
 import { ARJ_HIT_P, ARJ_MS } from "./arjunaBoardFx";
 import { SH_HIT_P, SH_MS } from "./shadowFx";
-import { YUNA_HIT_P, YUNA_MS } from "./yunaFx";
 import { GRAY_HIT_P, GRAY_MS } from "./grayFx";
 import { GIL_HIT_P, GIL_MS } from "./gilFx";
-import { VAL_HIT_P, VAL_MS } from "./valentineFx";
 import { FERN_HIT_P, FERN_MS } from "./fernFx";
 import { CELINE_HIT_P, CELINE_MS } from "./celineFx";
 import { RYOUGI_HIT_P, RYOUGI_MS } from "./ryougiFx";
-import { EMIYA_HIT_P, EMIYA_MS } from "./emiyaFx";
 import { FAIZ_HIT_P, FAIZ_MS } from "./faizFx";
 import { BAKE_HIT_P, BAKE_MS } from "./bakeFx";
-import { SHINRA_HIT_P, SHINRA_MS } from "./shinraFx";
 import { MIDORIYA_HIT_P, MIDORIYA_MS } from "./midoriyaFx";
-import { MAGNA_HIT_P, MAGNA_MS } from "./magnaFx";
 import { CHAIKA_HIT_P, CHAIKA_MS } from "./chaikaFx";
 import { DINO_HIT_P, DINO_MS } from "./dinoFx";
 import { MASTER_HIT_P, MASTER_MS } from "./masterFx";
@@ -67,12 +61,10 @@ export function smashFx(g, e, now) {
 //  fx { kind: "echo" | "hair" | "rock", x, y (มุมบนซ้ายผู้ตี), size, to: { x, y } (มุมบนซ้ายเป้า), toSize, color }
 //  1×1 = คลื่นเสียง (วงเสียงวิ่งไปกระแทก แล้วสะท้อนกลับ) · 2×2–3×3 = ผมฟาด · 4×4–5×5 = ห่าง ≤ 2 ผมฟาด / ห่าง 3 ปาหิน
 //  STYLE_HIT = ms จากเริ่มเอฟเฟกต์ถึงจังหวะปะทะ (BoardStage เล่นเสียง/ตัวเลข/จอสั่นตรงนั้น)
-//  ไรโด ฮิคารุ: ท่าตีตามร่าง (hk*) อยู่ใน hikaruFx.js — รวมเข้าตารางเดียวกันให้ BoardStage ใช้จังหวะปะทะชุดเดียว
 //  เคท & เอมิลิโกะ: ke* อยู่ใน shadowFx.js
-//  ฟันนี่ วาเลนไทน์: valKnife / valGun อยู่ใน valentineFx.js
 //  องค์หญิงดอกไม้ เซลิน: celine* (อาวุธ 6 แบบ) อยู่ใน celineFx.js
-export const STYLE_MS = { echo: 1100, hair: 1200, rock: 1400, ...HK_MS, ...SH_MS, ...KIRA_MS, ...YUNA_MS, ...GRAY_MS, ...VAL_MS, ...FERN_MS, ...CELINE_MS, ...RYOUGI_MS, ...EMIYA_MS, ...KAZUMA_MS, ...LAW_MS, ...OT_MS, ...GIO_MS, ...ARJ_MS, ...DIO_MS, ...FAIZ_MS, ...BAKE_MS, ...GIL_MS, ...SHINRA_MS, ...MIDORIYA_MS, ...JOSHUA_MS, ...MAGNA_MS, ...CHAIKA_MS, ...DINO_MS, ...MASTER_MS, ...AIZEN_MS, ...OBV_MS };
-const STYLE_HIT_P = { echo: 0.45, hair: 0.5, rock: 0.55, ...HK_HIT_P, ...SH_HIT_P, ...KIRA_HIT_P, ...YUNA_HIT_P, ...GRAY_HIT_P, ...VAL_HIT_P, ...FERN_HIT_P, ...CELINE_HIT_P, ...RYOUGI_HIT_P, ...EMIYA_HIT_P, ...KAZUMA_HIT_P, ...LAW_HIT_P, ...OT_HIT_P, ...GIO_HIT_P, ...ARJ_HIT_P, ...DIO_HIT_P, ...FAIZ_HIT_P, ...BAKE_HIT_P, ...GIL_HIT_P, ...SHINRA_HIT_P, ...MIDORIYA_HIT_P, ...JOSHUA_HIT_P, ...MAGNA_HIT_P, ...CHAIKA_HIT_P, ...DINO_HIT_P, ...MASTER_HIT_P, ...AIZEN_HIT_P, ...OBV_HIT_P };
+export const STYLE_MS = { echo: 1100, hair: 1200, rock: 1400, ...SH_MS, ...KIRA_MS, ...GRAY_MS, ...FERN_MS, ...CELINE_MS, ...RYOUGI_MS, ...KAZUMA_MS, ...LAW_MS, ...OT_MS, ...GIO_MS, ...ARJ_MS, ...DIO_MS, ...FAIZ_MS, ...BAKE_MS, ...GIL_MS, ...MIDORIYA_MS, ...JOSHUA_MS, ...CHAIKA_MS, ...DINO_MS, ...MASTER_MS, ...AIZEN_MS, ...OBV_MS };
+const STYLE_HIT_P = { echo: 0.45, hair: 0.5, rock: 0.55, ...SH_HIT_P, ...KIRA_HIT_P, ...GRAY_HIT_P, ...FERN_HIT_P, ...CELINE_HIT_P, ...RYOUGI_HIT_P, ...KAZUMA_HIT_P, ...LAW_HIT_P, ...OT_HIT_P, ...GIO_HIT_P, ...ARJ_HIT_P, ...DIO_HIT_P, ...FAIZ_HIT_P, ...BAKE_HIT_P, ...GIL_HIT_P, ...MIDORIYA_HIT_P, ...JOSHUA_HIT_P, ...CHAIKA_HIT_P, ...DINO_HIT_P, ...MASTER_HIT_P, ...AIZEN_HIT_P, ...OBV_HIT_P };
 export const STYLE_HIT = Object.fromEntries(Object.keys(STYLE_MS).map((k) => [k, Math.round(STYLE_MS[k] * STYLE_HIT_P[k])]));
 const SQY = 0.6; // วงรีบนพื้น (สัดส่วนแนวตั้ง)
 const easeIn3 = (t) => t * t * t;

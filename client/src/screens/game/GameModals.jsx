@@ -92,29 +92,20 @@ function SkillConfirmModal({ confirm, onConfirm, onCancel }) {
 }
 
 // ---------- ร้านค้ามายา + คลังผู้เล่น (patch 2.2 full) ----------
-// ไรโด ฮิคารุ: คลิปทุกตัว (เล่นครั้งเดียวต่อเกม — characters/_transforms.js)
-const HIKARU_CLIPS = ["form_blackking", "form_thunderdarambia", "form_kemurjin", "form_kingpandon", "form_doragory", "form_tiga",
-  "hikaru_skill2", "hikaru_strium", "hikaru_skill3", "hikaru_strium_ray"];
 // วีดีโอท่าของตัวละครในแมตช์: โหลดล่วงหน้าไว้ในเบื้องหลัง — ไม่งั้นตอนใช้จริงวีดีโอจะขึ้นช้า
 //  แล้วโดนเวลาคัตซีนฝั่ง server ตัดจบก่อนวีดีโอเล่นจบ
 function CharVideoPreloader({ players }) {
   const preloadMuimi = (players || []).some((p) => p.character?.id === "muimi");
-  const preloadSliver = (players || []).some((p) => p.character?.id === "sliver_bullet");
   const preloadSora = (players || []).some((p) => p.character?.id === "sora_otosumi");
   const preloadKira = (players || []).some((p) => p.character?.id === "kira");
-  const preloadYuna = (players || []).some((p) => p.character?.id === "yuna");
-  const preloadHikaru = (players || []).some((p) => p.character?.id === "raido_hikaru");
   const preloadGray = (players || []).some((p) => p.character?.id === "gray");
-  if (!preloadMuimi && !preloadSliver && !preloadSora && !preloadHikaru && !preloadKira && !preloadYuna && !preloadGray) return null;
+  if (!preloadMuimi && !preloadSora && !preloadKira && !preloadGray) return null;
   return (
     <div aria-hidden className="hidden">
       {preloadMuimi && <video src="/characters/muimi/muimi_skill3.mp4" preload="auto" muted playsInline />}
       {preloadMuimi && <video src="/characters/muimi/muimi_skill3_short.mp4" preload="auto" muted playsInline />}
-      {preloadSliver && <video src="/characters/sliver_bullet/sliver_bullet_skill1.mp4" preload="auto" muted playsInline />}
-      {preloadSliver && <video src="/characters/sliver_bullet/sliver_bullet_skill2.mp4" preload="auto" muted playsInline />}
       {preloadSora && <video src="/characters/sora_otosumi/sora_skill1.mp4" preload="auto" muted playsInline />}
       {preloadKira && <video src="/characters/kira/kira_skill1.mp4" preload="auto" muted playsInline />}
-      {preloadYuna && <video src="/characters/yuna/yuna_skill3.mp4" preload="auto" muted playsInline />}
       {preloadGray && <video src="/characters/gray/gray_skill3_intro.mp4" preload="auto" muted playsInline />}
       {preloadGray && <video src="/characters/gray/gray_skill3_final.mp4" preload="auto" muted playsInline />}
       {preloadSora && <video src="/characters/sora_otosumi/sora_skill3_normal.mp4" preload="auto" muted playsInline />}
@@ -122,7 +113,6 @@ function CharVideoPreloader({ players }) {
       {preloadSora && <video src="/characters/sora_otosumi/myth_fire.mp4" preload="auto" muted playsInline />}
       {preloadSora && <video src="/characters/sora_otosumi/myth_fire_skill3_intro.mp4" preload="auto" muted playsInline />}
       {preloadSora && <video src="/characters/sora_otosumi/myth_fire_skill3_hit.mp4" preload="auto" muted playsInline />}
-      {preloadHikaru && HIKARU_CLIPS.map((f) => <video key={f} src={`/characters/raido_hikaru/${f}.mp4`} preload="auto" muted playsInline />)}
     </div>
   );
 }

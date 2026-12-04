@@ -196,7 +196,7 @@ Object.defineProperties(engine, Object.getOwnPropertyDescriptors({
   // การมองเห็น (server/visibility.js): ผู้ชม viewer มองไม่เห็น target ไหม (ระบบคู่มองร่วมกัน) · hiddenFromUnit = ตัวที่ลงมือเล็ง/ตี
   hiddenFrom(viewer, target) { return Visibility.hiddenFrom(viewer, target); },
   hiddenFromUnit(viewer, target) { return Visibility.hiddenFromUnit(viewer, target); },
-  // เอฟเฟกต์บนกระดานที่ทุกคนเห็น (เช่น beamFx ลำแสง Beam Magnum) — client วาดเองตาม event
+  // เอฟเฟกต์บนกระดานที่ทุกคนเห็น — client วาดเองตาม event
   // ระหว่างคิดผลตีปกติ (attack.boardAttack ตั้ง match.fxHold) = พักไว้ปล่อยตอนฉากตีเริ่ม (หลังคลิปก่อนฉาก — กฎผู้ใช้: ไม่มีเสียงซ้อนวีดีโอ)
   //  ยังคิดผลอยู่ (ก่อนส่งการ์ดฉากตี) = เข้า card.hitFx เล่นตรงจังหวะปะทะ (ปฏิกิริยาธาตุ/ตกรอบ เห็นตอนกระสุน/ดาบโดน — ไม่ไปเล่นใต้คลิป)
   boardFx(event, payload) {
@@ -251,10 +251,8 @@ Object.defineProperties(engine, Object.getOwnPropertyDescriptors({
   // ท่าไม้ตาย Echo "ก่อกำเนิดใหม่": พักเกมเล่นฉาก (journeyScene mode "rebirth") → impact() → เปลี่ยนภูมิภาค + นับเวลาใหม่ → จบตา
   //  ใช้ได้เฉพาะใน applyInstantSkill (useSkill เห็นเฟส CUTSCENE แล้วแค่บรอดแคสต์) — phases/endTurn.js
   journeyRebirth: endTurnPhase.journeyRebirth,
-  // ยูกิ มาโคโตะ — ระเบิดจบเกม: ผู้ชนะที่ระบุ (gameOver ข้ามกติกาทีม/คนสุดท้าย) · ฉากระเบิดของ client (state.yukiBoom)
-  //  · พักจบเทิร์น (CUTSCENE ไม่มีคลิป) ให้ฉากเล่นจบก่อนสรุปผล — phases/endTurn.js
+  // จบเกมด้วยผู้ชนะที่ระบุ (gameOver ข้ามกติกาทีม/คนสุดท้าย) · พักจบเทิร์น (CUTSCENE ไม่มีคลิป) ให้ฉากเล่นจบก่อนสรุปผล — phases/endTurn.js
   declareWinner(p) { match.forcedWinnerId = p ? p.id : null; },
-  setYukiBoom(b) { match.yukiBoom = b ? { seq: ++match.yukiBoomSeq, ...b } : null; },
   // มหาเทพอรชุน — ฉาก Mahapralaya ของ client (state.arjunaUlt) · keep = อัปเดตตัวเลขในฉากเดิม
   setArjunaUlt(u, keep) {
     // + ป้ายโปรไฟล์เจ้าหญิง Echo เมื่อคนกดคือ Echo ที่สวมร่างอรชุน (characters/echo.js recallOf)

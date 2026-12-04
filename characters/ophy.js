@@ -726,12 +726,6 @@ module.exports = {
   isOphy, potImg, nextShot, waterFor, DRINK_MAX, DRINK_COST, queueOf, addPotion, addMat, potionTotal, potionCount, parseBrew, throwTiles, throwState, flushCounters,
   potionName: (k2) => (POTIONS[k2] ? POTIONS[k2].name : "น้ำยา"),
   drinkItem,
-  // โซ่ Soul Chain (server/soulChain.js ACTIONS): ดื่มน้ำยาวาร์ป = สกิลเคลื่อนที่
-  drinkMoves(p, key) {
-    const m = /^ophy:drink:([cs][0-5])$/.exec(String(key || ""));
-    const x = m && isOphy(p) ? slotAt(st(p), m[1]) : null;
-    return !!x && x.k === "warp";
-  },
 
   resetCombat(p) { if (isOphy(p)) p.ophy = fresh(); },
   maxHp(p) { return isOphy(p) ? HP : undefined; },

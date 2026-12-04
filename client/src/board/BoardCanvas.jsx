@@ -7,7 +7,6 @@
 //               (= state.board · heal รับได้ทั้ง array ของ "x,y" / [x,y] / {x,y} และ Set · ชนิดสิ่งกีดขวางที่ไม่รู้จัก = ก้อนหิน)
 //   units       [{ id, x, y, img, color, name, hp, maxHp, armor, maxArmor, isMe, isActor, teamId, tag, alive?, alpha?, cloak? }]
 //               aura = "kira" → หมอกดำแดงรอบตัว (กิระร่างราชาแมลงอวกาศ — boardDraw kiraAura)
-//               yuki = { left, at } → ยูกินับถอยหลังเกิดใหม่เป็นประตู: ออร่าฟ้า-ขาวไหลเข้าตัว + ตัวเลข · กระดานมืดลง (yukiFx.js)
 //               cloak = ซ่อนจากศัตรูอยู่ (เราเห็นเพราะเป็นตัวเอง/ทีมเดียวกัน) → วาดจางแบบเงา + แถบแสงพาดช้าๆ
 //               wings = เคทยืนในม่านแดงของตัวเอง → ปีกเขม่ากางค้างหลังหมาก (shadowFx.js drawIdleWings) · fx ke* ย้ายหมากเองได้ (shadowPose)
 //               masked = ผู้ชมติด "มืดบอด" → หมากขาวล้วน ไม่มีรูป/ชื่อ/แถบเลือด · corpse = ร่างล้มของระบบคู่ (เงาราบบนช่อง)
@@ -41,7 +40,6 @@
 //   onTileClick(x, y) · onUnitClick(id) (ไม่ส่งมา = เรียก onTileClick ที่ช่องของตัวนั้นแทน) · onHoverTile(x|null, y|null)
 //   ice         Ice Spike: { lv: { "x,y": Lv ที่แสดงแทน terrain (0 = ซ่อน) } } | null (ดู iceFx.js)
 //               fx ของ Ice Spike: ice* (iceFx.js) · iceShake { amp } = จอสั่นแบบเลื่อนกล้อง (แรงตาม amp · lowQ/ลดการเคลื่อนไหว = ไม่สั่น)
-//   songs       [{ kind: "delete"|"smile"|"idol", x, y, r }] — วงเพลงของยูนะบนพื้น (yunaFx.js drawYunaZones)
 //               units[].rider = { img, color, name } → ตัวที่ขี่อยู่บนหลัง (ขี่ผู้เล่นอื่น — server/ride.js)
 //   grays       [{ id, x, y, size, dir, left, tiles }] — เกรย์กำลังชาร์จรองโกมิเนียต: สนามมืด + แนวลำแสงทอง + หอกลอยเหนือหัว (grayFx.js)
 //               fx ของเกรย์: gray* (grayFx.js — ท่าตีปกติ · keeper/grave/reap · grayBeam = ลำแสงรองโกมิเนียต)
@@ -58,7 +56,6 @@
 //   timeFreeze  { by } | null — หยุดเวลาอยู่ (state.timeFreeze): กระดานซีเปีย ยกเว้นหมากของ by + นาฬิกาเดินติ๊ก (diegoTimeLayer)
 //   celine      { flora: [{ x, y, left, made }], kings: [{ id, x, y, size }], hold: [{ x, y }], preview: { tiles, orient, ok } } | null
 //               — พุ่มดอกไม้ / ราชาดอกไม้ / กำแพงที่ค้างไว้ถึงจังหวะปะทะ / พรีวิวกำแพงตอนเลือกช่อง (celineFx.js) · fx celine* · celinePose ย้ายหมากตอนสลับตำแหน่ง
-//   emiya       { ubw, units: [{ id, weapon }] } | null — เอมิยะ ชิโร่: โลก Unlimited Blade Works · อาวุธที่ถือ (emiyaFx.js) · fx emiya*
 //   naruSight   { x, y, r } | null — นารุโฮโดะ: วงระยะเห็นเหตุการณ์ (naruhodoFx.js drawNaruSight · เฉพาะเจ้าตัว)
 //   otoya       { night: bool, links: [{ from, to }] } | null — คุเรไน โอโตยะ: ฟ้าจันทร์แดง (Wake Up 1) · สายโน้ตดนตรีในหัวใจ (otoyaFx.js) · units[].otoya = ผลค้างบนตัว
 //   ryougi      { units: [{ id, eyes, mind, bloom }], blood: [{ x, y, size, id }] } | null — ผู้นำแห่งตระกูลเรียวกิ: เนตรมณะ (มืดจาง + รอยร้าวแดง) /
@@ -66,10 +63,7 @@
 //               units[].ryougiSlain + corpse = ศพที่ถูกเรียวกิสังหาร วาดเป็นกองเลือด
 //   law         { rooms, objects, marks, hearts, armed, rocks } | null — ทราฟาก้า ลอว์: Room (โดมเยื่อฟ้า · seq ใหม่ = ฉากกาง) / วัตถุลอย / ตัวที่ถูกมาร์ก = ร่างแยกชิ้นลอย (หมากวาดแบบ lawCut) /
 //               หัวใจ (เหนือหัวเหยื่อ + ลอยข้างลอว์) / ท่าไม้ตายที่รอตี · rocks = ["x,y"] terrain "icewall" ที่วาดเป็นหนามหิน (lawFx.js) · fx law*
-//   valentine   state.board.valentine { flags: [{ x, y, ownerId }] } | null — ธงปักของฟันนี่ วาเลนไทน์ (valentineFx.js · โบกตลอด)
 //               units[].ghostDim = อยู่คนละชั้นมิติกับเรา (ภาพโปร่งภาพเดียว · กดไม่ได้) · units[].summon = { kind: "clone"|"double" } (ตัวเหมือน = ตะเข็บ)
-//               fx val* ซ่อน/ตัด/บีบ/เจาะรูหมากเอง (valentineMod) · ตัวเหมือนวิ่ง (valentinePose)
-//   dimView     "par" | "veil" | null — ชั้นมิติของตัวที่เราคุม: โลกคู่ขนาน / มองจากมิติหลบสายตา (ค่อยๆ เปลี่ยน 600ms)
 //   storms      state.board.storms [{ x0, y0, x1, y1, owner, left }] — ม่านแดง (ระบำเขม่า · เคท) วาดค้าง/กลืนพื้นที่/จางหาย — sootStorm.js
 //  ขนาด: เต็มกล่องแม่ (ResizeObserver) · devicePixelRatio สูงสุด 2 (lowQ = 1)
 //  พิกัด DOM ↔ กระดาน ภายนอก: tileCenter(x, y, z) (ตรรกะ ณ กล้องที่วาดล่าสุด) → computeView(w, h, cam) — cam อยู่ภายในคอมโพเนนต์นี้
@@ -82,7 +76,6 @@ import {
   setCamera, SORA_T, toLogical, unproject, ZOOM_LEVELS, ZOOM_STEPS, clampZoom, clampCamRts, rtsZoomRange, rtsZoomOf,
 } from "./boardDraw";
 import { boardPaused } from "./boardPause";
-import { hkBeamHitMs } from "./hikaruFx";
 import { iceShakeOffset } from "./iceFx";
 import { shadowPose } from "./shadowFx";
 import { GYRO_RIDE_Z, gyroPose } from "./gyroFx";
@@ -92,30 +85,9 @@ import { dioPose } from "./dioFx";
 import { vergilPose, VG_AIR_Z } from "./vergilFx";
 import { OT_RIDE_Z, otRides } from "./optimusFx";
 import { GIO_TREE_Z, gioLifted, gioPose } from "./giornoFx";
-import { valentineMod, valentinePose } from "./valentineFx";
 import { celinePose } from "./celineFx";
 import { ryougiPose } from "./ryougiFx";
 import { stormShakeOffset, syncStorms } from "./sootStorm";
-// มุมมองของมิติ (วาเลนไทน์): dimView เปลี่ยน = ค่อยๆ เปลี่ยน · ฉากพาข้ามโลก/กลับโลกหลักกำลังเล่น = รอจังหวะในฉาก
-const DIM_FADE = 600;
-function dimLayersOf(st, kind, now) {
-  const want = kind === "par" || kind === "veil" ? kind : null;
-  if (!st.dimV) st.dimV = { kind: want, t0: -1e9, prev: null };
-  const d = st.dimV;
-  if (d.kind !== want) {
-    let t0 = now;
-    for (const e of st.fxActive || []) {
-      if (e.kind === "valParallel" && want === "par" && now - e.t0 < 1800) t0 = Math.max(t0, e.t0 + 1150);
-      if (e.kind === "valDimOut" && d.kind === "par" && now - e.t0 < 900) t0 = Math.max(t0, e.t0 + 300);
-      if (e.kind === "valVeilIn" && want === "veil" && now - e.t0 < 1100) t0 = Math.max(t0, e.t0 + 560);
-    }
-    st.dimV = { kind: want, t0, prev: d.kind, prevK: d.kind ? Math.min(1, Math.max(0, (now - d.t0) / DIM_FADE)) : 0 };
-  }
-  const c = st.dimV, k = Math.min(1, Math.max(0, (now - c.t0) / DIM_FADE)), out = [];
-  if (c.prev && k < 1) out.push({ kind: c.prev, k: c.prevK * (1 - Math.min(1, Math.max(0, (now - Math.min(c.t0, now)) / DIM_FADE))) });
-  if (c.kind) out.push({ kind: c.kind, k });
-  return out.length ? out : null;
-}
 // ช่อง (x, y) อยู่ในตัวของ u ไหม (ตัวใหญ่ = size × size ช่อง นับจากมุมบนซ้าย)
 const onBody = (u, x, y) => x >= u.x && x < u.x + Math.max(1, u.size | 0) && y >= u.y && y < u.y + Math.max(1, u.size | 0);
 import { P as projectZ, PITCH_BIRD, PITCH_LOW, PITCH_NORMAL, PV, setPitch, setViewCenter } from "./boardGeo";
@@ -692,15 +664,8 @@ export default function BoardCanvas(props) {
             if (hitU) { st.hitT.set(hitU.id, now); item.hitU = hitU.id; }
           }
           if (f.kind === "grow" && f.id != null) st.grow.set(f.id, { t0: now, from: f.from | 0, to: f.to | 0 });
-          // ปะทะที่บอกเป้าเอง (ไรโด ฮิคารุ hkHit: ทุกคนที่โดนในแนว) = สั่น/แฟลชพร้อมกัน
+          // ปะทะที่บอกเป้าเอง (hitIds: ทุกคนที่โดนในแนว) = สั่น/แฟลชพร้อมกัน
           if (Array.isArray(f.hitIds)) for (const id of f.hitIds) st.hitT.set(id, now + (f.hitDelay | 0));
-          // ลำแสงท่าไม้ตายฮิคารุ: คนในช่องที่ลำแสงวิ่งถึงสั่นตามจังหวะ
-          if ((f.kind === "hkCross" || f.kind === "hkStriumRay") && Array.isArray(f.tiles)) {
-            for (const t of f.tiles) {
-              const hu = units.find((u) => onBody(u, t.x, t.y) && u.alive !== false && u.id !== f.id);
-              if (hu) st.hitT.set(hu.id, now + hkBeamHitMs(f, t));
-            }
-          }
           if (f.kind === "smash") item.dur = smashDur(f.tiles);
           // Return to Zero ของโจรุโน่: จำหน้าตาผู้โจมตีไว้วาดภาพติดตา
           if (f.kind === "gioRewind") {
@@ -759,23 +724,19 @@ export default function BoardCanvas(props) {
         if (otRides(u)) hz += OT_RIDE_Z;
         // ลอยบนต้นไม้ของโจรุโน่ (giornoFx.js gioUnitBack วาดต้นไม้ใต้หมาก)
         if (gioLifted(u)) hz += GIO_TREE_Z;
-        // ฉากของวาเลนไทน์: ตัวเหมือนวิ่งเข้าหาเป้า · ซ่อน/ตัด/บีบ/เจาะรูหมาก (valMod)
-        const vp = sp || gp || dp || u.corpse ? null : valentinePose(st.fxActive, u, now);
-        if (vp) { rx = vp.x; ry = vp.y; ox = 0; oy = 0; hz = vp.hz || 0; sq = 0; }
         // ฉากของเซลิน: คนที่ถูกสลับตำแหน่งลอยขึ้น บินโค้ง แล้วลงที่ใหม่ (celinePose)
-        const cpo = sp || gp || dp || vp || u.corpse ? null : celinePose(st.fxActive, u, now);
+        const cpo = sp || gp || dp || u.corpse ? null : celinePose(st.fxActive, u, now);
         if (cpo) { rx = cpo.x; ry = cpo.y; ox = 0; oy = 0; hz = cpo.hz || 0; sq = 0; }
         // ฉากของเรียวกิ: พุ่งเข้าตี/กระโดดข้ามหัว · พุ่งดับสิ้นซะ · คน/ศพในแนวถูกเหวี่ยงออกข้าง (ศพด้วย)
-        const rpo = sp || gp || dp || vp || cpo ? null : ryougiPose(st.fxActive, u, now);
+        const rpo = sp || gp || dp || cpo ? null : ryougiPose(st.fxActive, u, now);
         if (rpo) { rx = rpo.x; ry = rpo.y; ox = 0; oy = 0; hz = rpo.hz || 0; sq = 0; }
         // Return to Zero ของโจรุโน่: ผู้โจมตีถูกดึงถอยหลังจากจุดที่ยืนกลับช่องต้นตา
-        const gio = sp || gp || dp || vp || cpo || rpo || u.corpse ? null : gioPose(st.fxActive, u, now);
+        const gio = sp || gp || dp || cpo || rpo || u.corpse ? null : gioPose(st.fxActive, u, now);
         if (gio) { rx = gio.x; ry = gio.y; ox = 0; oy = 0; hz = gio.hz; sq = 0; }
         // เวอจิล: ลอยจากฟันขึ้น (ค้างกลางอากาศจนลง) · ฉากพุ่งฟัน/ฟันขึ้น/ตบลงพื้น ย้ายหมากเอง (vergilFx.js)
         if (u.vg && u.vg.air && !u.corpse) hz += VG_AIR_Z + (reducedMotion() ? 0 : 0.06 * Math.sin(now / 300));
-        const vgp = sp || gp || dp || vp || cpo || rpo || gio || u.corpse ? null : vergilPose(st.fxActive, { id: u.id, rx, ry }, now);
+        const vgp = sp || gp || dp || cpo || rpo || gio || u.corpse ? null : vergilPose(st.fxActive, { id: u.id, rx, ry }, now);
         if (vgp) { rx = vgp.x; ry = vgp.y; ox = 0; oy = 0; hz = vgp.hz || 0; sq = 0; }
-        const vmod = u.corpse ? null : valentineMod(st.fxActive, u, now);
         const k = key(u.x, u.y), us = Math.max(1, u.size | 0);
         // ตัวใหญ่: ช่องไหนของตัวอยู่ในไฮไลต์ก็นับ
         const any = (set) => { if (us <= 1) return set.has(k); for (let dy = 0; dy < us; dy++) for (let dx = 0; dx < us; dx++) if (set.has(key(u.x + dx, u.y + dy))) return true; return false; };
@@ -791,11 +752,11 @@ export default function BoardCanvas(props) {
           ...(p.rts && us <= 1 ? { k: EOS_PIECE_K } : {}), // สนาม Eos: หมากใหญ่พอๆ กับโชโกโบะ (ผู้ใช้สั่ง 2026-11-09)
           id: u.id, rx, ry, ox, oy, hz, sq, inCar: !!u.inCar, color: normColor(u.color), img: u.img, name: u.name, // inCar = นั่งในรถ (สนาม Eos) — ไม่มีฐาน/เสา รูปอยู่ในรถ
           hp: u.hp, maxHp: u.maxHp, armor: u.armor, maxArmor: u.maxArmor,
-          isMe: !!u.isMe, ally: !!u.ally && !u.isMe, isActor: !!u.isActor, tag: u.masked ? null : u.tag, reticle, alpha, cloak: !!u.cloak && !lowQ, aura: u.aura || null, aizenEl: u.aizenEl || null, faizTrail: u.faizTrail || false, yuki: u.yuki || null, rider: u.rider || null, gyro: u.gyro || null, diego: dgo, obv: u.obv || null, truck: u.truck || null, standee: u.standee || null, standeeAnim: u.standeeAnim || null, dash: !!(u.standeeAnim && an && !an.invalid && !an.missing && !an.done && an.obj.id === u.id && an.obj.kind === "move" && an.obj.stepMs > 0 && an.obj.stepMs < STEP_MS), jbird: u.jbird || null, master: u.master || null, giorno: u.giorno || null, otoya: u.otoya || null, elem: u.elem || null, dio: u.dio || null, vg: u.vg || null, arjuna: u.arjuna || null, dstat: u.dstat || null, magna: u.magna || null, chain: u.chain || null, dino: u.dino || null, dvirus: u.dvirus || 0, possessed: !!u.possessed, naru: u.naru || null, ophy: u.ophy || null, lowQ,
+          isMe: !!u.isMe, ally: !!u.ally && !u.isMe, isActor: !!u.isActor, tag: u.masked ? null : u.tag, reticle, alpha, cloak: !!u.cloak && !lowQ, aura: u.aura || null, aizenEl: u.aizenEl || null, faizTrail: u.faizTrail || false, rider: u.rider || null, gyro: u.gyro || null, diego: dgo, obv: u.obv || null, truck: u.truck || null, standee: u.standee || null, standeeAnim: u.standeeAnim || null, dash: !!(u.standeeAnim && an && !an.invalid && !an.missing && !an.done && an.obj.id === u.id && an.obj.kind === "move" && an.obj.stepMs > 0 && an.obj.stepMs < STEP_MS), jbird: u.jbird || null, master: u.master || null, giorno: u.giorno || null, otoya: u.otoya || null, elem: u.elem || null, dio: u.dio || null, vg: u.vg || null, arjuna: u.arjuna || null, dstat: u.dstat || null, dino: u.dino || null, dvirus: u.dvirus || 0, possessed: !!u.possessed, naru: u.naru || null, ophy: u.ophy || null, lowQ,
           masked: !!u.masked, corpse: !!u.corpse, ryougiSlain: !!u.ryougiSlain, // มืดบอด = ขาวล้วน · ร่างของตัวที่ล้ม (ระบบคู่) · ถูกเรียวกิสังหาร = กองเลือด
           hitT: st.hitT.get(u.id) || 0,
           size: us, art: u.art || null, face: u.face || null,
-          valMod: vmod, ghostDim: !!u.ghostDim, summon: u.summon || null,
+          ghostDim: !!u.ghostDim, summon: u.summon || null,
           grow: (() => { const gr = st.grow.get(u.id); if (gr && now - gr.t0 > GROW_MS) { st.grow.delete(u.id); return null; } return gr || null; })(),
           hovered: !!hov && st.hoverUnit === u.id,
         });
@@ -834,9 +795,9 @@ export default function BoardCanvas(props) {
         uiK: rts ? 1 : 0, // Eos: ป้าย/แถบเลือดบนหมากวัดจากขนาดหมาก (boardDraw UI_PIECE)
         info, view: dView, dpr, bake, ice: p.ice || null, turn: st.turn, night, lowQ, units: list, hl, warpGround: st.warpGround,
         shops: p.shops || null, hover: hov, fx: st.fxActive,
-        hitT: st.hitT, storms, songs: p.songs || null, grays: p.grays || null, gils: p.gils || null, ferns: p.ferns || null, gyroBalls: p.gyroBalls || null, ophyGround: p.ophyGround || null,
+        hitT: st.hitT, storms, grays: p.grays || null, gils: p.gils || null, ferns: p.ferns || null, gyroBalls: p.gyroBalls || null, ophyGround: p.ophyGround || null,
         diego: p.diego || null, timeFreeze: p.timeFreeze || null, elemFields: p.elemFields || null, soraShells: p.soraShells || null,
-        valentine: p.valentine || null, celine: p.celine || null, ryougi: p.ryougi || null, otoya: p.otoya || null, naruSight: p.naruSight || null, emiya: p.emiya || null, law: p.law || null, fodlan: p.fodlan || null, dimLayers: dimLayersOf(st, p.dimView, now),
+        celine: p.celine || null, ryougi: p.ryougi || null, otoya: p.otoya || null, naruSight: p.naruSight || null, law: p.law || null, fodlan: p.fodlan || null,
       }, now);
       st.boxes = frame(g);
       // dev: window.__boardBench(n) วาดเฟรมล่าสุดซ้ำ n ครั้งแบบ synchronous → เวลาเฉลี่ยต่อเฟรม (ms) — วัดได้แม้หน้าต่างถูกซ่อน/หน่วงเฟรม

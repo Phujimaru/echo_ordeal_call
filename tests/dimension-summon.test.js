@@ -100,7 +100,7 @@ test('afterActorEnd: คืนวินาที = ค้างฉาก ATTACKI
   t.mock.timers.enable({ apis: ['setInterval', 'setTimeout'] });
   const P = setup([['A', 'dummy', 6, 7], ['B', 'dummy', 10, 7]]);
   P.A.hp = 3;
-  const mod = CHAR_HOOKS.funny_valentine;
+  const mod = CHAR_HOOKS.chaika;
   const real = mod.afterActorEnd;
   let calls = 0;
   mod.afterActorEnd = (eng, p) => (p.id === 'A' ? (++calls, 2) : 0);

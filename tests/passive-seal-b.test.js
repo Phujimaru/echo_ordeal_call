@@ -1,5 +1,5 @@
 // ลบสกิลติดตัว (noPassive · server/passiveSeal.js) — กลุ่ม b:
-//  เกรย์ · ไจโร · ดิเอโก้ · เฟิร์น · ฟันนี่ วาเลนไทน์ · เซลิน · เรียวกิ
+//  เกรย์ · ไจโร · ดิเอโก้ · เฟิร์น · เซลิน · เรียวกิ
 process.env.JOURNEY_START_SECONDS = '0';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -170,20 +170,6 @@ test('เฟิร์น: กันการโจมตี/ครั้งเ�
   h.afterStrike(engine, P.A);
   assert.equal(P.A.fern.count, 0);
   assert.equal(P.A.fern.castReady, 0);
-});
-
-// ---------- ฟันนี่ วาเลนไทน์ ----------
-test('วาเลนไทน์: สันติภาพและความยุติธรรม — ทำดาเมจไม่ได้แต้มเมื่อติด noPassive', () => {
-  const P = setup([['A', 'funny_valentine', 4, 7], ['B', 'dummy', 6, 7]]);
-  const h = H('funny_valentine');
-  P.A.skillPoints = 0;
-  seal(P.A);
-  h.onDamageDealt(engine, P.A, P.B);
-  assert.equal(P.A.skillPoints, 0);
-  unseal(P.A);
-  P.A.valentine.gainKey = undefined;
-  h.onDamageDealt(engine, P.A, P.B);
-  assert.equal(P.A.skillPoints, 1);
 });
 
 // ---------- เซลิน ----------

@@ -1,5 +1,5 @@
 // ตัดผลสกิลที่ทำงานอยู่ (server/sever.js — รากฐานจิตของเรียวกิ · GRID_PLAN §7.17) — ฮุค severables ชุด B:
-//  ยูนะ · เกรย์ · ไจโร · ดิเอโก้ · เฟิร์น · วาเลนไทน์ · เซลิน
+//  เกรย์ · ไจโร · ดิเอโก้ · เฟิร์น · เซลิน
 //  เปิดผล → latest คืนอันนั้น → cut ปิดผลแบบหมดเวลาเอง (คูลดาวน์ตามปกติ) · ไม่มีอะไรทำงาน = null
 process.env.JOURNEY_START_SECONDS = '0';
 const test = require('node:test');
@@ -75,43 +75,13 @@ test.afterEach(() => {
 });
 
 test('ไม่มีผลสกิลทำงาน = null ทุกตัว (ฮุคถามได้กับทุกคน · คนอื่น = [])', () => {
-  const ids = ['yuna', 'gray', 'gyro_zeppeli', 'diego_alt', 'fern', 'funny_valentine', 'celine'];
+  const ids = ['gray', 'gyro_zeppeli', 'diego_alt', 'fern', 'celine'];
   const P = setup(ids.map((ch, i) => [`p${i}`, ch, (i % 4) * 3 + 1, 7 + Math.floor(i / 4)]));
   for (const p of Object.values(P)) {
     assert.equal(engine.sever.latest(engine, p), null, p.characterId);
     assert.equal(engine.sever.cut(engine, p), null, p.characterId);
   }
   for (const ch of ids) assert.deepEqual(CH[ch].severables(engine, P.p0.characterId === ch ? P.p1 : P.p0), [], `${ch} กับคนอื่น`);
-});
-
-test('ยูนะ: เพลง → เงาของเสียง (รอ) → ร้อนแรงดังไฟ · ตัดอันล่าสุดทีละอย่าง · ไอดอลกลับร่าง + คูลดาวน์แบบหมดเวลาเทิร์นนี้', () => {
-  const P = setup([['Y', 'yuna', 2, 7], ['B', 'dummy', 9, 7]]);
-  const Y = P.Y, s = Y.yuna;
-  apply(Y, 'secondary', [], { form: 'delete' });
-  assert.equal(latestKey(Y), 'song');
-  s.blessUsed = true;
-  apply(Y, 'basic');
-  assert.equal(latestKey(Y), 'vanish', 'เงาของเสียงที่รอเทิร์นหน้า');
-  assert.deepEqual(engine.sever.cut(engine, Y), { key: 'vanish', label: 'เงาของเสียง' });
-  assert.equal(s.vanishRound, 0);
-  assert.ok(CH.yuna.canRide(engine, Y), 'ไม่มีเงาค้าง = ขี่ได้');
-  assert.equal(latestKey(Y), 'song');
-  assert.deepEqual(engine.sever.cut(engine, Y), { key: 'song', label: 'Delete' });
-  assert.equal(s.song, 'rest');
-  assert.equal(CH.yuna.songOn(engine, Y), null);
-  // ร้อนแรงดังไฟ
-  apply(Y, 'ultimate');
-  assert.ok(CH.yuna.ultOn(engine, Y));
-  assert.deepEqual(engine.sever.cut(engine, Y), { key: 'idol', label: 'ร้อนแรงดังไฟ' });
-  assert.ok(!CH.yuna.ultOn(engine, Y), 'กลับร่างทันที');
-  assert.equal(CH.yuna.characterPub(engine, Y), null);
-  assert.equal(CH.yuna.skillMusic(engine, Y), null, 'เพลงไอดอลหยุด');
-  // หมดเวลาเองจบเทิร์น U → กดได้อีก U + 1 + 3 · ตัดเทิร์น R = เหมือนหมดเวลาเทิร์น R
-  assert.equal(s.ultReady, engine.roundNumber + 1 + CH.yuna.ULT_CD);
-  assert.equal(CH.yuna.yunaState(engine, Y).idol, 0);
-  assert.ok(!CH.yuna.canUseSkill(engine, Y, 'ultimate'), 'ติดคูลดาวน์');
-  assert.ok(calls.fx.some((f) => f.event === 'yunaFx' && f.payload.kind === 'idolEnd'));
-  assert.equal(engine.sever.latest(engine, Y), null);
 });
 
 test('เกรย์: จงบ้าคลั่ง + รองโกมิเนียตที่ชาร์จ · ตัดชาร์จ = สลาย ไม่ยิง คูลดาวน์นับจากเทิร์นนี้ · แล้วตัดจงบ้าคลั่ง', () => {
@@ -222,42 +192,6 @@ test('เฟิร์น: เพิ่มระยะ → ซ่อนเร้�
   engine.sever.cut(engine, F);
   assert.equal(s.extra, 0);
   assert.equal(engine.sever.latest(engine, F), null);
-});
-
-test('วาเลนไทน์: หลบสายตา / ร่างแยก / ตัวเหมือน / กระดานคู่ขนาน — ตัดอันล่าสุด', () => {
-  const P = setup([['V', 'funny_valentine', 2, 7], ['B', 'dummy', 4, 7]]);
-  const V = P.V, s = V.valentine, r = engine.roundNumber;
-  const alive = (kind) => Object.values(engine.players).filter((u) => u.summon && u.alive && u.summon.kind === kind);
-  // หลบสายตา
-  apply(V, 'basic');
-  assert.ok(s.veil && V.dim);
-  assert.deepEqual(engine.sever.cut(engine, V), { key: 'veil', label: 'หลบสายตา' });
-  assert.equal(s.veil, null);
-  assert.equal(V.dim, null);
-  assert.equal(s.veilReady, r + CH.funny_valentine.VEIL.cd);
-  // ร่างแยก
-  apply(V, 'ultimate', [], { form: 'selves' });
-  assert.equal(alive('clone').length, 3);
-  assert.equal(latestKey(V), 'selves');
-  engine.sever.cut(engine, V);
-  assert.equal(alive('clone').length, 0);
-  // ตัวเหมือนของรู้จักตัวเองฯ
-  apply(V, 'ultimate', ['B'], { form: 'know' });
-  assert.equal(alive('double').length, 1);
-  assert.match(latestKey(V), /^know:/);
-  engine.sever.cut(engine, V);
-  assert.equal(alive('double').length, 0);
-  // กระดานคู่ขนาน
-  apply(V, 'ultimate', ['B'], { form: 'parallel', dir: 'right' });
-  assert.ok(s.parallel && P.B.dim && V.dim);
-  assert.equal(alive('double').length, 1);
-  assert.deepEqual(engine.sever.cut(engine, V), { key: 'parallel', label: 'จงปลาบปลื้ม' });
-  assert.equal(s.parallel, null);
-  assert.equal(P.B.dim, null);
-  assert.equal(V.dim, null);
-  assert.equal(alive('double').length, 0);
-  assert.equal(engine.sever.latest(engine, V), null);
-  assert.equal(s.ultReady.parallel, r + CH.funny_valentine.ULT_CD, 'คูลดาวน์นับจากตอนกดอยู่แล้ว');
 });
 
 test('เซลิน: ราชาดอกไม้ → ตัด = หมดทันที · คูลดาวน์ 3 นับหลังบัฟหมด (เทิร์นนี้ + 4)', () => {

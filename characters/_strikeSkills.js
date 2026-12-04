@@ -37,20 +37,10 @@ module.exports = {
       return F.active() && F.casterId() === p.id;
     },
   },
-  sliver_bullet: {
-    basic: false, // เปลี่ยนชิ้นส่วน / โล่ดูดซับ (บานาจ)
-    secondary: true, // Beam Magnum / ลำแสงบานาจ
-    ultimate: (p) => !(p.sliver && p.sliver.form === "banagher"), // นักบิน: กล่องลาพลัสทับศัตรู -2 · บานาจ: ยูนิคอร์น (ฟันเนล = อัญเชิญ)
-  },
   sora_otosumi: {
     basic: false, // แปลงร่าง / เปลี่ยน Frame
     secondary: false, // สลับอาวุธ My-Th Edge
     ultimate: (p) => !(p.sora && p.sora.myth && p.sora.frame === "tutle"), // Mouse/Fire/Eagle/Orca = พุ่งชน · Tutle = โยนกระดองครอบ (ตีปกติทีหลัง)
-  },
-  raido_hikaru: {
-    basic: false, // UltraLive — เปลี่ยนร่าง (ขยายตัวทับศัตรู -1 เป็นผลข้างเคียงของการแปลงร่าง)
-    secondary: false, // แปลงเป็นกิงกะ (เช่นเดียวกัน)
-    ultimate: true, // Ginga Cross Shoot / Strium Ray
   },
   ice_spike: {
     basic: false, // ธารน้ำแข็ง
@@ -61,11 +51,6 @@ module.exports = {
     basic: false, // สลับร่าง
     secondary: true, // คลื่นความมืด
     ultimate: false, // อัฐิราชา — บัฟ
-  },
-  yuna: {
-    basic: false, // ฟื้นคืนชีพ / หายตัว
-    secondary: false, // บทเพลง — เพิ่ม/ลดความเสียหายที่ได้รับ ไม่ตีเอง
-    ultimate: false, // ยูนะ ไอดอล — บัฟ
   },
   gray: {
     basic: false, // หลบหลีก + เยียวยา
@@ -91,11 +76,6 @@ module.exports = {
     basic: true, // Throwing knife
     secondary: true, // Stand (SHINEI! / MUDAMUDA)
     ultimate: (p) => !!(p.dio && p.dio.stopping), // ในร่างหยุดเวลา = Road Roller · ปกติ = เข้าร่างหยุดเวลา
-  },
-  funny_valentine: {
-    basic: false, // หลบสายตา — เข้าอีกมิติ
-    secondary: true, // ปืนแห่งสันติภาพ
-    ultimate: false, // ธงชาติ: ตัวเหมือนชนทีหลัง / อัญเชิญ / สุ่มค่าใหม่
   },
   echo: {
     basic: false, // ไดอารี่ความทรงจำ — สวมร่าง
@@ -127,14 +107,6 @@ module.exports = {
     secondary: false, // รากฐานจิต — เสริมการโจมตีครั้งถัดไป
     ultimate: true, // ดับสิ้นซะ
   },
-  emiya_shirou: {
-    basic: false, // Trace On — สร้างอาวุธ
-    secondary: (p) => { // Weapon Skill ตามอาวุธที่ถือ: Rule Breaker = Rho Aias (ป้องกัน) · ที่เหลือโจมตี
-      const w = p.emiya && p.emiya.weapon;
-      return !!w && w !== "rule";
-    },
-    ultimate: false, // Unlimited Blade Works — สนาม
-  },
   kensaki_kazuma: {
     basic: false, // แปลงร่าง / Evolution
     secondary: false, // เลือกการ์ดใส่กอง
@@ -152,11 +124,6 @@ module.exports = {
     basic: false, // Room
     secondary: (p, opts) => !!opts && (opts.form === "takt" || opts.form === "throw"), // Takt / โยนสิ่งของ = ดาเมจ · Shambles/Shamble = สลับ
     ultimate: false, // Gamma Knife / Mess — เสริมตีปกติครั้งถัดไป
-  },
-  yuki_makoto: {
-    basic: false,
-    secondary: false,
-    ultimate: true, // เกิดใหม่เป็นประตู — ครบ 3 เทิร์นระเบิดทั้งแผนที่
   },
   freddy_fazbear: {
     basic: false, // ไม่มีสกิล (มีแต่สกิลติดตัว)
@@ -193,11 +160,6 @@ module.exports = {
     secondary: true, // เมตตาจากราชา — ยิงไอเทม
     ultimate: true, // Enuma Elish — ยิงต้นตาเดินถัดไป
   },
-  kusakabe_shinra: {
-    basic: false, // ฉันนี่แหละฮีโร่ — บัฟ
-    secondary: true, // อุ้งเท้าปีศาจ
-    ultimate: (p, opts) => String((opts && opts.form) || "").startsWith("latom:"), // ลาทัม = พุ่งชน · อุ่นเครื่องพอแล้ว = บัฟ
-  },
   midoriya_izuku: {
     basic: true, // Smash ทุกแบบ
     secondary: false, // Full Cowl
@@ -207,11 +169,6 @@ module.exports = {
     basic: true, // Twin Sword Slam
     secondary: true, // Knockdown Slash
     ultimate: true, // Smite
-  },
-  magna: {
-    basic: false, // Fire Ball (สร้างบอลไฟ) / Fire Knuckle (ติดโซ่)
-    secondary: (p) => !magnaChained(p), // Baseball bat · ติดโซ่ = Fire Boost (บัฟ)
-    ultimate: (p) => magnaChained(p), // ติดโซ่ = Soul Chain Finisher (สวน/ดึงแล้วเสียหาย) · ปกติ = Deathmatch (เชื่อมโซ่ ไม่มีดาเมจ)
   },
   foxy: {
     basic: true, // ขอสักทีนะ ที่หน้า — พุ่งชน
@@ -238,11 +195,6 @@ module.exports = {
     basic: (p) => !(p.joshua && p.joshua.form === "bird"), // เพื่อปกป้องทุกคน (กรวย) · ร่างคืนชีพนกเพลิง (form bird) = เพลิงแห่งชีวิต (ฟื้นฟู)
     secondary: (p) => !!(p.joshua && p.joshua.form === "bird"), // ร่างคืนชีพนกเพลิง = เพลิงนรก · ปกติ = พรของนกเพลิง (ฟื้นฟู)
     ultimate: false, // สวมร่างนกเพลิง — ลุกไหม้ + คราบไฟ (สถานะ)
-  },
-  yugi_muto: {
-    basic: false, // ดรอว์ / ทิ้งการ์ด
-    secondary: false, // เปิดใช้การ์ด
-    ultimate: false, // ไม่มี
   },
   ophy: {
     basic: false, // ปรุงยา (ผิดสูตรระเบิดเป็นอุบัติเหตุ)
@@ -271,7 +223,3 @@ module.exports = {
   },
 };
 
-// แม็กน่า: ติดโซ่ Soul Chain อยู่ (แบบเดียวกับ chained() ใน characters/magna.js)
-function magnaChained(p) {
-  return !!(p.magna && p.magna.chainWith) && require("../server/soulChain").linked(p);
-}

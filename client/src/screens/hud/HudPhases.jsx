@@ -45,7 +45,7 @@ function ExtraGrid({ extra }) {
   );
 }
 // shops = ร้านที่ยืนติดอยู่ [{ id?, name, kind, onClick }] — ปุ่มละร้าน (สีตาม kind)
-export function HudCommand({ skills, attack, shops, ride, drop, extra, bag, undo, end }) {
+export function HudCommand({ skills, attack, shops, drop, extra, bag, undo, end }) {
   return (
     <section className="hc" aria-label="คำสั่ง">
       <div className="hud-skills hc-skills">{skills}</div>
@@ -54,7 +54,6 @@ export function HudCommand({ skills, attack, shops, ride, drop, extra, bag, undo
           <button key={sh.id || `${sh.kind}${i}`} type="button" className="hc-btn shop" data-kind={sh.kind || undefined} onClick={sh.onClick}><span className="ico">{SHOP}</span><b>{sh.name}</b></button>
         ))}
         <AttackButton {...attack} />
-        {ride && <button type="button" className="hc-btn ride" disabled={ride.disabled} onClick={ride.onClick}><span className="ico">🎠</span><b>ขี่</b></button>}
         {drop && <button type="button" className="hc-btn ride" onClick={drop.onClick}><span className="ico">🙇</span><b>ให้ลง</b></button>}
         {(extra || []).length >= 3
           // ปุ่มพิเศษ 3 อันขึ้นไป = ตาราง 2 คอลัมน์ปุ่มเตี้ย (ผู้ใช้แจ้ง 2026-11-10 "ปุ่ม UI เยอะและสูงขึ้นเรื่อยๆ")

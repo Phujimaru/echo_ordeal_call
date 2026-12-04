@@ -533,25 +533,6 @@ test('Mouse Separade: สิ่งกีดขวางที่พังไม�
   assert.equal(vit(P.B), FULL - sora.ULT_DMG, 'ชนเป้าก่อนถึงช่องพัง');
 });
 
-test('Mouse Separade: คนล่องหนหลังจุดชนไม่ปรากฏตัว · คนล่องหนที่ถูกชนปรากฏตัว', (t) => {
-  t.mock.timers.enable({ apis: ['setInterval', 'setTimeout'] });
-  Math.random = () => 0.99;
-  let P = setup([['S', 'sora_otosumi', 1, 5], ['B', 'dummy', 3, 5], ['V', 'sliver_bullet', 5, 5], ['C', 'dummy', 12, 12]]);
-  assert.equal(P.V.sliver.hidden, true, 'เริ่มเกมล่องหน');
-  myth(P.S);
-  engine.setActor('S');
-  engine.useSkill('S', 'ultimate', [], { dir: 'right' });
-  flush(t, 6000);
-  assert.equal(vit(P.B), FULL - sora.ULT_DMG);
-  assert.equal(P.V.sliver.hidden, true, 'อยู่หลังจุดชน = ไม่โดน');
-  P = setup([['S', 'sora_otosumi', 1, 5], ['V', 'sliver_bullet', 3, 5], ['B', 'dummy', 12, 1], ['C', 'dummy', 12, 12]]);
-  myth(P.S);
-  engine.setActor('S');
-  engine.useSkill('S', 'ultimate', [], { dir: 'right' });
-  flush(t, 6000);
-  assert.equal(P.V.sliver.hidden, false, 'ถูกชน = ปรากฏตัว');
-});
-
 test('Mouse Separade: บันทึกดาเมจนับส่วนที่โล่รับด้วย (ไม่ขึ้น -0)', (t) => {
   t.mock.timers.enable({ apis: ['setInterval', 'setTimeout'] });
   Math.random = () => 0.99;

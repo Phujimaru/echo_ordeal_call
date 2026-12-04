@@ -41,18 +41,11 @@ const Fodlan = require("./fodlan");
 const Dim = require("./dimension");
 
 // รูปที่แสดงบนสนาม: ร่างของตัวละคร (hook displayImg) > ภาพประจำตัว
-// โซ่ Soul Chain (server/soulChain.js): ช่องสกิลที่เป็นสกิลเคลื่อนที่ = ล็อก (ทับ skillLocks ของตัวละคร)
-function chainLocks(p, locks) {
-  const Chain = require("./soulChain");
-  const rot = require("./oberonField").rotTier(p); // เน่าเปื่อย (สนธยายามค่ำคืนของโอเบรอน): ช่องที่สุ่มได้เทิร์นนี้ = ล็อก
+// เน่าเปื่อย (สนธยายามค่ำคืนของโอเบรอน): ช่องที่สุ่มได้เทิร์นนี้ = ล็อก (ทับ skillLocks ของตัวละคร)
+function rotLocks(p, locks) {
+  const rot = require("./oberonField").rotTier(p);
   if (rot) locks = { ...(locks || {}), [rot]: { ...((locks && locks[rot]) || {}), locked: true, rot: true } };
-  if (!Chain.linked(p)) return locks;
-  let out = locks;
-  for (const tier of ["basic", "secondary", "ultimate"]) {
-    if (!Chain.skillBlocked(p, tier, {})) continue;
-    out = { ...(out || {}), [tier]: { ...((out && out[tier]) || {}), locked: true } };
-  }
-  return out;
+  return locks;
 }
 function displayImg(p) {
   const morph = require("./morph").img(p); // ไก่ / นก (น้ำยาแปลงร่างของ Ophy) ทับทุกร่าง
@@ -234,7 +227,6 @@ function buildStateInner(viewerId) {
     } : null,
     rideAsk: Ride.publicAsk(viewerId), // คำขอขี่ที่รอตอบ (คนขอ / เจ้าของตัวที่ถูกขอเห็น — server/ride.js)
     arjunaUlt: match.arjunaUlt, // ฉาก Mahapralaya ของอรชุน (client/src/board/ArjunaUlt.jsx)
-    yukiBoom: match.yukiBoom, // ฉากระเบิดของยูกิ มาโคโตะ { seq, by, x, y, size } — ค้างถึง GAMEOVER (client กันเล่นซ้ำด้วย seq)
     skillMusic: sm ? sm.music : null,
     skillMusicSeq: sm ? sm.at : 0, // เปลี่ยน = การเปิดร่างครั้งใหม่ -> client เริ่มเพลงใหม่
     // onlyFor: คลิปที่เล่นให้เฉพาะบางคนดู — คนนอกลิสต์ได้ null (หน้าจอไม่เล่นวีดีโอ แต่ยังรอครบเวลาเท่ากัน)
@@ -276,7 +268,7 @@ function buildStateInner(viewerId) {
       const secondaryPub = shown("secondary") ? pub(ch.secondary) : null;
       const ultimatePub = shown("ultimate") ? pub(ch.ultimate) : null;
       // ราคาบนปุ่ม = ราคาที่ useSkill() หักจริง (สูตรเดียวกัน — skills.skillCostOf: ฮุค skillCost · กลางคืน · การเดินทาง · กระแสเวท/ภาระเวท)
-      //  คนที่มองไม่เห็น = ปุ่มตั้งต้นใน characters.js (ราคา/หน้าตาที่เปลี่ยนตามสถานะบอกใบ้ได้ — นักบิน: 3 แต้ม = มีแขน)
+      //  คนที่มองไม่เห็น = ปุ่มตั้งต้นใน characters.js (ราคา/หน้าตาที่เปลี่ยนตามสถานะบอกใบ้ได้)
       const showCost = (pub, tierName) => (secret ? pub.cost : skills.skillCostOf(p, tierName, pub.cost));
       // พื้นที่ที่เปลี่ยนตามสถานะ (skillArea) — ต้องตรงกับ useSkill()
       if (!secret && hook && hook.skillArea) {
@@ -297,12 +289,6 @@ function buildStateInner(viewerId) {
         if (!s) continue;
         s.area = movArea(s.area);
         if (Array.isArray(s.choices)) s.choices = s.choices.map((c) => (c && c.area && c.area.range === "mov" ? { ...c, area: movArea(c.area) } : c));
-      }
-      // โซ่ Soul Chain: ตัวเลือกที่เป็นสกิลเคลื่อนที่ = ล็อก (server/soulChain.js skillBlocked)
-      if (!secret && require("./soulChain").linked(p)) {
-        for (const [s, tierName] of [[basicPub, "basic"], [secondaryPub, "secondary"], [ultimatePub, "ultimate"]]) {
-          if (s && Array.isArray(s.choices)) s.choices = s.choices.map((c) => (c && require("./soulChain").skillBlocked(p, tierName, { form: c.key }) ? { ...c, locked: true } : c));
-        }
       }
       // ตัวเลือกเป็นความลับของเจ้าตัว (ยูกิ มุโต้: การ์ดบนมือ) — คนอื่นไม่ได้รับ choices
       if (!mine && hook && hook.privateChoices && hook.privateChoices(p)) {
@@ -332,9 +318,8 @@ function buildStateInner(viewerId) {
         teamId: p.teamId || null,
         teamConfirmed: !!p.teamConfirmed,
         // คูลดาวน์/ล็อกรายช่องของตัวละคร (โอเบรอน) — client ใช้ทำปุ่มเทา + ตัวเลขคูลดาวน์
-        skillLocks: chainLocks(p, CHAR_HOOKS[p.characterId] && CHAR_HOOKS[p.characterId].skillLocks
+        skillLocks: rotLocks(p, CHAR_HOOKS[p.characterId] && CHAR_HOOKS[p.characterId].skillLocks
           ? CHAR_HOOKS[p.characterId].skillLocks(engine, p, viewer) : undefined), // viewer = ผู้ชม (ดิเอโก้: ซ่อนคูลดาวน์เดอะเวิลด์จากศัตรู)
-        soulChain: require("./soulChain").publicOf(p), // โซ่ Soul Chain (server/soulChain.js): { with, by } — วาดโซ่ + คัดเป้าที่ตี/เล็งได้
         modeVote: p.modeVote || null,
         modeWorld: p.modeVote ? p.modeWorld || "earth" : null,
         eosDiff: p.modeVote ? p.eosDiff || null : null, // ความยากที่โหวต (สนาม Eos)
@@ -417,10 +402,8 @@ function buildStateInner(viewerId) {
         smash: action.smashes(p), // ตัวใหญ่ที่เดินพังสิ่งกีดขวางได้ (client คิดระยะเดินให้ตรง server)
         // หมากโปร่งแสง: ศัตรูบางคนมองไม่เห็นคนนี้อยู่ (ส่งเฉพาะผู้ชมที่ยังเห็น — ตัวเอง/เพื่อนร่วมทีม/คนในพุ่มเดียวกัน)
         veiled: !unseen && Visibility.concealed(p),
-        sliver: hook && hook.publicState ? hook.publicState(engine, p, viewer) : undefined, // นักบินปริศนา: แขน / ล่องหน
         dio: hook && hook.dioState ? hook.dioState(engine, p) : undefined, // ดิโอ: Time Meter / BloodStack / ร่างหยุดเวลา / ปุ่มแทรกตา
         sora: hook && hook.soraState ? hook.soraState(engine, p) : undefined, // โซระ: ร่าง / อาวุธ / นับเทิร์นฟื้นฟู
-        hikaru: hook && hook.hikaruState ? hook.hikaruState(engine, p) : undefined, // ไรโด ฮิคารุ: ร่าง / ปุ่มเลือกร่าง / Brace / คูลดาวน์
         shadow: hook && hook.shadowState ? hook.shadowState(engine, p) : undefined, // เคท & เอมิลิโกะ: อาวุธ / ดาบเขม่า / อยู่ในม่านแดง
         kira: hook && hook.kiraState ? hook.kiraState(engine, p) : undefined, // กิระ: ร่าง / นับเทิร์นร่างกิระ / อัฐิราชา
         otoya: CHAR_HOOKS.kurenai_otoya.unitMark(engine, p), // คุเรไน: สายดนตรี (ใครก็ได้) / ร่าง Dark Kiva / หลุมพราง / Wake Up 2 (เจ้าตัว)
@@ -432,25 +415,20 @@ function buildStateInner(viewerId) {
         foxy: hook && hook.foxyState ? hook.foxyState(engine, p) : undefined, // ฟ็อกซี่: ภาพตัวบนกระดาน · กลางคืน · แต้มสมอง
         master: hook && hook.masterState ? hook.masterState(engine, p) : undefined, // Master / ตัวอัญเชิญ: ภาพตัวเต็ม · เฟส (masterFx.js) // เฟรดดี้: ภาพตัวบนกระดาน · กลางคืน
         oldTruck: hook && hook.oldTruckState ? hook.oldTruckState(engine, p) : undefined, // รถบรรทุกเก่า: ร่าง / ผู้พิทักษ์ / นับเทิร์นร่างรถ / คริ
-        yuna: hook && hook.yunaState ? hook.yunaState(engine, p) : undefined, // ยูนะ: เพลง / วง / ไอดอล / เงาของเสียง / ขี่
         gray: hook && hook.grayState ? hook.grayState(engine, p) : undefined, // เกรย์: ศพที่เก็บ / จงบ้าคลั่ง / ชาร์จรองโกมิเนียต (แนวลำแสง)
         gyro: hook && hook.gyroState ? hook.gyroState(engine, p) : undefined, // ไจโร: ลูกเหล็ก (บนพื้น/ในมือ) / สัดส่วนทองคำ / ม้า / เสริมท่าไม้ตาย (GRID_PLAN §7.11 สัญญาข้อมูล)
         dino: hook && hook.dinoState ? hook.dinoState(engine, p, viewer) : undefined,
         aizen: hook && hook.aizenState ? hook.aizenState(engine, p) : undefined, // ไอเซ็น มาโคโตะ: ภาพหมากไคจู (ตัวที่เรียก/ร่างที่สิง) · ร่างออร์บ ดาร์ก · พลังชีวิตร่างไอเซ็นระหว่างสิง
         possessedBy: (() => { const e = require("./possess").live(p); return e ? e.by : null; })(), // ควบคุมร่าง (server/possess.js — เข้าร่วมเผ่าพันธุ์): ใครคุมตาเดินของคนนี้ (รอ/กำลังคุม) // ดิเอโก้ อสูรกายดึกดำบรรพ์: ร่าง / ความบ้าคลั่ง / คูลดาวน์ / ภาพหมาก — GRID_PLAN §7.36
         diego: hook && hook.diegoState ? hook.diegoState(engine, p, viewer) : undefined, // ดิเอโก้: เล่ห์เหลี่ยม / กระสุน / เดอะเวิลด์ / ม้า / ตาข่าย (เจ้าของเห็น) — GRID_PLAN §7.12
-        valentine: hook && hook.valentineState ? hook.valentineState(engine, p) : undefined, // วาเลนไทน์: กระสุน / หลบสายตา / คูลดาวน์ท่าไม้ตาย / กระดานคู่ขนาน (ทุกคนเห็น — GRID_PLAN §7.13)
         fern: hook && hook.fernState ? hook.fernState(engine, p, viewer) : undefined, // เฟิร์น: ซ่อนเร้นมานา / นับ Zoltraak สู่ครั้งเสริมพลัง / เพิ่มระยะ / คูลดาวน์ทุกช่อง — GRID_PLAN §7.14
-        shinra: hook && hook.shinraState ? hook.shinraState(engine, p, viewer) : undefined, // คุซาคาเบะ ชินระ: เปลวเพลง / ฮีโร่ / อุ่นเครื่อง / มอดไหม้จากภายใน / คูลดาวน์ลาทัม — GRID_PLAN §7.32
         joshua: hook && hook.joshuaState ? hook.joshuaState(engine, p) : undefined, // โจชัว: ร่างนกเพลิง (เทิร์นที่เหลือ) · คูลดาวน์ — GRID_PLAN §7.41
         midoriya: hook && hook.midoriyaState ? hook.midoriyaState(engine, p) : undefined, // มิโดริยะ: Full Cowl (เทิร์นที่เหลือ/คูลดาวน์) · คูลดาวน์ Smash แต่ละแบบ — GRID_PLAN §7.33
         naruhodo: hook && hook.naruhodoState ? hook.naruhodoState(engine, p, mine) : undefined, // นารุโฮโดะ: แฟ้มหลักฐาน · รอเดี๋ยว!!! · สืบสวน (เจ้าตัวเห็นเต็ม · คนอื่นเห็น holdReady)
         courtAlibi: mine && (p.courtAlibi || 0) > 0 ? p.courtAlibi : undefined, // ข้อแก้ตัวของศาลนารุโฮโดะ (เจ้าตัว)
         armstrong: hook && hook.armstrongState ? hook.armstrongState(engine, p) : undefined, // อาร์มสตรอง: นาโน / ท่าสวนที่ค้าง / คูลดาวน์บุหรี่ — GRID_PLAN §7.39
-        magna: hook && hook.magnaState ? hook.magnaState(engine, p) : undefined, // แม็กน่า: OverHeat · บอลไฟ · Fire Knuckle/Boost · โซ่ — GRID_PLAN §7.35
         celine: hook && hook.celineState ? hook.celineState(engine, p) : undefined, // เซลิน: อาวุธ / ความอ่อนโยนที่เหลือ / คูลดาวน์คฑา / ราชาดอกไม้ — GRID_PLAN §7.15
         ryougi: hook && hook.ryougiState ? hook.ryougiState(engine, p) : undefined, // เรียวกิ: คูลดาวน์หยินหยาง/ท่าไม้ตาย · เนตรมณะ/รากฐานจิต/ซากุระ (เทิร์นที่เหลือ) — GRID_PLAN §7.17
-        emiya: hook && hook.emiyaState ? hook.emiyaState(engine, p) : undefined, // ชิโร่: อาวุธ / เทิร์น+ครั้งที่เหลือ / คูลดาวน์ / UBW / ความจุที่เพิ่ม — GRID_PLAN §7.18
         kim: hook && hook.kimState ? hook.kimState(engine, p) : undefined, // Bamboo-hatted Kim: Poise · เหรียญ · ตั้งท่าฟาดฟันลง · Mark · เหลือศัตรูคนเดียว · ภาพท่าทางบนกระดาน — GRID_PLAN §7.47
         roland: hook && hook.rolandState ? hook.rolandState(engine, p) : undefined, // โรลันด์: Emotion / Furioso charge / BS Page ที่เหลือ
         obv: hook && hook.obvState ? hook.obvState(engine, p) : undefined, // โอเบรอน (วอร์ติเกิร์น): Vesper ใต้หมาก / เคียว / สนามของตัวเอง — GRID_PLAN §7.46
@@ -459,8 +437,6 @@ function buildStateInner(viewerId) {
         kazuma: hook && hook.kazumaState ? hook.kazumaState(engine, p) : undefined, // คาซุมะ: ร่าง / กองการ์ด / ท่าที่เซ็ต / เลือกได้อีก / ผล Rouze ที่รอตี / METAL — GRID_PLAN §7.19
         chaika: hook && hook.chaikaState ? hook.chaikaState(engine, p, mine) : undefined, // ไจกะ: ตั้งปืน/กระสุนที่บรรจุ (ทุกคน) · ลังเพลิง/นัดสำรอง/จ่ายด้วยเลือด (เจ้าตัว) — GRID_PLAN §7.48
         ophy: hook && hook.ophyState ? hook.ophyState(engine, p, mine) : undefined, // Ophy: ยา 4 ขวดถัดไป/วัตถุดิบที่ตก/ช่องพลังงาน (ทุกคน) · กระเป๋าวิเศษทั้งใบ (เจ้าตัว) — GRID_PLAN §7.43
-        yugi: hook && hook.yugiState ? hook.yugiState(engine, p, mine) || undefined : undefined, // ยูกิ มุโต้: มือ/เด็ค/ป้องกัน (เจ้าตัวเห็นการ์ด · คนอื่นเห็นจำนวน) — GRID_PLAN §7.42
-        yuki: hook && hook.yukiState ? hook.yukiState(engine, p) || undefined : undefined, // ยูกิ มาโคโตะ: นับถอยหลังระเบิด { left, at } (มืดลง + ออร่ารวมที่ตัว — yukiFx.js) — GRID_PLAN §7.21
         law: hook && hook.lawState ? hook.lawState(engine, p) : undefined, // ลอว์: Room / ตีได้อีก / สกิลรองที่เหลือ / คูลดาวน์ / ท่าไม้ตายที่รอตี / Counter Shock — GRID_PLAN §7.20
         gil: hook && hook.gilState ? hook.gilState(engine, p) : undefined, // กิลกาเมช: EA / ความมั่งคั่ง / กระสุน / พายุ (ช่องที่เล็ง) / อาวุธที่ปักค้าง / ชาร์จ Enuma Elish — GRID_PLAN §7.30
         strikeArea: hook && hook.strikeArea ? !!hook.strikeArea(p) || undefined : undefined, // ตีปกติโดนศัตรูทุกตัวในระยะตีรอบตัว (ยังไม่มีตัวไหนใช้ — action.laneVictims)
@@ -511,12 +487,12 @@ function maskPub(o) {
   return {
     ...o, masked: true, name: "", img: null, color: "#ffffff", teamId: null, position: null,
     hp: null, maxHp: null, armor: null, maxArmor: null, shield: null, skillPoints: -1, score: null, statuses: {}, statusAmt: {},
-    character: { ...o.character, name: "", img: null }, duoOf: null, duoWith: null, sora: undefined, hikaru: undefined, echo: undefined, sliver: undefined, shadow: undefined, yuna: undefined, gray: undefined, gyro: undefined, diego: undefined, fern: undefined, valentine: undefined, celine: undefined, emiya: undefined, kazuma: undefined, inui: undefined, roland: undefined, law: undefined, gil: undefined,
+    character: { ...o.character, name: "", img: null }, duoOf: null, duoWith: null, sora: undefined, echo: undefined, shadow: undefined, gray: undefined, gyro: undefined, diego: undefined, fern: undefined, celine: undefined, kazuma: undefined, inui: undefined, roland: undefined, law: undefined, gil: undefined,
   };
 }
 
 // ผู้ชมมองไม่เห็นคนนี้ (ล่องหน/พุ่มหญ้า/ม่านแดง — ผู้ใช้ตัดสิน "ข้อมูลอื่นซ่อน"): ค่าที่เปลี่ยนได้ลับๆ ไม่ส่ง
-//  (นักบินเปลี่ยนชิ้นส่วนระหว่างล่องหน = เลือด/แต้ม/แขนเปลี่ยน) · ค่าซ่อนเดียวกับ "ตาบอด"/"มืดบอด" ที่ client รับอยู่แล้ว
+//  (ค่าที่เปลี่ยนระหว่างล่องหน) · ค่าซ่อนเดียวกับ "ตาบอด"/"มืดบอด" ที่ client รับอยู่แล้ว
 //  (null = แถบ "???" · skillPoints -1 · ข้อมูลเฉพาะตัวละคร undefined) · ภาพประจำตัวตั้งต้น (ไม่บอกร่าง)
 //  ฮุค unseenLook(p) → { img, name } = หน้าตาที่คนมองไม่เห็นได้เห็นแทนภาพตั้งต้น (เคนโซ: แปลงร่างแล้วเห็นร่างไรเดอร์ ไม่ใช่ภาพคน)
 function unseenPub(o, p) {
@@ -528,10 +504,10 @@ function unseenPub(o, p) {
     ...o, img: (look && look.img) || p.img, character, hp: null, maxHp: null, armor: null, maxArmor: null, shield: null, tempHp: 0, skillPoints: -1,
     statuses: {}, statusAmt: {}, skillLocks: undefined, iceHurt: undefined, iceLv: undefined,
     muimiEmergencyUses: undefined, muimiEmergencyUsed: undefined,
-    sliver: undefined, echo: undefined, sora: undefined, hikaru: undefined, shadow: undefined, yuna: undefined, gray: undefined,
+    echo: undefined, sora: undefined, shadow: undefined, gray: undefined,
     // ไจโร: ลูกเหล็กบนพื้นยังเห็น (ไม่บอกตำแหน่งเจ้าของ) · ค่าอื่นซ่อน
     gyro: o.gyro ? { balls: o.gyro.balls, hand: null, golden: null, mounted: null, horseHp: null, horseCd: null, empowered: false, ultCd: null } : undefined,
-    diego: undefined, celine: undefined, emiya: undefined, kazuma: undefined, inui: undefined, law: undefined, giorno: undefined, otoya: undefined,
+    diego: undefined, celine: undefined, kazuma: undefined, inui: undefined, law: undefined, giorno: undefined, otoya: undefined,
     // Ophy: วัตถุดิบที่ตก/ช่องพลังงานยังเห็น (อยู่บนพื้น) · ลำดับยาบนหัว/สถานะซ่อน
     ophy: o.ophy ? { queue: [], drops: o.ophy.drops, nodes: o.ophy.nodes } : undefined, morph: undefined, chaika: undefined,
     // กิลกาเมช: อาวุธที่ปักค้าง/ช่องที่สายฟ้าเล็ง/แนว Enuma Elish ยังเห็น (อยู่บนพื้น ไม่บอกตำแหน่งตัว) · ค่าอื่นซ่อน
@@ -543,8 +519,6 @@ function unseenPub(o, p) {
     dino: undefined, // ดิเอโก้ อสูรกายดึกดำบรรพ์: มองไม่เห็น = ไม่รู้ร่าง/ความบ้าคลั่ง
     armstrong: undefined, // อาร์มสตรอง: มองไม่เห็น = ไม่รู้นาโน/ท่าสวน
     kim: undefined, // Bamboo-hatted Kim: มองไม่เห็น = ไม่รู้ Poise/เหรียญ/ท่า
-    magna: undefined, // แม็กน่า: มองไม่เห็น = ไม่รู้ OverHeat/บอลไฟ
-    shinra: o.shinra ? { ember: null, max: null, hero: 0, warm: 0, smolder: 0, latomCd: null } : undefined,
     actions: undefined,
   };
 }

@@ -266,12 +266,7 @@ cost = min(SKILL_COST_MAX /* 8 */,
   - คลิป: ครั้งแรกต่อเกม `muimiUltimateFull` (24 วิ) ครั้งต่อไป `muimiUltimateShort` (12 วิ) — `queueCutscene` เล่นทุกครั้ง แล้ว `useSkill` พักตาเดิน (เฟส ACTION) เล่นคลิป แล้วลงคลื่นดาบ
 - ~~หัวใจนักสู้~~ (passive2) ถอดออกแล้ว (ผู้ใช้ตัดสิน — GRID_PLAN §7.1)
 
-**นักบินปริศนา (`sliver_bullet` · ง่าย · unique)** — `characters/sliver_bullet.js` · กติกาที่ผู้ใช้ตัดสิน GRID_PLAN §7.5 · เทสต์ [tests/characters/sliver_bullet.test.js](tests/characters/sliver_bullet.test.js)
-- สถานะทั้งหมดอยู่ `p.sliver` (`arm` · `hidden` · `revealUntil` เลขรอบที่ปรากฏถึง · `logCut`/`logRound`) — ล้างใน `resetCombat`
-- ล่องหนคิดที่ `refresh` (เริ่มแมตช์ + ต้นเทิร์น) · ปรากฏผ่าน `onReveal` ที่ `server/visibility.js` เรียก · ศัตรูได้ `pos: null` (`buildStateFor`) — ระบบมองเห็นเดียวกับพุ่มหญ้า [tests/visibility.test.js](tests/visibility.test.js)
-  · ผู้ใช้ตัดสิน "ข้อมูลอื่นซ่อน": ผู้ชมที่มองไม่เห็น (`Visibility.hiddenFrom` — ล่องหน/พุ่มหญ้า/ม่านแดง) ได้ค่าซ่อนจาก `unseenPub` (`server/view.js`): `hp`/`maxHp`/`armor`/`maxArmor`/`shield` = null · `skillPoints` -1 · `statuses`/`statusAmt` {} · `skillLocks`/`sliver`/ก้อนตัวละครอื่น undefined · `img` ภาพตั้งต้น · ปุ่มสกิลราคาตั้งต้น (ไม่ผ่าน `skillCostOf`) — เปลี่ยนชิ้นส่วนลับๆ แล้วมุมมองศัตรูไม่ขยับ
-  · นักบินตายระหว่างล่องหน = `onDeath` เลิกล่องหนเงียบๆ (ไม่มีบันทึก "ปรากฏตัวบนสนาม!")
-- Beam Magnum ลงดาเมจด้วย `dealMixed` ตรง ใน `deferAfterCutscene` + `engine.boardFx("beamFx", { from, dir, len, color })` ให้ client วาดลำแสง
+**นักบินปริศนา (`sliver_bullet` · ง่าย · unique)** — ถอดออกจากเกม 2026-12-04 (ผู้ใช้สั่ง)
 
 **โซระ โอโตสุมิ (`sora_otosumi` · ง่าย)** — `characters/sora_otosumi.js` · กติกาที่ผู้ใช้ตัดสิน GRID_PLAN §7.7 · เทสต์ [tests/characters/sora_otosumi.test.js](tests/characters/sora_otosumi.test.js) + [tests/characters/sora_frames.test.js](tests/characters/sora_frames.test.js)
 - Frame: `p.sora.frame` (`"eagle"`/`"tutle"`/`"orca"` · Fire ใช้ธง `fire` เป็นตัวจริง) · `shell` กระดองเต่า `{ x, y, until, on, at }` · `echoReady`/`sightUntil` Orca Echo (ปุ่ม HUD `orcaEcho` ผ่าน `hudActions`/`charAction` — ไม่ใช่ช่องสกิล) · `wetStart` ต้นตาเดินบนพื้นเปียก (`onActorStart`)
@@ -285,15 +280,7 @@ cost = min(SKILL_COST_MAX /* 8 */,
   · หลบได้ผ่าน `engine.skillDodge` (ตัวเดียวกับ `skillStrike`) · ช่องตามแนว `engine.chargeTiles` · พังของ `engine.breakObstacles` · ช่องว่าง `engine.tileFree`
   · ผลของสกิลโจมตีพื้นที่เฉพาะช่องที่พุ่งผ่านจริง + ช่องที่ชน (ผู้ใช้ตัดสิน): ฮุค `ownsAreaHit` → `useSkill` ข้าม `exposeBush`/`onAreaHit`/`hitSpikesInArea` ของทั้งแนว · โซระเรียก `skills.hitArea(p, tiles, ids)` เองในจังหวะพุ่ง (ก่อนพังของ) · ระหว่างนั้น `attackBaseOverride` = `ULT_DMG` และ `damageBonus` = 0 → หนามโดน 3 (ไม่มีโบนัสมีด)
 
-**ไรโด ฮิคารุ (`raido_hikaru` · กลาง)** — `characters/raido_hikaru.js` (กติกาเต็มหัวไฟล์) · กติกาที่ผู้ใช้ตัดสิน GRID_PLAN §7.8 · เทสต์ [tests/characters/raido_hikaru.test.js](tests/characters/raido_hikaru.test.js)
-- สถานะอยู่ `p.hikaru` (`form` ร่าง UltraLive · `formRound` · `armorReady`/`gingaReady` เลขรอบที่ใช้ได้อีก · `formReady` { ร่าง: เลขรอบ } คูลดาวน์รายร่าง · เวลาร่างที่เหลือ = สถานะ `hikaruForm` (3) · `accUntil` แม่นยำเดิมก่อนเข้า Tiga · `ginga` · `strium` · `brace` · `kemurCalm`/`kemurSnap`/`hidden` ล่องหนร่างเคมู · `logCut`/`logRound`) — ล้างใน `resetCombat`
-- จุดเสียบเจาะจง: `resetCombat` · `onEndTurn` (`endTurn` ต่อจากโซระ: Brace → ร่าง UltraLive หมด → กิงกะหมด → นับเคมู) · `onRoundStartTick` (`dealRound` — กิงกะที่ขยายตัวไม่สำเร็จลองใหม่) · `buildStateFor` ส่ง `hikaru: hikaruState(...)` (ร่าง · `formLeft` · ปุ่ม 7 ร่าง `{ key, name, img, locked, cd }` · Brace · `armorCd` — คูลดาวน์กิงกะส่งทาง `skillLocks.secondary.cd`)
-- ข้อมูลรายร่างอยู่ตาราง `FORMS` (`range` · `lane` · `atk` · `onHit { status, turns, label, name }`) — ฮุค `range` / `attackLane` / `damageBonus` / `onStrikeLanded` อ่านจากตาราง ไม่มี if รายร่าง
-- UltraLive ส่ง `useSkill { tier: "basic", form }` (`socket.js` ส่ง `form` ต่อใน opts · `canUseSkill` ได้ `opts` เป็นพารามิเตอร์ที่ 5) · client เปิดตัวเลือกร่าง `client/src/screens/hud/HikaruForms.jsx`
-- ตีปกติแนวตรง (ฮุค `attackLane` → `true` = แนวยาวตามระยะ (แบล็คคิง) · `"face"` = ช่องติดตัวทั้งด้าน (กิงกะ)): `action.lanes` / `canStrike` / `laneVictims` · `board.laneSets` / `laneTiles` / `laneOf(..., face)` · `attack.boardAttack` ตีทุกศัตรูในแนว (`card.extra` · `card.byLane`) · ตีสวนได้แค่เป้าหลัก · client ได้ `lane` (true/"face"/false)
-- ร่าง UltraLive ทุกร่างและกิงกะเป็นตัว 3×3 (`engine.resizeUnit` หลังคลิป · คืนร่าง/ร่างหมดเวลา = 1×1)
-- ท่าไม้ตาย: `deferAfterCutscene` → `boardFx("hikaruBeam", { kind, from, size, dir, len, width, tiles })` → `skillBeat(BEAM_SECONDS = 1.9)` → ดาเมจ 2 (`skillDodge` ก่อน — หลบพ้น = ไม่โดนดาเมจ/ลุกไหม้/ผลัก · `dealMixed` · กรองเป้าตอนลำแสงถึง) + `applyBurn` · Strium Ray ผลัก → `boardFx("hikaruPush", { moves })` + `skillBeat(PUSH_SECONDS = 0.9)` · จังหวะต้องไม่สั้นกว่า `HK_BEAM.reach` / `HK_PUSH_MS` ใน `hikaruFx.js`
-- เอฟเฟกต์บนกระดานทั้งหมดอยู่ `client/src/board/hikaruFx.js` (ท่าตีตามร่าง `hk*` รวมเข้า `STYLE_MS`/`STYLE_HIT_P` ของ `boardDraw.js` · ปะทะ `hkHit` + `hitIds` · ลำแสง `hkCross`/`hkStriumRay`) · ตัวใหญ่ไม่มีรูป 4 ทิศ = หมากหกเหลี่ยมขยาย (`drawAnyUnit` → `drawUnit` `u.k`)
+**ไรโด ฮิคารุ (`raido_hikaru` · กลาง)** — ถอดออกจากเกม 2026-12-04 (ผู้ใช้สั่ง)
 
 **โอเบรอน (ฤดูร้อน) (`oberon_summer` · กลาง)** — `characters/oberon_summer.js` (กติกาเต็มอยู่หัวไฟล์) · เทสต์ [tests/characters/oberon_summer.test.js](tests/characters/oberon_summer.test.js)
 - **ม่านแห่งราตรี** (basic · 2): ทุกคนในรัศมี (`veilRecipients` — duo/trio = ตัวเอง + เพื่อนร่วมทีม · ไม่มีรายชื่อ = ตัวเองคนเดียว) ได้ `obsVeil` พลังโจมตี +1 3 เทิร์น + ฟื้นเลือด 1 · กดซ้ำไม่ได้จนผลหมด (`p.obsVeilUntil`)
@@ -818,6 +805,8 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 - **มืดบอด** (`shadowMask`): `buildStateFor` → `state.masked` · หมากคนอื่น `maskPub` (สีขาว ไม่มีชื่อ/ภาพ/ตัวเลข) · `turnOrder: []` · log ว่าง
 
 ## 21. ศพค้าง / ขี่ผู้เล่นอื่น / วงออร่า (`server/ride.js` · `server/duo.js` — ยูนะ · ผู้ใช้ส่งสเปก 2026-10-18)
+
+> ตัวละครต้นแบบของหัวข้อนี้ถอดออกจากเกม 2026-12-04 (ผู้ใช้สั่ง) — ฮุค/ระบบกลางด้านล่างยังอยู่ให้ตัวละครใหม่ใช้ · ตัวอย่างที่อ้างถึงตัวละครนั้นเป็นประวัติ
 - **ศพค้าง** (ฮุค `keepsCorpses(p)`): ระหว่างที่มีคนเก็บร่างยังอยู่ (`Duo.keeperAlive`) ทุกคนที่ตายได้ `p.corpse` (ช่องที่ตาย) — ขวางช่อง เดินข้ามได้ (กติกาเดียวกับร่างระบบคู่)
   · `Duo.corpseKept(p)` = ร่างนี้ยังอยู่ (ระบบคู่ที่อีกตัวรอด หรือมีคนเก็บร่าง) → `corpseKeys` / `boardBlocked` / `hopTiles` / state `players[].corpse`
   · คนเก็บร่างคนสุดท้ายตาย = ร่างที่ไม่ใช่ระบบคู่หายหมด · เปลี่ยนภูมิภาค = ศพลงช่องเดิมบนแผนที่ใหม่ (ไม่ว่าง = ช่องว่างใกล้สุด — `placeCorpses`) · `engine.corpseKept`
@@ -910,6 +899,8 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 ---
 - **ท่าตีปกติที่ร่ายก่อนปะทะ**: ฮุค `attackFxExtra(p)` → วินาทีที่ยืดฉาก ATTACKING (`attack.playAttackCard`) · เฟิร์น +1 วิ: Zoltraak กางวงเวท 1.5 วิแล้วลำแสงถึงเป้า · client เล่นไฟล์เสียงตั้งแต่ต้นวงเวท (`FERN_SFX_LEAD` = ตำแหน่งเสียงระเบิดในไฟล์ `fern_zoltraak_full.mp3`) ให้เสียงระเบิดตรงจังหวะปะทะ
 ## 26. ชั้นมิติ / ยูนิตที่ถูกเรียก / ฮุคหลังจบตา / target รูปเฉพาะ (วาเลนไทน์ — `characters/funny_valentine.js` · `server/dimension.js` · `server/summon.js` · GRID_PLAN §7.13)
+
+> ตัวละครต้นแบบของหัวข้อนี้ถอดออกจากเกม 2026-12-04 (ผู้ใช้สั่ง) — ฮุค/ระบบกลางด้านล่างยังอยู่ให้ตัวละครใหม่ใช้ · ตัวอย่างที่อ้างถึงตัวละครนั้นเป็นประวัติ
 - **ชั้นมิติ** (`server/dimension.js`): `p.dim` = `null` (กระดานหลัก) | สตริง (`"veil:<id>"` / `"par:<id>:<n>"`) — แยกเฉพาะตัวคน · แผนที่/สิ่งกีดขวาง/ของบนพื้น/ร้าน/ร่าง ใช้ร่วมทุกชั้น
   · `action.boardUnits(ref)` = คนชั้นเดียวกับ `ref` (playerId / ผู้เล่น · ไม่ส่ง = ชั้นของ `effectSourceId` → `actorId` → หลัก · `"*"` = ทุกชั้น — หาช่องตั้งร้าน) → เดิน/ขวาง/สกิลพื้นที่/ผลัก/ไถล/ถอย แยกชั้นเอง · `tileFree(x, y, selfId)` / `nearFreeTile(pos, selfId)` นับตามชั้นของ selfId
   · เล็งต้องชั้นเดียวกัน: `resolveArea` target · `attackTarget` · ตีสวน · ขี่ · คาดการณ์ผล (`forecastFor`)
@@ -963,6 +954,8 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 - เอฟเฟกต์ `engine.boardFx("ryougiFx", { kind, id, color, at, size, … })` (client `ryougiFx.js`) · ตีปกติ `attackStyle` = `ryougiSlash|ryougiLeap` · เสียง `ryougi_*` / เสียงพากย์ `ryougi_v_*`
 
 ## 30. ตีกรอบ / ตีซ้ำหลายฮิต / ราคาเกินเพดาน / ไอเทมที่ใช้ไม่ได้ (ชิโร่ — `characters/emiya_shirou.js` · GRID_PLAN §7.18 · สัญญาข้อมูล `.claude/plans/emiya-contract.md`)
+
+> ตัวละครต้นแบบของหัวข้อนี้ถอดออกจากเกม 2026-12-04 (ผู้ใช้สั่ง) — ฮุค/ระบบกลางด้านล่างยังอยู่ให้ตัวละครใหม่ใช้ · ตัวอย่างที่อ้างถึงตัวละครนั้นเป็นประวัติ
 - **ตีปกติเป็นกรอบ**: ฮุค `strikeRect(p)` → `[ลึก, กว้าง]` (ชิโร่ Nine Lives [2, 3]) — เล็งตามระยะแมนฮัตตัน (`range`) · ทุกศัตรูในกรอบทางทิศของเป้าโดน (`action.laneVictims` → `Board.rectToward(map, x, y, size, เป้า, ลึก, กว้าง)` — ทิศ = แกนที่เป้าห่างจากกลางตัวมากกว่า เท่ากัน = แนวนอน)
   · ไม่ใช้ร่วมกับ `attackLane` · client ได้ `players[].strikeRect` (ไฮไลต์แผนตีใน BoardStage `planFor`) · ฉากตีได้ `card.byLane` = ช่องในกรอบ
 - **ตีซ้ำเป้าเดิมในการตีครั้งเดียว**: ฮุค `strikeRepeat(p)` → จำนวนฮิตเพิ่ม (ชิโร่ Kanshou & Bakuya 1 = 2 ฮิต แบบอาวุธ Brave) — `attack.boardAttack` เรียก `strike()` เต็มท่อซ้ำ (หลบ/คริ/ผลตีโดน/`onStrikeResolved`) จนเป้าหรือผู้ตีตาย ·
@@ -986,6 +979,8 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 - เทสต์: `tests/passive-seal-*.test.js` (ครอบทุกตัวละคร) + `tests/characters/emiya_shirou.test.js`
 
 ## 31. โหมดตัวละคร / ยูนิตบินได้ + สายจูง / ล่อเป้า (นักบินปริศนา–บานาจ ลิงซ์ — `characters/sliver_bullet.js` · GRID_PLAN §7.5.1)
+
+> ตัวละครต้นแบบของหัวข้อนี้ถอดออกจากเกม 2026-12-04 (ผู้ใช้สั่ง) — ฮุค/ระบบกลางด้านล่างยังอยู่ให้ตัวละครใหม่ใช้ · ตัวอย่างที่อ้างถึงตัวละครนั้นเป็นประวัติ
 - **โหมดในหน้าเลือกตัว**: characters.js `modes: [{ key, name, form? }]` + `forms: { <form>: { name, img, passive, passive2, basic, secondary, ultimate } }` · `publicRoster` ส่ง `modes` (โหมดที่มีร่าง = ชื่อ/สกิลของร่าง) ·
   client `CharacterSelect` วาดปุ่มคู่ข้างปุ่มยืนยัน → `join { characterId, mode }` → `p.charMode` (ไม่รู้จัก = โหมดแรก) · ตัวละครอ่าน `p.charMode` ใน `resetCombat`
 - **ร่างที่ชุดสกิลแยกขาด**: ปุ่มทับด้วย `skillPub` (ชื่อ/คำอธิบาย/รูป) + `skillArea` + `skillCost` · ชื่อ/ปก/สกิลติดตัวทับด้วย `characterPub` → `{ name, img, passive, passive2 }` (view อ่าน passive/passive2 ได้แล้ว)
@@ -1045,11 +1040,12 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 - เสียง: เพลง `fodlan_map` (ฉาก) / `fodlan_N(_wx)` (กระดาน) ผ่าน audioPolicy · เสียงบรรยากาศ/เอฟเฟกต์ `client/src/fodlan/fodlanAudio.js` (Web Audio · App.jsx ตาม state)
 
 ## 37. ไม่ตายแม้ถูกบังคับ / ตายแน่นอน / ข้ามตาเดินเอง / ผู้ชนะที่ระบุ + ฉากจบเกม (ยูกิ มาโคโตะ — `characters/yuki_makoto.js` · GRID_PLAN §7.21)
+
+> ตัวละครต้นแบบของหัวข้อนี้ถอดออกจากเกม 2026-12-04 (ผู้ใช้สั่ง) — ฮุค/ระบบกลางด้านล่างยังอยู่ให้ตัวละครใหม่ใช้ · ตัวอย่างที่อ้างถึงตัวละครนั้นเป็นประวัติ
 - **`combat.instantDeath(p, force)`**: ฮุค `deathless(engine, p)` → true = ไม่ตาย **แม้ force** (ฮุคตั้งเลือด/เกราะเอง) · `force = "absolute"` = ตายแน่นอน ข้ามทุกด่าน (เพื่อนร่วมทีม `friendlyEffectBlocked` · หยุดเวลา `holdsDeath` · `deathless` · `preventDeath` · Fodlan)
 - **ฮุค `skipsTurn(engine, u)`** → true = ข้ามตาเดินทั้งตาใน `action.nextActor` (หลังผลต้นตาเดิน · ไม่ขึ้นข้อความสตั้น — โมดูลบันทึกเอง)
 - **จบเกมด้วยฉาก**: `engine.declareWinner(p)` (`match.forcedWinnerId` → `gameOver()` ชนะคนเดียวทุกโหมด · ทีม = `winningTeamId` ของผู้ชนะ) ·
-  `engine.setYukiBoom({ by, x, y, size })` → `state.yukiBoom { seq, … }` (ค้างถึง GAMEOVER) · `engine.holdEndTurn(sec, onStart)` = endTurn พักเฟส CUTSCENE (ไม่มีคลิป) · `onStart` ทำตอนเริ่มพัก (หลังคลิปที่คิวไว้ในจบเทิร์นเล่นจบ) — เรียกได้จากฮุค `onEndTurn`
-- client: `client/src/board/yukiFx.js` — จอมืด + ออร่ารวมตัวระหว่างนับถอยหลัง (`players[].yuki { left, at }`) · ฉากระเบิดเต็มจอ 14 วิ (`state.yukiBoom` · เสียง `yuki_boom` ระเบิดที่ 2.6 วิ · เงียบเพลงอื่นทั้งหมด)
+  `engine.holdEndTurn(sec, onStart)` = endTurn พักเฟส CUTSCENE (ไม่มีคลิป) · `onStart` ทำตอนเริ่มพัก (หลังคลิปที่คิวไว้ในจบเทิร์นเล่นจบ) — เรียกได้จากฮุค `onEndTurn`
 
 ## 38. แนวกว้างคู่ (เดิมของคิงโอเจอร์ — ตัวละครทั้ง 5 ถูกลบ 2026-11-15)
 - **แนวกว้างคู่**: `Board.lineTiles` รับ width คู่ได้ (เยื้องไปทางลบของแกนขวาง: 4 = −2…+1) — client `boardRules.js` สร้างใหม่ด้วย `node scripts/gen-board-rules.js`
@@ -1321,6 +1317,8 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 
 ## 55. พลังงานที่สอง / เดินต่อหลังใช้สกิล-ไอเทม / พื้นที่สี่เหลี่ยมรอบตัว (คุซาคาเบะ ชินระ — `characters/kusakabe_shinra.js` · GRID_PLAN §7.32)
 
+> ตัวละครต้นแบบของหัวข้อนี้ถอดออกจากเกม 2026-12-04 (ผู้ใช้สั่ง) — ฮุค/ระบบกลางด้านล่างยังอยู่ให้ตัวละครใหม่ใช้ · ตัวอย่างที่อ้างถึงตัวละครนั้นเป็นประวัติ
+
 - **เดินต่อหลังใช้สกิล/ไอเทม**: `action.lockMove(p, kind)` ถามฮุค `keepsWalking(engine, p, kind)` → true = ไม่ล็อก แต่ `rebaseMove` (เดินต่อจากช่องที่ยืนด้วยระยะที่เหลือ · ย้อนการเดินก่อนหน้าไม่ได้) · `kind` = `"shop"` ตอนเปิดร้าน/ซื้อ (`shop.viewShop`/ซื้อ) · ไม่ระบุ = สกิล/ไอเทม · กดสกิลที่เปิดบัฟนี้เองใช้ `keepsMove` + `engine.rebaseMove` ใน `applyInstantSkill`
 - **พื้นที่ `aoe` + `square: true`** = กรอบสี่เหลี่ยมรอบตัว (นับทแยง · รัศมี 1 = 8 ช่อง) — `Board.aoeTiles(map, x, y, r, size, square)` (client `boardRules` สร้างจาก `scripts/gen-board-rules.js`) · ป้าย "รอบตัว 3×3"
 - **ปุ่มตัวเลือกจ่ายด้วยพลังงานที่สอง**: `choices[].ember` = ไอคอน 🔥N บนการ์ด (`SkillChoices.jsx`) · `Game.jsx choiceOk` เช็ค `me.shinra.ember` · server จ่ายเองใน `applyInstantSkill` + `skillFree` (ไม่คิดภาษี) · `canUseSkill` เช็คพลังงานพอ
@@ -1355,15 +1353,8 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 - client: `masterFx.js` (ตัวเต็มขยับ/ออร่า/ท่า `masterPose` · เหตุการณ์ socket `masterFx` → `useCharSocketFx` จอสั่น + ซูมกระแทก (`canvas.animate` transform) · ท่าตีปกติ `MASTER_MS`) · หน้าทดสอบ `?board=1&master=1` (`window.__masterFx(kind)` · `__mfxAt` ค้างเฟรม · `__mfxFoot` กรอบช่องที่ยืน)
 
 ## 59. โซ่ Soul Chain — สองคนแยกจากทุกคน / แต้มกองกลาง / สายจูงจากผลของคนอื่น / ป้ายสกิลเคลื่อนที่ (`server/soulChain.js` · แม็กน่า สวิง `characters/magna.js` · GRID_PLAN §7.35)
-- **สถานะ**: `p.soulChain = { with, by, at }` ติดทั้งสองฝ่าย · `Chain.partnerOf(p)` (ต้องชี้กันทั้งสองทาง) · `link(owner, target, stamp)` / `unlink(p)` / `unlinkOf(ownerId)` · เริ่มแมตช์ล้างใน `combat.resetCombat` (`resetPlayer`)
-- **แยกจากคนอื่น** `Chain.apart(a, b)` (คนใดคนหนึ่งติดโซ่กับคนอื่น) + `Chain.blocks(target)` (ต้นตอ effectSource อยู่คนละฝั่งโซ่): `action.canStrike` · `targetOk` · `resolveArea` (กรองผลลัพธ์ทุกชนิด) · `laneVictims` · `combat.adjustIncomingDamage` / `applyDebuff` / `applyBuff` / `healHp` · `_universal_status.resistActive` (จุดร่วมของดีบัฟ/ลุกไหม้/เลือดไหล/พิษ) · client `BoardStage chainOk` (ใน `tauntOk`) อ่าน `players[].soulChain`
-- **แต้มกองกลาง**: `skillPoints` ของทั้งคู่เป็น accessor ชี้ `{ v }` เดียวกัน (เพดาน 8) — โค้ดเดิมที่ `p.skillPoints -= n` ใช้ได้เลย · ระบบคู่ (เคท & เอมิลิโกะ) ติดกองที่เจ้าของ (`holderOf`) เพราะตัวคู่อ่านแต้มเจ้าของผ่าน accessor ของ `server/duo.js` · ถูกย้อน (หยุดเวลา) แล้ว accessor หาย = `ensurePool` ต่อใหม่ตอน `partnerOf`
-- **สายจูง**: `action.leashOf` ถาม `Chain.leashOf` ก่อนฮุค `walkLeash` · ถูกผลัก `Ice.pushUnit` หยุดที่ขอบโซ่ (`clampPush` — ไม่นับชน)
-- **ลดความเสียหายใส่กัน** `Chain.floorDamage(p, n0, n1)` ท้าย `adjustIncomingDamage`: ฮิตแรกของการโจมตี (คีย์ `match.cmdSeq`) ไม่ต่ำกว่า 1 · ส่วนที่ลดไม่ได้ไปลดฮิตถัดไปของการโจมตีเดียวกัน
-- **ป้ายสกิลเคลื่อนที่** (ย้ายตัวเองบนกระดาน — พุ่ง/วาร์ป/สลับที่/เข้าชั้นมิติ): ตาราง `MOVES[characterId][tier](p, opts)` + `ACTIONS[characterId]` (ปุ่ม HUD) ใน `server/soulChain.js` · ตรวจที่ `skills.useSkill` (หลัง `canUseSkill`) · socket `charAction` · `Ride.canAsk` · view ล็อกปุ่ม/ตัวเลือก (`chainLocks`) — **ตัวละครใหม่ที่มีท่าย้ายตัวเองต้องเพิ่มที่นี่**
-- **ไอเทมช่วงจั่ว** (ยาเปลี่ยนสีการ์ด/ยาโชคลาภ/กรรไกรตัดไพ่) ใช้ไม่ได้: `shop.useDrawItem` → `Chain.itemBlocked`
-- แม็กน่า: ติดโซ่ = ปุ่มสามช่องเปลี่ยน (`skillPub`/`skillArea`/`skillCost` · `flash: true`) · Finisher แบบ 1 ผ่านฮุค `blocksAttack` (กันทั้งก้อน) + คิวคลิปด้วย `engine.wantFlow()` · แบบ 2 ผ่าน `onActorReady` + `pausePlayingForCutscene` · OverHeat นับผ่านฮุค broadcast `onDamageDealt` แยกการโจมตีด้วย `cmdSeq`
 
+ถอดออกจากเกม 2026-12-04 (ผู้ใช้สั่ง)
 
 ## 60. ควบคุมร่าง / โหมดที่เป็นตัวละครอีกตัว / ระเบิดรอบจุดลง (`server/possess.js` · ดิเอโก้ อสูรกายดึกดำบรรพ์ `characters/diego_dino.js` · GRID_PLAN §7.36)
 - **ควบคุมร่าง** `Possess.mark(t, by, round)` → `match.possess[t.id] = { by, round }` · ถึงตาของ t ในเทิร์น round:
@@ -1379,7 +1370,7 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 
 - **คลิปพื้นใส**: `_transforms.js` ใส่ `clear: true` + ไฟล์ `.webm` VP9 alpha (ffmpeg `chromakey` → `-c:v libvpx-vp9 -pix_fmt yuva420p`) → `cutscene.queueCutscene` ส่ง `clear` → `GameScenes.jsx Cutscene` วาดวีดีโอบนพื้นใส ไม่มีพื้นดำ/poster/แฟลช/ขอบมืด และไม่พักวาดกระดาน (`holdBoard`) — จอคอมเท่านั้น (คัตซีนลอยทับกระดาน)
 - **เสียตาเดินเมื่อโดนตีก่อน**: ฮุค broadcast `onDamageDealt` จดเลขเทิร์น เมื่อศัตรูทำดาเมจระหว่างตาเดินของฝ่ายศัตรู และเป้ายังไม่ได้เดิน (`engine.hasActed`) → ฮุค `skipsTurn` ข้ามตาเดินตอนถึงคิว
-- **ท่าพุ่งที่เป็นการโจมตีปกติ**: สกิล `line` + `ownsAreaHit` (เรียก `hitArea` เองเฉพาะช่องที่ผ่าน) + `endsTurn` · ทอยหลบก่อนแอนิเมชัน (`skillDodge`) แล้วโดน = `skillStrike(…, { sure: true })` หลังคลิป (`queueCutscene` + `deferAfterCutscene` ใน `skillBeat`) · ลงทะเบียน `MOVES` ใน `server/soulChain.js`
+- **ท่าพุ่งที่เป็นการโจมตีปกติ**: สกิล `line` + `ownsAreaHit` (เรียก `hitArea` เองเฉพาะช่องที่ผ่าน) + `endsTurn` · ทอยหลบก่อนแอนิเมชัน (`skillDodge`) แล้วโดน = `skillStrike(…, { sure: true })` หลังคลิป (`queueCutscene` + `deferAfterCutscene` ใน `skillBeat`)
 - **เลือกคลิปตีปกติตามผลที่เพิ่งเกิด**: `preAttackClip` ถูกเรียกหลังคิดผลตีแล้ว (`onStrikeLanded` เกิดก่อน) — ผลที่เปลี่ยนสถานะตัวเอง (ใช้สมองหมด) ต้องจดธงไว้ให้ `preAttackClip` อ่าน
 - ทดสอบคลิปจากท่อตีปกติ: `attack.js` เรียก `cutscene.queueCutscene` ตรง (ไม่ผ่าน `engine.queueCutscene`) — ดักที่ฮุค `preAttackClip` แทน
 ## 62. บันทึกเหตุการณ์ / ศาล / แทรกตาแบบมีตัวเลือก / ตายแน่นอนทะลุจุติ (นารุโฮโดะ ริวอิจิ — `characters/naruhodo_ryuichi.js` · `server/court.js` · `server/courtLines.js` · GRID_PLAN §7.38 · สัญญา `.claude/plans/naruhodo-contract.md`)
@@ -1436,6 +1427,8 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 - ฮุค `orderFirst(p)` → true = เดินลำดับแรกเสมอในเทิร์นนั้น (`action.turnOrderOf` — มาก่อน `orderLast`) · โจชัว นกฟีนิกซ์: เทิร์นที่ฟื้นจากกันตาย
 
 ## 66. ตัวเลือกที่เป็นความลับของเจ้าตัว / เด็คการ์ดเฉพาะตัว (ยูกิ มุโต้ `characters/yugi_muto.js` · GRID_PLAN §7.42)
+
+> ตัวละครต้นแบบของหัวข้อนี้ถอดออกจากเกม 2026-12-04 (ผู้ใช้สั่ง) — ฮุค/ระบบกลางด้านล่างยังอยู่ให้ตัวละครใหม่ใช้ · ตัวอย่างที่อ้างถึงตัวละครนั้นเป็นประวัติ
 - ฮุค `privateChoices(p)` → true = `view.buildStateFor` ลบ `choices` ของทุกช่องสกิลออกจาก state ที่ส่งให้คนอื่น (เจ้าตัว/ตัวคู่ยังได้ — `mine`)
 - ข้อมูลเฉพาะตัวที่ต้องซ่อนรายคน: `yugiState(engine, p, mine)` → เจ้าตัว `{ hand, deck, max, guard }` · คนอื่น `{ count }` → `players[].yugi` → `YugiHand` (HUD จอคอม)
 - เด็ค/มือเก็บที่ `p.yugi` (สร้างใหม่ใน `resetCombat` — Echo สวมร่างได้เด็คใหม่) · ตัวเลือก `form` = `draw` / `drop:<i>` / `play:<i>` (i = ตำแหน่งบนมือ)
@@ -1456,7 +1449,6 @@ board/boardRules.js            สำเนากติกาจาก server/bo
   `pickReq.kind === "action"` ส่ง `square` ให้ BoardStage แสดงกรอบ n×n ตามเมาส์ในโหมดเลือกช่องแบบรายการ
 - **ยิงในตาเดิน** = `engine.skillBeat(0.85, land)` + `pausePlayingForCutscene()` (ขวดลอยถึงก่อนผลลง) · **สวนกลับ** (Lock in) จดใน `onAttacked` แล้วลงผลใน `setImmediate` หลังการกระทำนั้นจบ (`flushCounters` — เทสต์เรียกตรง)
 - **กระเป๋า/ไอเทมให้เพื่อน**: `shop.tradeMate` (export) · ไอเทม `ophyPotion { potion }` ใช้จากกระเป๋าทั่วไป → `ophy.drinkItem` (วาร์ป = `opts.tile`) · BagScreen `onOphyWarp` → pickReq `ophyWarp`
-- **โซ่ Soul Chain**: `ACTIONS` รับฟังก์ชัน `(p, key)` แล้ว (Ophy: ดื่มน้ำยาวาร์ป `ophy.drinkMoves`)
 - **เดิน/ของบนพื้น**: วัตถุดิบที่ตก + ช่องพลังงานเก็บที่ `p.ophy.drops/nodes` (ทุกคนเห็น — `useCharLayers` → `ophyGround` → `ophyGroundItems`) · เก็บใน `afterWalk` คืนบันทึก `{ undo }` (ย้อนเดิน = ของกลับ/พลังงานคืน)
 - **เครื่องมือ dev**: `ECHO_DEV_OPHY=1` = เริ่มพร้อมวัตถุดิบทุกชนิด 9 + ยาครบทุกขวด · launch `server-ophy` / `client-ophy` · หน้าทดสอบ `?board=1&ophy=1` (`OphyFxDev.jsx` · `window.__ophyFx(kind)`)
 - ระบบการ์ดใหม่ (2026-12-03 · GRID_PLAN §7.43): ยิงยาทิ้งการ์ด 1 ใบทุกครั้ง (calculated เฉพาะนัดแรก · `throwState().card`) · Lock in สวนได้ 2 ครั้ง/เทิร์น · วัตถุดิบจากการ์ดผ่าน `onCardReceived`

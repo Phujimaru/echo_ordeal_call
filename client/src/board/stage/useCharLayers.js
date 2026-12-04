@@ -1,27 +1,14 @@
 // ============================================================
 //  useCharLayers — ส่วนของ BoardStage: ชั้นวาดเฉพาะตัวละครที่ส่งให้ BoardCanvas
-//    วงเพลงยูนะ · เสียงออร่ายูกิ · เกรย์ · กิลกาเมช · เฟิร์น · ลูกเหล็กไจโร · ดิเอโก้
-//    เซลิน (พุ่ม/ราชา/กำแพง) · เรียวกิ · โอโตยะ · ชิโร่ · ลอว์ — สร้างจากลายเซ็น JSON (อ็อบเจกต์ใหม่เฉพาะตอนข้อมูลเปลี่ยน)
+//    เกรย์ · กิลกาเมช · เฟิร์น · ลูกเหล็กไจโร · ดิเอโก้
+//    เซลิน (พุ่ม/ราชา/กำแพง) · เรียวกิ · โอโตยะ · ลอว์ — สร้างจากลายเซ็น JSON (อ็อบเจกต์ใหม่เฉพาะตอนข้อมูลเปลี่ยน)
 //    ย้ายมาจาก BoardStage.jsx ทั้งก้อน (โค้ดเดิม · ค่าที่ใช้ส่งมาทาง ctx)
 // ============================================================
-import { useEffect, useMemo, useRef } from "react";
-import { playSfx } from "../../audio";
+import { useMemo } from "react";
 import { key, sizeOfP } from "./stageRules";
 
 export default function useCharLayers(ctx) {
   const { celFlora, dirPick, hover, pickInfo, sameDim, spikeList, state, wallHold, wallOrient, wallPlan } = ctx;
-  // วงเพลงของยูนะ (yunaFx.js drawYunaZones) — คนที่มองไม่เห็นยูนะได้ yuna = undefined (view.unseenPub) จึงไม่เห็นวง
-  const songSig = state.players.map((p) => (p.alive && p.yuna && p.yuna.aura ? `${p.yuna.aura.kind}@${p.yuna.aura.x},${p.yuna.aura.y},${p.yuna.aura.r}` : "")).filter(Boolean).join("|");
-  const songs = useMemo(() => (songSig ? songSig.split("|").map((t) => { const [kind, rest] = t.split("@"); const [x, y, r] = rest.split(",").map(Number); return { kind, x, y, r }; }) : null), [songSig]);
-  // ยูกิเริ่มนับถอยหลังรอบใหม่ (p.yuki.at ใหม่) = เสียงออร่ารวมตัวครั้งเดียว
-  const yukiAtSig = state.players.filter((p) => p.alive && p.yuki && p.yuki.left > 0).map((p) => `${p.id}@${p.yuki.at}`).join("|");
-  const yukiHeard = useRef(new Set());
-  useEffect(() => {
-    if (!yukiAtSig) return;
-    const fresh = yukiAtSig.split("|").filter((k) => !yukiHeard.current.has(k));
-    for (const k of fresh) yukiHeard.current.add(k);
-    if (fresh.length) playSfx("yuki_aura");
-  }, [yukiAtSig]);
   // เกรย์ชาร์จรองโกมิเนียต (p.gray.charge) — ทุกคนเห็นแนวลำแสง + หอกเหนือหัว (grayFx.js drawGrayGround / drawGrayAir)
   const graySig = JSON.stringify(state.players.filter((p) => p.alive && p.pos && p.gray && p.gray.charge && Array.isArray(p.gray.charge.tiles))
     .map((p) => ({ id: p.id, x: p.pos.x, y: p.pos.y, size: sizeOfP(p), dir: p.gray.charge.dir, left: p.gray.charge.left, tiles: p.gray.charge.tiles.map((t) => ({ x: t.x, y: t.y })) })));
@@ -77,12 +64,6 @@ export default function useCharLayers(ctx) {
   });
   const otoyaProp = useMemo(() => { const o = JSON.parse(otoyaSig); return o.night || o.links.length ? o : null; }, [otoyaSig]);
   const ryougiProp = useMemo(() => { const r = JSON.parse(ryougiSig); return r.units.length || r.blood.length ? r : null; }, [ryougiSig]);
-  // เอมิยะ ชิโร่ (emiyaFx.js): โลก Unlimited Blade Works (ชิโร่คนไหนก็ได้ที่กางอยู่) · อาวุธที่ถือลอยข้างตัว
-  const emiyaSig = JSON.stringify({
-    ubw: state.players.some((p) => p.alive && p.emiya && p.emiya.ubw > 0),
-    units: state.players.filter((p) => p.alive && p.pos && p.emiya && p.emiya.weapon && sameDim(p)).map((p) => ({ id: p.id, weapon: p.emiya.weapon })),
-  });
-  const emiyaProp = useMemo(() => { const r = JSON.parse(emiyaSig); return r.ubw || r.units.length ? r : null; }, [emiyaSig]);
   // ทราฟาก้า ลอว์ (lawFx.js): Room / วัตถุลอย / มาร์ก / หัวใจ (board.law — ทุกคนเห็น) · ท่าไม้ตายที่รอตี (players[].law.armed) · หนามหิน (board.spikes[].look "lawRock")
   const lBoard = state.board && state.board.law ? state.board.law : null;
   const lArr = (k) => (lBoard && Array.isArray(lBoard[k]) ? lBoard[k] : []);
@@ -99,5 +80,5 @@ export default function useCharLayers(ctx) {
     return { flora: celFlora, kings, hold: wallHold, preview: wallPreview };
   }, [celFlora, kingSig, wallHold, wallPreview]);
 
-  return { ophyGround, songs, grays, gils, ferns, gyroBalls, diegoGround, otoyaProp, ryougiProp, emiyaProp, lawProp, celineProp };
+  return { ophyGround, grays, gils, ferns, gyroBalls, diegoGround, otoyaProp, ryougiProp, lawProp, celineProp };
 }

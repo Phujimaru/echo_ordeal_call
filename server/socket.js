@@ -424,7 +424,6 @@ io.on('connection', (socket) => {
     }
     const hook = p && CHAR_HOOKS[p.characterId];
     if (!hook || !hook.charAction || typeof key !== 'string') return;
-    if (require('./soulChain').actionBlocked(p, key)) return; // โซ่ Soul Chain: ปุ่มเคลื่อนที่ (พุ่ง/วาร์ป) ใช้ไม่ได้
     const t = tile && Number.isInteger(tile.x) && Number.isInteger(tile.y) ? { x: tile.x, y: tile.y } : null;
     combat.withEffectSource(p, () => combat.runHook(hook, 'charAction', engine, p, key, { tile: t, cardIndex: Number.isInteger(cardIndex) ? cardIndex : undefined })); // cardIndex = ใบที่เลือกทิ้ง (Ophy: ยิงยา)
   }, 8);

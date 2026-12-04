@@ -11,25 +11,20 @@ import { dioUnitBack } from "./dioFx";
 import { vergilUnitBack } from "./vergilFx";
 import { gioUnitBack, gioUnitFront } from "./giornoFx";
 import { arjUnitBack } from "./arjunaBoardFx";
-import { drawRider } from "./yunaFx";
 import { GYRO_RIDE_Z, gyroHorse, gyroUnitBack, gyroUnitFront } from "./gyroFx";
 import { DIEGO_RIDE_Z, diegoHorse, diegoUnitBack, diegoUnitFront } from "./diegoFx";
 import { VESPER_RIDE_Z, oberonVesper } from "./oberonFx";
-import { drawValUnit } from "./valentineFx";
 import { drawBloodCorpse } from "./ryougiFx";
 import { faizGhosts, faizTrailClear } from "./faizFx";
-import { shinraAuraBack, shinraAuraFront } from "./shinraFx";
 import { midoriyaAuraBack, midoriyaAuraFront } from "./midoriyaFx";
 import { joshuaAuraBack, joshuaAuraFront, drawPhoenixBird } from "./joshuaFx";
 import { aizenAuraBack } from "./aizenFx";
 import { ophyUnitFront } from "./ophyFx";
-import { magnaAuraBack, magnaAuraFront } from "./magnaFx";
 import { naruUnitFront } from "./naruhodoFx";
 import { dinoAuraBack, dinoAuraFront, drawDinoStandee, isDinoStandee } from "./dinoFx";
 import { kazumaKingAuraBack, kazumaKingAuraFront } from "./kazumaFx";
 import { otoUnitBack, otoUnitFront } from "./otoyaFx";
 import { elemUnitBack, elemUnitFront } from "./elementFx";
-import { yukiAuraBack, yukiAuraFront, yukiNoteUnit } from "./yukiFx";
 import { REDUCED } from "./boardCamera";
 
 // ---------- รูปตัวละคร (แคชทั้งแอป) ----------
@@ -255,20 +250,25 @@ function drawOffline(g, bx, hy, hexR, now) {
   g.strokeStyle = "#ff8a9c"; g.beginPath(); g.moveTo(cx - 6 * k, cy - 6 * k); g.lineTo(cx + 6 * k, cy + 6 * k); g.stroke();
   g.restore();
 }
+// ตัวที่ขี่อยู่: หมากเล็กบนหลังตัวที่ถูกขี่ + เส้นโยง
+function drawRider(g, rider, hx, hy, R, alpha = 1) {
+  const r = R * 0.62, cx = hx + R * 0.62, cy = hy - R * 0.92;
+  g.save();
+  g.globalAlpha = alpha;
+  g.strokeStyle = "rgba(255,255,255,.75)"; g.lineWidth = 1.5;
+  g.beginPath(); g.moveTo(hx + R * 0.2, hy - R * 0.5); g.lineTo(cx, cy + r * 0.8); g.stroke();
+  unitHex(g, rider, cx, cy, r, alpha);
+  g.restore();
+}
 function drawUnit(g, u, now, boxes) {
   // ออร่าควันดำแดงของกิระ (kiraFx.js): พื้น + ควันด้านหลังก่อนตัว · ควันด้านหน้า + ประกายไฟหลังตัว (ท้ายฟังก์ชัน)
   const auraAt = u.aura === "kira" ? [u.rx + 0.5 + (u.ox || 0), u.ry + 0.5 + (u.oy || 0), u.alpha == null ? 1 : u.alpha] : null;
   if (auraAt) kiraAuraBack(g, auraAt[0], auraAt[1], now, u.lowQ, auraAt[2]);
-  // คุซาคาเบะ ชินระ (shinraFx.js): ไอพ่นใต้เท้า (ฮีโร่) / เพลิงท่วมตัว (อุ่นเครื่องพอแล้ว)
-  if (u.magna) magnaAuraBack(g, u.rx + 0.5 + (u.ox || 0), u.ry + 0.5 + (u.oy || 0), now, u.lowQ, u.alpha == null ? 1 : u.alpha, u.magna); // แม็กน่า: OverHeat/Fire Boost
   if (u.dino) dinoAuraBack(g, u.rx + 0.5 + (u.ox || 0), u.ry + 0.5 + (u.oy || 0), now, u.lowQ, u.alpha == null ? 1 : u.alpha, u.dino); // ดิเอโก้ อสูรกายดึกดำบรรพ์: เงาหาง/ไอรอบเท้า
   if (u.aura === "aizenOrb") { const n = Math.max(1, u.size || 1); aizenAuraBack(g, u.rx + n / 2 + (u.ox || 0), u.ry + n / 2 + (u.oy || 0), n, u.aizenEl, now, u.lowQ, u.alpha == null ? 1 : u.alpha); } // ไอเซ็น ร่างออร์บ ดาร์ก
   if (u.aura === "joshuaPhoenix") joshuaAuraBack(g, u.rx + 0.5 + (u.ox || 0), u.ry + 0.5 + (u.oy || 0), now, u.lowQ, u.alpha == null ? 1 : u.alpha); // โจชัว ร่างนกเพลิง
   if (u.aura === "midoriyaCowl") midoriyaAuraBack(g, u.rx + 0.5 + (u.ox || 0), u.ry + 0.5 + (u.oy || 0), now, u.lowQ, u.alpha == null ? 1 : u.alpha); // มิโดริยะ Full Cowl
-  if (u.aura === "shinraHero" || u.aura === "shinraBlaze") shinraAuraBack(g, u.rx + 0.5 + (u.ox || 0), u.ry + 0.5 + (u.oy || 0), now, u.lowQ, u.alpha == null ? 1 : u.alpha, u.aura === "shinraBlaze");
   if (u.aura === "kazumaKing") kazumaKingAuraBack(g, u.rx + 0.5 + (u.ox || 0), u.ry + 0.5 + (u.oy || 0), now, u.lowQ, u.alpha == null ? 1 : u.alpha);
-  // ยูกิ (yukiFx.js): นับถอยหลังเกิดใหม่เป็นประตู — แสงฟ้าบนพื้นก่อนตัว · อนุภาคไหลเข้าตัว + ตัวเลขหลังตัว
-  if (u.yuki) yukiAuraBack(g, u.rx + 0.5 + (u.ox || 0), u.ry + 0.5 + (u.oy || 0), now, u.lowQ, u.yuki.left | 0, u.alpha == null ? 1 : u.alpha, u.k || 1);
   let jx = 0, jy = 0;
   const hitAge = u.hitT ? now - u.hitT : 1e9;
   if (hitAge >= 0 && hitAge < 300) { const k = 1 - hitAge / 300; jx = (Math.random() - 0.5) * 0.12 * k; jy = (Math.random() - 0.5) * 0.08 * k; }
@@ -359,8 +359,8 @@ function drawUnit(g, u, now, boxes) {
   }
   if (u.isActor && !tb) { const q = UNIT_FRAME.uiPiece ? Math.min(1, hexR / 26) : 1; hexPath(g, bx, hy, hexR + 5 * q); g.strokeStyle = "#ffffff"; g.lineWidth = 2 * q; g.stroke(); }
   if (u.cloak && !REDUCED && !tb) cloakShimmer(g, bx, hy, hexR, now);
-  // ขี่ผู้เล่นอื่น (ยูนะ): ตัวที่ขี่วาดเป็นหมากเล็กบนหลัง
-  if (u.rider) drawRider(g, u.rider, bx, hy, hexR, now, unitHex, a);
+  // ขี่ผู้เล่นอื่น (server/ride.js): ตัวที่ขี่วาดเป็นหมากเล็กบนหลัง
+  if (u.rider) drawRider(g, u.rider, bx, hy, hexR, a);
   // ไจโรเสริมพลัง: เปลวออร่าครึ่งหน้า + อนุภาคทองวนแขน + ลูกทองในมือ
   if (u.gyro) gyroUnitFront(g, u, now, wx, wy, bx, hy, hexR);
   // ชุ่มน้ำมัน (หยดอำพันไหล) / ติดตาข่าย (ลวดรัดตัว) — ใครก็ติดได้
@@ -372,7 +372,6 @@ function drawUnit(g, u, now, boxes) {
   if (u.naru && !tb) naruUnitFront(g, u, now, bx, hy, hexR); // นารุโฮโดะ (naruhodoFx.js): แว่นขยาย (กำลังถูกสืบสวน — เห็นเฉพาะคนสืบ) · มือชี้แดง (ถูกคัดค้าน)
   if (u.offline && !tb) drawOffline(g, bx, hy, hexR, now);
   if (hitAge >= 0 && hitAge < 150 && !tb) { g.save(); hexPath(g, bx, hy, hexR); g.fillStyle = `rgba(255,255,255,${0.85 * (1 - hitAge / 150)})`; g.fill(); g.restore(); }
-  if (u.yuki) yukiAuraFront(g, u, wx, wy, bx, by, hy, hexR, now, u.lowQ, UNIT_FRAME.uiK);
   g.globalAlpha = a;
   // แผ่นเลือด/เกราะขนาดเล็ก (มืดบอด = ไม่มี · noBar = ฉากของวาเลนไทน์ซ่อนแถบไว้ชั่วคราว)
   if (u.masked || u.noBar) {
@@ -408,11 +407,9 @@ function drawUnit(g, u, now, boxes) {
   if (u.reticle) { if (tb) drawReticle(g, tb.cx, (tb.top + tb.bottom) / 2, (tb.bottom - tb.top) * 0.5, u.reticle, now, u.hpTone === "ally"); else drawReticle(g, bx, hy, hexR, u.reticle, now, u.hpTone === "ally"); }
   g.restore();
   if (auraAt) kiraAuraFront(g, auraAt[0], auraAt[1], now, u.lowQ, auraAt[2]);
-  if (u.magna) magnaAuraFront(g, u.rx + 0.5 + (u.ox || 0), u.ry + 0.5 + (u.oy || 0), now, u.lowQ, u.alpha == null ? 1 : u.alpha, u.magna); // แม็กน่า: บอลไฟวนรอบตัว / Fire Knuckle
   if (u.dino || u.dvirus || u.possessed) dinoAuraFront(g, u.rx + 0.5 + (u.ox || 0), u.ry + 0.5 + (u.oy || 0), now, u.lowQ, u.alpha == null ? 1 : u.alpha, u); // ไอหายใจ / สปอร์ไวรัส / ถูกควบคุมร่าง (ใครก็ติดได้)
   if (u.aura === "joshuaPhoenix") joshuaAuraFront(g, u.rx + 0.5 + (u.ox || 0), u.ry + 0.5 + (u.oy || 0), now, u.lowQ, u.alpha == null ? 1 : u.alpha);
   if (u.aura === "midoriyaCowl") midoriyaAuraFront(g, u.rx + 0.5 + (u.ox || 0), u.ry + 0.5 + (u.oy || 0), now, u.lowQ, u.alpha == null ? 1 : u.alpha);
-  if (u.aura === "shinraHero" || u.aura === "shinraBlaze") shinraAuraFront(g, u.rx + 0.5 + (u.ox || 0), u.ry + 0.5 + (u.oy || 0), now, u.lowQ, u.alpha == null ? 1 : u.alpha, u.aura === "shinraBlaze");
   if (u.aura === "kazumaKing") kazumaKingAuraFront(g, u.rx + 0.5 + (u.ox || 0), u.ry + 0.5 + (u.oy || 0), now, u.lowQ, u.alpha == null ? 1 : u.alpha);
   if (boxes) boxes.push(unitBox(u, wx, wy, bx, by, s, hy, hexR, tb));
 }
@@ -570,10 +567,7 @@ function drawCorpse(g, u, now, boxes) {
   g.restore();
   if (boxes) boxes.push({ id: u.id, x: u.rx, y: u.ry, d: depthOf(wx, wy), x0: bx - r - 4, y0: cy - r * 0.6, x1: bx + r + 4, y1: by + s * 0.2 });
 }
-// ฟันนี่ วาเลนไทน์ (valentineFx.js): ฉากที่ตัด/บีบ/เจาะรู/พลิกหมาก (valMod) · คนละโลก (ghostDim — โปร่ง กดไม่ได้) · ตัวเหมือน (summon double — ตะเข็บ)
 export function drawAnyUnit(g, u, now, boxes) {
-  // ยูกิกำลังนับถอยหลัง: จดตำแหน่งบนจอของหมากทุกตัว (ฉากระเบิด YukiBoom.jsx ใช้)
-  yukiNoteUnit(g, u);
   // มอนเตอร์ของสนาม Eos (ยูนิตที่ถูกเรียก — server/fodlan/stage6.js): ภาพตัว/หลอดเลือดวาดใน fodlan/stage6.js items · ที่นี่แค่กรอบคลิก + เป้าเล็ง
   if (u.summon && (u.summon.kind === "eosMob" || u.summon.kind === "eosConvoy" || u.summon.kind === "eosCivilian") && !u.corpse) { // รถเสบียง/พลเรือนวาดใน stage6 items เช่นกัน
     const cx = u.rx + 0.5, cy = u.ry + 0.55, [sx, sy, s] = P(cx, cy, 0);
@@ -581,7 +575,6 @@ export function drawAnyUnit(g, u, now, boxes) {
     if (boxes) boxes.push({ id: u.id, x: u.rx, y: u.ry, d: depthOf(cx, cy), x0: sx - s * 0.45, y0: sy - s * 1.45, x1: sx + s * 0.45, y1: sy + s * 0.12 });
     return;
   }
-  if (u.valMod || u.ghostDim || (u.summon && u.summon.kind === "double")) { drawValUnit(g, u, now, (uu, withBox) => drawAnyUnitBase(g, uu, now, withBox ? boxes : null)); return; }
   drawAnyUnitBase(g, u, now, boxes);
 }
 function drawAnyUnitBase(g, u, now, boxes) {

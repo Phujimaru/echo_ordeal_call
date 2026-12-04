@@ -23,7 +23,7 @@ import { ELEMENTS, SKILL_ELEMENTS } from "../data/elements";
 
 // หมวด = เผ่าพันธุ์ (characters/_race.js ผ่าน roster.race) · order = ลำดับในตาราง (ตัวที่ไม่อยู่ใน order ต่อท้าย)
 const RACE_GROUPS = [
-  { key: "human", label: "มนุษย์", color: "#3d8bd9", order: ["ophy", "muimi", "sliver_bullet", "sora_otosumi", "raido_hikaru", "yuna", "fern", "kate", "giorno_giovanna", "midoriya_izuku", "emiya_shirou", "roland", "magna", "kusakabe_shinra", "trafalgar_law", "naruhodo_ryuichi", "yugi_muto", "yuki_makoto", "gyro_zeppeli", "diego_alt", "funny_valentine", "gray", "armstrong", "ryougi", "kenzo_suga"] },
+  { key: "human", label: "มนุษย์", color: "#3d8bd9", order: ["ophy", "muimi", "sora_otosumi", "fern", "kate", "giorno_giovanna", "midoriya_izuku", "roland", "trafalgar_law", "naruhodo_ryuichi", "gyro_zeppeli", "diego_alt", "gray", "armstrong", "ryougi", "kenzo_suga"] },
   { key: "divine", label: "เทพ", color: "#e0a526", order: ["echo", "arjuna", "gilgamesh_fake"] },
   { key: "spirit", label: "ภูต", color: "#2fb5a0", order: ["ice_spike", "oberon_summer", "celine", "joshua_rosfield"] },
   { key: "demon", label: "ปีศาจ", color: "#9b4f96", order: ["vergil", "kurenai_otoya", "oberon_vortigern", "master"] },

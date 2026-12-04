@@ -108,19 +108,6 @@ test('เดินไถลชนหนามจนตาย = เจ้าข�
   assert.deepEqual(kills, [['I', 'D']], 'ต้นตอตอนตาย = เจ้าของหนาม (เดิม = ผู้ไถลเอง)');
 });
 
-test('ถูกดันโดยขยายร่าง = เผยตัว: นักบินปริศนาที่ล่องหนปรากฏตัวก่อน growFx ส่งพิกัด', () => {
-  const P = setup([['E', 'echo', 5, 5], ['B', 'dummy', 6, 5], ['C', 'dummy', 5, 4], ['V', 'sliver_bullet', 5, 6], ['Z', 'dummy', 12, 12]]);
-  P.V.sliver.hidden = true;
-  assert.equal(engine.buildStateFor('B').players.find((p) => p.id === 'V').pos, null, 'ก่อนดัน: ศัตรูมองไม่เห็น');
-  let hiddenAtFx = null;
-  calls.onBoardFx = (event) => { if (event === 'growFx') hiddenAtFx = P.V.sliver.hidden; };
-  engine.resizeUnit(P.E, 2);
-  assert.equal(hiddenAtFx, false, 'ปรากฏตัวแล้วตอนส่ง growFx');
-  const g = calls.fx.find((f) => f.event === 'growFx');
-  assert.ok(g.payload.pushed.some((pu) => pu.id === 'V'));
-  assert.deepEqual(engine.buildStateFor('B').players.find((p) => p.id === 'V').pos, P.V.pos, 'หลังดัน: ศัตรูเห็นตำแหน่ง');
-});
-
 test('ถูกดันเผยตัว: ซ่อนในพุ่มหญ้า = โผล่จนจบเทิร์น (Ice.revealPushed — ทุกจุดที่ผลัก/ดึงเรียกก่อนส่งพิกัด)', () => {
   // ภูมิภาค II: (6,1) เป็นพุ่มหญ้า
   const P = setup([['V', 'dummy', 6, 1], ['B', 'dummy', 12, 12]], 2);
@@ -128,27 +115,6 @@ test('ถูกดันเผยตัว: ซ่อนในพุ่มหญ
   Ice.revealPushed(P.V);
   assert.equal(P.V.exposedRound, engine.roundNumber);
   assert.deepEqual(engine.buildStateFor('B').players.find((p) => p.id === 'V').pos, { x: 6, y: 1 });
-});
-
-test('Strium Ray ผลักลงน้ำแข็ง = ผลักจบก่อน (hikaruPush) แล้วจังหวะถัดไปค่อยไถลต่อตามทิศลำแสงจนชน', (t) => {
-  t.mock.timers.enable({ apis: ['setInterval', 'setTimeout'] });
-  // ฮิคารุ 3×3 ที่ (0,6) → ลำแสง x 3..7 แถว 6..8 · B (3,7) ถูกผลักไป (7,7) → น้ำแข็ง (7..9, 7) → ไถลถึง (9,7) ชน W (10,7)
-  const P = setup([['H', 'raido_hikaru', 0, 6], ['B', 'dummy', 3, 7], ['W', 'dummy', 10, 7]]);
-  P.H.hikaru.ginga = true; P.H.hikaru.strium = true; P.H.statuses.hikaruGinga = 3; P.H.boardSize = 3;
-  lay([[7, 7], [8, 7], [9, 7]]);
-  engine.setActor('H');
-  engine.useSkill('H', 'ultimate', [], { dir: 'right' });
-  let pushedAt = null;
-  calls.onBoardFx = (event) => { if (event === 'hikaruPush') pushedAt = { ...P.B.pos }; };
-  flush(t, 8000);
-  assert.deepEqual(pushedAt, { x: 7, y: 7 }, 'ตอนส่ง hikaruPush ยังอยู่ปลายลำแสง (ยังไม่ไถล)');
-  assert.deepEqual(P.B.pos, { x: 9, y: 7 });
-  assert.deepEqual(P.W.pos, { x: 11, y: 7 }, 'คนที่ถูกชนกระเด็น 1 ช่อง');
-  assert.ok(fxIndex('hikaruPush') < fxIndex('iceFx'), 'ไถลตามหลังผลัก');
-  const ev = iceEvents();
-  assert.equal(ev[0].kind, 'slide', 'ไม่มี knock ซ้ำ (ฉากผลักเล่นไปแล้ว)');
-  assert.deepEqual(ev[0].path[0], { x: 7, y: 7 });
-  assert.equal(engine.gameState, 'ACTION');
 });
 
 test('ปืนโซระดึงลงน้ำแข็ง = ไถลต่อตามทิศที่ถูกดึง (ทแยง) · เลื่อนจากช่องเดิมก่อนแล้วไถล', (t) => {

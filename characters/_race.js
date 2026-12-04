@@ -22,12 +22,12 @@ const RACE_OF = {
   // ผู้ใช้กำหนด
   ophy: "human", ice_spike: "spirit", echo: "divine", bamboo_kim: "human", chaika: "human",
   // มนุษย์
-  muimi: "human", sliver_bullet: "human", sora_otosumi: "human", raido_hikaru: "human", yuna: "human", gray: "human",
-  gyro_zeppeli: "human", diego_alt: "human", funny_valentine: "human", kate: "human", emiliko: "human", fern: "human",
-  ryougi: "human", emiya_shirou: "human", trafalgar_law: "human", yuki_makoto: "human",
+  muimi: "human", sora_otosumi: "human", gray: "human",
+  gyro_zeppeli: "human", diego_alt: "human", kate: "human", emiliko: "human", fern: "human",
+  ryougi: "human", trafalgar_law: "human",
   giorno_giovanna: "human", roland: "human",
-  kusakabe_shinra: "human", midoriya_izuku: "human", magna: "human", naruhodo_ryuichi: "human", armstrong: "human",
-  yugi_muto: "human", kenzo_suga: "human",
+  midoriya_izuku: "human", naruhodo_ryuichi: "human", armstrong: "human",
+  kenzo_suga: "human",
   // ปีศาจ — ครึ่งปีศาจ / ฟังไกร์ / ร่างกลืนกินของโอเบรอน / บอส Master
   vergil: "demon", kurenai_otoya: "demon", oberon_vortigern: "demon", master: "demon",
   // อันเดด — แวมไพร์ / อันเดดแบบ Blade (คิงฟอร์ม) / ออร์ฟน็อค

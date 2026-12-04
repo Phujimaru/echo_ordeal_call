@@ -1,4 +1,4 @@
-// ขี่ผู้เล่นอื่น — ระบบกลาง (ต้นแบบ: ยูนะ · characters/yuna.js) · ตัวที่ขี่ = rider.mountId (id ตัวที่ถูกขี่)
+// ขี่ผู้เล่นอื่น — ระบบกลาง (ใช้กับรถสนาม Eos · ต้นแบบเดิม ยูนะ ถอดออก 2026-12-04) · ตัวที่ขี่ = rider.mountId (id ตัวที่ถูกขี่)
 //  นอกตาเดินของตัวเอง: rider.pos = null — ไม่อยู่บนกระดาน (ไม่มีใครเล็ง/ตีได้ · สกิลพื้นที่โดนแค่ตัวที่ถูกขี่ · ไม่ขวางช่อง)
 //   client วาดบนหลังตัวที่ถูกขี่ (state.players[].ride) · ตัวที่ถูกขี่เดิน = พาไปด้วยเอง (ไม่ต้องย้ายอะไร)
 //  ตาเดินของตัวเอง (action.nextActor → seat): pos = ช่องของตัวที่ถูกขี่ — ใช้สกิล/ตีจากตรงนั้น
@@ -7,7 +7,7 @@
 //   → match.rideAsk ค้างจนเจ้าของตัวที่ถูกขอกดตอบ (socket rideAnswer) หรือจบตาของคนขอ
 //   ยินยอม = ขึ้นขี่ · ใช้การเดินของตานี้ไปแล้ว (เดินต่อ/ย้อนไม่ได้) แต่ยังใช้สกิล/ตีได้ (ผู้ใช้ตัดสิน 2026-10-18)
 //  ร่วง (fall): ตัวที่ถูกขี่ถูกโจมตี (ตีปกติ รวมหลบพ้น · เสียพลังชีวิต/เกราะจากผู้เล่นอื่น) / ตาย → ลงช่องว่างใกล้สุดรอบตัวที่ถูกขี่
-//   + ฮุค onFall(engine, rider, reason) ของตัวที่ขี่ (ยูนะ: ขี่ไม่ได้ 3 เทิร์น) · เปลี่ยนภูมิภาค = ลงเงียบๆ (clearAll — แจกจุดเกิดใหม่)
+//   + ฮุค onFall(engine, rider, reason) ของตัวที่ขี่ · เปลี่ยนภูมิภาค = ลงเงียบๆ (clearAll — แจกจุดเกิดใหม่)
 //  สั่งให้ลง (socket rideDrop — drop): ตัวที่ถูกขี่กดในตาเดินของตัวเอง (ไม่นับเป็นการกระทำ · ผู้ใช้ตัดสิน 2026-10-19) → fall(reason "drop")
 // export ก่อน require: ไฟล์ใน server/ require วนกันเอง — function declaration ถูก hoist จึงพร้อมใช้ตั้งแต่บรรทัดแรก
 Object.assign(module.exports, {
@@ -70,8 +70,6 @@ function canAsk(p, t) {
   if (p.summon || t.summon || (p.dim || null) !== (t.dim || null)) return false; // ยูนิตที่ถูกเรียก / คนละชั้นมิติ ขี่ไม่ได้
   if (!action.canAct(p) || match.action.locked || match.action.dismount) return false; // เพิ่งลงจากหลังตานี้ = ขึ้นใหม่ไม่ได้
   if (p.mountId || t.mountId || riderOf(p)) return false;
-  const Chain = require("./soulChain"); // โซ่ Soul Chain: ขี่ = เคลื่อนที่ไปกับคนอื่น — ไม่ได้ทั้งคนขี่และคนถูกขี่
-  if (Chain.linked(p) || Chain.linked(t)) return false;
   const seats = carSeats(p, t);
   if (seats > 0) { if (ridersOf(t).length >= seats) return false; }
   else {

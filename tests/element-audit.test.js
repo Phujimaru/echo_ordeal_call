@@ -40,13 +40,10 @@ function strikeAura(P) {
 test('ตีปกติที่มีธาตุตามร่าง/อาวุธ/การ์ด ให้ธาตุถูกผ่านท่อ strike จริง', () => {
   const cases = [
     ['sora_otosumi', (p) => { Object.assign(p.sora, { myth: true, fire: true }); }, 'fire'],
-    ['raido_hikaru', (p) => { p.hikaru.form = 'thunder'; }, 'bolt'],
-    ['raido_hikaru', (p) => { p.hikaru.form = 'pandon'; }, 'fire'],
     ['celine', (p) => { p.celine.weapon = 'fire'; }, 'fire'],
     ['celine', (p) => { p.celine.weapon = 'thunder'; }, 'bolt'],
     ['kensaki_kazuma', (p) => { p.kazuma.blade = true; p.kazuma.armed = { kind: 'cards', cards: { blizzard: 1 }, round: engine.roundNumber, at: 1 }; }, 'ice'],
     ['kensaki_kazuma', (p) => { p.kazuma.blade = true; p.kazuma.armed = { kind: 'blast', cards: {}, round: engine.roundNumber, at: 1 }; }, 'bolt'],
-    ['kusakabe_shinra', () => {}, 'fire'], // ตีปกติไฟเสมอ (GRID_PLAN §7.32)
     ['kenzo_suga', () => {}, 'dark'], // ตีปกติมืดทั้งสองร่าง (GRID_PLAN §7.45)
     ['kenzo_suga', (p) => { p.kenzo.rider = true; }, 'dark'],
     ['oberon_vortigern', () => {}, 'poison'], // ตีปกติพิษ (GRID_PLAN §7.46)
@@ -57,7 +54,6 @@ test('ตีปกติที่มีธาตุตามร่าง/อา�
   for (const [ch, prep, want] of cases) {
     const P = setup(ch);
     CHAR_HOOKS[ch].resetCombat && CHAR_HOOKS[ch].resetCombat(P.a);
-    if (ch === 'raido_hikaru') P.a.hikaru = P.a.hikaru || {};
     if (ch === 'kensaki_kazuma') P.a.kazuma = P.a.kazuma || {};
     if (ch === 'celine') P.a.celine = P.a.celine || {};
     if (ch === 'sora_otosumi') P.a.sora = P.a.sora || {};
@@ -92,8 +88,8 @@ test('เอมิลิโกะ: แจกันใส่น้ำ = น้ำ
 });
 
 test('ตัวละครที่ตารางบอกว่าปกติทั้งตัว: ตีปกติไม่มีธาตุ', () => {
-  const plain = ['muimi', 'oberon_summer', 'sliver_bullet', 'kira', 'gyro_zeppeli', 'dio_brando', 'funny_valentine', 'fern', 'ryougi',
-    'emiya_shirou', 'yuki_makoto', 'old_truck', 'giorno_giovanna', 'kurenai_otoya', 'freddy_fazbear', 'gray', 'yuna', 'arjuna',
+  const plain = ['muimi', 'oberon_summer', 'kira', 'gyro_zeppeli', 'dio_brando', 'fern', 'ryougi',
+    'old_truck', 'giorno_giovanna', 'kurenai_otoya', 'freddy_fazbear', 'gray', 'arjuna',
     'inui_takumi', 'trafalgar_law', 'diego_alt', 'gilgamesh_fake',
     'foxy', 'naruhodo_ryuichi'];
   for (const ch of plain) {
@@ -104,17 +100,15 @@ test('ตัวละครที่ตารางบอกว่าปกต�
 });
 
 test('ทุกตัวละครที่เล่นได้อยู่ในตาราง (ไม่มีตัวที่ตกหล่น)', () => {
-  const covered = new Set(['ice_spike', 'sora_otosumi', 'raido_hikaru', 'kate', 'emiliko', 'celine', 'diego_alt', 'kensaki_kazuma', 'trafalgar_law',
-    'gilgamesh_fake', 'roland', 'echo', 'muimi', 'oberon_summer', 'sliver_bullet', 'kira', 'gyro_zeppeli', 'dio_brando', 'funny_valentine',
-    'fern', 'ryougi', 'emiya_shirou', 'yuki_makoto', 'old_truck', 'giorno_giovanna', 'kurenai_otoya', 'freddy_fazbear', 'gray', 'yuna', 'arjuna',
-    'inui_takumi', 'kusakabe_shinra',
+  const covered = new Set(['ice_spike', 'sora_otosumi', 'kate', 'emiliko', 'celine', 'diego_alt', 'kensaki_kazuma', 'trafalgar_law',
+    'gilgamesh_fake', 'roland', 'echo', 'muimi', 'oberon_summer', 'kira', 'gyro_zeppeli', 'dio_brando',
+    'fern', 'ryougi', 'old_truck', 'giorno_giovanna', 'kurenai_otoya', 'freddy_fazbear', 'gray', 'arjuna',
+    'inui_takumi',
     'master', // Master: ตี/สกิลเฟส 1 พิษ · เฟส 2 แสง · Knockdown ลม→แสง · Smite สายฟ้า→มืด — tests/characters/master.test.js
-    'magna', // แม็กน่า สวิง: ไฟทุกการกระทำ — tests/characters/magna.test.js
     'diego_dino', // ดิเอโก้ อสูรกายดึกดำบรรพ์: ตีปกติพิษ (ลบสกิลติดตัว = ปกติ) · ร่างไดโนเสาร์ทุกสกิล + ฉันจะฆ่าแก พิษ — tests/characters/diego_dino.test.js
     'foxy', // ฟ็อกซี่: ปกติทั้งตัว (สเปกไม่ระบุธาตุ)
     'armstrong', // อาร์มสตรอง: ปกติทั้งตัว (สเปกไม่ระบุธาตุ)
     'vergil', // เวอจิล: ตีปกติ + ทุกสกิลลม · Judgment Cut End ไฟฟ้า — tests/characters/vergil.test.js
-    'yugi_muto', // ยูกิ มุโต้: ปกติทั้งตัว (สเปกไม่ระบุธาตุ)
     'ophy', // Ophy: ธาตุมาจากน้ำยาที่ยิง/ดื่ม (💧❄️⚡☠️🔥 ตามขวด · Element.apply ตรง) · ระเบิดหม้อยา = ปกติ — tests/characters/ophy.test.js
     'joshua_rosfield', // โจชัว รอสฟิลด์: ตีปกติฟันดาบไม่มีธาตุ · เพื่อปกป้องทุกคน ไฟ · ร่างนกเพลิงติดคราบไฟต่อหลังปฏิกิริยา — tests/characters/joshua_rosfield.test.js
     'aizen_makoto', // ไอเซ็น มาโคโตะ: ไคจู เร็ดคิง หิน / กริจิโอ โบน ไฟ / เกลบาสซ่า ลม (ตีปกติของไคจู + ตอนสิง) · ออร์บ ดาร์ก ตีปกติมืด · ตัวไอเซ็นเองปกติ — tests/characters/aizen_makoto.test.js

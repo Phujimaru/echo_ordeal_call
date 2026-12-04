@@ -9,21 +9,19 @@ import { useEffect } from "react";
 import * as Rules from "../boardRules";
 import { playSfx } from "../../audio";
 import { BEAM_T, dashDur, SORA_T, STYLE_HIT } from "../boardDraw";
-import { HK_PUSH_MS, HK_SFX_LEAD, HK_TONE, isHikaruFx } from "../hikaruFx";
 import { iceSpikeLv } from "../iceFx";
 import { grayChains } from "../grayFx";
 import { FERN_SFX_LEAD } from "../fernFx";
 import { GIO_MS as STYLE_MS_GIO } from "../giornoFx";
 import { ARJ_SFX_LEAD } from "../arjunaBoardFx";
-import { SHINRA_T } from "../shinraFx";
-import { EMIYA_REPEAT_MS } from "../emiyaFx";
+const REPEAT_MS = 300; // ฮิตเพิ่มของการตีครั้งเดียว (card.repeat — ฮุค strikeRepeat) ห่างจากฮิตแรก
 import { KAZUMA_FX, kazumaFourDur, kazumaSonicDur } from "../kazumaFx";
 import { ROLAND_FX } from "../rolandFx";
 import { sideAlive } from "../../duo";
 import { key, samePos, sizeOfP, boxOfP, isDoubleP, BIG_ART, spikeOfId, boardSpikeLv } from "./stageRules";
 
 export default function useStateDiffFx(ctx) {
-  const { autoCam, byId, celineHitAt, dashHold, dashSkip, diegoDeferMs, eosFxSeq, finishIceRef, fxSeq, hitFx, hkPushTo, iceRun, isShadowBusy, later, lawHitAt, look, lowQ, me, phase, prevBoard, prevPlayers, prevPos, prevVit, pushFx, ryougiHitAt, ryougiSlain, seeded, seenAttack, seenDash, setAnimQ, setCinema, setDiegoGhosts, setFaces, setGhost, setHold, setIceLv, setShake, setVitHold, setWallHold, state, wallClaim } = ctx;
+  const { autoCam, byId, celineHitAt, dashHold, dashSkip, diegoDeferMs, eosFxSeq, finishIceRef, fxSeq, hitFx, iceRun, isShadowBusy, later, lawHitAt, look, lowQ, me, phase, prevBoard, prevPlayers, prevPos, prevVit, pushFx, ryougiHitAt, ryougiSlain, seeded, seenAttack, seenDash, setAnimQ, setCinema, setDiegoGhosts, setFaces, setGhost, setHold, setIceLv, setShake, setVitHold, setWallHold, state, wallClaim } = ctx;
   useEffect(() => {
     const atk = phase === "ATTACKING" ? state.attack : null;
     const freshAtk = atk && atk.id !== seenAttack.current ? atk : null;
@@ -48,7 +46,7 @@ export default function useStateDiffFx(ctx) {
     // ตกรอบ = ระเบิดการ์ตูน + รูปปลิวหมุนขึ้นฟ้า (ผู้ใช้สั่ง) — ฉากตี/ฉากพุ่งระเบิดตรงจังหวะปะทะ · ทางอื่น (สกิล/ลำแสง/ช่องพิเศษ) ระเบิดทันที
     const boomed = new Set();
     const deathBoom = (t, at) => {
-      if (!t || !at || isDoubleP(t)) return; // ตัวที่เหมือนกันแตกเป็นลูกบาศก์ (valentineFx doubleBreak) แทน
+      if (!t || !at || isDoubleP(t)) return; // ตัวที่เหมือนกัน (summon double) แทน
       if ((ryougiSlain.current[t.id] || 0) > performance.now()) return; // ถูกเรียวกิสังหาร = ร่างแยกสองซีก → กองเลือด (ryougiFx kill)
       pushFx([{ kind: "deathBoom", x: at.x, y: at.y, size: sizeOfP(t), img: t.img, color: t.color, name: t.name }]);
       playSfx("death_pipe"); // ตกรอบ = เสียงท่อเหล็กตก (ผู้ใช้สั่ง 2026-12-03 แทนเสียงระเบิด)
@@ -89,18 +87,6 @@ export default function useStateDiffFx(ctx) {
           anims.push({ kind: "move", id, path: pts, stepMs: ROLAND_FX.dashStep, seq: ++fxSeq.current });
         }
         look(end);
-      } else if (s0 && d.style === "shinraLatom") {
-        // คุซาคาเบะ ชินระ ลาทัม: ยืนชาร์จไอพ่น (SHINRA_T.latomCharge) → พุ่งเส้นไฟตามเส้นทาง (latomStep ต่อช่อง = T ของ server)
-        //  เส้นไฟ/ไฟลุกตามแนวมาทาง socket "shinraFx" latom (pushFx shinraLatom)
-        if (pts.length > 1) {
-          dashSkip.current[id] = end;
-          anims.push({ kind: "move", id, path: [s0, s0], stepMs: SHINRA_T.latomCharge, seq: ++fxSeq.current });
-          anims.push({ kind: "move", id, path: pts, stepMs: SHINRA_T.latomStep, seq: ++fxSeq.current });
-        }
-        const dir = d.dir && Number.isFinite(d.dir.x) && Number.isFinite(d.dir.y) ? d.dir : { x: end.x - s0.x, y: end.y - s0.y };
-        if (dir.x || dir.y) setFaces((f) => ({ ...f, [id]: { x: Math.sign(dir.x), y: Math.sign(dir.y) } }));
-        look(end);
-        if (!lowQ && pts.length > 1) later(SHINRA_T.latomCharge, () => setShake((n) => n + 1));
       } else if (s0 && d.wheel) {
         // เฟสวิ่ง: กรงจักรหนูที่ช่องเริ่ม (WHEEL_MS) → พุ่งตามเส้นทาง (DASH_STEP_MS ต่อช่อง) → ค้างที่ปลายทางจน server ย้ายตัวจริง
         // ทิศจาก server (ทิศที่เลือก) — เป้ายืนติดตัว = เส้นทางยาว 0 ช่อง ใช้เส้นทางเดาทิศไม่ได้
@@ -187,8 +173,6 @@ export default function useStateDiffFx(ctx) {
         const mover = state.players.find((q) => q.id === id);
         const hop = mover && mover.character && BIG_ART[mover.character.id] ? sizeOfP(mover) : 0;
         anims.push({ kind: "move", id, path, hop, seq: ++fxSeq.current });
-        // คุซาคาเบะ ชินระ: เดินระหว่างฮีโร่/อุ่นเครื่อง = รอยเท้าเถ้า (Devil's Footprints · shinraFx.js)
-        if (mover && mover.shinra && (mover.shinra.hero > 0 || mover.shinra.warm > 0)) pushFx([{ kind: "shinraPrints", x: path[0].x, y: path[0].y, path: path.map((t) => ({ x: t.x, y: t.y })), step: 120, dur: 3600 + path.length * 120 }]);
         const a = path[path.length - 2], b = path[path.length - 1];
         setFaces((f) => ({ ...f, [id]: { x: Math.sign(b.x - a.x), y: Math.sign(b.y - a.y) } }));
         // คนอื่นเดิน = ไม่ดึงกล้องตาม (ผู้ใช้สั่ง 2026-11-10 ไม่ให้กล้องโดนดึงไปหาผู้เล่นอื่น) · คนดู = ตามเหมือนเดิม
@@ -269,18 +253,14 @@ export default function useStateDiffFx(ctx) {
       // ไจกะ กระสุนบรรจุ (chaika* ยกเว้นนัดธรรมดา): เสียงปล่อยกระสุนตอนฉากเริ่ม · เสียงปะทะ (byAttackSound) ตามจังหวะปะทะปกติ
       if (style && style.startsWith("chaika") && style !== "chaikaShot") later(ZOOM_IN, () => playSfx("chaika_shot"));
       if (style) later(ZOOM_IN, () => pushFx([{ kind: style, x: fromPos.x, y: fromPos.y, size: a.bySize || 1, to: { x: tPos.x, y: tPos.y }, toSize: sizeOfP(byId[a.targetId]), color: a.byColor, lane: Array.isArray(a.byLane) ? a.byLane : null, by: a.byId, tid: a.targetId, dodge: !!a.dodge }]));
-      // ท่าตีของฮิคารุ (hk*): ปะทะเป็นแสงตามสีร่าง + ทุกคนที่โดนสั่นพร้อมกัน (แทนแสงแตกกลาง)
-      const hk = !!style && isHikaruFx(style);
-      // เสียงของท่าฮิคารุเริ่มก่อนปะทะ (ช่วงดังสุดของไฟล์ตรงจังหวะปะทะ)
-      if (hk && tPos) later(Math.max(ZOOM_IN, HIT - (HK_SFX_LEAD[style] || 0)), () => playSfx(a.byAttackSound || "attack"));
       // Zoltraak ของเฟิร์น: เสียงร่าย/ชาร์จเริ่มพร้อมวงเวท · เสียงระเบิดในไฟล์ (1.5 วิ) ตรงจังหวะปะทะ
       const fernZ = style === "fernZoltraak" || style === "fernZoltraakMax";
       if (fernZ && tPos) later(Math.max(ZOOM_IN, HIT - FERN_SFX_LEAD), () => playSfx(a.byAttackSound || "attack"));
-      // ตีซ้ำเป้าเดิมในการตีครั้งเดียว (card.repeat — ชิโร่ Kanshou & Bakuya): ฮิตละ EMIYA_REPEAT_MS หลังฮิตแรก · ตายที่ฮิตไหน = ตกรอบตอนนั้น
+      // ตีซ้ำเป้าเดิมในการตีครั้งเดียว (card.repeat — ฮุค strikeRepeat): ฮิตละ REPEAT_MS หลังฮิตแรก · ตายที่ฮิตไหน = ตกรอบตอนนั้น
       const reps = Array.isArray(a.repeat) ? a.repeat : [];
       const repKill = reps.findIndex((r) => r.kill);
       const tKill = !!a.kill || repKill >= 0;
-      const tKillAt = a.kill ? HIT : HIT + EMIYA_REPEAT_MS * (repKill + 1);
+      const tKillAt = a.kill ? HIT : HIT + REPEAT_MS * (repKill + 1);
       // เป้าตกรอบ (server เอาออกจากกระดานแล้ว) = วาดค้างไว้ถึงจังหวะปะทะ
       if (tKill && tPos && !nextPos[a.targetId] && lastPlayers[a.targetId]) {
         const t = lastPlayers[a.targetId];
@@ -299,7 +279,7 @@ export default function useStateDiffFx(ctx) {
         if (!lowQ && fromPos && autoCam.current) setCinema({ a: fromPos, b: tPos, z: 2 }); // Eos: ไม่ซูมเข้าฉากตี
         if ((melee || kzLunge) && !lowQ) later(ZOOM_IN, () => setAnimQ((q) => [...q, { kind: "lunge", id: a.byId, from: fromPos, to: tPos, hitId: a.targetId, seq: ++fxSeq.current }]));
         later(HIT, () => {
-          if ((!myth || saber) && !hk && !fernZ && !arjS) playSfx(a.byAttackSound || "attack");
+          if ((!myth || saber) && !fernZ && !arjS) playSfx(a.byAttackSound || "attack");
           // เสียงต่อท้ายเสียงตี (โซระ Fire Frame: ไฟลุก) · หลบพ้น = ไม่เล่น
           if (a.byTailSound && a.byTailSound.key && !a.dodge) later(Math.max(0, +a.byTailSound.after || 0), () => playSfx(a.byTailSound.key));
           if (style && grayChains(style) && !a.dodge) playSfx("gray_chains"); // เกรย์จงบ้าคลั่ง: โซ่ตรึงซ้อนเสียงอาวุธ
@@ -314,11 +294,9 @@ export default function useStateDiffFx(ctx) {
           const first = a.dodge ? "หลบ" : a.byDeferDmg ? null : `-${a.dmg}`;
           pushFx([
             // คาซุมะ: ฉากปะทะอยู่ใน kazumaFx แล้ว (รอยฟัน/หมัด/สายฟ้า) — ไม่ซ้อนแสงแตกเดิม
-            ...(kz && !a.dodge ? [] : [hk && !a.dodge
-              ? { kind: "hkHit", x: tPos.x, y: tPos.y, size: sizeOfP(byId[a.targetId]), tone: HK_TONE[style], hitIds: [a.targetId, ...extras.filter((e) => !e.dodge).map((e) => e.targetId)] }
-              : { kind: a.dodge ? "slash" : myth ? "mythSlash" : "burst", x: tPos.x, y: tPos.y, color: a.byColor, size: sizeOfP(byId[a.targetId]), tone: saber ? (a.byHitFx === "saberGold" ? "gold" : "red") : null }]),
+            ...(kz && !a.dodge ? [] : [{ kind: a.dodge ? "slash" : myth ? "mythSlash" : "burst", x: tPos.x, y: tPos.y, color: a.byColor, size: sizeOfP(byId[a.targetId]), tone: saber ? (a.byHitFx === "saberGold" ? "gold" : "red") : null }]),
             ...extras.flatMap((e) => [
-              ...(e.dodge ? [{ kind: "slash", x: e.at.x, y: e.at.y, color: a.byColor }] : hk ? [{ kind: "hkHit", x: e.at.x, y: e.at.y, size: sizeOfP(byId[e.targetId]), tone: HK_TONE[style] }] : kz ? [] : [{ kind: "burst", x: e.at.x, y: e.at.y, color: a.byColor }]),
+              ...(e.dodge ? [{ kind: "slash", x: e.at.x, y: e.at.y, color: a.byColor }] : kz ? [] : [{ kind: "burst", x: e.at.x, y: e.at.y, color: a.byColor }]),
               { kind: "float", x: e.at.x, y: e.at.y, text: e.dodge ? "หลบ" : `-${e.dmg}`, color: e.crit && !e.dodge ? "#ffd84a" : undefined, size: 28, z: lowQ ? 2.4 : 1.5 },
               ...(e.kill && !sideStays(e.targetId) ? [{ kind: "float", x: e.at.x, y: e.at.y - 0.6, text: "ตกรอบ", color: "#ff8f8f", size: 22, z: lowQ ? 2.4 : 1.5 }] : []),
             ]),
@@ -334,7 +312,7 @@ export default function useStateDiffFx(ctx) {
           }
         });
       }
-      if (tPos) reps.forEach((r, i) => later(HIT + EMIYA_REPEAT_MS * (i + 1), () => {
+      if (tPos) reps.forEach((r, i) => later(HIT + REPEAT_MS * (i + 1), () => {
         setShake((n) => n + 1);
         const zz = lowQ ? 2.4 : 1.5, crit = r.crit && !r.dodge;
         pushFx([
@@ -344,7 +322,7 @@ export default function useStateDiffFx(ctx) {
           ...(r.kill && !sideStays(a.targetId) ? [{ kind: "float", x: tPos.x, y: tPos.y - 0.95, text: "ตกรอบ", color: "#ff8f8f", size: 24, z: zz }] : []),
         ]);
       }));
-      let t = HIT + EMIYA_REPEAT_MS * reps.length;
+      let t = HIT + REPEAT_MS * reps.length;
       if (a.counter && fromPos) {
         t = HIT + 640;
         const c = a.counter;
@@ -443,16 +421,9 @@ export default function useStateDiffFx(ctx) {
       deathBoom(was, was.pos);
     }
     // ขยับเองนอกการเดิน/ฉากตี (น้ำวนดัน ฯลฯ) ระยะ 1–2 ช่อง = เลื่อนไปแทนการกระโดด
-    //  ถูก Strium Ray ผลัก (server แจ้งปลายทางมาก่อนทาง hikaruPush) = เลื่อนไปไกลเท่าไรก็ได้
     for (const p of state.players) {
       const before = prevPos.current[p.id], now = nextPos[p.id];
       if (!before || !now || samePos(before, now) || involved.has(p.id) || dashMoved.has(p.id) || iceSkip(p.id) || isShadowBusy(p.id) || anims.some((a) => a.id === p.id)) continue;
-      const hp = hkPushTo.current[p.id];
-      if (hp && samePos(now, hp.to)) {
-        delete hkPushTo.current[p.id];
-        anims.push({ kind: "push", id: p.id, from: before, to: now, collide: false, ms: HK_PUSH_MS, seq: ++fxSeq.current });
-        continue;
-      }
       if (Math.abs(before.x - now.x) + Math.abs(before.y - now.y) > 2) continue; // ไกลกว่านั้น = วางใหม่ (เปลี่ยนภูมิภาค/ย้อนการเดิน)
       if (p.id === state.actorId && !(state.action && state.action.moved)) continue; // กดย้อน = กลับที่เดิมทันที
       anims.push({ kind: "push", id: p.id, from: before, to: now, collide: false, seq: ++fxSeq.current });

@@ -182,7 +182,7 @@ const freeTier = (p, tier) => isSora(p) && (tier === "basic" || tier === "second
 const formAtk = (p) => (mythOn(p) ? (pveOn() ? PVE_FORM_ATK : FORM_ATK) : 0);
 const fxOut = (engine, kind, data) => engine.boardFx("soraFx", { kind, ...data });
 const tile = (t) => ({ x: t.x, y: t.y });
-// ดาเมจที่ลงจริง: เลือด + เกราะ + โล่ + เลือดชั่วคราว (แบบเดียวกับ sliver_bullet)
+// ดาเมจที่ลงจริง: เลือด + เกราะ + โล่ + เลือดชั่วคราว 
 function pool(t) {
   return (t.hp || 0) + (t.armor || 0) + (t.shield || 0) + (t.tempHp || 0);
 }

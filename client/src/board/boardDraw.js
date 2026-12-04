@@ -26,7 +26,6 @@ import { drawShopStall, shopDims, SHOP_TOP_Z } from "./shopProps";
 import { TALL_KINDS, animHeal, animSpecial, drawObstacle } from "./boardProps";
 import { themeOf } from "./regionThemes";
 import { drawFodlanAir, drawFodlanGround, fodlanItems, isFodlanTall } from "./fodlan/index";
-import { HK_FX_DUR, hikaruFx, isHikaruFx } from "./hikaruFx";
 import { KIRA_FX_DUR, isKiraFx, kiraFx } from "./kiraFx";
 import { OT_FX_DUR, isOtFx, optimusFx } from "./optimusFx";
 import { DIO_FX_DUR, dioFx, isDioFx } from "./dioFx";
@@ -35,27 +34,22 @@ import { GIO_FX_DUR, gioForeAlpha, gioRewindLayer, giornoFx, isGioFx } from "./g
 import { ARJ_FX_DUR, arjunaBoardFx, isArjFx } from "./arjunaBoardFx";
 import { ICE_FX_DUR, drawIceSpike, iceFx, iceSpikeLv, iceSpikeRise, isIceFx } from "./iceFx";
 import { SH_FX_DUR, drawIdleWings, idleWingsDepth, isShadowFx, shadowBackDepth, shadowFx } from "./shadowFx";
-import { YUNA_FX_DUR, drawYunaZones, isYunaFx, yunaFx } from "./yunaFx";
 import { GRAY_FX_DUR, drawGrayAir, drawGrayGround, grayFx, isGrayFx } from "./grayFx";
 import { GIL_FX_DUR, drawGilAir, drawGilGround, gilFx, isGilFx } from "./gilFx";
 import { GYRO_FX_DUR, gyroBallItems, gyroFx, isGyroFx } from "./gyroFx";
 import { DIEGO_FX_DUR, diegoAmbientNow, diegoFireItems, diegoFx, diegoTimeLayer, drawDiegoGround, isDiegoFx } from "./diegoFx";
-import { VAL_FX_DUR, isValentineFx, valentineDimGround, valentineDimLayer, valentineFlip, valentineFx, valentineItems, valentinePuppets } from "./valentineFx";
 import { FERN_FX_DUR, drawFernAir, fernFx, isFernFx } from "./fernFx";
 import { CELINE_FX_DUR, celineFx, celineItems, celineWallRise, drawCelineAir, drawCelineGround, drawCelineWall, isCelineFx } from "./celineFx";
 import { RYOUGI_FX_DUR, drawRyougiAir, drawRyougiGround, isRyougiFx, ryougiFx, ryougiItems } from "./ryougiFx";
-import { EMIYA_FX_DUR, drawEmiyaSky, drawEmiyaWorld, emiyaFx, emiyaItems, emiyaWorldOn, isEmiyaFx } from "./emiyaFx";
 import { FAIZ_FX_DUR, faizFx, isFaizFx } from "./faizFx";
 import { BAKE_FX_DUR, bakeFx, isBakeFx } from "./bakeFx";
 import { CLOCK_FX_DUR, isClockFx, clockFx } from "./clockFx";
 import { SHIP_FX_DUR, isShipFx, shipFx } from "./shipFx";
-import { SHINRA_FX_DUR, isShinraFx, shinraFx } from "./shinraFx";
 import { MIDORIYA_FX_DUR, isMidoriyaFx, midoriyaFx } from "./midoriyaFx";
 import { JOSHUA_FX_DUR, isJoshuaFx, joshuaFx } from "./joshuaFx";
 import { isAizenFx, aizenFx } from "./aizenFx";
 import { OBV_FX_DUR, isObvFx, oberonFx } from "./oberonFx";
 import { OPHY_FX_DUR, isOphyFx, ophyFx, ophyGroundItems } from "./ophyFx";
-import { MAGNA_FX_DUR, isMagnaFx, magnaFx, magnaChains } from "./magnaFx";
 import { CHAIKA_FX_DUR, chaikaFx, isChaikaFx } from "./chaikaFx";
 import { NARU_FX_DUR, drawNaruSight, isNaruFx, naruhodoFx } from "./naruhodoFx";
 import { DINO_FX_DUR, isDinoFx, dinoFx } from "./dinoFx";
@@ -68,7 +62,6 @@ import { ELEM_FX_DUR, isElemFx, elemFx } from "./elementFx";
 import { DIVINE_FX_DUR, divineFx, isDivineFx } from "./divineFx";
 import { LAW_FX_DUR, drawLawAir, drawLawGround, drawLawRock, isLawFx, isLawRock, lawFx, lawItems, lawRockRise, lawSliced } from "./lawFx";
 import { behindDome, clipOutDomes, drawStormAir, drawStormGround, stormWallItems } from "./sootStorm";
-import { drawYukiDim } from "./yukiFx";
 import { EOS_HEAL_AREA, drawBoardLayer, drawGroundWarp, drawShop, drawShopLabel } from "./boardBake";
 import { REDUCED, setCamera } from "./boardCamera";
 import { DEATH_BOOM_MS, SMASH_MS, STYLE_MS, burstFx, deathBoomFx, echoFx, floatText, hairFx, rockFx, slashFx, smashFx } from "./boardFxBasic";
@@ -95,8 +88,8 @@ export { SORA_T, dashDur, DARK_T, prepareDarkWave } from "./boardFxSora";
 export const FX_DUR = {
   darkWave: 3000, emote: 2600, teamPing: 3200,
   slash: 420, float: 1300, burst: 560, beam: BEAM_T.charge + BEAM_T.extend + BEAM_T.hold + BEAM_T.fade + 40, quake: 2200, grow: GROW_MS, smash: SMASH_MS,
-  mythSlash: SORA_T.slash2 + SL_LIFE + 40, soraWheel: SORA_T.wheel, soraBoom: SORA_T.boom, soraDash: SORA_T.wheel + 2000, ...SORA_FRAME_FX_DUR, deathBoom: DEATH_BOOM_MS, ...STYLE_MS, ...HK_FX_DUR, ...ICE_FX_DUR, ...SH_FX_DUR,
-  ...FAIZ_FX_DUR, ...BAKE_FX_DUR, ...CLOCK_FX_DUR, ...SHIP_FX_DUR, ...ROLAND_FX_DUR, ...KIM_FX_DUR, ...KIRA_FX_DUR, ...YUNA_FX_DUR, ...GRAY_FX_DUR, ...GYRO_FX_DUR, ...DIEGO_FX_DUR, ...VAL_FX_DUR, ...FERN_FX_DUR, ...CELINE_FX_DUR, ...RYOUGI_FX_DUR, ...EMIYA_FX_DUR, ...KAZUMA_FX_DUR, ...LAW_FX_DUR, ...DIVINE_FX_DUR, ...OT_FX_DUR, ...GIO_FX_DUR, ...ARJ_FX_DUR, ...DIO_FX_DUR, ...VG_FX_DUR, ...OTOYA_FX_DUR, ...GIL_FX_DUR, ...SHINRA_FX_DUR, ...MIDORIYA_FX_DUR, ...JOSHUA_FX_DUR, ...OPHY_FX_DUR, ...MAGNA_FX_DUR, ...NARU_FX_DUR, ...DINO_FX_DUR, ...MASTER_FX_DUR, ...ELEM_FX_DUR, ...OBV_FX_DUR,
+  mythSlash: SORA_T.slash2 + SL_LIFE + 40, soraWheel: SORA_T.wheel, soraBoom: SORA_T.boom, soraDash: SORA_T.wheel + 2000, ...SORA_FRAME_FX_DUR, deathBoom: DEATH_BOOM_MS, ...STYLE_MS, ...ICE_FX_DUR, ...SH_FX_DUR,
+  ...FAIZ_FX_DUR, ...BAKE_FX_DUR, ...CLOCK_FX_DUR, ...SHIP_FX_DUR, ...ROLAND_FX_DUR, ...KIM_FX_DUR, ...KIRA_FX_DUR, ...GRAY_FX_DUR, ...GYRO_FX_DUR, ...DIEGO_FX_DUR, ...FERN_FX_DUR, ...CELINE_FX_DUR, ...RYOUGI_FX_DUR, ...KAZUMA_FX_DUR, ...LAW_FX_DUR, ...DIVINE_FX_DUR, ...OT_FX_DUR, ...GIO_FX_DUR, ...ARJ_FX_DUR, ...DIO_FX_DUR, ...VG_FX_DUR, ...OTOYA_FX_DUR, ...GIL_FX_DUR, ...MIDORIYA_FX_DUR, ...JOSHUA_FX_DUR, ...OPHY_FX_DUR, ...NARU_FX_DUR, ...DINO_FX_DUR, ...MASTER_FX_DUR, ...ELEM_FX_DUR, ...OBV_FX_DUR,
 };
 
 
@@ -110,9 +103,7 @@ export const FX_DUR = {
 //   diego? = { oil, fire, ash, nets } ชั้นพื้นของดิเอโก้ · timeFreeze? = { by } หยุดเวลาอยู่ (diegoFx.js)
 //   celine? = { flora, kings, hold, preview } ของค้างของเซลิน (celineFx.js) · terrain "icewall" = กำแพงน้ำแข็ง (drawCelineWall)
 //   ryougi? = { units: [{ id, eyes, mind, bloom }], blood: [{ x, y, size, id }] } เรียวกิ (ryougiFx.js) · terrain "chasm" = ช่องพัง (drawRyougiGround — ไม่ใช่สิ่งกีดขวาง)
-//   emiya? = { ubw, units: [{ id, weapon }] } ชิโร่ (emiyaFx.js) — โลกแห่งดาบ (พื้นซีเปีย/ดาบปัก/เฟือง) · อาวุธที่ถือลอยข้างตัว
 //   law? = { rooms, objects, marks, hearts, armed, rocks } ของค้างของลอว์ (lawFx.js) — Room · วัตถุลอย · มาร์ก · หัวใจ · terrain "icewall" ที่อยู่ใน rocks = หนามหิน
-//   valentine? = { flags } ธงปักของวาเลนไทน์ · dimLayers? = [{ kind: "par"|"veil", k }] มุมมองของมิติ (valentineFx.js)
 //   view = มุมมองที่แสดงจริง (มีซูม/เลื่อนได้)
 //   bake = { scene, sceneFrom?, mix?, board?, fore, marks, view?, res? } — board = null → วาดชั้นกระดานสด (ระหว่างหมุน)
 //          view/res = เฟรมปกติ + ความละเอียดที่ใช้อบ (ไม่ใส่ = เท่ากับ view/dpr)
@@ -194,9 +185,6 @@ export function drawFrame(g, st, now) {
   // ผู้นำแห่งตระกูลเรียวกิ (ryougiFx.js): ช่องพัง (terrain "chasm") · กองเลือด · เนตรมณะ (มืดจาง + รอยร้าวแดง) · ส่วนบนพื้นของฉาก — ใต้ไฮไลต์
   const ry = st.ryougi || null, rFx = fx.some((e) => isRyougiFx(e.kind));
   drawRyougiGround(g, ry, info, fx, now, lowQ, { view, C });
-  // เอมิยะ ชิโร่ (emiyaFx.js): โลก Unlimited Blade Works — พื้นโทนส้มซีเปีย (ใต้ไฮไลต์)
-  const em = st.emiya || null, emWorld = emiyaWorldOn(em, fx, now);
-  if (emWorld) drawEmiyaWorld(g, em, info, fx, now, lowQ);
   // ม่านแดง (ระบำเขม่า · เคท): พื้นมืด → ม่านรอบขอบเรียงความลึกกับตัวละคร → เขม่าในอากาศ — sootStorm.js
   const storms = st.storms && st.storms.length ? st.storms : null;
   if (storms) drawStormGround(g, storms, info, now, lowQ);
@@ -208,17 +196,11 @@ export function drawFrame(g, st, now) {
   // กิลกาเมช (gilFx.js): พายุ (ฟ้ามืดแดง) · ช่องที่สายฟ้าเล็ง · แนว Enuma Elish ที่รอยิง · อาวุธที่ปักค้าง · วิมานะใต้หมาก — ใต้ไฮไลต์และตัวละคร
   const gils = st.gils && st.gils.length ? st.gils : null;
   if (gils || fx.some((e) => e.kind === "gilEnuma")) drawGilGround(g, gils, units, fx, now, lowQ, view);
-  // ยูกินับถอยหลังเกิดใหม่เป็นประตู (yukiFx.js): กระดานมืดลง ~25% — เรียกทุกเฟรมให้ค่อยๆ มืด/สว่างคืนเอง
-  drawYukiDim(g, units, view, now);
   const ferns = st.ferns && st.ferns.length ? st.ferns : null; // เฟิร์น: แสงปลายคทา (วาดหลังตัวละคร — drawFernAir)
-  // วงเพลงของยูนะ (yunaFx.js) — บนพื้น ใต้ไฮไลต์
-  if (st.songs && st.songs.length) drawYunaZones(g, st.songs, info, now, lowQ);
   // ดิเอโก้ (diegoFx.js): แอ่งน้ำมัน · พื้นไหม้ · ขี้เถ้า · ตาข่ายของเรา — ใต้ไฮไลต์ · ระหว่างหยุดเวลาทุกอย่างหยุดขยับ (amb)
   const amb = diegoAmbientNow(st.timeFreeze || null, now);
   const dGround = st.diego || null, dFx = dGround || fx.some((e) => isDiegoFx(e.kind));
   if (dFx) drawDiegoGround(g, dGround, fx, now, lowQ, amb);
-  // โลกคู่ขนาน (วาเลนไทน์): ตะเข็บบางรอบขอบกระดาน — บนพื้น ใต้ไฮไลต์
-  if (st.dimLayers && st.dimLayers.length) valentineDimGround(g, info, st.dimLayers, now, lowQ);
   // เซลิน (celineFx.js): พรมกลีบใต้พุ่มดอกไม้ · วงเถาวัลย์ทองใต้ราชาดอกไม้ — ใต้ไฮไลต์
   const cel = st.celine || null, cFx = fx.some((e) => isCelineFx(e.kind));
   if (cel) drawCelineGround(g, cel, fx, now, lowQ, units);
@@ -329,9 +311,6 @@ export function drawFrame(g, st, now) {
   if (st.ophyGround) ophyGroundItems(items, g, st.ophyGround, now, lowQ, depthOf);
   // เปลวไฟกองไฟของดิเอโก้ — เรียงความลึกกับตัวละคร
   if (dFx) diegoFireItems(items, g, dGround, fx, now, lowQ, amb);
-  // วาเลนไทน์: ธงปัก (โบกตลอด) + ผ้าในฉาก + ภาพที่จับไว้ของตัวที่หายจาก state แล้ว — เรียงความลึกกับตัวละคร
-  const vFlags = st.valentine && Array.isArray(st.valentine.flags) ? st.valentine.flags : null, vFx = fx.some((e) => isValentineFx(e.kind));
-  if (vFlags || vFx) valentineItems(items, g, vFlags, fx, now, lowQ);
   // เซลิน: พุ่มดอกไม้ (ครึ่งหลัง/หน้าตัวละคร) · กำแพงที่ค้างไว้ถึงจังหวะปะทะ · พรีวิวกำแพงตอนเลือกช่อง
   if (cel) celineItems(items, g, { ...cel, terrain: info.terrainKind }, fx, now, lowQ);
   // ลอว์: วัตถุลอย (ก้อนพื้นที่ถูกตัด) + ร่างที่ถูกตัด (มาร์ก)
@@ -340,9 +319,6 @@ export function drawFrame(g, st, now) {
   if (fd) fodlanItems(items, g, fd, info, units, now, lowQ);
   // เรียวกิ: เงาติดตาตอนพุ่ง/ตี · ใบมีดที่มือ · กลีบวนรอบตัว · ตาเรือง
   if (ry || rFx) ryougiItems(items, g, ry, units, fx, now, lowQ, (u) => drawAnyUnit(g, u, now, null));
-  // ชิโร่: ดาบปักพื้นในโลก UBW · อาวุธที่ถือลอยข้างตัว
-  if (em || emWorld) emiyaItems(items, g, em, units, fx, now, lowQ, info);
-  if (vFx) for (const pu of valentinePuppets(fx, now, lowQ)) items.push({ d: depthOf(pu.rx + 0.5 + (pu.ox || 0), pu.ry + 0.5 + (pu.oy || 0)) + 0.0005, f: () => drawAnyUnit(g, pu, now, null) });
   // ของนิ่ง (สนาม Eos): กล้องนิ่ง 2 เฟรมติด = วาดรวมลงแคนวาสเดียวแล้ววางทีเดียว (ประหยัด ~10–20ms/เฟรมตอนนิ่งที่จอ 1600×900)
   //  ใต้ตัวละครทั้งหมด → ของนิ่งที่อยู่หน้าตัวละครและทับกล่องของตัวนั้น วาดซ้ำทับอีกที (ลำดับบัง/ถูกบังยังถูก)
   //  กล้องขยับ (คีย์เปลี่ยนทุกเฟรม) = วาดสดในลำดับความลึกตามเดิม
@@ -380,7 +356,6 @@ export function drawFrame(g, st, now) {
   items.sort((a, b) => a.d - b.d);
   for (const it of items) it.f();
   if (st.otoya && st.otoya.links && st.otoya.links.length) otoyaLinks(g, st.otoya.links, units, now, lowQ); // สายโน้ตดนตรีในหัวใจ (เหนือตัวละคร)
-  if (units.some((u) => u.chain)) magnaChains(g, units, now, lowQ); // โซ่ Soul Chain ของแม็กน่า (เหนือตัวละคร · ฟ้า = Finisher รอทำงาน)
   if (storms) drawStormAir(g, storms, info, now, lowQ);
   // ป้าย "🏪 N" (เหลือ N เทิร์น) เหนือกลางร้านแต่ละร้าน
   for (const sh of shopList) {
@@ -427,16 +402,12 @@ export function drawFrame(g, st, now) {
   if (fd) drawFodlanAir(g, fd, info, units, now, lowQ, view);
   // เรียวกิหลังดับสิ้นซะ: กลีบซากุระปลิวทั่วกระดาน (ทับตัวละคร)
   if (ry) drawRyougiAir(g, ry, info, fx, now, lowQ);
-  // โลก UBW ของชิโร่: เฟืองยักษ์ + ประกายไฟ (ทับตัวละคร)
-  if (emWorld) drawEmiyaSky(g, em, info, fx, now, lowQ, view);
   // หยุดเวลา (เดอะเวิลด์): ซีเปีย + แถบสีกลับด้านที่ขอบวง → วาดดิเอโก้ (+ม้า) ซ้ำให้สีปกติ — ใต้เอฟเฟกต์ครั้งเดียว (ของที่ค้างกลางอากาศยังมีสี)
   if (st.timeFreeze || fx.some((e) => e.kind === "diegoStop" || e.kind === "diegoResume")) {
     diegoTimeLayer(g, { info, view, units, fx, freeze: st.timeFreeze || null, now, lowQ, redraw: (u) => drawAnyUnit(g, u, now, null) });
   }
   // Return to Zero ของโจรุโน่: ครอบทั้งกระดาน → โจรุโน่ + ผู้โจมตีสีปกติ
   if (fx.some((e) => e.kind === "gioRewind")) gioRewindLayer(g, { info, view, units, fx, now, lowQ, redraw: (u) => drawAnyUnit(g, u, now, null) });
-  // มุมมองของมิติ (วาเลนไทน์): มองจากหลังผ้า = ซีดลง ขอบน้ำเงินจาง ตัวเราสีปกติ (โลกคู่ขนานไม่เปลี่ยนสี)
-  if (st.dimLayers && st.dimLayers.length) valentineDimLayer(g, { view, layers: st.dimLayers, now, lowQ, units, dpr, redraw: (u) => drawAnyUnit(g, u, now, null) });
   // เอฟเฟกต์ครั้งเดียว
   let rctx = null;
   for (const e of fx) {
@@ -457,12 +428,10 @@ export function drawFrame(g, st, now) {
     else if (e.kind === "echo") echoFx(g, e, now);
     else if (e.kind === "hair") hairFx(g, e, now);
     else if (e.kind === "rock") rockFx(g, e, now);
-    else if (isHikaruFx(e.kind)) hikaruFx(g, e, now, lowQ);
     else if (isKiraFx(e.kind)) kiraFx(g, e, now, lowQ);
     else if (isOtFx(e.kind)) optimusFx(g, e, now, lowQ);
     else if (isGioFx(e.kind)) giornoFx(g, e, now, lowQ, (uu, x, y, r, a) => unitHex(g, uu, x, y, r, a));
     else if (isArjFx(e.kind)) arjunaBoardFx(g, e, now, lowQ);
-    else if (isYunaFx(e.kind)) yunaFx(g, e, now, lowQ);
     else if (isGrayFx(e.kind)) grayFx(g, e, now, lowQ, view);
     else if (isGilFx(e.kind)) gilFx(g, e, now, lowQ); // กิลกาเมช (Fake) (gilFx.js)
     else if (isGyroFx(e.kind)) gyroFx(g, e, now, lowQ, view);
@@ -473,22 +442,18 @@ export function drawFrame(g, st, now) {
     else if (isBakeFx(e.kind)) bakeFx(g, e, now, lowQ); // เค็นโซ ซุกะ (bakeFx.js)
     else if (isClockFx(e.kind)) clockFx(g, e, now); // ช่วง Clock Up ชนกัน (clockFx.js)
     else if (isShipFx(e.kind)) shipFx(g, e, now, lowQ); // ปืนใหญ่บนเรือด่าน IV (shipFx.js)
-    else if (isShinraFx(e.kind)) shinraFx(g, e, now, lowQ); // คุซาคาเบะ ชินระ (shinraFx.js)
     else if (isJoshuaFx(e.kind)) joshuaFx(g, e, now, lowQ); // โจชัว รอสฟิลด์ (joshuaFx.js)
     else if (isAizenFx(e.kind)) aizenFx(g, e, now, lowQ); // ไอเซ็น มาโคโตะ (aizenFx.js)
     else if (isObvFx(e.kind)) oberonFx(g, e, now, lowQ); // โอเบรอน (วอร์ติเกิร์น) (oberonFx.js)
     else if (isOphyFx(e.kind)) ophyFx(g, e, now, lowQ, units); // Ophy นักเล่นแร่แปรธาตุ (ophyFx.js)
     else if (isMidoriyaFx(e.kind)) midoriyaFx(g, e, now, lowQ); // มิโดริยะ อิซึคุ (midoriyaFx.js)
-    else if (isMagnaFx(e.kind)) magnaFx(g, e, now, lowQ); // แม็กน่า สวิง (magnaFx.js)
     else if (isChaikaFx(e.kind)) chaikaFx(g, e, now, lowQ); // ไจกะ ทราบัน (chaikaFx.js)
     else if (isNaruFx(e.kind)) naruhodoFx(g, e, now, lowQ); // นารุโฮโดะ ริวอิจิ (naruhodoFx.js)
     else if (isDinoFx(e.kind)) dinoFx(g, e, now, lowQ); // ดิเอโก้ อสูรกายดึกดำบรรพ์ (dinoFx.js)
     else if (isMasterFx(e.kind)) masterFx(g, e, now, lowQ); // Master (masterFx.js)
-    else if (isValentineFx(e.kind)) valentineFx(g, e, now, lowQ);
     else if (isFernFx(e.kind)) fernFx(g, e, now, lowQ);
     else if (isCelineFx(e.kind)) celineFx(g, e, now, lowQ, view);
     else if (isRyougiFx(e.kind)) ryougiFx(g, e, now, lowQ, rctx || (rctx = { view, info, units, octx, redraw: (u) => drawAnyUnit(g, u, now, null), drawShop: (x, y) => drawShop(g, x, y, C, now, night) }));
-    else if (isEmiyaFx(e.kind)) emiyaFx(g, e, now, lowQ, { info });
     else if (isKazumaFx(e.kind)) kazumaFx(g, e, now, lowQ);
     else if (isRolandFx(e.kind)) rolandFx(g, e, now, lowQ);
     else if (isKimFx(e.kind)) kimFx(g, e, now, lowQ); // Bamboo-hatted Kim
@@ -501,8 +466,6 @@ export function drawFrame(g, st, now) {
     else if (e.kind === "deathBoom") deathBoomFx(g, e, now, lowQ);
     else if (e.kind === "float") floatText(g, e.x, e.y, String(e.text == null ? "" : e.text), e.color || "#ffffff", p, e.size || 24, e.z == null ? 2.4 : e.z);
   }
-  // พาข้ามโลก (วาเลนไทน์): พื้นที่ของแนวพลิกกลับหัวแล้วตั้งตรง
-  if (vFx) valentineFlip(g, fx, now, lowQ, view, dpr);
   if (bake && bake.fore) { g.globalAlpha = gioForeAlpha(fx, now); if (g.globalAlpha > 0) blit(bake.fore); g.globalAlpha = 1; }
   setCullView(null);
   g.setTransform(1, 0, 0, 1, 0, 0);

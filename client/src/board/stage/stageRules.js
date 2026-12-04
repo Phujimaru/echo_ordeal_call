@@ -15,7 +15,6 @@ export const onBody = (p, t) => !!p && !!p.pos && !!t && Rules.covers(boxOfP(p),
 // ชั้นมิติ / ยูนิตที่ถูกเรียก (วาเลนไทน์ · GRID_PLAN §7.13): dim null = กระดานหลัก · "veil:" = หลบสายตา · "par:" = กระดานคู่ขนาน
 export const dimOf = (p) => (p && p.dim) || null;
 export const isDoubleP = (p) => !!(p && p.summon && p.summon.kind === "double");
-export const veiledP = (p) => !!(p && p.valentine && p.valentine.veil);
 // บินได้ (โล่บินได้ของบานาจ — server action.flies): เดินทะลุแบบ ghost · ไม่ขวางทางใคร
 export const fliesP = (p) => !!(p && p.flies);
 // สายจูง { x, y, r } (server action.leashOf): ช่องที่หยุดได้ต้องห่างจุดนั้นไม่เกิน r — ตัดระยะเดินที่เกิน (เก็บช่องเริ่มไว้เสมอ)

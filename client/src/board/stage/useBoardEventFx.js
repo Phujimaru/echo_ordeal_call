@@ -1,7 +1,7 @@
 // ============================================================
 //  useBoardEventFx — ส่วนของ BoardStage: เหตุการณ์ socket บนกระดาน (ชุดแรก)
-//    ลำแสง Beam Magnum · คลื่นดาบ · คลื่นมืด · ยูนะ · เกรย์ · กิลกาเมช · ออพติมัส · โจรุโน่ · โอโตยะ
-//    ธาตุ (ออร่า/ปฏิกิริยา/ระเบิด) · อรชุน · เฟิร์น · ไรโด ฮิคารุ · ขยายร่าง/พังสิ่งกีดขวาง
+//    คลื่นดาบ · คลื่นมืด · เกรย์ · กิลกาเมช · ออพติมัส · โจรุโน่ · โอโตยะ
+//    ธาตุ (ออร่า/ปฏิกิริยา/ระเบิด) · อรชุน · เฟิร์น · ขยายร่าง/พังสิ่งกีดขวาง
 //    ย้ายมาจาก BoardStage.jsx ทั้งก้อน (โค้ดเดิม · ค่าที่ใช้ส่งมาทาง ctx)
 // ============================================================
 /* eslint-disable react-hooks/exhaustive-deps, react-hooks/immutability -- โค้ดย้ายมาจาก BoardStage ทั้งก้อน:
@@ -10,9 +10,7 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 import * as Rules from "../boardRules";
 import { socket } from "../../socket";
 import { playSfx } from "../../audio";
-import { BEAM_T, DARK_T, QUAKE_T } from "../boardDraw";
-import { HK_BEAM } from "../hikaruFx";
-import { YUNA_EVENT_FX } from "../yunaFx";
+import { DARK_T, QUAKE_T } from "../boardDraw";
 import { GRAY_BEAM, GRAY_EVENT_FX } from "../grayFx";
 import { GIL_EVENT_FX, GIL_T } from "../gilFx";
 import { FERN_EVENT_FX } from "../fernFx";
@@ -26,24 +24,7 @@ import { sameSide } from "../../duo";
 import { key, samePos, sizeOfP, dimOf } from "./stageRules";
 
 export default function useBoardEventFx(ctx) {
-  const { boardRef, hitFx, hkPushTo, look, lowQ, prevPlayers, pushFx, setShake, state, timers } = ctx;
-  // ลำแสง Beam Magnum (นักบินปริศนา) — server ส่งให้ทุกคน { from, dir, len, color } · ลำแสงเริ่มช่องติด from
-  //  กล้องมุมใกล้ตามกลางแนวถ้าอยู่นอกจอ · จังหวะยิง (หลังชาร์จ) = จอสั่น/แฟลช
-  useEffect(() => {
-    const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
-    const onBeam = (b) => {
-      const v = b && DIRS[b.dir];
-      if (!v || !b.from || !Number.isFinite(b.from.x) || !Number.isFinite(b.from.y)) return;
-      pushFx([{ kind: "beam", x: b.from.x, y: b.from.y, dir: b.dir, len: b.len, color: b.color, tone: b.tone || null }]);
-      const bd = boardRef.current || {}, half = Math.ceil((Number(b.len) || 6) / 2);
-      const cl = (n, hi) => Math.max(0, Math.min(Math.max(0, (hi || 1) - 1), n));
-      look({ x: cl(b.from.x + v[0] * half, bd.cols), y: cl(b.from.y + v[1] * half, bd.rows) });
-      if (!lowQ) timers.current.push(setTimeout(() => setShake((n) => n + 1), BEAM_T.charge));
-    };
-    socket.on("beamFx", onBeam);
-    return () => socket.off("beamFx", onBeam);
-  }, [pushFx, look, lowQ]);
-
+  const { boardRef, hitFx, look, lowQ, prevPlayers, pushFx, setShake, state, timers } = ctx;
   // คลื่นดาบถล่ม (มุยมิ: ท่าไม้ตาย / ดาบสนิมระหว่างดาบสะบั้น) — { from, dir, len, width, color } · กล้องตามกลางแนว · จอสั่นตอนดาบแถวแรก/แถวท้ายปักพื้น
   useEffect(() => {
     const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
@@ -79,19 +60,6 @@ export default function useBoardEventFx(ctx) {
     };
     socket.on("darkWaveFx", onDark);
     return () => socket.off("darkWaveFx", onDark);
-  }, [pushFx, look, lowQ]);
-
-  // ยูนะ: socket "yunaFx" { kind, at, from, to, r, song, ... } → เอฟเฟกต์บนกระดาน (yunaFx.js) · เสียงมาจาก server (sfx / skillFlash)
-  useEffect(() => {
-    const onYuna = (e) => {
-      const kind = e && YUNA_EVENT_FX[e.kind];
-      if (!kind) return;
-      pushFx([{ ...e, kind, x: e.at ? e.at.x : e.to ? e.to.x : 0, y: e.at ? e.at.y : e.to ? e.to.y : 0 }]);
-      if ((e.kind === "revive" || e.kind === "idol") && e.at) look(e.at);
-      if (e.kind === "idol" && !lowQ) setShake((n) => n + 1);
-    };
-    socket.on("yunaFx", onYuna);
-    return () => socket.off("yunaFx", onYuna);
   }, [pushFx, look, lowQ]);
 
   // เกรย์: socket "grayFx" { kind: keeper | grave | reap | beam, at, ... } → เอฟเฟกต์บนกระดาน (grayFx.js) · เสียง keeper/grave/reap มาจาก server
@@ -322,34 +290,6 @@ export default function useBoardEventFx(ctx) {
     socket.on("fernFx", onFern);
     return () => socket.off("fernFx", onFern);
   }, [pushFx, look]);
-
-  // ท่าไม้ตายไรโด ฮิคารุ: { id, kind: "cross" | "ray", from, size, dir, len, width, tiles } — ชาร์จที่หน้าตัว → ลำแสงวิ่งถึงปลาย (= ดาเมจลง)
-  //  กล้องตามกลางแนว · จอสั่นตอนลำแสงปล่อย/ถึงปลาย · hikaruPush { moves: [{ id, from, to }] } = คนที่ถูกผลัก (เลื่อนตามเมื่อ state มาถึง)
-  useEffect(() => {
-    const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
-    const onBeam = (b) => {
-      const v = b && DIRS[b.dir];
-      if (!v || !b.from || !Number.isFinite(b.from.x) || !Number.isFinite(b.from.y)) return;
-      const n = Math.max(1, b.size | 0), len = Number(b.len) || 5;
-      pushFx([{ kind: b.kind === "ray" ? "hkStriumRay" : "hkCross", id: b.id, x: b.from.x, y: b.from.y, size: n, dir: b.dir, len, width: Number(b.width) || 1, tiles: Array.isArray(b.tiles) ? b.tiles : [] }]);
-      const bd = boardRef.current || {}, c = (n - 1) / 2, reach = n / 2 + len / 2;
-      const cl = (q, hi) => Math.max(0, Math.min(Math.max(0, (hi || 1) - 1), q));
-      look({ x: cl(Math.round(b.from.x + c + v[0] * reach), bd.cols), y: cl(Math.round(b.from.y + c + v[1] * reach), bd.rows) });
-      playSfx(b.kind === "ray" ? "hk_ray" : "hk_cross"); // ช่วงดังสุดของไฟล์ ≈ จังหวะลำแสงปล่อย (HK_BEAM.charge)
-      if (!lowQ) {
-        timers.current.push(setTimeout(() => setShake((k) => k + 1), HK_BEAM.charge));
-        timers.current.push(setTimeout(() => setShake((k) => k + 1), HK_BEAM.reach));
-      }
-    };
-    const onPush = (m) => {
-      for (const mv of (m && Array.isArray(m.moves) ? m.moves : [])) {
-        if (mv && mv.id != null && mv.to && Number.isFinite(mv.to.x) && Number.isFinite(mv.to.y)) hkPushTo.current[mv.id] = mv;
-      }
-    };
-    socket.on("hikaruBeam", onBeam);
-    socket.on("hikaruPush", onPush);
-    return () => { socket.off("hikaruBeam", onBeam); socket.off("hikaruPush", onPush); };
-  }, [pushFx, look, lowQ]);
 
   // ขยายร่าง (Echo): { id, from, to, at, prev, pushed, smashed } — 1 → 2 = ทะลุออกจากกรอบหกเหลี่ยม · ขั้นต่อไป = แรงกระแทกรอบตัว
   //  ของที่พังตอนขยาย = ของแตก · กล้องตามตัว · จอสั่น

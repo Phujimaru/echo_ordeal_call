@@ -330,7 +330,6 @@ function startMatch() {
   match.statsRecorded = false;
   match.kickedSides = 0;
   require("./matchStats").reset(); // สรุปผลแมตช์ (server/matchStats.js)
-  match.yukiBoom = null;
   match.arjunaUlt = null;
   match.court = null; match.holdIt = null; match.courtLog = []; // ศาลนารุโฮโดะ (server/court.js)
   match.endTurnHold = 0;
@@ -359,7 +358,6 @@ function startMatch() {
   match.originShip = null; // ปืนใหญ่บนเรือด่าน IV (server/originShip.js)
   if (Fodlan.inWorld()) Fodlan.start(); // Fodlan: ด่าน I เสมอ (สภาพอากาศเกิดเร็วสุดเทิร์น 3 — GRID_PLAN §8.5)
   else action.placeOnBoard(startArea); // กระดานภูมิภาคแรก (ปกติ I) · แจกจุดเกิด (GRID_PLAN §3)
-  CHAR_HOOKS.sliver_bullet.refresh(engine); // นักบินปริศนา: เริ่มเกมล่องหนทันที (ถ้าเข้าเงื่อนไข)
   match.shops = []; match.shopCycleRound = null; match.merchantCycle = null; // ล้างสต็อกร้านค้าเก่าค้างจากแมตช์ก่อน (placeOnBoard ยกร้านออก — ตั้งใหม่ตอนเทิร์นแรก)
   match.cutsceneQueue = [];
   match.skillBeats = [];

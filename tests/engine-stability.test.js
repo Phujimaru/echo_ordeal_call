@@ -39,7 +39,7 @@ test('CHAR_HOOKS.MODULES: ลำดับ broadcast เดิม (โอเบ�
   const ids = CHAR_HOOKS.MODULES.map((m) => m.id);
   assert.ok(ids.indexOf('oberon_summer') < ids.indexOf('muimi'));
   assert.ok(ids.indexOf('sora_otosumi') < ids.indexOf('echo'));
-  assert.ok(ids.indexOf('echo') < ids.indexOf('raido_hikaru'));
+  assert.ok(ids.indexOf('echo') < ids.indexOf('fern'));
   assert.ok(!Object.keys(CHAR_HOOKS).includes('MODULES'));
   for (const id of ids) assert.equal(CHAR_HOOKS[id].id, id);
 });
@@ -47,7 +47,7 @@ test('CHAR_HOOKS.MODULES: ลำดับ broadcast เดิม (โอเบ�
 test('ฮุค onEndTurn ที่โยน error: ตัวถัดไปยังทำงาน · จบเทิร์นต่อจนตั้งตัวจับเวลา (แมตช์ไม่ค้าง)', () => {
   setup(3);
   const ob = CHAR_HOOKS.oberon_summer;
-  const hk = CHAR_HOOKS.raido_hikaru;
+  const hk = CHAR_HOOKS.fern;
   const saved = { ob: ob.onEndTurn, hk: hk.onEndTurn };
   let hkCalled = 0;
   ob.onEndTurn = () => { throw new Error('boom'); };

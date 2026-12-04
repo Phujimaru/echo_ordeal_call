@@ -1,5 +1,5 @@
 // ตัดผลสกิล (server/sever.js — รากฐานจิตของเรียวกิ) — ฮุค severables ชุด A:
-//  muimi · oberon_summer · sliver_bullet · sora_otosumi · raido_hikaru · ice_spike · kate/emiliko · kira
+//  muimi · oberon_summer · sora_otosumi · ice_spike · kate/emiliko · kira
 //  เปิดผล → sever.latest คืนอันล่าสุด → sever.cut ปิดผล + สกิลนั้นอยู่ในสภาพหลังหมดเวลาตามปกติ · ไม่มีผล = null
 process.env.JOURNEY_START_SECONDS = '0';
 const test = require('node:test');
@@ -56,7 +56,7 @@ test.afterEach(() => {
 test('ทุกโมดูลชุด A: ฮุคถูกเรียกกับตัวละครอื่น = ไม่มีอะไรให้ตัด', () => {
   const P = setup([['A', 'muimi', 1, 5], ['B', 'dummy', 8, 5]]);
   P.A.statuses.muimiTower = 2;
-  for (const id of ['muimi', 'oberon_summer', 'sliver_bullet', 'sora_otosumi', 'raido_hikaru', 'ice_spike', 'kate', 'emiliko', 'kira']) {
+  for (const id of ['muimi', 'oberon_summer', 'sora_otosumi', 'ice_spike', 'kate', 'emiliko', 'kira']) {
     assert.equal(typeof CHAR_HOOKS[id].severables, 'function', id);
     assert.deepEqual(CHAR_HOOKS[id].severables(engine, P.B), [], `${id} กับ dummy`);
   }
@@ -108,18 +108,6 @@ test('โอเบรอน: ม่าน/ความฝันที่ใส�
   assert.equal(engine.sever.latest(engine, O), null);
 });
 
-test('นักบินปริศนา: ล่องหนตัดได้ → ปรากฏตัว 2 เทิร์นแบบถูกพบ', () => {
-  const P = setup([['S', 'sliver_bullet', 1, 5], ['B', 'dummy', 8, 5], ['C', 'dummy', 10, 5]]);
-  const S = P.S;
-  CHAR_HOOKS.sliver_bullet.refresh(engine);
-  assert.equal(S.sliver.hidden, true, 'ผู้เล่น 3 คน = ล่องหน');
-  assert.equal(latestKey(S), 'sliverStealth');
-  engine.sever.cut(engine, S);
-  assert.equal(S.sliver.hidden, false);
-  assert.equal(S.sliver.revealUntil, engine.roundNumber + 1, 'ปรากฏเทิร์นนี้ + เทิร์นหน้า');
-  assert.equal(engine.sever.latest(engine, S), null);
-});
-
 test('โซระ: ร่าง My-Th ตัด → กลับร่างโซระ เทิร์นนี้แปลงร่างอีกไม่ได้', () => {
   const P = setup([['S', 'sora_otosumi', 1, 5], ['B', 'dummy', 8, 5]]);
   const S = P.S, hook = CHAR_HOOKS.sora_otosumi;
@@ -131,34 +119,6 @@ test('โซระ: ร่าง My-Th ตัด → กลับร่างโ
   assert.equal(S.sora.myth, false);
   assert.equal(hook.canUseSkill(engine, S, 'basic'), false, 'แปลงร่างเทิร์นละ 1 ครั้ง');
   assert.equal(engine.sever.latest(engine, S), null);
-});
-
-test('ไรโด: ร่าง UltraLive ตัด → คืนร่าง + ร่างนั้นคูลดาวน์ · กิงกะตัด → จบ + คูลดาวน์กิงกะ · ตัว 1×1', () => {
-  const P = setup([['H', 'raido_hikaru', 1, 5], ['B', 'dummy', 8, 5]]);
-  const H = P.H, hook = CHAR_HOOKS.raido_hikaru;
-  const r = engine.roundNumber;
-  assert.equal(engine.sever.latest(engine, H), null);
-  cast(H, 'basic', [], { form: 'tiga' });
-  assert.equal(H.hikaru.form, 'tiga');
-  assert.equal(engine.sizeOf(H), hook.GINGA_SIZE);
-  assert.equal(engine.sever.latest(engine, H).label, 'Ultraman Tiga');
-  engine.sever.cut(engine, H);
-  assert.equal(H.hikaru.form, null);
-  assert.ok(!H.statuses.hikaruForm);
-  assert.ok(!H.statuses.accurate, 'แม่นยำของ Tiga คืน');
-  assert.equal(H.hikaru.formReady.tiga, r + 1 + hook.FORM_CD, 'ร่างนั้นคูลดาวน์');
-  assert.equal(engine.sizeOf(H), 1);
-  H.hikaru.formRound = 0;
-  cast(H, 'secondary');
-  assert.equal(H.hikaru.ginga, true);
-  assert.equal(engine.sizeOf(H), hook.GINGA_SIZE);
-  assert.equal(latestKey(H), 'hikaruGinga');
-  engine.sever.cut(engine, H);
-  assert.equal(H.hikaru.ginga, false);
-  assert.ok(!H.statuses.hikaruGinga);
-  assert.equal(H.hikaru.gingaReady, r + 1 + hook.GINGA_CD, 'กิงกะคูลดาวน์');
-  assert.equal(engine.sizeOf(H), 1);
-  assert.equal(engine.sever.latest(engine, H), null);
 });
 
 test('Ice Spike: Ice Surge ตัด → หมดทันที คูลดาวน์เดินต่อ (ฟื้นพลังไม่ถูกตัดพร้อมกัน)', () => {

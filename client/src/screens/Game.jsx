@@ -23,11 +23,8 @@ import { socket } from "../socket";
 import { StatRow, VitalExtras } from "./hud/StatRow";
 import { SkillSlot } from "./hud/SkillSlot";
 import { DioGauge, DioInterrupt, LastStandDuel } from "./hud/DioHud";
-import { ShinraEmber } from "./hud/ShinraHud";
 import { RolandEgo } from "./hud/RolandHud";
-import { YugiHand } from "./hud/YugiHud";
 import OphyPocket from "./hud/OphyPocket";
-import { MagnaHeat } from "./hud/MagnaHud";
 import NaruhodoHud, { TradePanel } from "./hud/NaruhodoHud";
 import { FreddyDoors } from "./hud/FreddyDoors";
 import { ClockUpButton, ClockDuel } from "./hud/ClockUpHud";
@@ -52,7 +49,6 @@ import { HandDock, CardFxLayer, TakeCardAsk, useHandSelection } from "./hud/Hand
 import { withCard } from "../cardPick";
 import { ELEMENTS } from "../data/elements";
 import { shopName } from "../board/shopProps";
-import HikaruForms from "./hud/HikaruForms";
 import SkillChoices from "./hud/SkillChoices";
 import DiaryBook, { DiaryCenter } from "./hud/DiaryBook";
 import { BladeRouzerSlot, EvolutionScene, BladeRouzerPanel } from "./hud/BladeRouzer";
@@ -63,7 +59,6 @@ import { rosterOf, rosterAlive, sameSide, sideAlive, unitsOfSide } from "../duo"
 import { requestAttention } from "../attention";
 import { clickSound, uiSound, playSfx, stopSfx, sfxPlayId, suspendMusic, startLoopSfx, stopLoopSfx, pauseLoopSfx, resumeLoopSfx } from "../audio";
 import BoardStage from "../board/BoardStage";
-import YukiBoom from "../board/YukiBoom";
 import ArjunaUlt from "../board/ArjunaUlt";
 import { preloadArjunaUlt } from "../board/arjunaFx";
 import * as Rules from "../board/boardRules";
@@ -276,10 +271,6 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
   const noTargetInRange = (a) => !!a && a.kind === "target" && !a.self && !!me?.pos
     && !state.players.some((p) => p.alive && p.pos && p.id !== me.id && sameDim(p)
       && (Array.isArray(a.cells) && a.cells.length ? enemyOf(p) && onCells(p, a.cells) : Rules.dist(boxOfP(p), boxOfP(me)) <= (a.range || 0)));
-  // ยูนะ: มีคนที่ขี่ได้อยู่ติดกันไหม (ตัวเล็ก 1×1 · ไม่ได้ขี่/ถูกขี่อยู่) — ไม่มี = ไม่แสดงปุ่ม "ขี่" (ผู้ใช้สั่ง 2026-10-19)
-  const rideNear = !!me?.yuna?.canRide && !!me.pos && (state.players || []).some((p) => p.alive && p.pos && p.id !== me.id && !p.ride && !p.summon && sameDim(p)
-    && (p.size || 1) <= 1 && !(state.players || []).some((o) => o.alive && o.ride === p.id)
-    && Math.abs(p.pos.x - me.pos.x) + Math.abs(p.pos.y - me.pos.y) === 1);
   // ตัวที่เหมือนกัน (summon double) = ฝ่ายกลาง: ทุกคนในชั้นเดียวกันตีได้
   const enemyOf = (p) => !!me && p.id !== me.id && sameDim(p)
     && (p.summon?.kind === "double" || (!sameSide(p, me) && !(teamMode && me.teamId && p.teamId === me.teamId)));
@@ -447,8 +438,6 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
   // ป๊อปอัปยืนยันก่อนใช้สกิล (patch UX): กดช่องสกิล -> ถามยืนยันก่อนเสมอ ค่อยเรียก skill(tier) จริงตอนกด "ใช้งาน"
   //  เก็บข้อมูลสกิล/ลำดับ/แต้มที่ใช้จริง (หลังหักส่วนลด) ไว้โชว์ในป๊อปอัป — ยกเลิกแล้วไม่มีอะไรเกิดขึ้น
   const [skillConfirm, setSkillConfirm] = useState(null); // { tier, skillData, label, useCost }
-  const [hkForms, setHkForms] = useState(false); // ไรโด ฮิคารุ: ตัวเลือกร่าง UltraLive เปิดอยู่
-  if (hkForms && !myTurn) setHkForms(false); // หมดตาเรา = ปิดตัวเลือกร่าง
   // ปุ่มสกิลแบบหลายตัวเลือก (skill.choices — เคท/เอมิลิโกะ): tier ที่ตัวเลือกเปิดอยู่ · หมดตา/สลับตัว = ปิด
   const [choiceOpen, setChoiceOpen] = useState(null); // { tier, unit }
   // เคนซากิ คาซุมะ: แผงการ์ด Blay Rouzer (ช่องสกิลรองเฉพาะตัว) · หมดตา/คืนร่าง = ปิด
@@ -517,8 +506,6 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
   }, [freddyLoop]);
   useEffect(() => () => { if (freddyLoopRef.current) stopLoopSfx(); }, []);
   const requestSkillUse = (tier, skillData, label, useCost) => {
-    // ไรโด ฮิคารุ UltraLive: เลือกร่างจากตัวเลือก 7 ปุ่ม (การเลือกร่าง = การยืนยัน)
-    if (me?.hikaru && tier === "basic" && vp.w >= 768) { clickSound(); setHkForms(true); return; }
     // อินุอิ ทาคุมิ: Faiz Phone แผงกดรหัส (เปิดกระเป๋าแล้ว)
     if (me?.inui?.opened && tier === "basic" && vp.w >= 768) { clickSound(); setPhoneOpen(true); return; }
     // เค็นโซ ซุกะ: ปืน Bake Magnum (แปลงร่าง/คืนร่าง ด้วยการเล่นปืนจริง)
@@ -589,9 +576,6 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
       //  place "list" = ช่องที่เลือกได้มาจาก server (area.tiles มุมบนซ้าย · foot = ขนาดกรอบ — กล่องของลาพลัส 2×2)
       //  place "list" + count (ลอว์: Shambles / Shamble เลือก 2 อย่าง) = เลือกครบแล้วส่ง tiles ทีเดียว
       else if (a.kind === "tile") boardPick = { kind: "tile", range: a.range || 0, place: a.place || "any", square: a.square || 0, rect: a.rect || null, band: a.band || 0, blast: a.blast || 0, ...(a.place === "list" ? { tiles: Array.isArray(a.tiles) ? a.tiles : [], foot: Math.max(1, a.foot | 0), count } : {}), label, onPick: (tile, dir, orient) => { emitSkill({ tier, ...(Array.isArray(tile) ? { tiles: tile } : { tile }), ...(dir ? { dir } : {}), ...(orient ? { orient } : {}), ...f }); done(); }, onCancel: done };
-    } else if (pickReq.kind === "ride") {
-      // ยูนะ: ขอขี่คนที่อยู่ติดกัน (server/ride.js) — เจ้าของคนนั้นต้องกดยินยอม
-      boardPick = { kind: "target", range: [1, 1], allow: (p) => p.id !== me.id && !p.ride && !p.summon && (p.size || 1) <= 1 && !(state.players || []).some((o) => o.ride === p.id), label: "ขี่", onPick: (id) => { socket.emit("rideAsk", { targetId: id }); done(); }, onCancel: done };
     } else if (pickReq.kind === "bomb") {
       // ระเบิดธาตุ (GRID_PLAN §8.7): เลือกช่องกลางในระยะเดินปกติ · กรอบ 3×3 ตามเมาส์
       const el = ELEMENTS[pickReq.el] || ELEMENTS.fire;
@@ -938,7 +922,7 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
     onClick: canSwitchTo(u) ? () => { clickSound(); emitSkill({ tier: "basic" }); } : null,
   })) : null;
   // ปุ่มหลายตัวเลือก: ตัวเลือกนี้ใช้ได้ตอนนี้ไหม (แต้ม · โควตา · มีเป้าในระยะ · ล็อก)
-  const choiceOk = (c) => !c.locked && !c.active && ((me?.skillPoints ?? 0) < 0 || (me?.skillPoints || 0) >= (c.cost || 0) || !!c.payable) && (!(c.ember > 0) || (me?.shinra?.ember || 0) >= c.ember) && (!me?.skillUsed || choiceFree(c)) && !noTargetInRange(c.area);
+  const choiceOk = (c) => !c.locked && !c.active && ((me?.skillPoints ?? 0) < 0 || (me?.skillPoints || 0) >= (c.cost || 0) || !!c.payable) && (!me?.skillUsed || choiceFree(c)) && !noTargetInRange(c.area);
   const slotOff = (tier) => {
     const s = ch?.[tier];
     if (!myTurn || (noSkill && !me?.skillLocks?.[tier]?.ignoresNoSkill) || giftLocked(tier)) return true;
@@ -1124,11 +1108,10 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
             <HudCommand
               skills={
                 <>
-                  {/* ยูกิ มุโต้: ช่องพื้นฐาน/รองย้ายไปอยู่ในมือการ์ด (YugiHand — กองเด็ค = ดรอว์ · การ์ด = เปิดใช้/ทิ้ง) */}
-                  {ch?.basic && !ch.basic.book && !me.yugi?.hand && <SkillSlot variant="hud" label="พื้นฐาน" tier="basic" skill={ch?.basic} points={me.skillPoints} rangeLabel={areaText(ch?.basic?.area)} card={strikeTier("basic")} disabled={slotOff("basic")} onUse={requestSkillUse} cooldown={giftCd("basic")} ammo={isMuimi ? me.muimiEmergencyUses : me.inui?.opened ? me.inui.ammo : undefined} />}
+                  {ch?.basic && !ch.basic.book && <SkillSlot variant="hud" label="พื้นฐาน" tier="basic" skill={ch?.basic} points={me.skillPoints} rangeLabel={areaText(ch?.basic?.area)} card={strikeTier("basic")} disabled={slotOff("basic")} onUse={requestSkillUse} cooldown={giftCd("basic")} ammo={isMuimi ? me.muimiEmergencyUses : me.inui?.opened ? me.inui.ammo : undefined} />}
                   {me.kazuma
                     ? <BladeRouzerSlot kazuma={me.kazuma} skill={ch?.secondary} disabled={slotOff("secondary")} onOpen={() => requestSkillUse("secondary", ch?.secondary, "รอง", ch?.secondary?.cost)} />
-                    : ch?.secondary && !me.yugi?.hand && <SkillSlot variant="hud" label="รอง" tier="secondary" skill={ch?.secondary} points={me.skillPoints} rangeLabel={areaText(ch?.secondary?.area)} card={strikeTier("secondary")} disabled={slotOff("secondary")} onUse={requestSkillUse} cooldown={giftCd("secondary")} ammo={me.sliver?.form === "banagher" && !me.sliver.unicornLeft ? me.sliver.ammo : undefined} />}
+                    : ch?.secondary && <SkillSlot variant="hud" label="รอง" tier="secondary" skill={ch?.secondary} points={me.skillPoints} rangeLabel={areaText(ch?.secondary?.area)} card={strikeTier("secondary")} disabled={slotOff("secondary")} onUse={requestSkillUse} cooldown={giftCd("secondary")} />}
                   {ch?.ultimate && me.chaika && <ChaikaCoffinSlot chaika={me.chaika} skill={ch.ultimate} disabled={slotOff("ultimate")} onOpen={() => requestSkillUse("ultimate", ch.ultimate, "ท่าไม้ตาย", ch.ultimate.cost)} />}
                   {ch?.ultimate && !me.chaika && <SkillSlot variant="hud" label="ท่าไม้ตาย" tier="ultimate" skill={ch?.ultimate} points={me.skillPoints} rangeLabel={areaText(ch?.ultimate?.area)} card={strikeTier("ultimate")} disabled={slotOff("ultimate")} onUse={requestSkillUse} cooldown={muimiUltCd || giftCd("ultimate")} />}
                 </>
@@ -1145,7 +1128,6 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
                   }, onCancel: () => { clickSound(); setOphyAuto(false); setPickReq(null); } }; })()
                 : { disabled: canto || !!state.action?.noStrike || !attackables.length || handEmpty, targets: attackables.length, onClick: () => { clickSound(); setAtkSignal((n) => n + 1); } }}
               shops={canto ? null : nearShops.map((sh) => ({ id: sh.id, kind: sh.kind, name: sh.name || shopName(sh.kind), onClick: () => viewShop(sh) }))}
-              ride={rideNear && !canto ? { disabled: !!state.action?.locked || !!state.rideAsk, onClick: () => { clickSound(); setPickReq({ kind: "ride" }); } } : null}
               drop={me && (state.players || []).some((p) => p.alive && p.ride === me.id) ? { onClick: () => { clickSound(); socket.emit("rideDrop"); } } : null}
               extra={[...(me?.actions || []).filter((x) => x.key !== "ophy:throw").map((x) => {
                 // tiles = เลือกช่องบนกระดานก่อน (กดซ้ำ = ยกเลิก) · ไม่มี = ส่งทันที (ม้าของไจโร/ดิเอโก้)
@@ -1209,7 +1191,7 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
         onBomb={(it, el) => { setBagOpen(false); setPickReq({ kind: "bomb", uid: it.uid, el }); }}
         onOphyWarp={(it) => { setBagOpen(false); setPickReq({ kind: "ophyWarp", uid: it.uid }); }}
       />
-      {/* ยูนะขอขี่ (server/ride.js): เจ้าของตัวที่ถูกขอกดยินยอม/ปฏิเสธ */}
+      {/* ขอขี่ (server/ride.js): เจ้าของตัวที่ถูกขอกดยินยอม/ปฏิเสธ */}
       {state.rideAsk && state.rideAsk.mine && (
         <div className="fixed inset-0 z-[60] grid place-items-center pointer-events-none">
           <div className="pointer-events-auto flex items-center gap-4 rounded-2xl border-2 bg-black/85 px-5 py-4 shadow-2xl" style={{ borderColor: state.rideAsk.fromColor || "#f0c868" }}>
@@ -1224,9 +1206,6 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
             </div>
           </div>
         </div>
-      )}
-      {hkForms && me?.hikaru && (
-        <HikaruForms hikaru={me.hikaru} onClose={() => setHkForms(false)} onPick={(form) => { setHkForms(false); emitSkill({ tier: "basic", form }); }} />
       )}
       {kzOpen && me?.kazuma && ch?.secondary?.choices && (
         <BladeRouzerPanel
@@ -1315,27 +1294,9 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
       )}
       {/* ดิโอ บรันโด: แถบ Time Meter/BloodStack · ปุ่มแทรกตา · ดวล Last Stand */}
       {me?.dio && !hudAway && <DioGauge dio={me.dio} />}
-      {/* คุซาคาเบะ ชินระ: แถบเปลวเพลง */}
-      {me?.shinra && !hudAway && <ShinraEmber shinra={me.shinra} lowQ={lowQ} />}
       {/* Bamboo-hatted Kim: Poise · เหรียญ · Mark */}
       {/* โรลันด์: แถบ EGO Page — Emotion + บัฟที่เลือกแล้ว (×ซ้อน) */}
       {me?.roland && !hudAway && <RolandEgo roland={me.roland} lowQ={lowQ} />}
-      {/* ยูกิ มุโต้: การ์ดบนมือ + เด็ค (เจ้าตัวเห็นเท่านั้น — server ส่ง hand ให้เจ้าตัว)
-          แสดงเฉพาะช่วงตาเดิน (ACTION) — ช่วงจั่วไพ่ปกติ/ลำดับเดิน/จบเกม ห้ามโผล่ทับ (ผู้ใช้ 2026-11-24) */}
-      {me?.yugi?.hand && phase === "ACTION" && !hudAway && (
-        <YugiHand
-          yugi={me.yugi}
-          basic={ch?.basic}
-          secondary={ch?.secondary}
-          isOk={choiceOk}
-          canBasic={hudMode === "turn" && !slotOff("basic")}
-          canSecondary={hudMode === "turn" && !slotOff("secondary")}
-          onUse={pickChoice}
-          lowQ={lowQ}
-        />
-      )}
-      {/* แม็กน่า สวิง: แถบ OverHeat */}
-      {me?.magna && !hudAway && <MagnaHeat magna={me.magna} lowQ={lowQ} />}
       {/* นารุโฮโดะ ริวอิจิ: แฟ้มหลักฐาน · ปุ่ม รอเดี๋ยว!!! · ตาแทรก · ข้อแก้ตัว 📍 (hud/NaruhodoHud.jsx) */}
       {state.board && (me?.naruhodo || state.holdIt) && (
         <NaruhodoHud state={state} me={me} hidden={hudAway} zoom={hudZ} emit={(e, p) => socket.emit(e, p)}
@@ -1356,8 +1317,6 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
       {vp.w >= 768 && <VergilCombo v={me?.vergil || null} live={myTurn && phase === "ACTION"} />}
       {/* อาร์มสตรอง: กดรัวซ้อนบนคลิป (state.armQte — characters/armstrong.js) */}
       <ArmstrongMash qte={state.armQte || null} players={state.players} myIds={[state.youId, state.controlId].filter(Boolean)} onMash={mashArm} />
-      {/* ยูกิ: ฉากระเบิดเกิดใหม่เป็นประตู 14 วิ (state.yukiBoom) — บนสุดเหนือ HUD/คัตซีน เล่นจนจบแม้เข้า GAMEOVER แล้ว */}
-      <YukiBoom boom={state.yukiBoom || null} phase={phase} lowQ={lowQ} />
       {/* อรชุน: ฉาก Mahapralaya 17.4 วิ (state.arjunaUlt) · server พักตาเดินให้จนจบฉาก */}
       <ArjunaUlt run={arjunaRun} lowQ={lowQ} />
     </div>

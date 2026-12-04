@@ -12,20 +12,15 @@
 //   window.__boardCloak(id, true) = วาดตัวละครนั้นแบบซ่อนตัว (เงาจาง)
 //   ?storm=1 / ปุ่ม "ระบำเขม่า" = ฉากร่าย + ม่านแดง 8×8 (เคท) · window.__kateStorm(x, y) ร่ายรอบช่อง (x, y) · window.__kateStormClear() = ม่านหาย (จาง)
 //   ปุ่ม "มองจากนอก" = ผู้ร่ายเป็นศัตรู (ตัวเรา "me" ยืนนอกม่าน → เห็นโดมเขม่าทึบ) · ปิด = เราเป็นผู้ร่าย (เห็นข้างใน) · ?stormout=1
-//   window.__boardSongs([{ kind, x, y, r }]) = วงเพลงของยูนะ (delete / smile / idol)
 //   ?gyro=1 = ไจโร เซปเปลี่ (ขี่ม้า) + ไจโรคนที่ 2 · ปุ่มเล่นเอฟเฟกต์ทุกเหตุการณ์ของ socket "gyroFx" (GyroFxDev.jsx)
 //   ?diego=1 = ดิเอโก้ แบรนโด โลกคู่ขนาน (ขี่ซิลเวอร์ บูลเล็ต) · ปุ่มเล่นเอฟเฟกต์ทุกเหตุการณ์ของ socket "diegoFx" + หยุดเวลา (DiegoFxDev.jsx)
-//   ?valentine=1 = ฟันนี่ วาเลนไทน์ (D4C) · ปุ่มเล่นเอฟเฟกต์ทุกเหตุการณ์ของ socket "valentineFx" + ธงปัก/มุมมองมิติ/คนละโลก/ตัวเหมือน (ValentineFxDev.jsx)
 //   ?celine=1 = องค์หญิงดอกไม้ เซลิน · ปุ่มเล่นเอฟเฟกต์ตีปกติ 6 อาวุธ + ทุกเหตุการณ์ของ socket "celineFx" + พุ่มดอกไม้/กำแพง/ราชาดอกไม้ (CelineFxDev.jsx)
-//   ?shinra=1 = คุซาคาเบะ ชินระ · ปุ่มเล่นเอฟเฟกต์ไฟทุกแบบ + สลับออร่า (ShinraFxDev.jsx)
 //   ?naruhodo=1 = นารุโฮโดะ ริวอิจิ · ปุ่มเล่นเอานี่ไปดู! / สืบสวน / เริ่มการไต่สวน / รอเดี๋ยว!!! + HUD จำลอง (NaruhodoFxDev.jsx)
 //   ?chaika=1 = ไจกะ ทราบัน · ปุ่มยิงกระสุน 7 แบบ / ตั้งปืน / แผงลังเพลิง / คลิป (ChaikaFxDev.jsx)
-//   ?magna=1 = แม็กน่า สวิง · ปุ่มเล่นบอลไฟ / ไม้เบสบอล / โซ่ Deathmatch / Finisher (MagnaFxDev.jsx)
 //   ?dino=1 = ดิเอโก้ อสูรกายดึกดำบรรพ์ · ปุ่มเล่นทุกท่า + คลิป + ร่างคน/ไดโนเสาร์/ม้า (DinoFxDev.jsx)
 //   ?joshua=1 = โจชัว รอสฟิลด์ · ปุ่มเล่นกรวยไฟ / พรของนกเพลิง / สวมร่างนกเพลิง / ออร่าหางนกเพลิง (JoshuaFxDev.jsx)
 //   ?midoriya=1 = มิโดริยะ อิซึคุ · ปุ่มเล่น Smash ทุกแบบ / Full Cowl / ออร่า (MidoriyaFxDev.jsx)
 //   ?sora=1 = โซระ · ปุ่มเล่นวงล้อ/ระเบิด Mouse Separade ร่างปกติและ Fire Frame (SoraFxDev.jsx)
-//   ?emiya=1 = เอมิยะ ชิโร่ · ปุ่มเล่นตีปกติ 5 อาวุธ + ทุกเหตุการณ์ของ socket "emiyaFx" + อาวุธที่ถือ/โลก UBW (EmiyaFxDev.jsx)
 //   ?kazuma=1 = เคนซากิ คาซุมะ · ปุ่มเล่นตีปกติ (ดาบ/หมัด/Blast/Slash) + พุ่ง Lightning Sonic + ทุกเหตุการณ์ของ socket "kazumaFx" (KazumaFxDev.jsx)
 //   ?otoya=1 = คุเรไน โอโตยะ · ปุ่มเล่นทุกเหตุการณ์ของ socket "otoyaFx" + สลับกลางคืนจันทร์แดง/สายดนตรี/Dark Kiva/หลุมพราง/Wake Up 2 (OtoyaFxDev.jsx)
 //   ?giorno=1 = โจรุโน่ โจวาน่า · ปุ่มเล่นทุกเหตุการณ์ของ socket "giornoFx" + ตีปกติ + สลับ Requiem/รอผลธนู/วนตาย/ต้นไม้/สะท้อน/Muda ที่ตัวหมาก (GiornoFxDev.jsx)
@@ -44,10 +39,8 @@ import { MAPS } from "./boardRules";
 import ShadowFxDev from "./ShadowFxDev"; // ?ke=1 = ปุ่มเล่นเอฟเฟกต์เคท & เอมิลิโกะ
 import GyroFxDev from "./GyroFxDev"; // ?gyro=1 = ปุ่มเล่นเอฟเฟกต์ไจโร เซปเปลี่
 import DiegoFxDev from "./DiegoFxDev"; // ?diego=1 = ปุ่มเล่นเอฟเฟกต์ดิเอโก้ แบรนโด
-import ValentineFxDev from "./ValentineFxDev"; // ?valentine=1 = ปุ่มเล่นเอฟเฟกต์ฟันนี่ วาเลนไทน์
 import FernFxDev from "./FernFxDev"; // ?fern=1 = ปุ่มเล่นเอฟเฟกต์เฟิร์น
 import CelineFxDev from "./CelineFxDev"; // ?celine=1 = ปุ่มเล่นเอฟเฟกต์เซลิน
-import EmiyaFxDev from "./EmiyaFxDev"; // ?emiya=1 = ปุ่มเล่นเอฟเฟกต์เอมิยะ ชิโร่
 import KazumaFxDev from "./KazumaFxDev"; // ?kazuma=1 = ปุ่มเล่นเอฟเฟกต์เคนซากิ คาซุมะ
 import LawFxDev from "./LawFxDev"; // ?law=1 = ปุ่มเล่นเอฟเฟกต์ทราฟาก้า ลอว์
 import DioFxDev from "./DioFxDev"; // ?dio=1 = ปุ่มเล่นเอฟเฟกต์ดิโอ บรันโด
@@ -55,15 +48,13 @@ import GiornoFxDev from "./GiornoFxDev"; // ?giorno=1 = ปุ่มเล่น
 import OtoyaFxDev from "./OtoyaFxDev"; // ?otoya=1 = ปุ่มเล่นเอฟเฟกต์คุเรไน โอโตยะ
 import ArjunaFxDev from "./ArjunaFxDev"; // ?arjuna2=1 = ปุ่มเล่นเอฟเฟกต์มหาเทพอรชุน
 import DivineFxDev from "./DivineFxDev"; // ?divine=1 = ปุ่มเล่นมนต์อสูรเทพของนกหวีดอัญเชิญ
-import ShinraFxDev from "./ShinraFxDev"; // ?shinra=1 = ปุ่มเล่นเอฟเฟกต์ไฟของคุซาคาเบะ ชินระ
 import MidoriyaFxDev from "./MidoriyaFxDev";
 import KenzoFxDev from "./KenzoFxDev";
 import OberonFxDev from "./OberonFxDev";
 import JoshuaFxDev from "./JoshuaFxDev";
 import OphyFxDev from "./OphyFxDev";
 import NaruhodoFxDev from "./NaruhodoFxDev"; // ?naruhodo=1 = ปุ่มเล่นเอฟเฟกต์ของนารุโฮโดะ ริวอิจิ
-import MagnaFxDev from "./MagnaFxDev";
-import ChaikaFxDev from "./ChaikaFxDev"; // ?chaika=1 = ไจกะ ทราบัน · กระสุน 7 แบบ + ตั้งปืน + แผงลังเพลิง + คลิป // ?magna=1 = ปุ่มเล่นเอฟเฟกต์ของแม็กน่า สวิง
+import ChaikaFxDev from "./ChaikaFxDev"; // ?chaika=1 = ไจกะ ทราบัน · กระสุน 7 แบบ + ตั้งปืน + แผงลังเพลิง + คลิป
 import DinoFxDev from "./DinoFxDev"; // ?dino=1 = ปุ่มเล่นเอฟเฟกต์ของดิเอโก้ อสูรกายดึกดำบรรพ์
 import MasterFxDev from "./MasterFxDev"; // ?master=1 = ปุ่มเล่นเอฟเฟกต์ของ Master // ?midoriya=1 = ปุ่มเล่นเอฟเฟกต์ของมิโดริยะ อิซึคุ
 import SoraFxDev from "./SoraFxDev"; // ?sora=1 = ปุ่มเล่นวงล้อ/ระเบิด Mouse Separade (ปกติ / Fire Frame)
@@ -151,10 +142,8 @@ const qInt = (name, lo, hi, def) => { const v = parseInt(Q.get(name), 10); retur
 const KE_DEV = Q.get("ke") === "1";
 const GYRO_DEV = Q.get("gyro") === "1";
 const DIEGO_DEV = Q.get("diego") === "1";
-const VAL_DEV = Q.get("valentine") === "1";
 const FERN_DEV = Q.get("fern") === "1";
 const CELINE_DEV = Q.get("celine") === "1";
-const EMIYA_DEV = Q.get("emiya") === "1";
 const KAZUMA_DEV = Q.get("kazuma") === "1";
 const LAW_DEV = Q.get("law") === "1";
 const DIVINE_DEV = Q.get("divine") === "1";
@@ -163,20 +152,18 @@ const OTOYA_DEV = Q.get("otoya") === "1";
 const DIO_DEV = Q.get("dio") === "1";
 const ARJUNA_DEV = Q.get("arjuna2") === "1";
 const SORA_DEV = Q.get("sora") === "1";
-const SHINRA_DEV = Q.get("shinra") === "1";
 const MIDORIYA_DEV = Q.get("midoriya") === "1";
 const KENZO_DEV = Q.get("kenzo") === "1"; // ?kenzo=1 = เค็นโซ ซุกะ · ปืน Bake Magnum (HUD จริง) + เอฟเฟกต์ยิง/การกัดกิน/แปลงร่าง (KenzoFxDev.jsx)
 const JOSHUA_DEV = Q.get("joshua") === "1";
 const OBERON_DEV = Q.get("oberon") === "1"; // ?oberon=1&area=90 = โอเบรอน (วอร์ติเกิร์น) · สนามกลืนกิน + เอฟเฟกต์ (OberonFxDev.jsx)
 const OPHY_DEV = Q.get("ophy") === "1"; // ?ophy=1 = Ophy · ปุ่มเล่นยิงขวด 11 ชนิด / สวนกลับ / หม้อระเบิด / ดื่ม / วาร์ป / ของตก / ไก่-นก (OphyFxDev.jsx)
-const MAGNA_DEV = Q.get("magna") === "1";
 const CHAIKA_DEV = Q.get("chaika") === "1";
 const NARU_DEV = Q.get("naruhodo") === "1";
 const DINO_DEV = Q.get("dino") === "1";
 const MASTER_DEV = Q.get("master") === "1";
 const initialUnits = () => (OBERON_DEV ? OberonFxDev.units(baseUnits()) : KE_DEV ? ShadowFxDev.units(baseUnits()) : GYRO_DEV ? GyroFxDev.units(baseUnits()) : DIEGO_DEV ? DiegoFxDev.units(baseUnits())
-  : VAL_DEV ? ValentineFxDev.units(baseUnits()) : FERN_DEV ? FernFxDev.units(baseUnits()) : CELINE_DEV ? CelineFxDev.units(baseUnits())
-  : NARU_DEV ? baseUnits().map((u) => (u.id === "me" ? { ...u, name: "นารุโฮโดะ ริวอิจิ", img: "/characters/naruhodo_ryuichi/naruhodo.webp", color: "#2c56b0" } : u)) : EMIYA_DEV ? EmiyaFxDev.units(baseUnits()) : KAZUMA_DEV ? KazumaFxDev.units(baseUnits()) : LAW_DEV ? LawFxDev.units(baseUnits()) : baseUnits());
+  : FERN_DEV ? FernFxDev.units(baseUnits()) : CELINE_DEV ? CelineFxDev.units(baseUnits())
+  : NARU_DEV ? baseUnits().map((u) => (u.id === "me" ? { ...u, name: "นารุโฮโดะ ริวอิจิ", img: "/characters/naruhodo_ryuichi/naruhodo.webp", color: "#2c56b0" } : u)) : KAZUMA_DEV ? KazumaFxDev.units(baseUnits()) : LAW_DEV ? LawFxDev.units(baseUnits()) : baseUnits());
 const baseUnits = () => [
   { id: "me", name: "มุยมิ", img: MUIMI, color: "#3B82C4", x: 2, y: 9, hp: 5, maxHp: 7, armor: 2, maxArmor: 3, tag: "18" },
   { id: "p2", name: "โอเบรอน", img: OBERON, color: "#C0392B", x: 6, y: 8, hp: 6, maxHp: 7, armor: 1, maxArmor: 3, tag: "พอ" },
@@ -325,8 +312,6 @@ export default function BoardPreview() {
   // Nautilus (?area=46–50): ทาลัสซาจำลอง (server/fodlan/thalassa.js publicInfo) · window.__ntWhale({ on, s, hp }) แก้ · เหตุการณ์ใช้ window.__eosFx([{ kind: "whale_tentacle", rows: [5], dir: 1 }])
   const [ntWhale, setNtWhale] = useState(() => ({ enabled: true, on: Q.get("whale") !== "0", s: 3, hp: 60, hpMax: 60 }));
   useEffect(() => { window.__ntWhale = (v) => setNtWhale((o) => ({ ...o, ...(v || {}) })); return () => { delete window.__ntWhale; }; }, []);
-  // ยูนะ: window.__boardSongs([{ kind: "delete"|"smile"|"idol", x, y, r }]) = วงเพลงบนพื้น (prop songs)
-  const [songsMock, setSongsMock] = useState(null);
   // ไจโร (?gyro=1): ลูกเหล็กบนพื้นจำลอง [{ owner, color, x, y, seq }] (prop gyroBalls)
   const [gyroBalls, setGyroBalls] = useState(null);
   const [ophyGround, setOphyGround] = useState(null); // Ophy (?ophy=1): วัตถุดิบที่ตก/ช่องพลังงาน
@@ -334,16 +319,11 @@ export default function BoardPreview() {
   // ดิเอโก้ (?diego=1): ชั้นพื้นจำลอง { oil, fire, ash, nets } (prop diego) · หยุดเวลา { by } (prop timeFreeze)
   const [diegoGround, setDiegoGround] = useState(null);
   const [timeFreeze, setTimeFreeze] = useState(null);
-  // วาเลนไทน์ (?valentine=1): ธงปัก [{ x, y, ownerId }] (prop valentine) · มุมมองมิติ "par"/"veil" (prop dimView)
-  const [valFlags, setValFlags] = useState([]);
-  const [dimView, setDimView] = useState(null);
   // เฟิร์น (?fern=1): แสงปลายคทาจำลอง { empowered, boost } | null → prop ferns (ตามช่องของ "me")
   const [fernGlow, setFernGlow] = useState(null);
   // เซลิน (?celine=1): พุ่มดอกไม้ [{ x, y, left, made }] → special "bloom" · กำแพง [{ x, y }] → terrain "icewall" · ราชาดอกไม้ (me)
   const [celDev, setCelDev] = useState({ flora: [], walls: [], king: false });
-  const [emDev, setEmDev] = useState({ weapon: null, ubw: false }); // ชิโร่ (?emiya=1): อาวุธที่ถือ / โลก UBW → prop emiya
   const [lawDev, setLawDev] = useState(() => LawFxDev.empty); // ลอว์ (?law=1): prop law + หนามหิน → terrain "icewall"
-  useEffect(() => { window.__boardSongs = (v) => setSongsMock(v && v.length ? v : null); return () => { delete window.__boardSongs; }; }, []);
   const iceMap0 = useMemo(() => (!iceOn ? map : {
     ...map,
     terrain: { ...map.terrain, "3,4": "icespike1", "4,4": "icespike2", "5,4": "icespike3" },
@@ -564,17 +544,13 @@ export default function BoardPreview() {
         anim={anim}
         fx={fx}
         storms={storms}
-        songs={songsMock}
         gyroBalls={gyroBalls}
         ophyGround={ophyGround}
         diego={diegoGround}
         timeFreeze={timeFreeze}
-        valentine={valFlags.length ? { flags: valFlags } : null}
-        dimView={dimView}
         ferns={fernMock}
         celine={celineMock}
         law={LAW_DEV ? lawDev : null}
-        emiya={EMIYA_DEV ? { ubw: emDev.ubw, units: emDev.weapon ? [{ id: "me", weapon: emDev.weapon }] : [] } : null}
         cinema={cinema}
         fodlan={map.area === 45 ? { ...eosFd, night } : map.area >= 46 && map.area <= 50 ? { ...eosFd, stage: map.area - 39, night, whale: ntWhale, ship: { x: 7, y: 0, w: 6, h: 2 } } : null}
         rts={map.area === 45 && Q.get("rts") === "1"}
@@ -607,25 +583,21 @@ export default function BoardPreview() {
       <KateStorm lowQ={lowQ} onCinema={setCinema} />
       {KE_DEV && <ShadowFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} map={map} />}
       {DIEGO_DEV && <DiegoFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} map={map} ground={diegoGround} setGround={setDiegoGround} freeze={timeFreeze} setFreeze={setTimeFreeze} />}
-      {VAL_DEV && <ValentineFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} map={map} flags={valFlags} setFlags={setValFlags} dimView={dimView} setDimView={setDimView} />}
       {CELINE_DEV && <CelineFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} map={iceMap} cel={celDev} setCel={setCelDev} />}
       {DIO_DEV && <DioFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} setFreeze={setTimeFreeze} />}
       {GIORNO_DEV && <GiornoFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} />}
       {OTOYA_DEV && <OtoyaFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} otoya={otoyaDev} setOtoya={setOtoyaDev} />}
       {ARJUNA_DEV && <ArjunaFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} />}
-      {EMIYA_DEV && <EmiyaFxDev units={units} pushFx={pushFx} setFocus={setFocus} map={map} em={emDev} setEm={setEmDev} />}
       {KAZUMA_DEV && <KazumaFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} setAnim={setAnim} cinema={cinema} setCinema={setCinema} />}
       {LAW_DEV && <LawFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} setAnim={setAnim} law={lawDev} setLaw={setLawDev} />}
       {DIVINE_DEV && <DivineFxDev units={units} map={map} pushFx={pushFx} setFocus={setFocus} />}
       {SORA_DEV && <SoraFxDev units={units} pushFx={pushFx} setFocus={setFocus} setShell={setSoraShell} />}
-      {SHINRA_DEV && <ShinraFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} />}
       {OPHY_DEV && <OphyFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} setGround={setOphyGround} />}
       {JOSHUA_DEV && <JoshuaFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} map={map} />}
       {KENZO_DEV && <KenzoFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} />}
       {OBERON_DEV && <OberonFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} />}
       {MIDORIYA_DEV && <MidoriyaFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} map={map} />}
       {NARU_DEV && <NaruhodoFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} />}
-      {MAGNA_DEV && <MagnaFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} />}
       {CHAIKA_DEV && <ChaikaFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} />}
       {DINO_DEV && <DinoFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} />}
       {MASTER_DEV && <MasterFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} map={map} />}

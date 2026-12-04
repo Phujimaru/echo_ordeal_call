@@ -54,7 +54,6 @@ function inBush(p) {
 }
 // ศัตรูอย่างน้อยบางคนมองไม่เห็นคนนี้อยู่ (ใช้วาดหมากโปร่งแสงให้ตัวเอง/เพื่อนร่วมทีม)
 function concealed(p) {
-  if (require("./soulChain").linked(p)) return false; // ติดโซ่ Soul Chain (แม็กน่า): ทุกคนเห็นตลอด
   return stealthed(p) || inBush(p);
 }
 // viewer มองไม่เห็น target ไหม — viewer ไม่มี (ผู้ชมนอกเกม/เทสต์) = เห็น
@@ -84,8 +83,6 @@ function hiddenFromOne(viewer, target) {
   if (combat.firstHook("blindsViewer", engine, viewer, target)) return true;
   // เผยทุกคนที่ซ่อน (ฮุค broadcast exposesAll(engine, viewer, target) → true — ไจกะ: The Locator ล่องหน/หายตัว/พุ่มหญ้า จนจบเทิร์น · ชั้นมิติยังบัง)
   if (combat.firstHook("exposesAll", engine, viewer, target)) return false;
-  // ติดโซ่ Soul Chain Deathmatch (server/soulChain.js · แม็กน่า): ทั้งคู่ถูกทุกคนมองเห็นตลอด — ล่องหน/พุ่มไม้/หมอก/ม่านไม่ซ่อน (ผู้ใช้ 2026-11-20 · ชั้นมิติยังบังตามด้านบน)
-  if (require("./soulChain").linked(target)) return false;
   // Fodlan: หมอก (ด่าน II — server/fodlan/stage2.js hides)
   if (require("./fodlan").hides(eyeOf(viewer), target)) return true;
   // ฮุคของผู้มอง trueSight(engine, viewer) → true = เห็นทะลุล่องหน/พุ่มหญ้า/ม่านแดง ช่วงนั้น (โซระ Orca Echo — เห็นคนเดียว)

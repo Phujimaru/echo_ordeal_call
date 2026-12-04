@@ -1,5 +1,5 @@
 // ลบสกิลติดตัว (noPassive · server/passiveSeal.js) — กลุ่ม c:
-//  เคนซากิ คาซุมะ · ทราฟาก้า ลอว์ · ยูกิ มาโคโตะ · รถบรรทุกเก่า · โจรุโน่ · อรชุน
+//  เคนซากิ คาซุมะ · ทราฟาก้า ลอว์ · รถบรรทุกเก่า · โจรุโน่ · อรชุน
 process.env.JOURNEY_START_SECONDS = '0';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -74,19 +74,6 @@ test('อรชุน: จุติฟื้นตอนไม่ติด = แ
   engine.instantDeath(P.A);
   assert.equal(P.A.alive, true);
   assert.equal(P.A.skillPoints, 4);
-});
-
-// ---------- ยูกิ ----------
-test('ยูกิ: มิตรภาพ — ติด noPassive ตายได้ · ไม่ติดฟื้นทันที', () => {
-  const P = setup([['Y', 'yuki_makoto', 2, 2], ['B', 'dummy', 5, 2]]);
-  P.Y.hp = 0;
-  engine.instantDeath(P.Y);
-  assert.equal(P.Y.alive, true);
-  assert.equal(P.Y.hp, 3);
-  seal(P.Y);
-  P.Y.hp = 0;
-  engine.instantDeath(P.Y);
-  assert.equal(P.Y.alive, false);
 });
 
 // ---------- รถบรรทุกเก่า ----------

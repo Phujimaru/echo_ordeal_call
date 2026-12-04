@@ -62,7 +62,7 @@ export default function App() {
     const ch = import.meta.env.DEV ? new URLSearchParams(location.search).get("autoplay") : null;
     if (!ch) return undefined;
     saveSessionToken(null); // session เก่าจาก server รอบก่อน = join แล้วโดน sessionExpired เด้งกลับ
-    const mode = new URLSearchParams(location.search).get("mode") || undefined; // ?mode=savior = นักบินปริศนาโหมดผู้กอบกู้
+    const mode = new URLSearchParams(location.search).get("mode") || undefined; // ?mode=<โหมด> = โหมดตัวละครในหน้าเลือกตัว
     const pos = Math.max(1, Math.min(6, Number(new URLSearchParams(location.search).get("pos")) || 1)); // &pos=2 = แท็บที่สอง (ทดสอบหลายคน)
     const go = () => socket.emit("join", { name: pos > 1 ? `ทดสอบ ${pos}` : "ทดสอบ", position: pos, color: pos > 1 ? "#2E9E4B" : "#3B82C4", characterId: ch, mode });
     if (socket.connected) go(); else socket.once("connect", go);
@@ -354,7 +354,7 @@ export default function App() {
   }, [fdStage, fdWeather, fdScene]);
   useEffect(() => {
     // CUTSCENE: หยุดเพลงพื้นหลัง ปล่อยให้เสียงในวีดีโอเล่น (เพลงสกิลมาหลังวีดีโอ)
-    // ร่างแปลง (Ginga/Unicorn): เพลงสกิลทับ | ช่วงต่อสู้: เพลงกลางวัน/กลางคืน | อื่นๆ: main_home
+    // ร่างแปลง: เพลงสกิลทับ | ช่วงต่อสู้: เพลงกลางวัน/กลางคืน | อื่นๆ: main_home
     const inMatch = isMatchPhase(phase);
 
     // ขอบเขตแมตช์: เริ่มเกมใหม่ / จบเกม -> รีเซ็ตตำแหน่งเพลงทั้งหมด เริ่มเพลงใหม่จากต้น

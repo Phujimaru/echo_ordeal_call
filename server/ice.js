@@ -549,7 +549,6 @@ function pushUnit(u, dir, ctx, n = 1) {
   while (steps < n) {
     const to = { x: cur.x + dir.x, y: cur.y + dir.y };
     if (!action.tileFree(to.x, to.y, u.id)) { blocked = true; break; }
-    if (require("./soulChain").clampPush(u, to.x, to.y)) break; // โซ่ Soul Chain: ถูกผลัก/ดึงไกลกว่าคู่โซ่ 4 ช่องไม่ได้ (หยุดตรงขอบโซ่)
     cur = to; steps++;
     if (Board.isIce(action.boardMap(), cur.x, cur.y)) break;
   }
@@ -628,8 +627,8 @@ function forcedSlides(moves, source = null) {
   settle();
   return ctx;
 }
-// ถูกผลัก/ดึง/ชน = นับเป็นการชน (ซุ่มโจมตีแบบ FE): ล่องหน (นักบินปริศนา) ปรากฏตัว · ซ่อนในพุ่มหญ้า = โผล่จนจบเทิร์น
-//  ผู้ใช้ตัดสิน 2026-10-14 "ถูกดัน = เผยตัว" — เรียกก่อนส่งเหตุการณ์ที่มีพิกัดของคนนั้น (growFx / hikaruPush / iceFx) ไม่งั้นพิกัดหลุดตอนยังซ่อน
+// ถูกผลัก/ดึง/ชน = นับเป็นการชน (ซุ่มโจมตีแบบ FE): ล่องหน (ฮุค onReveal "bump") · ซ่อนในพุ่มหญ้า = โผล่จนจบเทิร์น
+//  ผู้ใช้ตัดสิน 2026-10-14 "ถูกดัน = เผยตัว" — เรียกก่อนส่งเหตุการณ์ที่มีพิกัดของคนนั้น (growFx / iceFx) ไม่งั้นพิกัดหลุดตอนยังซ่อน
 function revealPushed(u) {
   if (!u || !u.alive || !Visibility.concealed(u)) return;
   if (Visibility.inBush(u)) Visibility.exposeBush(u);

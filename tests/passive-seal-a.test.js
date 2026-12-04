@@ -1,5 +1,5 @@
 // ลบสกิลติดตัว (noPassive — server/passiveSeal.js) กลุ่ม a:
-//  มุยมิ · โอเบรอน ฤดูร้อน · นักบินปริศนา · Echo · โซระ · ไรโด · เคท & เอมิลิโกะ · กิระ · ยูนะ
+//  มุยมิ · โอเบรอน ฤดูร้อน · Echo · โซระ · เคท & เอมิลิโกะ · กิระ
 process.env.JOURNEY_START_SECONDS = '0';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -75,40 +75,6 @@ test('โอเบรอน หน้าไหว้หลังหลอก: �
   assert.equal(o.gold, 1);
 });
 
-test('นักบินปริศนา ซุ่มโจมตี: ติดลบสกิลติดตัว = ศัตรูมองเห็นทันที · ต้นเทิร์นไม่ล่องหน · หมดแล้วกลับมาล่องหน', () => {
-  const P = setup([['S', 'sliver_bullet', 5, 5], ['B', 'dummy', 7, 5], ['C', 'dummy', 9, 5]]);
-  const s = P.S;
-  assert.equal(s.sliver.hidden, true);
-  assert.equal(view('B', 'S').pos, null);
-  seal(s);
-  assert.deepEqual(view('B', 'S').pos, { x: 5, y: 5 }, 'มองเห็นทันที');
-  H.sliver_bullet.refresh(engine);
-  assert.equal(s.sliver.hidden, false, 'ต้นเทิร์นไม่ล่องหน');
-  unseal(s);
-  H.sliver_bullet.refresh(engine);
-  assert.equal(s.sliver.hidden, true, 'หมดสถานะ = ล่องหนอีกครั้ง');
-});
-
-test('บานาจ NT-D ทำงาน: ติดลบสกิลติดตัว = ไม่มีพลังโจมตี/เดิน +1 ไม่หักแต้ม · New Type Paradise (ท่าไม้ตาย) ยังทำงาน', () => {
-  const P = setup([['S', 'sliver_bullet', 5, 5], ['B', 'dummy', 9, 5]]);
-  const s = P.S, sb = H.sliver_bullet;
-  s.sliver.form = 'banagher'; s.sliver.hidden = false; s.sliver.ntd = true;
-  const base = sb.mov(s) - 1;
-  seal(s);
-  assert.equal(sb.damageBonus(engine, s), 0);
-  assert.equal(sb.mov(s), base);
-  s.skillPoints = 3;
-  sb.onEndTurn(engine);
-  assert.equal(s.skillPoints, 3, 'ไม่หักแต้ม');
-  assert.equal(s.sliver.ntd, true, 'สถานะปุ่มค้างไว้');
-  s.sliver.unicorn = { until: 99, sever: 0, at: 0 };
-  assert.equal(sb.damageBonus(engine, s), 1, 'ยูนิคอร์นยังได้ผล');
-  s.sliver.unicorn = null;
-  unseal(s);
-  assert.equal(sb.damageBonus(engine, s), 1);
-  assert.equal(sb.mov(s), base + 1);
-});
-
 test('Echo ราชินีผู้อ่อนโยน: ติดลบสกิลติดตัว = ต้นเทิร์นไม่ได้อะไร', () => {
   const P = setup([['E', 'echo', 1, 5], ['B', 'muimi', 8, 5]]);
   const e = P.E;
@@ -160,31 +126,6 @@ test('โซระ เพื่อคุณหนู: ติดลบสกิ�
   assert.equal(s.sora.calm, 1);
 });
 
-test('ไรโด: ติดลบสกิลติดตัว = Strium Brace ไม่นับ · เกราะลดไม่ฟื้นพลังชีวิต · เคมูไม่ล่องหน', () => {
-  const P = setup([['H', 'raido_hikaru', 1, 8], ['B', 'dummy', 12, 2]]);
-  const h = P.H, hk = H.raido_hikaru, s = h.hikaru;
-  s.ginga = true; h.statuses.hikaruGinga = 99; h.boardSize = 3;
-  seal(h);
-  hk.onEndTurn(engine);
-  assert.equal(s.brace, 0);
-  unseal(h);
-  hk.onEndTurn(engine);
-  assert.equal(s.brace, 1);
-  s.ginga = false; delete h.statuses.hikaruGinga; h.boardSize = 1;
-  s.form = 'thunder'; h.statuses.hikaruForm = 3; h.hp = 2;
-  seal(h);
-  hk.onArmorLost(engine, h);
-  assert.equal(h.hp, 2);
-  unseal(h);
-  hk.onArmorLost(engine, h);
-  assert.equal(h.hp, 3);
-  s.form = 'kemur'; s.hidden = true;
-  seal(h);
-  assert.equal(hk.stealthed(h), false);
-  unseal(h);
-  assert.equal(hk.stealthed(h), true);
-});
-
 test('เคท & เอมิลิโกะ: ติดลบสกิลติดตัว = ไม่เดินเพิ่มในม่าน · ไม่มืดบอดจากม่าน · เอมิลิโกะไม่เดินต่อ · ฟื้นแต้ม 1', () => {
   const E = 'K~duo';
   const P = setup([['K', 'kate', 4, 4], [E, null, 4, 3], ['B', 'dummy', 5, 4], ['C', 'dummy', 12, 12]]);
@@ -227,26 +168,3 @@ test('กิระ บดขยี้ส่วนเกิน: ติดลบ�
   assert.equal(ki.attackLane(k), true);
 });
 
-test('ยูนะ เสียงอันไพเราะ: ติดลบสกิลติดตัว = ขอขี่ไม่ได้ · คนตายระหว่างนั้นไม่ทิ้งศพ (ศพเดิมยังอยู่) · ตายไม่ฟื้นเอง', () => {
-  const P = setup([['Y', 'yuna', 3, 7], ['A', 'dummy', 5, 7], ['B', 'dummy', 6, 8], ['C', 'dummy', 9, 9]]);
-  const y = P.Y;
-  assert.equal(H.yuna.canRide(engine, y), true);
-  kill(P.A);
-  assert.deepEqual(P.A.corpse, { x: 5, y: 7 });
-  seal(y);
-  assert.equal(H.yuna.canRide(engine, y), false);
-  kill(P.B);
-  assert.equal(P.B.corpse || null, null, 'ไม่ทิ้งศพ');
-  assert.deepEqual(P.A.corpse, { x: 5, y: 7 }, 'ศพเดิมยังอยู่');
-  assert.equal(engine.corpseKept(P.A), true);
-  kill(y);
-  assert.equal(y.alive, false, 'ไม่ฟื้นตัวเอง');
-  assert.equal(y.yuna.blessUsed, false);
-});
-
-test('ยูนะ (คุม): ไม่ติดสถานะ = ตายแล้วคำอวยพรสุดท้ายฟื้นตัวเอง', () => {
-  const P = setup([['Y', 'yuna', 3, 7], ['A', 'dummy', 5, 7], ['B', 'dummy', 6, 8]]);
-  kill(P.Y);
-  assert.equal(P.Y.alive, true);
-  assert.equal(P.Y.yuna.blessUsed, true);
-});

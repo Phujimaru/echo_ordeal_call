@@ -176,15 +176,10 @@ test('ติดตัวติดมา: โซระ ร่าง My-Th คร�
   assert.equal(engine.attackPowerAgainst(E, P.B), 0, 'ลอว์: พลังโจมตี 0');
 });
 
-test('ติดตัวติดมา: ยูกิ มาโคโตะ มิตรภาพ (ไม่ตาย) · กิลกาเมช กระเป๋า 50 ช่อง · เฟิร์น Energy ไม่ฟื้นเอง', () => {
+test('ติดตัวติดมา: กิลกาเมช กระเป๋า 50 ช่อง · เฟิร์น Energy ไม่ฟื้นเอง', () => {
   const P = setup([['E', 'echo', 1, 5], ['B', 'muimi', 8, 5]]);
   const E = P.E;
   actAs(E);
-  engine.useSkill('E', 'basic', [], { form: 'yuki_makoto' });
-  engine.withEffectSource(P.B, () => { E.hp = 0; engine.instantDeath(E); });
-  assert.equal(E.alive, true, 'มิตรภาพ: ไม่ตาย');
-  echo.revert(engine, E);
-  E.echoQ.readyAt = 0; E.skillUsedRound = false;
   engine.useSkill('E', 'basic', [], { form: 'gilgamesh_fake' });
   assert.equal(shop.bagSlotsOf(E), 50, 'Gate of Babylon: กระเป๋า 50');
   echo.revert(engine, E);

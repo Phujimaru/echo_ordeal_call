@@ -92,14 +92,9 @@ const STATUS_INFO = {
   obvScythe:     { icon: "⚰️", label: "เคียวยมทูต", cls: "bg-red-950 text-white", desc: "ตีปกติดูดแต้มสกิล · ไร้ทางเยียวยา · ผนึกพลังงาน" },
   dinoVirus:     { icon: "🦠", label: "ไวรัสบรรพกาล", cls: "bg-lime-700 text-white", desc: "ครบ 3 = ถูกควบคุมร่างได้ · ไม่ได้รับเพิ่ม 3 เทิร์นจะลดลง 1" },
   diegoNet:      { icon: "🕸️", label: "ติดตาข่าย", cls: "bg-stone-500 text-white", desc: "โดนไม้ขีดไฟหรือแรงระเบิดน้ำมันจะติดลุกไหม้ 3 แทน 1" },
-  yunaBless:     { icon: "🕊️", label: "คำอวยพรสุดท้าย", cls: "bg-amber-200 text-gray-900", desc: "พลังโจมตีเพิ่ม 1" },
-  yunaNoRide:    { icon: "🚫", label: "ขี่ไม่ได้", cls: "bg-white/20", desc: "ขี่ผู้เล่นอื่นไม่ได้" },
-  // ไรโด ฮิคารุ
-  hikaruGinga:   { icon: "✨", label: "Ultraman Ginga", cls: "bg-sky-500 text-gray-900", desc: "ตัวใหญ่ขนาด 3×3 เดินได้ 3 ช่องและพังสิ่งกีดขวาง ตีปกติแรงขึ้น 1 โดนศัตรูทุกคนที่ติดด้านนั้น และใช้ท่าไม้ตายลำแสงได้" },
   // องค์หญิงดอกไม้ เซลิน
   celineKing:    { icon: "👑", label: "ราชาดอกไม้", cls: "bg-amber-300 text-gray-900", desc: "เดินบนช่องดอกไม้ไม่เสียก้าว อัตราคริติคอลเพิ่ม 50% คริติคอลแรงสามเท่า และต้นเทิร์นได้แต้มสกิล 1" },
   // ผู้นำแห่งตระกูลเรียวกิ (เทิร์นที่เหลือ)
-  emiyaUbw:       { icon: "⚔️", label: "Unlimited Blade Works", cls: "bg-orange-300 text-gray-900", desc: "ต้นเทิร์นได้แต้มสกิล 1 คูลดาวน์สกิลรองลดเพิ่มทุกเทิร์น Trace On ไม่มีคูลดาวน์ และระยะเดินเพิ่ม 1" },
   ryougiMind:     { icon: "🗡️", label: "รากฐานจิต", cls: "bg-slate-200 text-gray-900", desc: "การโจมตีครั้งถัดไป ศัตรูที่โดนถูกลบบัฟล่าสุด 1 อย่างและถูกปิดผลสกิลที่ทำงานอยู่อันล่าสุด 1 อย่าง ใช้ได้ครั้งเดียว" },
   ryougiBloom:    { icon: "🌸", label: "ดับสิ้นซะ", cls: "bg-pink-300 text-gray-900", desc: "พลังโจมตีเพิ่ม 1" },
   // โรลันด์ (เทิร์นที่เหลือ · เศษน้ำแข็ง = จำนวนชิ้น)
@@ -125,7 +120,7 @@ const STATUS_INFO = {
 export function statusEntries(p, full) {
   const out = [];
   for (const [k, v] of Object.entries(p.statuses || {})) {
-    if (!(v > 0) || k === "hikaruForm") continue; // ร่าง UltraLive โชว์ชื่อร่างแทน (บล็อกฮิคารุด้านล่าง)
+    if (!(v > 0)) continue;
     const info = STATUS_INFO[k] || { icon: "✦", label: k, cls: "bg-white/20", desc: "" };
     const amt = (p.statusAmt || {})[k] || 0; // จำนวน (amount) ของบัฟ/ดีบัฟพื้นฐาน (patch 2.0.8)
     out.push({ key: k, v, amt, ...info });
@@ -172,16 +167,6 @@ export function statusEntries(p, full) {
     if (g.shotCd > 0) out.push({ key: "gioShotCd", v: g.shotCd, turns: true, icon: "🔫", label: "⏳", cls: "bg-white/20", desc: "รอให้ครบเทิร์นจึงยิงกระสุนแห่งชีวิตได้อีก" });
     if (g.reflectCd > 0) out.push({ key: "gioReflectCd", v: g.reflectCd, turns: true, icon: "🐞", label: "⏳", cls: "bg-white/20", desc: "รอให้ครบเทิร์นจึงใช้ต้นตอแห่งชีวิตได้อีก" });
     if (g.treeCd > 0) out.push({ key: "gioTreeCd", v: g.treeCd, turns: true, icon: "🌳", label: "⏳", cls: "bg-white/20", desc: "รอให้ครบเทิร์นจึงใช้จงกำเนิดใหม่ได้อีก" });
-  }
-  // ยูนะ: เพลงที่เปิด · ยูนะ ไอดอล (เทิร์นที่เหลือ) · คูลดาวน์ · เงาของเสียง (รอ/ทำงาน)
-  if (p.yuna) {
-    const y = p.yuna;
-    if (y.idol > 0) out.push({ key: "yunaIdol", v: y.idol, turns: true, icon: "🔥", label: "ยูนะ ไอดอล", cls: "bg-fuchsia-500 text-white", desc: "พวกเราในวงพลังโจมตีเพิ่ม 1 ยูนะเพิ่ม 2 ทุกคนแม่นยำ ระยะตีเท่าระยะเดิน และจบเทิร์นฟื้นแต้มสกิล 1" });
-    else if (y.song === "delete") out.push({ key: "yunaSong", v: 1, icon: "🎵", label: "Delete", cls: "bg-rose-700 text-white", desc: "ศัตรูในวงรับความเสียหายเพิ่ม 1 ทุกแบบ พวกเราในวงฟื้นแต้มสกิล 1 ตอนจบเทิร์น แลกกับแต้มสกิลของยูนะ 2" });
-    else if (y.song === "smile") out.push({ key: "yunaSong", v: 1, icon: "🎵", label: "Smile for You", cls: "bg-pink-300 text-gray-900", desc: "พวกเราในวงรับความเสียหายลดลง 1 ทุกแบบ และฟื้นพลังชีวิต 1 ตอนจบเทิร์น แลกกับแต้มสกิลของยูนะ 2" });
-    if (y.ultCd > 0) out.push({ key: "yunaUltCd", v: y.ultCd, turns: true, icon: "⏳", label: "ร้อนแรงดังไฟ", cls: "bg-white/20", desc: "รอให้ครบเทิร์นจึงใช้ท่าไม้ตายได้อีก" });
-    if (y.vanish) out.push({ key: "yunaVanish", v: 1, icon: "🌫️", label: "เงาของเสียง", cls: "bg-violet-700 text-white", desc: "หายตัว ศัตรูมองไม่เห็นและเล็งไม่ได้ ไม่โดนความเสียหายและดีบัฟจากคนอื่น วงเพลงหยุดทำงาน" });
-    else if (y.vanishNext) out.push({ key: "yunaVanishNext", v: 1, icon: "🌫️", label: "เงาของเสียง", cls: "bg-violet-300 text-gray-900", desc: "เทิร์นหน้าหายตัวทั้งเทิร์น ระหว่างรอใช้ท่าไม้ตายและขี่ผู้เล่นอื่นไม่ได้" });
   }
   // เกรย์: ศพที่เก็บ (พลังโจมตี) · จงบ้าคลั่ง · ชาร์จรองโกมิเนียต (เทิร์นที่เหลือก่อนยิง) · คูลดาวน์
   if (p.gray) {
@@ -243,17 +228,6 @@ export function statusEntries(p, full) {
     if (d.form !== "dino" && d.swarmCd > 0) out.push({ key: "dinoSwarmCd", v: d.swarmCd, turns: true, icon: "⏳", label: "ฉันจะฆ่าแก", cls: "bg-white/20", desc: "ฉันจะฆ่าแก" });
     if (d.form === "dino" && d.stompCd > 0) out.push({ key: "dinoStompCd", v: d.stompCd, turns: true, icon: "⏳", label: "ย่ำกระหม่อม", cls: "bg-white/20", desc: "ย่ำกระหม่อม" });
   }
-  // ฟันนี่ วาเลนไทน์: กระสุน (รีโหลด) · หลบสายตา (เทิร์นที่เหลือ / คูลดาวน์) · กระดานคู่ขนานเปิดอยู่ (ตัวเลข/ไอคอนเท่านั้น)
-  //  คูลดาวน์ท่าไม้ตายแต่ละแบบอยู่บนการ์ดตัวเลือก (locked + left จาก server)
-  if (p.valentine && p.valentine.ammo != null) {
-    const v = p.valentine;
-    if (v.ammo > 0) out.push({ key: "valAmmo", v: 1, icon: "🔫", label: `${v.ammo}/${v.ammoMax || 3}`, cls: "bg-pink-800 text-white", desc: "นัดละความเสียหาย 1 ใส่ศัตรูคนแรกในแนว 5 ช่อง หมดแล้วต้องรีโหลด 5 เทิร์น" });
-    else if (v.reloadCd > 0) out.push({ key: "valReload", v: v.reloadCd, turns: true, icon: "🔫", label: "⏳", cls: "bg-white/20", desc: "รอให้ครบเทิร์นจึงได้กระสุนเต็ม 3 นัดตอนต้นเทิร์น" });
-    if (v.veil) out.push({ key: "valVeil", v: Math.max(1, v.veil.left || 0), turns: true, icon: "🚩", label: "หลบสายตา", cls: "bg-pink-300 text-gray-900", desc: "ล่องหน เดินทะลุทุกอย่าง ไม่มีใครแตะต้องได้ จบเทิร์นได้แต้มสกิล 1 ตีปกติและยิงปืนไม่ได้" });
-    else if (v.veilCd > 0) out.push({ key: "valVeilCd", v: v.veilCd, turns: true, icon: "⏳", label: "หลบสายตา", cls: "bg-white/20", desc: "รอให้ครบเทิร์นจึงใช้สกิลพื้นฐานได้อีก" });
-  }
-  // อยู่ในกระดานคู่ขนาน (ชั้นมิติ "par:" — ท่าไม้ตายของวาเลนไทน์): ทุกคนในมิติเห็นป้ายนี้ (หน้าตากระดานเหมือนปกติ — ผู้ใช้ 2026-10-21)
-  if (typeof p.dim === "string" && p.dim.startsWith("par:")) out.push({ key: "valParallel", v: 1, icon: "🌐", label: "กระดานคู่ขนาน", cls: "bg-cyan-200 text-gray-900", desc: "มองเห็นและโจมตีได้แค่คนในกระดานเดียวกัน ตัวที่เหมือนกันชนแล้วเสียหาย 4 เกราะรับก่อน ชนหรือถูกทำลายแล้วกลับกระดานหลัก" });
   // เฟิร์น: ซ่อนเร้นมานา (อยู่ในโหมด/คูลดาวน์) · เพิ่มระยะ (รอตีครั้งถัดไป) · นับ Zoltraak n/need (ครบ = ครั้งเสริมพลังพร้อม) · ผู้เชี่ยวชาญเวทมนต์พื้นฐาน คูลดาวน์การกัน (ตัวเลข/ไอคอนเท่านั้น)
   if (p.fern) {
     const f = p.fern;
@@ -265,23 +239,6 @@ export function statusEntries(p, full) {
     if (f.shieldCd > 0) out.push({ key: "fernShieldCd", v: f.shieldCd, turns: true, icon: "🛡️", label: "ผู้เชี่ยวชาญเวทมนต์พื้นฐาน", cls: "bg-white/20", desc: "รอให้ครบเทิร์นจึงกันการโจมตีได้อีก" });
     else if (f.shieldCd != null) out.push({ key: "fernShield", v: 1, icon: "🛡️", label: f.eos ? `ผู้เชี่ยวชาญเวทมนต์พื้นฐาน ${f.shieldLeft}` : "ผู้เชี่ยวชาญเวทมนต์พื้นฐาน", cls: "bg-cyan-300 text-gray-900", desc: f.eos ? `การโจมตีของศัตรูอีก ${f.shieldLeft} ครั้งถูกกันทั้งหมด ความเสียหายเป็น 0` : "การโจมตีครั้งถัดไปของศัตรูถูกกันทั้งหมด ความเสียหายเป็น 0" });
   }
-  // คุซาคาเบะ ชินระ: ฉันนี่แหละฮีโร่ · อุ่นเครื่องพอแล้ว · มอดไหม้จากภายใน (เทิร์นที่เหลือ) · คูลดาวน์ลาทัม — เปลวเพลงอยู่ในแถบ ShinraEmber
-  if (p.shinra) {
-    const s = p.shinra;
-    if (s.hero > 0) out.push({ key: "shinraHero", v: s.hero, turns: true, icon: "👟", label: "ฉันนี่แหละฮีโร่", cls: "bg-orange-400 text-gray-900", desc: "ระยะเดิน +2 · ใช้สกิลหรือไอเทมแล้วยังเดินต่อได้" });
-    if (s.warm > 0) out.push({ key: "shinraWarm", v: s.warm, turns: true, icon: "🔥", label: "อุ่นเครื่องพอแล้ว", cls: "bg-red-600 text-white", desc: "เปลวเพลงสูงสุด 8 · ฟื้นเปลวเพลง +2/เทิร์น · ตีปกติติดลุกไหม้ 2" });
-    if (s.smolder > 0) out.push({ key: "shinraSmolder", v: s.smolder, turns: true, icon: "💥", label: "มอดไหม้จากภายใน", cls: "bg-amber-300 text-gray-900", desc: "ตีปกติระเบิดลุกไหม้บนตัวเป้าเป็นความเสียหาย" });
-    if (s.latomCd > 0) out.push({ key: "shinraLatomCd", v: s.latomCd, turns: true, icon: "⏳", label: "ลาทัม", cls: "bg-white/20", desc: "รอให้ครบเทิร์นจึงใช้ลาทัมได้" });
-  }
-  // แม็กน่า สวิง: OverHeat n/8 · บอลไฟ n/3 · Fire Knuckle / Fire Boost (เทิร์นที่เหลือ) · โซ่ (เทิร์นที่เหลือ / Finisher รอทำงาน)
-  if (p.magna) {
-    const m = p.magna;
-    out.push({ key: "magnaHeat", v: 1, icon: "🔥", label: `OverHeat ${m.heat | 0}/8`, cls: m.heat >= 8 ? "bg-red-600 text-white" : m.heat >= 5 ? "bg-orange-400 text-gray-900" : m.heat >= 3 ? "bg-amber-300 text-gray-900" : "bg-white/20", desc: "3+ ระยะตี +1 · 5+ สร้างความเสียหายมีโอกาส 20% ลุกไหม้ 1 (ติดโซ่ 40%) · 8 ความเสียหายที่ได้รับ −1" });
-    if (m.balls > 0) out.push({ key: "magnaBalls", v: 1, icon: "☄️", label: `บอลไฟ ${m.balls}/3`, cls: "bg-orange-300 text-gray-900", desc: "ใช้ตีด้วย Baseball bat และปา Soul Chain Deathmatch" });
-    if (m.knuckle > 0) out.push({ key: "magnaKnuckle", v: m.knuckle, turns: true, icon: "👊", label: "Fire Knuckle", cls: "bg-orange-500 text-white", desc: "ตีปกติติดลุกไหม้ 1" });
-    if (m.boost > 0) out.push({ key: "magnaBoost", v: m.boost, turns: true, icon: "💨", label: "Fire Boost", cls: "bg-red-500 text-white", desc: "ตีปกติได้ 2 ครั้งต่อตาเดิน · หลบหลีก 35%" });
-  }
-  if (p.soulChain) out.push({ key: "soulChain", v: p.magna && p.magna.chain > 0 ? p.magna.chain : 1, turns: !!(p.magna && p.magna.chain > 0), icon: "⛓️", label: p.magna && p.magna.armed ? "Soul Chain Finisher" : "Soul Chain Deathmatch", cls: p.magna && p.magna.armed ? "bg-sky-400 text-gray-900" : "bg-orange-600 text-white", desc: "แชร์แต้มสกิล · ห่างกันไม่เกิน 4 ช่อง · ใช้สกิลเคลื่อนที่ไม่ได้ · โจมตีและได้รับผลได้แค่จากกันเอง" });
   // นารุโฮโดะ ริวอิจิ: แฟ้มหลักฐาน n/5 · คูลดาวน์ รอเดี๋ยว!!! · ห้ามเดินตาหน้า (ข้อมูลเต็มเฉพาะเจ้าของ — คนอื่นได้แค่ holdReady)
   if (p.naruhodo && Array.isArray(p.naruhodo.evidence)) {
     const n = p.naruhodo;
@@ -295,22 +252,6 @@ export function statusEntries(p, full) {
     if (r.eyesCd > 0) out.push({ key: "ryougiEyesCd", v: r.eyesCd, turns: true, icon: "⏳", label: "เนตรมณะ", cls: "bg-white/20", desc: "รอให้ครบเทิร์นจึงใช้เนตรมณะได้อีก" });
     if (r.mendCd > 0) out.push({ key: "ryougiMendCd", v: r.mendCd, turns: true, icon: "⏳", label: "เยียวยา", cls: "bg-white/20", desc: "รอให้ครบเทิร์นจึงใช้เยียวยาได้อีก" });
     if (r.ultCd > 0) out.push({ key: "ryougiUltCd", v: r.ultCd, turns: true, icon: "⏳", label: "ดับสิ้นซะ", cls: "bg-white/20", desc: "รอให้ครบเทิร์นจึงใช้ท่าไม้ตายได้อีก" });
-  }
-  // เอมิยะ ชิโร่: อาวุธที่ถือ (เทิร์น/ครั้งที่เหลือ) · คูลดาวน์ Trace On / สกิลรอง / UBW · Avalon — UBW เป็นสถานะ emiyaUbw
-  if (p.emiya) {
-    const e = p.emiya;
-    const W = {
-      kb: ["⚔️", "Kanshou & Bakuya", "ตีปกติ 1 ครั้งฟัน 2 ฮิต อัตราคริติคอลเพิ่ม 20% · ระหว่าง Unlimited Blade Works ตีโดนติดเลือดไหล 1 เทิร์น"],
-      hrunting: ["🏹", "Hrunting & Caladbolg II", "ตีได้ไกล 1 ถึง 4 ช่อง ระยะเดินลด 1 · ระหว่าง Unlimited Blade Works ไม่ลดระยะเดิน พลังโจมตีเพิ่ม 1"],
-      rule: ["🗡️", "Rule Breaker", "ตีโดนแล้วเป้าใช้สกิลไม่ได้จนจบตาเดินถัดไป และติดผนึกพลังงาน 2 เทิร์น · ระหว่าง Unlimited Blade Works ลบสกิลติดตัวของเป้า 2 เทิร์น"],
-      nine: ["🪨", "Nine Lives Blade Works", "พลังโจมตีเพิ่ม 1 ตีโดนศัตรูทุกคนในกรอบ 2×3 ทางทิศของเป้า · ระหว่าง Unlimited Blade Works ผลักทุกคนที่โดน 2 ช่อง"],
-      excalibur: ["✨", "Excalibur", "พลังโจมตีเพิ่ม 1 ตีแนว 3 ช่องโดนทุกคน ตีโดนแล้วติดเปราะบาง 2 เทิร์น"],
-    }[e.weapon];
-    if (W) out.push({ key: "emiyaWeapon", v: e.weaponTurns || 1, turns: true, icon: W[0], label: e.usesLeft == null ? W[1] : `${W[1]} ×${e.usesLeft}`, cls: e.weapon === "excalibur" ? "bg-amber-300 text-gray-900" : "bg-sky-200 text-gray-900", desc: W[2] });
-    if (e.traceCd > 0) out.push({ key: "emiyaTraceCd", v: e.traceCd, turns: true, icon: "⏳", label: "Trace On", cls: "bg-white/20", desc: "รอให้ครบเทิร์นจึงใช้ Trace On ได้อีก" });
-    if (e.wsCd > 0) out.push({ key: "emiyaWsCd", v: e.wsCd, turns: true, icon: "⏳", label: "Weapon Skill", cls: "bg-white/20", desc: "รอให้ครบเทิร์นจึงใช้สกิลรองได้อีก" });
-    if (e.ultCd > 0) out.push({ key: "emiyaUltCd", v: e.ultCd, turns: true, icon: "⏳", label: "Unlimited Blade Works", cls: "bg-white/20", desc: "รอให้ครบเทิร์นจึงใช้ท่าไม้ตายได้อีก" });
-    if (e.avalonCd > 0) out.push({ key: "emiyaAvalonCd", v: e.avalonCd, turns: true, icon: "🛡️", label: "Avalon", cls: "bg-white/20", desc: "รอให้ครบเทิร์นจึงฟื้นพลังชีวิตจาก Avalon ได้อีก" });
   }
   // โรลันด์: Emotion · Furioso charge · หลบหลีกจาก Crystal Atelier
   if (p.roland) {
@@ -380,23 +321,12 @@ export function statusEntries(p, full) {
     if (c.swapCd > 0) out.push({ key: "celineSwapCd", v: c.swapCd, turns: true, icon: "🔁", label: "⏳", cls: "bg-white/20", desc: "รอให้ครบเทิร์นจึงใช้คฑาแห่งการเคลื่อนย้ายได้อีก" });
     if (c.inBloom) out.push({ key: "celineTea", v: 1, icon: "🍵", label: c.teaNeed ? `${c.tea || 0}/${c.teaNeed}` : "เวลาน้ำชา", cls: "bg-lime-300 text-gray-900", desc: "ต้นเทิร์นยืนในพุ่มติดกันครบ 2 เทิร์น ฟื้นพลังชีวิต 1 แล้วนับใหม่ ระหว่างอยู่ในพุ่มอัตราคริติคอลเพิ่ม 20%" });
   }
-  // ไรโด ฮิคารุ: ร่าง UltraLive (นับเทิร์นที่เหลือ) · สโตเรี่ยม · Strium Brace · หมอกเคมู · คูลดาวน์
-  if (p.hikaru) {
-    const h = p.hikaru;
-    if (h.form) out.push({ key: "hikaruForm", v: h.formLeft || 1, icon: "🔆", label: h.formName, cls: "bg-amber-300 text-gray-900", desc: "เกราะสูงสุดเพิ่ม 2 เกราะลดลงทุก 1 ฟื้นพลังชีวิต 1 ตีปกติได้ผลตามร่าง หมดเวลาแล้วคืนร่างปกติและร่างนั้นพัก 5 เทิร์น" });
-    if (h.ginga && h.strium) out.push({ key: "hikaruStrium", v: 1, icon: "🌈", label: "Strium", cls: "bg-orange-400 text-gray-900", desc: "พลังโจมตีเพิ่มอีก 1 ตีปกติติดลุกไหม้ 1 และท่าไม้ตายเปลี่ยนเป็น Strium Ray" });
-    if (!h.strium && h.brace > 0) out.push({ key: "hikaruBrace", v: 1, icon: "🌈", label: `Strium Brace ${h.brace}/${h.braceMax}`, cls: "bg-echo-ice text-gray-900", desc: "จบเทิร์นในร่าง Ultraman Ginga ช่วงกลางวันได้ 1 ครบแล้วกลายเป็น Strium ถาวร" });
-    if (h.kemurCalm > 0) out.push({ key: "hikaruKemur", v: 1, icon: "🌫️", label: `${h.kemurCalm}/${h.kemurMax}`, cls: "bg-purple-300 text-gray-900", desc: "ร่างมนุษย์ดาวเคมูไม่ถูกโจมตีและไม่เสียหายต่อเนื่องครบแล้ว เทิร์นถัดไปล่องหน 1 เทิร์น" });
-    if (h.armorCd > 0) out.push({ key: "hikaruArmorCd", v: h.armorCd, turns: true, icon: "⏳", label: "เกราะ UltraLive", cls: "bg-white/20", desc: "รอให้ครบเทิร์นจึงฟื้นเกราะ 2 ตอนเข้าร่าง UltraLive ได้อีก" });
-  }
   // Ice Spike: ดาเมจสะสมก่อนระเบิด (ติดตัว 3)
   // Fodlan: ค่าของด่านต่อคน (ความอบอุ่น · ศิลาตรา · ชีพจรเทพ … — server/fodlan/stageN.js playerInfo().badges)
   if (p.fodlan && Array.isArray(p.fodlan.badges)) for (const b of p.fodlan.badges) out.push({ key: `fd_${b.key}`, v: 1, icon: b.icon, label: b.label, cls: b.cls || "bg-amber-200 text-gray-900", desc: b.desc || b.label });
   // Ice Spike ในสนาม Eos: LV ปัจจุบัน (ผู้ใช้สั่ง 2026-11-14 ให้โชว์) — ค่าตาม LV อยู่ในคำอธิบายชี้ (Eos อนุญาต desc)
   if (p.iceLv && p.iceLv.lv) { const L = p.iceLv; out.push({ key: "iceLv", v: 1, icon: "🧊", label: `Lv.${L.lv}`, cls: L.lv >= L.max ? "bg-sky-400 text-gray-900" : "bg-sky-100 text-gray-900", desc: `ซ้อนทับสูงสุด ${L.stack} · Shock Wave ${L.pct}% รอบ ${L.r} ช่อง${L.pierce ? " · ไถลทะลุ · ทำลาย 4/เทิร์น" : ""}` }); }
   if (typeof p.iceHurt === "number") out.push({ key: "iceHurt", v: 1, icon: "❄️", label: `${p.iceHurt}/3`, cls: "bg-sky-200 text-gray-900", desc: "ความเสียหายที่ได้รับสะสมครบแล้วระเบิดผลักศัตรูรอบตัวออกไป 2 ช่อง และติดเชื่องช้า 1 เทิร์น" });
-  // ยูกิ มาโคโตะ: นับถอยหลังเกิดใหม่เป็นประตู (ตัวเลขเท่านั้น — showV = โชว์เลขแม้เหลือ 1)
-  if (p.yuki && p.yuki.left > 0) out.push({ key: "yukiCharge", v: p.yuki.left | 0, turns: true, showV: true, icon: "🚪", label: "เกิดใหม่เป็นประตู", cls: "bg-sky-300 text-gray-900", desc: "ยืนนิ่งข้ามตาเดิน รอระเบิดทั้งแผนที่ · ตัวเลข = เทิร์นที่เหลือ" });
   if (full && (p.shield || 0) > 0) out.push({ key: "shield", v: p.shield, icon: "🛡️", label: "โล่", cls: "bg-echo-armor", desc: "กันความเสียหายได้ตามจำนวนโล่" });
   if (full && (p.tempHp || 0) > 0) out.push({ key: "tempHp", v: p.tempHp, icon: "💛", label: "เลือดชั่วคราว", cls: "bg-echo-ice text-gray-900", desc: "รับความเสียหายก่อนพลังชีวิต หายเองใน 2 เทิร์น" });
   // Bamboo-hatted Kim (GRID_PLAN §7.47): Poise x/50 = ป้ายเฉพาะตัวบนแผง P5 · หน้าเหรียญ · ตั้งท่าฟาดฟันลง · Mark · โหมดคนสุดท้าย

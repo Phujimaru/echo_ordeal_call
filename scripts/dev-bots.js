@@ -12,7 +12,7 @@ const N = Math.max(1, Math.min(6, Number(process.argv[2]) || 3));
 const URL = process.argv[3] || "http://localhost:3000";
 const MODE = ["ffa", "duo", "trio"].includes(process.argv[4]) ? process.argv[4] : "ffa";
 const WORLD = ["fodlan", "nautilus"].includes(process.argv[5]) ? process.argv[5] : "earth";
-const CHARS = ["oberon_summer", "muimi", "sliver_bullet"];
+const CHARS = ["oberon_summer", "muimi", "sora_otosumi"];
 const COLORS = ["#C0392B", "#2E9E4B", "#E5B33B", "#9B4F96", "#E86A2B", "#1C3F6E"];
 const TEAMS = ["A", "B", "C"];
 const chance = (pct) => Math.random() * 100 < pct;
@@ -63,7 +63,7 @@ function bot(i) {
     const teamMode = st.gameMode === "duo" || st.gameMode === "trio";
     const ally = (p) => teamMode && me.teamId && p.teamId === me.teamId;
     const map = { ...st.board, heal: new Set(st.board.heal) };
-    // คนที่ server ไม่ส่งตำแหน่งมา (pos: null — นักบินปริศนาซ่อนตัว / ศัตรูในพุ่มไม้) = มองไม่เห็น ไม่นับเป็นเป้า/สิ่งกีดขวาง
+    // คนที่ server ไม่ส่งตำแหน่งมา (pos: null — ศัตรูล่องหน / ในพุ่มไม้) = มองไม่เห็น ไม่นับเป็นเป้า/สิ่งกีดขวาง
     const units = st.players.filter((p) => p.alive && p.pos).map((p) => ({ id: p.id, x: p.pos.x, y: p.pos.y, alive: true, teamId: p.teamId || null }));
     const foes = st.players.filter((p) => p.alive && p.pos && p.id !== me.id && !ally(p));
     if (!foes.length) { send("endAction"); return; }

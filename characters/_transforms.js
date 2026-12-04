@@ -7,39 +7,31 @@
 //  voice = เสียงพากย์เล่นต่อเมื่อวีดีโอจบ | music = เพลงสกิลที่ค้างหลัง cutscene
 // ============================================================
 const muimiImg = require("./muimi").IMG;   // มุยมิ: ใช้ path รูปจาก hook กลาง
-const sliverChar = require("./sliver_bullet"); // นักบินปริศนา: วีดีโอเปลี่ยนชิ้นส่วน / Beam Magnum
 const sora = require("./sora_otosumi"); // โซระ: คลิปแปลงร่าง / Mouse Separade / ชน
 const kira = require("./kira"); // กิระ: คลิปสวมเกราะราชัน (ครั้งแรกต่อเกม)
-const hikaru = require("./raido_hikaru");
-const yuna = require("./yuna"); // ยูนะ: คลิปร้อนแรงดังไฟ (ทุกครั้งที่กด)
 const dio = require("./dio_brando"); // ดิโอ: BloodStack 6 / Last Stand เริ่ม + แพ้ / Road Roller
 const diego = require("./diego_alt"); // ดิเอโก้: เป็นไปดั่งกลอุบาย intro (ทุกครั้งที่พุ่ง) / final (ทุกครั้งที่ชน)
 const celine = require("./celine"); // เซลิน: คลิปคริก่อนฉากตี (สายดาบ/สายเวท) · การ์ดท่าไม้ตาย
-const emiya = require("./emiya_shirou"); // เอมิยะ ชิโร่: Caladbolg II (ก่อน/หลังเลือกทิศ) · Unlimited Blade Works — ทุกครั้งที่กด
 const kazuma = require("./kensaki_kazuma"); // เคนซากิ คาซุมะ: แปลงร่าง (ครั้งแรกต่อเกม) · มือเปล่าติดคริ (ก่อนฉากตี) · ท่า Lightning 3 แบบ (ตอนโดน)
 const roland = require("./roland"); // โรลันด์: Furioso — คลิปผู้ใช้
 const law = require("./trafalgar_law"); // ทราฟาก้า ลอว์: เปิด Room ครั้งแรกต่อเกม · Gamma Knife / Mess (ตีเสริมโดน) · Counter Shock — คลิปผู้ใช้ทุกตัว
 const foxy = require("./foxy"); // ฟ็อกซี่: ตีปกติ (พื้นใส) / สมองเต็ม / เข้ากลางคืน
 const freddy = require("./freddy_fazbear"); // เฟรดดี้ ฟาซแบร์: จัมป์สแกร์ (ชนะมินิเกมประตู)
-const yuki = require("./yuki_makoto"); // ยูกิ มาโคโตะ: เกิดใหม่เป็นประตู (ตอนครบเวลานับถอยหลัง ก่อนฉากระเบิด)
-const yugi = require("./yugi_muto"); // ยูกิ มุโต้: เอ็กโซเดียครบ 5 ชิ้น (คลิปจบ = ชนะเกม)
 const oto = require("./kurenai_otoya"); // คุเรไน โอโตยะ: Wake Up 1/2 + ตีลง Wake Up 2 ทุกครั้ง · ที่เหลือครั้งเดียว (ผู้ใช้)
 const gio = require("./giorno_giovanna"); // โจรุโน่: คลิปท่าไม้ตาย/คริเล่นทุกครั้ง · ต้นไม้/เศษเดนมนุษย์ครั้งเดียว
 const ot = require("./old_truck"); // รถบรรทุกเก่า / ออพติมัส ไพร์ม: คลิปผู้ใช้ 4 ตัว เล่นครั้งแรกต่อเกมเท่านั้น (ผู้ใช้สั่ง)
-const shinra = require("./kusakabe_shinra"); // คุซาคาเบะ ชินระ: อุ่นเครื่องพอแล้ว ครั้งแรกของแมตช์ · ลาทัม ทุกครั้ง
 const arm = require("./armstrong"); // อาร์มสตรอง: ทุกคลิปเล่นทุกครั้ง ยกเว้นเปิดนาโน (ครั้งแรกของเกม — triggerCutscene) · ผู้ใช้ 2026-11-21
 const joshua = require("./joshua_rosfield"); // โจชัว รอสฟิลด์: สวมร่างนกเพลิง ทุกครั้งที่กด (ผู้ใช้ 2026-11-23)
 const aizen = require("./aizen_makoto"); // ไอเซ็น มาโคโตะ: คลิปไคจูทุกครั้งที่เรียก · คลิปอุลตร้าแมนออร์บ ดาร์ก (ผู้ใช้ 2026-11-24)
 const midoriya = require("./midoriya_izuku"); // มิโดริยะ อิซึคุ: Smash 4 แบบทุกครั้ง · 1,000,000% ครั้งแรกของแมตช์
 const vergil = require("./vergil"); // เวอจิล: Judgment Cut End (ท่อนพุ่งพื้นใส → เต็มจอ) ทุกครั้ง · I am the storm ครั้งแรกของแมตช์
 const dino = require("./diego_dino"); // ดิเอโก้ อสูรกายดึกดำบรรพ์: ทุกคลิปทุกครั้ง (GRID_PLAN §7.36)
-const magna = require("./magna"); // แม็กน่า สวิง: Deathmatch (โซ่ติด) / Finisher (ทำงาน) ทุกครั้ง
 const kenzo = require("./kenzo_suga"); // เค็นโซ ซุกะ: แปลงร่างครั้งแรกของเกมเท่านั้น (ผู้ใช้สั่ง)
 const obv = require("./oberon_vortigern"); // โอเบรอน (วอร์ติเกิร์น): Lie Like Vortigern ทุกครั้ง (สุ่ม 2 เวอร์ชัน — ผู้ใช้ส่ง 2026-11-27)
 const inui = require("./inui_takumi"); // อินุอิ ทาคุมิ: แปลงร่างครั้งแรกต่อเกม · คลิปอื่นเล่นทุกครั้ง
 const gil = require("./gilgamesh_fake"); // กิลกาเมช (Fake): ชัก EA / ตี EA ครั้งแรก / ประตูบาบิโลนครั้งแรก — ครั้งเดียวต่อเกม · EAชาร์จ ครั้งแรกเต็ม
 const chaika = require("./chaika"); // ไจกะ: ตั้งปืน + start ของกระสุน = ครั้งแรกของเกม · shoot ทุกครั้งที่ยิง · hit ทุกครั้งที่โดน (ผู้ใช้ 2026-12-03)
-const gray = require("./gray"); // เกรย์: รองโกมิเนียต intro (ตอนกด) / final (ตอนยิง) // ไรโด ฮิคารุ: ร่าง UltraLive 6 ร่าง / กิงกะ / สโตเรี่ยม / ท่าไม้ตาย 2 แบบ
+const gray = require("./gray"); // เกรย์: รองโกมิเนียต intro (ตอนกด) / final (ตอนยิง)
 
 module.exports = function buildTransforms() {
   return {
@@ -47,21 +39,6 @@ module.exports = function buildTransforms() {
     // ปัดขึ้นเผื่อเวลาตัดฉากเพื่อให้วิดีโอเล่นจบครบ และ queueCutscene ทำให้เล่นทุกครั้งที่กด
     muimiUltimateFull:  { img: muimiImg.skill3, video: "/characters/muimi/muimi_skill3.mp4",       title: "ดาบสะบั้นหอคอยสวรรค์", label: "ปล่อยท่าไม้ตาย", seconds: 24, music: "muimi", afterReveal: false },
     muimiUltimateShort: { img: muimiImg.skill3, video: "/characters/muimi/muimi_skill3_short.mp4", title: "ดาบสะบั้นหอคอยสวรรค์", label: "ปล่อยท่าไม้ตาย", seconds: 12, music: "muimi", afterReveal: false },
-    // นักบินปริศนา — ทั้งสองคลิปเต็มครั้งแรกต่อเกม (sliver_bullet.js ตั้ง cutsceneShown เอง) · ครั้งต่อไปเป็นเสียง/การ์ดแจ้งเตือน
-    //  sliverReload ระหว่างล่องหนคิวแบบ onlyFor (นักบิน + เพื่อนร่วมทีม) · ความยาวจริง skill1 3.10 / skill2 5.07 วิ
-    sliverReload: { img: sliverChar.IMG.skill1, video: sliverChar.VIDEO.reload, title: "เปลี่ยนชิ้นส่วน", label: "ซ่อมแซม", seconds: 5, music: null, afterReveal: false },
-    sliverBeam:   { img: sliverChar.IMG.skill2, video: sliverChar.VIDEO.beam,   title: "Beam Magnum",     label: "ยิงทำลาย", seconds: 7, music: null, afterReveal: false },
-    // บานาจ ลิงซ์ (GRID_PLAN §7.5.1) — จังหวะเล่นอยู่ใน sliver_bullet.js · seconds = ความยาวจริงปัดขึ้น
-    banagherWear:     { img: sliverChar.IMG.laplace, video: sliverChar.VIDEO.wear,     title: "กล่องของลาพลัส",  label: "สวมใส่",       seconds: 20, music: null, afterReveal: false }, // 19.27 วิ
-    banagherNtd:      { img: sliverChar.IMG.ntd,     video: sliverChar.VIDEO.ntd,      title: "NT-D ทำงาน",      label: "Destroy Mode", seconds: 15, music: null, afterReveal: false }, // 14.40 วิ
-    banagherNtdShot:  { img: sliverChar.IMG.ntd,     video: sliverChar.VIDEO.ntdShot,  title: "NT-D ทำงาน",      label: "Destroy Mode", seconds: 7,  music: null, afterReveal: false }, // 6.43 วิ
-    banagherAbsorb:   { img: sliverChar.IMG.shield,  video: sliverChar.VIDEO.absorb,   title: "โล่ดูดซับ",       label: "ดูดซับ",       seconds: 6,  music: null, afterReveal: false }, // 4.83 วิ
-    banagherGuard:    { img: sliverChar.IMG.guard,   video: sliverChar.VIDEO.guard,    title: "โล่ผู้พิทักษ์",    label: "ล่อเป้า",      seconds: 4,  music: null, afterReveal: false }, // 3.13 วิ
-    banagherReload:   { img: sliverChar.IMG.beam,    video: sliverChar.VIDEO.bReload,  title: "Beam Magnum",     label: "รีโหลด",       seconds: 3,  music: null, afterReveal: false }, // 1.70 วิ
-    banagherBeam:     { img: sliverChar.IMG.beam,    video: sliverChar.VIDEO.bBeam,    title: "Beam Magnum",     label: "ยิงทำลาย",     seconds: 5,  music: null, afterReveal: false }, // 3.63 วิ
-    banagherBeamNtd:  { img: sliverChar.IMG.beamNtd, video: sliverChar.VIDEO.bBeamNtd, title: "Beam Magnum",     label: "ยิงทำลาย",     seconds: 6,  music: null, afterReveal: false }, // 4.80 วิ
-    banagherBeamUlt:  { img: sliverChar.IMG.beamUlt, video: sliverChar.VIDEO.bBeamUlt, title: "Beam Magnum",     label: "ยิงทำลาย",     seconds: 6,  music: null, afterReveal: false }, // 4.53 วิ
-    banagherUnicorn:  { img: sliverChar.IMG.ult,     video: sliverChar.VIDEO.unicorn,  title: "ยูนิคอร์น!!!!",    label: "New Type Paradise", seconds: 16, music: null, afterReveal: false }, // 14.77 วิ
     // โซระ โอโตสุมิ — แปลงร่าง/ท่าไม้ตายเล่นครั้งแรกต่อเกม · คลิปชนเล่นทุกครั้งที่ชนโดน (sora_otosumi.js คิวเอง)
     //  ความยาวจริง 20.37 / 11.70 / 8.33 วิ ปัดขึ้น
     soraTransform: { img: sora.IMG.myth,   video: sora.VIDEO.transform, title: "Kamen Rider My-Th", label: "แปลงร่าง", seconds: 21, music: null, afterReveal: false },
@@ -89,21 +66,8 @@ module.exports = function buildTransforms() {
     dioRoadRoller: { img: dio.IMG.roller, video: dio.VIDEO.roller, title: "Road Roller", label: "ท่าไม้ตาย", seconds: 5, music: null, afterReveal: false, noIntro: true },
     diegoPlotIntro: { img: diego.IMG.plot, video: diego.VIDEO.intro, title: "เป็นไปดั่งกลอุบาย", label: "ปล่อยท่าไม้ตาย", seconds: 2, music: null, afterReveal: false, noIntro: true },
     diegoPlotFinal: { img: diego.IMG.plot, video: diego.VIDEO.final, title: "เป็นไปดั่งกลอุบาย", label: "พุ่งชน", seconds: 6, music: null, afterReveal: false, noIntro: true },
-    // ไรโด ฮิคารุ — ทุกคลิปเล่นครั้งเดียวต่อเกม (triggerCutscene · ผู้ใช้สั่ง) · ครั้งต่อไปเป็นการ์ดแจ้งเตือน
-    //  ความยาวจริง (ffprobe) 13.03 / 9.03 / 3.47 / 13.30 / 11.33 / 18.40 / 20.33 / 18.87 / 10.00 / 16.87 วิ — ปัดขึ้น +1
-    hkBlackKing: { img: hikaru.FORMS.blackking.img, video: hikaru.FORMS.blackking.video, title: "แบล็คคิง",          label: "UltraLive", seconds: 15, music: null, afterReveal: false },
-    hkThunder:   { img: hikaru.FORMS.thunder.img,   video: hikaru.FORMS.thunder.video,   title: "ทันเดอร์ดารัมเบีย", label: "UltraLive", seconds: 11, music: null, afterReveal: false },
-    hkKemur:     { img: hikaru.FORMS.kemur.img,     video: hikaru.FORMS.kemur.video,     title: "มนุษย์ดาวเคมู",     label: "UltraLive", seconds: 5,  music: null, afterReveal: false },
-    hkPandon:    { img: hikaru.FORMS.pandon.img,    video: hikaru.FORMS.pandon.video,    title: "คิงแพนด้อน",        label: "UltraLive", seconds: 15, music: null, afterReveal: false },
-    hkDoragory:  { img: hikaru.FORMS.doragory.img,  video: hikaru.FORMS.doragory.video,  title: "ดอรากอรี่",         label: "UltraLive", seconds: 13, music: null, afterReveal: false },
-    hkTiga:      { img: hikaru.FORMS.tiga.img,      video: hikaru.FORMS.tiga.video,      title: "Ultraman Tiga",     label: "UltraLive", seconds: 20, music: null, afterReveal: false },
-    hkGinga:     { img: hikaru.IMG.ginga,  video: hikaru.VIDEO.ginga,  title: "Ultraman Ginga",         label: "แปลงร่าง",       seconds: 22, music: null, afterReveal: false },
-    hkStrium:    { img: hikaru.IMG.strium, video: hikaru.VIDEO.strium, title: "Ultraman Ginga Strium",  label: "แปลงร่าง",       seconds: 20, music: null, afterReveal: false },
-    hkCross:     { img: hikaru.IMG.skill3, video: hikaru.VIDEO.cross,  title: "Ginga Cross Shoot",      label: "ปล่อยท่าไม้ตาย", seconds: 11, music: null, afterReveal: false },
-    hkStriumRay: { img: hikaru.IMG.skill3Strium, video: hikaru.VIDEO.ray, title: "Strium Ray",          label: "ปล่อยท่าไม้ตาย", seconds: 18, music: null, afterReveal: false },
     // กิระ — คลิปสวมเกราะราชันเล่นครั้งแรกที่เข้าร่างราชาแมลงอวกาศต่อเกม (kira.js คิวเอง) · ความยาวจริง 17.90 วิ ปัดขึ้น
     kiraTransform: { img: kira.IMG.king, video: kira.VIDEO.transform, title: "ราชาแมลงอวกาศ", label: "สวมเกราะราชัน", seconds: 19, music: null, afterReveal: false },
-    // ยูนะ — คลิปร้อนแรงดังไฟเล่นทุกครั้งที่กด (ผู้ใช้สั่ง) แล้วเพลง Break Beat Bark! (state.skillMusic "yuna_idol") · ความยาวจริง 9.10 วิ ปัดขึ้น
     // เกรย์ — รองโกมิเนียต: intro ตอนกด · final ตอนยิง (ต้นตาเดินเทิร์น N+2) เล่นทุกครั้ง · ความยาวจริง 12.30 / 22.40 วิ ปัดขึ้น
     grayUltIntro: { img: gray.IMG.skill3, video: gray.VIDEO.intro, title: "รองโกมิเนียต", label: "ปลดผนึก", seconds: 13, music: null, afterReveal: false },
     grayUltFinal: { img: gray.IMG.skill3, video: gray.VIDEO.final, title: "รองโกมิเนียต", label: "ปล่อยท่าไม้ตาย", seconds: 23, music: null, afterReveal: false },
@@ -111,10 +75,6 @@ module.exports = function buildTransforms() {
     celineCritSword: { img: celine.IMG.base, video: celine.VIDEO.critSword, title: "คริติคอล", label: "องค์หญิงดอกไม้ เซลิน", seconds: 2.6, music: null, afterReveal: false, noIntro: true },
     celineCritMage: { img: celine.IMG.base, video: celine.VIDEO.critMage, title: "คริติคอล", label: "องค์หญิงดอกไม้ เซลิน", seconds: 3.5, music: null, afterReveal: false, noIntro: true },
     celineUlt: { img: celine.IMG.skill3, video: null, title: "สวนดอกไม้ของฉัน", label: "ราชาดอกไม้", seconds: 0, music: null, afterReveal: false },
-    // เอมิยะ ชิโร่ — Caladbolg II เล่นต่อกัน 2 คลิปทุกครั้ง (ง้างธนู → ลูกธนูระเบิด) · UBW ทุกครั้งที่กด · ความยาวจริง 9.26 / 3.25 / 22.73 วิ ปัดขึ้น
-    emiyaCaladbolgBefore: { img: emiya.IMG.s("caladbolg"), video: emiya.VIDEO.calBefore, title: "Caladbolg II", label: "เอมิยะ ชิโร่", seconds: 9.6, music: null, afterReveal: false },
-    emiyaCaladbolgAfter:  { img: emiya.IMG.s("caladbolg"), video: emiya.VIDEO.calAfter,  title: "Caladbolg II", label: "เอมิยะ ชิโร่", seconds: 3.6, music: null, afterReveal: false, noIntro: true },
-    emiyaUbw:             { img: emiya.IMG.ubw,            video: emiya.VIDEO.ubw,       title: "Unlimited Blade Works", label: "ปล่อยท่าไม้ตาย", seconds: 23.2, music: null, afterReveal: false },
     // เคนซากิ คาซุมะ — ทุกครั้ง · ความยาวจริง 2.03 / 14.74 / 6.0 / 20.57 วิ ปัดขึ้น
     kazumaHenshin: { img: kazuma.IMG.blade,      video: kazuma.VIDEO.henshin,        title: "Kamen Rider Blade", label: "แปลงร่าง",        seconds: 13.5, music: null, afterReveal: false },
     kazumaCrit:  { img: kazuma.IMG.blade,        video: kazuma.VIDEO.crit,           title: "คริติคอล",        label: "เคนซากิ คาซุมะ", seconds: 2.1, music: null, afterReveal: false, noIntro: true },
@@ -124,9 +84,6 @@ module.exports = function buildTransforms() {
     lawRoom:  { img: law.IMG.room,  video: law.VIDEO.room,  title: "ROOM",          label: "ทราฟาก้า ลอว์",   seconds: 5.0, music: null, afterReveal: false },
     lawGamma: { img: law.IMG.ult, video: law.VIDEO.gamma, title: "Gamma Knife",   label: "ปล่อยท่าไม้ตาย", seconds: 9.3, music: null, afterReveal: false },
     lawMess:  { img: law.IMG.mess,  video: law.VIDEO.mess,  title: "Mess",          label: "ปล่อยท่าไม้ตาย", seconds: 6.8, music: null, afterReveal: false },
-    // ยูกิ มาโคโตะ — เกิดใหม่เป็นประตู ตอนครบเวลา (ก่อนฉากระเบิด) · ความยาวจริง 17.70 วิ ปัดขึ้น (เสียงในคลิป)
-    yukiUlt: { img: yuki.IMG.skill3, video: yuki.VIDEO.skill3, title: "เกิดใหม่เป็นประตู", label: "ปล่อยท่าไม้ตาย", seconds: 18, music: null, afterReveal: false },
-    yugiExodia: { img: yugi.IMG.win, video: yugi.VIDEO.win, title: "เอ็กโซเดีย", label: "เครื่องรางพันปี", seconds: 18, music: null, afterReveal: false },
     rolandFurioso: { img: roland.IMG.furioso, video: roland.VIDEO.furioso, title: "Furioso", label: "ปล่อยท่าไม้ตาย", seconds: 9.9, music: null, afterReveal: false },
     lawShock: { img: law.IMG.base,  video: law.VIDEO.shock, title: "Counter Shock", label: "ทราฟาก้า ลอว์",   seconds: 3.1, music: null, afterReveal: false, noIntro: true },
     kazumaSonic: { img: kazuma.IMG.ult("sonic"), video: kazuma.VIDEO.combo("sonic"), title: "Lightning Sonic", label: "ปล่อยท่าไม้ตาย", seconds: 20.6, music: null, afterReveal: false },
@@ -135,7 +92,6 @@ module.exports = function buildTransforms() {
     kazumaStraight: { img: kazuma.IMG.ult("straight"), video: kazuma.VIDEO.straight, title: "Straight Flush", label: "ปล่อยท่าไม้ตาย", seconds: 15.7, music: null, afterReveal: false },
     kazumaFour: { img: kazuma.IMG.ult("four"), video: kazuma.VIDEO.four, title: "Four Card", label: "ปล่อยท่าไม้ตาย", seconds: 21.1, music: null, afterReveal: false },
     kazumaRoyal: { img: kazuma.IMG.ult("royal"), video: kazuma.VIDEO.royal, title: "Royal Straight Flush", label: "ปล่อยท่าไม้ตาย", seconds: 13, music: null, afterReveal: false },
-    yunaIdol: { img: yuna.IMG.ult, video: yuna.VIDEO.ult, title: "ร้อนแรงดังไฟ", label: "ยูนะ ไอดอล", seconds: 10, music: null, afterReveal: false },
     // ---------- นกหวีดอัญเชิญมนต์อสูรเทพ (server/whistle.js — ช่องพิเศษที่ 6 ของกระเป๋า) ----------
     //  เต็มจอทุกครั้งที่เป่าติด · ผลลงหลังคลิป · ความยาวจริง 24.23 / 25.03 / 26.13 / 21.30 วิ ปัดขึ้น
     divineCrossWinds:   { img: "/item/divine_whistle/cross_winds.webp",   video: "/item/divine_whistle/cross_winds.mp4",   title: "CROSS WINDS",   label: "นกหวีดอัญเชิญมนต์อสูรเทพ", seconds: 25, music: null, afterReveal: false },
@@ -197,9 +153,6 @@ module.exports = function buildTransforms() {
     [foxy.CUT.brain]: { img: foxy.IMG.card, video: foxy.VIDEO.brain, title: "", label: "", seconds: 4.5, music: null, afterReveal: false, noIntro: true },
     [foxy.CUT.night]: { img: foxy.IMG.card, video: foxy.VIDEO.night, title: "", label: "", seconds: 11.0, music: null, afterReveal: false, noIntro: true },
     [freddy.CUT.night]: { img: freddy.IMG.card, video: freddy.VIDEO.night, title: "", label: "", seconds: 1.4, music: null, afterReveal: false, noIntro: true },
-    // คุซาคาเบะ ชินระ (GRID_PLAN §7.32) — ความยาวจริง 9.1 / 15.5 วิ
-    [shinra.CUT.warm]: { img: shinra.IMG.warm, video: shinra.VIDEO.warm, title: "อุ่นเครื่องพอแล้ว", label: "ปล่อยท่าไม้ตาย", seconds: 9.3, music: null, afterReveal: false },
-    [shinra.CUT.latom]: { img: shinra.IMG.latom, video: shinra.VIDEO.latom, title: "ลาทัม", label: "ปล่อยท่าไม้ตาย", seconds: 15.7, music: null, afterReveal: false },
     // ไอเซ็น มาโคโตะ (GRID_PLAN §7.44) — ความยาวจริง 12.03 / 18.33 / 13.80 / 29.57 วิ
     ...Object.fromEntries(["redking", "grigio", "guebasser"].map((k) => [aizen.CUT[k], { img: aizen.KAIJU[k].img, video: aizen.KAIJU[k].video, title: aizen.KAIJU[k].name, label: "จงมาออกมา!!!!!!!!!", seconds: aizen.CLIP_SEC[k], music: null, afterReveal: false }])),
     [aizen.CUT.orb]: { img: aizen.IMG.orbCover, video: aizen.VIDEO.orb, title: "อุลตร้าแมนออร์บ ดาร์ก", label: "ปล่อยท่าไม้ตาย", seconds: aizen.CLIP_SEC.orb, music: null, afterReveal: false },
@@ -216,15 +169,12 @@ module.exports = function buildTransforms() {
     [midoriya.CUT.detroit]: { img: midoriya.IMG.smash, video: midoriya.VIDEO.detroit, title: midoriya.FORMS.detroit.name, label: "ปล่อยสกิล", seconds: midoriya.CLIP_SEC.detroit, music: null, afterReveal: false },
     [midoriya.CUT.delaware]: { img: midoriya.IMG.smash, video: midoriya.VIDEO.delaware, title: midoriya.FORMS.delaware.name, label: "ปล่อยสกิล", seconds: midoriya.CLIP_SEC.delaware, music: null, afterReveal: false },
     [midoriya.CUT.million]: { img: midoriya.IMG.smash, video: midoriya.VIDEO.million, title: midoriya.FORMS.million.name, label: "ปล่อยสกิล", seconds: midoriya.CLIP_SEC.million, music: null, afterReveal: false },
-    // แม็กน่า สวิง (GRID_PLAN §7.35) — ความยาวจริง 9.36 / 6.04 วิ · ไฟล์ผู้ใช้ 1.2 Mbps ไม่ต้องบีบ
     // ดิเอโก้ อสูรกายดึกดำบรรพ์ — ความยาวจริง 3.77 / 9.30 / 3.37 / 3.03 / 1.37 วิ (ปัดขึ้น +1)
     [dino.CUT.swarm]: { img: dino.IMG.swarm, video: dino.VIDEO.swarm, title: "ฉันจะฆ่าแก", label: "ปล่อยท่าไม้ตาย", seconds: 5, music: null, afterReveal: false, noIntro: true },
     [dino.CUT.swarmHit]: { img: dino.IMG.swarm, video: dino.VIDEO.swarmHit, title: "ฉันจะฆ่าแก", label: "ปิดฉาก", seconds: 11, music: null, afterReveal: false, noIntro: true },
     [dino.CUT.transform]: { img: dino.IMG.full, video: dino.VIDEO.transform, title: "การกลายพันธุ์", label: "อสูรกายดึกดำบรรพ์", seconds: 5, music: null, afterReveal: false, noIntro: true },
     [dino.CUT.leap]: { img: dino.IMG.leap, video: dino.VIDEO.leap, title: "อ๊ากกก", label: "กระโดดขย่ำ", seconds: 5, music: null, afterReveal: false, noIntro: true },
     [dino.CUT.stomp]: { img: dino.IMG.stomp, video: dino.VIDEO.stomp, title: "ย่ำกระหม่อม", label: "ปล่อยท่าไม้ตาย", seconds: 3, music: null, afterReveal: false, noIntro: true },
-    [magna.CUT.deathmatch]: { img: magna.IMG.deathmatch, video: magna.VIDEO.deathmatch, title: magna.NAME.deathmatch, label: "ปล่อยท่าไม้ตาย", seconds: magna.CLIP_SEC.deathmatch, music: null, afterReveal: false },
-    [magna.CUT.finisher]: { img: magna.IMG.finisher, video: magna.VIDEO.finisher, title: magna.NAME.finisher, label: "ปล่อยท่าไม้ตาย", seconds: magna.CLIP_SEC.finisher, music: null, afterReveal: false },
     // อาร์มสตรอง (GRID_PLAN §7.39) — ความยาวจริง counter 9.77 · nano 11.5 · smoke 4.07 · ult 3.0/11.93/7.5 · guard 7.0/5.43/4.9/7.37 วิ
     ...Object.fromEntries([
       ["counter", arm.IMG.basic, "", "", true], // ไม่ขึ้นชื่อ: พุ่งไปต่อย · บุหรี่ · ฉากป้องกันทั้งชุด (ผู้ใช้ 2026-11-21)
