@@ -429,6 +429,19 @@ h2 { font: 600 26px/1.15 var(--f-ui); margin: 0; }
 /* จอแคบ: ไม่มีที่ยืน — ซ่อน (เมนูกับลูกโลกสำคัญกว่า) */
 @media (max-aspect-ratio: 4/3) { .echo-hero { display: none; } }
 
-/* ---------- จอแตะเพื่อเริ่ม: ภาพเจ้าหญิง Echo นอนหลับ (img/echo_sleep.webp) ถอดไว้ก่อน ----------
-   ผู้ใช้ 2026-12-05: ลูกโลก/โลโก้/แตะเพื่อเริ่ม ต้องอยู่กลางจอตามเดิม — ภาพแนวนอนผมแผ่ซ้ายทับโลโก้ · รอภาพใหม่ที่ตัวอยู่มุมขวาล่างเท่านั้น */
-.echo-sleep { display: none; }
+/* ---------- จอแตะเพื่อเริ่ม: เจ้าหญิง Echo ฟุบหลับบนขอบจอ มุมซ้ายล่าง (ผู้ใช้ 2026-12-05) ----------
+   ขอบล่างจอ = โต๊ะ (แขนแนบขอบ) · ลูกโลก/โลโก้/แตะเพื่อเริ่ม อยู่กลางจอตามเดิม
+   ขนาด: สูงสุด 46vh แต่ขอบขวาของภาพต้องไม่เกินขอบซ้ายโลโก้ (โลโก้กว้าง min(560px, 80vw) กลางจอ · ภาพกว้าง:สูง 1.63)
+   หายใจช้า (ไหล่ขึ้นลงจากขอบล่าง) · ภาพลืมตายังไม่มี — ได้มาแล้วค่อยเพิ่มจังหวะเงยหน้าตอนแตะ */
+.echo-sleep { position: fixed; z-index: 0; left: 0; bottom: 0; width: auto;
+  height: min(46vh, calc((50vw - min(280px, 40vw) - 24px) / 1.63));
+  pointer-events: none; user-select: none; transform-origin: 50% 100%;
+  filter: drop-shadow(0 -6px 22px rgba(28, 63, 110, 0.12));
+  animation: sleepIn 1.2s ease both, sleepBreath 4.6s ease-in-out 1.2s infinite; }
+#boot .boot { position: relative; z-index: 1; }
+:root[data-ui="dark"] .echo-sleep { filter: drop-shadow(0 0 22px rgba(48, 168, 220, 0.22)); }
+@keyframes sleepIn { from { opacity: 0; transform: translateY(3vh); } }
+@keyframes sleepBreath { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.012); } }
+@media (prefers-reduced-motion: reduce) { .echo-sleep { animation: none; } }
+/* ป้ายเวอร์ชันย้ายไปมุมขวาล่าง — มุมซ้ายล่างเป็นที่ฟุบของเจ้าหญิง Echo (จอแตะเพื่อเริ่ม) */
+.foot { left: auto; right: 52px; }
