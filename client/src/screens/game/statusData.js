@@ -401,11 +401,11 @@ export function statusEntries(p, full) {
   // Bamboo-hatted Kim (GRID_PLAN §7.47): Poise x/50 = ป้ายเฉพาะตัวบนแผง P5 · หน้าเหรียญ · ตั้งท่าฟาดฟันลง · Mark · โหมดคนสุดท้าย
   if (p.kim && p.kim.poise != null) {
     const k = p.kim;
-    out.push({ key: "kimPoise", v: 1, icon: "⚖️", label: `Poise ${k.poise}/${k.max || 50}`, cls: k.last ? "bg-red-600 text-white" : "bg-amber-200 text-gray-900", desc: "คริติคอล +1% ต่อ Poise 1 แต้ม · ต้นเทิร์น +2 และ +1 ทุกการใช้สกิลพื้นฐาน 2 ครั้ง (สูงสุด +8/เทิร์น)" });
+    out.push({ key: "kimPoise", v: 1, icon: "⚖️", label: `Poise ${k.poise}/${k.max || 50}`, cls: k.last ? "bg-red-600 text-white" : "bg-amber-200 text-gray-900", desc: "คริติคอล +2% ต่อ Poise 1 แต้ม · ต้นเทิร์น +2 และ +1 ทุกการใช้สกิลพื้นฐาน 2 ครั้ง (สูงสุด +8/เทิร์น) · ทุก 2 เทิร์น Poise ลด 4–10" });
     out.push({ key: "kimCoin", v: 1, icon: "🪙", label: k.coin === "heads" ? "หัว" : "ก้อย", cls: k.coin === "heads" ? "bg-amber-400 text-gray-900" : "bg-slate-300 text-gray-900", desc: k.coin === "heads" ? "แต้มสกิล +1 · ทุกการทอยลูกเต๋า +3 จนพลิกเหรียญครั้งต่อไป (พลิกทุกครั้งที่ใช้สกิล)" : "เกราะ +1 · Poise +3 (พลิกเหรียญทุกครั้งที่ใช้สกิล)" });
     if (k.stance) out.push({ key: "kimStance", v: 1, icon: "🗡️", label: "ฟาดฟันลง", cls: "bg-slate-700 text-white", desc: "ตั้งท่ารับจนถึงตาเดินถัดไป (1 ครั้ง) · ผู้โจมตีต้องทอย d20 แข่ง · ชนะ = ไม่เสียความเสียหายและฟันสวนกลับเท่าพลังโจมตี (คริติคอลได้) + เลือดไหล 2 เทิร์น · แพ้ = โดนตามปกติ" });
     if (k.mark) out.push({ key: "kimMark", v: k.mark.left, turns: true, icon: "🩸", label: `Mark ${k.mark.pct}%`, cls: "bg-red-800 text-white", desc: "ทุกครั้งที่โดนโจมตี มีโอกาสตามเปอร์เซ็นต์ที่ความเสียหายเหลือ 1 · ตัวเลข = เทิร์นที่เหลือ" });
-    if (k.last) out.push({ key: "kimLast", v: 1, icon: "⚔️", label: "คนสุดท้าย", cls: "bg-red-600 text-white", desc: "เหลือศัตรูคนสุดท้าย: พลังโจมตี +1 · คริติคอลมีโอกาส 10% ความเสียหาย +1 · ทุก 4 เทิร์น Poise ลด 4–16 · สกิลรองใช้แต้มน้อยลง 1" });
+    if (k.last) out.push({ key: "kimLast", v: 1, icon: "⚔️", label: "คนสุดท้าย", cls: "bg-red-600 text-white", desc: "เหลือศัตรูคนสุดท้าย: พลังโจมตี +1 · คริติคอลมีโอกาส 10% ความเสียหาย +1 · สกิลรองใช้แต้มน้อยลง 1" });
   }
   return out;
 }

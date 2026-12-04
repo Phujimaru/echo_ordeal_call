@@ -295,6 +295,35 @@ test("Poise ต้นเทิร์น +2 · ลบสกิลติดตั�
   assert.equal(p.kim.poise, 2);
 });
 
+test("ทุก 2 เทิร์น Poise −4–10 (ตลอดเกม ไม่ต้องเหลือศัตรูคนเดียว)", () => {
+  const { p } = setup();
+  assert.equal(K.lastStand(engine, p), false);
+  p.kim.coinPending = false;
+  p.kim.poise = 30;
+  Math.random = () => 0.99; // ลดมากสุด 10
+  K.onRoundStartTick(engine, p); // ครั้งที่ 1: +2
+  assert.equal(p.kim.poise, 32);
+  K.onRoundStartTick(engine, p); // ครั้งที่ 2: +2 −10
+  assert.equal(p.kim.poise, 24);
+  Math.random = () => 0; // ลดน้อยสุด 4
+  K.onRoundStartTick(engine, p); // ครั้งที่ 3: +2
+  K.onRoundStartTick(engine, p); // ครั้งที่ 4: +2 −4
+  assert.equal(p.kim.poise, 24);
+  p.kim.poise = 3;
+  Math.random = () => 0.99;
+  K.onRoundStartTick(engine, p);
+  K.onRoundStartTick(engine, p); // ไม่ต่ำกว่า 0
+  assert.equal(p.kim.poise, 0);
+});
+
+test("คริ 2% ต่อ Poise · Poise 50 = คริ 100%", () => {
+  const { p } = setup();
+  p.kim.poise = 10;
+  assert.equal(K.critPct(p), 20);
+  p.kim.poise = 50;
+  assert.equal(K.critPct(p), 100);
+});
+
 test("ตารางทิ้งการ์ด: พื้นฐาน/ท่าไม้ตายทิ้ง · สกิลรองไม่ทิ้ง", () => {
   const { p } = setup();
   assert.equal(deck.isStrikeSkill(p, "basic", {}, []), true);
