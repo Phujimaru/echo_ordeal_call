@@ -1,0 +1,235 @@
+/* ฉากสลับกลางวัน/กลางคืน — components/CycleShift.jsx
+   ทุกอนิเมชันใช้ transform/opacity เท่านั้น (กระดานวาดต่อได้โดยไม่โดน repaint ทั้งจอ)
+   --cs-t ต้องสั้นกว่า SCENE_MS.cycle ใน screens/Game.jsx (3500ms) */
+.cs {
+  --cs-t: 3.3s;
+  --cs-acc: #ff7a1a;
+  --cs-acc2: #2bb8ff;
+  --cs-plate: #f7fafd;
+  --cs-ink: #1c3f6e;
+  --cs-sub: #ff7a1a;
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+.cs-night { --cs-acc: #2bb8ff; --cs-acc2: #ff7a1a; --cs-sub: #2bb8ff; }
+:root[data-ui="dark"] .cs { --cs-plate: #0d2240; --cs-ink: #ffffff; }
+
+/* 1) แสงช่วงเก่า → แสงช่วงใหม่ */
+.cs-from, .cs-to { position: absolute; inset: 0; will-change: opacity; }
+.cs-from { animation: csFrom var(--cs-t) ease-out both; }
+.cs-to { animation: csTo var(--cs-t) ease-in-out both; }
+.cs-night .cs-from { background: linear-gradient(180deg, rgba(43, 184, 255, 0.34) 0%, rgba(255, 196, 120, 0.3) 55%, rgba(255, 122, 26, 0.5) 100%); }
+.cs-night .cs-to { background: radial-gradient(ellipse 80% 45% at 50% 108%, rgba(255, 122, 26, 0.45), transparent 70%), linear-gradient(180deg, rgba(4, 12, 32, 0.86) 0%, rgba(28, 63, 110, 0.66) 62%, rgba(28, 63, 110, 0.4) 100%); }
+.cs-day .cs-from { background: linear-gradient(180deg, rgba(4, 12, 32, 0.84) 0%, rgba(28, 63, 110, 0.6) 100%); }
+.cs-day .cs-to { background: radial-gradient(ellipse 70% 50% at 18% 100%, rgba(255, 122, 26, 0.5), transparent 70%), linear-gradient(180deg, rgba(43, 184, 255, 0.42) 0%, rgba(255, 244, 222, 0.32) 58%, rgba(255, 170, 90, 0.4) 100%); }
+@keyframes csFrom { 0% { opacity: 1; } 12% { opacity: 1; } 50% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes csTo { 0% { opacity: 0; } 34% { opacity: 1; } 72% { opacity: 0.9; } 100% { opacity: 0; } }
+
+/* 2) แถบแสง/เงากวาดเฉียง */
+.cs-sweep {
+  position: absolute;
+  top: -20vh;
+  bottom: -20vh;
+  left: 0;
+  width: 70vw;
+  will-change: transform;
+  animation: csSweep var(--cs-t) cubic-bezier(0.55, 0, 0.35, 1) both;
+}
+.cs-night .cs-sweep { background: linear-gradient(90deg, transparent 0%, rgba(4, 12, 32, 0.55) 30%, rgba(4, 12, 32, 0.7) 82%, rgba(255, 122, 26, 0.85) 95%, transparent 100%); }
+.cs-day .cs-sweep { background: linear-gradient(90deg, transparent 0%, rgba(255, 236, 196, 0.42) 30%, rgba(255, 255, 255, 0.6) 82%, rgba(43, 184, 255, 0.85) 95%, transparent 100%); }
+@keyframes csSweep {
+  0% { transform: translateX(-80vw) skewX(-18deg); opacity: 0; }
+  8% { opacity: 1; }
+  58% { transform: translateX(120vw) skewX(-18deg); opacity: 1; }
+  100% { transform: translateX(120vw) skewX(-18deg); opacity: 0; }
+}
+
+/* 3) ดาว (ค่ำ) */
+.cs-stars {
+  position: absolute;
+  inset: 0 0 35% 0;
+  background:
+    radial-gradient(1.6px 1.6px at 8% 22%, #fff 99%, transparent),
+    radial-gradient(1.2px 1.2px at 17% 9%, #fff 99%, transparent),
+    radial-gradient(2px 2px at 26% 34%, #cfeeff 99%, transparent),
+    radial-gradient(1.2px 1.2px at 34% 15%, #fff 99%, transparent),
+    radial-gradient(1.8px 1.8px at 43% 6%, #fff 99%, transparent),
+    radial-gradient(1.2px 1.2px at 52% 28%, #fff 99%, transparent),
+    radial-gradient(2.2px 2.2px at 61% 12%, #cfeeff 99%, transparent),
+    radial-gradient(1.4px 1.4px at 69% 31%, #fff 99%, transparent),
+    radial-gradient(1.2px 1.2px at 77% 7%, #fff 99%, transparent),
+    radial-gradient(2px 2px at 85% 21%, #fff 99%, transparent),
+    radial-gradient(1.3px 1.3px at 93% 11%, #cfeeff 99%, transparent),
+    radial-gradient(1.2px 1.2px at 12% 44%, #fff 99%, transparent),
+    radial-gradient(1.5px 1.5px at 39% 47%, #fff 99%, transparent),
+    radial-gradient(1.2px 1.2px at 73% 49%, #fff 99%, transparent),
+    radial-gradient(1.7px 1.7px at 96% 40%, #fff 99%, transparent);
+  will-change: opacity;
+  animation: csStars var(--cs-t) ease both;
+}
+@keyframes csStars { 0%, 28% { opacity: 0; } 46% { opacity: 1; } 56% { opacity: 0.55; } 66% { opacity: 1; } 84% { opacity: 0.85; } 100% { opacity: 0; } }
+
+/* 4) วงโคจร: จุดหมุนอยู่ใต้จอ รัศมี 85vh */
+.cs-orbit {
+  position: absolute;
+  left: 50%;
+  top: 112vh;
+  width: 0;
+  height: 0;
+  will-change: transform, opacity;
+  animation: csOrbit var(--cs-t) cubic-bezier(0.45, 0, 0.3, 1) both;
+}
+@keyframes csOrbit {
+  0% { transform: rotate(4deg); opacity: 0; }
+  10% { opacity: 1; }
+  80% { transform: rotate(60deg); opacity: 1; }
+  100% { transform: rotate(64deg); opacity: 0; }
+}
+.cs-ring {
+  position: absolute;
+  left: -85vh;
+  top: -85vh;
+  width: 170vh;
+  height: 170vh;
+  border-radius: 50%;
+  border: 2px dashed rgba(255, 255, 255, 0.32);
+}
+.cs-body {
+  position: absolute;
+  left: -8vh;
+  top: -8vh;
+  width: 16vh;
+  height: 16vh;
+  border-radius: 50%;
+}
+.cs-set { transform: rotate(0deg) translateY(-85vh); }
+.cs-rise { transform: rotate(-90deg) translateY(-85vh); }
+.cs-sun {
+  background: radial-gradient(circle at 44% 40%, #ffffff 0%, #fff1c8 30%, #ffc46b 58%, #ff7a1a 100%);
+  box-shadow: 0 0 0 0.9vh rgba(255, 122, 26, 0.28), 0 0 60px 18px rgba(255, 150, 60, 0.55);
+}
+.cs-moon {
+  background: radial-gradient(circle at 38% 34%, #ffffff 0%, #eaf3fc 45%, #b9d6f2 100%);
+  box-shadow: 0 0 0 0.9vh rgba(43, 184, 255, 0.22), 0 0 56px 14px rgba(150, 210, 255, 0.5);
+}
+.cs-crater {
+  position: absolute;
+  left: 52%;
+  top: 22%;
+  width: 34%;
+  height: 34%;
+  border-radius: 50%;
+  background: rgba(28, 63, 110, 0.16);
+  box-shadow: -4.6vh 4.2vh 0 -1.1vh rgba(28, 63, 110, 0.13), -0.6vh 6.6vh 0 -1.6vh rgba(28, 63, 110, 0.12);
+}
+.cs-rays {
+  position: absolute;
+  left: -60%;
+  top: -60%;
+  width: 220%;
+  height: 220%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(rgba(255, 214, 140, 0.5) 0deg 7deg, transparent 7deg 22.5deg);
+  -webkit-mask: radial-gradient(circle, transparent 30%, #000 34%, transparent 70%);
+  mask: radial-gradient(circle, transparent 30%, #000 34%, transparent 70%);
+  animation: csRays 6s linear infinite;
+}
+@keyframes csRays { to { transform: rotate(90deg); } }
+
+/* 5) ป้ายแบบ P5 */
+.cs-plate {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  transform: translate(-50%, -50%) rotate(-5deg);
+}
+.cs-plate > * { animation-duration: var(--cs-t); animation-fill-mode: both; }
+.cs-plate-shadow,
+.cs-plate-body { clip-path: polygon(3.5% 0, 100% 0, 96.5% 100%, 0 100%); }
+.cs-plate-shadow {
+  position: absolute;
+  inset: 0;
+  background: var(--cs-acc);
+  animation-name: csShadow;
+  animation-timing-function: cubic-bezier(0.2, 1, 0.3, 1);
+}
+.cs-plate-body {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  padding: 0.7rem 3.4rem 0.8rem 2.6rem;
+  background: var(--cs-plate);
+  color: var(--cs-ink);
+  animation-name: csPlate;
+  animation-timing-function: cubic-bezier(0.2, 1, 0.3, 1);
+}
+.cs-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 4.6rem;
+  height: 4.6rem;
+  padding: 0.8rem;
+  border-radius: 50%;
+  background: var(--cs-acc);
+  color: #ffffff;
+  box-shadow: 4px 4px 0 var(--cs-ink);
+}
+.cs-words { display: flex; flex-direction: column; line-height: 1; }
+.cs-region {
+  font-family: Kanit, "Chakra Petch", sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  color: var(--cs-sub);
+  margin-bottom: 0.2rem;
+}
+.cs-title {
+  font-family: Kanit, "Chakra Petch", sans-serif;
+  font-weight: 800;
+  font-style: italic;
+  font-size: clamp(3.6rem, 7vw, 6.4rem);
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+}
+.cs-slash {
+  position: absolute;
+  left: 6%;
+  right: -4%;
+  bottom: -0.9rem;
+  height: 0.45rem;
+  background: var(--cs-acc2);
+  transform-origin: left center;
+  animation-name: csSlash;
+  animation-timing-function: cubic-bezier(0.2, 1, 0.3, 1);
+}
+@keyframes csPlate {
+  0%, 12% { transform: translateX(-70vw) skewX(-14deg); opacity: 0; }
+  24% { transform: translateX(0) skewX(0); opacity: 1; }
+  76% { transform: translateX(1.4rem); opacity: 1; }
+  92%, 100% { transform: translateX(60vw) skewX(-14deg); opacity: 0; }
+}
+@keyframes csShadow {
+  0%, 15% { transform: translate(-70vw, 0) skewX(-14deg); opacity: 0; }
+  28% { transform: translate(0.9rem, 0.8rem); opacity: 1; }
+  76% { transform: translate(2.3rem, 0.8rem); opacity: 1; }
+  90%, 100% { transform: translate(60vw, 0.8rem) skewX(-14deg); opacity: 0; }
+}
+@keyframes csSlash {
+  0%, 24% { transform: scaleX(0); opacity: 1; }
+  36% { transform: scaleX(1); opacity: 1; }
+  78% { transform: scaleX(1) translateX(1.4rem); opacity: 1; }
+  88%, 100% { transform: scaleX(1) translateX(30vw); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-sweep, .cs-orbit, .cs-stars, .cs-slash { display: none; }
+  .cs-plate-body, .cs-plate-shadow { animation-name: csFade; }
+  .cs-plate-shadow { transform: translate(0.9rem, 0.8rem); }
+}
+@keyframes csFade { 0% { opacity: 0; } 18%, 80% { opacity: 1; } 100% { opacity: 0; } }

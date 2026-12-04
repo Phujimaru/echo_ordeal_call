@@ -3,7 +3,7 @@
 import { useTick } from "../../tickStore";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { CycleScene } from "../../components/BattleScenes";
+import { CycleShift } from "../../components/CycleShift";
 import RecallBadge from "../hud/RecallBadge";
 import { playCutsceneVideo } from "../../audio";
 import { holdBoard } from "../../board/boardPause";
@@ -404,7 +404,7 @@ export function OverlayLayer({ phase, attack, csSkipped, flash, notice, cycleFx,
       {csSkipped && <CutsceneSkipNotice key={csSkipped.id} cs={csSkipped} />}
       {flash && <SkillFlash key={flash.id} f={flash} />}
       {notice && <TransformNotice key={notice.id} n={notice} />}
-      {cycleFx && <CycleScene key={cycleFx.id} c={cycleFx} />}
+      {cycleFx && <CycleShift key={cycleFx.id} c={cycleFx} />}
     </>
   );
 }
