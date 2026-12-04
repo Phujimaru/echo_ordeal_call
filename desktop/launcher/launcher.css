@@ -433,3 +433,5 @@ h2 { font: 600 26px/1.15 var(--f-ui); margin: 0; }
 /* เจ้าหญิง Echo อยู่นอก .screen: โผล่เฉพาะหน้าแรก/สร้างห้อง/เข้าร่วม (body[data-screen] จาก launcher.js show) · ไม่หายตอนกดสร้างห้อง/เข้าร่วม (ผู้ใช้ 2026-12-05) */
 body:is([data-screen="home"], [data-screen="host"], [data-screen="join"]) .echo-hero { visibility: visible; opacity: 1; transition: opacity .4s ease; }
 body.leaving .echo-hero { opacity: 0; }
+/* แตะเพื่อเริ่ม: กันที่ไว้ตั้งแต่ช่วงโหลด (มองไม่เห็น) — เดิม [hidden] = ไม่มีที่ พอโหลดเสร็จปุ่มโผล่แล้วดันโลโก้ขึ้น 41px เหมือนจอหด/ขยาย (ผู้ใช้แจ้ง 2026-12-05) */
+#tap[hidden] { display: inline-block !important; visibility: hidden; animation: none; } /* !important ชนะ [hidden] { display: none !important } ด้านบน (id สูงกว่า) */
