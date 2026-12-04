@@ -38,7 +38,7 @@
 .oc-screen {
   --oc-echo: #1f8fd0; --oc-echo-deep: #1a6fa8; --oc-echo-glow: #8fd0f0; /* สีเน้น/ปุ่มหลัก = ฟ้า (ผู้ใช้ 2026-12-04: ขาวมากสุด > ฟ้า > ม่วงน้อยสุด) · ม่วงโลโก้ = --rr-o มุมจอเท่านั้น */
   --oc-sky: #30a8dc; --oc-ink: #13305a; --oc-line: rgba(43, 140, 220, 0.3);
-  --rr-o: #5b2a9e; --rr-b: #30a8dc; --rr-n: #0b1a2e;
+  --rr-o: #7b4bb6; --rr-b: #30a8dc; --rr-n: #0b1a2e;
 }
 /* ---------- พื้นหน้าจอ: ขาวอมฟ้า + กริดสำรวจ ---------- */
 .oc-screen {
@@ -137,11 +137,12 @@
 @keyframes obSheen { to { transform: translateX(130%); } }
 .oc-btn.primary {
   --ob-frame: rgba(255, 255, 255, 0.45); --ob-sheen: rgba(255, 255, 255, 0.45);
-  color: #fff; box-shadow: none; padding-inline: 26px 40px; text-shadow: 0 1px 2px rgba(10, 30, 70, 0.35);
+  /* พื้น = สีที่นั่งของเรา (--me · data/meColor.js — ผู้ใช้ 2026-12-04) ยังไม่นั่ง = ฟ้าธีม · แถบซ้าย = ม่วงโลโก้ */
+  color: var(--me-ink, #fff); box-shadow: none; padding-inline: 26px 40px; text-shadow: 0 1px 2px rgba(10, 30, 70, 0.25);
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='14' viewBox='0 0 26 14'%3E%3Cg fill='%23fff'%3E%3Cpath d='M0 0h4l4 7-4 7H0l4-7z' opacity='.35'/%3E%3Cpath d='M9 0h4l4 7-4 7H9l4-7z' opacity='.65'/%3E%3Cpath d='M18 0h4l4 7-4 7h-4l4-7z'/%3E%3C/g%3E%3C/svg%3E") right 12px center / 20px 11px no-repeat,
-    linear-gradient(180deg, #8fd8ff, #ffffff) 0 0 / 5px 100% no-repeat,
-    linear-gradient(115deg, #1f5fbf, #1f7fe0 50%, #2bb8ff);
+    linear-gradient(180deg, #bca6ef, #7b4bb6) 0 0 / 6px 100% no-repeat,
+    linear-gradient(115deg, color-mix(in srgb, var(--me, #1f8fd0) 82%, #0b1a2e), var(--me, #1f8fd0) 55%, color-mix(in srgb, var(--me, #1f8fd0) 78%, #ffffff));
   filter: drop-shadow(0 4px 10px rgba(31, 95, 191, 0.35));
 }
 .oc-btn.primary:not(:disabled):hover { background-color: transparent; filter: brightness(1.08) drop-shadow(0 0 10px rgba(43, 184, 255, 0.6)); transform: translateY(-1px); }
@@ -150,7 +151,7 @@
   --ob-frame: rgba(127, 184, 230, 0.75); --ob-sheen: rgba(255, 255, 255, 0.95);
   color: #1c3f6e; padding: 12px 20px 12px 22px; font-size: 14px; clip-path: var(--ob-cut);
   background:
-    linear-gradient(90deg, #2bb8ff 0 4px, transparent 4px),
+    linear-gradient(90deg, #7b4bb6 0 4px, transparent 4px), /* แถบม่วงโลโก้ */
     linear-gradient(115deg, #ffffff, #f7fafd 40%, #dce7f3);
   filter: drop-shadow(0 4px 10px rgba(28, 63, 110, 0.18));
 }

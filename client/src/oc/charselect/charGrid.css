@@ -1,9 +1,9 @@
 /* หน้าเลือกตัวละคร — ตารางรูปหน้าหกเหลี่ยม + แผงใหญ่ขวา (ผู้ใช้เลือก 2026-12-04) · สกิน P5 (แผ่นเฉียง เงาทึบเยื้อง ตัวเอียงหนา)
-   สีธีม: ม่วง #5b2a9e / ฟ้า #30a8dc / กรมท่า #1c3f6e (ฟ้า+ม่วงจากโลโก้ — ผู้ใช้ 2026-12-04 เลิกส้ม)
+   สีธีม: ม่วง #7b4bb6 / ฟ้า #30a8dc / กรมท่า #1c3f6e (ฟ้า+ม่วงจากโลโก้ — ผู้ใช้ 2026-12-04 เลิกส้ม)
    โหมดสว่าง = แผ่นขาวตัวหมึก · โหมดมืด (data-ui="dark") = แผ่นหมึกตัวขาว (ตัวแปร --csg-* สลับที่ท้ายไฟล์)
    ป้ายผู้เล่น (.cs-me) ปุ่มย้อนกลับ (.cs-back) และแถบสถิติ (.cst) ใช้ของเดิมใน charselect.css */
 .csg {
-  --csg-o: #1f8fd0; --csg-b: #30a8dc; --csg-p: #5b2a9e; --csg-n: #1c3f6e;
+  --csg-o: #1f8fd0; --csg-b: #30a8dc; --csg-p: #7b4bb6; --csg-n: #1c3f6e;
   --csg-plate: #fbfdff; --csg-on: #13305a; --csg-sub: #1d8fd8; --csg-shade: #13305a; --csg-mute: #5b7598;
   --csg-face: linear-gradient(160deg, #eef5fc, #cfe0f2);
   --csg-pad: max(28px, 3vw);
@@ -68,7 +68,7 @@
 .csg-cell:hover, .csg-cell.hov, .csg-cell:focus-visible { z-index: 2; transform: scale(1.12) rotate(-3deg); filter: drop-shadow(4px 4px 0 var(--csg-b)); }
 .csg-cell:focus-visible .csg-hex { background: var(--csg-b); }
 .csg-cell.on { z-index: 3; transform: scale(1.14) rotate(-3deg); filter: drop-shadow(5px 5px 0 var(--csg-shade)); }
-.csg-cell.on .csg-hex { background: var(--csg-o); }
+.csg-cell.on .csg-hex { background: var(--me, var(--csg-o)); } /* ตัวที่เลือก = สีที่นั่งของเรา */
 .csg-cell.on .csg-face { inset: max(4px, 8%); }
 .csg-cell.dim .csg-art, .csg-cell.dim .csg-emoji { filter: grayscale(1) brightness(0.75); }
 .csg-lock {
@@ -122,7 +122,7 @@
 .csg-name {
   margin: 0; max-width: 100%; padding: 6px 26px 10px 18px;
   font: italic 800 clamp(30px, 3.4vw, 54px)/1.1 var(--oc-f-ui); letter-spacing: 0.01em; overflow-wrap: anywhere;
-  color: #fff; background: var(--csg-n); box-shadow: 8px 8px 0 var(--csg-o);
+  color: #fff; background: var(--csg-n); box-shadow: 8px 8px 0 var(--csg-p); /* เงาชื่อ = ม่วงเจ้าหญิง Echo */
   transform: rotate(-3deg) skewX(-10deg); transform-origin: 0 100%;
 }
 .csg-stats { margin: 4px 0 0; display: flex; gap: 6px; }
@@ -151,7 +151,7 @@
 @keyframes csgSk { from { opacity: 0; transform: translateY(14px) scale(0.8); } }
 .csg-sk.k-passive { --k: #7fb8e6; --kw: 52px; }
 .csg-sk.k-sec { --k: var(--csg-n); }
-.csg-sk.k-ult { --k: var(--csg-o); --kw: 84px; }
+.csg-sk.k-ult { --k: var(--csg-p); --kw: 84px; }
 .csg-sk-hex {
   position: relative; width: var(--kw); height: calc(var(--kw) * 8 / 7); display: grid; place-items: center;
   clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: var(--k);
@@ -181,7 +181,7 @@
   font: 400 13.5px/1.5 var(--oc-f-body); white-space: pre-line; pointer-events: none;
   animation: csgDesc 0.16s ease both;
 }
-.csg-desc.k-ult { box-shadow: 6px 6px 0 var(--csg-o); }
+.csg-desc.k-ult { box-shadow: 6px 6px 0 var(--csg-p); }
 .csg-desc-k { display: inline-block; margin-bottom: 4px; font: italic 700 11.5px/1 var(--oc-f-ui); color: #9fc4ec; }
 .csg-desc b { display: block; margin-bottom: 4px; font: italic 800 16px/1.25 var(--oc-f-ui); color: #ffb27a; }
 @keyframes csgDesc { from { opacity: 0; transform: translate(-50%, calc(-100% - 4px)); } }
@@ -193,7 +193,7 @@
   min-width: 240px; max-width: 100%; height: 60px; padding: 0 28px; border: 0; clip-path: none;
   display: inline-flex; align-items: center; justify-content: center; gap: 12px;
   font: italic 800 20px/1 var(--oc-f-ui); letter-spacing: 0.04em; color: #fff;
-  background: var(--csg-o); transform: skewX(-12deg); box-shadow: 6px 6px 0 var(--csg-n);
+  background: var(--me, var(--csg-o)); color: var(--me-ink, #fff); transform: skewX(-12deg); box-shadow: 6px 6px 0 var(--csg-p); /* ยืนยัน = สีที่นั่ง · เงาม่วง Echo */
   transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
 }
 .csg-confirm > * { transform: skewX(12deg); }
@@ -215,7 +215,7 @@
   --csg-plate: #10213f; --csg-on: #ffffff; --csg-sub: #9fc4ec; --csg-shade: #30a8dc; --csg-mute: #9fb8d8;
   --csg-face: linear-gradient(160deg, #1d3a63, #0d1a33);
 }
-:root[data-ui="dark"] .csg .csg-name { box-shadow: 8px 8px 0 var(--csg-o); background: #0b1a2e; }
+:root[data-ui="dark"] .csg .csg-name { box-shadow: 8px 8px 0 var(--csg-p); background: #0b1a2e; }
 :root[data-ui="dark"] .csg { --csg-n: #0b1a2e; }
 :root[data-ui="dark"] .csg .csg-sk.k-sec { --k: #9fc4ec; }
 :root[data-ui="dark"] .csg .csg-sk.k-sec .csg-sk-hex svg { color: #9fc4ec; }

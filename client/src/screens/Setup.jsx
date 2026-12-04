@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { socket } from "../socket";
 import { clickSound } from "../audio";
 import { POSITIONS, POSITION_COLORS } from "../data/positions";
+import { setMeColor } from "../data/meColor";
 import { hexToHsv, hsvToHex } from "../components/ColorForge";
 import GlobeCanvas from "../globe/GlobeCanvas";
 import { OcScreen, OcPanel, OcButton } from "../oc/ui";
@@ -43,6 +44,7 @@ export default function Setup({ taken, initialName = "", initialPos = null, init
   }, [taken, pos]);
 
   useEffect(() => { ringRef.current?.setState({ pos, taken, color }); }, [pos, taken, color]);
+  useEffect(() => { setMeColor(pos ? color : null); }, [pos, color]); // ปุ่ม/ป้ายของเราเปลี่ยนสีตามที่นั่งทันที (--me)
 
   // เริ่มโหลด/ถอดรหัสภาพตัวละครเบื้องหลังไว้ก่อน (หน้าถัดไปเปิดแล้วการ์ดพร้อม ไม่กระตุก) — รอฉากเปิดหน้านี้เล่นจบก่อน
   useEffect(() => {

@@ -329,7 +329,7 @@
 :root[data-ui="dark"] .oc-mark { color: #8fa9cc; }
 :root[data-ui="dark"] .oc-mark b { color: #7fb8e6; }
 :root[data-ui="dark"] .oc-tick { border-color: rgba(127, 184, 230, .55); }
-:root[data-ui="dark"] .oc-screen .oc-tick:is(.tl, .br) { border-color: #8a5fd1; } /* ม่วงจากโลโก้ */
+:root[data-ui="dark"] .oc-screen .oc-tick:is(.tl, .br) { border-color: #bca6ef; } /* ม่วงจากโลโก้ */
 
 /* ============================================================
    โหมดมืด: หน้าก่อนเข้าเกม (.oc-screen — เลือกที่นั่ง · เลือกตัวละคร/สถิติ · ห้องรอ · โหวตสนาม · จัดทีม)

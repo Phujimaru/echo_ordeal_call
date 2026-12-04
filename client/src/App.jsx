@@ -25,6 +25,8 @@ import { OcScreen } from "./oc/ui";
 import { SharedGlobeStage } from "./globe/SharedGlobe";
 import { GLOBE_SCREENS } from "./components/TransitionCurtain";
 import { rosterOf } from "./duo";
+import { setMeColor } from "./data/meColor";
+import { POSITION_COLORS as SEAT_COLORS } from "./data/positions";
 
 // Nautilus (GRID_PLAN §8.9 ขั้น 1): ฉากเปิดแมตช์ยืมฉาก Fodlan — ดิ่งลงหมุด Nautilus · ฉากด่านที่ยืม · ป้ายชื่อ/เสียง = ชั้นจริง
 const SESSION_KEY = 'echo_session';
@@ -105,6 +107,13 @@ export default function App() {
   const [name, setName] = useState("");
   const [position, setPosition] = useState(null);
   const [color, setColor] = useState(null);   // สีประจำตัวที่ผู้เล่นปรับเองในหน้าตั้งค่า
+  // สีที่นั่งของเรา → --me (data/meColor.js): สีที่เลือกเอง > สีประจำที่นั่ง > สีจาก server (รีคอนเนกต์) · หน้าเลือกที่นั่งตั้งเองระหว่างเลือก
+  const meSeatColor = (() => {
+    if (stage === "setup") return undefined;
+    const me = state?.players?.find((p) => p.id === state.youId);
+    return color || SEAT_COLORS[position] || SEAT_COLORS[me?.position] || me?.color || null;
+  })();
+  useEffect(() => { if (meSeatColor !== undefined) setMeColor(meSeatColor); }, [meSeatColor]);
   // โหมดประหยัด (patch 2.0.6): ข้ามวีดีโอท่าไม้ตาย/คัตซีน — เห็นแค่แจ้งเตือน แต่ยังต้องรอผู้เล่นอื่นดูจบ
   const [lowQ, setLowQ] = useState(() => {
     try {
