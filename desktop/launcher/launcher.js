@@ -339,7 +339,9 @@ function onTap(event) {
   if (boot.classList.contains("waking")) return;
   if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) { goHome(); return; }
   boot.classList.add("waking");
-  setTimeout(() => { boot.classList.remove("waking"); goHome(); }, 750);
+  // โบกเสร็จ → จมกลับลงใต้ขอบจอ (ไม่ตัดหาย) แล้วค่อยเข้าเมนู (ผู้ใช้ 2026-12-05)
+  setTimeout(() => boot.classList.add("sinking"), 750);
+  setTimeout(() => { boot.classList.remove("waking", "sinking"); goHome(); }, 750 + 720); // รอจมสุด (หัว .6 วิ)
 }
 
 // ---------- สร้างห้อง ----------

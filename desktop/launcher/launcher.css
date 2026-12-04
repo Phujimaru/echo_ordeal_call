@@ -448,4 +448,9 @@ h2 { font: 600 26px/1.15 var(--f-ui); margin: 0; }
 #boot.waking .echo-peek-hand { animation: peekWave .7s ease-in-out both; }
 @keyframes peekUp { to { transform: scale(1.06); } } /* ขยายจากขอบล่าง (ยกขึ้นจะเห็นรอยตัดใต้จมูก) */
 @keyframes peekWave { 0%, 100% { transform: rotate(0deg); } 25%, 75% { transform: rotate(-12deg); } 50% { transform: rotate(8deg); } }
+/* โบกเสร็จ: จมกลับลงใต้ขอบล่าง (มือตามหัวไปติดๆ) แล้ว launcher.js ค่อยเปลี่ยนหน้า */
+#boot.sinking .echo-peek-head { animation: peekDownHead .6s cubic-bezier(.5,0,.75,0) both; }
+#boot.sinking .echo-peek-hand { animation: peekDown .5s cubic-bezier(.5,0,.75,0) .05s both; }
+@keyframes peekDown { from { transform: none; } to { transform: translateY(105%); } }
+@keyframes peekDownHead { from { transform: scale(1.06); } to { transform: translateY(105%) scale(1.06); } } /* ต่อจากท่าเงยหน้า (ไม่เด้งขนาด) */
 @media (prefers-reduced-motion: reduce) { .echo-peek-head, .echo-peek-hand { animation: none !important; } }
