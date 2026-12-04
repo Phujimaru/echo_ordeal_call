@@ -172,6 +172,7 @@ async function leaveRoom({ ask = true } = {}) {
 function createWindow() {
   win = new BrowserWindow({
     title: "ECHO",
+    icon: path.join(__dirname, "icon", "icon.ico"), // ไอคอนเจ้าหญิง Echo (ผู้ใช้ 2026-12-05) · exe/ตัวติดตั้งใช้ build.win.icon ใน package.json
     fullscreen: !process.env.ECHO_WINDOWED, // ECHO_WINDOWED=1 ไว้ทดสอบตอน dev ไม่ให้ทับทั้งจอ
     width: 1280,
     height: 800,

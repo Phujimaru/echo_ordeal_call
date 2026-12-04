@@ -35,6 +35,7 @@
       "config.js",
       "preload.js",
       "launcher/**",
+      "icon/**",
       "package.json"
     ],
     "extraResources": [
@@ -54,6 +55,7 @@
       }
     ],
     "win": {
+      "icon": "icon/icon.ico",
       "target": "nsis",
       "artifactName": "ECHO-Setup-${version}.${ext}"
     },
