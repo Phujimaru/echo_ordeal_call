@@ -48,7 +48,8 @@ const SHOT_FX_SEC = 2.2;
 const BEAM_FX_SEC = 3.0;  // คลื่นลำแสงกระสุนเทพ
 const AFTER_CLIP_FX_SEC = 1.6; // หลังคลิป hit: พักให้เอฟเฟกต์ปฏิกิริยา/ตกรอบเล่นก่อนไปตาถัดไป
 const AFTER_CLIP_GAP = 0.2;     // รอให้ client ปิดคลิปก่อนส่งเอฟเฟกต์/เสียง
-const SLUG_FX_SEC = 1.4;        // ผลัก Slugger / ถอย Tense Air (ไถล + ชน)
+const SLUG_FX_SEC = 1.4;
+const DEATH_GAP = 0.5, DEATH_HOLD = 2.4; // หลังคลิป death: รอคลิปปิด → ตาย (หมากระเบิด + เสียงตาย ~3.2 วิ) แล้วค่อยไปตาถัดไป        // ผลัก Slugger / ถอย Tense Air (ไถล + ชน)
 
 const IMG = {
   base: `${DIR}/chaika.jpg`, cover: `${DIR}/chaika_model.webp`,
@@ -898,16 +899,31 @@ module.exports = {
     if (!isChaika(p) || !p.chaika || !p.chaika.recoilPending) return;
     const r = p.chaika.recoilPending;
     if (!r.clip) { r.clip = true; engine.queueCutscene(p, CUT.death); return; }
+    // หลังคลิป death: ดาเมจลงทันที (ก่อนผลของช่อง — ช่องฟื้นฟูต้องไม่ช่วยให้รอด) แต่ยังไม่ตาย (preventDeath)
     p.chaika.recoilPending = null;
+    p.chaika.deathPending = "outro";
     applyRecoil(engine, p, r.k, { clipDone: true });
-    engine.broadcastState();
+    if (p.alive && p.hp > 0) p.chaika.deathPending = false; // ประเมินพลาด (รอดจริง) = ไม่ตาย
+  },
+  // ตายจริง 0.5 วิหลังคลิปปิด (พักฉาก ATTACKING) — ตายตอนคลิปยังค้าง = client ตัดเสียงตายทิ้ง (ตัวกันเสียงซ้อนคลิป GAME_SYSTEM §71)
+  afterActorEnd(engine, p) {
+    if (!isChaika(p) || !p.chaika || p.chaika.deathPending !== "outro") return 0;
+    setTimeout(() => {
+      if (!p.alive || !p.chaika || p.chaika.deathPending !== "outro") return;
+      p.chaika.deathPending = false;
+      engine.instantDeath(p);
+      if (!p.alive) p.pos = null;
+      engine.broadcastState();
+    }, DEATH_GAP * 1000);
+    return DEATH_GAP + DEATH_HOLD;
   },
   preventDeath(engine, p) { return isChaika(p) && !!(p.chaika && p.chaika.deathPending); },
   onOrderBegin(engine) {
     for (const p of Object.values(engine.players)) {
       if (!isChaika(p) || !p.chaika || !p.chaika.deathPending) continue;
+      // คลิป death เล่นไปแล้ว = ตายแน่ (ผลต้นเทิร์นที่ฟื้นเลือดระหว่างรอ ไม่ช่วยให้รอด)
       p.chaika.deathPending = false;
-      if (p.alive && p.hp <= 0) { engine.instantDeath(p); if (!p.alive) p.pos = null; }
+      if (p.alive) { engine.instantDeath(p); if (!p.alive) p.pos = null; engine.broadcastState(); }
     }
   },
   onDeath(engine, p) {

@@ -54,7 +54,10 @@ export default function useStateDiffFx(ctx) {
       if (!t || !at || isDoubleP(t)) return; // ตัวที่เหมือนกันแตกเป็นลูกบาศก์ (valentineFx doubleBreak) แทน
       if ((ryougiSlain.current[t.id] || 0) > performance.now()) return; // ถูกเรียวกิสังหาร = ร่างแยกสองซีก → กองเลือด (ryougiFx kill)
       pushFx([{ kind: "deathBoom", x: at.x, y: at.y, size: sizeOfP(t), img: t.img, color: t.color, name: t.name }]);
-      playSfx("death_pipe"); // ตกรอบ = เสียงท่อเหล็กตก (ผู้ใช้สั่ง 2026-12-03 แทนเสียงระเบิด)
+      // ตกรอบ = เสียงท่อเหล็กตก (ผู้ใช้สั่ง 2026-12-03 แทนเสียงระเบิด) · ไจกะ = ไฟล์ดังกว่า + เด่นคนเดียว (ผู้ใช้ 2026-12-04)
+      //  ตายตรงจังหวะคลิปเพิ่งปิด = ตัวกันเสียงซ้อนคลิปคืน null → ลองอีกครั้งหลังคลิปปิด
+      const deathSfx = t.chaika ? "death_pipe_chaika" : "death_pipe";
+      if (!playSfx(deathSfx)) later(600, () => playSfx(deathSfx));
       if (!lowQ) setShake((n) => n + 1);
     };
     // ปล่อยตัวที่ค้างไว้ปลายทางพุ่ง: server ย้ายตัวจริงแล้ว (ไม่อยู่ช่องเริ่ม) หรือมีฉากพุ่งใหม่

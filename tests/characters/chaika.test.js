@@ -497,7 +497,7 @@ test("The Annihilator: คลื่นกว้าง 3 สุดแผนที
   try {
     assert.equal(engine.attackTarget("a", "b"), true);
     assert.ok(u.hp < u0, "คนข้างแนวโดน");
-    for (let i = 0; i < 120 && p.alive; i++) {
+    for (let i = 0; i < 240 && p.alive; i++) {
       t.mock.timers.tick(250);
       const v = match.cutsceneInfo && engine.gameState === "CUTSCENE" ? match.cutsceneInfo.video.split("/").pop() : null;
       if (v && seen[seen.length - 1] !== v) seen.push(v);
