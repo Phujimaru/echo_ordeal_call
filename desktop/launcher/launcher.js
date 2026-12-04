@@ -334,7 +334,12 @@ function onTap(event) {
   if (event.type === "keydown" && ["F10", "F11", "Tab", "Shift", "Control", "Alt", "Meta", "Escape"].includes(event.key)) return;
   if (event.target instanceof Element && event.target.closest("#ocv")) return; // กดปุ่มเสียง/เมนูด้วยคีย์บอร์ด
   clickSound();
-  goHome();
+  // เจ้าหญิง Echo ที่โผล่จากขอบล่าง: เงยหน้า + โบกมือก่อนเข้าเมนู (launcher.css .waking · ผู้ใช้ 2026-12-05)
+  const boot = $("boot");
+  if (boot.classList.contains("waking")) return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) { goHome(); return; }
+  boot.classList.add("waking");
+  setTimeout(() => { boot.classList.remove("waking"); goHome(); }, 750);
 }
 
 // ---------- สร้างห้อง ----------
