@@ -2,8 +2,7 @@
 //  ลูกโลก "พัง" (ผู้ใช้สั่ง 2026-12-04 — ใช้กับทุกลูกโลกก่อนเข้าเกม: launcher · หน้าเลือกโหมด · ฉากเปิดแมตช์)
 //  - ผิวโลกด้านหนึ่งแตกเป็นรู (ขอบหยัก · บุบลง · รอยร้าวเรืองแสงลามออก) เห็นแกนพลังงานข้างใน
 //  - เศษเปลือกโลก (ลายแผนที่จริงของจุดนั้น) ลอยออกจากรู · ลำแสงพลังงานรั่วพุ่งออก (ส้ม/ฟ้า มี glitch)
-//  - รอยฉีกมิติลอยอยู่มุมขวาบนของลูกโลก
-//  - ฉากหลัง: รอยร้าวในอวกาศ + เศษมิติลอย + แสงรั่ว (ติดกล้อง = ไม่ขยับตามโลก)
+//  - ฉากหลัง: รอยร้าวในอวกาศ + รอยฉีกมิติ + เศษมิติลอย + แสงรั่ว (ติดกล้อง = ไม่ขยับตามโลก)
 //  ประสิทธิภาพ: ทุกอย่างสร้างครั้งเดียว · ต่อเฟรมแค่อัปเดต uniform เวลา + ตำแหน่งเศษ 12 ชิ้น
 //   shader ของรอยแตกบนผิวโลกคำนวณเฉพาะพิกเซลที่อยู่ใกล้รู (ไกลกว่านั้นข้ามทันที)
 //  ธีม: อ่าน <html data-ui="dark"> (MutationObserver) — สว่าง = รอยร้าวแกนกรมท่าขอบส้ม/ฟ้า · มืด = แกนเรืองแสง
@@ -194,10 +193,11 @@ function makeBeams(THREE, uniT, uniDark, c, rand, dark) {
   return out;
 }
 
-// ---------------- รอยฉีกมิติลอยมุมขวาบนของลูกโลก (มุมซ้ายบนชนหัวข้อหน้าเลือกลำดับ) ----------------
-function makeRift(THREE, uniT, uniDark) {
+// ---------------- รอยฉีกมิติ (อยู่ในฉากหลังอวกาศ — ผู้ใช้สั่ง 2026-12-04 ย้ายจากข้างลูกโลกไปพื้นหลัง + เพิ่มหลายรอย) ----------------
+//  ข้างในรอย: โหมดสว่าง = ดำกรมท่า · โหมดมืด = ฟ้า (ผู้ใช้สั่ง)
+function makeRift(THREE, uniT, uniDark, seed, [x, y, w, h, rot]) {
   const mat = new THREE.ShaderMaterial({
-    uniforms: { uT: uniT, uDark: uniDark, uSeed: { value: 4.2 } },
+    uniforms: { uT: uniT, uDark: uniDark, uSeed: { value: seed } },
     transparent: true, depthWrite: false,
     vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
     fragmentShader: "uniform float uT; uniform float uDark; uniform float uSeed; varying vec2 vUv;\n" + GLSL_COL + GLSL_HASH1 + `
@@ -219,7 +219,7 @@ function makeRift(THREE, uniT, uniDark) {
         vec2 cell = floor(uv * vec2(70.0, 120.0));
         float star = step(0.985, h1(cell.x * 3.1 + cell.y * 17.7));
         float blk = step(0.9, h1(floor(uv.y * 34.0) * 5.0 + floor(uv.x * 14.0) + floor(uT * 8.0) * 3.0));
-        vec3 voidC = cN * 0.5 + star * vec3(0.7, 0.8, 1.0) + blk * (h1(cell.y) > 0.5 ? cO : cB) * 0.7;
+        vec3 voidC = mix(cN * 0.5, cB * (0.55 + 0.25 * n1(uv.y * 9.0 - uT * 0.8)) + vec3(0.0, 0.02, 0.08), uDark) + star * vec3(0.7, 0.8, 1.0) + blk * (h1(cell.y) > 0.5 ? cO : cB) * 0.7;
         voidC += side * pow(clamp(ad / max(w, 0.001), 0.0, 1.0), 5.0) * 0.9;
         vec3 col = mix(side, voidC, inside);
         col = mix(col, cW, rim * (1.0 - inside) * 0.8);
@@ -230,10 +230,11 @@ function makeRift(THREE, uniT, uniDark) {
         #include <colorspace_fragment>
       }`,
   });
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 1.0), mat);
-  m.position.set(1.05, 0.8, 0.45);
-  m.rotation.z = -0.45;
-  m.renderOrder = 5;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+  m.position.set(x, y, 0);
+  m.rotation.z = rot;
+  m.renderOrder = -9;
+  m.frustumCulled = false;
   return m;
 }
 
@@ -391,6 +392,9 @@ function makeBackdrop(THREE, uniT, uniDark, rand, dark) {
   group.add(leakMesh);
 
   leakMesh.renderOrder = -12; cracks.renderOrder = -11; shards.renderOrder = -10;
+  // รอยฉีก [x, y, กว้าง, สูง, เอียง] (หน่วย: สูงครึ่งจอ = 1) — เลี่ยงหัวข้อมุมซ้ายบน/เมนู launcher ฝั่งซ้ายกลาง
+  [[1.5, 0.5, 0.42, 0.95, -0.42], [-1.55, -0.62, 0.34, 0.75, 0.38], [0.95, -0.82, 0.22, 0.48, 1.05], [-0.35, 0.9, 0.18, 0.4, -1.2]]
+    .forEach((r, i) => group.add(makeRift(THREE, uniT, uniDark, 4.2 + i * 2.3, r)));
   return { group, blendMats: [crackMat, leakMat] };
 }
 
@@ -412,8 +416,6 @@ export function createBrokenGlobe(THREE, { scene, camera, world, spin, globe, te
   shards.forEach((s) => spin.add(s.mesh));
   const beams = makeBeams(THREE, uniT, uniDark, c, rand, dark);
   beams.forEach((b) => spin.add(b));
-  const rift = makeRift(THREE, uniT, uniDark);
-  world.add(rift);
 
   const back = makeBackdrop(THREE, uniT, uniDark, rand, dark);
   back.group.position.z = -60;
