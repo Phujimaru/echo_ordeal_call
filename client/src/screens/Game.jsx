@@ -730,7 +730,9 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
       // ปุ่มพิเศษที่มี tiles (actions[].tiles): เลือกช่องบนกระดาน (มุมบนซ้ายของตัว) → charAction { key, tile }
       const act = (me.actions || []).find((x) => x.key === pickReq.key);
       const tiles = act && Array.isArray(act.tiles) ? act.tiles : [];
-      boardPick = { kind: "tile", place: "list", tiles, foot: Math.max(1, me.size | 0), square: act && act.square > 1 ? act.square : 0, label: act ? act.name : pickReq.key, onPick: (tile) => { socket.emit("charAction", withCard({ key: pickReq.key, tile })); done(); }, onCancel: done };
+      boardPick = { kind: "tile", place: "list", tiles, foot: Math.max(1, me.size | 0), square: act && act.square > 1 ? act.square : 0, label: act ? act.name : pickReq.key, onPick: (tile) => { socket.emit("charAction", withCard({ key: pickReq.key, tile })); done(); },
+        // Ophy calculated: ยกเลิกการเลือกช่อง (✕/Esc/คลิกขวา) = พักโหมดยิงต่อเนื่องด้วย — ไม่งั้นโหมดเลือกช่องเด้งกลับทันที
+        onCancel: pickReq.key === "ophy:throw" ? () => { setOphyAuto(false); done(); } : done };
     } else if (pickReq.kind === "ophyWarp") {
       // น้ำยาวาร์ป (Ophy · ดื่มเอง/ไอเทมที่ได้รับ): ช่องว่างในระยะ 4 (แมนฮัตตัน) → ดื่ม
       const tiles = [];
@@ -1270,10 +1272,10 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
                   const picking = pickReq?.kind === "action" && pickReq.key === "ophy:throw";
                   return { disabled: !ok && !ophyAuto, targets: 0, potion: act && act.img, cost: act && act.cost, auto: ophyAuto, onClick: () => {
                     clickSound();
-                    // calculated: กดครั้งเดียว = ยิงต่อเนื่อง · กดอีกที = พัก
-                    if (me.ophy.calc) { const on = !ophyAuto; setOphyAuto(on); setPickReq(on && ok ? { kind: "action", key: "ophy:throw" } : null); return; }
+                    // calculated: กดครั้งเดียว = ยิงต่อเนื่อง (กดซ้ำไม่พัก) · พัก = ปุ่ม ✘ มุมปุ่ม (ปรับสมดุลครั้งที่ 2)
+                    if (me.ophy.calc) { setOphyAuto(true); if (ok) setPickReq({ kind: "action", key: "ophy:throw" }); return; }
                     setPickReq(picking ? null : { kind: "action", key: "ophy:throw" });
-                  } }; })()
+                  }, onCancel: () => { clickSound(); setOphyAuto(false); setPickReq(null); } }; })()
                 : { disabled: canto || !!state.action?.noStrike || !attackables.length || handEmpty, targets: attackables.length, onClick: () => { clickSound(); setAtkSignal((n) => n + 1); } }}
               shops={canto ? null : nearShops.map((sh) => ({ id: sh.id, kind: sh.kind, name: sh.name || shopName(sh.kind), onClick: () => viewShop(sh) }))}
               ride={rideNear && !canto ? { disabled: !!state.action?.locked || !!state.rideAsk, onClick: () => { clickSound(); setPickReq({ kind: "ride" }); } } : null}

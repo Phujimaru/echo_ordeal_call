@@ -85,6 +85,12 @@ function stripLatestBuff(p) {
   return { key: best.key, label: BUFF_LABEL[best.key] || best.key };
 }
 
+// ตัวฟัง "ดีบัฟติดตัว" (fn(p, key)) — เรียกเมื่อดีบัฟในรายการ BASIC_DEBUFF_CLEAR/SOFT_DEBUFF_STEP ติดจริงผ่าน applyBuff/applyDebuff/applyBurn/applyBleed
+//  (Ophy: สสารวิญญาณ 85% · ไม่ครอบคลุมโค้ดที่เขียน p.statuses ตรงๆ)
+const debuffListeners = [];
+function onDebuffLanded(fn) { if (typeof fn === "function") debuffListeners.push(fn); }
+function debuffLanded(p, key) { for (const fn of debuffListeners) { try { fn(p, key); } catch (_) { /* ตัวฟังพังไม่ล้มเกม */ } } }
+
 function applyBuff(p, key, amount, turns) {
   // หลบหลีกมีกติกาของตัวเอง (1 เทิร์นเสมอ · ไม่ซ้อน) — ไม่ว่าผู้ให้จะส่งกี่เทิร์นมา
   if (key === "evade") { applyEvade(p, amount); return; }
@@ -99,6 +105,7 @@ function applyBuff(p, key, amount, turns) {
     p.statusAmt = p.statusAmt || {};
     p.statusAmt[key] = Math.max(p.statusAmt[key] || 0, amount);
   }
+  if (BASIC_DEBUFF_CLEAR.includes(key) || SOFT_DEBUFF_STEP.includes(key)) debuffLanded(p, key);
 }
 
 // ต้านสถานะผิดปกติ: สถานะ resist ที่ตัวละคร/ไอเทม/ไพ่ฟ้าตั้งได้
@@ -133,6 +140,7 @@ function applySpellburden(p, turns) {
   setTurnsNoRefresh(p, "spellburden", turns);
   p.statusAmt = p.statusAmt || {};
   p.statusAmt.spellburden = Math.min(SPELLBURDEN_MAX, (p.statusAmt.spellburden || 0) + 1);
+  debuffLanded(p, "spellburden");
   return true;
 }
 
@@ -447,6 +455,7 @@ function applyBurn(p, n) {
   p.statuses.hburn = Math.min(HBURN_MAX, before + n);
   p.statusAt = p.statusAt || {};
   p.statusAt.hburn = ++buffSeq; // ตราเวลาให้ "ล้างดีบัฟที่โดนล่าสุด" (cleanseLatestDebuff)
+  debuffLanded(p, "hburn");
   return p.statuses.hburn - before;
 }
 
@@ -471,6 +480,7 @@ function applyBleed(p, n) {
   p.statuses.hbleed = Math.min(HBLEED_MAX, before + n);
   p.statusAt = p.statusAt || {};
   p.statusAt.hbleed = ++buffSeq; // ตราเวลาให้ "ล้างดีบัฟที่โดนล่าสุด" (cleanseLatestDebuff)
+  if (p.statuses.hbleed > before) debuffLanded(p, "hbleed");
   return p.statuses.hbleed - before;
 }
 
@@ -571,6 +581,7 @@ module.exports = {
   applyBuff,
   BUFF_KEYS,
   accurateActive, addAccurateSource,
+  onDebuffLanded,
   stripLatestBuff,
   applyDebuff,
   setTurnsNoRefresh,

@@ -25,6 +25,7 @@ function setup(list, mode = 'ffa') {
     p.pos = { x, y }; p.skillPoints = 8; p.skillUsedRound = false; p.shield = 0;
     p.statuses = {}; p.statusAmt = {};
     if (p.ophy) p.ophy.mats = Array(6).fill(null); // ระบบการ์ดใหม่: startMatch เข้าลำดับเดินทันที (ได้วัตถุดิบต้นลำดับ) — เทสต์เริ่มจากว่าง
+    if (p.ophy) { p.ophy.store = Array(6).fill(null); p.ophy.store[0] = { k: 'base', n: 5 }; } // เกมจริงเริ่ม 0 ขวด (ปรับสมดุลครั้งที่ 2) — เทสต์เดิมใช้ 5
   }
   match.skillBeats = []; match.afterCutscene = []; match.cutsceneQueue.length = 0;
   return engine.players;
@@ -59,7 +60,8 @@ test('ข้อมูล: ยาก · 13/2 · พลังงาน 0/8 · ป�
   assert.equal(engine.maxHpOf(O), 13);
   assert.equal(engine.maxArmorOf(O), 2);
   assert.equal(engine.maxSkillOf(O), 8);
-  assert.equal(ophy.potionCount(O.ophy, 'base'), 5);
+  hook().resetCombat(O);
+  assert.equal(ophy.potionCount(O.ophy, 'base'), 0); // ปรับสมดุลครั้งที่ 2: เริ่ม 0 ขวด
 });
 
 test('ปรุงยาถูกสูตร (สลับตำแหน่งได้) → ยาเข้ากักตุน · ไม่กินโควตา · ไม่ล็อกการเดิน', () => {
@@ -77,13 +79,13 @@ test('ปรุงยาถูกสูตร (สลับตำแหน่ง
   assert.equal(ophy.potionCount(O.ophy, 'base'), 7);
 });
 
-test('ปรุงสำเร็จติดกัน 3 ขวด = ฟื้นพลัง 2 ขั้น', () => {
+test('ปรุงสำเร็จติดกัน 3 ขวด = ฟื้นพลัง 1 ขั้น (ปรับสมดุลครั้งที่ 2)', () => {
   const { O } = setup([['O', 'ophy', 4, 7], ['A', 'dummy', 9, 7]]);
   engine.setActor('O');
   mats(O, [['water', 9], ['herb', 15]]);
   Math.random = () => 0.99;
   for (let i = 0; i < 3; i++) engine.useSkill('O', 'basic', [], { form: 'brew:m1,m1,m0' });
-  assert.equal(O.statuses.spRegen, 2);
+  assert.equal(O.statuses.spRegen, 1);
 });
 
 test('ปรุงผิดสูตร: เสีย 2 ใน 3 · ระเบิดโดนตัวเอง+ศัตรูรอบตัว 1 · ผลัก 2 · จบตา', () => {
@@ -137,7 +139,7 @@ test('ยิงโดนตัวเองถ้าอยู่ในวง · �
   assert.deepEqual(ophy.queueOf(O.ophy), ['invis', 'invis', 'base', 'base']);
 });
 
-test('ปฏิกิริยาโดย Ophy: วัตถุดิบตก 2–4 · เดินพิเศษ 3 ช่อง · เดินเก็บได้พลังงาน +2 (ย้อนได้)', () => {
+test('ปฏิกิริยาโดย Ophy: วัตถุดิบตก 3 (คนละช่อง) · เดินพิเศษ 3 ช่อง · เดินเก็บได้พลังงาน +2 (ย้อนได้)', () => {
   const { O, A } = setup([['O', 'ophy', 4, 7], ['A', 'dummy', 7, 7]]);
   engine.setActor('O');
   O.ophy.call[0] = { k: 'flame', n: 1 };
@@ -145,7 +147,8 @@ test('ปฏิกิริยาโดย Ophy: วัตถุดิบตก 
   Math.random = () => 0.5;
   act('O', 'ophy:throw', { x: 7, y: 7 });
   runBeats(O);
-  assert.ok(O.ophy.drops.length >= 2 && O.ophy.drops.length <= 4, `drops ${O.ophy.drops.length}`);
+  assert.equal(O.ophy.drops.length, 3);
+  assert.equal(new Set(O.ophy.drops.map((d) => `${d.x},${d.y}`)).size, 3);
   assert.equal(engine.action.locked, false);
   assert.equal(engine.movOf(O), 3);
   const d = O.ophy.drops[0];
@@ -167,7 +170,7 @@ test('ปรับสมดุล 2026-11-24: วัตถุดิบตกไ�
   Math.random = () => 0.5; // เดิมสุ่มได้ช่องกลาง = ช่องที่ A ยืน
   act('O', 'ophy:throw', { x: 7, y: 7 });
   runBeats(O);
-  assert.ok(O.ophy.drops.length >= 2);
+  assert.equal(O.ophy.drops.length, 3);
   assert.ok(O.ophy.drops.every((d) => !(d.x === 7 && d.y === 7)), JSON.stringify(O.ophy.drops));
 });
 
@@ -189,7 +192,7 @@ test('ปรับสมดุล 2026-11-24: ดื่มยาขยายป�
   assert.equal(wide, 1);
 });
 
-test('ปรับสมดุล 2026-11-24: ช่องพลังงาน 3 จุด ระยะ 5 อยู่ 2 เทิร์น · เก็บได้ 1–2 · คู่สีการ์ดไม่ให้วัตถุดิบแล้ว (2026-12-03)', () => {
+test('ช่องพลังงาน 3 จุด ระยะ 5 อยู่ 2 เทิร์น · เดินผ่านได้ลูกแก้ว 1 (ปรับสมดุลครั้งที่ 2)', () => {
   const { O } = setup([['O', 'ophy', 8, 8], ['A', 'dummy', 20, 8]]);
   const r0 = engine.roundNumber;
   O.ophy.nodes = [];
@@ -204,19 +207,13 @@ test('ปรับสมดุล 2026-11-24: ช่องพลังงาน 
   hook().onRoundStartTick(engine, O);
   assert.equal(O.ophy.nodes.length, 6); // ชุดแรกหมดอายุ
   match.roundNumber = r0;
-  // เดินผ่าน = ลูกแก้ว 1–2
+  // เดินผ่าน = ลูกแก้ว 1
   O.ophy.nodes = [{ x: 9, y: 8, until: r0 + 5 }];
   mats(O, []);
   Math.random = () => 0.99;
   hook().afterWalk(engine, O, [{ x: 8, y: 8 }, { x: 9, y: 8 }]);
   assert.equal(O.ophy.mats[0].k, 'orb');
-  assert.equal(O.ophy.mats[0].n, 2);
-  // ระบบคู่สีเลิกใช้ (ผู้ใช้ 2026-12-03 ข้อ 5 ก — ได้วัตถุดิบตอนรับการ์ดแทน): ต้นเทิร์นไม่นับคู่สีในมือ
-  mats(O, []);
-  O.cards = [{ color: 'red' }, { color: 'red' }, { color: 'blue' }, { color: 'blue' }];
-  Math.random = () => 0.99; // ไม่ได้น้ำ/วิญญาณ (85%)
-  hook().onOrderBegin(engine);
-  assert.ok(!O.ophy.mats.some((m) => m && m.k === 'orb'));
+  assert.equal(O.ophy.mats[0].n, 1);
 });
 
 test('ติดตัว: ดาเมจปฏิกิริยาที่ Ophy ได้รับ −1', () => {
@@ -370,4 +367,122 @@ test('เนิฟ 2026-11-24: น้ำยาล่องหนหลุดเ�
   Vis.onHostileAct(O, 'item');
   assert.equal(O.statuses.invis, 2);
   match.actorId = null;
+});
+
+// ---------------- ปรับสมดุลครั้งที่ 2 (2026-12-04 · เพื่อนผู้ใช้) ----------------
+const matN = (p, k) => p.ophy.mats.filter((m) => m && m.k === k).reduce((a, m) => a + m.n, 0);
+
+test('ปรับสมดุล 2: ดื่มได้ไม่เกิน 4 ครั้งต่อเทิร์น · ครั้งละพลังงาน 1 · พลังงานไม่พอ = ดื่มไม่ได้', () => {
+  const { O } = setup([['O', 'ophy', 4, 7], ['A', 'dummy', 12, 7]]);
+  engine.setActor('O');
+  O.ophy.store[1] = { k: 'heal', n: 5 };
+  O.skillPoints = 8;
+  for (let i = 0; i < 4; i++) assert.equal(act('O', 'ophy:drink:s1'), true, `ครั้งที่ ${i + 1}`);
+  assert.equal(O.skillPoints, 4);
+  assert.equal(act('O', 'ophy:drink:s1'), false);
+  assert.equal(view('O', 'O').ophy.drinkLeft, 0);
+  engine.setRoundNumber(engine.roundNumber + 1);
+  O.skillPoints = 0;
+  assert.equal(act('O', 'ophy:drink:s1'), false);
+  O.skillPoints = 1;
+  assert.equal(act('O', 'ophy:drink:s1'), true);
+  assert.equal(O.skillPoints, 0);
+});
+
+test('ปรับสมดุล 2: ดื่มแล้วเกิดปฏิกิริยา = ไม่ได้เดินพิเศษ', () => {
+  const { O } = setup([['O', 'ophy', 4, 7], ['A', 'dummy', 12, 7]]);
+  engine.setActor('O');
+  O.ophy.store[1] = { k: 'flame', n: 1 };
+  O.statuses.elWater = 2;
+  engine.action.movLeft = 1;
+  act('O', 'ophy:drink:s1');
+  assert.notEqual(engine.action.movLeft, 3);
+});
+
+test('ปรับสมดุล 2: ปรุงเสร็จซ้อนกองชื่อเดียวกันให้ครบ 5 ก่อน (แถวเรียกใช้ก็ได้) แล้วค่อยช่องว่างกักตุน', () => {
+  const s = { call: Array(6).fill(null), store: Array(6).fill(null), mats: Array(6).fill(null) };
+  s.call[2] = { k: 'heal', n: 4 };
+  s.store[0] = { k: 'base', n: 5 };
+  assert.ok(ophy.addPotion(s, 'heal'));
+  assert.equal(s.call[2].n, 5);
+  assert.ok(ophy.addPotion(s, 'heal'));
+  assert.deepEqual(s.store[1], { k: 'heal', n: 1 });
+});
+
+test('ปรับสมดุล 2: วัตถุดิบชื่อเดียวกันตันที่ 15 ทั้งกระเป๋า', () => {
+  const s = { call: [], store: [], mats: Array(6).fill(null) };
+  assert.equal(ophy.addMat(s, 'herb', 20), 15);
+  assert.equal(ophy.addMat(s, 'herb', 1), 0);
+  assert.equal(s.mats.filter(Boolean).length, 1);
+  assert.equal(ophy.addMat(s, 'water', 3), 3);
+});
+
+test('ปรับสมดุล 2: Ophy ไม่ติดภูมิต่ำ (ยิงโดนตัวเอง) · ล่องหน 1 เทิร์น', () => {
+  const { O, A } = setup([['O', 'ophy', 4, 7], ['A', 'dummy', 5, 7]]);
+  engine.setActor('O');
+  Math.random = () => 0.99;
+  act('O', 'ophy:throw', { x: 5, y: 7 }); runBeats(O);
+  assert.ok(!(O.statuses.immLow > 0));
+  assert.ok(A.statuses.immLow > 0);
+  const { O: O2 } = setup([['O', 'ophy', 4, 7], ['A', 'dummy', 12, 7]]);
+  match.actorId = null;
+  O2.ophy.store[1] = { k: 'invis', n: 1 };
+  engine.setActor('O');
+  const before = engine.hasActed;
+  engine.hasActed = () => false;
+  match.actorId = null;
+  try { combat.withEffectSource(O2, () => hook().drinkItem(engine, O2, { potion: 'invis' })); } finally { engine.hasActed = before; }
+  assert.equal(O2.statuses.invis, 1);
+});
+
+test('ปรับสมดุล 2: วัตถุดิบที่ตกไม่ทับของบนพื้น (วัตถุดิบ/ช่องพลังงาน) · ไม่มีที่ = ไม่ตก', () => {
+  const { O, A } = setup([['O', 'ophy', 4, 7], ['A', 'dummy', 7, 7]]);
+  engine.setActor('O');
+  O.ophy.call[0] = { k: 'flame', n: 1 };
+  A.statuses.elWater = 2;
+  const r = engine.roundNumber + 5;
+  // เหลือช่องว่างในวง 3×3 รอบ A แค่ (8,8)
+  O.ophy.drops = [[6, 6], [7, 6], [8, 6], [6, 7], [8, 7], [6, 8]].map(([x, y], i) => ({ id: 100 + i, x, y, k: 'herb', until: r }));
+  O.ophy.nodes = [{ x: 7, y: 8, until: r }];
+  Math.random = () => 0.5;
+  act('O', 'ophy:throw', { x: 7, y: 7 }); runBeats(O);
+  const fresh = O.ophy.drops.filter((d) => d.id < 100);
+  assert.equal(fresh.length, 1);
+  assert.deepEqual([fresh[0].x, fresh[0].y], [8, 8]);
+});
+
+test('ปรับสมดุล 2: สสารวิญญาณ — ได้รับดีบัฟ 85% ได้ 1 · พ้น 85% ไม่ได้', () => {
+  const { O } = setup([['O', 'ophy', 4, 7], ['A', 'dummy', 12, 7]]);
+  Math.random = () => 0.5;
+  match.cmdSeq = (match.cmdSeq || 0) + 1;
+  engine.applyDebuff(O, 'weak', null, 2);
+  assert.equal(matN(O, 'spirit'), 1);
+  match.cmdSeq += 1;
+  engine.applyBurn(O, 1);
+  assert.equal(matN(O, 'spirit'), 2);
+  Math.random = () => 0.9;
+  match.cmdSeq += 1;
+  engine.applyDebuff(O, 'fragile', null, 2);
+  assert.equal(matN(O, 'spirit'), 2);
+  // บัฟไม่นับ
+  Math.random = () => 0.1;
+  match.cmdSeq += 1;
+  engine.applyBuff(O, 'resist', null, 1);
+  assert.equal(matN(O, 'spirit'), 2);
+});
+
+test('ปรับสมดุล 2: ผลึกเวท 45% ได้ 1 · แก่นชีพจรได้ทีละ 1 · สมุนไพรจากเดิน 1–3', () => {
+  const { O } = setup([['O', 'ophy', 4, 7], ['A', 'dummy', 12, 7]]);
+  engine.setActor('O');
+  Math.random = () => 0.44; // < 45% ผลึก · < 85% ชีพจร
+  act('O', 'ophy:throw', { x: 6, y: 7 }); runBeats(O);
+  assert.equal(matN(O, 'crystal'), 1);
+  mats(O, []);
+  engine.dealMixed(O, 1);
+  assert.equal(matN(O, 'pulse'), 1);
+  mats(O, []);
+  O.ophy.walkCarry = 3; O.ophy.walkNow = 0;
+  Math.random = (() => { const seq = [0.1, 0.99]; let i = 0; return () => seq[i++ % seq.length]; })();
+  hook().onActorEnd(engine, O);
+  assert.equal(matN(O, 'herb'), 3);
 });

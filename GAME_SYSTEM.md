@@ -1523,6 +1523,11 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 - **เดิน/ของบนพื้น**: วัตถุดิบที่ตก + ช่องพลังงานเก็บที่ `p.ophy.drops/nodes` (ทุกคนเห็น — `useCharLayers` → `ophyGround` → `ophyGroundItems`) · เก็บใน `afterWalk` คืนบันทึก `{ undo }` (ย้อนเดิน = ของกลับ/พลังงานคืน)
 - **เครื่องมือ dev**: `ECHO_DEV_OPHY=1` = เริ่มพร้อมวัตถุดิบทุกชนิด 9 + ยาครบทุกขวด · launch `server-ophy` / `client-ophy` · หน้าทดสอบ `?board=1&ophy=1` (`OphyFxDev.jsx` · `window.__ophyFx(kind)`)
 - ระบบการ์ดใหม่ (2026-12-03 · GRID_PLAN §7.43): ยิงยาทิ้งการ์ด 1 ใบทุกครั้ง (calculated เฉพาะนัดแรก · `throwState().card`) · Lock in สวนได้ 2 ครั้ง/เทิร์น · วัตถุดิบจากการ์ดผ่าน `onCardReceived`
+- **ฮุคกลางใหม่ (ปรับสมดุลครั้งที่ 2 · 2026-12-04)**:
+  - `onCardTurnEnd(engine, p)` — `server/deck.js endOfOwnTurn` หลังรับ/ไม่รับการ์ดของตานั้น (ครั้งเดียวต่อเทิร์น · แต้มในมือนิ่งแล้ว) · Ophy: น้ำบริสุทธิ์ตามแต้มรวม (`waterFor`)
+  - `Status.onDebuffLanded(fn(p, key))` (`characters/_universal_status.js`) — ตัวฟังเมื่อดีบัฟใน `BASIC_DEBUFF_CLEAR`/`SOFT_DEBUFF_STEP` ติดจริงผ่าน `applyBuff`/`applyDebuff`/`applyPoison`/`applyShock`/`applyCurse`/`applyBurn`/`applyBleed`/`applySpellburden` (ไม่ครอบคลุมโค้ดที่เขียน `p.statuses` ตรง เช่นสตันไพ่แตก) · Ophy: สสารวิญญาณ 85%
+  - ดื่มยาจำกัด `drinks { round, n }` (≤4 · พลังงาน 1/ครั้ง → `ophyState.drinkLeft`) · แบ่งจำนวน = client แก้ layout ค้าง แล้วส่ง `ophy:sort` ตอน ✓ (server ตรวจยอดรวมเท่าเดิมอยู่แล้ว)
+  - `AttackButton { auto, onCancel }` — ✘ มุมปุ่มยิงยา = พักโหมดยิงต่อเนื่องของ calculated (กดยิงยาซ้ำไม่พักแล้ว)
 
 
 ## 68. ธาตุหิน (ตกผลึก) / ยูนิต AI ตัวใหญ่ / สิงร่างยูนิตของตัวเอง (ไอเซ็น มาโคโตะ `characters/aizen_makoto.js` · GRID_PLAN §7.44)

@@ -1415,6 +1415,15 @@ button:disabled .hk, button[data-usable="false"] .hk { opacity: .45; }
 .atkb-potion[data-auto="true"] { box-shadow: 0 0 0 2px rgba(255, 214, 120, .95), 0 0 22px rgba(255, 190, 80, .7); animation: atkb-auto 1.1s ease-in-out infinite; }
 @keyframes atkb-auto { 50% { box-shadow: 0 0 0 2px rgba(255, 214, 120, .6), 0 0 34px rgba(255, 190, 80, .95); } }
 @media (prefers-reduced-motion: reduce) { .atkb-potion[data-auto="true"] { animation: none; } }
+/* calculated: ✘ พักโหมดยิงต่อเนื่อง (มุมขวาบนของปุ่มยิงยา) */
+.atkb-cancel {
+  position: absolute; top: -10px; right: -10px; z-index: 3; width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; font: 900 16px/1 system-ui, sans-serif; color: #fff;
+  background: linear-gradient(#ff7a6b, #c9382a); box-shadow: 0 0 0 2px #fff, 0 3px 8px rgba(0, 0, 0, .45);
+  transition: transform .12s, filter .12s;
+}
+.atkb-cancel:hover { transform: scale(1.12); filter: brightness(1.1); }
+.atkb-cancel:active { transform: scale(.94); }
 
 /* ระบบการ์ดใหม่: ตราสกิลที่ต้องทิ้งการ์ด 1 ใบ (SkillSlot card) — การ์ดเล็กเอียงมุมขวาล่างของตรา */
 .hud-skill-card { position: absolute; right: 4px; top: 78px; z-index: 2; width: 22px; height: 28px; transform: rotate(12deg); pointer-events: none;

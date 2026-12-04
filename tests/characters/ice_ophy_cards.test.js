@@ -27,7 +27,7 @@ function setup(list, mode = 'ffa') {
     p.pos = { x, y }; p.skillPoints = 8; p.skillUsedRound = false; p.shield = 0;
     p.statuses = {}; p.statusAmt = {};
     p.cards = [{ value: 2, color: 'red' }, { value: 3, color: 'blue' }];
-    if (p.ophy) p.ophy.mats = Array(6).fill(null);
+    if (p.ophy) { p.ophy.mats = Array(6).fill(null); p.ophy.store = Array(6).fill(null); p.ophy.store[0] = { k: 'base', n: 5 }; } // เกมจริงเริ่ม 0 ขวด (ปรับสมดุลครั้งที่ 2)
   }
   match.skillBeats = []; match.afterCutscene = []; match.cutsceneQueue.length = 0;
   return engine.players;
@@ -169,24 +169,41 @@ test('Ophy: Lock in โยนสวนได้ไม่เกิน 2 ครั
   assert.equal(O.ophy.lockIn.uses, 2);
 });
 
-test('Ophy: การ์ดทุกใบที่รับ = วัตถุดิบ 1 ชิ้นตามสี · การ์ดพิเศษไม่ให้', () => {
+test('Ophy: การ์ดที่รับ → เขียว สมุนไพร 1–2 · ฟ้า ลูกแก้ว 1–2 · เหลือง ผลึก 1 · แดงครบ 2 ใบ = ผลึก 1 · การ์ดพิเศษไม่ให้ (ปรับสมดุลครั้งที่ 2)', () => {
   const { O } = setup([['O', 'ophy', 4, 7], ['A', 'dummy', 12, 7]]);
   const h = ophyHook();
+  Math.random = () => 0.99; // 1–2 → 2
   h.onCardReceived(engine, O, { value: 4, color: 'green' });
-  h.onCardReceived(engine, O, { value: 4, color: 'red' });
   h.onCardReceived(engine, O, { value: 4, color: 'blue' });
   h.onCardReceived(engine, O, { value: 4, color: 'yellow' });
   h.onCardReceived(engine, O, { special: 'king' });
-  assert.equal(matCount(O, 'herb'), 1);
+  assert.equal(matCount(O, 'herb'), 2);
   assert.equal(matCount(O, 'orb'), 2);
   assert.equal(matCount(O, 'crystal'), 1);
-  // ผ่านระบบรับการ์ดจริงตอนจบตา
+  Math.random = () => 0; // 1–2 → 1
+  h.onCardReceived(engine, O, { value: 4, color: 'green' });
+  assert.equal(matCount(O, 'herb'), 3);
+  // แดง: ใบแรกยังไม่ได้ · ครบ 2 ใบ (ข้ามเทิร์นได้) = ผลึก 1 · ไม่ให้ลูกแก้วแล้ว
+  h.onCardReceived(engine, O, { value: 4, color: 'red' });
+  assert.equal(matCount(O, 'crystal'), 1);
+  match.roundNumber += 1;
+  h.onCardReceived(engine, O, { value: 4, color: 'red' });
+  assert.equal(matCount(O, 'crystal'), 2);
+  assert.equal(matCount(O, 'orb'), 2);
+});
+
+test('Ophy: น้ำบริสุทธิ์ตามแต้มรวมหลังรับการ์ดตอนจบตา (≤6 = 0 · 7–15 = 1 · 16–20 = 2 · 21 = 3)', () => {
+  assert.deepEqual([0, 6, 7, 15, 16, 20, 21].map(ophyHook().waterFor || require('../../characters/ophy.js').waterFor), [0, 0, 1, 1, 2, 2, 3]);
+  const { O } = setup([['O', 'ophy', 4, 7], ['A', 'dummy', 12, 7]]);
+  for (const [cards, want] of [[[{ value: 2, color: 'red' }, { value: 3, color: 'blue' }], 0], [[{ value: 9, color: 'red' }, { value: 8, color: 'blue' }], 2], [[{ value: 10, color: 'red' }, { value: 11, color: 'red' }], 3]]) {
+    O.ophy.mats = Array(6).fill(null);
+    O.cards = cards;
+    O.cardTakenRound = null;
+    deck.endOfOwnTurn(O, false); // ไม่รับการ์ด — แต้มเดิม
+    assert.equal(matCount(O, 'water'), want);
+  }
+  // ตาเดียวกันได้ครั้งเดียว
   O.ophy.mats = Array(6).fill(null);
-  O.cards = [{ value: 2, color: 'red' }];
-  O.takeCard = true;
-  O.cardTakenRound = null;
-  deck.endOfOwnTurn(O);
-  const got = O.ophy.mats.filter(Boolean).reduce((a, m) => a + m.n, 0);
-  const last = O.cards[O.cards.length - 1];
-  assert.equal(got, O.cards.length === 2 && !last.special ? 1 : 0);
+  deck.endOfOwnTurn(O, false);
+  assert.equal(matCount(O, 'water'), 0);
 });

@@ -80,7 +80,8 @@ const BLADES = (
   </svg>
 );
 //  potion = ภาพขวดยาถัดไป (Ophy: ปุ่มโจมตี = ยิงยา) · cost = พลังงานที่ใช้ (calculated ครั้งที่ 2 ขึ้นไป)
-export function AttackButton({ disabled = false, onClick, targets = 0, potion = null, cost = 0, auto = false }) {
+//  auto + onCancel = โหมดยิงต่อเนื่องของ calculated → มุมปุ่มมี ✘ พักโหมด
+export function AttackButton({ disabled = false, onClick, targets = 0, potion = null, cost = 0, auto = false, onCancel = null }) {
   if (potion) return (
     <button type="button" className="atkb atkb-potion" data-hotkey="F" aria-keyshortcuts="F" data-off={disabled ? "true" : "false"} data-auto={auto ? "true" : "false"} disabled={disabled} onClick={onClick}>
       <kbd className="hk" aria-hidden="true">F</kbd>
@@ -92,6 +93,11 @@ export function AttackButton({ disabled = false, onClick, targets = 0, potion = 
       </span>
       <b>ยิงยา</b>
       <span className="atkb-chev" aria-hidden="true"><i /><i /><i /></span>
+      {auto && onCancel && (
+        <span role="button" tabIndex={0} className="atkb-cancel" aria-label="ยกเลิก"
+          onClick={(e) => { e.stopPropagation(); onCancel(); }}
+          onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); onCancel(); } }}>✘</span>
+      )}
     </button>
   );
   return (

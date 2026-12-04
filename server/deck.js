@@ -462,8 +462,10 @@ function endOfOwnTurn(p, take) {
   if (p.cardTakenRound === match.roundNumber) return;
   p.cardTakenRound = match.roundNumber;
   const want = take === undefined ? p.takeCard !== false : !!take;
-  if (!want) return;
-  takeCard(p);
+  if (want) takeCard(p);
+  // ฮุค onCardTurnEnd(engine, p): หลังรับ/ไม่รับการ์ดของตานี้ (แต้มในมือนิ่งแล้ว) — Ophy: น้ำบริสุทธิ์ตามแต้มรวม
+  const h = CHAR_HOOKS[p.characterId];
+  if (h && typeof h.onCardTurnEnd === "function") combat.runHook(h, "onCardTurnEnd", require("./engine").engine, p);
 }
 // จบเทิร์น (endTurn): นับเวลาชุดเหลือง/แดง + โบนัส 21 · เหลือง = แต้มสกิล +1 ทุกครั้ง · ครบเวลา = การ์ดที่ติดป้ายลงกองทิ้ง
 function onEndTurn() {
