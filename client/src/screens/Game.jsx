@@ -238,7 +238,8 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
   // ป้ายอื่นนอกคิว (ป้ายเข้าพื้นที่ Eos) ขึ้นอยู่ = ป้ายร้านค้ารอก่อน ไม่ขึ้นซ้อน (ui/noticeBus.js)
   const [otherNotice, setOtherNotice] = useState(() => noticeBusy("shop"));
   useEffect(() => onNotice(() => setOtherNotice(noticeBusy("shop"))), []);
-  const sceneBlocked = phase === "TRANSITION" || phase === "CUTSCENE" || (scene?.kind === "shop" && otherNotice);
+  // ฉากลำดับเดิน/ขึ้นตา (BoardStage ลงชื่อ "order"/"turncall" ใน noticeBus) ขึ้นอยู่ = ทุกฉากในคิวรอ — เดิมร้านค้า/กลางวัน-กลางคืนเล่นทับฉากลำดับเดินต้นรอบ (ผู้ใช้แจ้ง 2026-12-04)
+  const sceneBlocked = phase === "TRANSITION" || phase === "CUTSCENE" || (!!scene && otherNotice);
   const shopShowing = scene?.kind === "shop" && !sceneBlocked;
   useEffect(() => { if (shopShowing) { beginNotice("shop"); return () => endNotice("shop"); } return undefined; }, [shopShowing]);
   const pushScene = useCallback((kind, data) => {

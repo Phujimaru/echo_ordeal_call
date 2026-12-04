@@ -23,6 +23,7 @@ import { socket } from "../socket";
 import { clickSound, playSfx } from "../audio";
 import { requestAttention } from "../attention";
 import { ForecastScreen, OrderCall, TurnCall } from "./BoardScenes";
+import { beginNotice, endNotice } from "../ui/noticeBus";
 import { faceStyle } from "./charFace";
 import { preloadIceArt } from "./iceFx";
 import { preloadGyroArt } from "./gyroFx";
@@ -1177,6 +1178,11 @@ export default function BoardStage({ state, me, onRtSelect, lowQ, vp, pick, onIn
     setCall({ id: state.actorId, key: callKey });
   }
   const endCall = useCallback(() => setCall(null), []);
+  // ลงชื่อฉากเต็มจอใน noticeBus → คิวฉากของ Game.jsx (ร้านค้าปรากฏ · กลางวัน/กลางคืน) รอจนฉากพวกนี้จบ ไม่เล่นซ้อน (2026-12-04)
+  const orderShowing = phase === "ORDER" && !masked;
+  useEffect(() => { if (!orderShowing) return undefined; beginNotice("order"); return () => endNotice("order"); }, [orderShowing]);
+  const callShowing = !!call;
+  useEffect(() => { if (!callShowing) return undefined; beginNotice("turncall"); return () => endNotice("turncall"); }, [callShowing]);
   // เสียงฉากตาเดิน (ผู้ใช้ให้ไฟล์มา 2026-10-09): ตาเรา = notificate_mine · ตาคนอื่น = notificate
   useEffect(() => {
     if (!call || isAiUnit(byId[call.id])) return;
