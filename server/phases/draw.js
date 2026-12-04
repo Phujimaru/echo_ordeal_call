@@ -93,7 +93,9 @@ function dealRound() {
     // ฮุคต้นเทิร์นของทุกตัวละคร — โอเบรอน: นกจาบยามเช้า (เป้าหมายเสียพลังชีวิต 2 ทะลุเกราะ)
     //  Echo: ราชินีขยายร่าง +1 · คุ้มครอง · ต้านสถานะ 20% · ขนาดตัว · ไรโด ฮิคารุ: กิงกะที่ขยายตัวไม่สำเร็จ ลองใหม่
     // ค่าต้นเทิร์นก่อนดาเมจต้นเทิร์นใดๆ (ฮุคต้นเทิร์น · ดาเมจหน่วง Silencer · สถานะ DoT) — ไจกะ The Locator คืนเลือด/เกราะเป็นค่านี้
-    p.roundStartHp = p.hp; p.roundStartArmor = p.armor;
+    //  ใช้ค่าก่อนผลจบเทิร์นก่อนหน้า (endTurn.js preEndHp) ถ้ามี = รวมดาเมจจากด่าน/ภูมิภาค/สภาพอากาศตอนจบเทิร์นด้วย
+    p.roundStartHp = p.preEndHp != null ? p.preEndHp : p.hp; p.roundStartArmor = p.preEndArmor != null ? p.preEndArmor : p.armor;
+    delete p.preEndHp; delete p.preEndArmor;
     combat.broadcastHook("onRoundStartTick", engine, p);
     if (!p.alive) { skipFallen(p, cardHolder); continue; }
 

@@ -38,6 +38,8 @@ function endTurn() {
   timers.clearPhaseTimer();
   match.actorId = null;
   match.action = null;
+  // เลือด/เกราะก่อนผลจบเทิร์น (ดาเมจภูมิภาค/ด่าน/สภาพอากาศ/ออร่า) → draw.js ใช้เป็นค่าต้นเทิร์น (ไจกะ The Locator คืนดาเมจช่วงเปลี่ยนเทิร์นทั้งหมด — ผู้ใช้ 2026-12-04)
+  for (const p of Object.values(match.players)) if (p.alive) { p.preEndHp = p.hp; p.preEndArmor = p.armor; }
 
   for (const p of Object.values(match.players)) {
     for (const k of Object.keys(p.statuses || {})) {

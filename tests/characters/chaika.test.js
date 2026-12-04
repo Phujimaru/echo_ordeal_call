@@ -703,6 +703,18 @@ test("The Locator คืนดาเมจต้นเทิร์นด้ว�
   assert.ok(startVit >= 14, `ค่าต้นเทิร์นจดก่อนดาเมจหน่วงลง (${startVit})`);
 });
 
+test("The Locator คืนดาเมจจากด่านตอนจบเทิร์นด้วย (ผู้ใช้ 2026-12-04)", () => {
+  const { p } = setup({ points: 8 });
+  p.hp = 10; p.armor = 5;
+  const realJ = require("../../characters/_journey").onEndTurn;
+  const J = require("../../characters/_journey");
+  J.onEndTurn = (eng) => { combat.withEffectSource(null, () => combat.dealMixed(p, 3)); };
+  try { engine.endTurn(); engine.clearPhaseTimer(); } finally { J.onEndTurn = realJ; }
+  assert.equal(p.hp + p.armor, 12, "ด่านทำดาเมจ 3 ตอนจบเทิร์น");
+  require("../../server/phases/draw").dealRound(); engine.clearPhaseTimer();
+  assert.equal(p.chaika.roundHp + p.chaika.roundArmor, 15, "ค่าต้นเทิร์น = ก่อนผลจบเทิร์น");
+});
+
 test("The Silencer: ทุกคนในวง + ไจกะ — ความเสียหายเทิร์นนี้ไปลงต้นเทิร์นหน้า · ไม่จบตา", () => {
   const { p, t: b } = setup();
   load("silencer");
