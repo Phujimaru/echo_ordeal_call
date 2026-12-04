@@ -58,7 +58,7 @@ import HikaruForms from "./hud/HikaruForms";
 import SkillChoices from "./hud/SkillChoices";
 import DiaryBook, { DiaryCenter } from "./hud/DiaryBook";
 import { BladeRouzerSlot, EvolutionScene, BladeRouzerPanel } from "./hud/BladeRouzer";
-import ChaikaCrate from "./hud/ChaikaCrate";
+import ChaikaCrate, { ChaikaCoffinSlot } from "./hud/ChaikaCrate";
 import FaizPhone, { AxelClock } from "./hud/FaizPhone";
 import BakeMagnum from "./hud/BakeMagnum";
 import { rosterOf, rosterAlive, sameSide, sideAlive, unitsOfSide } from "../duo";
@@ -730,7 +730,7 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
       // ปุ่มพิเศษที่มี tiles (actions[].tiles): เลือกช่องบนกระดาน (มุมบนซ้ายของตัว) → charAction { key, tile }
       const act = (me.actions || []).find((x) => x.key === pickReq.key);
       const tiles = act && Array.isArray(act.tiles) ? act.tiles : [];
-      boardPick = { kind: "tile", place: "list", tiles, foot: Math.max(1, me.size | 0), square: act && act.square > 1 ? act.square : 0, label: act ? act.name : pickReq.key, onPick: (tile) => { socket.emit("charAction", withCard({ key: pickReq.key, tile })); done(); },
+      boardPick = { kind: "tile", place: "list", tiles, foot: Math.max(1, me.size | 0), square: act && act.square > 1 ? act.square : 0, blast: act && act.blast > 0 ? act.blast : 0, label: act ? act.name : pickReq.key, onPick: (tile) => { socket.emit("charAction", withCard({ key: pickReq.key, tile })); done(); },
         // Ophy calculated: ยกเลิกการเลือกช่อง (✕/Esc/คลิกขวา) = พักโหมดยิงต่อเนื่องด้วย — ไม่งั้นโหมดเลือกช่องเด้งกลับทันที
         onCancel: pickReq.key === "ophy:throw" ? () => { setOphyAuto(false); done(); } : done };
     } else if (pickReq.kind === "ophyWarp") {
@@ -1265,7 +1265,8 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
                   {me.kazuma
                     ? <BladeRouzerSlot kazuma={me.kazuma} skill={ch?.secondary} disabled={slotOff("secondary")} onOpen={() => requestSkillUse("secondary", ch?.secondary, "รอง", ch?.secondary?.cost)} />
                     : ch?.secondary && !me.yugi?.hand && <SkillSlot variant="hud" label="รอง" tier="secondary" skill={ch?.secondary} points={me.skillPoints} rangeLabel={areaText(ch?.secondary?.area)} card={strikeTier("secondary")} disabled={slotOff("secondary")} onUse={requestSkillUse} cooldown={giftCd("secondary")} ammo={me.sliver?.form === "banagher" && !me.sliver.unicornLeft ? me.sliver.ammo : undefined} />}
-                  {ch?.ultimate && <SkillSlot variant="hud" label="ท่าไม้ตาย" tier="ultimate" skill={ch?.ultimate} points={me.skillPoints} rangeLabel={areaText(ch?.ultimate?.area)} card={strikeTier("ultimate")} disabled={slotOff("ultimate")} onUse={requestSkillUse} cooldown={muimiUltCd || giftCd("ultimate")} />}
+                  {ch?.ultimate && me.chaika && <ChaikaCoffinSlot chaika={me.chaika} skill={ch.ultimate} disabled={slotOff("ultimate")} onOpen={() => requestSkillUse("ultimate", ch.ultimate, "ท่าไม้ตาย", ch.ultimate.cost)} />}
+                  {ch?.ultimate && !me.chaika && <SkillSlot variant="hud" label="ท่าไม้ตาย" tier="ultimate" skill={ch?.ultimate} points={me.skillPoints} rangeLabel={areaText(ch?.ultimate?.area)} card={strikeTier("ultimate")} disabled={slotOff("ultimate")} onUse={requestSkillUse} cooldown={muimiUltCd || giftCd("ultimate")} />}
                 </>
               }
               attack={me?.ophy?.call
@@ -1385,11 +1386,9 @@ function GameBoardCore({ state, lowQ, skillConfirmOn = true }) {
           canLoad={!slotOff("secondary")}
           canCraft={!slotOff("ultimate")}
           unloadAct={(me.actions || []).find((x) => x.key === "chaika:unload")}
-          bloodAct={(me.actions || []).find((x) => x.key === "chaika:blood")}
           onLoad={(c) => { setCrateOpen(false); emitSkill({ tier: "secondary", form: c.key }); }}
           onCraft={(c) => emitSkill({ tier: "ultimate", form: c.key })}
           onUnload={() => socket.emit("charAction", { key: "chaika:unload" })}
-          onBlood={() => socket.emit("charAction", { key: "chaika:blood" })}
           onClose={() => setCrateOpen(false)}
         />
       )}

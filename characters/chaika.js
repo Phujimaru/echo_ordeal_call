@@ -1,85 +1,115 @@
 // ============================================================
-//  ไจกะ ทราบัน — มนุษย์ · กลาง · id "chaika" · สเปกผู้ใช้ 2026-12-03 (GRID_PLAN §7.48 · GAME_SYSTEM §70)
+//  ไจกะ ทราบัน — มนุษย์ · กลาง · id "chaika" · สเปกผู้ใช้ 2026-12-03 + บัฟ 2026-12-04 (GRID_PLAN §7.48 · GAME_SYSTEM §70)
 //
 //  ค่าพื้นฐาน: เลือด 10 · เกราะ 5 · เดิน 3 · ตีปกติ (ยิง) เลือก 1 คน ระยะ 1–4 · ไม่มีธาตุ (กายภาพ) · กระสุนเวทย์ = เวท
-//  สกิลพื้นฐาน ประจำตำแหน่งกันโดะ (0): สลับเปิด/ปิด · เปิด = เดินไม่ได้ · ตีปกติเป็นแนว 7×1 โดนศัตรูทุกคนในแนว
+//  สกิลพื้นฐาน ประจำตำแหน่งกันโดะ (0): สลับเปิด/ปิด · เปิด = เดินไม่ได้ · ระยะยิง 8 (บัฟ 2026-12-04 เดิม 7)
+//   · ยิงธรรมดา (ไม่มีกระสุน) = เป้าเดี่ยว ระยะ 8 + ฟื้นเลือด 1 · กระสุนแนว = เส้นยาว 8 เล็งได้รอบทิศ 360° ผ่านเป้า (กว้าง 3 = 8×3 หมุนตามมุม — ผู้ใช้ 2026-12-04)
 //   · ปิด = เดินต่อได้ (ระยะที่เหลือ ถ้าตานี้ยังไม่ได้ใช้สกิลอื่น) + คูลดาวน์ 1 เทิร์น · ไม่กินโควตาสกิล
+//  โหมดอาวุธสังหารเทพ (ปุ่ม HUD ระหว่างตั้งปืน · บัฟ 2026-12-04 — แทนปุ่มจ่ายด้วยเลือด): เปิด 3 แต้ม (จ่ายด้วยเกราะ/เลือดได้) · ปิด 0
+//   · ปิด/ลุกจากตั้งปืน = คูลดาวน์ 3 เทิร์น · ระยะยิง = สุดแผนที่ (ยิงธรรมดา/กระสุนทุกแบบ) · บรรจุ Annihilator / Meraviglios ได้
 //  สกิลรอง ร่ายเวทย์ (3): เลือกกระสุนจากลังเพลิง (หรือนัดสำรอง = 0 แต้ม) → ตีปกติครั้งถัดไป = ยิงกระสุนนั้น
 //   · ยังไม่ยิง = ถอดไปเป็นนัดสำรองได้ (ปุ่ม HUD · ช่องสำรอง 1 นัด) · ระหว่างบรรจุอยู่ร่ายซ้ำไม่ได้
-//  ท่าไม้ตาย ลังเพลิง (0): สร้างกระสุนที่ไม่มีในลัง 1 นัด = เสียเลือด 1 ทะลุเกราะ (เลือดเหลือ 1 สร้างไม่ได้)
-//   · เริ่มเกมลังเต็มทั้ง 7 แบบ · แบบละ 1 นัด · ไม่กินโควตาสกิล ไม่ล็อกการเดิน
+//  ท่าไม้ตาย ลังเพลิง (0): สร้างกระสุนที่ไม่มีในลัง 1 นัด = เสีย 1 ลงเกราะก่อน (บัฟ 2026-12-04 · ห้ามจนตาย)
+//   · กระสุนเทพ (Annihilator/Meraviglios) สร้างไม่เสียอะไร แต่ยิงแล้วเสีย 3/5 ลงเกราะก่อน — ตายได้ (ตาย = คลิป death)
+//   · เริ่มเกมลังเต็ม 14 แบบ (ไม่รวมกระสุนเทพ) · แบบละ 1 นัด · ไม่กินโควตาสกิล ไม่ล็อกการเดิน
 //  ติดตัว 1 เจ้าหญิงแห่งจักรวรรดิที่ล่มสลาย: แต้มไม่พอ = จ่ายส่วนต่างด้วยเกราะ→เลือด 1:1 (ห้ามจนตาย)
-//   · ปุ่ม HUD "จ่ายด้วยเลือด" = จ่ายด้วยเลือดทั้งหมด · การ์ดราชินี: ร่ายเวทย์ฟรี และกระสุนไม่หายจากลัง
-//  ติดตัว 2 กระสุนเวทย์ (ดาเมจ = ค่าของกระสุน + บัฟพลังโจมตี · ยิงแทนตีปกติ จบตา):
-//   Ripper 🌑 3 + เลือดไหล 2 · Blinder ✨ เลือกจุดในระยะยิง ระเบิดข้าวหลามตัดรัศมี 4 ศัตรูในวงมองไม่เห็นไจกะ+ทีม 2 เทิร์น
-//   Locator (ไม่มีธาตุ) ยิงขึ้นฟ้า: ทุกคนที่ซ่อน (ล่องหน/หายตัว/พุ่ม) เผยตัวจนจบเทิร์น · ล้างดีบัฟตัวเอง 2 ตัว · เลือด/เกราะกลับเป็นค่าต้นเทิร์น
-//   Boiler 🔥💧 4: มีคราบอยู่ = ไฟลงพร้อมดาเมจ (ปฏิกิริยาก่อน) แล้วแปะน้ำทีหลัง · ไม่มีคราบ = แปะไฟ แล้วดาเมจเป็นน้ำ (ปฏิกิริยาพร้อมดาเมจ)
-//   Slugger 🪨 ดาเมจตีปกติ + ผลักไปสุดระยะยิง · ชนก่อนถึง = เสียเพิ่มตามระยะที่ไถล (อย่างน้อย 1 · สูงสุด 4)
-//   Commander 🌪️ 3 · กรอบกว้าง 3 ยาวตามระยะยิง (4×3 / ตั้งปืน 7×3) · ลมพัดพาคราบธาตุ
-//   Intruder ☠️ 2 + ช็อต 1 + พิษร้าย 2 · ฟื้นเลือดตัวเอง 2 ต่อคนที่โดน (สูงสุด 4)
-//   Blinder/Locator ไม่มีดาเมจ ไม่ทิ้งการ์ด แต่ยิงแล้วจบตา (ปุ่ม HUD "ยิง" แทนตีปกติระหว่างบรรจุ)
-//  คลิปผู้ใช้: start = ตอนบรรจุครั้งแรกของเกม (Ripper/Boiler/Locator) · shoot = ก่อนฉากยิง · hit = หลังกระสุนโดนเป้า (Ripper/Blinder/Boiler/Intruder)
-//   · ตั้งปืน = คลิป stance (ครั้งแรกของเกม) · การกระทำที่มีคลิปไม่มีเสียงเอฟเฟกต์ (กฎผู้ใช้ 2026-11-03)
+//   · การ์ดราชินี: ร่ายเวทย์ฟรี และกระสุนไม่หายจากลัง
+//  ติดตัว 2 กระสุนเวทย์ (ดาเมจ = ค่าของกระสุน + บัฟพลังโจมตี · ยิงแทนตีปกติ) — ตาราง BULLETS / DESC ด้านล่าง
+//   · ยิงจากปุ่ม HUD (เลือกจุด/ตัวเอง): Blinder · Locator · Silencer · Concealer = ไม่จบตา เดินได้เต็มระยะใหม่ + ยิงต่อได้ ·
+//     Tornado · Buster = จบตา (Buster ทิ้งการ์ด)
+//  คลิปผู้ใช้: start = ตอนบรรจุครั้งแรกของเกม · shoot = ก่อนฉากยิง · hit = หลังกระสุนโดนเป้า · ตั้งปืน/เปลี่ยนโหมด = ครั้งแรกของเกม
+//   · death = ตายจากดาเมจย้อนของกระสุนเทพ · การกระทำที่มีคลิปไม่มีเสียงเอฟเฟกต์ (กฎผู้ใช้ 2026-11-03)
 //
-//  Claude ตัดสินเอง (บอกผู้ใช้แล้ว): ตั้งปืน/ลังเพลิง/ถอดกระสุน ไม่กินโควตา · คูลดาวน์ตั้งปืน = ปลดเทิร์น N ตั้งใหม่ได้เทิร์น N+2 ·
+//  Claude ตัดสินเอง (บอกผู้ใช้แล้ว): ตั้งปืน/ลังเพลิง/ถอดกระสุน/โหมดเทพ ไม่กินโควตา · คูลดาวน์ตั้งปืน = ปลดเทิร์น N ตั้งใหม่ได้เทิร์น N+2 ·
 //   ร่ายเวทย์ระหว่างบรรจุไม่ได้ · นัดสำรองมีช่องเดียว · Slugger ทิศผลัก = แกนหลักจากไจกะไปเป้า · ชนตอนท้ายเสียเพิ่มขั้นต่ำ 1 ·
-//   Blinder หลบได้รายคน · ลบสกิลติดตัว = ไม่จ่ายด้วยเลือด และกระสุนเหลือแค่ดาเมจ/ธาตุ (ผลพิเศษไม่ทำงาน)
+//   Blinder หลบได้รายคน · ลบสกิลติดตัว = ไม่จ่ายด้วยเลือด และกระสุนเหลือแค่ดาเมจ/ธาตุ (ผลพิเศษไม่ทำงาน) ·
+//   บัฟ 2026-12-04: Burner นอกตั้งปืน = แนว 8×3 4 ทิศ · Tense Air ระยะถอยตอนตั้งปืน = ระยะยิง − ระยะถึงเป้า (≤ 8 · อย่างน้อย 1) ·
+//   Breaker น้ำแข็งตามแนวยิง (ช่องว่าง) · Buster กองเพลิง 3 เทิร์น (ระบบพื้นไฟกลาง ทีมไจกะไม่โดน) · Silencer หน่วงทุกความเสียหาย (รวมธาตุ) ไปลงต้นเทิร์นหน้า ·
+//   Concealer = ล่องหน (invis) 2 เทิร์น + เยียวยา 1×2 · Slugger ใส่เพื่อน = ผลักไม่มีคลิป/ดาเมจ · ปิดโหมดเทพตอนบรรจุกระสุนเทพ = กระสุนกลับลัง
 // ============================================================
 const PassiveSeal = require("../server/passiveSeal");
 
 const ID = "chaika";
 const DIR = "/characters/chaika";
 
-const RANGE = 4, STANCE_RANGE = 7, WIDE = 3;
-const CRAFT_HP = 1;
+const RANGE = 4, STANCE_RANGE = 8, GOD_RANGE = 99, WIDE = 3;
+const CRAFT_COST = 1;
 const SECONDARY_COST = 3; // ราคาร่ายเวทย์ใน characters.js
-const BLIND_RADIUS = 4, BLIND_TURNS = 2;
+const GOD_COST = 3, GOD_CD = 3, STANCE_CD = 1;
+const BLIND_TURNS = 2, CONCEAL_TURNS = 2, CONCEAL_MEND = 2, DELAY_TURNS = 1;
 const BLEED = 2, SHOCK_TURNS = 1, POISON_TURNS = 2, HEAL_PER = 2, HEAL_MAX = 4;
-const SLUG_MAX = 4;
+const BURNER_BURN = 4, BUSTER_BURN = 1, BUSTER_FLAME = 3;
+const SLUG_MAX = 4, TENSE_BACK = 4, STANCE_HEAL = 1;
 const LOCATOR_CLEANSE = 2;
 const BLAST_BEAT = 1.4;
-const BLIND_BEAT = 1.1;   // Blinder: กระสุนโค้งลงแล้วแสงจ้าสุด → ตัดเข้าคลิป hit
+const BLIND_BEAT = 1.1;   // กระสุนจากปุ่ม HUD: กระสุนโค้ง/พุ่งถึงจุด → ตัดเข้าคลิป hit / ผลลง
 const HIT_CUT_SEC = 1.4;  // ฉากยิงก่อนตัดเข้าคลิป hit (หลังกระสุนระเบิดที่เป้า)
 const SHOT_FX_SEC = 2.2;
+const BEAM_FX_SEC = 3.0;  // คลื่นลำแสงกระสุนเทพ
 const AFTER_CLIP_FX_SEC = 1.6; // หลังคลิป hit: พักให้เอฟเฟกต์ปฏิกิริยา/ตกรอบเล่นก่อนไปตาถัดไป
 const AFTER_CLIP_GAP = 0.2;     // รอให้ client ปิดคลิปก่อนส่งเอฟเฟกต์/เสียง
-const SLUG_FX_SEC = 1.4;        // ผลัก Slugger (ไถล + ชน)  // ฉากยิงที่ไม่มีคลิป hit / ยิงพลาด — ให้เอฟเฟกต์เล่นจบ   // วินาที: กระสุนวิ่ง/ระเบิดบนกระดานก่อนผลลง (ยิงจากปุ่ม HUD)
+const SLUG_FX_SEC = 1.4;        // ผลัก Slugger / ถอย Tense Air (ไถล + ชน)
 
 const IMG = {
   base: `${DIR}/chaika.jpg`, cover: `${DIR}/chaika_model.webp`,
-  basic: `${DIR}/skill1.jpg`, secondary: `${DIR}/skill2.webp`, ultimate: `${DIR}/chaika_model.webp`,
+  basic: `${DIR}/skill1.jpg`, secondary: `${DIR}/skill2.webp`, secondaryGod: `${DIR}/skill2_god.jpg`, ultimate: `${DIR}/chaika_model.webp`,
 };
-// กระสุน 7 แบบ · dmg null = ดาเมจตีปกติ · clip = คลิปที่มีจริง (ความยาวปัดขึ้น)
+// กระสุน · dmg null = ดาเมจตีปกติ · zero = ไม่มีดาเมจ (ธาตุ/ผลยังลง) · width = แนวกว้าง · hud = ยิงจากปุ่ม (tile/self) + r รัศมี ·
+//  free = ยิงแล้วไม่จบตา · card = ปุ่ม HUD ที่ทิ้งการ์ด · two = [ธาตุแรก, ธาตุหลัง] · god = เฉพาะโหมดเทพ + self = ดาเมจย้อน · clip = วินาที (ปัดขึ้น)
 const BULLETS = {
   ripper: { name: "The Ripper", icon: "🌑", el: "dark", dmg: 3, clip: { start: 7, shoot: 7, hit: 5 } },
-  blinder: { name: "The Blinder", icon: "✨", el: "light", dmg: 0, hud: "tile", clip: { shoot: 6, hit: 4 } },
-  locator: { name: "The Locator", icon: "🎯", el: null, dmg: 0, hud: "self", clip: { start: 4, shoot: 9 } },
-  boiler: { name: "The Boiler", icon: "♨️", el: "fire", dmg: 4, clip: { start: 6, shoot: 8, hit: 4 } },
-  slugger: { name: "The Slugger", icon: "🪨", el: "rock", dmg: null, clip: { shoot: 8 } },
-  commander: { name: "The Commander", icon: "🌪️", el: "wind", dmg: 3, clip: { shoot: 10 } },
+  blinder: { name: "The Blinder", icon: "✨", el: "light", dmg: 0, hud: "tile", r: 4, free: true, clip: { shoot: 6, hit: 4 } },
+  locator: { name: "The Locator", icon: "🎯", el: null, dmg: 0, hud: "self", free: true, clip: { start: 4, shoot: 9 } },
+  boiler: { name: "The Boiler", icon: "♨️", el: "fire", dmg: 2, two: ["fire", "water"], clip: { start: 6, shoot: 8, hit: 4 } },
+  slugger: { name: "The Slugger", icon: "🪨", el: "rock", dmg: null, ally: true, clip: { shoot: 8 } },
+  commander: { name: "The Commander", icon: "🌪️", el: "wind", dmg: 3, width: WIDE, clip: { shoot: 10 } },
   intruder: { name: "The Intruder", icon: "☠️", el: "poison", dmg: 2, clip: { shoot: 9, hit: 4 } },
+  breaker: { name: "The Breaker", icon: "🧊", el: "ice", dmg: 0, zero: true, clip: { shoot: 7 } },
+  silencer: { name: "The Silencer", icon: "🔇", el: null, dmg: 0, hud: "tile", r: 4, free: true, clip: { shoot: 7 } },
+  burner: { name: "The Burner", icon: "🔥", el: "fire", dmg: 0, zero: true, width: WIDE, len: 8, clip: { shoot: 7 } },
+  tornado: { name: "The Tornado", icon: "🌀", el: "wind", dmg: 0, hud: "tile", r: 5, clip: { shoot: 5 } },
+  tenseair: { name: "The Tense Air", icon: "💨", el: "wind", dmg: null, single: true, clip: { shoot: 6 } },
+  buster: { name: "The Buster", icon: "💥", el: "fire", dmg: 2, hud: "tile", r: 4, card: true, clip: { shoot: 6 } },
+  concealer: { name: "The Concealer", icon: "👻", el: null, dmg: 0, hud: "tile", r: 4, free: true, clip: { shoot: 8 } },
+  annihilator: { name: "The Annihilator", icon: "⚡", el: "fire", dmg: 3, two: ["bolt", "fire"], god: true, width: WIDE, self: 3, clip: { start: 12, shoot: 11, hit: 3 } },
+  meraviglios: { name: "The Meraviglios", icon: "🌗", el: "dark", dmg: 5, two: ["light", "dark"], god: true, width: WIDE, self: 5, clip: { start: 4, shoot: 11, hit: 5 } },
 };
 const KEYS = Object.keys(BULLETS);
 const DESC = {
   ripper: "ดาเมจ 3 · เลือดไหล 2",
-  blinder: "เลือกจุดในระยะยิง · ข้าวหลามตัดรัศมี 4 · ศัตรูในวงมองไม่เห็นไจกะและทีม 2 เทิร์น",
-  locator: "ยิงขึ้นฟ้า · ทุกคนที่ซ่อนเผยตัวจนจบเทิร์น · ล้างดีบัฟตัวเอง 2 · เลือด/เกราะกลับเป็นค่าต้นเทิร์น",
-  boiler: "ดาเมจ 4 · ไฟแล้วน้ำ",
-  slugger: "ผลักไปสุดระยะยิง · ชนก่อนถึง = เสียเพิ่มตามระยะไถล (สูงสุด 4)",
+  blinder: "เลือกจุดในระยะยิง · ข้าวหลามตัดรัศมี 4 · ศัตรูในวงมองไม่เห็นไจกะและทีม 2 เทิร์น · ไม่จบตา",
+  locator: "ยิงขึ้นฟ้า · ทุกคนที่ซ่อนเผยตัวจนจบเทิร์น · ล้างดีบัฟตัวเอง 2 · เลือด/เกราะกลับเป็นค่าต้นเทิร์น · ไม่จบตา",
+  boiler: "ดาเมจ 2 · ไฟแล้วน้ำ",
+  slugger: "ผลักไปสุดระยะยิง · ชนก่อนถึง = เสียเพิ่มตามระยะไถล (สูงสุด 4) · ยิงเพื่อน = ผลักไม่มีดาเมจ",
   commander: "ดาเมจ 3 · กรอบกว้าง 3 ยาวตามระยะยิง · พัดพาธาตุ",
   intruder: "ดาเมจ 2 · ช็อต 1 · พิษร้าย 2 · ฟื้นเลือด 2 ต่อคนที่โดน (สูงสุด 4)",
+  breaker: "ไม่มีดาเมจ · ทลายเกราะทั้งหมด · ธาตุน้ำแข็ง · พื้นตามแนวยิงเป็นน้ำแข็ง",
+  silencer: "เลือกจุดในระยะยิง · ข้าวหลามตัดรัศมี 4 · ทุกคนในวงและไจกะ: ความเสียหายที่ได้รับเทิร์นนี้ไปลงต้นเทิร์นหน้า · ไม่จบตา",
+  burner: "ไม่มีดาเมจ · แนว 8×3 · ธาตุไฟ · ลุกไหม้ 4",
+  tornado: "เลือกจุดในระยะยิง · ศัตรูในรัศมี 5 ถูกดูดเข้าหาจุดกลาง · ธาตุลม",
+  tenseair: "โดนเป้าเดียว · ไจกะถอยออกจากเป้า 4 ช่อง (ตั้งปืน = ระยะยิง − ระยะถึงเป้า)",
+  buster: "เลือกจุดในระยะยิง · ข้าวหลามตัดรัศมี 4 · ดาเมจ 2 · ลุกไหม้ 1 · พื้นเป็นกองเพลิง 3 เทิร์น",
+  concealer: "เลือกจุดในระยะยิง · ข้าวหลามตัดรัศมี 4 · ไจกะและเพื่อนในวงล่องหน 2 เทิร์น + เยียวยา 2 · ไม่จบตา",
+  annihilator: "โหมดอาวุธสังหารเทพ · คลื่นแนวกว้าง 3 สุดแผนที่ · สายฟ้าแล้วไฟ · ดาเมจ 3 · ยิงแล้วไจกะเสีย 3",
+  meraviglios: "โหมดอาวุธสังหารเทพ · คลื่นแนวกว้าง 3 สุดแผนที่ · แสงแล้วมืด · ดาเมจ 5 · ยิงแล้วไจกะเสีย 5",
 };
-const CUT = { stance: "chaikaStance" };
-const VIDEO = { stance: `${DIR}/stance.mp4` };
+const CUT = { stance: "chaikaStance", god: "chaika_godmode", death: "chaika_death" };
+const VIDEO = { stance: `${DIR}/stance.mp4`, god: `${DIR}/godmode.mp4`, death: `${DIR}/death.mp4` };
+const EXTRA_CLIP_SEC = { stance: 5, god: 18, death: 10 };
 for (const k of KEYS) for (const part of Object.keys(BULLETS[k].clip)) {
   CUT[`${k}_${part}`] = `chaika_${k}_${part}`;
   VIDEO[`${k}_${part}`] = `${DIR}/${k}_${part}.mp4`;
 }
-const STYLE = { ripper: "chaikaRipper", boiler: "chaikaBoiler", slugger: "chaikaSlugger", commander: "chaikaCommander", intruder: "chaikaIntruder" };
+const STYLE = {
+  ripper: "chaikaRipper", boiler: "chaikaBoiler", slugger: "chaikaSlugger", commander: "chaikaCommander", intruder: "chaikaIntruder",
+  breaker: "chaikaBreaker", burner: "chaikaBurner", tenseair: "chaikaTenseAir", annihilator: "chaikaAnnihilator", meraviglios: "chaikaMeraviglios",
+};
 
 const lazy = {};
 const Board = () => lazy.board || (lazy.board = require("../server/board"));
 const Element = () => lazy.el || (lazy.el = require("../server/element"));
+const Deck = () => lazy.deck || (lazy.deck = require("../server/deck"));
+const match = () => lazy.match || (lazy.match = require("../server/match"));
 
 const isChaika = (p) => !!p && p.characterId === ID && !p.summon;
 const passiveOn = (p) => isChaika(p) && PassiveSeal.on(p);
@@ -88,18 +118,32 @@ const roundOf = (engine) => engine.roundNumber || 0;
 const turnsFor = (engine, t, n) => n + (engine.hasActed(t.id) || engine.actorId === t.id ? 1 : 0);
 function fresh() {
   return {
-    stance: null, stanceReady: 0, loaded: null, reserve: null,
-    crate: Object.fromEntries(KEYS.map((k) => [k, true])),
-    blood: false, flareRound: null, roundHp: null, roundArmor: null,
-    hits: [], boilPre: false, firing: null,
+    stance: null, stanceReady: 0, god: null, godReady: 0, loaded: null, reserve: null,
+    crate: Object.fromEntries(KEYS.map((k) => [k, !BULLETS[k].god])),
+    flareRound: null, roundHp: null, roundArmor: null,
+    hits: [], twoPre: false, firing: null, aim: null,
   };
 }
 function st(p) { if (!p.chaika) p.chaika = fresh(); return p.chaika; }
 const loadedKey = (p) => (isChaika(p) && p.chaika && p.chaika.loaded ? p.chaika.loaded.k : null);
-const shotRange = (p) => (isChaika(p) && p.chaika && p.chaika.stance ? STANCE_RANGE : RANGE);
+const stanceOn = (p) => isChaika(p) && !!(p.chaika && p.chaika.stance);
+const godOn = (p) => stanceOn(p) && !!p.chaika.god;
+const shotRange = (p) => (godOn(p) ? GOD_RANGE : stanceOn(p) ? STANCE_RANGE : RANGE);
 const dist = (a, b) => Math.abs(Board().wdx(a.x, b.x)) + Math.abs(b.y - a.y);
 
-// คลิปเล่นครั้งเดียวต่อเกม (ผู้ใช้สั่ง 2026-12-03: ตั้งปืน + start ของกระสุน) — จดใน p.cutsceneShown ของระบบกลาง
+// แนวยิงของตีปกติ (action.strikeRay → Board.rayToward) · null = เป้าเดี่ยวตามระยะแมนฮัตตัน
+function rayOf(p) {
+  if (!isChaika(p)) return null;
+  const k = loadedKey(p);
+  if (!k) return null; // ยิงธรรมดา = เป้าเดี่ยวเสมอ (ตั้งปืนก็เป้าเดี่ยว ระยะ 8)
+  const b = BULLETS[k];
+  if (b.hud) return null;
+  if (stanceOn(p)) return { len: godOn(p) ? GOD_RANGE : Math.max(STANCE_RANGE, b.len || 0), width: b.width || 1, diag: true };
+  if (b.width) return { len: Math.max(RANGE, b.len || 0), width: b.width, diag: false };
+  return null;
+}
+
+// คลิปเล่นครั้งเดียวต่อเกม (ผู้ใช้สั่ง 2026-12-03/04: ตั้งปืน + start ของกระสุน + เปลี่ยนโหมดปืน) — จดใน p.cutsceneShown ของระบบกลาง
 //  (combat.resetCombat ล้างทุกต้นเกม = เกมใหม่เล่นอีก · respawnReset คงไว้ = ตายแล้วฟื้นไม่เล่นซ้ำ)
 function onceClip(engine, p, key) {
   p.cutsceneShown = p.cutsceneShown || {};
@@ -113,16 +157,19 @@ function onceClip(engine, p, key) {
 const bloodRoom = (p) => Math.max(0, (p.armor || 0) + (p.hp || 0) + (p.tempHp || 0) - 1); // ห้ามจ่ายจนตาย
 function bloodNeed(p, cost) {
   if (!passiveOn(p) || !(cost > 0)) return 0;
-  const want = st(p).blood ? cost : Math.max(0, cost - (p.skillPoints || 0));
+  const want = Math.max(0, cost - (p.skillPoints || 0));
   return want > 0 && bloodRoom(p) >= want ? want : 0;
 }
 const canPay = (p, cost) => (p.skillPoints || 0) >= cost || bloodNeed(p, cost) > 0;
-
-// ---------- ยิงจากปุ่ม HUD (Blinder / Locator) ----------
-function blinderTiles(engine, p) {
-  if (!p.pos) return [];
-  return Board().tilesInRange(engine.boardMap(), p.pos.x, p.pos.y, [0, shotRange(p)], engine.sizeOf(p));
+function payBloodN(engine, p, n) {
+  for (let i = 0; i < n && p.alive; i++) {
+    if ((p.armor || 0) > 0) engine.loseArmor(p); else engine.loseHp(p);
+  }
+  if (n > 0) engine.log(`🩸 ${p.name} จ่ายด้วยเลือด ${n}`);
 }
+const canCraft = (p, k) => !!BULLETS[k] && (BULLETS[k].god || (p.armor || 0) + (p.hp || 0) > CRAFT_COST);
+
+// ---------- พื้นที่ ----------
 function diamond(engine, c, r) {
   const map = engine.boardMap();
   const out = [];
@@ -132,53 +179,96 @@ function diamond(engine, c, r) {
   }
   return out;
 }
+function unitsIn(engine, tiles, pred = () => true) {
+  const keys = new Set(tiles.map((t) => `${t.x},${t.y}`));
+  const B = Board();
+  return Object.values(engine.players).filter((t) => t.alive && t.pos && !t.pending && pred(t)
+    && B.footprint(t.pos.x, t.pos.y, engine.sizeOf(t)).some((c) => keys.has(`${c.x},${c.y}`)));
+}
+function hudTiles(engine, p) {
+  if (!p.pos) return [];
+  return Board().tilesInRange(engine.boardMap(), p.pos.x, p.pos.y, [0, shotRange(p)], engine.sizeOf(p));
+}
 function boardFx(engine, kind, extra) {
   const p = extra && extra.id ? engine.players[extra.id] : null;
   const at = extra && extra.at ? extra.at : p && p.pos ? { ...p.pos } : null;
   try { engine.boardFx("chaikaFx", { kind, ...extra, at }); } catch (_) { /* เทสต์ไม่มีห้อง */ }
 }
-function hudFire(engine, p, tile) {
+// เส้นช่องจาก a ถึง b (Bresenham — ไม่รวมช่อง a)
+function pathTiles(a, b) {
+  const out = [];
+  const W = Board().wdx(a.x, b.x);
+  let x = 0, y = 0;
+  const tx = W, ty = b.y - a.y, sx = Math.sign(tx), sy = Math.sign(ty), ax = Math.abs(tx), ay = Math.abs(ty);
+  let err = ax - ay;
+  for (let i = 0; i < 64 && (x !== tx || y !== ty); i++) {
+    const e2 = 2 * err;
+    if (e2 > -ay) { err -= ay; x += sx; }
+    if (e2 < ax) { err += ax; y += sy; }
+    out.push({ x: Board().wx(a.x + x), y: a.y + y });
+  }
+  return out;
+}
+
+// ---------- ยิงจากปุ่ม HUD ----------
+function hudFire(engine, p, tile, cardIndex) {
   if (!engine.canAct(p)) return false;
   const s = st(p);
   const k = loadedKey(p);
   const b = k && BULLETS[k];
   if (!b || !b.hud) return false;
-  if (b.hud === "tile" && (!tile || !blinderTiles(engine, p).some((t) => t.x === tile.x && t.y === tile.y))) return false;
+  if (b.hud === "tile" && (!tile || !hudTiles(engine, p).some((t) => t.x === tile.x && t.y === tile.y))) return false;
+  if (b.card) {
+    if (Deck().needsCardToStrike(p) && !((Deck().holderOf(p).cards || []).length)) return false;
+    Deck().discardForAttack(p, Number.isInteger(cardIndex) ? cardIndex : undefined, "attack");
+  }
   s.loaded = null;
-  p.didAttackRound = true;
-  if (engine.action) engine.action.locked = true;
-  require("../server/visibility").onHostileAct(p, "strike");
+  const keep = !!b.free;
+  if (!keep) { p.didAttackRound = true; if (engine.action) engine.action.locked = true; }
+  if (k !== "concealer" && k !== "locator") require("../server/visibility").onHostileAct(p, "strike");
   engine.log(`🔫 ${p.name} ยิง ${b.name}`);
   if (b.clip.shoot) engine.queueCutscene(p, CUT[`${k}_shoot`]);
   const center = b.hud === "tile" ? { x: tile.x, y: tile.y } : { ...p.pos };
+  const from = p.pos ? { ...p.pos } : null;
+  const done = () => {
+    // ไม่จบตา: เดินได้เต็มระยะใหม่จากช่องที่ยืน (ตั้งปืน = ยังเดินไม่ได้) · ยิงต่อได้ (ผู้ใช้เลือก 2026-12-04)
+    if (keep && p.alive && engine.actorId === p.id && !stanceOn(p) && engine.freshMove) engine.freshMove(p);
+  };
   engine.deferAfterCutscene(() => {
     if (k === "blinder") {
-      const tiles = diamond(engine, center, BLIND_RADIUS);
-      boardFx(engine, "blinder", { id: p.id, from: p.pos ? { ...p.pos } : null, at: center, tiles, clip: true });
+      const tiles = diamond(engine, center, b.r);
+      boardFx(engine, "blinder", { id: p.id, from, at: center, tiles, clip: true });
       // กระสุนถึง → คลิป hit → แล้วค่อยเกิดผล (ผู้ใช้สั่ง 2026-12-03) · ไม่มีใครโดน = ไม่มีคลิป ผลลงทันที
       engine.skillBeat(BLIND_BEAT, () => {
         const hit = rollBlinder(engine, p, tiles);
         if (hit.length && b.clip.hit) {
           engine.queueCutscene(p, CUT.blinder_hit);
-          // หลังคลิป: ออกจากฉากคลิปก่อน (จังหวะพัก) แล้วผลลง + พักให้เห็นเอฟเฟกต์
-          engine.deferAfterCutscene(() => engine.skillBeat(AFTER_CLIP_GAP, () => { landBlinder(engine, p, hit); engine.skillBeat(AFTER_CLIP_FX_SEC, () => {}); }));
-        } else landBlinder(engine, p, hit);
+          engine.deferAfterCutscene(() => engine.skillBeat(AFTER_CLIP_GAP, () => { landBlinder(engine, p, hit); done(); engine.skillBeat(AFTER_CLIP_FX_SEC, () => {}); }));
+        } else { landBlinder(engine, p, hit); done(); }
       });
-    } else {
+    } else if (k === "locator") {
       boardFx(engine, "locator", { id: p.id, at: center, clip: true });
-      engine.skillBeat(BLAST_BEAT, () => landLocator(engine, p));
+      engine.skillBeat(BLAST_BEAT, () => { landLocator(engine, p); done(); });
+    } else {
+      const tiles = diamond(engine, center, b.r);
+      boardFx(engine, k, { id: p.id, from, at: center, tiles, clip: true });
+      engine.skillBeat(BLIND_BEAT, () => {
+        if (k === "silencer") landSilencer(engine, p, tiles);
+        else if (k === "concealer") landConcealer(engine, p, tiles);
+        else if (k === "tornado") return landTornado(engine, p, center, tiles);
+        else if (k === "buster") landBuster(engine, p, tiles);
+        done();
+        engine.skillBeat(1.0, () => {});
+      });
     }
   });
-  engine.pausePlayingForCutscene(undefined, { endTurn: true });
+  engine.pausePlayingForCutscene(undefined, { endTurn: !keep });
   engine.broadcastState();
   return true;
 }
 // ตอนกระสุนระเบิด: ใครในวงบ้าง (ศัตรู) · ทอยหลบรายคน → คนที่โดน (ผลยังไม่ลง)
 function rollBlinder(engine, p, tiles) {
-  const keys = new Set(tiles.map((t) => `${t.x},${t.y}`));
-  const B = Board();
-  const victims = Object.values(engine.players).filter((t) => t.alive && t.pos && t.id !== p.id && !engine.sameTeam(p, t)
-    && B.footprint(t.pos.x, t.pos.y, engine.sizeOf(t)).some((c) => keys.has(`${c.x},${c.y}`)));
+  const victims = unitsIn(engine, tiles, (t) => t.id !== p.id && !engine.sameTeam(p, t));
   require("../server/visibility").onAreaHit(p, victims.map((t) => t.id));
   return victims.filter((t) => !engine.skillDodge(p, t, "The Blinder")).map((t) => t.id);
 }
@@ -211,11 +301,97 @@ function landLocator(engine, p) {
   boardFx(engine, "locatorFlare", { id: p.id, at: p.pos ? { ...p.pos } : null });
   engine.log(`🎯 ${p.name} The Locator — ทุกคนที่ซ่อนเผยตัวจนจบเทิร์น${n ? ` · ล้างดีบัฟ ${n}` : ""}`);
 }
+// Silencer: ทุกคนในวง (ศัตรูทอยหลบได้) + ไจกะเสมอ — ความเสียหายที่ได้รับจนจบเทิร์นนี้ไปลงต้นเทิร์นหน้า (auraIncoming → onRoundStartTick)
+function landSilencer(engine, p, tiles) {
+  const out = [];
+  if (!passiveOn(p)) { boardFx(engine, "silencerHit", { id: p.id, hits: [] }); return out; }
+  const all = unitsIn(engine, tiles);
+  if (!all.includes(p)) all.push(p);
+  require("../server/visibility").onAreaHit(p, all.filter((t) => !engine.sameTeam(p, t) && t.id !== p.id).map((t) => t.id));
+  for (const t of all) {
+    if (!t.alive) continue;
+    const foe = t.id !== p.id && !engine.sameTeam(p, t);
+    if (foe && engine.skillDodge(p, t, "The Silencer")) continue;
+    if (foe) { if (!engine.applyDebuff(t, "chaikaDelay", null, DELAY_TURNS)) continue; } else engine.applyBuff(t, "chaikaDelay", null, DELAY_TURNS);
+    if (!((t.statuses && t.statuses.chaikaDelay) || 0)) continue;
+    t.chaikaDelayRound = roundOf(engine);
+    if (foe) t.wasAttacked = true;
+    out.push(t.id);
+  }
+  if (out.length) engine.log(`🔇 The Silencer — ${out.map((id) => engine.players[id].name).join(", ")} ความเสียหายไปลงต้นเทิร์นหน้า`);
+  boardFx(engine, "silencerHit", { id: p.id, hits: out });
+  return out;
+}
+// Concealer: ไจกะ + เพื่อนในวง ล่องหน 2 เทิร์น + เยียวยา 2 (1/เทิร์น × 2)
+function landConcealer(engine, p, tiles) {
+  const out = [];
+  if (passiveOn(p)) {
+    const team = unitsIn(engine, tiles, (t) => t.id === p.id || engine.sameTeam(p, t));
+    for (const t of team) {
+      if (!t.alive) continue;
+      engine.applyBuff(t, "invis", null, turnsFor(engine, t, CONCEAL_TURNS));
+      engine.applyMend(t, 1, CONCEAL_MEND);
+      out.push(t.id);
+    }
+    if (out.length) engine.log(`👻 The Concealer — ${out.map((id) => engine.players[id].name).join(", ")} ล่องหน ${CONCEAL_TURNS} เทิร์น · เยียวยา ${CONCEAL_MEND}`);
+  }
+  boardFx(engine, "concealerHit", { id: p.id, hits: out });
+  return out;
+}
+// Tornado: ศัตรูในรัศมี 5 (ทอยหลบรายคน) ถูกดูดเข้าหาจุดกลางให้ใกล้ที่สุด (ใกล้ก่อน) · ติดธาตุลม
+function landTornado(engine, p, center, tiles) {
+  const foes = unitsIn(engine, tiles, (t) => t.id !== p.id && !engine.sameTeam(p, t));
+  require("../server/visibility").onAreaHit(p, foes.map((t) => t.id));
+  const hit = foes.filter((t) => !engine.skillDodge(p, t, "The Tornado"))
+    .sort((a, b) => dist(a.pos, center) - dist(b.pos, center));
+  const ctx = engine.ice.begin();
+  const pulled = [];
+  for (const t of hit) {
+    t.wasAttacked = true;
+    if (!passiveOn(p)) continue;
+    for (let i = 0; i < 12 && t.alive && t.pos; i++) {
+      const dx = Board().wdx(t.pos.x, center.x), dy = center.y - t.pos.y;
+      if (!dx && !dy) break;
+      const axes = Math.abs(dx) >= Math.abs(dy) ? [{ x: Math.sign(dx), y: 0 }, { x: 0, y: Math.sign(dy) }] : [{ x: 0, y: Math.sign(dy) }, { x: Math.sign(dx), y: 0 }];
+      let moved = false;
+      for (const d of axes) {
+        if (!d.x && !d.y) continue;
+        const before = `${t.pos.x},${t.pos.y}`;
+        engine.ice.pushUnit(t, d, ctx, 1);
+        if (t.pos && `${t.pos.x},${t.pos.y}` !== before) { moved = true; break; }
+      }
+      if (!moved) break;
+    }
+    pulled.push(t.id);
+  }
+  engine.ice.flush(ctx);
+  for (const t of hit) if (t.alive) engine.withEffectSource(p, () => engine.elementApply(t, "wind", p));
+  boardFx(engine, "tornadoHit", { id: p.id, at: center, hits: pulled });
+  if (pulled.length) engine.log(`🌀 The Tornado ดูด ${pulled.map((id) => engine.players[id].name).join(", ")}`);
+  const secs = engine.ice.fxSeconds ? engine.ice.fxSeconds(ctx) : 0.8;
+  engine.skillBeat(Math.max(0.8, secs), () => {});
+  return pulled;
+}
+// Buster: ศัตรูในวง ดาเมจ 2 (+ บัฟพลังโจมตี · หลบได้) + ลุกไหม้ 1 · พื้นทั้งวงเป็นกองเพลิง 3 เทิร์น
+function landBuster(engine, p, tiles) {
+  const foes = unitsIn(engine, tiles, (t) => t.id !== p.id && !engine.sameTeam(p, t));
+  require("../server/visibility").onAreaHit(p, foes.map((t) => t.id));
+  const hits = [];
+  engine.withElement("fire", () => {
+    for (const t of foes) {
+      const r = engine.skillStrike(p, t, "The Buster", { bonus: BULLETS.buster.dmg - 1 });
+      hits.push({ id: t.id, dmg: r.dmg || 0, dodge: !!r.dodge });
+      if (!r.dodge && t.alive && passiveOn(p)) engine.applyBurn(t, BUSTER_BURN);
+    }
+  });
+  const flame = passiveOn(p) ? engine.ice.layFlame(tiles, p.id, BUSTER_FLAME) : [];
+  boardFx(engine, "busterHit", { id: p.id, hits, flame });
+}
 
 // ---------- ผลหลังยิงด้วยตีปกติ ----------
-function slugPush(engine, p, ids) {
+function slugPush(engine, p, ids, { ally = false } = {}) {
   const ctx = engine.ice.begin();
-  const R = shotRange(p);
+  const R = Math.min(shotRange(p), 12);
   for (const id of ids) {
     const t = engine.players[id];
     if (!t || !t.alive || !t.pos || !p.pos) continue;
@@ -227,6 +403,7 @@ function slugPush(engine, p, ids) {
     const from = { ...t.pos };
     const mark = ctx.events.length;
     engine.ice.pushUnit(t, dir, ctx, n);
+    if (ally) continue; // ยิงเพื่อน = ขนย้าย ไม่มีดาเมจ (ผู้ใช้ 2026-12-04)
     const collide = ctx.events.slice(mark).some((e) => e.kind === "knock" && e.id === t.id && e.collide);
     if (!collide || !t.alive) continue;
     const slid = t.pos ? dist(from, t.pos) : 0;
@@ -239,6 +416,28 @@ function slugPush(engine, p, ids) {
   engine.ice.flush(ctx);
   return engine.ice.fxSeconds ? engine.ice.fxSeconds(ctx) : 0.6;
 }
+// Tense Air: ไจกะถอยออกจากเป้า (แกนหลัก) — ปกติ 4 ช่อง · ตั้งปืน = ระยะยิง − ระยะถึงเป้า (≤ 8 · อย่างน้อย 1)
+function tenseBack(engine, p, aim) {
+  if (!p.alive || !p.pos || !aim) return 0;
+  const d = dist(p.pos, aim);
+  const n = stanceOn(p) ? Math.max(1, Math.min(STANCE_RANGE, Math.min(shotRange(p), STANCE_RANGE) - d)) : TENSE_BACK;
+  const dx = Board().wdx(aim.x, p.pos.x), dy = p.pos.y - aim.y;
+  const dir = Math.abs(dx) >= Math.abs(dy) ? { x: Math.sign(dx) || 1, y: 0 } : { x: 0, y: Math.sign(dy) || 1 };
+  const ctx = engine.ice.begin();
+  engine.ice.pushUnit(p, dir, ctx, n);
+  engine.ice.flush(ctx);
+  return engine.ice.fxSeconds ? engine.ice.fxSeconds(ctx) : 0.6;
+}
+// Breaker: พื้นตามแนวยิงเป็นน้ำแข็ง (ช่องว่าง)
+function breakerIce(engine, p, tiles) {
+  const ctx = engine.ice.begin ? engine.ice.begin() : null;
+  const out = [];
+  for (const t of tiles) {
+    if (engine.ice.layIce(t.x, t.y, p.id)) out.push({ x: t.x, y: t.y });
+  }
+  if (ctx) engine.ice.flush(ctx);
+  return out;
+}
 
 // เอฟเฟกต์/เสียงตอนปะทะที่เลื่อนไปหลังคลิป hit (preAttackClip) — ปล่อยแล้วพักฉากให้เห็น
 function releaseHitFx(engine, a) {
@@ -250,10 +449,43 @@ function releaseHitFx(engine, a) {
   }
 }
 
+// ---------- ดาเมจหน่วง (Silencer) ----------
+//  auraIncoming (broadcast — ทุกความเสียหายที่ p ได้รับ) → จดคิวไว้ที่ตัว แล้วคืนส่วนต่าง −n · ต้นเทิร์นหน้าลงทั้งก้อน (เกราะก่อน · ทะลุเกราะคงเดิม)
+function delayed(p) { return !!(p && p.statuses && (p.statuses.chaikaDelay || 0) > 0); }
+function flushDelay(engine, p) {
+  const q = p.chaikaDelayQ;
+  if (!q || !q.length) return;
+  p.chaikaDelayQ = null;
+  if (!p.alive) return;
+  const M = match();
+  let total = 0, god = false;
+  M.chaikaFlushing = true;
+  try {
+    for (const e of q) {
+      if (!p.alive) break;
+      const src = (e.src && engine.players[e.src]) || null;
+      const before = (p.hp || 0) + (p.armor || 0) + (p.shield || 0);
+      engine.withEffectSource(src, () => engine.withElement(e.el, () => {
+        if (e.kind === "direct") engine.dealDirect(p, e.n); else engine.dealMixed(p, e.n);
+      }));
+      total += Math.max(0, before - ((p.hp || 0) + (p.armor || 0) + (p.shield || 0)));
+      if (e.god) god = true;
+    }
+  } finally { M.chaikaFlushing = false; }
+  engine.log(`🔇 ${p.name} ความเสียหายที่หน่วงไว้ลง -${total}`);
+  boardFx(engine, "delayBurst", { id: p.id, dmg: total });
+  if (p.alive && p.hp <= 0) {
+    if (god && isChaika(p)) engine.queueCutscene(p, CUT.death);
+    engine.instantDeath(p);
+  }
+  if (!p.alive) p.pos = null;
+}
+
 // ---------- ปุ่มหลายตัวเลือก ----------
 function loadChoices(p) {
   const s = st(p);
   const q = ((p.statuses && p.statuses.freecast) || 0) > 0;
+  const god = godOn(p);
   return KEYS.map((k) => {
     const b = BULLETS[k];
     const reserve = s.reserve === k;
@@ -262,8 +494,8 @@ function loadChoices(p) {
     const have = !!s.crate[k] || reserve;
     return {
       key: k, name: b.name, icon: b.icon, desc: DESC[k], cost, free: false, // ร่ายเวทย์กินโควตาสกิลเสมอ (นัดสำรอง/การ์ดราชินีแค่ไม่เสียแต้ม)
-      locked: !!s.loaded || !have, payable: cost > 0 && canPay(p, cost) || undefined,
-      fresh: reserve || undefined,
+      locked: !!s.loaded || !have || (b.god && !god), payable: cost > 0 && canPay(p, cost) || undefined,
+      fresh: reserve || undefined, god: b.god || undefined,
     };
   });
 }
@@ -271,13 +503,24 @@ function craftChoices(p) {
   const s = st(p);
   return KEYS.map((k) => ({
     key: k, name: BULLETS[k].name, icon: BULLETS[k].icon, desc: DESC[k], cost: 0,
-    locked: !!s.crate[k] || (p.hp || 0) <= CRAFT_HP,
+    locked: !!s.crate[k] || !canCraft(p, k), blood: BULLETS[k].god ? 0 : CRAFT_COST, god: BULLETS[k].god || undefined,
   }));
+}
+// ปิดโหมดเทพ (กดปิด / ลุกจากตั้งปืน / ถูกตัดผล) — คูลดาวน์ 3 เทิร์น · กระสุนเทพที่บรรจุอยู่กลับลัง
+function godOff(engine, p) {
+  const s = st(p);
+  if (!s.god) return false;
+  s.god = null;
+  s.godReady = roundOf(engine) + GOD_CD + 1;
+  const k = s.loaded && s.loaded.k;
+  if (k && BULLETS[k].god) { s.crate[k] = true; s.loaded = null; }
+  boardFx(engine, "godOff", { id: p.id });
+  return true;
 }
 
 module.exports = {
-  id: ID, IMG, VIDEO, CUT, BULLETS, KEYS,
-  CLIP_SEC: Object.fromEntries([["stance", 5], ...KEYS.flatMap((k) => Object.entries(BULLETS[k].clip).map(([part, sec]) => [`${k}_${part}`, sec]))]),
+  id: ID, IMG, VIDEO, CUT, BULLETS, KEYS, DESC,
+  CLIP_SEC: Object.fromEntries([...Object.entries(EXTRA_CLIP_SEC), ...KEYS.flatMap((k) => Object.entries(BULLETS[k].clip).map(([part, sec]) => [`${k}_${part}`, sec]))]),
 
   resetCombat(p) { if (isChaika(p)) p.chaika = fresh(); },
 
@@ -285,62 +528,104 @@ module.exports = {
   range(p) {
     if (!isChaika(p)) return null;
     const k = loadedKey(p);
-    if (k && BULLETS[k].hud) return [1, 0]; // Blinder/Locator: ยิงจากปุ่ม HUD
+    if (k && BULLETS[k].hud) return [1, 0]; // กระสุนปุ่ม HUD: ยิงจากปุ่ม
+    const ray = rayOf(p);
+    if (ray) return [1, Math.min(GOD_RANGE, ray.len * 2)];
     return [1, shotRange(p)];
   },
-  attackLane(p) { return isChaika(p) && !!(p.chaika && p.chaika.stance) && loadedKey(p) !== "commander"; },
-  strikeRect(p) { return isChaika(p) && loadedKey(p) === "commander" ? [shotRange(p), WIDE] : null; },
-  movBlocked(engine, p) { return isChaika(p) && !!(p.chaika && p.chaika.stance); },
+  strikeRay(p) { return rayOf(p); },
+  movBlocked(engine, p) { return stanceOn(p); },
+  // Slugger ยิงเพื่อนได้ (ขนย้าย ไม่มีดาเมจ)
+  strikesAllies(p) { return loadedKey(p) === "slugger" && passiveOn(p); },
+  allyStrike(engine, p, t) {
+    const s = st(p);
+    s.loaded = null;
+    engine.log(`🪨 ${p.name} ยิง The Slugger ใส่ ${t.name} — ผลัก`);
+    boardFx(engine, "slugAlly", { id: p.id, to: t.pos ? { ...t.pos } : null, target: t.id });
+    let secs = 0.6;
+    engine.withEffectSource(p, () => { secs = slugPush(engine, p, [t.id], { ally: true }); });
+    engine.broadcastState();
+    return 1.2 + Math.max(0.6, secs);
+  },
 
   attackBaseOverride(engine, a) {
     const k = loadedKey(a);
     return k && BULLETS[k].dmg != null ? BULLETS[k].dmg : 1;
   },
+  // ไม่มีดาเมจ (Breaker / Burner) = 0 ตายตัว ไม่รับบัฟ (ธาตุ/ผลลงใน beforeStrikeHit)
+  fixedStrikeDamage(engine, a) {
+    const k = loadedKey(a);
+    return k && BULLETS[k].zero ? 0 : null;
+  },
   attackElement(engine, p) {
     const k = loadedKey(p);
     if (!k) return null;
-    if (k === "boiler") return p.chaika.boilPre ? "water" : "fire";
-    return BULLETS[k].el;
+    const b = BULLETS[k];
+    if (b.zero) return null;
+    if (b.two) return p.chaika.twoPre ? b.two[1] : b.two[0];
+    return b.el;
   },
   // หลังด่านหลบ ก่อนดาเมจ = นับว่ากระสุนโดน (นัดสังหารด้วย — onStrikeLanded ไม่ถูกเรียกเมื่อเป้าตาย → คลิป hit/ฟื้นเลือดต้องนับตรงนี้)
   beforeStrikeHit(engine, a, t, { counter } = {}) {
     const k = loadedKey(a);
     if (counter || !k) return null;
     const s = st(a);
+    const b = BULLETS[k];
     s.hits.push(t.id);
-    if (k !== "boiler") return null;
-    s.boilPre = false;
+    if (!s.aim && t.pos) s.aim = { ...t.pos };
+    if (b.zero) {
+      // Breaker: ทลายเกราะทั้งหมดก่อน แล้วติดน้ำแข็ง (ปฏิกิริยาทำดาเมจได้) · Burner: ไฟ + ลุกไหม้ 4
+      if (k === "breaker" && passiveOn(a)) { let n = 0; while ((t.armor || 0) > 0 && n < 50) { engine.loseArmor(t); n++; } if (n) engine.log(`🧊 เกราะ ${t.name} แตก -${n}`); }
+      engine.elementApply(t, b.el, a);
+      if (k === "burner" && passiveOn(a) && t.alive) engine.applyBurn(t, BURNER_BURN);
+      return null;
+    }
+    if (!b.two) return null;
+    s.twoPre = false;
     if (!passiveOn(a) || Element().auraOf(t)) return null;
-    Element().apply(t, "fire", a); // ไม่มีคราบ: แปะไฟก่อน → ดาเมจเป็นน้ำ (ปฏิกิริยาพร้อมดาเมจ)
-    s.boilPre = true;
+    Element().apply(t, b.two[0], a); // ไม่มีคราบ: แปะธาตุแรกก่อน → ดาเมจเป็นธาตุหลัง (ปฏิกิริยาพร้อมดาเมจ)
+    s.twoPre = true;
     return null;
   },
   onStrikeLanded(engine, a, t, { counter } = {}) {
     const k = loadedKey(a);
     if (!k || counter) return null;
     const s = st(a);
-    if (!passiveOn(a)) return [BULLETS[k].name];
+    const b = BULLETS[k];
+    if (!passiveOn(a)) return [b.name];
     if (k === "ripper") engine.applyBleed(t, BLEED);
-    else if (k === "boiler" && !s.boilPre && t.alive) engine.elementApply(t, "water", a);
+    else if (b.two && !s.twoPre && t.alive) engine.elementApply(t, b.two[1], a); // มีคราบอยู่แล้ว: ธาตุแรกพร้อมดาเมจ → แปะธาตุหลังทีหลัง
     else if (k === "intruder") { engine.applyShock(t, turnsFor(engine, t, SHOCK_TURNS)); engine.applyPoison(t, turnsFor(engine, t, POISON_TURNS)); }
-    s.boilPre = false;
-    return [BULLETS[k].name];
+    s.twoPre = false;
+    return [b.name];
   },
-  afterBoardAttack(engine, a) {
+  afterBoardAttack(engine, a, target) {
+    if (!isChaika(a)) return null;
     const k = loadedKey(a);
-    if (!k) return null;
     const s = st(a);
+    if (!k) {
+      // ยิงธรรมดาตอนตั้งปืน = ฟื้นเลือด 1 (ผู้ใช้ 2026-12-04)
+      if (!stanceOn(a)) return null;
+      return () => { if (a.alive) { engine.healHp(a, STANCE_HEAL); engine.log(`🎯 ${a.name} ฟื้นเลือด +${STANCE_HEAL}`); engine.broadcastState(); } return 0.3; };
+    }
+    const b = BULLETS[k];
     const ids = [...new Set(s.hits)];
-    s.hits = [];
+    const aim = s.aim || (target && target.pos ? { ...target.pos } : null);
+    s.hits = []; s.aim = null;
+    const ray = rayOf(a);
+    const lane = ray && aim && a.pos ? Board().rayToward(engine.boardMap(), a.pos.x, a.pos.y, engine.sizeOf(a), { x: aim.x, y: aim.y, size: 1 }, ray.len, ray.width, ray.diag) : null;
+    const pathT = k === "breaker" && a.pos && aim ? (lane ? lane.tiles : pathTiles(a.pos, aim)) : null;
     s.loaded = null;
     s.firing = { k, hit: ids.length > 0 };
-    engine.log(`🔫 ${a.name} ยิง ${BULLETS[k].name}`);
-    // ผลหลังฉาก (ต่อจากคลิป hit ถ้ามี): ปล่อยเอฟเฟกต์ปะทะที่เลื่อนไว้ → ฟื้นเลือด (Intruder) / ผลัก (Slugger)
+    engine.log(`🔫 ${a.name} ยิง ${b.name}`);
+    // ผลหลังฉาก (ต่อจากคลิป hit ถ้ามี): ปล่อยเอฟเฟกต์ปะทะที่เลื่อนไว้ → ฟื้นเลือด (Intruder) / ผลัก (Slugger) / ถอย (Tense Air) /
+    //  พื้นน้ำแข็ง (Breaker) / ดาเมจย้อน (กระสุนเทพ)
     //  ปล่อยหลังออกจากฉากคลิปแล้ว (AFTER_CLIP_GAP) — ส่งตอนคลิปยังค้างบนจอ = client ตัดเสียงทิ้ง (ตัวกันเสียงระหว่างคลิป)
     const on = passiveOn(a);
     return () => {
       const hasFx = !!(a.chaika && a.chaika.afterClipFx && a.chaika.afterClipFx.length);
       const push = on && k === "slugger" && ids.length > 0;
+      const back = on && k === "tenseair" && ids.length > 0;
       setTimeout(() => engine.withEffectSource(a, () => {
         releaseHitFx(engine, a);
         if (on && k === "intruder" && ids.length) {
@@ -349,9 +634,27 @@ module.exports = {
           engine.log(`☠️ ${a.name} ฟื้นเลือด +${n}`);
         }
         if (push) slugPush(engine, a, ids);
+        if (back) tenseBack(engine, a, aim);
+        if (pathT && on) {
+          const ice = breakerIce(engine, a, pathT);
+          if (ice.length) boardFx(engine, "breakerIce", { id: a.id, tiles: ice });
+        }
+        if (b.self && a.alive) {
+          // ดาเมจย้อนของกระสุนเทพ: ลงเกราะก่อน · ตายได้ → คลิป death ต่อท้าย (ผู้ใช้ 2026-12-04)
+          const M = match();
+          M.chaikaGodSelf = true;
+          try { engine.withEffectSource(null, () => engine.dealMixed(a, b.self)); } finally { M.chaikaGodSelf = false; }
+          engine.log(`💀 ${a.name} รับแรงสะท้อน ${b.name} -${b.self}`);
+          boardFx(engine, "recoil", { id: a.id, bullet: k });
+          if (a.alive && a.hp <= 0) {
+            engine.queueCutscene(a, CUT.death);
+            engine.instantDeath(a);
+            if (!a.alive) a.pos = null;
+          }
+        }
         engine.broadcastState();
       }), AFTER_CLIP_GAP * 1000);
-      return AFTER_CLIP_GAP + Math.max(hasFx ? AFTER_CLIP_FX_SEC : 0, push ? SLUG_FX_SEC : 0, 0.3);
+      return AFTER_CLIP_GAP + Math.max(hasFx ? AFTER_CLIP_FX_SEC : 0, push || back ? SLUG_FX_SEC : 0, b.self ? 1.2 : 0, 0.3);
     };
   },
   preAttackClip(engine, a, card) {
@@ -376,11 +679,12 @@ module.exports = {
   },
   attackSound(p) { return loadedKey(p) ? "chaika_mute" : "chaika_shot"; }, // กระสุนมีคลิป = ไม่มีเสียงเอฟเฟกต์
   // ฉากยิงกระสุน: ซูม 0.48 + กระสุนวิ่งถึงเป้า ~0.5 + ระเบิด → มีคลิป hit = ตัดเข้าคลิปทันทีหลังระเบิด (ผู้ใช้ 2026-12-03 "เว้นนานเกิน")
-  //  ไม่มีคลิป hit = รอเอฟเฟกต์จบ (ผลัก Slugger เล่นต่อหลังฉาก)
+  //  ไม่มีคลิป hit = รอเอฟเฟกต์จบ (ผลัก Slugger เล่นต่อหลังฉาก) · กระสุนเทพ = คลื่นลำแสงยาว
   attackFxTotal(engine, p) {
     const f = isChaika(p) && p.chaika && p.chaika.firing;
     if (!f) return 0;
-    return f.hit && BULLETS[f.k].clip.hit ? HIT_CUT_SEC : SHOT_FX_SEC;
+    if (f.hit && BULLETS[f.k].clip.hit) return BULLETS[f.k].god ? 2.0 : HIT_CUT_SEC;
+    return BULLETS[f.k].god ? BEAM_FX_SEC : SHOT_FX_SEC;
   },
 
   // ---------- สกิล ----------
@@ -391,12 +695,7 @@ module.exports = {
   // นัดสำรอง = ฟรีจริง (ไม่คิดภาษีกลางคืน/การเดินทาง — สเปก "ยิงรอบหน้าไม่ใช้แต้ม")
   skillFree(p, tier, opts) { return isChaika(p) && tier === "secondary" && !!(opts && opts.form) && !!p.chaika && p.chaika.reserve === opts.form; },
   bloodPay(engine, p, tier, cost) { return bloodNeed(p, cost); },
-  payBlood(engine, p, n) {
-    for (let i = 0; i < n && p.alive; i++) {
-      if ((p.armor || 0) > 0) engine.loseArmor(p); else engine.loseHp(p);
-    }
-    engine.log(`🩸 ${p.name} จ่ายด้วยเลือด ${n}`);
-  },
+  payBlood(engine, p, n) { payBloodN(engine, p, n); },
   canUseSkill(engine, p, tier, targets, opts = {}) {
     if (!isChaika(p)) return true;
     const s = st(p);
@@ -405,6 +704,7 @@ module.exports = {
     if (tier === "secondary") {
       const k = opts.form;
       if (!BULLETS[k] || s.loaded) return false;
+      if (BULLETS[k].god && !godOn(p)) return false;
       if (!s.crate[k] && s.reserve !== k) return false;
       // การ์ดราชินีจะถูกใช้กับร่ายเวทย์ครั้งนี้ (useSkill หัก freecast หลังด่านนี้) → กระสุนไม่หายจากลัง
       s.queenFree = s.reserve !== k && ((p.statuses && p.statuses.freecast) || 0) > 0 && passiveOn(p);
@@ -412,7 +712,7 @@ module.exports = {
     }
     if (tier === "ultimate") {
       const k = opts.form;
-      return !!BULLETS[k] && !s.crate[k] && (p.hp || 0) > CRAFT_HP;
+      return !!BULLETS[k] && !s.crate[k] && canCraft(p, k);
     }
     return true;
   },
@@ -425,8 +725,9 @@ module.exports = {
     const r = roundOf(engine);
     if (tier === "basic") {
       if (s.stance) {
+        godOff(engine, p); // ลุกจากตั้งปืน = ปิดโหมดเทพ + คูลดาวน์
         s.stance = null;
-        s.stanceReady = r + 2;
+        s.stanceReady = r + STANCE_CD + 1;
         if (engine.actorId === p.id && engine.action && !p.skillUsedRound) { engine.rebaseMove(p); engine.action.locked = false; }
         boardFx(engine, "stanceOff", { id: p.id });
         return " — ปลด";
@@ -451,9 +752,12 @@ module.exports = {
     if (tier === "ultimate") {
       const k = opts.form;
       s.crate[k] = true;
-      engine.withEffectSource(null, () => engine.loseHp(p));
+      if (!BULLETS[k].god) {
+        // สร้างกระสุน = เสีย 1 ลงเกราะก่อน (บัฟ 2026-12-04 · เดิมทะลุเกราะ)
+        engine.withEffectSource(null, () => { if ((p.armor || 0) > 0) engine.loseArmor(p); else engine.loseHp(p); });
+      }
       boardFx(engine, "craft", { id: p.id, bullet: k });
-      engine.log(`⚰️ ${p.name} สร้าง ${BULLETS[k].name} (เลือด -${CRAFT_HP})`);
+      engine.log(`⚰️ ${p.name} สร้าง ${BULLETS[k].name}${BULLETS[k].god ? "" : ` (-${CRAFT_COST})`}`);
       return ` — ${BULLETS[k].name}`;
     }
     return "";
@@ -463,7 +767,7 @@ module.exports = {
     if (!isChaika(p)) return null;
     const s = st(p);
     if (tier === "basic") return s.stance ? { active: true } : null;
-    if (tier === "secondary") return { choices: loadChoices(p) };
+    if (tier === "secondary") return { choices: loadChoices(p), ...(godOn(p) ? { img: IMG.secondaryGod } : {}) };
     if (tier === "ultimate") return { choices: craftChoices(p) };
     return null;
   },
@@ -488,24 +792,51 @@ module.exports = {
     if (k && BULLETS[k].hud) {
       out.push({
         key: "chaika:fire", icon: BULLETS[k].icon, name: BULLETS[k].name,
-        ...(BULLETS[k].hud === "tile" ? { tiles: my ? blinderTiles(engine, p) : [], blast: BLIND_RADIUS } : {}),
+        ...(BULLETS[k].hud === "tile" ? { tiles: my ? hudTiles(engine, p) : [], blast: BULLETS[k].r } : {}),
         disabled: !my,
       });
     }
     if (k) out.push({ key: "chaika:unload", icon: "📦", name: "ถอดกระสุน", disabled: !my || !!s.reserve });
-    if (passiveOn(p)) out.push({ key: "chaika:blood", icon: "🩸", name: "จ่ายด้วยเลือด", on: !!s.blood });
+    // โหมดอาวุธสังหารเทพ: ปุ่มโผล่เฉพาะตอนตั้งปืน (แทนปุ่มจ่ายด้วยเลือด — ผู้ใช้ 2026-12-04)
+    if (s.stance) {
+      const cd = s.god ? 0 : Math.max(0, s.godReady - roundOf(engine));
+      out.push({
+        key: "chaika:god", icon: "⚔️", name: "อาวุธสังหารเทพ", on: !!s.god, cd, cost: s.god ? 0 : GOD_COST,
+        disabled: !my || (!s.god && (cd > 0 || !canPay(p, GOD_COST))),
+      });
+    }
     return out;
   },
-  charAction(engine, p, key, { tile } = {}) {
+  charAction(engine, p, key, { tile, cardIndex } = {}) {
     if (!isChaika(p)) return false;
     const s = st(p);
-    if (key === "chaika:fire") return hudFire(engine, p, tile);
-    if (key === "chaika:blood") { s.blood = !s.blood; engine.broadcastState(); return true; }
+    if (key === "chaika:fire") return hudFire(engine, p, tile, cardIndex);
     if (key === "chaika:unload") {
       if (!engine.canAct(p) || !s.loaded || s.reserve) return false;
       s.reserve = s.loaded.k;
       s.loaded = null;
       engine.log(`📦 ${p.name} ถอด ${BULLETS[s.reserve].name} เก็บเป็นนัดสำรอง`);
+      engine.broadcastState();
+      return true;
+    }
+    if (key === "chaika:god") {
+      if (!engine.canAct(p) || !s.stance) return false;
+      if (s.god) {
+        godOff(engine, p);
+        engine.log(`⚔️ ${p.name} ปิดโหมดอาวุธสังหารเทพ`);
+        engine.broadcastState();
+        return true;
+      }
+      if (roundOf(engine) < s.godReady || !canPay(p, GOD_COST)) return false;
+      const have = p.skillPoints || 0;
+      const paySp = Math.min(have, GOD_COST);
+      p.skillPoints = have - paySp;
+      payBloodN(engine, p, GOD_COST - paySp);
+      s.god = { at: engine.severStamp() };
+      engine.log(`⚔️ ${p.name} เปลี่ยนเป็นอาวุธสังหารเทพ`);
+      const clip = onceClip(engine, p, "god");
+      boardFx(engine, "godOn", { id: p.id, clip });
+      if (clip) engine.pausePlayingForCutscene(undefined, { endTurn: false });
       engine.broadcastState();
       return true;
     }
@@ -524,19 +855,33 @@ module.exports = {
     return Object.values(engine.players).some((q) => isChaika(q) && q.alive && q.chaika && q.chaika.flareRound === r);
   },
 
+  // ---------- ดาเมจหน่วง (broadcast — ใครก็ติดได้) ----------
+  auraIncoming(engine, p, n, kind) {
+    if (!(n > 0) || !delayed(p) || match().chaikaFlushing) return 0;
+    const M = match();
+    const src = M.effectSourceId || null;
+    (p.chaikaDelayQ ||= []).push({ n, src, el: Element().current(), kind: kind === "direct" ? "direct" : "mixed", god: !!M.chaikaGodSelf && isChaika(p) });
+    return -n;
+  },
+
   // ---------- จังหวะ ----------
   onRoundStartTick(engine, p) {
+    if (p && p.chaikaDelayQ && p.chaikaDelayQ.length) flushDelay(engine, p);
     if (!isChaika(p)) return;
     const s = st(p);
     s.roundHp = p.hp;
     s.roundArmor = p.armor;
   },
-  onDeath(engine, p) { if (isChaika(p) && p.chaika) { p.chaika.stance = null; p.chaika.loaded = null; } },
+  onDeath(engine, p) {
+    if (p) p.chaikaDelayQ = null;
+    if (isChaika(p) && p.chaika) { p.chaika.stance = null; p.chaika.god = null; p.chaika.loaded = null; }
+  },
 
   severables(engine, p) {
     if (!isChaika(p) || !p.chaika) return [];
     const s = p.chaika, out = [];
-    if (s.stance) out.push({ key: "chaikaStance", label: "ประจำตำแหน่งกันโดะ", at: s.stance.at || 0, cancel() { s.stance = null; s.stanceReady = roundOf(engine) + 2; } });
+    if (s.stance) out.push({ key: "chaikaStance", label: "ประจำตำแหน่งกันโดะ", at: s.stance.at || 0, cancel() { godOff(engine, p); s.stance = null; s.stanceReady = roundOf(engine) + STANCE_CD + 1; } });
+    if (s.god) out.push({ key: "chaikaGod", label: "อาวุธสังหารเทพ", at: s.god.at || 0, cancel() { godOff(engine, p); } });
     if (s.loaded) out.push({ key: "chaikaLoaded", label: BULLETS[s.loaded.k].name, at: s.loaded.at || 0, cancel() { s.loaded = null; } });
     return out;
   },
@@ -545,8 +890,8 @@ module.exports = {
   chaikaState(engine, p, mine) {
     if (!isChaika(p) || !p.chaika) return undefined;
     const s = p.chaika;
-    const pub = { stance: !!s.stance, loaded: s.loaded ? s.loaded.k : null };
+    const pub = { stance: !!s.stance, god: !!s.god, loaded: s.loaded ? s.loaded.k : null };
     if (!mine) return pub;
-    return { ...pub, reserve: s.reserve, crate: KEYS.filter((k) => s.crate[k]), blood: s.blood };
+    return { ...pub, reserve: s.reserve, crate: KEYS.filter((k) => s.crate[k]), keys: KEYS };
   },
 };

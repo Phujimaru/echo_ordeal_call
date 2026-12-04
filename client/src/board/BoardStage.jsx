@@ -102,7 +102,20 @@ export default function BoardStage({ state, me, onRtSelect, lowQ, vp, pick, onIn
   //  flowerWalk = ราชาดอกไม้ของเซลิน (p.flowerWalk) — ช่องดอกไม้ (TERRAIN_INFO flower) ไม่เสียก้าว
   const optsOf = (p) => ({ isAlly, blocked, hop, smash: !!(p && p.smash), lane: !!(p && p.lane), ghost: veiledP(p) || fliesP(p), flowerWalk: !!(p && p.flowerWalk), swim: !!(p && p.swim), flatWalk: !!(p && p.flatWalk), carWalk: !!(p && p.carWalk), zone: (p && p.strikeZone) || null });
   // ช่องที่ p ตีปกติถึงจากช่อง (x, y) — แนวตรง (lane) หรือระยะแมนฮัตตัน
-  const strikeTiles = (p, x, y, range) => (p && p.lane ? Rules.laneTiles(map, x, y, sizeOfP(p), range) : Rules.tilesInRange(map, x, y, range, sizeOfP(p)));
+  // แนวยิง (p.strikeRay — ไจกะ): 4 ทิศ = ทุกแนวจากช่องที่ยืน · diag = เล็งรอบทิศ 360° → ระยะ = กรอบเชบีเชฟ len รอบตัว
+  //  (ไม่ใช่วงข้าวหลามตัด — ผู้ใช้ 2026-12-04) · ชี้เป้า = เส้นจริงที่จะโดน (planFor lane)
+  const RAY_DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  const rayAll = (p, x, y) => {
+    const r = p.strikeRay, n = sizeOfP(p);
+    if (!r.diag) return RAY_DIRS.flatMap((d) => Rules.rayTiles(map, x, y, n, d, r.len, r.width));
+    const L = Math.min(r.len, Math.max(map.cols || 14, map.rows || 14)), out = [];
+    for (let ty = y - L; ty < y + n + L; ty++) for (let tx = x - L; tx < x + n + L; tx++) {
+      if (tx >= x && tx < x + n && ty >= y && ty < y + n) continue;
+      if (Rules.inBounds(map, tx, ty)) out.push({ x: tx, y: ty });
+    }
+    return out;
+  };
+  const strikeTiles = (p, x, y, range) => (p && p.strikeRay ? rayAll(p, x, y) : p && p.lane ? Rules.laneTiles(map, x, y, sizeOfP(p), range) : Rules.tilesInRange(map, x, y, range, sizeOfP(p)));
   // ตัวที่เหมือนกัน (summon double) = ฝ่ายกลาง: ทุกคนในชั้นเดียวกันตีได้ (ไม่ใช่เพื่อนใคร)
   //  กล่องของลาพลัส (summon laplace) = ฝ่ายกลางเหมือนกัน ยกเว้นเจ้าของกล่อง
   const isEnemy = (p) => !!p && !!me && p.id !== me.id && sameDim(p)
@@ -326,7 +339,10 @@ export default function BoardStage({ state, me, onRtSelect, lowQ, vp, pick, onIn
     // ตีเป็นกรอบ (me.strikeRect): เป้าต้องอยู่ในกรอบจากช่องที่ยืน (server canStrike คัดแบบเดียวกัน)
     const coneOk = (n) => laneOn || ring || foe.isCorpse || !me.strikeCone || !!Rules.coneToward(map, n.x, n.y, sizeOfP(me), boxOfP(foe), me.strikeCone); // ตีกรวย (โจชัว นกฟีนิกซ์)
     const rectOk = (n) => coneOk(n) && (laneOn || ring || foe.isCorpse || !Array.isArray(me.strikeRect) || !!Rules.rectToward(map, n.x, n.y, sizeOfP(me), boxOfP(foe), me.strikeRect[0], me.strikeRect[1]));
-    const hits = (n) => domeOk(n) && hits0(n) && rectOk(n);
+    // แนวยิง 4/8 ทิศ (me.strikeRay { len, width, diag } — ไจกะ ตั้งปืน · server action.strikeRay คัดแบบเดียวกัน)
+    const ray = !foe.isCorpse && me.strikeRay ? me.strikeRay : null;
+    const rayOk = (n) => !ray || !!Rules.rayToward(map, n.x, n.y, sizeOfP(me), boxOfP(foe), ray.len, ray.width, ray.diag);
+    const hits = (n) => domeOk(n) && (ray ? inZone(n.x, n.y) && rayOk(n) : hits0(n) && rectOk(n));
     // ตีถึงจากช่องที่ยืนอยู่แล้ว = ตีจากตรงนี้ (เดินมาแล้วก็ไม่ต้องเดินใหม่)
     let best = hits(me.pos) ? { x: me.pos.x, y: me.pos.y, here: true } : null;
     if (!best) {
@@ -340,7 +356,8 @@ export default function BoardStage({ state, me, onRtSelect, lowQ, vp, pick, onIn
     // ตีแนวตรง: ทุกคนในแนวเดียวกับเป้าโดนด้วย (ไฮไลต์ทั้งแนว)
     // ตีเป็นกรอบ (me.strikeRect [ลึก, กว้าง] — ชิโร่ Nine Lives Blade Works): ทุกคนในกรอบทางทิศของเป้าโดนด้วย
     const coneLane = !laneOn && !foe.isCorpse && me.strikeCone ? Rules.coneToward(map, stand.x, stand.y, sizeOfP(me), boxOfP(foe), me.strikeCone) : null;
-    const rect = coneLane || (!laneOn && !foe.isCorpse && Array.isArray(me.strikeRect) ? Rules.rectToward(map, stand.x, stand.y, sizeOfP(me), boxOfP(foe), me.strikeRect[0], me.strikeRect[1]) : null);
+    const rayLane = ray ? Rules.rayToward(map, stand.x, stand.y, sizeOfP(me), boxOfP(foe), ray.len, ray.width, ray.diag) : null;
+    const rect = rayLane || coneLane || (!laneOn && !foe.isCorpse && Array.isArray(me.strikeRect) ? Rules.rectToward(map, stand.x, stand.y, sizeOfP(me), boxOfP(foe), me.strikeRect[0], me.strikeRect[1]) : null);
     const ringLane = ring ? { tiles: (() => { const out = [], sz = sizeOfP(me); for (let y = stand.y - 1; y <= stand.y + sz; y++) for (let x = stand.x - 1; x <= stand.x + sz; x++) { if (x >= stand.x && x < stand.x + sz && y >= stand.y && y < stand.y + sz) continue; if (x >= 0 && y >= 0 && x < (map.cols || 14) && y < (map.rows || 14)) out.push({ x, y }); } return out; })() } : null;
     const areaLane = area && !ring ? { tiles: Rules.tilesInRange(map, stand.x, stand.y, range, sizeOfP(me)) } : null;
     const lane = ringLane || areaLane || (laneOn ? Rules.laneOf(map, stand.x, stand.y, sizeOfP(me), range, boxOfP(foe), me.lane === "face", me.laneLen || 0) : rect); // laneLen: เรียวกิ เล็งประชิด ฟันยาว 2 ช่อง
@@ -822,6 +839,12 @@ export default function BoardStage({ state, me, onRtSelect, lowQ, vp, pick, onIn
         const z = threatOf(startMap, originUnit, me.mov || 0, range, ruleUnits, optsOf(me));
         h.move = [...z.move];
         h.attack = strikeOff ? [] : [...z.threat];
+        // แนวยิง: แดง = ทุกแนวจากทุกช่องที่เดินไปยืนได้
+        if (me.strikeRay && !strikeOff && myReach) {
+          const set = new Set();
+          for (const n of myReach.values()) for (const t of rayAll(me, n.x, n.y)) set.add(key(t.x, t.y));
+          h.attack = [...set].filter((k) => !h.move.includes(k));
+        }
       } else if (startReach) {
         // ขยับแล้วแต่ยังไม่ล็อก (เดินด้วยคีย์บอร์ดต่อได้): ฟ้า = ช่องที่ไปได้จากจุดเริ่มตา · แดง = ตีถึงจากช่องที่ยืน
         h.move = [...new Set([...startReach.values()].flatMap((n) => Rules.footprint(n.x, n.y, sizeOfP(me)).map((t) => key(t.x, t.y))))];

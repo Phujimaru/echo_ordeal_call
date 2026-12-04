@@ -420,7 +420,7 @@ function adjustIncomingDamage(p, n, isNormalAttack, kind) {
   //  ทุกความเสียหาย (ตีปกติ · สกิล · ผลต่อเทิร์น) ที่ยังเหลือ > 0 หลังฮุคของเป้าเอง · ลดถึง 0 ได้
   if (n > 0) {
     let d = 0;
-    for (const mod of CHAR_HOOKS.MODULES) if (typeof mod.auraIncoming === "function") d += runHook(mod, "auraIncoming", engine, p, n) || 0;
+    for (const mod of CHAR_HOOKS.MODULES) if (typeof mod.auraIncoming === "function") d += runHook(mod, "auraIncoming", engine, p, n, kind) || 0;
     n = Math.max(0, n + d);
   }
   if (n > 0 && p) n = require("./fodlan").incomingDamage(p, n, match.effectSourceId && match.players[match.effectSourceId], kind); // Eos: ทหารโล่ (มอน) · Shield of the Just (ผู้เล่น)

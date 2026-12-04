@@ -8,7 +8,7 @@ Object.assign(module.exports, {
   placeOnBoard, expireChasm, boardMap, boardUnits, boardBlocked, movOf, baseMovOf, rangeOf, turnOrderOf,
   beginOrder, nextActor, canAct, lockMove, lockStrike, rebaseMove, moveTo, undoMove, attackTarget, useCardSet, setTakeCard, setAutoTakeCard, answerTakeCard, waitAction, finishActor,
   removeFromOrder, joinOrder, hasActed, areaRange, resolveArea, areaTiles, tileArea, counters, tileEndEffect,
-  sizeOf, boxOf, resizeUnit, breakObstacles, addChasm, smashes, tileFree, chargeTiles, lanes, laneLen, strikeRect, strikeCone, canStrike, laneVictims,
+  sizeOf, boxOf, resizeUnit, breakObstacles, addChasm, smashes, tileFree, chargeTiles, lanes, laneLen, strikeRect, strikeCone, strikeRay, canStrike, laneVictims,
   actionTimeUp, clockOf, freshMove, hopTiles, stuck, nearFreeTile, resumeAction, runExtras, resumeFrom,
   walkUndoPatch, startMap, flowerWalk, swims, flies, walksThrough, walkUnits, leashOf, tauntOf, tauntAllows,
 });
@@ -359,6 +359,13 @@ function strikeCone(p) {
   const n = hook && hook.strikeCone ? Number(hook.strikeCone(p)) : 0;
   return Number.isFinite(n) && n > 0 ? n : 0;
 }
+// ตีปกติเป็นแนวยิง 4/8 ทิศ (ฮุค strikeRay(p) → { len, width, diag } — ไจกะ ตั้งปืน · Board.rayToward) · null = ไม่ใช่
+//  ใช้แทน attackLane/strikeRect/strikeCone · ระยะแมนฮัตตันไม่ถูกเช็ค (แนวเป็นตัวตัดสิน)
+function strikeRay(p) {
+  const hook = p && CHAR_HOOKS[p.characterId];
+  const r = hook && hook.strikeRay ? hook.strikeRay(p) : null;
+  return r && r.len > 0 ? { len: r.len | 0, width: Math.max(1, r.width | 0), diag: !!r.diag } : null;
+}
 // เป้าอยู่ในระยะตีปกติจากช่องที่ยืนไหม (แนวตรง = ต้องอยู่ในแนว · ปกติ = ระยะแมนฮัตตัน)
 function canStrike(p, target) {
   if (!p || !p.pos || !target || !target.pos) return false;
@@ -368,6 +375,8 @@ function canStrike(p, target) {
   const zoneHook = CHAR_HOOKS[p.characterId];
   if (zoneHook && zoneHook.strikeAllows && !zoneHook.strikeAllows(p, target)) return false;
   if (Fodlan.shields(p, target)) return false; // สนาม Eos: โดมกำแพงเวท (server/fodlan/stage6.js)
+  const ray = strikeRay(p);
+  if (ray) return !!Board.rayToward(boardMap(), p.pos.x, p.pos.y, sizeOf(p), boxOf(target), ray.len, ray.width, ray.diag);
   if (lanes(p)) return !!Board.laneOf(boardMap(), p.pos.x, p.pos.y, sizeOf(p), rangeOf(p), boxOf(target), lanes(p) === "face");
   // ตีเป็นกรอบ: เป้าต้องอยู่ในกรอบ (Master กว้าง 4 ลึก 1 — เป้าห่าง 2 ช่องตรงหน้า = กรอบไม่ครอบ จะโดนคนเดียว · ผู้ใช้ 2026-11-16 "ต้องโดนทุกคนในแนว")
   const cone = strikeCone(p);
@@ -392,6 +401,15 @@ function laneVictimsRaw(p, target) {
     const ids = Board.unitsOnTiles(boardUnits(), tiles).map((u) => u.id)
       .filter((id) => id !== p.id && id !== target.id && !combat.sameTeam(p, match.players[id]));
     return { ids, tiles: tiles.map((t) => ({ x: t.x, y: t.y })) };
+  }
+  // แนวยิง (ฮุค strikeRay — ไจกะ): ศัตรูทุกคนในแนวทางทิศของเป้า
+  const ray = strikeRay(p);
+  if (ray) {
+    const r = Board.rayToward(boardMap(), p.pos.x, p.pos.y, sizeOf(p), boxOf(target), ray.len, ray.width, ray.diag);
+    if (!r) return null;
+    const ids = Board.unitsOnTiles(boardUnits(), r.tiles).map((u) => u.id)
+      .filter((id) => id !== p.id && id !== target.id && !combat.sameTeam(p, match.players[id]));
+    return { ids, tiles: r.tiles.map((t) => ({ x: t.x, y: t.y })) };
   }
   // ตีโดนทุกศัตรูในระยะตีรอบตัว (ฮุค strikeArea — ระยะแมนฮัตตันจากกรอบตัว · ไม่สนสิ่งกีดขวาง · ยังไม่มีตัวไหนใช้)
   if (ringHook && ringHook.strikeArea && ringHook.strikeArea(p)) {
