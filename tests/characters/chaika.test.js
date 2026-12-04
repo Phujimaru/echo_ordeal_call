@@ -314,6 +314,19 @@ test("The Intruder: ดาเมจ 2 · ช็อต · พิษร้าย �
   assert.deepEqual(healed, [2]);
 });
 
+test("แต้มสกิลจบเทิร์น: ปกติ 1 · ตั้งปืน 2 · โหมดอาวุธสังหารเทพ 3 (ผู้ใช้ 2026-12-04)", () => {
+  const { p } = setup({ points: 8 });
+  assert.equal(ck.skillRegen(p), 1);
+  engine.useSkill("a", "basic");
+  assert.equal(ck.skillRegen(p), 2);
+  assert.equal(ck.charAction(engine, p, "chaika:god"), true);
+  assert.equal(ck.skillRegen(p), 3);
+  p.skillPoints = 0; engine.players.b.skillPoints = 0; // ไม่ชนเพดาน 8
+  const sp = p.skillPoints, other = engine.players.b.skillPoints;
+  nextRound();
+  assert.equal(p.skillPoints - sp, engine.players.b.skillPoints - other + 2, "ได้มากกว่าคนอื่น 2 (กลางวัน/ภูมิภาคเท่ากัน)");
+});
+
 test("The Slugger: ผลักไปสุดระยะยิง", (t) => {
   t.mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
   const { t: b } = setup();

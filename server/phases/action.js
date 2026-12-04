@@ -6,7 +6,7 @@
 // export ก่อน require: ไฟล์ใน server/ require วนกันเอง — function declaration ถูก hoist จึงพร้อมใช้ตั้งแต่บรรทัดแรก
 Object.assign(module.exports, {
   placeOnBoard, expireChasm, boardMap, boardUnits, boardBlocked, movOf, baseMovOf, rangeOf, turnOrderOf,
-  beginOrder, nextActor, canAct, lockMove, lockStrike, rebaseMove, moveTo, undoMove, attackTarget, useCardSet, setTakeCard, setAutoTakeCard, answerTakeCard, waitAction, finishActor,
+  beginOrder, nextActor, canAct, lockMove, lockStrike, rebaseMove, moveTo, undoMove, attackTarget, useCardSet, setTakeCard, setAutoTakeCard, answerTakeCard, waitAction, finishActor, watchActorDeath,
   removeFromOrder, joinOrder, hasActed, areaRange, resolveArea, areaTiles, tileArea, counters, tileEndEffect,
   sizeOf, boxOf, resizeUnit, breakObstacles, addChasm, smashes, tileFree, chargeTiles, lanes, laneLen, strikeRect, strikeCone, strikeRay, canStrike, laneVictims,
   actionTimeUp, clockOf, freshMove, hopTiles, stuck, nearFreeTile, resumeAction, runExtras, resumeFrom,
@@ -1391,6 +1391,19 @@ function waitAction(id) {
 // จบตาของคนที่กำลังเดิน: ผลของช่อง (จุดฟื้นฟู / ช่องพิเศษ) แล้วไปคนถัดไป
 //  ระบบคู่ (server/duo.js): ตัวนี้จบ → ยังมีอีกตัว = สลับไปคุมต่อด้วยเวลาที่เหลือ · หมดเวลา = จบทั้งฝ่าย
 //  เดินต่อหลังจบตา (ฮุค cantoMov — เอมิลิโกะ): ตี/รอแล้วได้เดินอีก N ช่องก่อนจบจริง (หมดเวลา = ไม่ได้)
+// คนถือตาตายระหว่างตาเดินของตัวเอง (ผู้ใช้แจ้ง 2026-12-04: ตายในตาตัวเองแล้วเกมไม่จบเทิร์น — รอจนเวลาหมด)
+//  combat.instantDeath / summon.onDeath เรียก → หลังงานปัจจุบันจบ (setImmediate) ถ้ายังอยู่ในตาเดิน (ACTION) ไม่มีฉากค้าง = จบตาเลย
+//  มีฉาก (CUTSCENE/ATTACKING) = ไม่ยุ่ง — ทางกลับจากฉาก (cutscene.js resumeAction · strikeTarget done) จบตาให้เองแล้ว
+function watchActorDeath(p) {
+  if (!p || match.actorId !== p.id || match.gameState !== "ACTION") return;
+  const id = p.id, round = match.roundNumber;
+  setImmediate(() => {
+    const u = match.players[id];
+    if (!u || u.alive || match.actorId !== id || match.roundNumber !== round) return;
+    if (match.gameState !== "ACTION" || !match.action || match.flowWanted || match.cutsceneQueue.length || match.skillBeats.length) return;
+    finishActor();
+  });
+}
 function finishActor() {
   if (runWantedFlow(finishActor)) return; // ฉากที่ขอไว้ (ดิโอ: Last Stand) เล่นก่อนจบตา
   const expired = !!(match.action && match.action.expired);

@@ -83,6 +83,7 @@ function remove(p) {
 // ถูกฆ่า (combat.instantDeath) → ฮุค onSummonDeath(engine, เจ้าของ, p) ของโมดูลเจ้าของ (ก่อนล้าง pos — ฮุคอ่านช่องที่ตายได้)
 function onDeath(p) {
   p.hp = 0; p.alive = false; p.result = "dead"; p.locked = true;
+  require("./phases/action").watchActorDeath(p); // ยูนิตที่คุมอยู่ตายในตาตัวเอง = จบตา
   const CHAR_HOOKS = require("../characters/index"); // require ตอนเรียก — กัน require วน
   const combat = require("./combat");
   const { engine } = require("./engine");
