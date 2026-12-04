@@ -12,8 +12,8 @@ const BACK = params.has("back");
 const LAYOUT = {
   boot: { x: 0, y: 0.42, s: 0.95 },
   home: { x: 1.6, y: 0, s: 1.05 }, // ขยับขวา/ย่อเล็กน้อย เว้นที่ให้เจ้าหญิง Echo ยืนแตะโลก (.echo-hero ใน launcher.css คำนวณจากค่านี้)
-  host: { x: 1.25, y: 0, s: 1.05 },
-  join: { x: 1.25, y: 0, s: 1.05 },
+  host: { x: 1.6, y: 0, s: 1.05 }, // เท่าหน้าแรก — เจ้าหญิง Echo อยู่ต่อ ปลายนิ้วยังแตะโลก (ผู้ใช้ 2026-12-05)
+  join: { x: 1.6, y: 0, s: 1.05 },
   enter: { x: 0, y: 0, s: 4.4 }, // ซูมจนโลกล้นจอ (ฉากเปลี่ยนเข้าห้อง)
 };
 
@@ -334,15 +334,7 @@ function onTap(event) {
   if (event.type === "keydown" && ["F10", "F11", "Tab", "Shift", "Control", "Alt", "Meta", "Escape"].includes(event.key)) return;
   if (event.target instanceof Element && event.target.closest("#ocv")) return; // กดปุ่มเสียง/เมนูด้วยคีย์บอร์ด
   clickSound();
-  // เจ้าหญิง Echo ที่โผล่จากขอบล่าง: เงยหน้า + โบกมือก่อนเข้าเมนู (launcher.css .waking · ผู้ใช้ 2026-12-05)
-  const boot = $("boot");
-  if (boot.classList.contains("waking")) return;
-  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) { goHome(); return; }
-  boot.classList.add("waking");
-  // โบกเสร็จ → จมกลับลงใต้ขอบจอ (ไม่ตัดหาย) แล้วค่อยเข้าเมนู (ผู้ใช้ 2026-12-05)
-  // หัวเงย + นิ้วโป้งเด้งขึ้น (.6 วิ) → ค้างให้เห็น → จมลง (.6 วิ) → เข้าเมนู
-  setTimeout(() => boot.classList.add("sinking"), 1150);
-  setTimeout(() => { boot.classList.remove("waking", "sinking"); goHome(); }, 1150 + 720);
+  goHome();
 }
 
 // ---------- สร้างห้อง ----------

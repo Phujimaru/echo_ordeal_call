@@ -12,6 +12,8 @@
 <!-- ธีม ORDEAL CALL · ลูกโลก = vendor/globe.js (build จาก client/src/globe ด้วย client/vite.globe.config.js) -->
 <body data-screen="none">
   <canvas id="globe" class="globe" aria-hidden="true"></canvas>
+  <!-- เจ้าหญิง Echo แตะลูกโลก: หน้าแรก + สร้างห้อง + เข้าร่วม (อยู่นอก .screen ไม่หายตอนเปลี่ยนหน้า — launcher.css .echo-hero) -->
+  <img class="echo-hero" src="img/echo_menu.webp" alt="" aria-hidden="true" draggable="false" />
 
   <div class="chrome" aria-hidden="true">
     <i class="tick tl"></i><i class="tick tr"></i><i class="tick bl"></i><i class="tick br"></i>
@@ -72,8 +74,6 @@
 
   <!-- เปิดโปรแกรม: ด่าน (1) ตรวจเวอร์ชัน/อัปเดต (2) เตรียมไฟล์เกม → แตะเพื่อเริ่ม -->
   <section class="screen" id="boot" hidden>
-    <img class="echo-peek-hand" src="img/echo_peek_thumb.webp" alt="" aria-hidden="true" draggable="false" />
-    <img class="echo-peek-head" src="img/echo_peek_head.webp" alt="" aria-hidden="true" draggable="false" />
     <div class="boot">
       <div class="echo-logo" role="img" aria-label="ECHO"></div>
       <div class="boot-bar"><i id="boot-bar"></i></div>
@@ -86,7 +86,6 @@
 
   <!-- หน้าแรก -->
   <section class="screen" id="home" hidden>
-    <img class="echo-hero" src="img/echo_menu.webp" alt="" aria-hidden="true" draggable="false" />
     <div class="left home-col">
       <div class="brand enter">
         <div class="echo-logo sm" role="img" aria-label="ECHO"></div>
