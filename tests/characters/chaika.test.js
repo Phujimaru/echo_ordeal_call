@@ -122,6 +122,20 @@ test("คลิปครั้งเดียวต่อเกม: เริ่
   assert.deepEqual(clips, [ck.CUT.ripper_start]);
 });
 
+test("ยิงธรรมดาไม่ตั้งปืน = ฟื้นเลือด 1 (ผู้ใช้ 2026-12-04)", (t) => {
+  t.mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
+  const { p } = setup();
+  p.hp = 5;
+  const healed = [];
+  const realHeal = engine.healHp;
+  engine.healHp = (q, n) => { if (q === p) healed.push(n); return realHeal(q, n); };
+  try {
+    assert.equal(engine.attackTarget("a", "b"), true);
+    for (let i = 0; i < 20 && !healed.length; i++) t.mock.timers.tick(1000);
+  } finally { engine.healHp = realHeal; }
+  assert.deepEqual(healed, [1]);
+});
+
 test("ตั้งปืน: ยิงธรรมดาเป้าเดี่ยว ระยะ 8 + ฟื้นเลือด 1 · กระสุนแนวเล็งรอบทิศ 360°", (t) => {
   t.mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
   const { p, t: b, u } = setup();
