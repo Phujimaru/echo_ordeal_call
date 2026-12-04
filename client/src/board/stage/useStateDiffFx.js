@@ -10,10 +10,8 @@ import * as Rules from "../boardRules";
 import { playSfx } from "../../audio";
 import { BEAM_T, dashDur, SORA_T, STYLE_HIT } from "../boardDraw";
 import { iceSpikeLv } from "../iceFx";
-import { grayChains } from "../grayFx";
 import { FERN_SFX_LEAD } from "../fernFx";
 import { GIO_MS as STYLE_MS_GIO } from "../giornoFx";
-import { ARJ_SFX_LEAD } from "../arjunaBoardFx";
 const REPEAT_MS = 300; // ฮิตเพิ่มของการตีครั้งเดียว (card.repeat — ฮุค strikeRepeat) ห่างจากฮิตแรก
 import { KAZUMA_FX, kazumaFourDur, kazumaSonicDur } from "../kazumaFx";
 import { ROLAND_FX } from "../rolandFx";
@@ -21,7 +19,7 @@ import { sideAlive } from "../../duo";
 import { key, samePos, sizeOfP, boxOfP, isDoubleP, BIG_ART, spikeOfId, boardSpikeLv } from "./stageRules";
 
 export default function useStateDiffFx(ctx) {
-  const { autoCam, byId, celineHitAt, dashHold, dashSkip, diegoDeferMs, eosFxSeq, finishIceRef, fxSeq, hitFx, iceRun, isShadowBusy, later, lawHitAt, look, lowQ, me, phase, prevBoard, prevPlayers, prevPos, prevVit, pushFx, ryougiHitAt, ryougiSlain, seeded, seenAttack, seenDash, setAnimQ, setCinema, setDiegoGhosts, setFaces, setGhost, setHold, setIceLv, setShake, setVitHold, setWallHold, state, wallClaim } = ctx;
+  const { autoCam, byId, celineHitAt, dashHold, dashSkip, diegoDeferMs, eosFxSeq, finishIceRef, fxSeq, hitFx, iceRun, isShadowBusy, later, lawHitAt, look, lowQ, me, phase, prevBoard, prevPlayers, prevPos, prevVit, pushFx, seeded, seenAttack, seenDash, setAnimQ, setCinema, setDiegoGhosts, setFaces, setGhost, setHold, setIceLv, setShake, setVitHold, setWallHold, state, wallClaim } = ctx;
   useEffect(() => {
     const atk = phase === "ATTACKING" ? state.attack : null;
     const freshAtk = atk && atk.id !== seenAttack.current ? atk : null;
@@ -47,7 +45,6 @@ export default function useStateDiffFx(ctx) {
     const boomed = new Set();
     const deathBoom = (t, at) => {
       if (!t || !at || isDoubleP(t)) return; // ตัวที่เหมือนกัน (summon double) แทน
-      if ((ryougiSlain.current[t.id] || 0) > performance.now()) return; // ถูกเรียวกิสังหาร = ร่างแยกสองซีก → กองเลือด (ryougiFx kill)
       pushFx([{ kind: "deathBoom", x: at.x, y: at.y, size: sizeOfP(t), img: t.img, color: t.color, name: t.name }]);
       playSfx("death_pipe"); // ตกรอบ = เสียงท่อเหล็กตก (ผู้ใช้สั่ง 2026-12-03 แทนเสียงระเบิด)
       if (!lowQ) setShake((n) => n + 1);
@@ -240,14 +237,10 @@ export default function useStateDiffFx(ctx) {
       const myth = a.byHitFx === "mythSlash" || saber;
       if (myth && !saber && tPos) later(Math.max(0, HIT - SORA_T.lead), () => playSfx(a.byAttackSound || "attack"));
       // โจรุโน่: หมัดหนักปะทะ = จอสั่น · หมัดรัว = สั่นตอนหมัดสุดท้าย (giornoFx.js RUSH_END + 0.08)
-      // อรชุน: เสียงตีเริ่มพร้อมท่า (จังหวะระเบิด/ธนูในเสียงตรงจังหวะปะทะ)
-      const arjS = style === "arjunaBomb" || style === "arjunaArrow";
-      if (arjS) later(Math.max(ZOOM_IN, HIT - ARJ_SFX_LEAD[style]), () => playSfx(a.byAttackSound || "attack"));
       if (Array.isArray(a.hitFx) && a.hitFx.length) later(HIT, () => a.hitFx.forEach((h) => hitFx.current[h.event] && hitFx.current[h.event](h.payload)));
       if ((style === "dioPunch" || style === "faizKnuckle" || style === "faizPoint") && !lowQ) later(HIT, () => setShake((n) => n + 1));
       if ((style === "gioPunch" || style === "gioRush") && !lowQ) later(style === "gioRush" ? ZOOM_IN + 0.8 * STYLE_MS_GIO.gioRush : HIT, () => setShake((n) => n + 1));
       if (style && style.startsWith("celine")) celineHitAt.current = performance.now() + HIT;
-      if (style && style.startsWith("ryougi")) ryougiHitAt.current = performance.now() + HIT;
       if (style && style.startsWith("law")) lawHitAt.current = performance.now() + HIT;
       if (rockHit) pushFx([{ kind: "lawRockBreak", tiles: [{ x: spikeT.x, y: spikeT.y }], hold: HIT, dur: HIT + 800, why: "hit" }]);
       // ไจกะ กระสุนบรรจุ (chaika* ยกเว้นนัดธรรมดา): เสียงปล่อยกระสุนตอนฉากเริ่ม · เสียงปะทะ (byAttackSound) ตามจังหวะปะทะปกติ
@@ -279,10 +272,9 @@ export default function useStateDiffFx(ctx) {
         if (!lowQ && fromPos && autoCam.current) setCinema({ a: fromPos, b: tPos, z: 2 }); // Eos: ไม่ซูมเข้าฉากตี
         if ((melee || kzLunge) && !lowQ) later(ZOOM_IN, () => setAnimQ((q) => [...q, { kind: "lunge", id: a.byId, from: fromPos, to: tPos, hitId: a.targetId, seq: ++fxSeq.current }]));
         later(HIT, () => {
-          if ((!myth || saber) && !fernZ && !arjS) playSfx(a.byAttackSound || "attack");
+          if ((!myth || saber) && !fernZ) playSfx(a.byAttackSound || "attack");
           // เสียงต่อท้ายเสียงตี (โซระ Fire Frame: ไฟลุก) · หลบพ้น = ไม่เล่น
           if (a.byTailSound && a.byTailSound.key && !a.dodge) later(Math.max(0, +a.byTailSound.after || 0), () => playSfx(a.byTailSound.key));
-          if (style && grayChains(style) && !a.dodge) playSfx("gray_chains"); // เกรย์จงบ้าคลั่ง: โซ่ตรึงซ้อนเสียงอาวุธ
           // เซลินติดคริ: ดอกทอง + มงกุฎเล็กเหนือเป้า + เสียงประกาย (ซ้อนเสียงอาวุธ)
           if (style && style.startsWith("celine") && a.crit && !a.dodge) { playSfx("celine_crit"); pushFx([{ kind: "celineCrit", x: tPos.x, y: tPos.y, size: sizeOfP(byId[a.targetId]) }]); }
           if (wallHit && !rockHit) {

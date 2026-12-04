@@ -827,17 +827,9 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 
 ---
 ## 22. เก็บศพ / ท่าชาร์จข้ามเทิร์น (เกรย์ — `characters/gray.js` · ผู้ใช้ส่งสเปก 2026-10-19)
-- **เก็บศพด้วยการตีปกติ**: client ส่ง `attack { targetId: "corpse:<playerId>" }` → `action.attackTarget` เรียกฮุค `canReapCorpse` (ระยะ/เงื่อนไขเป็นของตัวละคร) แล้ว `reapCorpse` (ตั้ง `dead.corpse = null` เอง) → `action.locked` + `didAttackRound` → เฟส `ATTACKING` ตามวินาทีที่คืน → `finishActor` (จบตาแบบตีปกติ · `lockStrike` = เก็บไม่ได้)
-  · ศพที่ถูกเก็บ = สกิลฟื้นจากศพ (ยูนะ/เคท) หาไม่เจอ · ร่างระบบคู่ที่อีกตัวรอด กลับมาข้างตัวที่รอดตอนเปลี่ยนภูมิภาค (`Duo.placeCorpses` เดิม)
-  · client (`BoardStage.jsx`): `me.gray.reaper` = ศพเป็นเป้าตีปกติแบบเดียวกับหนาม (ระยะ [1, 1] เสมอ)
-- **ท่าที่ยิงตาเดินถัดๆ ไป**: กดแล้วเก็บสถานะชาร์จไว้ (เกรย์ `p.gray.charge { dir, cast, fire }`) · ฮุค `onActorReady` ของเทิร์นที่ต้องยิงคิวคลิป (`queueCutscene`) + ผลหลังคลิป (`deferAfterCutscene` → `skillBeat`) แล้วเรียก `engine.pausePlayingForCutscene()` → เล่นจบกลับเข้าตาเดินด้วยเวลาที่เหลือ
-  · ผลระหว่างชาร์จ: ฮุค `onEndTurn` (เกรย์: จบเทิร์นที่กด ตรึงศัตรูที่ยังอยู่ในแนวจนถึงตอนยิง — ลงหลังลูปลดเทิร์นสถานะ จึงติดเต็มเทิร์นถัดไป)
-  · ระหว่างชาร์จ: ฮุค `mov` = 0 · `range` = `[1, 0]` · `canUseSkill` = false · ไอเทม/จั่วไพ่ได้
-  · ถูกข้ามตา (สตั้น/หลับ) ในเทิร์นที่ต้องยิง = `onEndTurn` เลื่อนไปเทิร์นหน้า · ตาย = ยกเลิก (`onDeath`)
-  · ผลพื้นที่ (โผล่จากพุ่ม/หนาม) ลงตอนยิง: ฮุค `ownsAreaHit` + `engine.hitArea(p, tiles, ids)`
-- **อาวุธสุ่มต่อการตี**: `strikeCard` เรียก `attackStyle` ก่อน `attackSound` — สุ่มอาวุธใน `attackStyle` แล้วให้เสียงอ่านอาวุธที่ได้ (เกรย์: ค้อน/เคียว · ระยะ 2 = ธนู)
 
----
+ถอดออกจากเกม 2026-12-04 (ผู้ใช้สั่ง) — ฮุคกลางที่ยังอยู่ (ยังไม่มีตัวละครใช้): `keepsCorpses` / `canReapCorpse` / `reapCorpse` (server ตีปกติใส่ "corpse:<id>" — ปุ่มฝั่ง client ถอดแล้ว) · `onActorReady`
+
 ## 23. เสียงพากย์ตามเหตุการณ์ / ของบนกระดานของผู้เล่น / ชั้นเลือดม้า / กระเด็นถึงขอบ (ไจโร — `characters/gyro_zeppeli.js` · `server/voice.js` · GRID_PLAN §7.11)
 - **เสียงพากย์ตามเหตุการณ์** (`server/voice.js` — ระบบกลาง): ฮุค `voiceLines(p)` → `{ turn, strike, struck, basic, secondary, ultimate: [คีย์เสียง…] }` (คีย์ใน `client/src/audio.js` FILES)
   · `turn` = ถึงตาเดิน (`nextActor` — ตาที่ถูกข้ามไม่ดัง) · `strike` = ตีปกติ/ตีสวน (`attack.strike` รวมพลาด) · `struck` = โดนตีแล้วไม่หลบ · tier = ใช้สกิลสำเร็จ (`skills.useSkill` หลังลงผล)
@@ -940,18 +932,8 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 - **ปุ่ม HUD เลือกช่อง**: `hudActions` คืน `tiles: [{ x, y }]` = client เข้าโหมดเลือกช่องก่อนส่ง → socket `charAction { key, tile }` → ฮุค `charAction(engine, p, key, { tile })` (ไม่มี tiles = ส่งทันทีแบบเดิม)
 
 ## 29. ตัดผลสกิล / ช่องพัง / ร้านค้าถูกพัง / สังหารทันทีรวมโอกาส / ผลก่อนการตีลง (เรียวกิ — `characters/ryougi.js` · `server/sever.js` · GRID_PLAN §7.17 · สัญญาข้อมูล `.claude/plans/ryougi-contract.md`)
-- **ตัดผลสกิล** (`server/sever.js` · `engine.sever` / `engine.severStamp`): ฮุคตัวละคร `severables(engine, p)` → `[{ key, label, at, cancel() }]` = ผลสกิลของตัวเองที่ทำงานอยู่ (ท่าไม้ตาย/สถานะจากสกิล · ร่างแปลง · ท่าที่รอ trigger · ท่าชาร์จ · โหมดเปิด/ปิด)
-  · `at` = จด `engine.severStamp()` ตอนเปิดผล (ใหม่กว่า = เลขมากกว่า) · `cancel()` = ปิดแบบเดียวกับหมดเวลาเอง (กลับร่างเดิม · สกิลเข้าคูลดาวน์ตามปกติ — ผู้ใช้ตัดสิน 2026-10-22) · ไม่มีอะไรทำงาน = `[]`
-  · `Sever.cut(engine, t)` ตัดอันล่าสุด 1 อย่าง → `{ key, label }` | null · ตัวละครใหม่ที่มีผลค้าง **ต้อง** เขียน `severables` ด้วย (ไม่งั้นรากฐานจิตตัดไม่ได้)
-- **ผลก่อนการตีลง**: ฮุคผู้ตี `beforeStrikeHit(engine, ผู้ตี, เป้า, { counter })` → ชื่อป้ายฉากตี — เรียกใน `attack.strike` หลังด่านหลบทุกแบบ ก่อนทอยสังหาร/ดาเมจ (ท่าที่รอ trigger ของเป้าถูกตัดก่อนดาเมจลง)
-- **สังหารทันทีรวมโอกาส**: ติดเนตรมณะ = ทอยครั้งเดียวด้วย `NETRAMANA_KILL_CHANCE` + ฮุค `killChance` (เรียวกิ 20 + 5 = 25% — ท่าไม้ตายของเรียวกิทอยเองด้วยกติกาเดียวกัน `skillKillChance`) · ไม่ติด = ทอยตามฮุค · ตาย = ฮุคผู้ตี `onInstaKill(engine, ผู้ตี, เป้า, at, "strike")` (at = ช่องก่อนตาย)
-- **ช่องพัง** (`match.board.chasm` ["x,y"…] · `engine.addChasm(keys)` → คีย์ที่เพิ่งพัง): `action.layeredMap` ทับทุกชั้นด้วย terrain `"chasm"` (ลบช่องพิเศษ/จุดฟื้นฟูช่องนั้น) ·
-  เป็นสิ่งกีดขวางทุกกติกา (เดิน/ยืน/ถูกผลักเข้า/วาร์ปลง/ตั้งร้าน `pickShopSpot`) แต่ไม่บังการตี · อยู่ใน `Board.UNBREAKABLE` (ตัวใหญ่เดินพังไม่ได้) · `placeOnBoard` ล้าง = เปลี่ยนภูมิภาคแล้วหาย
-- **ร้านค้าถูกพัง**: `engine.razeShop()` → `shopPos` null + `match.shopRazed` → `shopDue` ไม่ตั้งใหม่จนครบรอบย้ายร้านตามปกติ (`relocateShop` / `placeOnBoard` ล้างธง)
-- **เรียวกิ**: สถานะ `p.ryougi` { eyesReady, mendReady, ultReady, eyesAt, bloomAt, mindSeq } · สถานะ `ryougiMind` (รากฐานจิต — ใช้แล้วหมดใน `afterStrike` ด้วย `mindSeq === engine.cmdSeq`) · `ryougiBloom` (หลังท่าไม้ตาย: `damageBonus` +1 · ฉากตี `ryougiLeap` · `attackFxExtra` 0.5)
-  · ตีปกติ `range` [1, 2] + `attackLane` + ฮุค `laneLen` 2 (เล็งได้ห่าง 1–2 · ฟันแนว 2 ช่องหน้าตัว · `Board.laneOf(…, len)` · state `players[].laneLen`) · ท่าไม้ตาย: `skillBeat` 1.2 วิ (พุ่ง) → ทอยหลบทีละคน (`engine.skillDodge` · หลบพ้น = ข้ามทั้งหมด · `crumble.dodged`) → ดาเมจ/ขโมยแต้ม/สังหาร 5% → `breakObstacles` + `razeShop` + `addChasm` → ลงช่องท้าย → ผลักออกข้าง (`pushOut` — ว่างสองข้างสุ่ม · ไม่ว่าง = ช่องว่างใกล้สุด · ศพย้าย `p.corpse`) → `Ice.forcedSlides` (via) → `skillBeat` 1.1 วิ → บัฟ
-  · กองเลือด `match.board.ryougiBlood` → `boardPublic` `ryougi.blood` · ผู้ถูกสังหาร `p.ryougiSlain` (state `players[].ryougiSlain`) · เพลง `skillMusic` `ryougi_eyes` / `ryougi_bloom` (เปิดใหม่กว่าชนะ)
-- เอฟเฟกต์ `engine.boardFx("ryougiFx", { kind, id, color, at, size, … })` (client `ryougiFx.js`) · ตีปกติ `attackStyle` = `ryougiSlash|ryougiLeap` · เสียง `ryougi_*` / เสียงพากย์ `ryougi_v_*`
+
+ถอดออกจากเกม 2026-12-04 (ผู้ใช้สั่ง) — ระบบกลางที่ยังอยู่: `server/sever.js` (`Sever.list/latest/cut` · ฮุค `severables(engine, p)` → `[{ key, label, at, cancel() }]` · `engine.severStamp()`) — ทุกตัวละครต้องมี `severables` (tests/character-rules) · Echo คืนร่างตัดผลค้างด้วยระบบนี้ · ช่องพัง terrain `chasm` (`action.addChasm` / `engine.addChasm` — บอส Eos ใช้ · client `chasmFx.js`) · ร้านถูกพัง · ฮุค `beforeStrikeHit` / `onInstaKill` / `killChance` / `laneLen` เป็นจุดเสียบกลาง
 
 ## 30. ตีกรอบ / ตีซ้ำหลายฮิต / ราคาเกินเพดาน / ไอเทมที่ใช้ไม่ได้ (ชิโร่ — `characters/emiya_shirou.js` · GRID_PLAN §7.18 · สัญญาข้อมูล `.claude/plans/emiya-contract.md`)
 
@@ -1067,18 +1049,8 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 - dev: `ECHO_DEV_WHISTLE=<มนต์>|any|cycle` (ติดทุกครั้ง · cycle = ไล่มนต์ไม่มีคูลดาวน์) · launch `server-whistle` (3021) / `client-whistle` (5191) · เทสต์ [tests/whistle.test.js](tests/whistle.test.js)
 
 ## 40. ร่างที่ซ่อนปุ่ม / ตั้งท่าตีสวนทุกระยะ / ใช้ไอเทมแล้วมีผล / พื้นที่ครึ่งวง (รถบรรทุกเก่า — `characters/old_truck.js` · GRID_PLAN §7.23)
-- **ซ่อนปุ่มสกิลตามร่าง**: ฮุค `skillHidden(p, tier)` → true = `view.buildStateFor` ส่งช่องนั้นเป็น `null` (client ไม่วาดปุ่ม — แบบยูกิที่ไม่มีสกิลพื้นฐาน/รอง) · ต้องปิดใน `canUseSkill` ด้วย (กดผ่าน socket ตรงๆ)
-- **ตีสวนเฉพาะช่วง (ท่าตั้งรับ)**: กลไกตีสวนกลาง `attack.counterAndPush` (ปิดทั้งเกม — GRID_PLAN §6) เปิดรายตัวด้วยฮุค `counters(p, card)` ใน `action.counters`
-  · `counterAnyRange(engine, ผู้สวน, ผู้ตี)` → true = ข้ามเช็คระยะตีของผู้สวน (เป็นด่านสุดท้าย — คืน true แล้วสวนแน่ จึงตั้งธง "กำลังสวน" ที่นี่ได้)
-  · `counterClip(engine, ผู้สวน, card)` → คีย์คัตซีน = คลิปเล่นตอนตีสวนเกิดจริง ก่อนฉากตี (ต่อจาก `preAttackClip` ของผู้ตี · `attack.playAttackCard`) — ผู้พิทักษ์: ครั้งเดียวต่อเกม กดสกิลมีแค่เสียง
-  · ดาเมจสวนตายตัว: `fixedStrikeDamage(engine, a, t, { counter })` (ท่อ strike ส่ง `counter` ให้แล้ว) · ท่าตี/เสียงของจังหวะสวน = `attackStyle`/`attackSound` อ่านธง (strikeCard เรียกหลัง strike)
-  · ผลหลังสวน (ท่าหมด/คูลดาวน์) = `onStrikeResolved(..., { counter: true })` · ติดสถานะตอนโดน = `onStrikeLanded(..., { counter })` · ผู้ตีไม่ถอย = `counterPush` คืน `{ push: false }`
-  · ป้ายเพิ่มในฉากตีหลังผลลงแล้ว: push เข้า `res.skills` (array เดียวกับ `card.skills` ของจังหวะนั้น)
-- **ใช้ไอเทมจากกระเป๋าสำเร็จ**: ฮุค `onItemUsed(engine, p, item)` (`shop.itemUsed` — ไอเทมทั่วไป · ไม่รวมขนมปัง/หัวใจ/นกหวีด)
-- **พื้นที่ครึ่งวง 180°**: `area { kind: "line", arc: R }` → `Board.lineTiles(..., size, arc)` = ข้าวหลามตัดครึ่งหน้ารัศมี R รวมแถวข้างตัว (R 2 = 8 ช่อง) · `len`/`width` ไม่ใช้ · client เลือกทิศเหมือน line (ป้าย "ครึ่งวง R") · `action.areaTiles` ส่ง arc ให้แล้ว
-- **ระยะเดินตามร่าง**: ฮุค `mov(p)` (ทุกร่าง) · เปลี่ยนร่างก่อนเดินยังเดินได้ด้วยระยะใหม่ (`keepsMove` เมื่อ `!engine.action.moved`)
-- **ตัวหมากบนพาหนะ**: `players[].oldTruck.form` → BoardStage `units[].truck` → BoardCanvas ยก `hz += OT_RIDE_Z` + `boardDraw` วาด `otTruck` ใต้หมาก (แบบม้าไจโร — `client/src/board/optimusFx.js`) · **BoardCanvas คัดฟิลด์ของ unit เอง ฟิลด์ใหม่ต้องเพิ่มใน `list.push` ด้วย**
-- เอฟเฟกต์: ตีปกติ `otSlash` / `otRam` / `otCounter` (attackStyle) · socket `optimusFx { kind: arc | transform | stance | heal }` · เสียง `ot_*` (`client/src/audio.js`)
+
+ถอดออกจากเกม 2026-12-04 (ผู้ใช้สั่ง) — ฮุคกลางที่ยังอยู่: `skillHidden` · `counterAnyRange` · `counterClip` · `onItemUsed` · พื้นที่ครึ่งวง (`Board` arc)
 
 ## 41. สะท้อนความเสียหาย/ดีบัฟ / หลบได้แน่นอนจากผลของคนอื่น / ตีปกติใส่เพื่อน / เดินไม่ได้จากผลของคนอื่น (โจรุโน่ — `characters/giorno_giovanna.js` · GRID_PLAN §7.24)
 - **สะท้อน** (ฮุคของเป้า `reflectsDamage(engine, p, src)` → `{ name, img }` | null — ฮุคตัดสินเองว่ายังสะท้อนได้ไหม + จดว่าใช้แล้ว):
@@ -1102,12 +1074,7 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 
 ## 42. มหาเทพอรชุน (`characters/arjuna.js`)
 
-- **จุติ** = สถานะ Universal `jutti` (`BUFF_KEYS`): `combat.instantDeath` ฟื้นด้วยพลังชีวิต 1 ล้างดีบัฟทั้งหมด (`clearAllDebuffs`) บัฟยังอยู่ · ใช้ครั้งเดียว · ฟื้นได้แม้ `absolute` · ใครติดก็ได้ · ฮุคเจ้าตัว `onJutti(engine, p)` · ฉาก `arjunaFx jutti`
-- **เพดานตามชนิดการโจมตี**: ฮุค `damageCap(engine, p, kind)` — `kind === "strike"` จากท่อตีปกติและหน้าคาดการณ์ · `engine.inStrike()` บอกว่าอยู่ระหว่างตีปกติ · `skillStrike` ตัดเพดานด้วย
-- **สกิลแถบเต็มแผนที่**: `area { kind: "tile", range: 99, place: "any", band: 4 }` + `skillArea` ใส่ `orient` · `Board.bandTiles(map, x, y, orient, width)` ชิดขอบแล้วเลื่อนเข้าให้กว้างครบ · client หมุนด้วยคลิกขวา/R/ล้อเมาส์เหมือนกำแพงเซลิน
-- **ฉากวีดีโอที่ลงผลตามจังหวะ**: `engine.setArjunaUlt({ by, targets, hits })` → `state.arjunaUlt` → `ArjunaUlt.jsx` · ลงผลด้วย `skillBeat` ต่อกัน (9.53 เปราะบาง → 12.5 ดาเมจ → 17.4 ช่องพัง/ผลัก) · `setArjunaUlt(u, true)` = อัปเดตตัวเลขในฉากเดิม · ค่าเวลาคู่กับ `ARJUNA_T` ใน `client/src/board/arjunaFx.js`
-- **ถล่มแถบใหญ่**: เหตุการณ์ `ryougiFx crumble` รับ `step` (ms ต่อช่อง) · ผลักด้วย `pushAll` ใน `characters/arjuna.js` (ข้างที่ใกล้กว่า / ตัวใหญ่ = ฝั่งที่เหลือเยอะ)
-- **เสียงพากย์**: `server/voice.js` สุ่มแบบไม่ซ้ำจนครบชุดทุกตัวละคร (`p.voiceBag`) · เหตุการณ์เฉพาะตัวเรียก `engine.voice(p, event)`
+ถอดออกจากเกม 2026-12-04 (ผู้ใช้สั่ง) — สถานะ Universal จุติ (`jutti` — combat.instantDeath ฟื้นแม้ absolute) ยังอยู่ · ฮุค `damageCap` เป็นจุดเสียบกลาง · ฉาก Mahapralaya (`match.arjunaUlt` / `engine.setArjunaUlt`) ถอดแล้ว
 
 ## 43. มือการ์ดข้ามสกิล / ใช้ได้แม้ห้ามสกิล / ดาเมจเพิ่มตามท่า (โรลันด์ — `characters/roland.js` · GRID_PLAN §7.25)
 
@@ -1157,13 +1124,7 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 
 ## 47. เพศตัวละคร / กลางคืนบังคับ / บัฟค้างจากผู้สี (คุเรไน โอโตยะ — `characters/kurenai_otoya.js` · GRID_PLAN §7.29)
 
-- **เพศ**: ทุกตัวใน `characters.js` มี `gender` (`"f"` / `"m"` / `"n"`) · อ่านผ่าน `characters/_gender.js` `genderOf(u)` (ยูนิต = ตาม `characterId`) · **ตัวละครใหม่ต้องใส่ `gender`** (เทสต์คุม) · ไม่ส่งให้ client / ไม่ขึ้นใน UI (ผู้ใช้)
-- **กลางคืนบังคับ**: `match.forcedNight = { from, until, by }` (เวลาโลก รวมปลาย) → `dayNight.isNightRound` คืน true ช่วงนั้น · ตั้งผ่าน `engine.setForcedNight(v)` · ล้างตอนเริ่มเกมและเปลี่ยนภูมิภาค · state `bloodMoon` → client `otoyaNight` (ย้อมแดง + จันทร์แดง)
-- **คริจากผลของคนอื่น**: ฮุค broadcast `auraCrit(engine, attacker)` → % · รวมใน `attack.ownCritPct` + `engine.critBonusFor` (`combat.auraCritOf`)
-- **มีคนเดิน**: ฮุค broadcast `onUnitWalked(engine, p)` (ต้น `action.afterWalk` ทุกก้าว) · ใช้คู่ `onForcedMove` เช็คระยะของผลที่ผูกกับตำแหน่ง
-- **บัฟค้างจากผู้สี** (ดนตรีในหัวใจ): สถานะบนตัวเป้าไม่เก็บใน `statuses` ถาวร — ป้าย `statuses.otoyaHeart` ต่ออายุทุก sync (`onEndTurn` หลังลูปลดเทิร์น) · ผลจริงคิดจากสถานะของผู้สี (`heartGiverOf`) ผ่าน `auraAtk` / `auraCrit` / `onRoundStartTick`
-- **กันทั้งก้อนแล้วถอย**: `onAttacked` + `blocksAttack` (แบบเฟิร์น) · ตีปกติ (`engine.inStrike()`) = จดไว้แล้วถอยใน `afterActorEnd` · ทางอื่นถอยทันทีด้วย `engine.ice.pushUnit(p, dir, ctx, 2)`
-
+ถอดออกจากเกม 2026-12-04 (ผู้ใช้สั่ง) — ฟิลด์ `gender` ทุกตัว (characters/_gender.js) เป็นข้อมูลอย่างเดียว · กลางคืนบังคับ `engine.setForcedNight` / `match.forcedNight` (dayNight.forcedNightAt) ยังอยู่เป็นจุดเสียบกลาง (ไม่มีตัวละครใช้) · ฮุค `auraAtk` / `auraCrit` / `hbleedHeals` เป็นจุดเสียบกลาง
 
 ## 48. สถิติตัวละคร — เลือก / ชนะ / อัตราชนะ เก็บที่เครื่อง host (`server/charStats.js` · ผู้ใช้สั่ง 2026-11-09)
 
@@ -1201,18 +1162,8 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 - เทสต์: `tests/kick.test.js` · `tests/rematch.test.js` (+ สรุปผลแมตช์) · `tests/spectator.test.js`
 
 ## 50. ตีรอบตัว 8 ช่อง / กระเป๋า+เพดานเหรียญเฉพาะตัว / ซื้อจากระยะไกล / รีสต็อกร้าน / เสียงเด่นคนเดียว (กิลกาเมช (Fake) — `characters/gilgamesh_fake.js` · GRID_PLAN §7.30)
-- **ตีปกติโดนทุกศัตรูในระยะรอบตัว**: ฮุค `strikeArea(p)` → true · เล็งเป้าตามระยะแมนฮัตตันปกติ (`range`) · `action.laneVictims` คืนศัตรูทุกตัวใน `Board.tilesInRange` ของกรอบตัว ·
-  client `players[].strikeArea` → BoardStage `planFor` ไฮไลต์ทุกช่องในระยะ (ยังไม่มีตัวไหนใช้) · สนาม Eos: ฮุค `eosWalkMax(p)` (เพดานเดินเฉพาะตัว) + `hiddenFromMobs(p)` (มอน AI ไม่เล็ง — stage6 `prey`)
-- **ตีปกติรอบตัว 8 ช่อง (รวมแนวทแยง)**: ฮุค `strikeRing(p)` → true + `ringTiles(engine, p)` → ช่องรอบตัว · ระยะ `range` `[1, 2]` + `strikeAllows` (ระยะเชบีเชฟ = 1) ·
-  `action.laneVictims` คืนศัตรูทุกคนในวงเป็น `card.extra` · client `players[].strikeRing` → BoardStage `planFor` คัดช่องยืนที่ติดเป้า (เชบีเชฟ 1) + ไฮไลต์ทั้งวง
-- **กระเป๋าเฉพาะตัว**: ฮุค `bagSlots(p)` → ความจุ (`shop.bagSlotsOf` — `bagFull` · state `players[].bagSlots` · client ใช้ `me.bagSlots || state.bagSlots`) ·
-  กระเป๋าเกิน 9 ช่อง = BagScreen ตาราง 8 คอลัมน์เลื่อนได้ · ปุ่มกระเป๋าเป็นตัวเลข n/ความจุ · แถบกระเป๋าในร้านเหลือ 6 ชิ้นล่าสุด
-- **เพดานเหรียญเฉพาะตัว**: ฮุค `goldCap(p)` → ตัวเลข (`shop.goldCapOf`) · เหรียญเริ่มเกมตั้งเองใน `resetCombat`
-- **ซื้อจากระยะไกล**: ฮุค `remoteShop(p)` → true (`shop.remoteShop`) — `viewShop`/`buyShopItem` ไม่ต้องยืนติด และไม่ล็อกการเดิน · client `players[].remoteShop` → ปุ่มร้านทุกร้านบนหัวกระเป๋า (BagScreen `shops`/`onShop`)
-- **รีสต็อกร้าน**: `engine.restockShops()` (`shop.restockAll`) = ทุกร้านที่ตั้งอยู่ได้ของใหม่ จำนวนสุ่มใหม่ ไม่ย้ายจุด → คืนว่ามีร้านไหม
-- **เสียงเด่นคนเดียว**: `audio.js FOCUS_SFX { คีย์: ms }` — เล่นเสียงนี้แล้วเพลงหยุด (`suspendMusic`) เสียงอื่นเบาลงเหลือ `FOCUS_OTHER` ลูปเสียงพัก จนครบเวลา (Enuma Elish)
-- ปุ่มหลายตัวเลือกที่มี `zone` (`{ x0, y0, side, cols, rows, gx, gy }`) = SkillChoices วาดแผนที่ย่อ (กรอบทอง + จุดผู้ใช้) แทนรูป
-- เอฟเฟกต์ `client/src/board/gilFx.js` (socket `gilFx` · state `players[].gil` → prop `gils`) · ช่องพังของลำแสงใช้ฉาก `ryougiFx crumble`
+
+ถอดออกจากเกม 2026-12-04 (ผู้ใช้สั่ง) — ฮุคกลางที่ยังอยู่ (ยังไม่มีตัวละครใช้): `strikeRing` + `ringTiles` · `bagSlots` · `goldCap` · `remoteShop` · `engine.restockShops` · `FOCUS_SFX` (client/src/audio.js)
 
 ## 51. สนาม Eos: แผนที่เดียว 32×32 / ยึดเสาชนะด้วยแต้ม / ตายแล้วฟื้น / ระยะมองเห็นผู้เล่น / กล้อง RTS (`server/fodlan/stage6.js` · `map6.js` · GRID_PLAN §8.6)
 - โลก `match.world = "eos"` (หมุดที่ 3 บนโลก คู่ Origin/Fodlan — `ModeVote.jsx` SUBS) · ใช้ตัวคุมกลางของ Fodlan เป็น **"ด่าน 6"** (area 45 = `Board.EOS_AREA` · `Fodlan.isEos()`) ฮุคทั้งชุดของ §36 ใช้ได้ · ไม่หมุนด่าน (`maybeAdvance` คืน false) · ไม่มีฉากเดินทาง (`EOS_START_SECONDS`)
@@ -1460,17 +1411,8 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 
 
 ## 68. ธาตุหิน (ตกผลึก) / ยูนิต AI ตัวใหญ่ / สิงร่างยูนิตของตัวเอง (ไอเซ็น มาโคโตะ `characters/aizen_makoto.js` · GRID_PLAN §7.44)
-- **ธาตุหิน** `rock` 🪨 (`server/element.js`): ไม่มีคราบ (ไม่อยู่ใน `AURA_KEYS`) · `apply(t, "rock")` เจอคราบใดก็ได้ → `crystallize` = คราบหาย · ไม่มีดาเมจ · `rooted` 1 เทิร์น (+1 ถ้าเป้าเดินแล้ว แบบเยือกแข็ง) · ไม่ลามลูกโซ่ · เหตุการณ์ `elemReact` key `crystal` (client `elementReactFx.js` case `crystal`) · เสียงยืม `elem_freeze`
-  · client: `ELEMENTS.rock` · `PANEL_KEYS` (ตารางมุมขวาบนมีหิน) · **ไม่อยู่ใน `ELEMENT_KEYS`** = ระเบิดธาตุเลือกหินไม่ได้
-- **ยูนิต AI ตัวใหญ่** (`server/unitAi.js`): `planTurn` ใช้ `sizeOf(u)` + `smashes(u)` กับ `Board.reachable` · ช่องว่างเช็คทั้งกรอบ (`footprint`) · ระยะจากกรอบตัว — ไคจู 3×3 ตั้ง `u.boardSize = 3` หลัง `summon.spawn`
-  · ท่าตีของยูนิตเป็นกรอบ/กรวย: ฮุค `strikeAllows` ของ characterId ยูนิตเช็ครูปท่า (`Board.rectToward` / `coneToward`) — AI เลือกช่องที่ตีถึงจริง
-- **สิงร่างยูนิตของตัวเอง** (ไม่ใช่ `server/possess.js` ซึ่งคุมตาของผู้เล่นอื่น): ระเบียนผู้เล่นรับตำแหน่ง/ขนาด/เลือด/เกราะ/`statuses` ของยูนิต แล้วลบยูนิต (`summon.remove`) · ของเดิมเก็บใน `p.aizen.ride` ·
-  `maxHp`/`maxArmor`/`range`/`strikeRect`/`strikeCone`/`attackBaseOverride`/`attackElement` ตามร่าง · เลือดหมด = `preventDeath` คืนร่างเดิม · ลงร่าง = `spawn` ยูนิตใหม่ที่ช่องเดิมด้วยค่าที่เหลือ
-- ยูนิตฮุครายตัว `aizen_kaiju` (CHAR_HOOKS ไม่อยู่ใน MODULES — `tests/character-rules.test.js` ยกเว้นไว้) · ภาพหมาก `aizenState().standee` → BoardStage `standee`
-- **ร่างออร์บ ดาร์ก** (ชุดสกิลแยกในตัวเดียว): `skillPub` (`flash: true`) + `skillArea` + `skillCost` + `skillLocks` ตามร่าง · ขยาย 3×3 ด้วย `engine.resizeUnit` (ฮุค `smashes` = พังสิ่งกีดขวาง · ไม่มีที่ = ลองใหม่ `onActorStart`/`onRoundStartTick`) · ติดตัวแทนชั่วคราวด้วย `characterPub().passive` · ติดตัวมืดผ่านฮุค `onArmorLost`
-- **ป้ายสถานะร่าง** `aizenOrb` (statuses = เทิร์นที่เหลือ · ลูป endTurn ลดเอง · `onEndTurn` คืนร่างเมื่อหมด) · ออร่า `units[].aura "aizenOrb"` + `aizenEl` (BoardCanvas คัดฟิลด์) → `boardUnits` `aizenAuraBack` (กลางตัวตาม `u.size`)
-- **ท่าตีปกติ** `attackStyle` → `AIZEN_MS`/`AIZEN_HIT_P` (boardFxBasic STYLE_MS) · วาดใน `aizenFx.strikeFx` จาก `e.lane` (ช่องทั้งกรอบ/กรวย)
-- **เอฟเฟกต์** socket `aizenFx` → `useCharSocketFx` → `aizenEventFx` (fx + เสียงตามจังหวะ + จอสั่น) → `boardDraw` `aizenFx` · ฟิลด์ `sound: false` = คลิปเพิ่งเล่น (ไม่มีเสียงเอฟเฟกต์ — กฎผู้ใช้) · เสียงไคจูตอนตี `attackSound` · เท้าไคจู `onUnitWalked`
+
+ถอดออกจากเกม 2026-12-04 (ผู้ใช้สั่ง) — ธาตุหิน + ปฏิกิริยาตกผลึก (server/element.js) ยังอยู่ (ไจกะ The Slugger ใช้) · ยูนิต AI `server/unitAi.js` ยังอยู่ (ตัวอัญเชิญของ Master) · ไคจู `aizen_kaiju` ถอดแล้ว
 
 ## 69. สนามกลืนกิน (กระดานชั่วคราว 10×10) / หยุดนาฬิกาโลก / หลับไหลตื่นเมื่อถูกตี / พิษกลับผล / สกิลเน่าเปื่อย (โอเบรอน วอร์ติเกิร์น `characters/oberon_vortigern.js` · `server/oberonField.js` · GRID_PLAN §7.46)
 - **สนามกลืนกิน** (`server/oberonField.js`): `enter(caster, until)` สลับ `match.board` เป็น `{ area: Board.OBERON_AREA }` (90 · 10×10 ไม่มีสิ่งกีดขวาง) **โดยไม่ผ่าน `placeOnBoard`** — กระดานเดิมทั้งก้อน (ทุกชั้น · ร้าน `match.shops` · `match.elemFields` · wrap) เก็บใน `match.oberonField.saved`

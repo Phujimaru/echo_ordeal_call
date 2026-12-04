@@ -1,10 +1,10 @@
 // ============================================================
-//  เอฟเฟกต์ของโซระ โอโตสุมิ + คลื่นความมืด (แยกจาก boardDraw.js) — ฟัน Myth · กรงจักรหนู · พุ่ง · ระเบิด · prepareDarkWave
+//  เอฟเฟกต์ของโซระ โอโตสุมิ (แยกจาก boardDraw.js) — ฟัน Myth · กรงจักรหนู · พุ่ง · ระเบิด
 // ============================================================
-import { P, gEllipse, glow, hexPath, quad } from "./boardGeo";
+import { P, gEllipse, glow, hexPath } from "./boardGeo";
 import { REDUCED } from "./boardCamera";
 import { easeOut3 } from "./boardFxBasic";
-import { BEAM_DIRS, taper } from "./boardFxBeam";
+import { taper } from "./boardFxBeam";
 import { easeOutBack } from "./boardUnits";
 import { FRAME_PAL, frameDashExtra, frameWindup } from "./soraFrameFx";
 
@@ -334,79 +334,3 @@ export function boomFx(g, e, now, lowQ) {
   g.restore();
 }
 
-// =================================================================== คลื่นความมืด (กิระ)
-//  fx { kind: "darkWave", x, y (ช่องกิระ), dir, len, width, dark: prepareDarkWave(...) }
-//  คลื่นม่วงดำม้วนไปข้างหน้าทีละแถว (DARK_T.step) · ทุกช่อง: เงามืดซึมพื้น → ยอดคลื่นยกตัวแล้วซัดลง (แฟลชม่วง) → หมอกดำจาง
-//  แถวข้าง (ช่อง 1 / 3) มีเส้นดูดเข้าหาแนวกลาง — การบีบตัวจริงตามมาเป็นเหตุการณ์ knock (iceFx) หลังคลื่นจบ
-//  lowQ = ไม่มีหมอก/เส้นดูด · ลดการเคลื่อนไหว = ไม่มียอดคลื่น
-export const DARK_T = { step: 110, rise: 260, after: 640 };
-const DARK = "120,40,200", DARK_HI = "205,150,255", DARK_DEEP = "26,6,48";
-export function prepareDarkWave(f, cols, rows) {
-  const v = BEAM_DIRS[f && f.dir];
-  if (!v || !Number.isFinite(f.x) || !Number.isFinite(f.y)) return null;
-  const len = Math.max(1, Math.min(16, Math.floor(+f.len) || 4)), half = Math.floor((Math.floor(+f.width) || 3) / 2);
-  const [fx, fy] = v, sx = -fy, sy = fx;
-  const tiles = [];
-  for (let i = 1; i <= len; i++) {
-    for (let j = -half; j <= half; j++) {
-      const x = f.x + fx * i + sx * j, y = f.y + fy * i + sy * j;
-      if (x < 0 || y < 0 || x >= cols || y >= rows) continue;
-      tiles.push({ x, y, j, sx, sy, seed: i * 5.7 + j * 2.3, at: (i - 1) * DARK_T.step + Math.abs(j) * 30 });
-    }
-  }
-  if (!tiles.length) return null;
-  const hits = tiles.map((t) => t.at + DARK_T.rise);
-  return { tiles, hits, dur: Math.max(...hits) + DARK_T.after + 40 };
-}
-export function darkWaveFx(g, e, now, lowQ) {
-  const W = e.dark;
-  if (!W) return;
-  const t = now - e.t0;
-  if (t < 0 || t > W.dur) return;
-  const A = DARK_T.after, R = DARK_T.rise;
-  g.save(); g.lineCap = "round"; g.lineJoin = "round";
-  W.tiles.forEach((tl, i) => {
-    const age = t - tl.at;
-    if (age < 0 || age > R + A) return;
-    const cx = tl.x + 0.5, cy = tl.y + 0.5;
-    const hitAge = age - R, k = hitAge < 0 ? Math.min(1, age / R) : 1 - hitAge / A;
-    // เงามืดซึมพื้น
-    g.globalCompositeOperation = "source-over";
-    quad(g, tl.x, tl.y, 0.04); g.fillStyle = `rgba(${DARK_DEEP},${0.6 * k})`; g.fill();
-    quad(g, tl.x, tl.y, 0.18); g.fillStyle = `rgba(${DARK},${0.35 * k})`; g.fill();
-    // ยอดคลื่นยกตัว (ก่อนปะทะ)
-    if (hitAge < 0 && !REDUCED) {
-      const f = age / R, z = 0.2 + 1.1 * Math.sin(f * Math.PI / 2);
-      taper(g, P(cx, cy, 0), P(cx, cy, z), 0.7 * (0.5 + f * 0.5), `rgba(${DARK},${0.55 + 0.35 * f})`);
-      taper(g, P(cx, cy, z * 0.6), P(cx, cy, z), 0.3, `rgba(${DARK_HI},${0.7 * f})`);
-      return;
-    }
-    if (hitAge < 0) return;
-    const q = hitAge / A;
-    // แฟลชตอนซัดลง + วงคลื่นแผ่
-    const [sx0, sy0, sc] = P(cx, cy, 0.3);
-    if (hitAge < 160) { g.globalCompositeOperation = "lighter"; glow(g, sx0, sy0, sc * 0.7, DARK_HI, 0.9 * (1 - hitAge / 160)); }
-    const ring = Math.min(1, hitAge / 360);
-    if (ring < 1) {
-      g.globalCompositeOperation = "source-over";
-      g.strokeStyle = `rgba(${DARK_HI},${0.85 * (1 - ring)})`; g.lineWidth = Math.max(1.5, sc * 0.07 * (1 - ring));
-      gEllipse(g, cx, cy, 0.18 + ring * 0.7, 0, 28); g.stroke();
-    }
-    // แถวข้าง: เส้นดูดเข้าหาแนวกลาง
-    if (!lowQ && tl.j && q < 0.7) {
-      // o = ทิศเข้าหาแนวกลาง · f = ทิศคลื่น (เส้นเรียงตามแนวคลื่น 3 เส้น)
-      const a = 1 - q / 0.7, ox = -tl.sx * tl.j, oy = -tl.sy * tl.j, fx = tl.sy, fy = -tl.sx;
-      for (let d = 0; d < 3; d++) {
-        const off = (d - 1) * 0.22, bx = cx + fx * off - ox * 0.15, by = cy + fy * off - oy * 0.15, s = 0.15 + q * 0.55;
-        taper(g, P(bx, by, 0.25), P(bx + ox * s, by + oy * s, 0.25), 0.06, `rgba(${DARK_HI},${0.6 * a})`);
-      }
-    }
-    // หมอกดำลอยขึ้น
-    if (!lowQ) {
-      const [dx0, dy0, ds] = P(cx, cy, 0.4 + q * 1.1);
-      g.globalCompositeOperation = "source-over";
-      glow(g, dx0, dy0, ds * (0.3 + q * 0.5), "40,12,70", 0.5 * (1 - q));
-    }
-  });
-  g.restore();
-}

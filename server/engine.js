@@ -120,7 +120,7 @@ Object.defineProperties(engine, Object.getOwnPropertyDescriptors({
   get action() { return match.action; },
   placeOnBoard: action.placeOnBoard,
   boardMap: action.boardMap,
-  // ตัดผลสกิลที่ทำงานอยู่ (server/sever.js — รากฐานจิตของเรียวกิ): ฮุค severables + จดลำดับตอนเปิดผลด้วย severStamp()
+  // ตัดผลสกิลที่ทำงานอยู่ (server/sever.js — ระบบกลาง · Echo คืนร่างใช้): ฮุค severables + จดลำดับตอนเปิดผลด้วย severStamp()
   sever: Sever,
   severStamp: Sever.stamp,
   oberonField: require("./oberonField"), // สนธยายามค่ำคืน: สนามกลืนกิน 10×10 ของโอเบรอน (วอร์ติเกิร์น)
@@ -150,7 +150,7 @@ Object.defineProperties(engine, Object.getOwnPropertyDescriptors({
   get dotTick() { return !!match.dotTick; }, // ดาเมจต่อเทิร์น (DoT) ของสถานะต้นเทิร์นกำลังลง
   get cmdSeq() { return match.cmdSeq || 0; }, // เลขคำสั่งของผู้เล่น (TimeStop.guard) — แยก "การโจมตี 1 ครั้ง"
   breakObstacles: action.breakObstacles, // พังสิ่งกีดขวางชุดนี้ ["x,y"…] → คืนที่พังจริง [{ x, y, kind }] (ที่พังไม่ได้ข้าม)
-  addChasm: action.addChasm, // ทำให้ช่องพัง ["x,y"…] (เรียวกิ — terrain "chasm" จนเปลี่ยนภูมิภาค) → คีย์ที่เพิ่งพัง
+  addChasm: action.addChasm, // ทำให้ช่องพัง ["x,y"…] (terrain "chasm" จนเปลี่ยนภูมิภาค) → คีย์ที่เพิ่งพัง
   stuck: action.stuck,                   // ติดสตั้น/หลับไหล (ขยับไม่ได้)
   attackBlocked: combat.attackBlocked,   // เป้ากันการโจมตีทั้งก้อน (ฮุค blocksAttack) → { name, img } | null
   tileFree: action.tileFree,             // ช่องนี้ยืนได้ไหม (ไม่ใช่สิ่งกีดขวาง/ร้านค้า/ไม่มีใคร)
@@ -253,14 +253,7 @@ Object.defineProperties(engine, Object.getOwnPropertyDescriptors({
   journeyRebirth: endTurnPhase.journeyRebirth,
   // จบเกมด้วยผู้ชนะที่ระบุ (gameOver ข้ามกติกาทีม/คนสุดท้าย) · พักจบเทิร์น (CUTSCENE ไม่มีคลิป) ให้ฉากเล่นจบก่อนสรุปผล — phases/endTurn.js
   declareWinner(p) { match.forcedWinnerId = p ? p.id : null; },
-  // มหาเทพอรชุน — ฉาก Mahapralaya ของ client (state.arjunaUlt) · keep = อัปเดตตัวเลขในฉากเดิม
-  setArjunaUlt(u, keep) {
-    // + ป้ายโปรไฟล์เจ้าหญิง Echo เมื่อคนกดคือ Echo ที่สวมร่างอรชุน (characters/echo.js recallOf)
-    const recall = u ? require("../characters/index").echo.recallOf(match.players[u.by]) : null;
-    match.arjunaUlt = u ? { seq: keep ? match.arjunaUltSeq : ++match.arjunaUltSeq, ...u, recall } : null;
-  },
-  arjunaUltOn() { return !!match.arjunaUlt; },
-  voice(p, event) { return require("./voice").play(p, event); }, // เสียงพากย์เหตุการณ์เฉพาะตัว (อรชุน: จุติ/ตาย/สังหาร)
+  voice(p, event) { return require("./voice").play(p, event); }, // เสียงพากย์เหตุการณ์เฉพาะตัว
   inStrike() { return (match.strikeDepth || 0) > 0; }, // อยู่ระหว่างลงผลตีปกติไหม
   //  onStart = ทำตอนเริ่มพัก (หลังคลิปที่คิวไว้ในจบเทิร์นเล่นจบ — ยูกิ: คลิปท่าไม้ตาย → ระเบิด)
   holdEndTurn(secs, onStart) {

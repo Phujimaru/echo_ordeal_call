@@ -23,8 +23,6 @@ const match = {
   holdIt: null,        // รอเดี๋ยว!!! ที่กำลังแทรกตา { lawyerId, actorId, phase, deadline, result }
   courtLog: [],        // บันทึกเหตุการณ์ (ตี/สกิล/ไอเทม/เดินไกล) — เฉพาะแมตช์ที่มีนารุโฮโดะ
   courtLogSeq: 0, courtSeq: 0, holdItSeq: 0,
-  arjunaUlt: null,     // ฉาก Mahapralaya ของอรชุน { seq, by, targets: [id], hits: { id: ดาเมจ } }
-  arjunaUltSeq: 0,
   endTurnHold: 0,       // วินาทีที่ endTurn ต้องพักให้ฉากของ client เล่นจบ (engine.holdEndTurn) — ใช้แล้วล้าง
   endTurnHoldStart: null, // [fn] ที่ทำตอนเริ่มพัก (หลังคลิปที่คิวไว้เล่นจบ) — ใช้แล้วล้าง
   modeVotes: {},

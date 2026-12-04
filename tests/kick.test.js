@@ -40,7 +40,7 @@ test('คนเปิดห้อง = socket จากเครื่องน�
 });
 
 test('ไล่คนที่กำลังเดินอยู่ = ข้ามไปคนถัดไป · หายจากกระดาน', () => {
-  setup(['muimi', 'fern', 'gray']);
+  setup(['muimi', 'fern', 'celine']);
   toAction(['p1', 'p0', 'p2']);
   assert.equal(match.actorId, 'p1');
   assert.equal(kickPlayer('p1', 'p0'), true);
@@ -59,7 +59,7 @@ test('ไล่จนเหลือคนเดียว = จบเกม · �
 });
 
 test('ไล่ตัวเอง / ยูนิตที่ไม่มี = ไม่ทำอะไร', () => {
-  setup(['muimi', 'fern', 'gray']);
+  setup(['muimi', 'fern', 'celine']);
   toAction(['p0', 'p1', 'p2']);
   assert.equal(kickPlayer('p0', 'p0'), false);
   assert.equal(kickPlayer('nobody', 'p0'), false);
@@ -67,7 +67,7 @@ test('ไล่ตัวเอง / ยูนิตที่ไม่มี = �
 });
 
 test('ระบบคู่: ไล่เจ้าของ = ตัวคู่หายด้วย', () => {
-  setup(['muimi', 'kate', 'gray']);
+  setup(['muimi', 'kate', 'celine']);
   const mates = Object.values(match.players).filter((p) => p.duoOf === 'p1');
   assert.ok(mates.length >= 1);
   toAction(['p0', 'p1', 'p2']);
@@ -76,7 +76,7 @@ test('ระบบคู่: ไล่เจ้าของ = ตัวคู่
 });
 
 test('ผู้เล่นหลุดอยู่: ตาเดินเหลือ 5 วิ', () => {
-  const ps = setup(['muimi', 'fern', 'gray']);
+  const ps = setup(['muimi', 'fern', 'celine']);
   ps[1].connected = false;
   toAction(['p1', 'p0', 'p2']);
   assert.equal(match.actorId, 'p1');

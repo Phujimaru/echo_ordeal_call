@@ -16,7 +16,6 @@ const STATUS_INFO = {
   elLight:   { icon: "✨", label: "คราบแสง", cls: "bg-yellow-100 text-gray-900", desc: "ติดอยู่เทิร์นนี้และเทิร์นถัดไป · โดนธาตุอื่นซ้ำจะเกิดปฏิกิริยาธาตุ" },
   elDark:    { icon: "🌑", label: "คราบมืด", cls: "bg-violet-700 text-white", desc: "ติดอยู่เทิร์นนี้และเทิร์นถัดไป · โดนธาตุอื่นซ้ำจะเกิดปฏิกิริยาธาตุ" },
   stirred:   { icon: "🧬", label: "กระตุ้น", cls: "bg-lime-300 text-gray-900", desc: "ความเสียหายต่อเนื่องทุกชนิดที่ได้รับ ×2" },
-  aizenOrb: { icon: "🌑", label: "อุลตร้าแมนออร์บ ดาร์ก", cls: "bg-violet-950 text-white", desc: "แปลงร่างเป็นอุลตร้าแมนออร์บ ดาร์ก ขนาด 3×3 · พลังชีวิต 3 · เกราะ 2 · โจมตี 1 · เดิน 5 · ฟื้นพลังชีวิต 1/เทิร์น · ตัวเลข = เทิร์นที่เหลือ" }, // ไอเซ็น มาโคโตะ (GRID_PLAN §7.44) — เลข = เทิร์นที่เหลือ
   joshuaPhoenix: { icon: "🐦‍🔥", label: "ร่างนกเพลิง", cls: "bg-orange-500 text-gray-900", desc: "ร่างนกเพลิง 3 เทิร์น · ศัตรูที่โจมตีใส่ติดไหม้ · ตัวเลข = เทิร์นที่เหลือ" }, // โจชัว รอสฟิลด์ (GRID_PLAN §7.41)
   frostbite: { icon: "🥶", label: "น้ำแข็งกัด", cls: "bg-sky-200 text-gray-900", desc: "ต้นเทิร์นเสียพลังชีวิต 1 (หักเกราะก่อน) แล้วตัวเลขลด 1" },
   // Ophy (characters/ophy.js · GRID_PLAN §7.43) — สถานะใหม่ที่ใครก็ติดได้
@@ -49,7 +48,6 @@ const STATUS_INFO = {
   naruhodoObjected: { icon: "✋", label: "ถูกคัดค้าน", cls: "bg-red-600 text-white", desc: "ห้ามสกิล · ห้ามตีปกติ" },
   naruhodoScouted:  { icon: "🔍", label: "ถูกสืบสวน", cls: "bg-amber-300 text-gray-900", desc: "นารุโฮโดะมองเห็นตัวนี้ทะลุล่องหน/พุ่มไม้ จนจบเทิร์นหน้า" },
   jutti:     { icon: "🪔", label: "จุติ", cls: "bg-amber-400 text-gray-900", desc: "ตายแล้วคืนชีพด้วยพลังชีวิต 1 ล้างดีบัฟทั้งหมด บัฟยังอยู่ (1 ครั้ง)" },
-  arjunaPurge: { icon: "🔱", label: "ขจัดสิ่งแปลกปลอม", cls: "bg-cyan-500 text-gray-900", desc: "ตีปกติพลังโจมตี +1 · ตีปกติและท่าไม้ตาย ความเสียหายเพิ่มตามชนิดดีบัฟที่เป้าติดอยู่" },
   might:     { icon: "💪", label: "เสริมพลัง", cls: "bg-echo-ice text-gray-900", desc: "ดาเมจที่คุณทำเพิ่มขึ้นตามจำนวนที่ระบุ" },
   spellflow: { icon: "🌀", label: "กระแสเวท", cls: "bg-echo-cyan text-gray-900", desc: "สกิลทุกช่องถูกลงตามจำนวนที่ระบุ" },
   spellburden: { icon: "⛓️", label: "ภาระเวท", cls: "bg-echo-hp", desc: "สกิลทุกช่องแพงขึ้นตามจำนวนที่ระบุ สูงสุด 2 และไม่เกิน 8 แต้ม" },
@@ -86,7 +84,6 @@ const STATUS_INFO = {
   rooted:        { icon: "⛓️", label: "ถูกตรึง", cls: "bg-violet-900 text-white", desc: "เดินไม่ได้ แต่ใช้สกิลและโจมตีได้ตามปกติ" },
   // ดิเอโก้ แบรนโด (โลกคู่ขนาน)
   oilSoaked:     { icon: "🛢️", label: "ชุ่มน้ำมัน", cls: "bg-amber-800 text-white", desc: "ถูกโยนไม้ขีดไฟใส่จะระเบิดรอบตัว 3×3 ช่อง คนในพื้นที่เสียพลังชีวิต 2 เกราะรับก่อน ติดลุกไหม้ แล้วพื้นกลายเป็นกองไฟ" },
-  kenzoCorrode:  { icon: "🧪", label: "การกัดกิน", cls: "bg-fuchsia-800 text-white", desc: "พลังโจมตี −1 ต่อหน่วย" },
   twilight:      { icon: "🌘", label: "สนธยา", cls: "bg-rose-950 text-white", desc: "สะสมต้นเทิร์นในสนธยายามค่ำคืน · 3 ขึ้นไป อ่อนแอ 1 · Lie Like Vortigern หลับไหลเท่าจำนวนนี้ (ต้านไม่ได้ · ล้างได้ทีละ 1)" },
   obsHate:       { icon: "🖤", label: "ความเกลียดชัง", cls: "bg-zinc-900 text-white", desc: "ถูกศัตรูโจมตี +1 · ครบ 5 ลอกคราบเป็นวอร์ติเกิร์นได้" },
   obvScythe:     { icon: "⚰️", label: "เคียวยมทูต", cls: "bg-red-950 text-white", desc: "ตีปกติดูดแต้มสกิล · ไร้ทางเยียวยา · ผนึกพลังงาน" },
@@ -94,9 +91,6 @@ const STATUS_INFO = {
   diegoNet:      { icon: "🕸️", label: "ติดตาข่าย", cls: "bg-stone-500 text-white", desc: "โดนไม้ขีดไฟหรือแรงระเบิดน้ำมันจะติดลุกไหม้ 3 แทน 1" },
   // องค์หญิงดอกไม้ เซลิน
   celineKing:    { icon: "👑", label: "ราชาดอกไม้", cls: "bg-amber-300 text-gray-900", desc: "เดินบนช่องดอกไม้ไม่เสียก้าว อัตราคริติคอลเพิ่ม 50% คริติคอลแรงสามเท่า และต้นเทิร์นได้แต้มสกิล 1" },
-  // ผู้นำแห่งตระกูลเรียวกิ (เทิร์นที่เหลือ)
-  ryougiMind:     { icon: "🗡️", label: "รากฐานจิต", cls: "bg-slate-200 text-gray-900", desc: "การโจมตีครั้งถัดไป ศัตรูที่โดนถูกลบบัฟล่าสุด 1 อย่างและถูกปิดผลสกิลที่ทำงานอยู่อันล่าสุด 1 อย่าง ใช้ได้ครั้งเดียว" },
-  ryougiBloom:    { icon: "🌸", label: "ดับสิ้นซะ", cls: "bg-pink-300 text-gray-900", desc: "พลังโจมตีเพิ่ม 1" },
   // โรลันด์ (เทิร์นที่เหลือ · เศษน้ำแข็ง = จำนวนชิ้น)
   rolandFervent: { icon: "🫀", label: "Fervent Beats", cls: "bg-rose-500", desc: "พลังโจมตีพื้นฐานเพิ่ม 3 เป็นอมตะ ครบเวลาตายทันที" },
   rolandUrging:  { icon: "❤️", label: "Urging", cls: "bg-rose-300 text-gray-900", desc: "พลังชีวิตสูงสุดเพิ่ม 1 ระยะเดินเพิ่ม 1" },
@@ -113,8 +107,6 @@ const STATUS_INFO = {
   // ---------- สถานะ Universal (patch 2.2.1) ----------
   invert:     { icon: "🔄", label: "ผกผัน", cls: "bg-echo-hp", desc: "การฟื้นพลังชีวิตและเกราะกลายเป็นเสียแทน และพลังโจมตีที่เพิ่มกลายเป็นลดแทน" },
   decay:      { icon: "🥀", label: "ผุพัง", cls: "bg-echo-hp", desc: "ฟื้นเกราะไม่ได้" },
-  // คุเรไน โอโตยะ: ดนตรีในหัวใจ (ป้ายบนตัวเป้า — อยู่ตราบที่ยังสีไวโอลิน)
-  otoyaHeart: { icon: "🎻", label: "ดนตรีในหัวใจ", cls: "bg-amber-600 text-white", desc: "พลังโจมตี +1 · เยียวยา 1/เทิร์น · คริติคอล +25% · แต้มสกิล +1/เทิร์น" },
 };
 // รวมสถานะทั้งหมดของผู้เล่นเป็นรายการเดียว — full = รวมของที่โชว์แยกที่อื่นด้วย (โล่/เลือดชั่วคราว)
 export function statusEntries(p, full) {
@@ -139,21 +131,6 @@ export function statusEntries(p, full) {
       desc: p.sora.gun ? "ระยะตี 1 ถึง 3 ตีโดนแล้วถ้าเป้ารอดจะถูกดึงเข้ามาประชิด" : "ตีปกติแรงขึ้น 1" });
   }
   if (p.sora && !p.sora.myth && p.sora.calm > 0) out.push({ key: "soraCalm", v: 1, icon: "💚", label: `เพื่อคุณหนู ${p.sora.calm}/${p.sora.calmMax}`, cls: "bg-echo-ice text-gray-900", desc: "อยู่ร่างโซระต่อเนื่องครบแล้วฟื้นพลังชีวิต 2 แปลงร่างแล้วนับใหม่" });
-  // กิระ: ร่างราชาแมลงอวกาศ · นับเทิร์นร่างกิระ · อัฐิราชา (เทิร์นที่เหลือ)
-  if (p.kira) {
-    const k = p.kira;
-    if (k.king) out.push({ key: "kiraKing", v: 1, icon: "🪲", label: "ราชาแมลงอวกาศ", cls: "bg-violet-500 text-white", desc: "ตีปกติเป็นคลื่นแนวตรงยาว 4 ช่องโดนศัตรูทุกคนในแนว และจบเทิร์นศัตรูที่ประชิดเสียพลังชีวิต 1 เกราะรับก่อน" });
-    if (!k.king && k.calm > 0) out.push({ key: "kiraCalm", v: 1, icon: "💚", label: `บดขยี้ส่วนเกิน ${k.calm}/${k.calmMax}`, cls: "bg-echo-ice text-gray-900", desc: "อยู่ร่างกิระต่อเนื่องครบแล้วฟื้นพลังชีวิต 2 และแต้มสกิล 1 สวมเกราะแล้วนับใหม่" });
-    if (k.ult > 0) out.push({ key: "kiraUlt", v: k.ult, turns: true, icon: "🦴", label: "อัฐิราชา", cls: "bg-violet-900 text-white", desc: "ตายแล้วฟื้นทันทีด้วยพลังชีวิต 1 ไม่จำกัดครั้ง และพลังโจมตีเพิ่ม 2" });
-  }
-  // รถบรรทุกเก่า / ออพติมัส ไพร์ม: ผู้พิทักษ์ (ตั้งท่า / คูลดาวน์) · ร่างรถนับเทิร์นฟื้นเลือด · คริ +25%
-  if (p.oldTruck) {
-    const o = p.oldTruck;
-    if (o.stance) out.push({ key: "otGuard", v: 1, icon: "🛡️", label: "ผู้พิทักษ์", cls: "bg-sky-600 text-white", desc: "ถูกตีปกติ = ฟันสวน ความเสียหาย 2 และเลือดไหล 2 เทิร์น ไม่ว่าผู้ตีอยู่ไกลแค่ไหน" });
-    else if (o.guardCd > 0) out.push({ key: "otGuardCd", v: o.guardCd, turns: true, icon: "🛡️", label: "⏳", cls: "bg-white/20", desc: "รอให้ครบเทิร์นจึงใช้ผู้พิทักษ์ได้อีก" });
-    if (o.form === "truck" && o.regen > 0) out.push({ key: "otRegen", v: 1, icon: "🚛", label: `${o.regen}/${o.regenMax}`, cls: "bg-echo-ice text-gray-900", desc: "จบเทิร์นในร่างรถบรรทุกครบแล้วฟื้นพลังชีวิต 2" });
-    if (o.crit) out.push({ key: "otCrit", v: 1, icon: "⚔️", label: "คริ +25%", cls: "bg-amber-500 text-gray-900", desc: "ตีปกติคริติคอลเพิ่ม 25% จนจบเทิร์น" });
-  }
   // โจรุโน่: ร่าง Requiem · ธนู (รอผล/คูลดาวน์) · วนตาย (ใครก็ติดได้) · ลอยบนต้นไม้ (ใครก็ได้) · ต้นตอแห่งชีวิต · Muda · คูลดาวน์ 2 แบบ · เศษเดนมนุษย์ยังไม่ใช้
   if (p.giorno) {
     const g = p.giorno;
@@ -167,22 +144,6 @@ export function statusEntries(p, full) {
     if (g.shotCd > 0) out.push({ key: "gioShotCd", v: g.shotCd, turns: true, icon: "🔫", label: "⏳", cls: "bg-white/20", desc: "รอให้ครบเทิร์นจึงยิงกระสุนแห่งชีวิตได้อีก" });
     if (g.reflectCd > 0) out.push({ key: "gioReflectCd", v: g.reflectCd, turns: true, icon: "🐞", label: "⏳", cls: "bg-white/20", desc: "รอให้ครบเทิร์นจึงใช้ต้นตอแห่งชีวิตได้อีก" });
     if (g.treeCd > 0) out.push({ key: "gioTreeCd", v: g.treeCd, turns: true, icon: "🌳", label: "⏳", cls: "bg-white/20", desc: "รอให้ครบเทิร์นจึงใช้จงกำเนิดใหม่ได้อีก" });
-  }
-  // เกรย์: ศพที่เก็บ (พลังโจมตี) · จงบ้าคลั่ง · ชาร์จรองโกมิเนียต (เทิร์นที่เหลือก่อนยิง) · คูลดาวน์
-  if (p.gray) {
-    const g = p.gray;
-    if (g.souls > 0) out.push({ key: "graySouls", v: 1, icon: "⚰️", label: `สัปเหร่อ ${g.souls}/${g.soulsMax}`, cls: "bg-slate-500 text-white", desc: "ศพละพลังโจมตีเพิ่ม 1 และรองโกมิเนียตแรงขึ้น 1 ครบแล้วเก็บศพได้แค่ฟื้นพลังชีวิต 2" });
-    if (g.frenzy > 0) out.push({ key: "grayFrenzy", v: g.frenzy, turns: true, icon: "⛓️", label: "จงบ้าคลั่ง", cls: "bg-cyan-800 text-white", desc: "ระยะตีปกติเป็น 2 ช่อง คริติคอลเพิ่ม 25% และตีโดนแล้วเป้าติดถูกตรึง 1 เทิร์น" });
-    if (g.charge) out.push({ key: "grayCharge", v: g.charge.left || 1, turns: true, icon: "✨", label: "รองโกมิเนียต", cls: "bg-amber-400 text-gray-900", desc: "เดิน ตีปกติ และใช้สกิลไม่ได้ ศัตรูในแนวถูกตรึง ครบแล้วยิงลำแสงกว้าง 7 ช่องสุดกระดาน ดาเมจ 5 บวกศพที่เก็บ" });
-    else if (g.ultCd > 0) out.push({ key: "grayUltCd", v: g.ultCd, turns: true, icon: "⏳", label: "รองโกมิเนียต", cls: "bg-white/20", desc: "รอให้ครบเทิร์นจึงใช้ท่าไม้ตายได้อีก" });
-  }
-  // กิลกาเมช: ความมั่งคั่ง · ดาบ EA · พายุ · Enuma Elish ที่รอยิง
-  if (p.gil && p.gil.wealth != null) {
-    const g = p.gil;
-    out.push({ key: "gilWealth", v: 1, icon: "👑", label: `${g.wealth}/${g.wealthMax}`, cls: "bg-amber-400 text-gray-900", desc: "ได้ 1 ต่อนัดที่โดนด้วยเมตตาจากราชา (สนาม Eos: ทุกนัด) · Enuma Elish ใช้ 20" });
-    if (g.ea) out.push({ key: "gilEa", v: 1, icon: "🗡️", label: "EA", cls: "bg-rose-800 text-white", desc: "ตีปกติรอบตัว 8 ช่อง ดาเมจ 3 ผลักออก 1" });
-    if (g.storm) out.push({ key: "gilStorm", v: 1, icon: "⛈️", label: "พายุ", cls: "bg-red-900 text-white", desc: "จบเทิร์นสายฟ้าแดงผ่าช่องที่ศัตรูยืนอยู่ ดาเมจ 2" });
-    if (g.charge) out.push({ key: "gilEnuma", v: g.charge.left || 1, turns: true, icon: "🌌", label: "Enuma Elish", cls: "bg-red-700 text-white", desc: "ต้นตาเดินถัดไปยิงลำแสง ศัตรูในแนวตายทันที" });
   }
   // ไจโร: ลูกเหล็กในมือ · สัดส่วนทองคำ · ม้า (พลังชีวิตม้า / รอเรียก) · เสริมท่าไม้ตาย · คูลดาวน์ (ตัวเลข/ไอคอนเท่านั้น)
   if (p.gyro && p.gyro.hand != null) {
@@ -245,13 +206,6 @@ export function statusEntries(p, full) {
     out.push({ key: "naruEvidence", v: 1, icon: "📁", label: `หลักฐาน ${n.evidence.filter((e) => e && !e.used).length}/5`, cls: "bg-amber-700 text-white", desc: "หลักฐานที่เก็บได้ (สูงสุด 5) ใช้หักล้างคำให้การในศาล" });
     if (n.holdCd > 0) out.push({ key: "naruHoldCd", v: n.holdCd, turns: true, icon: "⏳", label: "รอเดี๋ยว!!!", cls: "bg-white/20", desc: "ยังใช้ \"รอเดี๋ยว!!!\" ไม่ได้ · ตัวเลข = เทิร์นที่เหลือ" });
     if (n.noMoveNext) out.push({ key: "naruNoMove", v: 1, icon: "🚫", label: "ห้ามเดิน", cls: "bg-echo-hp", desc: "เพิ่งใช้ \"รอเดี๋ยว!!!\" — ตาเดินถัดไปเดินไม่ได้" });
-  }
-  // ผู้นำแห่งตระกูลเรียวกิ: คูลดาวน์หยินหยาง (เนตรมณะ/เยียวยา) · ดับสิ้นซะ — เนตรมณะ/รากฐานจิต/ดับสิ้นซะ เป็นสถานะ netramana / ryougiMind / ryougiBloom
-  if (p.ryougi) {
-    const r = p.ryougi;
-    if (r.eyesCd > 0) out.push({ key: "ryougiEyesCd", v: r.eyesCd, turns: true, icon: "⏳", label: "เนตรมณะ", cls: "bg-white/20", desc: "รอให้ครบเทิร์นจึงใช้เนตรมณะได้อีก" });
-    if (r.mendCd > 0) out.push({ key: "ryougiMendCd", v: r.mendCd, turns: true, icon: "⏳", label: "เยียวยา", cls: "bg-white/20", desc: "รอให้ครบเทิร์นจึงใช้เยียวยาได้อีก" });
-    if (r.ultCd > 0) out.push({ key: "ryougiUltCd", v: r.ultCd, turns: true, icon: "⏳", label: "ดับสิ้นซะ", cls: "bg-white/20", desc: "รอให้ครบเทิร์นจึงใช้ท่าไม้ตายได้อีก" });
   }
   // โรลันด์: Emotion · Furioso charge · หลบหลีกจาก Crystal Atelier
   if (p.roland) {

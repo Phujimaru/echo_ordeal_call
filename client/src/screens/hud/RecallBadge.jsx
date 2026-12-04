@@ -1,5 +1,5 @@
 // เจ้าหญิง Echo — ป้ายโปรไฟล์มุมขวาล่างของคลิปสกิลที่เกิดจากร่างที่เธอสวมผ่านไดอารี่ (ผู้ใช้สั่ง 2026-11-10)
-//  recall = { img, name, color } จาก server (characters/echo.js recallOf — มากับ state.cutscene / transformNotice / state.arjunaUlt)
+//  recall = { img, name, color } จาก server (characters/echo.js recallOf — มากับ state.cutscene / transformNotice)
 //  หกเหลี่ยมขอบทองซ้อนลาเวนเดอร์ · แสงเรืองเป็นจังหวะ · สมุดไดอารี่เล็กที่มุม · ประกายลอยรอบกรอบ · มีแค่ภาพกับชื่อ
 import "./diaryBook.css";
 

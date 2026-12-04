@@ -23,13 +23,13 @@ import { ELEMENTS, SKILL_ELEMENTS } from "../data/elements";
 
 // หมวด = เผ่าพันธุ์ (characters/_race.js ผ่าน roster.race) · order = ลำดับในตาราง (ตัวที่ไม่อยู่ใน order ต่อท้าย)
 const RACE_GROUPS = [
-  { key: "human", label: "มนุษย์", color: "#3d8bd9", order: ["ophy", "muimi", "sora_otosumi", "fern", "kate", "giorno_giovanna", "midoriya_izuku", "roland", "trafalgar_law", "naruhodo_ryuichi", "gyro_zeppeli", "diego_alt", "gray", "armstrong", "ryougi", "kenzo_suga"] },
-  { key: "divine", label: "เทพ", color: "#e0a526", order: ["echo", "arjuna", "gilgamesh_fake"] },
+  { key: "human", label: "มนุษย์", color: "#3d8bd9", order: ["ophy", "muimi", "sora_otosumi", "fern", "kate", "giorno_giovanna", "midoriya_izuku", "roland", "trafalgar_law", "naruhodo_ryuichi", "gyro_zeppeli", "diego_alt", "armstrong"] },
+  { key: "divine", label: "เทพ", color: "#e0a526", order: ["echo"] },
   { key: "spirit", label: "ภูต", color: "#2fb5a0", order: ["ice_spike", "oberon_summer", "celine", "joshua_rosfield"] },
-  { key: "demon", label: "ปีศาจ", color: "#9b4f96", order: ["vergil", "kurenai_otoya", "oberon_vortigern", "master"] },
+  { key: "demon", label: "ปีศาจ", color: "#9b4f96", order: ["vergil", "oberon_vortigern", "master"] },
   { key: "undead", label: "อันเดด", color: "#5b6b86", order: ["dio_brando", "kensaki_kazuma", "inui_takumi"] },
-  { key: "machine", label: "เครื่องจักร", color: "#8a6a3c", order: ["old_truck", "freddy_fazbear", "foxy"] },
-  { key: "beast", label: "สัตว์อสูร", color: "#c0392b", order: ["kira", "aizen_makoto"] },
+  { key: "machine", label: "เครื่องจักร", color: "#8a6a3c", order: ["freddy_fazbear", "foxy"] },
+  { key: "beast", label: "สัตว์อสูร", color: "#c0392b", order: [] },
   { key: "dragon", label: "มังกร", color: "#2e7d4b", order: ["diego_dino"] },
 ];
 // ตัวที่ยังไม่มีเผ่า (ข้อมูลใหม่) — รวมไว้หมวดสุดท้าย

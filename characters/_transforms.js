@@ -8,7 +8,6 @@
 // ============================================================
 const muimiImg = require("./muimi").IMG;   // มุยมิ: ใช้ path รูปจาก hook กลาง
 const sora = require("./sora_otosumi"); // โซระ: คลิปแปลงร่าง / Mouse Separade / ชน
-const kira = require("./kira"); // กิระ: คลิปสวมเกราะราชัน (ครั้งแรกต่อเกม)
 const dio = require("./dio_brando"); // ดิโอ: BloodStack 6 / Last Stand เริ่ม + แพ้ / Road Roller
 const diego = require("./diego_alt"); // ดิเอโก้: เป็นไปดั่งกลอุบาย intro (ทุกครั้งที่พุ่ง) / final (ทุกครั้งที่ชน)
 const celine = require("./celine"); // เซลิน: คลิปคริก่อนฉากตี (สายดาบ/สายเวท) · การ์ดท่าไม้ตาย
@@ -17,21 +16,15 @@ const roland = require("./roland"); // โรลันด์: Furioso — คล
 const law = require("./trafalgar_law"); // ทราฟาก้า ลอว์: เปิด Room ครั้งแรกต่อเกม · Gamma Knife / Mess (ตีเสริมโดน) · Counter Shock — คลิปผู้ใช้ทุกตัว
 const foxy = require("./foxy"); // ฟ็อกซี่: ตีปกติ (พื้นใส) / สมองเต็ม / เข้ากลางคืน
 const freddy = require("./freddy_fazbear"); // เฟรดดี้ ฟาซแบร์: จัมป์สแกร์ (ชนะมินิเกมประตู)
-const oto = require("./kurenai_otoya"); // คุเรไน โอโตยะ: Wake Up 1/2 + ตีลง Wake Up 2 ทุกครั้ง · ที่เหลือครั้งเดียว (ผู้ใช้)
 const gio = require("./giorno_giovanna"); // โจรุโน่: คลิปท่าไม้ตาย/คริเล่นทุกครั้ง · ต้นไม้/เศษเดนมนุษย์ครั้งเดียว
-const ot = require("./old_truck"); // รถบรรทุกเก่า / ออพติมัส ไพร์ม: คลิปผู้ใช้ 4 ตัว เล่นครั้งแรกต่อเกมเท่านั้น (ผู้ใช้สั่ง)
 const arm = require("./armstrong"); // อาร์มสตรอง: ทุกคลิปเล่นทุกครั้ง ยกเว้นเปิดนาโน (ครั้งแรกของเกม — triggerCutscene) · ผู้ใช้ 2026-11-21
 const joshua = require("./joshua_rosfield"); // โจชัว รอสฟิลด์: สวมร่างนกเพลิง ทุกครั้งที่กด (ผู้ใช้ 2026-11-23)
-const aizen = require("./aizen_makoto"); // ไอเซ็น มาโคโตะ: คลิปไคจูทุกครั้งที่เรียก · คลิปอุลตร้าแมนออร์บ ดาร์ก (ผู้ใช้ 2026-11-24)
 const midoriya = require("./midoriya_izuku"); // มิโดริยะ อิซึคุ: Smash 4 แบบทุกครั้ง · 1,000,000% ครั้งแรกของแมตช์
 const vergil = require("./vergil"); // เวอจิล: Judgment Cut End (ท่อนพุ่งพื้นใส → เต็มจอ) ทุกครั้ง · I am the storm ครั้งแรกของแมตช์
 const dino = require("./diego_dino"); // ดิเอโก้ อสูรกายดึกดำบรรพ์: ทุกคลิปทุกครั้ง (GRID_PLAN §7.36)
-const kenzo = require("./kenzo_suga"); // เค็นโซ ซุกะ: แปลงร่างครั้งแรกของเกมเท่านั้น (ผู้ใช้สั่ง)
 const obv = require("./oberon_vortigern"); // โอเบรอน (วอร์ติเกิร์น): Lie Like Vortigern ทุกครั้ง (สุ่ม 2 เวอร์ชัน — ผู้ใช้ส่ง 2026-11-27)
 const inui = require("./inui_takumi"); // อินุอิ ทาคุมิ: แปลงร่างครั้งแรกต่อเกม · คลิปอื่นเล่นทุกครั้ง
-const gil = require("./gilgamesh_fake"); // กิลกาเมช (Fake): ชัก EA / ตี EA ครั้งแรก / ประตูบาบิโลนครั้งแรก — ครั้งเดียวต่อเกม · EAชาร์จ ครั้งแรกเต็ม
 const chaika = require("./chaika"); // ไจกะ: ตั้งปืน + start ของกระสุน = ครั้งแรกของเกม · shoot ทุกครั้งที่ยิง · hit ทุกครั้งที่โดน (ผู้ใช้ 2026-12-03)
-const gray = require("./gray"); // เกรย์: รองโกมิเนียต intro (ตอนกด) / final (ตอนยิง)
 
 module.exports = function buildTransforms() {
   return {
@@ -66,11 +59,6 @@ module.exports = function buildTransforms() {
     dioRoadRoller: { img: dio.IMG.roller, video: dio.VIDEO.roller, title: "Road Roller", label: "ท่าไม้ตาย", seconds: 5, music: null, afterReveal: false, noIntro: true },
     diegoPlotIntro: { img: diego.IMG.plot, video: diego.VIDEO.intro, title: "เป็นไปดั่งกลอุบาย", label: "ปล่อยท่าไม้ตาย", seconds: 2, music: null, afterReveal: false, noIntro: true },
     diegoPlotFinal: { img: diego.IMG.plot, video: diego.VIDEO.final, title: "เป็นไปดั่งกลอุบาย", label: "พุ่งชน", seconds: 6, music: null, afterReveal: false, noIntro: true },
-    // กิระ — คลิปสวมเกราะราชันเล่นครั้งแรกที่เข้าร่างราชาแมลงอวกาศต่อเกม (kira.js คิวเอง) · ความยาวจริง 17.90 วิ ปัดขึ้น
-    kiraTransform: { img: kira.IMG.king, video: kira.VIDEO.transform, title: "ราชาแมลงอวกาศ", label: "สวมเกราะราชัน", seconds: 19, music: null, afterReveal: false },
-    // เกรย์ — รองโกมิเนียต: intro ตอนกด · final ตอนยิง (ต้นตาเดินเทิร์น N+2) เล่นทุกครั้ง · ความยาวจริง 12.30 / 22.40 วิ ปัดขึ้น
-    grayUltIntro: { img: gray.IMG.skill3, video: gray.VIDEO.intro, title: "รองโกมิเนียต", label: "ปลดผนึก", seconds: 13, music: null, afterReveal: false },
-    grayUltFinal: { img: gray.IMG.skill3, video: gray.VIDEO.final, title: "รองโกมิเนียต", label: "ปล่อยท่าไม้ตาย", seconds: 23, music: null, afterReveal: false },
     // เซลิน — ตีปกติติดคริ = คลิปคริตามสายอาวุธก่อนฉากตีทุกครั้ง (ความยาวจริง 2.47 / 3.37 วิ) · ท่าไม้ตาย = การ์ดแจ้งเตือน (ไม่มีคลิป)
     celineCritSword: { img: celine.IMG.base, video: celine.VIDEO.critSword, title: "คริติคอล", label: "องค์หญิงดอกไม้ เซลิน", seconds: 2.6, music: null, afterReveal: false, noIntro: true },
     celineCritMage: { img: celine.IMG.base, video: celine.VIDEO.critMage, title: "คริติคอล", label: "องค์หญิงดอกไม้ เซลิน", seconds: 3.5, music: null, afterReveal: false, noIntro: true },
@@ -98,10 +86,6 @@ module.exports = function buildTransforms() {
     divineTsunami:      { img: "/item/divine_whistle/tsunami.webp",       video: "/item/divine_whistle/tsunami.mp4",       title: "TSUNAMI",       label: "นกหวีดอัญเชิญมนต์อสูรเทพ", seconds: 26, music: null, afterReveal: false },
     divineDiamondDust:  { img: "/item/divine_whistle/diamond_dust.webp",  video: "/item/divine_whistle/diamond_dust.mp4",  title: "DIAMOND DUST",  label: "นกหวีดอัญเชิญมนต์อสูรเทพ", seconds: 27, music: null, afterReveal: false },
     divineJudgmentBolt: { img: "/item/divine_whistle/judgment_bolt.webp", video: "/item/divine_whistle/judgment_bolt.mp4", title: "JUDGMENT BOLT", label: "นกหวีดอัญเชิญมนต์อสูรเทพ", seconds: 22, music: null, afterReveal: false },
-    // รถบรรทุกเก่า / ออพติมัส ไพร์ม — ความยาวจริง (ffprobe) 21.0 / 8.9 / 12.3 / 17.0 วิ ปัดขึ้น · ครั้งแรกต่อเกม (clipOnce ใน characters/old_truck.js)
-    otTrueForm: { img: ot.IMG.truck, video: ot.VIDEO.trueForm, title: "ร่างที่แท้จริง", label: "รถบรรทุก", seconds: 21.5, music: null, afterReveal: false },
-    otTransform: { img: ot.IMG.prime, video: ot.VIDEO.transform, title: "ออพติมัส ไพร์ม", label: "เปลี่ยนร่าง", seconds: 9.5, music: null, afterReveal: false },
-    otGuardian: { img: ot.IMG.skill2, video: ot.VIDEO.guardian, title: "ผู้พิทักษ์", label: "ออพติมัส ไพร์ม", seconds: 13, music: null, afterReveal: false },
     // โจรุโน่ โจวาน่า — ความยาวจริง (ffprobe) 4.33 / 32.23 / 9.77 / 9.13 วิ ปัดขึ้น
     gioCrit: { img: gio.IMG.base, video: gio.VIDEO.crit, title: "GOLD EXPERIENCE", label: "คริติคอล", seconds: 4.8, music: null, afterReveal: false },
     gioPassive2: { img: gio.IMG.base, video: gio.VIDEO.passive2, title: "เศษเดนมนุษย์อย่างแกน่ะ…", label: "โจรุโน่ โจวาน่า", seconds: 32.7, music: null, afterReveal: false },
@@ -113,21 +97,6 @@ module.exports = function buildTransforms() {
     gioShot: { img: gio.IMG.re.skill1, video: gio.VIDEO.shot, title: "กระสุนแห่งชีวิต", label: "ชีวิตทดแทน", seconds: 2.9, music: null, afterReveal: false },
     gioReUlt: { img: gio.IMG.re.skill3, video: gio.VIDEO.reUlt, title: "ขอให้ไปสู่ภพภูมิที่ดี", label: "Gold Experience Requiem", seconds: 11, music: null, afterReveal: false },
     gioReCrit: { img: gio.IMG.re.cover, video: gio.VIDEO.reCrit, title: "GOLD EXPERIENCE REQUIEM", label: "คริติคอล", seconds: 5.5, music: null, afterReveal: false },
-    // คุเรไน โอโตยะ — ความยาวจริง (ffprobe) +0.4 วิ · คลิปมีเสียงในตัว (music: null)
-    otoyaHenshin1: { img: oto.IMG.kiva, video: oto.VIDEO.henshin[0], title: "Dark Kiva", label: "ขอแรงหน่อยสิเจ้าค้างคาว", seconds: 15.7, music: null, afterReveal: false },
-    otoyaHenshin2: { img: oto.IMG.kiva, video: oto.VIDEO.henshin[1], title: "Dark Kiva", label: "ขอแรงหน่อยสิเจ้าค้างคาว", seconds: 11.5, music: null, afterReveal: false },
-    otoyaHenshin3: { img: oto.IMG.kiva, video: oto.VIDEO.henshin[2], title: "Dark Kiva", label: "ครั้งสุดท้าย", seconds: 16, music: null, afterReveal: false },
-    otoyaTrap: { img: oto.IMG.trap, video: oto.VIDEO.trap, title: "หลุมพราง", label: "Dark Kiva", seconds: 5.4, music: null, afterReveal: false },
-    otoyaWake1: { img: oto.IMG.wake, video: oto.VIDEO.wake1, title: "Wake Up 1", label: "จงตื่นขึ้น ครั้งสุดท้าย", seconds: 3.6, music: null, afterReveal: false },
-    otoyaWake1Fill: { img: oto.IMG.wake, video: oto.VIDEO.wake1Fill, title: "Wake Up 1", label: "จันทร์แดง", seconds: 6.6, music: null, afterReveal: false },
-    otoyaWake2: { img: oto.IMG.wake, video: oto.VIDEO.wake2, title: "Wake Up 2", label: "จงตื่นขึ้น ครั้งสุดท้าย", seconds: 3.4, music: null, afterReveal: false },
-    otoyaWake2Hit: { img: oto.IMG.kiva, video: oto.VIDEO.wake2Hit, title: "Darkness Moon Break", label: "Wake Up 2", seconds: 7.4, music: null, afterReveal: false },
-    otoyaDead: { img: oto.IMG.base, video: oto.VIDEO.dead, title: "คุเรไน โอโตยะ", label: "ครั้งสุดท้าย", seconds: 5.9, music: null, afterReveal: false },
-    // กิลกาเมช (Fake) — ความยาวจริง (ffprobe) 16.0 / 13.8 / 17.7 / 14.2 วิ ปัดขึ้น · คลิปมีเสียงในตัว
-    gilEaDraw: { img: gil.IMG.skill1, video: gil.VIDEO.draw, title: "EA", label: "จงเห่าหอนซะสิ เจ้าพันธุ์ทาง", seconds: 16.3, music: null, afterReveal: false },
-    gilEaRoar: { img: gil.IMG.skill3, video: gil.VIDEO.roar, title: "EA", label: "พายุแห่งการแยกฟ้าดิน", seconds: 14.1, music: null, afterReveal: false },
-    gilGate: { img: gil.IMG.skill2, video: gil.VIDEO.gate, title: "Gate of Babylon", label: "เมตตาจากราชา", seconds: 18, music: null, afterReveal: false },
-    gilEnuma: { img: gil.IMG.skill3, video: gil.VIDEO.enuma, title: "Enuma Elish", label: "ดาบแยกฟ้าดิน", seconds: 14.5, music: null, afterReveal: false },
     gioMuda: { img: gio.IMG.skill3, video: gio.VIDEO.muda, title: "Muda!!!!!!!", label: "โจรุโน่ โจวาน่า", seconds: 9.6, music: null, afterReveal: false },
     // อินุอิ ทาคุมิ — ความยาวจริง (ffprobe) +0.4 วิ
     ...Object.fromEntries([
@@ -153,14 +122,6 @@ module.exports = function buildTransforms() {
     [foxy.CUT.brain]: { img: foxy.IMG.card, video: foxy.VIDEO.brain, title: "", label: "", seconds: 4.5, music: null, afterReveal: false, noIntro: true },
     [foxy.CUT.night]: { img: foxy.IMG.card, video: foxy.VIDEO.night, title: "", label: "", seconds: 11.0, music: null, afterReveal: false, noIntro: true },
     [freddy.CUT.night]: { img: freddy.IMG.card, video: freddy.VIDEO.night, title: "", label: "", seconds: 1.4, music: null, afterReveal: false, noIntro: true },
-    // ไอเซ็น มาโคโตะ (GRID_PLAN §7.44) — ความยาวจริง 12.03 / 18.33 / 13.80 / 29.57 วิ
-    ...Object.fromEntries(["redking", "grigio", "guebasser"].map((k) => [aizen.CUT[k], { img: aizen.KAIJU[k].img, video: aizen.KAIJU[k].video, title: aizen.KAIJU[k].name, label: "จงมาออกมา!!!!!!!!!", seconds: aizen.CLIP_SEC[k], music: null, afterReveal: false }])),
-    [aizen.CUT.orb]: { img: aizen.IMG.orbCover, video: aizen.VIDEO.orb, title: "อุลตร้าแมนออร์บ ดาร์ก", label: "ปล่อยท่าไม้ตาย", seconds: aizen.CLIP_SEC.orb, music: null, afterReveal: false },
-    // ร่างออร์บ ดาร์ก — Dark Slash / Ray ทุกครั้ง · Inferno / Rock Calibur ครั้งแรกของแมตช์
-    [aizen.CUT.slash]: { img: aizen.IMG.orbSkill1, video: aizen.VIDEO.slash, title: "Dark Slash", label: "ปล่อยสกิล", seconds: aizen.CLIP_SEC.slash, music: null, afterReveal: false },
-    [aizen.CUT.inferno]: { img: aizen.IMG.orbSkill1, video: aizen.VIDEO.inferno, title: "Inferno", label: "ปล่อยสกิล", seconds: aizen.CLIP_SEC.inferno, music: null, afterReveal: false },
-    [aizen.CUT.rock]: { img: aizen.IMG.orbSkill1, video: aizen.VIDEO.rock, title: "Rock Calibur", label: "ปล่อยสกิล", seconds: aizen.CLIP_SEC.rock, music: null, afterReveal: false },
-    [aizen.CUT.ray]: { img: aizen.IMG.orbSkill3, video: aizen.VIDEO.ray, title: "Dark Origium Ray", label: "ปล่อยท่าไม้ตาย", seconds: aizen.CLIP_SEC.ray, music: null, afterReveal: false },
     [joshua.CUT.ultimate]: { img: joshua.IMG.ultimate, video: joshua.VIDEO.ultimate, title: "สวมร่างนกเพลิง", label: "ปล่อยท่าไม้ตาย", seconds: joshua.CLIP_SEC.ultimate, music: null, afterReveal: false },
     [joshua.CUT.rebirth]: { img: joshua.IMG.phoenix, video: joshua.VIDEO.rebirth, title: "นกเพลิงอมตะ", label: "เกิดใหม่", seconds: joshua.CLIP_SEC.rebirth, music: null, afterReveal: false },
     [joshua.CUT.hellsong]: { img: joshua.IMG.phoenix, video: joshua.VIDEO.hellsong, title: "เพลิงนรก", label: "ปล่อยสกิล", seconds: joshua.CLIP_SEC.hellsong, music: null, afterReveal: false },
@@ -193,8 +154,6 @@ module.exports = function buildTransforms() {
     [vergil.CUT.jce]: { img: vergil.IMG.card, video: vergil.VIDEO.jce, title: "", label: "", seconds: vergil.CLIP_SEC.jce, music: null, afterReveal: false, noIntro: true, noFlash: true },
     [vergil.CUT.storm]: { img: vergil.IMG.card, video: vergil.VIDEO.storm, title: "", label: "", seconds: vergil.CLIP_SEC.storm, music: null, afterReveal: false, noIntro: true, noFlash: true },
     [vergil.CUT.duel]: { img: vergil.IMG.card, video: vergil.VIDEO.duel, title: "", label: "", seconds: vergil.CLIP_SEC.duel, music: null, afterReveal: false, noIntro: true, noFlash: true }, // พายุไม่หยุด (ครั้งแรกของแมตช์ · ไม่มีชื่อ — ผู้ใช้สั่ง)
-    // เค็นโซ ซุกะ — ความยาวจริง (ffprobe) 17.6 วิ
-    [kenzo.CUT.henshin]: { img: kenzo.IMG.bake, video: kenzo.VIDEO.henshin, title: "Kamen Rider Bake", label: "แปลงร่าง", seconds: 18, music: null, afterReveal: false },
     // โอเบรอน (วอร์ติเกิร์น) — ความยาวจริง (ffprobe) 19.9 วิ · ชื่อท่าอยู่ในคลิปแล้ว
     [obv.CUT.lieViolent]: { img: obv.IMG.lie, video: obv.VIDEO.lieViolent, title: "", label: "", seconds: obv.CLIP_SEC, music: null, afterReveal: false, noIntro: true },
     [obv.CUT.lieCold]: { img: obv.IMG.lie, video: obv.VIDEO.lieCold, title: "", label: "", seconds: obv.CLIP_SEC, music: null, afterReveal: false, noIntro: true },
@@ -214,6 +173,5 @@ module.exports = function buildTransforms() {
       const title = chaika.BULLETS[b].name;
       return [chaika.CUT[k], { img: chaika.BULLETS[b].god ? chaika.IMG.secondaryGod : chaika.IMG.secondary, video: chaika.VIDEO[k], title, label: part === "hit" ? "โดน" : "ยิง", seconds: chaika.CLIP_SEC[k], music: null, afterReveal: false, noIntro: part !== "start" }];
     })),
-    otUlt: { img: ot.IMG.skill3, video: ot.VIDEO.ult, title: "ข้าคือ...ออพติมัส ไพร์ม", label: "ปล่อยท่าไม้ตาย", seconds: 17.5, music: null, afterReveal: false },
   };
 };

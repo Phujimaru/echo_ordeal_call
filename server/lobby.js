@@ -330,7 +330,6 @@ function startMatch() {
   match.statsRecorded = false;
   match.kickedSides = 0;
   require("./matchStats").reset(); // สรุปผลแมตช์ (server/matchStats.js)
-  match.arjunaUlt = null;
   match.court = null; match.holdIt = null; match.courtLog = []; // ศาลนารุโฮโดะ (server/court.js)
   match.endTurnHold = 0;
   match.endTurnHoldStart = null;

@@ -1,7 +1,7 @@
 // ============================================================
 //  useCharLayers — ส่วนของ BoardStage: ชั้นวาดเฉพาะตัวละครที่ส่งให้ BoardCanvas
-//    เกรย์ · กิลกาเมช · เฟิร์น · ลูกเหล็กไจโร · ดิเอโก้
-//    เซลิน (พุ่ม/ราชา/กำแพง) · เรียวกิ · โอโตยะ · ลอว์ — สร้างจากลายเซ็น JSON (อ็อบเจกต์ใหม่เฉพาะตอนข้อมูลเปลี่ยน)
+//    เฟิร์น · ลูกเหล็กไจโร · ดิเอโก้
+//    เซลิน (พุ่ม/ราชา/กำแพง) · ลอว์ — สร้างจากลายเซ็น JSON (อ็อบเจกต์ใหม่เฉพาะตอนข้อมูลเปลี่ยน)
 //    ย้ายมาจาก BoardStage.jsx ทั้งก้อน (โค้ดเดิม · ค่าที่ใช้ส่งมาทาง ctx)
 // ============================================================
 import { useMemo } from "react";
@@ -9,15 +9,6 @@ import { key, sizeOfP } from "./stageRules";
 
 export default function useCharLayers(ctx) {
   const { celFlora, dirPick, hover, pickInfo, sameDim, spikeList, state, wallHold, wallOrient, wallPlan } = ctx;
-  // เกรย์ชาร์จรองโกมิเนียต (p.gray.charge) — ทุกคนเห็นแนวลำแสง + หอกเหนือหัว (grayFx.js drawGrayGround / drawGrayAir)
-  const graySig = JSON.stringify(state.players.filter((p) => p.alive && p.pos && p.gray && p.gray.charge && Array.isArray(p.gray.charge.tiles))
-    .map((p) => ({ id: p.id, x: p.pos.x, y: p.pos.y, size: sizeOfP(p), dir: p.gray.charge.dir, left: p.gray.charge.left, tiles: p.gray.charge.tiles.map((t) => ({ x: t.x, y: t.y })) })));
-  const grays = useMemo(() => { const list = JSON.parse(graySig); return list.length ? list : null; }, [graySig]);
-  // กิลกาเมช (p.gil): พายุ/ช่องที่สายฟ้าเล็ง/อาวุธที่ปักค้าง/แนว Enuma Elish (ทุกคนเห็น) · ถือ EA (ดาบหมุนข้างตัว) — gilFx.js
-  const gilSig = JSON.stringify(state.players.filter((p) => p.gil && (p.pos || (p.gil.weapons || []).length))
-    .map((p) => ({ id: p.id, x: p.pos ? p.pos.x : -9, y: p.pos ? p.pos.y : -9, size: sizeOfP(p), alive: !!p.alive && !!p.pos, ea: !!p.gil.ea, storm: !!p.gil.storm,
-      warns: p.gil.warns || [], weapons: p.gil.weapons || [], charge: p.gil.charge && Array.isArray(p.gil.charge.tiles) ? { dir: p.gil.charge.dir, tiles: p.gil.charge.tiles } : null })));
-  const gils = useMemo(() => { const list = JSON.parse(gilSig); return list.length ? list : null; }, [gilSig]);
   // เฟิร์น: Zoltraak ครั้งที่ 6 พร้อม (p.fern.empowered) / เพิ่มระยะรออยู่ (p.fern.boost) — แสงที่ปลายคทา (fernFx.js drawFernAir)
   //  เห็นเฉพาะตอนมีตำแหน่งบนกระดาน · ระหว่างซ่อนเร้นไม่วาด
   const fernSig = JSON.stringify(state.players.filter((p) => p.alive && p.pos && p.fern && !p.fern.conceal && (p.fern.empowered || p.fern.boost))
@@ -50,20 +41,6 @@ export default function useCharLayers(ctx) {
     if (!hover || !pickInfo.validSet.has(key(hover.x, hover.y))) return null;
     return { tiles: wallPlan(hover, wallOrient).placed, orient: wallOrient, ok: true };
   }, [pickInfo, dirPick, hover, wallPlan, wallOrient]);
-  // ผู้นำแห่งตระกูลเรียวกิ (ryougiFx.js): เนตรมณะ / รากฐานจิต / ซากุระหลังดับสิ้นซะ (p.ryougi — เทิร์นที่เหลือ) · กองเลือด (board.ryougi.blood)
-  const rBlood = state.board && state.board.ryougi && Array.isArray(state.board.ryougi.blood) ? state.board.ryougi.blood : [];
-  const ryougiSig = JSON.stringify({
-    units: state.players.filter((p) => p.alive && p.pos && p.ryougi && sameDim(p))
-      .map((p) => ({ id: p.id, eyes: p.ryougi.eyes > 0, mind: p.ryougi.mind > 0, bloom: p.ryougi.bloom > 0 })).filter((r) => r.eyes || r.mind || r.bloom),
-    blood: rBlood.filter((b) => b && Number.isFinite(b.x) && Number.isFinite(b.y)).map((b) => ({ x: b.x, y: b.y, size: Math.max(1, b.size | 0), id: b.id })),
-  });
-  // คุเรไน โอโตยะ (otoyaFx.js): กลางคืนจันทร์แดง + สายโน้ตจากผู้สีไวโอลินถึงเป้า
-  const otoyaSig = JSON.stringify({
-    night: !!state.bloodMoon,
-    links: state.players.filter((p) => p.alive && p.pos && p.otoya && p.otoya.heartTo && sameDim(p)).map((p) => ({ from: p.id, to: p.otoya.heartTo })),
-  });
-  const otoyaProp = useMemo(() => { const o = JSON.parse(otoyaSig); return o.night || o.links.length ? o : null; }, [otoyaSig]);
-  const ryougiProp = useMemo(() => { const r = JSON.parse(ryougiSig); return r.units.length || r.blood.length ? r : null; }, [ryougiSig]);
   // ทราฟาก้า ลอว์ (lawFx.js): Room / วัตถุลอย / มาร์ก / หัวใจ (board.law — ทุกคนเห็น) · ท่าไม้ตายที่รอตี (players[].law.armed) · หนามหิน (board.spikes[].look "lawRock")
   const lBoard = state.board && state.board.law ? state.board.law : null;
   const lArr = (k) => (lBoard && Array.isArray(lBoard[k]) ? lBoard[k] : []);
@@ -80,5 +57,5 @@ export default function useCharLayers(ctx) {
     return { flora: celFlora, kings, hold: wallHold, preview: wallPreview };
   }, [celFlora, kingSig, wallHold, wallPreview]);
 
-  return { ophyGround, grays, gils, ferns, gyroBalls, diegoGround, otoyaProp, ryougiProp, lawProp, celineProp };
+  return { ophyGround, ferns, gyroBalls, diegoGround, lawProp, celineProp };
 }

@@ -33,12 +33,12 @@ const CLONE_IMG = "/characters/echo/echo_cover_shadow.webp";
 // ตัวที่เลือกไม่ได้ (Claude ตัดสิน): ระบบคู่ (ผู้เล่น 1 คนคุม 2 ตัว — ตัวที่สองเกิดตอนเริ่มแมตช์เท่านั้น)
 const BLOCKED = new Set(["master"]); // Echo ต้องสวมร่างได้ทุกตัว (กฎผู้ใช้ 2026-11-12) — ข้อยกเว้นเดียว: Master (ผู้ใช้อนุญาต 2026-11-15 · GRID_PLAN §7.34) · ห้ามเพิ่มเองโดยไม่ถามผู้ใช้
 // ฟิลด์ที่ฮุค resetCombat ของบางตัวเขียนทับตอนเริ่มเกม แต่ตอนสวมร่างกลางเกมต้องคงของเดิม (ไม่งั้นเป็นช่องโกง/ล้างดีบัฟฟรี)
-//  ทรัพยากร: แต้ม (เฟิร์น = Energy เต็ม) · เหรียญ (กิลกาเมช = 100) · กระเป๋า (โจรุโน่ = ธนู) · เลือด/เกราะ/สถานะ
-//  ผลจากคนอื่นที่ติดบนตัว: TIME ของคาซุมะ · ม่าน/นกจาบ/ความฝันของโอเบรอน · การขี่ · ต้นไม้ของโจรุโน่ · ถูกเรียวกิสังหาร
+//  ทรัพยากร: แต้ม (เฟิร์น = Energy เต็ม) · กระเป๋า (โจรุโน่ = ธนู) · เลือด/เกราะ/สถานะ
+//  ผลจากคนอื่นที่ติดบนตัว: TIME ของคาซุมะ · ม่าน/นกจาบ/ความฝันของโอเบรอน · การขี่ · ต้นไม้ของโจรุโน่
 const KEEP_ON_MIMIC = [
   "skillPoints", "gold", "inventory", "hp", "armor", "shield", "tempHp", "tempHpTurns", "statuses", "statusAmt",
   "kazumaTimeCut", "obsVeilStack", "obsLarkStack", "obsDreamQueue", "obsDreamUseRound",
-  "mountId", "lastRidePos", "giornoTree", "ryougiSlain",
+  "mountId", "lastRidePos", "giornoTree",
 ];
 // ของประจำตัวที่ resetCombat แจก — ได้ครั้งเดียวต่อเกม (ไม่ปั๊มด้วยการสวมร่างซ้ำ) และหายตอนคืนร่างถ้ายังไม่ใช้
 const KIT_ITEMS = { giorno_giovanna: "giornoArrow", kate: "kebread" }; // เคท: ขนมปังของเอมิลิโกะ (ได้ตอนโคลนเกิด)
@@ -288,7 +288,7 @@ module.exports = {
       passive3: pas(other.passive2),
     };
   },
-  // server/cutscene.js + engine.setArjunaUlt: คลิปของผู้เล่นคนนี้เกิดจากร่างที่สวมไหม → ป้ายโปรไฟล์ Echo (client RecallBadge)
+  // server/cutscene.js: คลิปของผู้เล่นคนนี้เกิดจากร่างที่สวมไหม → ป้ายโปรไฟล์ Echo (client RecallBadge)
   recallOf(p) {
     if (!mimicking(p)) return null;
     const me = CHAR_BY_ID[ID];
@@ -299,7 +299,7 @@ module.exports = {
     if (!mimicking(p) || !p.alive) return [];
     return [{ key: "echo:diary", icon: "📖", img: DIARY_IMG, name: CHAR_BY_ID[ID].basic.name, disabled: !engine.canAct(p) || inClockUp(p) }];
   },
-  // server/sever.js: ร่างที่สวมจากไดอารี่ = ผลสกิลที่ถูกตัดได้ (รากฐานจิตของเรียวกิ) → คืนร่าง + คูลดาวน์ตามปกติ
+  // server/sever.js: ร่างที่สวมจากไดอารี่ = ผลสกิลที่ถูกตัดได้ → คืนร่าง + คูลดาวน์ตามปกติ
   //  at = ตอนสวมร่าง (เก่ากว่าผลที่ร่างนั้นเปิดทีหลังเสมอ — ตัดผลของร่างนั้นก่อน)
   mimicSeverables(engine, p) {
     if (!mimicking(p)) return [];

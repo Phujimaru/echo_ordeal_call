@@ -864,7 +864,7 @@ module.exports = {
     dropRocks(engine, dead);
   },
 
-  // ---------- ผลสกิลที่ตัดได้ (server/sever.js — รากฐานจิตของเรียวกิ) ----------
+  // ---------- ผลสกิลที่ตัดได้ (server/sever.js) ----------
   severables(engine, p) {
     if (!isLaw(p) || !p.alive) return [];
     const s = st(p), out = [];

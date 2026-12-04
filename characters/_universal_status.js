@@ -158,11 +158,10 @@ const BASIC_DEBUFF_CLEAR = ["discord", "sleep", "stun", "nodraw", "noskill", "we
   "energy",       // เครื่องดื่มชูกำลัง: เสียพลัง 1 หน่วยต่อเทิร์น
   "numb",         // เหน็บชา: กดสกิลมีโอกาส 30% ไม่ทำงาน
   "slow",         // เชื่องช้า (Ice Spike — server/ice.js): ระยะเดิน −1
-  "rooted",       // ถูกตรึง (คลื่นความมืดของกิระ): เดินไม่ได้ (ทำอย่างอื่นได้ตามปกติ)
+  "rooted",       // ถูกตรึง: เดินไม่ได้ (ทำอย่างอื่นได้ตามปกติ)
   "oilSoaked",    // ชุ่มน้ำมัน (ดิเอโก้): โดนไม้ขีด = ระเบิด 3×3 รอบตัว
   "diegoNet",     // ติดตาข่าย (ดิเอโก้): ป้ายคู่กับถูกตรึง — โดนไม้ขีด = ลุกไหม้ 3
   "stirred",      // กระตุ้น (ปฏิกิริยาพิษ+สายฟ้า — server/element.js): ดาเมจต่อเทิร์นทุกแบบ ×2
-  "kenzoCorrode", // การกัดกิน (เค็นโซ ซุกะ): พลังโจมตี −N สะสม — ล้าง = หายทั้งก้อน
   "noPassive",    // ลบสกิลติดตัว (server/passiveSeal.js — Rule Breaker ของชิโร่ระหว่าง UBW)
   "chaikaBlind",  // มองไม่เห็นไจกะ (The Blinder — characters/chaika.js): ไจกะและทีมหายจากสายตา
   "chaikaDelay"]; // ความเสียหายหน่วง (The Silencer — characters/chaika.js): ความเสียหายที่ได้รับไปลงต้นเทิร์นหน้า
@@ -569,7 +568,7 @@ function applyEvade(p, pct) {
 
 // สถานะที่ "ไม่ลดเทิร์นเอง" — ลูปลดเทิร์นของ endTurn() (server/phases/endTurn.js) ข้ามคีย์ในชุดนี้
 //  ต้องตรงกับ client/src/data/permanentStatus.js (tests/permanentStatus.test.js เทียบให้)
-const NO_TICK_STATUS = new Set(["hburn", "hbleed", "fortune", "freecast", "empower", "spRegen", "mend", "rolandIce", "frostbite", "rolandUrging", "rolandScars", "rolandKiss", "rolandLies", "dinoVirus", "kenzoCorrode", "twilight", "obsHate"]); // frostbite = น้ำแข็งกัด (server/element.js tickFrost)
+const NO_TICK_STATUS = new Set(["hburn", "hbleed", "fortune", "freecast", "empower", "spRegen", "mend", "rolandIce", "frostbite", "rolandUrging", "rolandScars", "rolandKiss", "rolandLies", "dinoVirus", "twilight", "obsHate"]); // frostbite = น้ำแข็งกัด (server/element.js tickFrost)
 
 module.exports = {
   SPELLBURDEN_MAX,

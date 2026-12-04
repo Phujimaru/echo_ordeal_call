@@ -1,5 +1,5 @@
-// ตัดผลสกิล (server/sever.js — รากฐานจิตของเรียวกิ) — ฮุค severables ชุด A:
-//  muimi · oberon_summer · sora_otosumi · ice_spike · kate/emiliko · kira
+// ตัดผลสกิล (server/sever.js — ระบบกลาง) — ฮุค severables ชุด A:
+//  muimi · oberon_summer · sora_otosumi · ice_spike · kate/emiliko
 //  เปิดผล → sever.latest คืนอันล่าสุด → sever.cut ปิดผล + สกิลนั้นอยู่ในสภาพหลังหมดเวลาตามปกติ · ไม่มีผล = null
 process.env.JOURNEY_START_SECONDS = '0';
 const test = require('node:test');
@@ -56,7 +56,7 @@ test.afterEach(() => {
 test('ทุกโมดูลชุด A: ฮุคถูกเรียกกับตัวละครอื่น = ไม่มีอะไรให้ตัด', () => {
   const P = setup([['A', 'muimi', 1, 5], ['B', 'dummy', 8, 5]]);
   P.A.statuses.muimiTower = 2;
-  for (const id of ['muimi', 'oberon_summer', 'sora_otosumi', 'ice_spike', 'kate', 'emiliko', 'kira']) {
+  for (const id of ['muimi', 'oberon_summer', 'sora_otosumi', 'ice_spike', 'kate', 'emiliko']) {
     assert.equal(typeof CHAR_HOOKS[id].severables, 'function', id);
     assert.deepEqual(CHAR_HOOKS[id].severables(engine, P.B), [], `${id} กับ dummy`);
   }
@@ -163,23 +163,4 @@ test('เคท & เอมิลิโกะ: ม่านแดง / ดาบ
   assert.equal(K.shadow.weapon, 'mop', 'กลับไปถืออาวุธก่อนหน้า');
   assert.equal(K.shadow.sword, null);
   assert.equal(engine.sever.latest(engine, E), null);
-});
-
-test('กิระ: อัฐิราชาตัด → ไม่ฟื้นจากตาย ครั้งที่ใช้นับตามเดิม · ร่างราชาตัด → กลับร่างกิระ', () => {
-  const P = setup([['K', 'kira', 4, 7], ['B', 'dummy', 12, 12]]);
-  const K = P.K, hook = CHAR_HOOKS.kira;
-  assert.equal(engine.sever.latest(engine, K), null);
-  cast(K, 'basic');
-  assert.equal(K.kira.king, true);
-  cast(K, 'ultimate');
-  assert.equal(latestKey(K), 'kiraUlt', 'อัฐิราชาได้มาทีหลัง');
-  engine.sever.cut(engine, K);
-  assert.equal(hook.preventDeath(engine, K), false, 'ตายแล้วไม่ฟื้น');
-  assert.equal(hook.damageBonus(engine, K, P.B, {}), 0);
-  assert.equal(K.kira.ultUses, 1);
-  assert.equal(latestKey(K), 'kiraKing');
-  engine.sever.cut(engine, K);
-  assert.equal(K.kira.king, false);
-  assert.equal(K.kira.switchRound, engine.roundNumber);
-  assert.equal(engine.sever.latest(engine, K), null);
 });

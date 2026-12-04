@@ -71,19 +71,19 @@ test('ไดอารี่: คัดลอกทุกอย่างของ
 });
 
 test('ตัวที่ซ้ำไม่ได้และอยู่ในเกมแล้ว เลือกไม่ได้ · ตัวปกติซ้ำได้', () => {
-  const P = setup([['E', 'echo', 1, 5], ['B', 'ryougi', 8, 5], ['C', 'muimi', 8, 8]]);
+  const P = setup([['E', 'echo', 1, 5], ['B', 'roland', 8, 5], ['C', 'muimi', 8, 8]]);
   const E = P.E;
-  assert.equal(echo.pickable(engine, E, 'ryougi'), false);
+  assert.equal(echo.pickable(engine, E, 'roland'), false);
   assert.equal(echo.pickable(engine, E, 'muimi'), true);
   assert.equal(echo.pickable(engine, E, 'kate'), true, 'ระบบคู่เลือกได้ — Echo อีกคนเกิดข้างๆ (ผู้ใช้ 2026-11-12)');
   assert.equal(echo.pickable(engine, E, 'echo'), false);
   const book = pub(E).character.basic;
   assert.equal(book.book, true);
-  assert.ok(book.choices.find((c) => c.key === 'ryougi').locked);
+  assert.ok(book.choices.find((c) => c.key === 'roland').locked);
   assert.ok(!book.choices.find((c) => c.key === 'muimi').locked);
   assert.ok(book.choices.every((c) => c.desc), 'ทุกตัวเลือกมีคำอธิบายตอนชี้');
   actAs(E);
-  engine.useSkill('E', 'basic', [], { form: 'ryougi' });
+  engine.useSkill('E', 'basic', [], { form: 'roland' });
   assert.equal(E.characterId, 'echo', 'กดตัวที่ล็อกไม่ผ่าน');
 });
 
@@ -159,7 +159,6 @@ test('ตัดผลสกิล (เรียวกิ): ตัดผลขอ
 
 // ---------- สกิลติดตัวของร่างที่สวมต้องติดมาด้วย (ผู้ใช้ย้ำ 2026-11-10) — ทดสอบผ่านจุดที่ engine เรียกจริง ----------
 const attackPhase = require('../../server/phases/attack.js');
-const shop = require('../../server/shop.js');
 const combat = require('../../server/combat.js');
 
 test('ติดตัวติดมา: โซระ ร่าง My-Th คริติคอล 20% · ทราฟาก้า ลอว์ พลังโจมตี 0', () => {
@@ -176,15 +175,10 @@ test('ติดตัวติดมา: โซระ ร่าง My-Th คร�
   assert.equal(engine.attackPowerAgainst(E, P.B), 0, 'ลอว์: พลังโจมตี 0');
 });
 
-test('ติดตัวติดมา: กิลกาเมช กระเป๋า 50 ช่อง · เฟิร์น Energy ไม่ฟื้นเอง', () => {
+test('ติดตัวติดมา: เฟิร์น Energy ไม่ฟื้นเอง', () => {
   const P = setup([['E', 'echo', 1, 5], ['B', 'muimi', 8, 5]]);
   const E = P.E;
   actAs(E);
-  engine.useSkill('E', 'basic', [], { form: 'gilgamesh_fake' });
-  assert.equal(shop.bagSlotsOf(E), 50, 'Gate of Babylon: กระเป๋า 50');
-  echo.revert(engine, E);
-  assert.equal(shop.bagSlotsOf(E), 5, 'คืนร่าง = กระเป๋ากลับ 5');
-  E.echoQ.readyAt = 0; E.skillUsedRound = false;
   engine.useSkill('E', 'basic', [], { form: 'fern' });
   E.skillPoints = 2;
   combat.addSkill(E, 1);
@@ -192,16 +186,13 @@ test('ติดตัวติดมา: กิลกาเมช กระเ�
 });
 
 // ---------- ช่องโกงจาก resetCombat ของร่างที่สวม (ตรวจบัค 2026-11-10) ----------
-test('สวมร่างไม่ได้ของฟรี: เฟิร์นไม่เติมแต้มเต็ม · กิลกาเมชไม่แจก 100 เหรียญ', () => {
+test('สวมร่างไม่ได้ของฟรี: เฟิร์นไม่เติมแต้มเต็ม', () => {
   const P = setup([['E', 'echo', 1, 5], ['B', 'muimi', 8, 5]]);
   const E = P.E;
   actAs(E);
-  E.skillPoints = 1; E.gold = 3;
+  E.skillPoints = 1;
   engine.useSkill('E', 'basic', [], { form: 'fern' });
   assert.equal(E.skillPoints, 1, 'Energy เต็มของเฟิร์นไม่ติดมา');
-  echo.revert(engine, E); E.echoQ.readyAt = 0; E.skillUsedRound = false;
-  engine.useSkill('E', 'basic', [], { form: 'gilgamesh_fake' });
-  assert.equal(E.gold, 3, 'เหรียญเริ่มเกมของกิลกาเมชไม่ติดมา');
 });
 
 test('สวมร่างไม่ล้างผลจากคนอื่น: นกจาบ/ความฝันของโอเบรอน · TIME ของคาซุมะ · สถานะ', () => {
@@ -254,9 +245,6 @@ test('คลิปสกิลจากร่างที่สวม = Recollec
   assert.equal(match.cutsceneInfo.recall, undefined);
   engine.clearPhaseTimer();
   match.cutsceneQueue = []; match.cutsceneInfo = null; match.gameState = 'ACTION';
-  engine.setArjunaUlt({ by: 'E', targets: [], hits: [] });
-  assert.ok(engine.players && match.arjunaUlt.recall, 'ฉาก Mahapralaya ก็มีป้าย');
-  engine.setArjunaUlt(null);
 });
 
 test('สวมร่างเฟิร์น: ระยะตีปกติ 1–3 ของเฟิร์น (ค่าสถานะคัดลอกตามร่าง — ผู้ใช้สั่ง 2026-11-12) · คืนร่างกลับประชิด', () => {

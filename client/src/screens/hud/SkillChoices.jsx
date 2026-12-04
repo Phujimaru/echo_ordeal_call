@@ -9,7 +9,7 @@ import { shopInfoOf } from "../../data/shop";
 //  locked + left 0 = ใช้ครบแล้ว (เครื่องดูดฝุ่น) → ป้าย 🔋0 ตามเดิม
 // ตัวเลือกที่เป็นไอเทมในกระเป๋า (c.item — โจรุโน่: ชีวิตทดแทน) = ชื่อ/รูป/ไอคอนของไอเทมนั้น
 function itemLook(c) {
-  if (!c.item) return { name: c.name, img: c.img, icon: c.icon || null }; // c.icon = ไอคอนแทนรูป (ไอเซ็น Orb Calibur: ไอคอนธาตุ)
+  if (!c.item) return { name: c.name, img: c.img, icon: c.icon || null }; // c.icon = ไอคอนแทนรูป
   const info = shopInfoOf(c.item);
   return { name: info.label(c.item), img: info.img || null, icon: info.img ? null : info.icon };
 }
@@ -24,7 +24,7 @@ function SwordMark() {
     </span>
   );
 }
-// c.zone = กรอบพื้นที่บนแผนที่ย่อ (กิลกาเมช เมตตาจากราชา: { x0, y0, side, cols, rows, gx, gy }) — แทนรูปบนการ์ด
+// c.zone = กรอบพื้นที่บนแผนที่ย่อ ({ x0, y0, side, cols, rows, gx, gy }) — แทนรูปบนการ์ด
 function ZoneMap({ z }) {
   const W = z.cols || 14, H = z.rows || 14;
   return (

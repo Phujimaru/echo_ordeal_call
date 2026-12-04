@@ -45,7 +45,6 @@ const STAT_BONUS_OF = {
   joshua_rosfield: { hp: 0, armor: 0 }, // โจชัว: พลังชีวิต 6 / เกราะ 2 ตามสเปก (ฮุค maxHp/maxArmor · GRID_PLAN §7.41)
   ophy: { hp: 0, armor: 0 }, // Ophy: พลังชีวิต 13 / เกราะ 2 ตามสเปก (ฮุค maxHp/maxArmor · GRID_PLAN §7.43)
   oberon_vortigern: { hp: 0, armor: 0 }, // โอเบรอน (วอร์ติเกิร์น): 7 / 3 ตามสเปก (ผู้ใช้คิดรวมแล้ว · ฮุค maxHp/maxArmor · GRID_PLAN §7.46)
-  aizen_makoto: { hp: 0, armor: 0 }, // ไอเซ็น มาโคโตะ: พลังชีวิต 7 / เกราะ 3 ตามสเปก · ร่างไคจูที่สิง 5 / 5 (GRID_PLAN §7.44)
   ice_spike: { hp: 0, armor: 0 }, // Ice Spike: พลังชีวิต 13 / เกราะ 2 ตามที่ผู้ใช้กำหนด 2026-12-03 (ฮุค maxHp/maxArmor)
   bamboo_kim: { hp: 0, armor: 0 }, // Bamboo-hatted Kim: พลังชีวิต 13 / เกราะ 2 ตามสเปก (ฮุค maxHp/maxArmor · GRID_PLAN §7.47)
   master: { hp: 0, armor: 0 }, // Master: พลังชีวิต 25 (patch 1 · ฮุค maxHp) · เกราะ 0 ตามสเปก (GRID_PLAN §7.34)
@@ -274,14 +273,12 @@ function instantDeath(p, force) {
   if (!force && deathHook && deathHook.preventDeath && deathHook.preventDeath(engine, p)) return;
   // Fodlan: ชีพจรเทพ (นั่งบัลลังก์ผู้ให้กำเนิด — server/fodlan/stage5.js preventDeath ตั้งเลือดเอง)
   if (!force && !p.summon && require("./fodlan").preventDeath(p)) return;
-  // จุติ (สถานะ Universal — ตะเกียงวิญญาณของอรชุน): ฟื้นทันทีแม้การตายแบบ absolute · ล้างดีบัฟทั้งหมด บัฟยังอยู่ · ใช้ครั้งเดียว
+  // จุติ (สถานะ Universal): ฟื้นทันทีแม้การตายแบบ absolute · ล้างดีบัฟทั้งหมด บัฟยังอยู่ · ใช้ครั้งเดียว
   if ((p.statuses.jutti || 0) > 0 && force !== "final") {
     delete p.statuses.jutti;
     clearAllDebuffs(p);
     p.hp = 1;
     match.lastLog.push(`🪔 ${p.name} จุติ — คืนชีพด้วยพลังชีวิต 1 ล้างดีบัฟทั้งหมด`);
-    if (p.pos) engine.boardFx("arjunaFx", { kind: "jutti", id: p.id, at: { ...p.pos }, size: engine.sizeOf(p), color: engine.colorOf(p) });
-    runHook(CHAR_HOOKS.arjuna, "onJutti", engine, p);
     return;
   }
   p.hp = 0; p.alive = false; p.result = "dead"; p.locked = true;

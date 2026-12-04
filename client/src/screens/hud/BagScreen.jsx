@@ -45,7 +45,7 @@ function Icon({ info, className = "" }) {
 // draw = ไอเทมการ์ดใช้ได้ตอนนี้ (ระบบการ์ดใหม่: ตาเดินของฝ่ายเรา — ไม่มีช่วงจั่วแล้ว): { fortuneFull, hasNumber, cardCount } · null = ใช้ไม่ได้
 //  onDrawUse(item) = Game.jsx จัดการต่อ (ยาเปลี่ยนสี = ปิดกระเป๋าแล้วเลือกไพ่/สีบนมือ)
 // statusOf(p) = รายการสถานะ (Game.jsx forecastStatusItems: { key, icon, label, cls, n }) — ใช้กับตัวเลือกของยาล้างสถานะ
-// shops = ร้านบนแผนที่ที่ซื้อจากระยะไกลได้ (Gate of Babylon ของกิลกาเมช — me.remoteShop) · null = ไม่มีปุ่มร้าน · onShop(ร้าน) = เปิดร้านนั้น
+// shops = ร้านบนแผนที่ที่ซื้อจากระยะไกลได้ (me.remoteShop — ฮุค remoteShop จุดเสียบกลาง) · null = ไม่มีปุ่มร้าน · onShop(ร้าน) = เปิดร้านนั้น
 const SHOP_CREST = { apoth: "⚗️", forge: "⚙️", cara: "🐎" };
 export default function BagScreen({ me, players, myTurn, bagSlots = 5, draw = null, onDrawUse, statusOf, onClose, shops = null, onShop, onBomb, onOphyWarp }) {
   const k = useStageK();

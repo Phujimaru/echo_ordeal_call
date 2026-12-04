@@ -47,16 +47,6 @@ module.exports = {
     secondary: false, // วางหนามน้ำแข็ง (ชนหนามทีหลัง)
     ultimate: false, // Ice Surge — บัฟสนาม
   },
-  kira: {
-    basic: false, // สลับร่าง
-    secondary: true, // คลื่นความมืด
-    ultimate: false, // อัฐิราชา — บัฟ
-  },
-  gray: {
-    basic: false, // หลบหลีก + เยียวยา
-    secondary: false, // จงบ้าคลั่ง — เสริมตีปกติ
-    ultimate: true, // รองโกมิเนียต — ชาร์จแล้วยิงเทิร์นที่ 2 ถัดไป
-  },
   gyro_zeppeli: {
     basic: true, // ลูกเหล็กวิ่งกลับ — ศัตรูบนเส้นเสียหาย 1
     secondary: true, // วิชาลับไจโร
@@ -102,11 +92,6 @@ module.exports = {
     secondary: false, // เลือกอาวุธ
     ultimate: false, // ราชาดอกไม้ — บัฟ
   },
-  ryougi: {
-    basic: false, // เนตรมณะ / เยียวยา
-    secondary: false, // รากฐานจิต — เสริมการโจมตีครั้งถัดไป
-    ultimate: true, // ดับสิ้นซะ
-  },
   kensaki_kazuma: {
     basic: false, // แปลงร่าง / Evolution
     secondary: false, // เลือกการ์ดใส่กอง
@@ -130,11 +115,6 @@ module.exports = {
     secondary: false,
     ultimate: false,
   },
-  old_truck: {
-    basic: false, // ร่างที่แท้จริง / เปลี่ยนร่าง
-    secondary: false, // ผู้พิทักษ์ — ตั้งท่าสวนกลับ
-    ultimate: true, // ฟันคลื่นครึ่งวง
-  },
   giorno_giovanna: {
     basic: (p, opts) => !!opts && opts.form === "shot", // กระสุนแห่งชีวิต (ร่าง Requiem) · สละไอเทม = ฟื้นฟู
     secondary: false, // ต้นตอแห่งชีวิต (สะท้อน) / จงกำเนิดใหม่ (ต้นไม้ · ตรึง)
@@ -144,21 +124,6 @@ module.exports = {
     basic: true, // BS Page — การ์ดอาวุธ
     secondary: false, // Emotion skill — บัฟ
     ultimate: true, // Furioso
-  },
-  arjuna: {
-    basic: false, // ตะเกียงวิญญาณ
-    secondary: false, // ขจัดสิ่งแปลกปลอม — เสริมตีปกติ
-    ultimate: true, // Mahapralaya
-  },
-  kurenai_otoya: {
-    basic: false, // ปากหวาน / หลุมพราง
-    secondary: false, // ดนตรีในหัวใจ / Wake Up
-    ultimate: false, // แปลงร่าง Dark Kiva
-  },
-  gilgamesh_fake: {
-    basic: false, // สลับมือเปล่า ⇄ ดาบ EA
-    secondary: true, // เมตตาจากราชา — ยิงไอเทม
-    ultimate: true, // Enuma Elish — ยิงต้นตาเดินถัดไป
   },
   midoriya_izuku: {
     basic: true, // Smash ทุกแบบ
@@ -200,16 +165,6 @@ module.exports = {
     basic: false, // ปรุงยา (ผิดสูตรระเบิดเป็นอุบัติเหตุ)
     secondary: false, // Lock in — สวนกลับ
     ultimate: false, // calculated — ปลดยิงยา
-  },
-  aizen_makoto: {
-    basic: (p) => !!(p.aizen && p.aizen.orb), // ร่าง Orb Dark = Dark Slash · ปกติ = อัญเชิญไคจู
-    secondary: false, // เข้าสิงไคจู / Orb Calibur (เปลี่ยนธาตุ)
-    ultimate: (p) => !!(p.aizen && p.aizen.orb), // ร่าง Orb Dark = Dark Origium Ray · ปกติ = แปลงร่าง
-  },
-  kenzo_suga: {
-    basic: false, // Bake Magnum — แปลงร่าง/คืนร่าง
-    secondary: false,
-    ultimate: false,
   },
   chaika: {
     basic: false, // ประจำตำแหน่งกันโดะ — สลับท่า (ยิงด้วยตีปกติ)

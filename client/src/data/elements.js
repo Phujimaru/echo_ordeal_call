@@ -10,7 +10,7 @@ export const ELEMENTS = {
   poison: { icon: "☠️", name: "พิษ", color: "#7ddc4a" },
   light: { icon: "✨", name: "แสง", color: "#ffe9a0" },
   dark: { icon: "🌑", name: "มืด", color: "#8a5cff" },
-  rock: { icon: "🪨", name: "หิน", color: "#d6aa62" }, // ไอเซ็น มาโคโตะ (เร็ดคิง) — ไม่ติดคราบ · ไม่อยู่ในระเบิดธาตุ
+  rock: { icon: "🪨", name: "หิน", color: "#d6aa62" }, // ไม่ติดคราบ · ไม่อยู่ในระเบิดธาตุ
 };
 export const ELEMENT_KEYS = ["fire", "ice", "bolt", "water", "wind", "poison", "light", "dark"];
 export const PANEL_KEYS = [...ELEMENT_KEYS, "rock"]; // ตารางปฏิกิริยามุมขวาบน (หินไม่อยู่ในระเบิดธาตุ)
@@ -52,8 +52,6 @@ export const SKILL_ELEMENTS = {
   diego_alt: { basic: ["fire"] }, // ไม้ขีด · ระเบิดแอ่งน้ำมัน · กองไฟ
   kensaki_kazuma: { secondary: ["bolt", "fire", "ice", "wind"], ultimate: ["bolt", "fire", "ice", "wind"] }, // การ์ด THUNDER/FIRE/BLIZZARD/TORNADO · Lightning
   trafalgar_law: { ultimate: ["bolt"] }, // Gamma Knife
-  gilgamesh_fake: { basic: ["bolt"] }, // ถือ EA → พายุสายฟ้าแดง
   roland: { secondary: ["ice"] }, // Emotion A Kiss
-  aizen_makoto: { basic: ["rock", "fire", "wind"] }, // เร็ดคิง หิน / กริจิโอ โบน ไฟ / เกลบาสซ่า ลม
   master: { passive3: ["poison", "light"], basic: ["poison", "light"], secondary: ["wind", "light"], ultimate: ["bolt", "dark"] }, // เฟส 1 → เฟส 2
 };

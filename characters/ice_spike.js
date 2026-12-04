@@ -138,7 +138,7 @@ module.exports = {
     p.iceSurgeAt = 0;       // ลำดับตอนได้ Ice Surge ล่าสุด (engine.severStamp — ตัดผลสกิล server/sever.js)
   },
 
-  // ตัดผลสกิล (server/sever.js — รากฐานจิตของเรียวกิ): Ice Surge → หมดทันทีแบบหมดเวลาเอง
+  // ตัดผลสกิล (server/sever.js): Ice Surge → หมดทันทีแบบหมดเวลาเอง
   //  (ระยะ/ราคา/โควตาหนามกลับปกติ · คูลดาวน์ iceUltReady เดินต่อ · ฟื้นพลังที่ได้พร้อมกันเป็นบัฟกลาง — ไม่แตะ · หนามที่ยก Lv แล้วคงอยู่)
   severables(engine, p) {
     if (!isIceSpike(p) || !surging(p)) return [];

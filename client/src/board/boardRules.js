@@ -40,7 +40,7 @@ function wallBlocks(map, x, y, ny) {
   return map.walls.includes(lo) && !(map.doors || []).includes(wx(x));
 }
 // สิ่งกีดขวางที่พังไม่ได้ (ตัวใหญ่เดิน/ขยายทับไม่ได้)
-const UNBREAKABLE = new Set(["chasm"]); // chasm = ช่องพังของเรียวกิ (GRID_PLAN §7.17) — ตัวใหญ่เดินพังไม่ได้
+const UNBREAKABLE = new Set(["chasm"]); // chasm = ช่องพัง (action.addChasm — เช่นบอส Eos) — ตัวใหญ่เดินพังไม่ได้
 
 // ---------- ช่องพิเศษ (GRID_PLAN §3.1 — แนว Fire Emblem) ----------
 //  ยืน/เดินผ่านได้ทุกชนิด (ต่างจากสิ่งกีดขวาง) · ไม่มีผลกับระยะตี/สกิล
@@ -1686,7 +1686,7 @@ function laneTiles(map, x, y, size, range) {
 // แนวที่เป้า (กล่อง { x, y, size }) อยู่ — ไม่อยู่แนวไหน = null · ตัวใหญ่ทับหลายแนว = แนวที่ใกล้กลางตัวผู้ตีสุด
 //  คืน { dir, j, tiles } (tiles = ทั้งแนว ห่าง 1..range[1] — ทุกคนในนี้โดน)
 //  face = ตีทั้งด้าน (กิงกะ: ช่องติดตัวทั้งด้านที่เป้าอยู่ กว้างเท่าตัว) — tiles = ทุกแนวของด้านนั้น
-// len = ความยาวแนวที่โดนจริง (ไม่ใส่ = ปลายระยะตี) — เรียวกิ: เล็งประชิด [1, 1] แต่ฟันยาว 2 ช่อง (เป้า + คนด้านหลัง)
+// len = ความยาวแนวที่โดนจริง (ไม่ใส่ = ปลายระยะตี) — ฮุค laneLen: เล็งใกล้แต่ฟันยาวกว่า (เป้า + คนด้านหลัง)
 function laneOf(map, x, y, size, range, target, face = false, len = 0) {
   if (!target) return null;
   const n = Math.max(1, size | 0), mid = (n - 1) / 2;

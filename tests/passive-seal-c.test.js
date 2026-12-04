@@ -1,5 +1,5 @@
 // ลบสกิลติดตัว (noPassive · server/passiveSeal.js) — กลุ่ม c:
-//  เคนซากิ คาซุมะ · ทราฟาก้า ลอว์ · รถบรรทุกเก่า · โจรุโน่ · อรชุน
+//  เคนซากิ คาซุมะ · ทราฟาก้า ลอว์ · โจรุโน่ · จุติ (Universal)
 process.env.JOURNEY_START_SECONDS = '0';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -41,63 +41,17 @@ test.before(() => {
 test.after(() => { Object.assign(engine, saved); for (const id of Object.keys(engine.players)) delete engine.players[id]; });
 test.afterEach(() => { Math.random = realRandom; engine.clearPhaseTimer(); });
 
-// ---------- อรชุน ----------
-test('อรชุน: ความสมบูรณ์แบบ — เพดาน/แต้มจากเป้าติดดีบัฟ/จุติ +4 ปิดเมื่อติด noPassive', () => {
-  const P = setup([['A', 'arjuna', 2, 2], ['B', 'dummy', 3, 2]]);
-  const h = H('arjuna');
-  P.B.statuses.fragile = 2;
-  // ไม่ติด
-  assert.equal(h.damageCap(engine, P.A, 'strike'), 4);
-  h.onStrikeLanded(engine, P.A, P.B);
-  assert.equal(P.A.skillPoints, 1);
-  // ติด
+// ---------- จุติ (สถานะ Universal) ----------
+test('จุติ: ฟื้นทันทีด้วยพลังชีวิต 1 · ล้างดีบัฟรวม noPassive', () => {
+  const P = setup([['A', 'dummy', 2, 2], ['B', 'dummy', 4, 2]]);
   seal(P.A);
-  assert.equal(h.damageCap(engine, P.A, 'strike'), null);
-  assert.deepEqual(h.onStrikeLanded(engine, P.A, P.B), []);
-  assert.equal(P.A.skillPoints, 1);
-  // ฮุค onJutti ตอนยังติด = ไม่ได้แต้ม +4
-  h.onJutti(engine, P.A);
-  assert.equal(P.A.skillPoints, 1);
-  // ตายจริง: จุติล้างดีบัฟทั้งหมด (รวม noPassive) ก่อนเรียก onJutti → ได้ +4 ตามปกติ
   P.A.statuses.jutti = 1;
   P.A.hp = 0;
   engine.instantDeath(P.A);
   assert.equal(P.A.alive, true);
+  assert.equal(P.A.hp, 1);
   assert.equal(P.A.statuses.noPassive, undefined);
-  assert.equal(P.A.skillPoints, 5);
-});
-
-test('อรชุน: จุติฟื้นตอนไม่ติด = แต้ม +4', () => {
-  const P = setup([['A', 'arjuna', 2, 2], ['B', 'dummy', 4, 2]]);
-  P.A.statuses.jutti = 1;
-  P.A.hp = 0;
-  engine.instantDeath(P.A);
-  assert.equal(P.A.alive, true);
-  assert.equal(P.A.skillPoints, 4);
-});
-
-// ---------- รถบรรทุกเก่า ----------
-test('รถบรรทุก: ไพร์ม — ฟื้นเลือด 30% / คริ +25% ปิดเมื่อติด noPassive', () => {
-  const P = setup([['T', 'old_truck', 2, 2], ['B', 'dummy', 3, 2]]);
-  const h = H('old_truck');
-  P.T.oldTruck.form = 'prime';
-  Math.random = () => 0;
-  // ไม่ติด
-  P.T.hp = 3;
-  h.onStrikeResolved(engine, P.T, P.B, { dodge: false, skills: [] });
-  assert.equal(P.T.hp, 4);
-  h.onItemUsed(engine, P.T);
-  assert.equal(h.critPct(P.T), 25);
-  // ติด: คริที่ได้ไว้ไม่ออกฤทธิ์ · ไม่ฟื้น · ใช้ไอเทมไม่ได้คริใหม่
-  seal(P.T);
-  assert.equal(h.critPct(P.T), 0);
-  h.onStrikeResolved(engine, P.T, P.B, { dodge: false, skills: [] });
-  assert.equal(P.T.hp, 4);
-  P.T.oldTruck.crit = false;
-  h.onItemUsed(engine, P.T);
-  assert.equal(P.T.oldTruck.crit, false);
-  // ร่าง/พลังโจมตีของออพติมัส (ร่างที่กดแปลง) ไม่กระทบ
-  assert.equal(h.damageBonus(engine, P.T, P.B, {}), 1);
+  assert.equal(P.A.statuses.jutti, undefined);
 });
 
 // ---------- โจรุโน่ ----------

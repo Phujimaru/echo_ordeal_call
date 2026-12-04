@@ -97,17 +97,12 @@ function SkillConfirmModal({ confirm, onConfirm, onCancel }) {
 function CharVideoPreloader({ players }) {
   const preloadMuimi = (players || []).some((p) => p.character?.id === "muimi");
   const preloadSora = (players || []).some((p) => p.character?.id === "sora_otosumi");
-  const preloadKira = (players || []).some((p) => p.character?.id === "kira");
-  const preloadGray = (players || []).some((p) => p.character?.id === "gray");
-  if (!preloadMuimi && !preloadSora && !preloadKira && !preloadGray) return null;
+  if (!preloadMuimi && !preloadSora) return null;
   return (
     <div aria-hidden className="hidden">
       {preloadMuimi && <video src="/characters/muimi/muimi_skill3.mp4" preload="auto" muted playsInline />}
       {preloadMuimi && <video src="/characters/muimi/muimi_skill3_short.mp4" preload="auto" muted playsInline />}
       {preloadSora && <video src="/characters/sora_otosumi/sora_skill1.mp4" preload="auto" muted playsInline />}
-      {preloadKira && <video src="/characters/kira/kira_skill1.mp4" preload="auto" muted playsInline />}
-      {preloadGray && <video src="/characters/gray/gray_skill3_intro.mp4" preload="auto" muted playsInline />}
-      {preloadGray && <video src="/characters/gray/gray_skill3_final.mp4" preload="auto" muted playsInline />}
       {preloadSora && <video src="/characters/sora_otosumi/sora_skill3_normal.mp4" preload="auto" muted playsInline />}
       {preloadSora && <video src="/characters/sora_otosumi/sora_skill3_hit.mp4" preload="auto" muted playsInline />}
       {preloadSora && <video src="/characters/sora_otosumi/myth_fire.mp4" preload="auto" muted playsInline />}

@@ -1,4 +1,4 @@
-// ลบสกิลติดตัว (noPassive · server/passiveSeal.js) — กลุ่ม d: โรลันด์ · ดิโอ · อินุอิ · โอโตยะ · กิลกาเมช (Fake) · เฟรดดี้
+// ลบสกิลติดตัว (noPassive · server/passiveSeal.js) — กลุ่ม d: โรลันด์ · ดิโอ · อินุอิ · เฟรดดี้
 process.env.JOURNEY_START_SECONDS = '0';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -6,8 +6,6 @@ const { engine } = require('../server.js');
 const roland = require('../characters/roland.js');
 const dio = require('../characters/dio_brando.js');
 const inui = require('../characters/inui_takumi.js');
-const otoya = require('../characters/kurenai_otoya.js');
-const gil = require('../characters/gilgamesh_fake.js');
 const fz = require('../characters/freddy_fazbear.js');
 
 const realRandom = Math.random;
@@ -137,66 +135,6 @@ test('อินุอิ: ติดลบสกิลติดตัว = ตี
   assert.equal(P.I.skillPoints, 1);
   inui.onEndTurn(engine); inui.onEndTurn(engine);
   assert.equal(P.I.hp, 5);
-});
-
-// ---------- โอโตยะ — หนุ่มเจ้าเสน่ห์ / ราชาผีดูดเลือด ----------
-test('โอโตยะ: ติดลบสกิลติดตัว = ไม่มีหนุ่มเจ้าเสน่ห์ (Dark Kiva +2 ยังอยู่) · เลือดไหลบนตัวเป็นปกติ', () => {
-  const P = setup([['K', 'kurenai_otoya', 4, 7], ['D', 'dummy', 5, 7]]);
-  seal(P.K);
-  assert.equal(otoya.damageBonus(engine, P.K, P.D, {}), 0);
-  assert.equal(otoya.hbleedHeals(P.K), false);
-  assert.equal(otoya.hbleedHarmless(P.K), false);
-  P.K.otoya.ultUntil = engine.roundNumber + 1;
-  assert.equal(otoya.damageBonus(engine, P.K, P.D, {}), otoya.ULT_ATK);
-  unseal(P.K);
-  P.K.otoya.ultUntil = 0;
-  assert.equal(otoya.damageBonus(engine, P.K, P.D, {}), otoya.CHARM_OTHER);
-  assert.equal(otoya.hbleedHeals(P.K), true);
-});
-
-test('โอโตยะ: ติดลบสกิลติดตัว = ราชาผีดูดเลือดไม่ทำงาน (ไม่ติดเลือดไหล · กลางคืนไม่ลด · จ่ายพลังชีวิตถึงตายได้)', () => {
-  const P = setup([['K', 'kurenai_otoya', 4, 7], ['D', 'dummy', 5, 7]]);
-  P.K.otoya.ultUntil = engine.roundNumber + 1;
-  seal(P.K);
-  otoya.onStrikeLanded(engine, P.K, P.D);
-  assert.ok(!(P.D.statuses.hbleed > 0) && !(P.D.statuses.bleed > 0), 'ไม่ติดเลือดไหล');
-  engine.setRoundNumber(4);
-  P.K.otoya.ultUntil = engine.roundNumber + 1;
-  assert.equal(engine.isNightRound(engine.worldRound), true);
-  assert.equal(otoya.adjustIncomingDamage(engine, P.K, 2), 2);
-  unseal(P.K);
-  assert.equal(otoya.adjustIncomingDamage(engine, P.K, 2), 1);
-  otoya.onStrikeLanded(engine, P.K, P.D);
-  assert.ok(Object.keys(P.D.statuses).length > 0, 'ไม่ติด = เป้าติดเลือดไหล');
-
-  P.K.hp = 1;
-  seal(P.K);
-  otoya.applyInstantSkill(engine, P.K, 'basic', [], {});
-  assert.equal(P.K.alive, false, 'หลุมพรางเสียพลังชีวิตจนตาย');
-});
-
-// ---------- กิลกาเมช (Fake) — ราชาที่แท้จริง / Gate of Babylon ----------
-test('กิลกาเมช: ติดลบสกิลติดตัว = เพดานเหรียญ/กระเป๋าปกติ · ซื้อระยะไกลไม่ได้ · ไม่สั่งรีสต็อก', () => {
-  const P = setup([['G', 'gilgamesh_fake', 4, 7]]);
-  let restocks = 0;
-  const realRestock = engine.restockShops;
-  engine.restockShops = () => { restocks++; return true; };
-  try {
-    P.G.gil.restockRound = 1;
-    engine.setRoundNumber(3);
-    seal(P.G);
-    assert.equal(gil.goldCap(P.G), null);
-    assert.equal(gil.bagSlots(P.G), null);
-    assert.equal(gil.remoteShop(P.G), false);
-    gil.onRoundStartTick(engine, P.G);
-    assert.equal(restocks, 0);
-    unseal(P.G);
-    assert.equal(gil.goldCap(P.G), gil.GOLD_CAP);
-    assert.equal(gil.bagSlots(P.G), gil.BAG);
-    assert.equal(gil.remoteShop(P.G), true);
-    gil.onRoundStartTick(engine, P.G);
-    assert.equal(restocks, 1);
-  } finally { engine.restockShops = realRestock; }
 });
 
 // ---------- เฟรดดี้ — ปี 1987 / ร้านพิซซ่ายามค่ำคืน ----------

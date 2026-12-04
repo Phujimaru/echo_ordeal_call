@@ -3,27 +3,21 @@
 //  ตัวใหญ่ (ขยายร่าง) · ศพ · drawAnyUnit · เอฟเฟกต์ขยายร่าง · สถานะวาดหมากของเฟรม UNIT_FRAME (drawFrame ตั้ง)
 // ============================================================
 import { F_TH, F_UI, P, depthOf, gEllipse, hexA, hexPath, normColor, pitchOf, rgbOf, shadeHex, viewAxes } from "./boardGeo";
-import { kiraAuraBack, kiraAuraFront } from "./kiraFx";
-import { OT_RIDE_Z, otRides, otTruck, otUnitBack } from "./optimusFx";
 import { drawStandee, hasStandee } from "./freddyFx";
 import { drawMasterUnit } from "./masterFx";
 import { dioUnitBack } from "./dioFx";
 import { vergilUnitBack } from "./vergilFx";
 import { gioUnitBack, gioUnitFront } from "./giornoFx";
-import { arjUnitBack } from "./arjunaBoardFx";
 import { GYRO_RIDE_Z, gyroHorse, gyroUnitBack, gyroUnitFront } from "./gyroFx";
 import { DIEGO_RIDE_Z, diegoHorse, diegoUnitBack, diegoUnitFront } from "./diegoFx";
 import { VESPER_RIDE_Z, oberonVesper } from "./oberonFx";
-import { drawBloodCorpse } from "./ryougiFx";
 import { faizGhosts, faizTrailClear } from "./faizFx";
 import { midoriyaAuraBack, midoriyaAuraFront } from "./midoriyaFx";
 import { joshuaAuraBack, joshuaAuraFront, drawPhoenixBird } from "./joshuaFx";
-import { aizenAuraBack } from "./aizenFx";
 import { ophyUnitFront } from "./ophyFx";
 import { naruUnitFront } from "./naruhodoFx";
 import { dinoAuraBack, dinoAuraFront, drawDinoStandee, isDinoStandee } from "./dinoFx";
 import { kazumaKingAuraBack, kazumaKingAuraFront } from "./kazumaFx";
-import { otoUnitBack, otoUnitFront } from "./otoyaFx";
 import { elemUnitBack, elemUnitFront } from "./elementFx";
 import { REDUCED } from "./boardCamera";
 
@@ -261,11 +255,7 @@ function drawRider(g, rider, hx, hy, R, alpha = 1) {
   g.restore();
 }
 function drawUnit(g, u, now, boxes) {
-  // ออร่าควันดำแดงของกิระ (kiraFx.js): พื้น + ควันด้านหลังก่อนตัว · ควันด้านหน้า + ประกายไฟหลังตัว (ท้ายฟังก์ชัน)
-  const auraAt = u.aura === "kira" ? [u.rx + 0.5 + (u.ox || 0), u.ry + 0.5 + (u.oy || 0), u.alpha == null ? 1 : u.alpha] : null;
-  if (auraAt) kiraAuraBack(g, auraAt[0], auraAt[1], now, u.lowQ, auraAt[2]);
   if (u.dino) dinoAuraBack(g, u.rx + 0.5 + (u.ox || 0), u.ry + 0.5 + (u.oy || 0), now, u.lowQ, u.alpha == null ? 1 : u.alpha, u.dino); // ดิเอโก้ อสูรกายดึกดำบรรพ์: เงาหาง/ไอรอบเท้า
-  if (u.aura === "aizenOrb") { const n = Math.max(1, u.size || 1); aizenAuraBack(g, u.rx + n / 2 + (u.ox || 0), u.ry + n / 2 + (u.oy || 0), n, u.aizenEl, now, u.lowQ, u.alpha == null ? 1 : u.alpha); } // ไอเซ็น ร่างออร์บ ดาร์ก
   if (u.aura === "joshuaPhoenix") joshuaAuraBack(g, u.rx + 0.5 + (u.ox || 0), u.ry + 0.5 + (u.oy || 0), now, u.lowQ, u.alpha == null ? 1 : u.alpha); // โจชัว ร่างนกเพลิง
   if (u.aura === "midoriyaCowl") midoriyaAuraBack(g, u.rx + 0.5 + (u.ox || 0), u.ry + 0.5 + (u.oy || 0), now, u.lowQ, u.alpha == null ? 1 : u.alpha); // มิโดริยะ Full Cowl
   if (u.aura === "kazumaKing") kazumaKingAuraBack(g, u.rx + 0.5 + (u.ox || 0), u.ry + 0.5 + (u.oy || 0), now, u.lowQ, u.alpha == null ? 1 : u.alpha);
@@ -283,15 +273,11 @@ function drawUnit(g, u, now, boxes) {
   if (u.gyro) gyroUnitBack(g, u, now, wx, wy);
   // ดิเอโก้ (diegoFx.js): ฝุ่นกีบซิลเวอร์ บูลเล็ต
   if (u.diego) diegoUnitBack(g, u, now, wx, wy);
-  // รถบรรทุกเก่า / ออพติมัส ไพร์ม (optimusFx.js): วงโล่ผู้พิทักษ์
-  if (u.truck) otUnitBack(g, u, now, wx, wy);
   // โจรุโน่ (giornoFx.js): ต้นไม้ใต้หมาก (ลอย) · วงเต่าทอง (ต้นตอแห่งชีวิต) · ออร่าทอง (Muda) · วงวนตาย · แสงรอผลธนู · เปลวทอง Requiem — ต้นไม้/วนตาย ใครก็ติดได้
   if (u.giorno) gioUnitBack(g, u, now, wx, wy);
   if (u.elem) elemUnitBack(g, u, now, wx, wy); // คราบธาตุ (elementFx.js · GRID_PLAN §8.7): วงแสงใต้ฐาน + อนุภาคตามธาตุ
-  if (u.otoya) otoUnitBack(g, u, now, wx, wy); // คุเรไน (otoyaFx.js): ออร่า Dark Kiva · ตรา Kiva (หลุมพราง) · โซ่แดง (Wake Up 2) · วงทอง (เป้าดนตรี)
   if (u.dio) dioUnitBack(g, u, now, wx, wy); // ดิโอ (dioFx.js): ออร่าทองตอนหยุดเวลา · ออร่าแดงตอน BloodStack 6 ขึ้นไป
   if (u.vg) vergilUnitBack(g, u, now, wx, wy); // เวอจิล (vergilFx.js): วงแสงใต้ตัวตอนลอย · ออร่าม่วง Doppelganger
-  if (u.arjuna) arjUnitBack(g, u, now, wx, wy); // อรชุน (arjunaBoardFx.js): จุติ = ตะเกียงข้างหมาก · ขจัด = ดาวเคราะห์โคจร
   // อินุอิ Exceed Charge: วงแดง Photon Blood รอบฐาน · Start Up: ภาพค้างไล่ตามตอนเคลื่อนไหว
   if (u.aura === "faizExceed") {
     const p = (now / 700) % 1;
@@ -336,9 +322,8 @@ function drawUnit(g, u, now, boxes) {
   // สนาม Eos มองจากด้านบน: หกเหลี่ยมวางตรงกลางช่องของตัวเอง (ไม่ลอยขึ้นไปทับช่องข้างบน — ผู้ใช้แจ้ง 2026-11-09)
   // นั่งในรถ (สนาม Eos — ผู้ใช้สั่ง 2026-11-09 "ให้เป็น 1 เดียวกับรถ ไม่ต้องมีขาหมาก"): รูปอยู่ระดับห้องโดยสาร ไม่ลอย
   let hy = (UNIT_FRAME.uiPiece && pitchOf() >= 80 ? by : u.inCar ? by - s * 0.5 * K : by - s * 0.66 * K) + (u.isActor ? Math.sin(now / 280) * s * 0.04 : 0) - (u.hz || 0) * s * 0.85;
-  // ร่างรถ (รถบรรทุกเก่า / รถบรรทุก): รถทั้งคัน ไม่มีคนขี่ — ไม่มีเสา/หกเหลี่ยม เหลือหลอดพลังเหนือรถ · กล่องคลิกเท่ารูปรถ
-  //  เฟรดดี้ ฟาซแบร์ (freddyFx.js): ภาพตัวเต็มแทนหมาก — ไม่มีเสา/หกเหลี่ยม เหมือนร่างรถ
-  const tb = otRides(u) ? otTruck(g, u, now, wx, wy, (u.hz || 0) - OT_RIDE_Z) : hasStandee(u) ? (u.jbird ? drawPhoenixBird(g, u, now, wx, wy, u.hz || 0) : u.master ? drawMasterUnit(g, u, now, wx, wy, u.hz || 0) : isDinoStandee(u) ? drawDinoStandee(g, u, now, wx, wy, u.hz || 0) : drawStandee(g, u, now, wx, wy, u.hz || 0)) : null;
+  //  ภาพตัวเต็มแทนหมาก (เฟรดดี้ ฟาซแบร์ freddyFx.js ฯลฯ) — ไม่มีเสา/หกเหลี่ยม เหลือหลอดพลังเหนือรูป
+  const tb = hasStandee(u) ? (u.jbird ? drawPhoenixBird(g, u, now, wx, wy, u.hz || 0) : u.master ? drawMasterUnit(g, u, now, wx, wy, u.hz || 0) : isDinoStandee(u) ? drawDinoStandee(g, u, now, wx, wy, u.hz || 0) : drawStandee(g, u, now, wx, wy, u.hz || 0)) : null;
   if (tb) hy = tb.top - vitalHeight(u, UNIT_FRAME.uiK) - 4 * UNIT_FRAME.uiK - hexR * 0.87 - 4 * UNIT_FRAME.uiK;
   // ไม่มีเสา/ลำแสงต่อลงฐาน (ผู้ใช้ 2026-12-03) — รูปลอยเหนือฐานหิน
   if (u.isActor && !tb) {
@@ -366,7 +351,6 @@ function drawUnit(g, u, now, boxes) {
   // ชุ่มน้ำมัน (หยดอำพันไหล) / ติดตาข่าย (ลวดรัดตัว) — ใครก็ติดได้
   if (u.dstat) diegoUnitFront(g, u, now, wx, wy, bx, hy, hexR);
   if (u.elem && !tb) elemUnitFront(g, u, bx, hy, hexR); // ป้ายไอคอนคราบธาตุมุมขวาบนของหมาก
-  if (u.otoya) otoUnitFront(g, u, now, wx, wy); // ค้างคาวโคจร · ไวโอลินเหนือหัว · โน้ตวนรอบเป้า
   if (u.giorno) gioUnitFront(g, u, now, wx, wy); // เปลวทอง Requiem ครึ่งหน้า · ธนูปักตัว (รอผลธนู)
   if (u.ophy) ophyUnitFront(g, u, now, bx, hy, hexR); // Ophy: ยา 4 ขวดถัดไปเหนือหัว · Lock in · calculated (ophyFx.js)
   if (u.naru && !tb) naruUnitFront(g, u, now, bx, hy, hexR); // นารุโฮโดะ (naruhodoFx.js): แว่นขยาย (กำลังถูกสืบสวน — เห็นเฉพาะคนสืบ) · มือชี้แดง (ถูกคัดค้าน)
@@ -406,7 +390,6 @@ function drawUnit(g, u, now, boxes) {
   }
   if (u.reticle) { if (tb) drawReticle(g, tb.cx, (tb.top + tb.bottom) / 2, (tb.bottom - tb.top) * 0.5, u.reticle, now, u.hpTone === "ally"); else drawReticle(g, bx, hy, hexR, u.reticle, now, u.hpTone === "ally"); }
   g.restore();
-  if (auraAt) kiraAuraFront(g, auraAt[0], auraAt[1], now, u.lowQ, auraAt[2]);
   if (u.dino || u.dvirus || u.possessed) dinoAuraFront(g, u.rx + 0.5 + (u.ox || 0), u.ry + 0.5 + (u.oy || 0), now, u.lowQ, u.alpha == null ? 1 : u.alpha, u); // ไอหายใจ / สปอร์ไวรัส / ถูกควบคุมร่าง (ใครก็ติดได้)
   if (u.aura === "joshuaPhoenix") joshuaAuraFront(g, u.rx + 0.5 + (u.ox || 0), u.ry + 0.5 + (u.oy || 0), now, u.lowQ, u.alpha == null ? 1 : u.alpha);
   if (u.aura === "midoriyaCowl") midoriyaAuraFront(g, u.rx + 0.5 + (u.ox || 0), u.ry + 0.5 + (u.oy || 0), now, u.lowQ, u.alpha == null ? 1 : u.alpha);
@@ -578,7 +561,7 @@ export function drawAnyUnit(g, u, now, boxes) {
   drawAnyUnitBase(g, u, now, boxes);
 }
 function drawAnyUnitBase(g, u, now, boxes) {
-  if (u.corpse) { if (u.ryougiSlain) drawBloodCorpse(g, u, now, boxes); else drawCorpse(g, u, now, boxes); return; } // ถูกเรียวกิสังหาร = กองเลือดแทนร่าง
+  if (u.corpse) { drawCorpse(g, u, now, boxes); return; }
   const gr = u.grow, t = gr ? clamp01((now - gr.t0) / GROW_MS) : 1;
   // ตัวใหญ่ที่ไม่มีรูป 4 ทิศ (กิงกะของไรโด ฮิคารุ): หมากหกเหลี่ยมขยายครอบทั้งตัว กลางตัว · ระหว่างขยาย/หด ค่อยๆ เปลี่ยนขนาด
   if (!u.art && (u.size > 1 || (gr && gr.from > 1 && t < 0.55))) {

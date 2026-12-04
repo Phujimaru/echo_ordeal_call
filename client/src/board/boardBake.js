@@ -3,7 +3,7 @@
 //  พื้นแบบพื้นผิว (groundTexture/drawGroundWarp/prewarmGround + แคช) · วงเวทด่าน I · ป้าย/แผงร้าน
 // ============================================================
 import {
-  F_UI, P, PA, gEllipse, key, parseKey, quad, setBoardSize, setViewTurn, viewAxes, viewTurn, viewCenter, PV, setCustomProjection, customProjection,
+  F_UI, P, gEllipse, key, parseKey, quad, setBoardSize, setViewTurn, viewAxes, viewTurn, viewCenter, PV, setCustomProjection, customProjection,
   setCullView, onScreen, groundMatrix,
 } from "./boardGeo";
 import { drawGroundGL, groundGLHas, groundGLReady } from "./groundGL";
@@ -363,40 +363,4 @@ export function drawShopLabel(g, x, y, turns, w = 1, h = 1, z = 2.1, kind = "apo
   g.fillStyle = night ? "#fff3d6" : "#3a2410";
   g.fillText(text, hx + iw + 4 * k, by + bh / 2 + 1 * k);
   g.restore();
-}
-// แผงร้านค้ามายาแบบเดิม 1 ช่อง — ยังใช้ในฉากเรียวกิ (ryougiFx ctx.drawShop)
-export function drawShop(g, x, y, C, now, night) {
-  const [bx, by, s] = PA(x, y, 0.05);
-  gEllipse(g, x + 0.5, y + 0.5, 0.46, 0, 28);
-  g.fillStyle = night ? "rgba(240,200,104,.22)" : "rgba(217,169,63,.2)"; g.fill();
-  g.strokeStyle = night ? "rgba(255,225,140,.85)" : "rgba(217,169,63,.85)"; g.lineWidth = 1.5; g.stroke();
-  g.fillStyle = C.shadow; g.beginPath(); g.ellipse(bx + s * 0.05, by, s * 0.48, s * 0.15, 0, 0, 7); g.fill();
-  const w = s * 0.8, ch = s * 0.36, cTop = by - s * 0.08 - ch, aw = by - s * 1.12, ah = s * 0.26;
-  // เสา
-  g.fillStyle = "#6b4630";
-  g.fillRect(bx - w / 2, aw, s * 0.06, by - s * 0.08 - aw); g.fillRect(bx + w / 2 - s * 0.06, aw, s * 0.06, by - s * 0.08 - aw);
-  // ของบนเคาน์เตอร์ (ขวดยา)
-  const goods = ["#ef5a6a", "#7fbef5", "#c99ad6"];
-  goods.forEach((c, i) => {
-    const gx = bx - w * 0.26 + i * w * 0.26, gy = cTop - s * 0.02;
-    g.fillStyle = c; g.beginPath(); g.arc(gx, gy - s * 0.07, s * 0.07, 0, 7); g.fill();
-    g.fillStyle = "#f6f4ee"; g.fillRect(gx - s * 0.02, gy - s * 0.2, s * 0.04, s * 0.07);
-  });
-  // เคาน์เตอร์
-  g.fillStyle = night ? "#6e4a33" : "#8a5a3c"; g.fillRect(bx - w / 2, cTop, w, ch);
-  g.fillStyle = night ? "#8d6345" : "#b07a4f"; g.fillRect(bx - w / 2 - s * 0.03, cTop - s * 0.05, w + s * 0.06, s * 0.06);
-  g.fillStyle = "#d9a93f"; g.fillRect(bx - w / 2, cTop + ch * 0.45, w, s * 0.035);
-  // หลังคาผ้าลาย ม่วง/ทอง + ขอบหยัก
-  const n = 6, sw = (w + s * 0.16) / n, ax0 = bx - w / 2 - s * 0.08;
-  for (let i = 0; i < n; i++) {
-    g.fillStyle = i % 2 ? "#f0c868" : "#7b4ddb";
-    g.fillRect(ax0 + i * sw, aw - ah, sw + 0.5, ah);
-    g.beginPath(); g.arc(ax0 + i * sw + sw / 2, aw, sw / 2, 0, Math.PI); g.fill();
-  }
-  // ป้ายเหรียญลอย
-  const cy = aw - ah - s * 0.32 + Math.sin(now / 600) * s * 0.04;
-  g.fillStyle = "#e6b44c"; g.beginPath(); g.arc(bx, cy, s * 0.17, 0, 7); g.fill();
-  g.strokeStyle = "#fff1b8"; g.lineWidth = 1.5; g.stroke();
-  g.font = `700 ${Math.max(9, s * 0.2) | 0}px ${F_UI}`; g.textAlign = "center"; g.textBaseline = "middle";
-  g.fillStyle = "#7a5a1a"; g.fillText("฿", bx, cy + 1); g.textBaseline = "alphabetic";
 }

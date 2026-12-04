@@ -1,5 +1,5 @@
 // ลบสกิลติดตัว (noPassive · server/passiveSeal.js) — กลุ่ม b:
-//  เกรย์ · ไจโร · ดิเอโก้ · เฟิร์น · เซลิน · เรียวกิ
+//  ไจโร · ดิเอโก้ · เฟิร์น · เซลิน
 process.env.JOURNEY_START_SECONDS = '0';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -44,26 +44,6 @@ test.before(() => {
 });
 test.after(() => { Object.assign(engine, saved); for (const id of Object.keys(engine.players)) delete engine.players[id]; });
 test.afterEach(() => { Math.random = realRandom; engine.clearPhaseTimer(); });
-
-// ---------- เกรย์ ----------
-test('เกรย์: สัปเหร่อ — พลังโจมตีจากศพ/เก็บศพ ปิดเมื่อติด noPassive (ศพที่เก็บไว้ไม่หาย · ศพยังค้าง)', () => {
-  const P = setup([['A', 'gray', 4, 7], ['B', 'dummy', 5, 7], ['C', 'dummy', 9, 7]]);
-  const h = H('gray');
-  P.A.gray.souls = 2;
-  assert.equal(h.damageBonus(engine, P.A, P.C, {}), 2);
-  P.B.hp = 0; P.B.armor = 0;
-  engine.instantDeath(P.B);
-  assert.equal(P.B.alive, false);
-  assert.ok(engine.corpseKept(P.B));
-  assert.equal(h.canReapCorpse(engine, P.A, P.B), true);
-  seal(P.A);
-  assert.equal(h.damageBonus(engine, P.A, P.C, {}), 0);
-  assert.equal(h.canReapCorpse(engine, P.A, P.B), false);
-  assert.ok(engine.corpseKept(P.B), 'ศพยังค้างบนกระดาน');
-  assert.equal(P.A.gray.souls, 2);
-  unseal(P.A);
-  assert.equal(h.damageBonus(engine, P.A, P.C, {}), 2);
-});
 
 // ---------- ไจโร ----------
 test('ไจโร: ม้า/ทองคำ/ผลัก ปิดเมื่อติด noPassive', () => {
@@ -199,21 +179,4 @@ test('เซลิน: เวลาน้ำชา/คริในพุ่ม/�
   assert.equal(P.A.hp, 4, 'ไม่ติด: ฟื้น 1');
   assert.ok(h.afterWalk(engine, P.A, [{ x: 5, y: 7 }, { x: 6, y: 7 }]).length > 0);
   assert.equal(!!engine.board.flora['6,7'], true);
-});
-
-// ---------- เรียวกิ ----------
-test('เรียวกิ: ฟันแนว/สังหาร 5%/พลังโจมตีหลังท่าไม้ตาย ปิดเมื่อติด noPassive', () => {
-  const P = setup([['A', 'ryougi', 4, 7], ['B', 'dummy', 5, 7]]);
-  const h = H('ryougi');
-  P.A.statuses[h.BLOOM] = 2;
-  assert.equal(h.attackLane(P.A), true);
-  assert.equal(h.laneLen(P.A), 2);
-  assert.equal(h.killChance(P.A), h.KILL_CHANCE);
-  assert.equal(h.damageBonus(engine, P.A), 1);
-  seal(P.A);
-  assert.equal(h.attackLane(P.A), false);
-  assert.equal(h.laneLen(P.A), 0);
-  assert.equal(h.killChance(P.A), 0);
-  assert.equal(h.damageBonus(engine, P.A), 0);
-  assert.equal(P.A.statuses[h.BLOOM], 2, 'สถานะที่ติดไปแล้วไม่หาย');
 });

@@ -545,7 +545,7 @@ module.exports = {
     return { music: MUSIC, at: p.vergil.musicAt || 0 };
   },
 
-  // ผลค้างที่ตัดได้ (รากฐานจิตของเรียวกิ / Echo คืนร่าง)
+  // ผลค้างที่ตัดได้ (server/sever.js — Echo คืนร่าง)
   severables(engine, p) {
     if (!isMe(p) || !doppelOn(engine, p)) return [];
     return [{

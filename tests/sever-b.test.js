@@ -1,5 +1,5 @@
-// ตัดผลสกิลที่ทำงานอยู่ (server/sever.js — รากฐานจิตของเรียวกิ · GRID_PLAN §7.17) — ฮุค severables ชุด B:
-//  เกรย์ · ไจโร · ดิเอโก้ · เฟิร์น · เซลิน
+// ตัดผลสกิลที่ทำงานอยู่ (server/sever.js — ระบบกลาง · GRID_PLAN §7.17) — ฮุค severables ชุด B:
+//  ไจโร · ดิเอโก้ · เฟิร์น · เซลิน
 //  เปิดผล → latest คืนอันนั้น → cut ปิดผลแบบหมดเวลาเอง (คูลดาวน์ตามปกติ) · ไม่มีอะไรทำงาน = null
 process.env.JOURNEY_START_SECONDS = '0';
 const test = require('node:test');
@@ -32,7 +32,7 @@ function setup(list) {
   }
   return engine.players;
 }
-// ตัวจับเวลาของเฟส = เก็บ callback แล้วเรียกเองจนฉากจบ (แบบ tests/characters/ryougi.test.js)
+// ตัวจับเวลาของเฟส = เก็บ callback แล้วเรียกเองจนฉากจบ 
 function drain(fn, max = 20) {
   const orig = timers.startPhaseTimer;
   const fires = [];
@@ -75,33 +75,13 @@ test.afterEach(() => {
 });
 
 test('ไม่มีผลสกิลทำงาน = null ทุกตัว (ฮุคถามได้กับทุกคน · คนอื่น = [])', () => {
-  const ids = ['gray', 'gyro_zeppeli', 'diego_alt', 'fern', 'celine'];
+  const ids = ['gyro_zeppeli', 'diego_alt', 'fern', 'celine'];
   const P = setup(ids.map((ch, i) => [`p${i}`, ch, (i % 4) * 3 + 1, 7 + Math.floor(i / 4)]));
   for (const p of Object.values(P)) {
     assert.equal(engine.sever.latest(engine, p), null, p.characterId);
     assert.equal(engine.sever.cut(engine, p), null, p.characterId);
   }
   for (const ch of ids) assert.deepEqual(CH[ch].severables(engine, P.p0.characterId === ch ? P.p1 : P.p0), [], `${ch} กับคนอื่น`);
-});
-
-test('เกรย์: จงบ้าคลั่ง + รองโกมิเนียตที่ชาร์จ · ตัดชาร์จ = สลาย ไม่ยิง คูลดาวน์นับจากเทิร์นนี้ · แล้วตัดจงบ้าคลั่ง', () => {
-  const P = setup([['G', 'gray', 2, 7], ['B', 'dummy', 9, 7]]);
-  const G = P.G, s = G.gray, r = engine.roundNumber;
-  apply(G, 'secondary');
-  assert.equal(latestKey(G), 'frenzy');
-  apply(G, 'ultimate', [], { dir: 'right' });
-  assert.ok(s.charge);
-  assert.deepEqual(engine.sever.cut(engine, G), { key: 'charge', label: 'รองโกมิเนียต' });
-  assert.equal(s.charge, null);
-  assert.equal(s.ultReady, r + CH.gray.ULT_CD);
-  assert.equal(CH.gray.skillMusic(engine, G), null);
-  assert.equal(CH.gray.mov(G), null, 'เดินได้อีก');
-  assert.equal(CH.gray.grayState(engine, G).charge, null, 'แนวลำแสงหาย');
-  assert.deepEqual(engine.sever.cut(engine, G), { key: 'frenzy', label: 'จงบ้าคลั่ง' });
-  assert.equal(s.frenzy, 0);
-  assert.equal(CH.gray.critPct(G), 0);
-  assert.equal(s.graveReady, r + CH.gray.GRAVE_CD, 'คูลดาวน์ Grave นับจากตอนกดอยู่แล้ว');
-  assert.equal(engine.sever.latest(engine, G), null);
 });
 
 test('ไจโร: การหมุนที่สมบูรณ์แบบที่เสริมค้าง → ตัด = เสริมหมด (คูลดาวน์นับจากตอนกด)', () => {
@@ -116,34 +96,8 @@ test('ไจโร: การหมุนที่สมบูรณ์แบบ
   assert.equal(engine.sever.latest(engine, J), null);
 });
 
-test('ดิเอโก้: เดอะเวิลด์ที่ตั้งรับ → ตีของเรียวกิที่มีรากฐานจิต = ตัดก่อนดาเมจ · ไม่หยุดเวลา · ดาเมจลงตามปกติ', () => {
-  const P = setup([['D', 'diego_alt', 3, 8], ['R', 'ryougi', 2, 8]]);
-  const D = P.D, s = D.diego;
-  s.cunning = 6; s.mounted = false; // ไม่มีม้ารับดาเมจ
-  engine.setActor('D');
-  engine.useSkill('D', 'ultimate', []);
-  match.skillBeats = [];
-  assert.ok(CH.diego_alt.counterArmed(engine, D));
-  assert.equal(latestKey(D), 'world');
-  engine.setActor('R');
-  P.R.statuses.ryougiMind = 3;
-  const before = vit(D);
-  drain(() => engine.attackTarget('R', 'D'));
-  assert.equal(s.armedRound, 0, 'ตั้งรับถูกตัด');
-  assert.ok(!CH.diego_alt.counterArmed(engine, D));
-  assert.ok(!s.stopping, 'ไม่เข้าตาหยุดเวลา');
-  assert.ok(!(match.extraTurns || []).length, 'ไม่มีตาพิเศษค้าง');
-  assert.ok(!match.timeFreeze);
-  assert.ok(vit(D) < before, 'ดาเมจของการตีครั้งนั้นลงจริง');
-  assert.ok(calls.fx.some((f) => f.event === 'ryougiFx' && f.payload.kind === 'sever' && f.payload.severed === 'เดอะเวิลด์'));
-  assert.equal(s.worldReady, engine.roundNumber + CH.diego_alt.WORLD.cd, 'คูลดาวน์นับจากตอนกด');
-  // จบเทิร์น: ไม่โดนตีแต่ถูกตัดแล้ว = ไม่มีตาหยุดเวลาต้นเทิร์นหน้า
-  CH.diego_alt.onEndTurn(engine);
-  assert.equal(s.pendingNormal, false);
-});
-
-test('ดิเอโก้: ไม่มีรากฐานจิต = เดอะเวิลด์ทำงานตามเดิม (ตัดการตี → ตาหยุดเวลา)', () => {
-  const P = setup([['D', 'diego_alt', 3, 8], ['R', 'ryougi', 2, 8]]);
+test('ดิเอโก้: เดอะเวิลด์ทำงานตามเดิม (ตัดการตี → ตาหยุดเวลา)', () => {
+  const P = setup([['D', 'diego_alt', 3, 8], ['R', 'dummy', 2, 8]]);
   const D = P.D, s = D.diego;
   s.cunning = 6; s.mounted = false;
   engine.setActor('D');
@@ -153,14 +107,14 @@ test('ดิเอโก้: ไม่มีรากฐานจิต = เด
   const before = vit(D);
   try {
     drain(() => engine.attackTarget('R', 'D'));
-    assert.equal(vit(D), before, 'ไม่มีรากฐานจิต = การตีถูกตัด');
+    assert.equal(vit(D), before, 'การตีถูกตัด');
     assert.equal(engine.actorId, 'D', 'ตาหยุดเวลาแทรก');
     assert.ok(D.diego.stopping, 'ย้อนสถานะแล้ว (p.diego เป็นอ็อบเจกต์ใหม่) · เข้าตาหยุดเวลา');
   } finally { match.timeFreeze = null; match.extraTurns = []; D.diego.stopping = false; }
 });
 
 test('ดิเอโก้: ตาหยุดเวลาที่รอต้นเทิร์นหน้า (ไม่โดนตี) ก็ตัดได้', () => {
-  const P = setup([['D', 'diego_alt', 3, 8], ['R', 'ryougi', 2, 8]]);
+  const P = setup([['D', 'diego_alt', 3, 8], ['R', 'dummy', 2, 8]]);
   const D = P.D, s = D.diego;
   s.pendingNormal = true; s.worldSever = engine.severStamp();
   assert.equal(latestKey(D), 'worldNext');

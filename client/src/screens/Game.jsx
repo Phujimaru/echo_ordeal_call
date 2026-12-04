@@ -54,13 +54,10 @@ import DiaryBook, { DiaryCenter } from "./hud/DiaryBook";
 import { BladeRouzerSlot, EvolutionScene, BladeRouzerPanel } from "./hud/BladeRouzer";
 import ChaikaCrate, { ChaikaCoffinSlot } from "./hud/ChaikaCrate";
 import FaizPhone, { AxelClock } from "./hud/FaizPhone";
-import BakeMagnum from "./hud/BakeMagnum";
 import { rosterOf, rosterAlive, sameSide, sideAlive, unitsOfSide } from "../duo";
 import { requestAttention } from "../attention";
 import { clickSound, uiSound, playSfx, stopSfx, sfxPlayId, suspendMusic, startLoopSfx, stopLoopSfx, pauseLoopSfx, resumeLoopSfx } from "../audio";
 import BoardStage from "../board/BoardStage";
-import ArjunaUlt from "../board/ArjunaUlt";
-import { preloadArjunaUlt } from "../board/arjunaFx";
 import * as Rules from "../board/boardRules";
 import { P_DISPLAY, teamAccent, COOP_ONE_TEAM, useViewport, isTargetable, resolveAttackPick, rankTiers, useCardFlights } from "./game/gameHelpers";
 import { statusEntries, forecastStatusItems } from "./game/statusData";
@@ -136,13 +133,6 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
   const phase = state.gameState;
   // ช่วงจั่วไพ่เริ่ม: หน้าต่างไม่ได้โฟกัส = ไอคอนแถบงานกระพริบ (attention.js)
   useEffect(() => { if (phase === "PLAYING") requestAttention(); }, [phase]);
-  // อรชุน: ฉาก Mahapralaya (ArjunaUlt.jsx) · โหลดวีดีโอ/รูปหมากล่วงหน้าเมื่อมีอรชุนในเกม
-  const arjunaRun = state.arjunaUlt ? {
-    seq: state.arjunaUlt.seq, hits: state.arjunaUlt.hits, recall: state.arjunaUlt.recall || null,
-    targets: (state.arjunaUlt.targets || []).slice(0, 6).map((id) => { const u = state.players.find((q) => q.id === id); return { id, img: u && !u.masked ? u.img : null, color: u ? u.color : null }; }),
-  } : null;
-  const arjunaInGame = state.players.some((q) => q.character && q.character.id === "arjuna");
-  useEffect(() => { if (arjunaInGame) preloadArjunaUlt(state.players.map((q) => ({ img: q.img }))); }, [arjunaInGame]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---------- ตัวขับคิวฉากประกาศ ----------
   //  ฉากถัดไปเริ่มนับเวลาก็ต่อเมื่อฉากก่อนหน้าเล่นจบแล้วเท่านั้น
@@ -256,7 +246,7 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
   const nearShops = me?.pos ? shopList.filter((sh) => Rules.nearShop(boxOfP(me), sh) || (sh.kind === "nautilus" && state.fodlan?.board?.ship?.driver === me.id)) : []; // Nautilus: คนขับยืนบนเรือ = ติดร้านเรือ
   const bagFull = (me?.inventory || []).filter((it) => it && it.type !== "kebread").length >= (me?.bagSlots || state.bagSlots || 5);
   const openShop = shopId ? shopList.find((sh) => sh.id === shopId) || null : null; // ข้อมูลสดของร้านที่เปิดอยู่ (ร้านหายไป = ปิดเอง)
-  // Gate of Babylon (me.remoteShop — กิลกาเมช): ซื้อจากร้านไหนก็ได้บนแผนที่ ไม่ต้องยืนติด
+  // me.remoteShop (ฮุค remoteShop — จุดเสียบกลาง): ซื้อจากร้านไหนก็ได้บนแผนที่ ไม่ต้องยืนติด
   const shopBlock = !myTurn || canto ? "ไม่ใช่ตาของคุณ" : !openShop || (!nearShops.includes(openShop) && !me?.remoteShop) ? "ต้องอยู่ติดร้าน" : bagFull ? "กระเป๋าเต็ม" : null;
   const viewShop = (sh) => { if (!sh) return; clickSound(); socket.emit("viewShop", { shopId: sh.id }); setShopId(sh.id); };
   // ป้ายระยะบนปุ่มสกิล (GRID_PLAN §7.2)
@@ -447,13 +437,11 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
   // ฉากใส่การ์ด Evolution (Rouze Absorber) · หมดตา/เข้าร่างแล้ว = ปิด
   const [kzEvolve, setKzEvolve] = useState(false);
   const [phoneOpen, setPhoneOpen] = useState(false); // อินุอิ: Faiz Phone กางอยู่
-  const [bakeOpen, setBakeOpen] = useState(false); // เค็นโซ ซุกะ: ปืน Bake Magnum กางอยู่ (hud/BakeMagnum.jsx)
   const [ophyOpen, setOphyOpen] = useState(false); // Ophy: กระเป๋าวิเศษกางอยู่ (hud/OphyPocket.jsx) · เปิดดูได้ทุกช่วง (ปรุง/เรียงเฉพาะตาตัวเอง)
   if (ophyOpen && (!me?.ophy?.call || !me.alive)) setOphyOpen(false);
   // Ophy calculated: โหมดยิงต่อเนื่อง — กดยิงยาครั้งเดียว แล้วเลือกช่องต่อได้เรื่อยๆ จนกดอีกที (พัก) / ยิงไม่ได้ / หมดตา
   const [ophyAuto, setOphyAuto] = useState(false);
   if (phoneOpen && (!myTurn || canto || !me?.inui?.opened)) setPhoneOpen(false);
-  if (bakeOpen && (!myTurn || canto || !me?.kenzo)) setBakeOpen(false);
   if (kzEvolve && (!myTurn || canto || !me?.kazuma?.canEvolve)) setKzEvolve(false);
   if (choiceOpen && (!myTurn || (canto && !cantoTier(choiceOpen.tier)) || choiceOpen.unit !== me?.id || !ch?.[choiceOpen.tier]?.choices)) setChoiceOpen(null);
   // ตัวเลือกที่ไม่กินโควตา 1 สกิล/เทิร์น (server: ราคา 0 = สลับอาวุธ/ดาบเขม่า) — choice.free ทับได้ถ้า server ส่งมา
@@ -508,8 +496,6 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
   const requestSkillUse = (tier, skillData, label, useCost) => {
     // อินุอิ ทาคุมิ: Faiz Phone แผงกดรหัส (เปิดกระเป๋าแล้ว)
     if (me?.inui?.opened && tier === "basic" && vp.w >= 768) { clickSound(); setPhoneOpen(true); return; }
-    // เค็นโซ ซุกะ: ปืน Bake Magnum (แปลงร่าง/คืนร่าง ด้วยการเล่นปืนจริง)
-    if (me?.kenzo && tier === "basic" && vp.w >= 768) { setBakeOpen(true); return; }
     // เคนซากิ คาซุมะ: เปิดแผงการ์ด Blay Rouzer — เสียงเปิดแผงทุกครั้ง (เฉพาะคนกด · ผู้ใช้สั่ง 2026-10-25)
     if (me?.kazuma && tier === "secondary" && vp.w >= 768) { playSfx("kazuma_open"); setKzOpen(true); return; }
     // ไจกะ: ร่ายเวทย์ / ลังเพลิง = เปิดแผงโลงศพบรรจุกระสุน (กดกระสุน = บรรจุ · กดช่องว่าง = สร้าง)
@@ -1257,9 +1243,6 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
       {phoneOpen && me?.inui && (
         <FaizPhone inui={me.inui} points={me.skillPoints || 0} skillUsed={!!me.skillUsed} onClose={() => setPhoneOpen(false)} onDial={(form) => emitSkill({ tier: "basic", form })} />
       )}
-      {bakeOpen && me?.kenzo && (
-        <BakeMagnum kenzo={me.kenzo} onClose={() => setBakeOpen(false)} onFire={(form) => emitSkill({ tier: "basic", form })} />
-      )}
       {kzEvolve && me?.kazuma && (
         <EvolutionScene onClose={() => setKzEvolve(false)} onDone={() => emitSkill({ tier: "basic", form: "evolution" })} />
       )}
@@ -1317,8 +1300,6 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
       {vp.w >= 768 && <VergilCombo v={me?.vergil || null} live={myTurn && phase === "ACTION"} />}
       {/* อาร์มสตรอง: กดรัวซ้อนบนคลิป (state.armQte — characters/armstrong.js) */}
       <ArmstrongMash qte={state.armQte || null} players={state.players} myIds={[state.youId, state.controlId].filter(Boolean)} onMash={mashArm} />
-      {/* อรชุน: ฉาก Mahapralaya 17.4 วิ (state.arjunaUlt) · server พักตาเดินให้จนจบฉาก */}
-      <ArjunaUlt run={arjunaRun} lowQ={lowQ} />
     </div>
   );
 }

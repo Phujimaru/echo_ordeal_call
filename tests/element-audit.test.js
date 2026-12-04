@@ -44,8 +44,6 @@ test('ตีปกติที่มีธาตุตามร่าง/อา�
     ['celine', (p) => { p.celine.weapon = 'thunder'; }, 'bolt'],
     ['kensaki_kazuma', (p) => { p.kazuma.blade = true; p.kazuma.armed = { kind: 'cards', cards: { blizzard: 1 }, round: engine.roundNumber, at: 1 }; }, 'ice'],
     ['kensaki_kazuma', (p) => { p.kazuma.blade = true; p.kazuma.armed = { kind: 'blast', cards: {}, round: engine.roundNumber, at: 1 }; }, 'bolt'],
-    ['kenzo_suga', () => {}, 'dark'], // ตีปกติมืดทั้งสองร่าง (GRID_PLAN §7.45)
-    ['kenzo_suga', (p) => { p.kenzo.rider = true; }, 'dark'],
     ['oberon_vortigern', () => {}, 'poison'], // ตีปกติพิษ (GRID_PLAN §7.46)
     ['chaika', () => {}, null], // ไจกะ: ยิงธรรมดาไม่มีธาตุ (GRID_PLAN §7.48)
     ['chaika', (p) => { p.chaika.loaded = { k: 'ripper', at: 1 }; }, 'dark'], // กระสุนเวทย์ตามแบบ
@@ -88,9 +86,9 @@ test('เอมิลิโกะ: แจกันใส่น้ำ = น้ำ
 });
 
 test('ตัวละครที่ตารางบอกว่าปกติทั้งตัว: ตีปกติไม่มีธาตุ', () => {
-  const plain = ['muimi', 'oberon_summer', 'kira', 'gyro_zeppeli', 'dio_brando', 'fern', 'ryougi',
-    'old_truck', 'giorno_giovanna', 'kurenai_otoya', 'freddy_fazbear', 'gray', 'arjuna',
-    'inui_takumi', 'trafalgar_law', 'diego_alt', 'gilgamesh_fake',
+  const plain = ['muimi', 'oberon_summer', 'gyro_zeppeli', 'dio_brando', 'fern',
+    'giorno_giovanna', 'freddy_fazbear',
+    'inui_takumi', 'trafalgar_law', 'diego_alt',
     'foxy', 'naruhodo_ryuichi'];
   for (const ch of plain) {
     if (!CHAR_BY_ID[ch]) continue;
@@ -101,8 +99,8 @@ test('ตัวละครที่ตารางบอกว่าปกต�
 
 test('ทุกตัวละครที่เล่นได้อยู่ในตาราง (ไม่มีตัวที่ตกหล่น)', () => {
   const covered = new Set(['ice_spike', 'sora_otosumi', 'kate', 'emiliko', 'celine', 'diego_alt', 'kensaki_kazuma', 'trafalgar_law',
-    'gilgamesh_fake', 'roland', 'echo', 'muimi', 'oberon_summer', 'kira', 'gyro_zeppeli', 'dio_brando',
-    'fern', 'ryougi', 'old_truck', 'giorno_giovanna', 'kurenai_otoya', 'freddy_fazbear', 'gray', 'arjuna',
+    'roland', 'echo', 'muimi', 'oberon_summer', 'gyro_zeppeli', 'dio_brando',
+    'fern', 'giorno_giovanna', 'freddy_fazbear',
     'inui_takumi',
     'master', // Master: ตี/สกิลเฟส 1 พิษ · เฟส 2 แสง · Knockdown ลม→แสง · Smite สายฟ้า→มืด — tests/characters/master.test.js
     'diego_dino', // ดิเอโก้ อสูรกายดึกดำบรรพ์: ตีปกติพิษ (ลบสกิลติดตัว = ปกติ) · ร่างไดโนเสาร์ทุกสกิล + ฉันจะฆ่าแก พิษ — tests/characters/diego_dino.test.js
@@ -111,9 +109,7 @@ test('ทุกตัวละครที่เล่นได้อยู่�
     'vergil', // เวอจิล: ตีปกติ + ทุกสกิลลม · Judgment Cut End ไฟฟ้า — tests/characters/vergil.test.js
     'ophy', // Ophy: ธาตุมาจากน้ำยาที่ยิง/ดื่ม (💧❄️⚡☠️🔥 ตามขวด · Element.apply ตรง) · ระเบิดหม้อยา = ปกติ — tests/characters/ophy.test.js
     'joshua_rosfield', // โจชัว รอสฟิลด์: ตีปกติฟันดาบไม่มีธาตุ · เพื่อปกป้องทุกคน ไฟ · ร่างนกเพลิงติดคราบไฟต่อหลังปฏิกิริยา — tests/characters/joshua_rosfield.test.js
-    'aizen_makoto', // ไอเซ็น มาโคโตะ: ไคจู เร็ดคิง หิน / กริจิโอ โบน ไฟ / เกลบาสซ่า ลม (ตีปกติของไคจู + ตอนสิง) · ออร์บ ดาร์ก ตีปกติมืด · ตัวไอเซ็นเองปกติ — tests/characters/aizen_makoto.test.js
     'midoriya_izuku',
-    'kenzo_suga', // เค็นโซ ซุกะ: ตีปกติมืดทั้งสองร่าง (ผู้ใช้สั่ง 2026-11-24)
     'chaika', // ไจกะ ทราบัน: ยิงธรรมดาปกติ · กระสุน Ripper มืด / Blinder แสง / Boiler ไฟ→น้ำ / Slugger หิน / Commander ลม / Intruder พิษ / Locator ปกติ — tests/characters/chaika.test.js
     'oberon_vortigern', // โอเบรอน (วอร์ติเกิร์น): ตีปกติ/เคียว/ขี่ชน พิษ · Lie Like Vortigern พิษ (ผู้ใช้สเปก 2026-11-27 · GRID_PLAN §7.46)
     'bamboo_kim', // Bamboo-hatted Kim: ปกติทั้งตัว (ผู้ใช้เลือก 2026-12-03 · GRID_PLAN §7.47)

@@ -9,18 +9,13 @@ const echo = require("./echo"); // Echo — พิเศษ (ขยายร่�
 const sora_otosumi = require("./sora_otosumi"); // โซระ โอโตสุมิ — ระดับง่าย (แปลงร่าง My-Th)
 const ice_spike = require("./ice_spike"); // Ice Spike — ระดับยาก (ธารน้ำแข็ง / ไถลชน / หนามน้ำแข็ง)
 const { kate, emiliko } = require("./kate_emiliko"); // เคท & เอมิลิโกะ — ระดับยาก (ผู้เล่น 1 คนคุม 2 ตัว — server/duo.js)
-const kira = require("./kira"); // กิระ (ราชาแมลงอวกาศ) — ระดับง่าย (สวมเกราะราชัน / คลื่นความมืด / อัฐิราชา)
-const gray = require("./gray"); // เกรย์ — ระดับกลาง (คนเฝ้าสุสาน / Grave / รองโกมิเนียต ชาร์จ 2 เทิร์น / เก็บศพ)
 const gyro_zeppeli = require("./gyro_zeppeli"); // ไจโร เซปเปลี่ — ระดับยาก (ลูกเหล็ก 2 ลูก / ม้าวาลคิรี / สัดส่วนทองคำ)
 const dio_brando = require("./dio_brando"); // ดิโอ บรันโด (Stardust Crusaders) — ระดับกลาง (Time Meter / BloodStack / Za warudo / Road Roller / Last Stand)
 const diego_alt = require("./diego_alt"); // ดิเอโก้ แบรนโด (โลกคู่ขนาน) — ระดับยาก (คลังเครื่องมือ / ปืนลูกโม่ / เดอะเวิลด์ หยุดเวลา / ม้าซิลเวอร์ บูลเล็ต)
 const fern = require("./fern"); // เฟิร์น — ระดับกลาง (Zoltraak แนวตรง / Energy 10 / ครั้งที่ 6 ทะลุเกราะ + รีเซ็ทคูลดาวน์ / ท่าไม้ตายซ่อนเร้นมานา)
 const celine = require("./celine"); // องค์หญิงดอกไม้ เซลิน — พิเศษ (คฑา 4 แบบ / อาวุธ 6 แบบ / พุ่มดอกไม้ server/flora.js / ราชาดอกไม้)
-const ryougi = require("./ryougi"); // ผู้นำแห่งตระกูลเรียวกิ — มหันตภัย · unique (ฟันแนว 2 ช่อง / เนตรมณะ / ตัดผลสกิล server/sever.js / ช่องพัง terrain "chasm")
 const kensaki_kazuma = require("./kensaki_kazuma"); // เคนซากิ คาซุมะ — ยาก (ร่างมนุษย์/Blade / Blay Rouzer การ์ด 9 ใบ / Rouze ท่า Lightning)
 const trafalgar_law = require("./trafalgar_law"); // ทราฟาก้า ลอว์ — พิเศษ · unique (Room / ศัลแพทย์ 4 แบบ / Gamma Knife · Mess / Counter Shock)
-const old_truck = require("./old_truck"); // รถบรรทุกเก่า → รถบรรทุก ⇄ ออพติมัส ไพร์ม — ปานกลาง (3 ร่าง · ผู้พิทักษ์ตีสวน · คลื่นครึ่งวง)
-const arjuna = require("./arjuna"); // มหาเทพอรชุน — พิเศษ (จุติ · โบนัสตามชนิดดีบัฟ · แถบ 4 ช่องผ่าโลกทั้งแมพ)
 const roland = require("./roland"); // โรลันด์ Black Silence — ยาก · unique (การ์ดอาวุธ 9 แบบ · Emotion · Furioso)
 const giorno_giovanna = require("./giorno_giovanna"); // โจรุโน่ โจวาน่า — ปานกลาง (สะท้อน · ต้นไม้หลบ/ตรึง · Muda ฮีลแล้วสตั้น · ตีเพื่อน = ฮีล)
 const midoriya_izuku = require("./midoriya_izuku"); // มิโดริยะ อิซึคุ — กลาง (Smash 5 แบบ ไม่ใช้แต้ม ดาเมจเข้าตัวเอง · กรวย/แนว · ผลักสุดระยะ · Full Cowl · One for All เยียวยา ×2 ลม→ไฟฟ้า)
@@ -31,8 +26,6 @@ const Status = require("./_universal_status");
 // ลำดับในรายการนี้ = ลำดับที่ engine กระจายฮุคแบบ broadcast (resetCombat / onRoundStartTick / onEndTurn / onDeath — combat.broadcastHook)
 //  โอเบรอนมาก่อนมุยมิ และโซระมาก่อน Echo ตามลำดับที่ server/ เคยเรียกตรงๆ — ตัวใหม่ต่อท้ายได้เลย
 const inui_takumi = require("./inui_takumi"); // อินุอิ ทาคุมิ — ปานกลาง (Faiz Phone · Start Up)
-const gilgamesh_fake = require("./gilgamesh_fake"); // กิลกาเมช (Fake) — มหันตภัย · unique (EA · Gate of Babylon ปืนกลสมบัติ · Enuma Elish · กระเป๋า 50)
-const kurenai_otoya = require("./kurenai_otoya"); // คุเรไน โอโตยะ — ยาก (ปากหวาน / ดนตรีในหัวใจ / Dark Kiva 3 ครั้ง · หลุมพราง · Wake Up)
 const foxy = require("./foxy"); // ฟ็อกซี่ — เอาฮา (กลางวันเดิน 3 ตี 5 / กลางคืนเดิน 9 ตี 3 · ท่าพุ่ง 7×1 · แต้มสมอง — GRID_PLAN §7.37)
 const naruhodo_ryuichi = require("./naruhodo_ryuichi"); // นารุโฮโดะ ริวอิจิ — พิเศษ (หลักฐาน/ข้อแก้ตัว · ศาล server/court.js · รอเดี๋ยว!!! แทรกตา)
 const diego_dino = require("./diego_dino"); // ดิเอโก้ แบรนโด (อสูรกายดึกดำบรรพ์) — ยาก · โหมดของ diego_alt ในหน้าเลือกตัว (ไวรัสบรรพกาล / ร่างไดโนเสาร์ / ควบคุมร่าง server/possess.js)
@@ -41,9 +34,7 @@ const armstrong = require("./armstrong"); // อาร์มสตรอง — 
 const joshua_rosfield = require("./joshua_rosfield"); // โจชัว รอสฟิลด์ — Boss (เทพไฟ FFXVI · กรวยไฟ/พรของนกเพลิง/สวมร่างนกเพลิง · ลุกไหม้ = ฟื้น — GRID_PLAN §7.41)
 const ophy = require("./ophy");
 const chaika = require("./chaika"); // ไจกะ ทราบัน — กลาง (ตั้งปืนประจำตำแหน่ง · กระสุนเวทย์ 7 แบบ · ลังเพลิง · จ่ายด้วยเลือด — GRID_PLAN §7.48) // Ophy นักเล่นแร่แปรธาตุ — ยาก (กระเป๋าวิเศษ 6×3 · ปรุงยา 11 สูตร · ปืนยิงยา 3×3 · Lock in สวนกลับ · calculated — GRID_PLAN §7.43)
-const aizen_makoto = require("./aizen_makoto"); // ไอเซ็น มาโคโตะ — ระดับง่าย (อัญเชิญไคจู 3×3 AI · เข้าสิงไคจู · อุลตร้าแมนออร์บ ดาร์ก)
 const oberon_vortigern = require("./oberon_vortigern"); // โอเบรอน (วอร์ติเกิร์น) — ร่างที่สองของการ์ดโอเบรอน (Vesper · เคียวยมทูต · สนธยายามค่ำคืน สนามกลืนกิน 10×10 — GRID_PLAN §7.46)
-const kenzo_suga = require("./kenzo_suga"); // เค็นโซ ซุกะ (Kamen Rider Bake) — ง่าย (Bake Magnum แปลงร่าง/คืนร่าง · การกัดกิน — GRID_PLAN §7.45)
 const bamboo_kim = require("./bamboo_kim"); // Bamboo-hatted Kim — unique (Poise · ทอยลูกเต๋าแข่ง · ฟาดฟันลงตั้งท่า · Yield My Flesh — GRID_PLAN §7.47)
 
 const CHARACTER_MODULES = [
@@ -54,23 +45,16 @@ const CHARACTER_MODULES = [
   ice_spike,
   kate,
   emiliko,
-  kira,
-  gray,
   gyro_zeppeli,
   diego_alt,
   fern,
   celine,
-  ryougi,
   kensaki_kazuma,
   trafalgar_law,
-  old_truck,
   giorno_giovanna,
-  arjuna,
   roland,
   inui_takumi,
   dio_brando,
-  kurenai_otoya,
-  gilgamesh_fake,
   freddy_fazbear,
   midoriya_izuku,
   master,
@@ -81,8 +65,6 @@ const CHARACTER_MODULES = [
   vergil,
   joshua_rosfield,
   ophy,
-  aizen_makoto,
-  kenzo_suga,
   oberon_vortigern,
   chaika,
   bamboo_kim,
@@ -92,8 +74,6 @@ const CHAR_HOOKS = {};
 for (const mod of CHARACTER_MODULES) CHAR_HOOKS[mod.id] = mod;
 // ตัวอัญเชิญของ Master (characters/_master_summon.js) — ฮุครายตัว ไม่อยู่ใน MODULES
 CHAR_HOOKS.master_summon = require("./_master_summon");
-// ไคจูของไอเซ็น มาโคโตะ (characters/_aizen_kaiju.js) — ฮุครายตัว ไม่อยู่ใน MODULES
-CHAR_HOOKS.aizen_kaiju = require("./_aizen_kaiju");
 // รายการตามลำดับ (ไม่ enumerable — CHAR_HOOKS ยังเป็นแผนที่ id → โมดูลล้วนๆ)
 // "แม่นยำ" จากออร่า (ฮุค auraAccurate(p)) — _universal_status.accurateActive ถามทุกแหล่ง
 for (const mod of CHARACTER_MODULES) if (typeof mod.auraAccurate === "function") Status.addAccurateSource((p) => mod.auraAccurate(p));

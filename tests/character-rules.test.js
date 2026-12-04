@@ -19,8 +19,8 @@ const TIERS = ['basic', 'secondary', 'ultimate'];
 // ชนิดพื้นที่ที่ server/phases/action.js (resolveArea / areaTiles) รู้จัก
 const AREA_KINDS = new Set(['self', 'field', 'tile', 'target', 'aoe', 'line']);
 
-// ไม่ต้องมี severables: Echo ไม่มีผลค้างของตัวเอง (สวมร่างแล้วใช้ฮุคของร่างนั้น) · เรียวกิเป็นคนตัดเอง
-const NO_SEVERABLES = new Set(['echo', 'ryougi']);
+// ไม่ต้องมี severables: Echo ไม่มีผลค้างของตัวเอง (สวมร่างแล้วใช้ฮุคของร่างนั้น)
+const NO_SEVERABLES = new Set(['echo']);
 // ท่าที่ได้รับยกเว้นให้ทะลุหลบหลีก — ว่างเสมอ (ผู้ใช้ 2026-11-15: ทุกสกิลต้องหลบได้ · โดนแน่ได้ด้วยบัฟแม่นยำเท่านั้น) ห้ามเพิ่มเอง
 const DODGE_PENDING = new Set([]);
 
@@ -48,7 +48,7 @@ test('ทะเบียน: id ไม่ซ้ำ · ทุกตัวมี�
   const ids = CHARACTERS.map((c) => c.id);
   assert.equal(new Set(ids).size, ids.length, 'id ซ้ำ');
   for (const id of ids) assert.ok(HOOKS[id], `${id} ไม่มีโมดูลใน characters/index.js`);
-  for (const id of Object.keys(HOOKS)) if (id !== 'master_summon' && id !== 'aizen_kaiju') assert.ok(ids.includes(id), `ฮุค ${id} ไม่มีใน characters.js`);
+  for (const id of Object.keys(HOOKS)) if (id !== 'master_summon') assert.ok(ids.includes(id), `ฮุค ${id} ไม่มีใน characters.js`);
 });
 
 for (const c of playable) {

@@ -55,10 +55,6 @@ const RebirthPreview = import.meta.env.DEV && hudQ.has("rebirth")
   ? React.lazy(() => import("./oc/intro/EchoRebirthPreview.jsx"))
   : null;
 
-// ?arjuna=0..12 = หน้าดูฉากท่าไม้ตาย Mahapralaya ของมหาเทพอรชุน (เฉพาะ dev) — ดู board/ArjunaUltPreview.jsx
-const ArjunaPreview = import.meta.env.DEV && hudQ.has("arjuna")
-  ? React.lazy(() => import("./board/ArjunaUltPreview.jsx"))
-  : null;
 
 // ?freddy=foe|freddy|watch = หน้าดูมินิเกมประตูของเฟรดดี้ ฟาซแบร์ (เฉพาะ dev) — ดู screens/hud/FreddyDoorsPreview.jsx
 const FreddyPreview = import.meta.env.DEV && hudQ.has("freddy")
@@ -70,6 +66,6 @@ const CourtPreview = import.meta.env.DEV && hudQ.has("court") ? React.lazy(() =>
 
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    {CourtPreview ? <React.Suspense fallback={null}><CourtPreview /></React.Suspense> : NtDivePreview ? <React.Suspense fallback={null}><NtDivePreview /></React.Suspense> : FreddyPreview ? <React.Suspense fallback={null}><FreddyPreview /></React.Suspense> : EosPreview ? <React.Suspense fallback={null}><EosPreview /></React.Suspense> : ArjunaPreview ? <React.Suspense fallback={null}><ArjunaPreview /></React.Suspense> : FodlanPreview ? <React.Suspense fallback={null}><FodlanPreview /></React.Suspense> : RebirthPreview ? <React.Suspense fallback={null}><RebirthPreview /></React.Suspense> : TravelPreview ? <React.Suspense fallback={null}><TravelPreview /></React.Suspense> : VictoryPreview ?<React.Suspense fallback={null}><VictoryPreview /></React.Suspense> : BoardPreview ? <React.Suspense fallback={null}><BoardPreview /></React.Suspense> : HudPreview ? <React.Suspense fallback={null}><HudPreview /></React.Suspense> : ArenaPreview ? <React.Suspense fallback={null}><ArenaPreview /></React.Suspense> : NtGlobePreview ? <React.Suspense fallback={null}><NtGlobePreview /></React.Suspense> : <App />}
+    {CourtPreview ? <React.Suspense fallback={null}><CourtPreview /></React.Suspense> : NtDivePreview ? <React.Suspense fallback={null}><NtDivePreview /></React.Suspense> : FreddyPreview ? <React.Suspense fallback={null}><FreddyPreview /></React.Suspense> : EosPreview ? <React.Suspense fallback={null}><EosPreview /></React.Suspense> : FodlanPreview ? <React.Suspense fallback={null}><FodlanPreview /></React.Suspense> : RebirthPreview ? <React.Suspense fallback={null}><RebirthPreview /></React.Suspense> : TravelPreview ? <React.Suspense fallback={null}><TravelPreview /></React.Suspense> : VictoryPreview ?<React.Suspense fallback={null}><VictoryPreview /></React.Suspense> : BoardPreview ? <React.Suspense fallback={null}><BoardPreview /></React.Suspense> : HudPreview ? <React.Suspense fallback={null}><HudPreview /></React.Suspense> : ArenaPreview ? <React.Suspense fallback={null}><ArenaPreview /></React.Suspense> : NtGlobePreview ? <React.Suspense fallback={null}><NtGlobePreview /></React.Suspense> : <App />}
   </React.StrictMode>
 );

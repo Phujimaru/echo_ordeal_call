@@ -23,7 +23,7 @@ function setup(chars, mode = 'ffa', world = 'earth') {
 test.after(() => { engine.clearPhaseTimer(); for (const id of Object.keys(engine.players)) delete engine.players[id]; });
 
 test('มุมมองผู้ชม: ไม่เห็นไพ่ใคร · youId null · spectator true', () => {
-  setup(['muimi', 'fern', 'gray']);
+  setup(['muimi', 'fern', 'celine']);
   match.players.p0.cards = [{ value: 5, color: 'red' }];
   const s = view.spectatorState();
   assert.equal(s.youId, null);

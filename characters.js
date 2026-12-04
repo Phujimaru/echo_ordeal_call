@@ -32,7 +32,7 @@
 const CHARACTERS = [
   {
     id: "muimi",
-    gender: "f", // เพศ — ปากหวาน/หนุ่มเจ้าเสน่ห์ของคุเรไน โอโตยะ (characters/_gender.js)
+    gender: "f", // เพศ (characters/_gender.js — ข้อมูลเท่านั้น)
     name: "มุยมิ",
     avatar: 0,
     difficulty: "easy",
@@ -76,7 +76,7 @@ const CHARACTERS = [
     // ---------- โอเบรอน (ฤดูร้อน) — ระดับกลาง — ดู characters/oberon_summer.js ----------
     //  ภาพสกิลใช้ภาพตอนเช้าของโอเบรอนตัวเก่า (ภาพประจำตัวเป็นภาพใหม่)
     id: "oberon_summer",
-    gender: "m", // เพศ — ปากหวาน/หนุ่มเจ้าเสน่ห์ของคุเรไน โอโตยะ (characters/_gender.js)
+    gender: "m", // เพศ (characters/_gender.js — ข้อมูลเท่านั้น)
     name: "โอเบรอน", // การ์ดเดียวสองโหมด (ผู้ใช้สั่ง 2026-11-27 · แบบดิเอโก้) — โหมดบอกร่าง
     // วอร์ติเกิร์น = ตัวละคร oberon_vortigern (join สลับ characterId · GRID_PLAN §7.46) · ฤดูร้อนแต้มความเกลียดชังครบ 5 = ลอกคราบกลางเกมได้
     modes: [{ key: "summer", name: "ฤดูร้อน" }, { key: "vortigern", name: "วอร์ติเกิร์น", char: "oberon_vortigern" }],
@@ -174,7 +174,7 @@ const CHARACTERS = [
     // ---------- โซระ โอโตสุมิ — ระดับง่าย — ดู characters/sora_otosumi.js (GRID_PLAN §7.7) ----------
     //  ร่างโซระ ⇄ Kamen Rider My-Th · อาวุธมีด/ปืน (ปืน = ระยะตี [1, 3] ผ่านฮุค range) · ท่าไม้ตายพุ่งชนสลับที่
     id: "sora_otosumi",
-    gender: "m", // เพศ — ปากหวาน/หนุ่มเจ้าเสน่ห์ของคุเรไน โอโตยะ (characters/_gender.js)
+    gender: "m", // เพศ (characters/_gender.js — ข้อมูลเท่านั้น)
     name: "โซระ โอโตสุมิ",
     avatar: 0,
     difficulty: "easy",
@@ -222,7 +222,7 @@ const CHARACTERS = [
     //  ตีปกติไม่ได้ (range [1, 0] = ไม่มีช่องที่ตีถึง) · ดาเมจมาจากการไถลชนเท่านั้น
     //  สกิลชนิด tile = เลือกช่องบนกระดาน (place: ice / spike / any · square = กรอบรอบช่องที่เลือก)
     id: "ice_spike",
-    gender: "n", // เพศ — ปากหวาน/หนุ่มเจ้าเสน่ห์ของคุเรไน โอโตยะ (characters/_gender.js)
+    gender: "n", // เพศ (characters/_gender.js — ข้อมูลเท่านั้น)
     name: "Ice Spike",
     avatar: 0,
     difficulty: "hard",
@@ -278,98 +278,11 @@ const CHARACTERS = [
     },
   },
   {
-    // ---------- กิระ (ราชาแมลงอวกาศ) — ระดับง่าย — ดู characters/kira.js ----------
-    //  ร่างกิระ ⇄ ราชาแมลงอวกาศ (ตีปกติแนวตรง 4×1 ผ่านฮุค range/attackLane) · ท่าไม้ตายตายแล้วฟื้น (ฮุค preventDeath)
-    id: "kira",
-    gender: "m", // เพศ — ปากหวาน/หนุ่มเจ้าเสน่ห์ของคุเรไน โอโตยะ (characters/_gender.js)
-    name: "ราชาแมลงอวกาศ",
-    avatar: 0,
-    difficulty: "easy",
-    img: "/characters/kira/kira.webp",
-    mov: 4,
-    range: [1, 1],
-    passive: {
-      name: "บดขยี้ส่วนเกิน",
-      desc: "ร่างราชาแมลงอวกาศ: ตีปกติปาดคลื่นแนวตรง 4×1 จากตัว โดนศัตรูทุกคนในแนว · หมอกดำแดงรอบตัว: จบเทิร์น ศัตรูที่ประชิดตัวเสียหาย 1 (เกราะรับก่อน) · ร่างกิระ: อยู่ต่อเนื่องครบ 2 เทิร์น ฟื้นพลังชีวิต 2 และแต้มสกิล 1 (สลับร่างแล้วนับใหม่)",
-    },
-    basic: {
-      name: "สวมเกราะราชัน",
-      desc: "ไม่นับเป็นการใช้สกิล: สลับร่างกิระ ⇄ ราชาแมลงอวกาศ",
-      area: { kind: "self" },
-      cost: 0,
-      img: "/characters/kira/kira_skill1.webp",
-      instant: true,
-      effect: null, // จัดการใน characters/kira.js
-    },
-    secondary: {
-      name: "คลื่นความมืด",
-      desc: "เลือกทิศ: คลื่นแนว 4×3 ศัตรูทุกคนในแนวเสียหาย 1 (เกราะรับก่อน) · คนที่อยู่แถวข้างถูกบีบเข้าแถวกลาง (ช่องไม่ว่าง = ช่องว่างที่ใกล้สุด) และเดินไม่ได้ 1 เทิร์น (ต้านได้)",
-      area: { kind: "line", len: 4, width: 3, hostile: true },
-      cost: 4,
-      img: "/characters/kira/kira_skill2.webp",
-      instant: true,
-      effect: null,
-    },
-    ultimate: {
-      name: "อัฐิราชา",
-      desc: "3 เทิร์น (รวมเทิร์นนี้): ตายแล้วฟื้นทันทีด้วยพลังชีวิต 1 ไม่จำกัดครั้ง · พลังโจมตี +2 · ใช้ได้ 2 ครั้งต่อเกม",
-      area: { kind: "self" },
-      cost: 8,
-      img: "/characters/kira/kira_skill3.webp",
-      instant: true,
-      effect: null,
-    },
-  },
-  {
-    // ---------- เกรย์ — ระดับกลาง — ดู characters/gray.js ----------
-    //  ศพค้างบนกระดานระหว่างที่เกรย์ยังอยู่ (ฮุค keepsCorpses) · ตีปกติใส่ศพประชิด = เก็บศพ (action.attackTarget "corpse:<id>")
-    //  ท่าไม้ตายชาร์จ 2 เทิร์น ยิงต้นตาเดินของเทิร์น N+2 (ฮุค onActorReady)
-    id: "gray",
-    gender: "f", // เพศ — ปากหวาน/หนุ่มเจ้าเสน่ห์ของคุเรไน โอโตยะ (characters/_gender.js)
-    name: "เกรย์",
-    avatar: 0,
-    difficulty: "medium",
-    img: "/characters/gray/gray.webp",
-    mov: 4,
-    range: [1, 1],
-    passive: {
-      name: "สัปเหร่อ",
-      desc: "ผู้เล่นที่ตายทิ้งศพไว้บนสนาม · ตีปกติใส่ศพที่ประชิด = เก็บศพ (ฟื้นคืนชีพจากศพนั้นไม่ได้ · ศพเคท/เอมิลิโกะกลับมาเมื่อเปลี่ยนภูมิภาค): ฟื้นพลังชีวิต 2 · พลังโจมตี +1 ถาวร (สูงสุด +2) · รองโกมิเนียต +1 (สูงสุด 2 ศพ)",
-    },
-    basic: {
-      name: "คนเฝ้าสุสาน",
-      desc: "หลบหลีก 1 เทิร์น · เยียวยา (1) 2 เทิร์น (คูลดาวน์ 2 เทิร์น)",
-      area: { kind: "self" },
-      cost: 3,
-      img: "/characters/gray/gray_skill1.webp",
-      instant: true,
-      effect: null, // จัดการใน characters/gray.js
-    },
-    secondary: {
-      name: "Grave",
-      desc: "ได้ “จงบ้าคลั่ง” 2 เทิร์น (รวมเทิร์นนี้): ระยะตีปกติ 2 ช่อง · อัตราคริติคอล +25% · ตีปกติติดถูกตรึง 1 เทิร์น (ต้านได้) (คูลดาวน์ 2 เทิร์น)",
-      area: { kind: "self" },
-      cost: 3,
-      img: "/characters/gray/gray_skill2.webp",
-      instant: true,
-      effect: null,
-    },
-    ultimate: {
-      name: "รองโกมิเนียต",
-      desc: "เลือกทิศ: ชาร์จ (เดิน/ตีปกติ/ใช้สกิล/ยิงปืนไม่ได้ · จั่ว/ใช้ไอเทมได้) แนวยาวสุดสนาม กว้าง 7 · จบเทิร์นนี้: ศัตรูที่ยังอยู่ในแนวถูกตรึงจนถึงตอนยิง (ต้านได้) · ถึงตาตัวเองในเทิร์นที่ 2 ถัดไป: ยิง ศัตรูในแนวเสียหาย 5 +1 ต่อศพที่เก็บ (ไม่รับบัฟ · เกราะรับก่อน · หลบได้) · ตาย = ยกเลิก (คูลดาวน์ 3 เทิร์นหลังยิง)",
-      area: { kind: "line", len: 14, width: 7, hostile: true },
-      cost: 6,
-      img: "/characters/gray/gray_skill3.webp",
-      instant: true,
-      effect: null,
-    },
-  },
-  {
     // ---------- ไจโร เซปเปลี่ — ระดับยาก — ดู characters/gyro_zeppeli.js (GRID_PLAN §7.11) ----------
     //  พลังชีวิต 6 เกราะ 2 (ฮุค maxHp/maxArmor) · ขี่ม้า: เดิน 5 ตี [1, 5] (ฮุค mov/range) · ไม่มีลูกในมือ = ตีไม่ได้
     //  ม้า = ปุ่มพิเศษบน HUD (ฮุค hudActions / charAction) · สัดส่วนทองคำจากการเดิน (ฮุค afterWalk)
     id: "gyro_zeppeli",
-    gender: "m", // เพศ — ปากหวาน/หนุ่มเจ้าเสน่ห์ของคุเรไน โอโตยะ (characters/_gender.js)
+    gender: "m", // เพศ (characters/_gender.js — ข้อมูลเท่านั้น)
     name: "ไจโร เซปเปลี่",
     avatar: 0,
     difficulty: "hard",
@@ -415,7 +328,7 @@ const CHARACTERS = [
   {
     // ---------- ดิเอโก้ แบรนโด (โลกคู่ขนาน) — ระดับยาก — ดู characters/diego_alt.js (GRID_PLAN §7.12) · หยุดเวลา server/timeStop.js ----------
     id: "diego_alt",
-    gender: "m", // เพศ — ปากหวาน/หนุ่มเจ้าเสน่ห์ของคุเรไน โอโตยะ (characters/_gender.js)
+    gender: "m", // เพศ (characters/_gender.js — ข้อมูลเท่านั้น)
     name: "ดิเอโก้ แบรนโด", // หน้าเลือกตัวเหลือการ์ดเดียว (ผู้ใช้สั่ง 2026-11-18) · โหมดบอกร่าง
     // สองโหมดในหน้าเลือกตัว — อสูรกายดึกดำบรรพ์ = ตัวละคร diego_dino (join สลับ characterId · GRID_PLAN §7.36)
     modes: [{ key: "parallel", name: "โลกคู่ขนาน" }, { key: "primordial", name: "อสูรกายดึกดำบรรพ์", char: "diego_dino" }],
@@ -465,7 +378,7 @@ const CHARACTERS = [
   //  ปุ่มด้านล่าง = ร่างคน · ร่างไดโนเสาร์ทับด้วย skillPub/skillArea/skillCost (characters/diego_dino.js SKILLS.dino)
   {
     id: "diego_dino",
-    gender: "m", // เพศ — ปากหวาน/หนุ่มเจ้าเสน่ห์ของคุเรไน โอโตยะ (characters/_gender.js)
+    gender: "m", // เพศ (characters/_gender.js — ข้อมูลเท่านั้น)
     name: "ดิเอโก้ แบรนโด (อสูรกายดึกดำบรรพ์)",
     modeOf: "diego_alt",
     avatar: 0,
@@ -516,7 +429,7 @@ const CHARACTERS = [
     // ---------- ดิโอ บรันโด (Stardust Crusaders) — กลาง · unique — ดู characters/dio_brando.js (GRID_PLAN §7.26) ----------
   {
     id: "dio_brando",
-    gender: "m", // เพศ — ปากหวาน/หนุ่มเจ้าเสน่ห์ของคุเรไน โอโตยะ (characters/_gender.js)
+    gender: "m", // เพศ (characters/_gender.js — ข้อมูลเท่านั้น)
     name: "ดิโอ บรันโด",
     avatar: 0,
     difficulty: "medium",
@@ -566,7 +479,7 @@ const CHARACTERS = [
     //  ไดอารี่ความทรงจำ = เปลี่ยนเป็นสกิลของตัวละครอื่น (characterId สวมชั่วคราว) · ภาพปก/ภาพบนกระดานเป็น Echo เสมอ
     //  secondary/ultimate = ไม่มี (ได้จากตัวที่เลือกเท่านั้น)
     id: "echo",
-    gender: "f", // เพศ — ปากหวาน/หนุ่มเจ้าเสน่ห์ของคุเรไน โอโตยะ (characters/_gender.js)
+    gender: "f", // เพศ (characters/_gender.js — ข้อมูลเท่านั้น)
     name: "เจ้าหญิง Echo",
     avatar: 0,
     difficulty: "special",
@@ -593,7 +506,7 @@ const CHARACTERS = [
     //  ผู้เล่น 1 คนคุม 2 ตัว: เลือก "kate" แล้วเริ่มแมตช์ได้ตัวที่สอง (duo: "emiliko") เกิดข้างกัน
     //  พลังชีวิต 3 เกราะ 2 ต่อตัว · แต้มสกิล 16 ใช้ร่วมกัน ฟื้นเทิร์นละ 2 · ตกรอบเมื่อล้มทั้งคู่
     id: "kate",
-    gender: "f", // เพศ — ปากหวาน/หนุ่มเจ้าเสน่ห์ของคุเรไน โอโตยะ (characters/_gender.js)
+    gender: "f", // เพศ (characters/_gender.js — ข้อมูลเท่านั้น)
     name: "เคท",
     rosterName: "เคท & เอมิลิโกะ", // ชื่อบนการ์ดเลือกตัวละคร (ในเกมแต่ละตัวใช้ name ของตัวเอง)
     duo: "emiliko",
@@ -642,7 +555,7 @@ const CHARACTERS = [
   {
     // ---------- เอมิลิโกะ — ตัวที่สองของ "kate" (ระบบคู่ · เลือกเองไม่ได้) ----------
     id: "emiliko",
-    gender: "f", // เพศ — ปากหวาน/หนุ่มเจ้าเสน่ห์ของคุเรไน โอโตยะ (characters/_gender.js)
+    gender: "f", // เพศ (characters/_gender.js — ข้อมูลเท่านั้น)
     name: "เอมิลิโกะ",
     hidden: true,
     avatar: 0,
@@ -690,7 +603,7 @@ const CHARACTERS = [
     // ---------- เฟิร์น — ระดับกลาง — ดู characters/fern.js (GRID_PLAN §7.14 · รื้อใหม่ 2026-10-21) ----------
     //  พลังชีวิต 5 เกราะ 2 (ฮุค maxHp/maxArmor) · Energy = แต้มสกิล เพดาน 10 เริ่มเต็ม · ตีปกติแนวตรง 3 ช่อง (attackLane) · ไม่มีตีสวน
     id: "fern",
-    gender: "f", // เพศ — ปากหวาน/หนุ่มเจ้าเสน่ห์ของคุเรไน โอโตยะ (characters/_gender.js)
+    gender: "f", // เพศ (characters/_gender.js — ข้อมูลเท่านั้น)
     name: "เฟิร์น",
     avatar: 0,
     difficulty: "medium",
@@ -737,7 +650,7 @@ const CHARACTERS = [
     // ---------- องค์หญิงดอกไม้ เซลิน — พิเศษ — ดู characters/celine.js (GRID_PLAN §7.15) ----------
     //  พลังชีวิต 7 / เกราะ 3 (maxHp/maxArmor ในโมดูล) · พลังโจมตี 1 · ระยะตีตามอาวุธ (ดาบ [1,1] · เวท [1,3] — ฮุค range)
     id: "celine",
-    gender: "f", // เพศ — ปากหวาน/หนุ่มเจ้าเสน่ห์ของคุเรไน โอโตยะ (characters/_gender.js)
+    gender: "f", // เพศ (characters/_gender.js — ข้อมูลเท่านั้น)
     name: "องค์หญิงดอกไม้ เซลิน",
     avatar: 0,
     difficulty: "special",
@@ -781,55 +694,11 @@ const CHARACTERS = [
     },
   },
   {
-    // ---------- ผู้นำแห่งตระกูลเรียวกิ (Kara no Kyoukai — ร่าง Mirai Fukuin) — มหันตภัย · unique — ดู characters/ryougi.js (GRID_PLAN §7.17) ----------
-    //  ค่าฐาน 7/3/1 · ตีปกติฟันแนวตรง 2 ช่อง · ช่องพัง (terrain "chasm") · ตัดผลสกิล (server/sever.js)
-    id: "ryougi",
-    gender: "f", // เพศ — ปากหวาน/หนุ่มเจ้าเสน่ห์ของคุเรไน โอโตยะ (characters/_gender.js)
-    name: "ผู้นำแห่งตระกูลเรียวกิ",
-    avatar: 0,
-    difficulty: "calamity",
-    unique: true, // เลือกได้แค่ 1 คนต่อเกม (ผู้ใช้สั่ง 2026-10-22)
-    img: "/characters/ryougi/ryougi.webp",
-    mov: 4,
-    range: [1, 2], // เล็งได้ห่าง 1–2 ช่อง · ฟันแนว 2 ช่องหน้าตัว ใครอยู่ในนั้นโดนหมด (ผู้ใช้ 2026-10-23)
-    passive: {
-      name: "mystical eye of death perception",
-      desc: "ตีปกติฟันแนวตรง 2 ช่อง โดนศัตรูทุกคนในแนว · ตีปกติและสกิลโจมตีมีโอกาสสังหารทันที 5% · หลังปล่อยท่าไม้ตาย 3 เทิร์น (นับเทิร์นนี้): พลังโจมตี +1 และต้านสถานะผิดปกติ",
-    },
-    basic: {
-      name: "หยินหยาง",
-      desc: "เลือก 1 ใน 2 (ไม่นับโควตาสกิล · ใช้แล้วยังเดินได้ · เทิร์นเดียวกดได้ทั้ง 2 อย่าง): เนตรมณะ — ตีปกติและท่าไม้ตายสังหารทันทีเพิ่ม 20% 1 เทิร์น (คูลดาวน์ 10 เทิร์น · ตีปกติโดน −1 · ท่าไม้ตายโดน −2 ต่อคน) · เยียวยา — ต้นเทิร์นฟื้นพลังชีวิต 1 รวม 3 เทิร์น (คูลดาวน์ 5 เทิร์น)",
-      area: { kind: "self" },
-      cost: 0,
-      img: "/characters/ryougi/ryougi_skill1.webp",
-      instant: true,
-      effect: null, // จัดการใน characters/ryougi.js (ปุ่ม 2 ตัวเลือก — skillPub choices)
-    },
-    secondary: {
-      name: "รากฐานจิต",
-      desc: "ได้ “รากฐานจิต” 3 เทิร์น ใช้ได้ 1 ครั้ง: การโจมตีครั้งถัดไป (ตีปกติ/ท่าไม้ตาย) ศัตรูทุกคนที่โดนถูกลบบัฟล่าสุด 1 อย่าง และถูกปิดผลสกิลที่ทำงานอยู่อันล่าสุด 1 อย่าง (ร่างแปลงกลับร่างเดิม · ท่าที่รอทำงานถูกตัดจบ) · ถูกหลบ = ยังอยู่ · กดซ้ำไม่ได้ระหว่างที่ยังอยู่ · ใช้แล้วยังเดินได้",
-      area: { kind: "self" },
-      cost: 4,
-      img: "/characters/ryougi/ryougi_skill2.webp",
-      instant: true,
-      effect: null,
-    },
-    ultimate: {
-      name: "ดับสิ้นซะ",
-      desc: "เลือกทิศ: พุ่งแนว 8×1 ไปลงช่องท้ายสุด ทุกอย่างในแนวพังรวมร้านค้า · ช่องที่พุ่งผ่านกลายเป็นช่องพัง เดิน/ยืนไม่ได้จนเปลี่ยนภูมิภาค · ศัตรูในแนวเสียหาย 3 (เกราะรับก่อน) และถูกขโมยแต้มสกิล 2 · แต้มไม่พอ ส่วนที่ขาดเป็นความเสียหายเพิ่ม · ทุกคนในแนวถูกผลักออกข้าง · ใช้แล้วเดินต่อไม่ได้ (คูลดาวน์ 2 เทิร์น)",
-      area: { kind: "line", len: 8, width: 1, hostile: true },
-      cost: 6,
-      img: "/characters/ryougi/ryougi_skill3.webp",
-      instant: true,
-      effect: null,
-    },
-  },
-  {
     // ---------- เคนซากิ คาซุมะ (Kamen Rider Blade) — ยาก — ดู characters/kensaki_kazuma.js (GRID_PLAN §7.19) ----------
     //  พลังชีวิต 7 / เกราะ 3 (maxHp/maxArmor ในโมดูล) · พลังโจมตี 1 · ร่างมนุษย์/ร่าง Blade · กองการ์ด Blay Rouzer → Rouze
     //  ระยะ/ระยะเดิน/ท่าตีเปลี่ยนตามผลการ์ดที่ Rouze ไว้ (ฮุค range / mov / strikeRect / attackLane / fixedStrikeDamage)
     id: "kensaki_kazuma",
-    gender: "m", // เพศ — ปากหวาน/หนุ่มเจ้าเสน่ห์ของคุเรไน โอโตยะ (characters/_gender.js)
+    gender: "m", // เพศ (characters/_gender.js — ข้อมูลเท่านั้น)
     name: "เคนซากิ คาซุมะ",
     avatar: 0,
     difficulty: "hard",
@@ -872,7 +741,7 @@ const CHARACTERS = [
     // ---------- อินุอิ ทาคุมิ (Kamen Rider Faiz) — ปานกลาง — ดู characters/inui_takumi.js (GRID_PLAN §7.27) ----------
     //  พลังชีวิต 7 / เกราะ 3 · พลังโจมตี 1 · ช่อง basic เปลี่ยนจากกระเป๋าเป็น Faiz Phone (FaizPhone.jsx) · รอง/ท่าไม้ตายซ่อนจนกว่าจะเปิด/สวม axel_watch
     id: "inui_takumi",
-    gender: "m", // เพศ — ปากหวาน/หนุ่มเจ้าเสน่ห์ของคุเรไน โอโตยะ (characters/_gender.js)
+    gender: "m", // เพศ (characters/_gender.js — ข้อมูลเท่านั้น)
     name: "อินุอิ ทาคุมิ",
     avatar: 0,
     difficulty: "medium",
@@ -916,7 +785,7 @@ const CHARACTERS = [
     //  พลังชีวิต 7 / เกราะ 3 (maxHp/maxArmor ในโมดูล) · พลังโจมตี 0 เสมอ (fixedStrikeDamage)
     //  ระยะตีปกติ = ทั้ง Room เฉพาะตอนยืนใน Room (ฮุค range / strikeAllows / strikeZone) · นอก Room ตีไม่ได้
     id: "trafalgar_law",
-    gender: "m", // เพศ — ปากหวาน/หนุ่มเจ้าเสน่ห์ของคุเรไน โอโตยะ (characters/_gender.js)
+    gender: "m", // เพศ (characters/_gender.js — ข้อมูลเท่านั้น)
     name: "ทราฟาก้า ลอว์",
     avatar: 0,
     difficulty: "special",
@@ -960,7 +829,7 @@ const CHARACTERS = [
     // ---------- เฟรดดี้ ฟาซแบร์ (Five Nights at Freddy's) — เอาฮา — ดู characters/freddy_fazbear.js ----------
     //  ไม่มีสกิล · ค่าพลังไม่ระบุ → HP 7 / เกราะ 3 · พลังโจมตีตามช่วงเวลา (attackBaseOverride) · ระยะเดินตามช่วงเวลา (ฮุค mov)
     id: "freddy_fazbear",
-    gender: "m", // เพศ — ปากหวาน/หนุ่มเจ้าเสน่ห์ของคุเรไน โอโตยะ (characters/_gender.js)
+    gender: "m", // เพศ (characters/_gender.js — ข้อมูลเท่านั้น)
     name: "เฟรดดี้ ฟาซแบร์",
     avatar: 0,
     difficulty: "fun",
@@ -980,53 +849,10 @@ const CHARACTERS = [
     ultimate: null,
   },
   {
-    // ---------- รถบรรทุกเก่า → รถบรรทุก ⇄ ออพติมัส ไพร์ม (Transformers ภาค 4–5) — ปานกลาง — ดู characters/old_truck.js ----------
-    //  ไม่ระบุค่าพลัง → HP 7 / เกราะ 3 / โจมตี 1 · ระยะเดินตามร่าง 6 / 5 / 4 (ฮุค mov) · ปุ่มตามร่าง (skillHidden / skillPub)
-    id: "old_truck",
-    gender: "m", // เพศ — ปากหวาน/หนุ่มเจ้าเสน่ห์ของคุเรไน โอโตยะ (characters/_gender.js)
-    name: "รถบรรทุกเก่า",
-    avatar: 0,
-    difficulty: "medium",
-    img: "/characters/old_truck/old_truck.webp",
-    mov: 6,
-    range: [1, 1],
-    passive: {
-      name: "ไพร์ม",
-      desc: "ร่างรถบรรทุก/ออพติมัส ไพร์ม: ตีปกติ สวนกลับ และท่าไม้ตายที่โดน มีโอกาส 30% ฟื้นพลังชีวิต 1–2 · ใช้สกิลรอง ท่าไม้ตาย หรือไอเทม: ตีปกติคริติคอล +25% จนจบเทิร์น",
-    },
-    basic: {
-      name: "ร่างที่แท้จริง",
-      desc: "ลอกคราบเป็น “รถบรรทุก” ระยะเดิน 5 · ฟื้นพลังชีวิต 2 และเกราะ 1 (ครั้งเดียว · ไม่นับโควตาสกิล · ยังไม่เดิน = ยังเดินได้) · ปุ่มนี้กลายเป็น “เปลี่ยนร่าง”: สลับรถบรรทุก ⇄ ออพติมัส ไพร์ม (ระยะเดิน 4 · พลังโจมตี +1) 1 ครั้งต่อเทิร์น · จบเทิร์นในร่างรถบรรทุกครบ 3 เทิร์น ฟื้นพลังชีวิต 2",
-      area: { kind: "self" },
-      cost: 0,
-      img: "/characters/old_truck/skill1.webp",
-      instant: true,
-      effect: null, // จัดการใน characters/old_truck.js
-    },
-    secondary: {
-      name: "ผู้พิทักษ์",
-      desc: "เฉพาะออพติมัส ไพร์ม: ตั้งท่าจนถึงตาเดินถัดไป · ถูกตีปกติ (ระยะเท่าไรก็ได้) = ฟันสวน ความเสียหาย 2 + เลือดไหล 2 เทิร์น (เกราะรับก่อน · หลบได้ · 1 ครั้ง) · สวนแล้วคูลดาวน์ 3 เทิร์น · ไม่ได้สวน = ไม่ติดคูลดาวน์",
-      area: { kind: "self" },
-      cost: 4,
-      img: "/characters/old_truck/skill2.webp",
-      instant: true,
-      effect: null,
-    },
-    ultimate: {
-      name: "ข้าคือ...ออพติมัส ไพร์ม",
-      desc: "เฉพาะออพติมัส ไพร์ม: เลือกทิศ ฟันคลื่นครึ่งวงรัศมี 2 ใส่ศัตรูทุกคนในวง ความเสียหาย 4 · ศัตรูคนที่ 2 ขึ้นไป +1 ต่อคน (สูงสุด 6 · ทุกคนเท่ากัน · เกราะรับก่อน · หลบได้)",
-      area: { kind: "line", arc: 2, len: 2, width: 5, hostile: true },
-      cost: 6,
-      img: "/characters/old_truck/skill3.webp",
-      instant: true,
-      effect: null,
-    },
-  },
-  {
     // ---------- โจรุโน่ โจวาน่า (JoJo ภาค 5 — Gold Experience) — ปานกลาง — ดู characters/giorno_giovanna.js ----------
     //  ไม่ระบุค่าพลัง → HP 7 / เกราะ 3 / โจมตี 1 · ระยะเดิน 4 · ประชิด · ปุ่มพื้นฐาน/รอง = หลายตัวเลือก (skillPub choices)
     id: "giorno_giovanna",
-    gender: "m", // เพศ — ปากหวาน/หนุ่มเจ้าเสน่ห์ของคุเรไน โอโตยะ (characters/_gender.js)
+    gender: "m", // เพศ (characters/_gender.js — ข้อมูลเท่านั้น)
     name: "โจรุโน่ โจวาน่า",
     avatar: 0,
     difficulty: "medium",
@@ -1073,7 +899,7 @@ const CHARACTERS = [
     // ---------- โรลันด์ (Black Silence) — ยาก — ดู characters/roland.js (GRID_PLAN §7.25) ----------
     //  พลังชีวิต 6 / เกราะ 4 / แต้มสกิล 5 · สนาม Eos 8 (maxHp/maxArmor/maxSkill ในโมดูล) · พลังโจมตี 0 (attackBaseOverride)
     id: "roland",
-    gender: "m", // เพศ — ปากหวาน/หนุ่มเจ้าเสน่ห์ของคุเรไน โอโตยะ (characters/_gender.js)
+    gender: "m", // เพศ (characters/_gender.js — ข้อมูลเท่านั้น)
     name: "โรลันด์",
     avatar: 0,
     difficulty: "hard",
@@ -1109,144 +935,6 @@ const CHARACTERS = [
       area: { kind: "line", len: 4, width: 1, hostile: true },
       cost: 3,
       img: "/characters/roland/furioso.webp",
-      instant: true,
-      effect: null,
-    },
-  },
-  {
-    // ---------- มหาเทพอรชุน — พิเศษ — ดู characters/arjuna.js ----------
-    //  ไม่ระบุค่าพลัง → HP 7 / เกราะ 3 / โจมตี 1 · ระยะเดิน 4 · ตีปกติระยะ 1–2 โดน 1 คน
-    id: "arjuna",
-    gender: "m", // เพศ — ปากหวาน/หนุ่มเจ้าเสน่ห์ของคุเรไน โอโตยะ (characters/_gender.js)
-    name: "มหาเทพอรชุน",
-    avatar: 0,
-    difficulty: "special",
-    img: "/characters/arjuna/arjuna.webp",
-    mov: 4,
-    range: [1, 2],
-    passive: {
-      name: "ความสมบูรณ์แบบ",
-      desc: "ตีปกติสร้างความเสียหายไม่เกิน 4 · ท่าไม้ตายไม่เกิน 6 · ตีปกติโดนศัตรูที่มีดีบัฟ ได้แต้มสกิล 1 · จุติฟื้นคืนชีพ ได้แต้มสกิล 4",
-    },
-    basic: {
-      name: "ตะเกียงวิญญาณ",
-      desc: "ได้รับเยียวยา 3 เทิร์น และจุติ 3 เทิร์น: ตายแล้วคืนชีพด้วยพลังชีวิต 1 ล้างดีบัฟทั้งหมด บัฟยังอยู่ (1 ครั้ง) · คูลดาวน์ 3 เทิร์น",
-      area: { kind: "self" },
-      cost: 4,
-      img: "/characters/arjuna/skill1.webp",
-      instant: true,
-      effect: null, // จัดการใน characters/arjuna.js
-    },
-    secondary: {
-      name: "ขจัดสิ่งแปลกปลอม",
-      desc: "5 เทิร์น: ตีปกติพลังโจมตี +1 · ตีปกติและท่าไม้ตาย ความเสียหายเพิ่มตามชนิดดีบัฟที่เป้าติดอยู่ (ไม่นับสแต็ก) · คูลดาวน์ 5 เทิร์น",
-      area: { kind: "self" },
-      cost: 4,
-      img: "/characters/arjuna/skill2.webp",
-      instant: true,
-      effect: null,
-    },
-    ultimate: {
-      name: "Mahapralaya",
-      desc: "เลือกแถบกว้าง 4 ยาวสุดแผนที่ แนวนอนหรือแนวตั้ง ตำแหน่งใดก็ได้ · คนในแถบติดเปราะบาง +1 1 เทิร์น แล้วรับความเสียหาย 3 (เพื่อนไม่โดน) · จากนั้นแถบกลายเป็นช่องพัง ทุกคนถูกผลักออกข้าง ร้านค้าในแถบหาย · คูลดาวน์ 5 เทิร์น",
-      area: { kind: "tile", range: 99, place: "any", band: 4, hostile: true },
-      cost: 6,
-      img: "/characters/arjuna/skill3.webp",
-      instant: true,
-      effect: null,
-    },
-  },
-  {
-    // ---------- คุเรไน โอโตยะ (Kamen Rider Kiva — Dark Kiva) — ยาก — ดู characters/kurenai_otoya.js · GRID_PLAN §7.29 ----------
-    //  ค่าพื้นฐานตามค่าเริ่มต้น HP 7 / เกราะ 3 / โจมตี 1 · ระยะเดิน 4 · ประชิด · ร่าง Dark Kiva เปลี่ยนปุ่มพื้นฐาน/รอง (skillPub)
-    id: "kurenai_otoya",
-    gender: "m", // เพศ — ปากหวาน/หนุ่มเจ้าเสน่ห์ของคุเรไน โอโตยะ (characters/_gender.js)
-    name: "คุเรไน โอโตยะ",
-    avatar: 0,
-    difficulty: "hard",
-    img: "/characters/kurenai_otoya/otoya.webp",
-    mov: 4,
-    range: [1, 1],
-    passive: {
-      name: "หนุ่มเจ้าเสน่ห์",
-      desc: "ตีปกติใส่ตัวละครหญิง −1 · ตัวละครชาย/ไร้เพศ +1 · คืนร่างจากท่าไม้ตาย: เยียวยาตัวเองเท่ากับพลังชีวิตที่เสียจากการใช้สกิลระหว่างร่างนั้น",
-    },
-    passive2: {
-      name: "ราชาผีดูดเลือด",
-      desc: "เฉพาะร่าง Dark Kiva: ตีปกติโดน เป้าติดเลือดไหล 1 · กลางคืนได้รับความเสียหายเบาลง 1 · ร่างครั้งที่ 3 ตีปกติโดน ฟื้นพลังชีวิต 2 · เสียพลังชีวิตจากสกิลไม่ทำให้ตาย · เลือดไหลบนตัวเอง = ฟื้นพลังชีวิตแทน",
-    },
-    basic: {
-      name: "ปากหวาน",
-      desc: "ฟื้นพลังชีวิตตัวเอง 1 + จำนวนตัวละครหญิงที่อยู่ในเกม สูงสุด 3 (คูลดาวน์ 2 เทิร์น) · ร่าง Dark Kiva: กลายเป็น “หลุมพราง”",
-      area: { kind: "self" },
-      cost: 2,
-      img: "/characters/kurenai_otoya/skill1.webp",
-      instant: true,
-      effect: null, // จัดการใน characters/kurenai_otoya.js
-    },
-    secondary: {
-      name: "ดนตรีในหัวใจ",
-      desc: "สีไวโอลินให้ 1 คนในระยะ 8 (duo/trio: เพื่อนร่วมทีม): พลังโจมตี +1 · เยียวยา 1/เทิร์น · คริติคอล +25% · แต้มสกิล +1/เทิร์น จนกว่าจะยกเลิก · ระหว่างนั้นเดิน ตี และใช้สกิลอื่นไม่ได้ · เป้าออกนอกระยะ/ตาย หรือตัวเองติดสตั้น = หยุด (หยุดแล้วคูลดาวน์ 3 เทิร์น) · ร่าง Dark Kiva: กลายเป็น “จงตื่นขึ้น ครั้งสุดท้าย”",
-      area: { kind: "target", range: 8 },
-      cost: 4,
-      img: "/characters/kurenai_otoya/skill2.webp",
-      instant: true,
-      effect: null,
-    },
-    ultimate: {
-      name: "ขอแรงหน่อยสิเจ้าค้างคาว",
-      desc: "ไม่นับโควตาสกิล · ใช้แล้วยังเดินได้ · แปลงร่าง Dark Kiva 2 เทิร์น: พลังโจมตี +2 · ระยะเดิน +1 · หลุมพราง (เสียพลังชีวิต 1: ถึงตาเดินถัดไป ถูกโจมตี 1 ครั้ง = ไม่เสียหาย ถอย 2 ช่อง ผู้โจมตีถูกตรึง 1 เทิร์น) · จงตื่นขึ้น (เสียพลังชีวิต 1: Wake Up 1 กลางคืน 2 เทิร์น / Wake Up 2 กลางคืนเท่านั้น ตีครั้งถัดไปติดผุพัง 2 เทิร์น) · 3 ครั้งต่อเกม · คืนร่างครั้งที่ 3 แล้วเกมยังไม่จบ = ตาย",
-      area: { kind: "self" },
-      cost: 0,
-      img: "/characters/kurenai_otoya/skill3.webp",
-      instant: true,
-      effect: null,
-    },
-  },
-  {
-    // ---------- กิลกาเมช (Fake) — มหันตภัย · unique — ดู characters/gilgamesh_fake.js (GRID_PLAN §7.30) ----------
-    id: "gilgamesh_fake",
-    gender: "m", // เพศ — ปากหวาน/หนุ่มเจ้าเสน่ห์ของคุเรไน โอโตยะ (characters/_gender.js)
-    name: "กิลกาเมช (Fake)",
-    avatar: 0,
-    difficulty: "calamity",
-    unique: true, // เลือกได้แค่ 1 คนต่อเกม (ผู้ใช้สั่ง 2026-11-09)
-    img: "/characters/gilgamesh_fake/gilgamesh.webp",
-    //  พลังชีวิต 8 / เกราะ 3 (ฮุค maxHp ในโมดูล — Claude) · พลังโจมตี 1
-    mov: 4,
-    range: [1, 1], // มือเปล่าประชิด · ถือ EA = รอบตัว 8 ช่อง (ฮุค range/strikeRing/strikeAllows)
-    passive: {
-      name: "ราชาที่แท้จริง",
-      desc: "เริ่มเกม 100 เหรียญ (เพดาน 999) · ความมั่งคั่ง 0/30 · ร้านค้าทุกร้านรีสต็อกใหม่ทุก 2 เทิร์น",
-    },
-    passive2: {
-      name: "Gate of Babylon",
-      desc: "กระเป๋าเก็บได้ 50 ชิ้น · ซื้อของจากร้านไหนก็ได้บนแผนที่จากระยะไกล (เปิดจากกระเป๋า · ไม่ล็อกการเดิน)",
-    },
-    basic: {
-      name: "จงเห่าหอนซะสิ เจ้าพันธุ์ทาง",
-      desc: "สลับฟรีเทิร์นละครั้ง (ไม่นับเป็นการใช้สกิล): มือเปล่า = ถูกศัตรูโจมตี 30% ไอเทมในคลังโผล่มากันทั้งก้อนแล้วพัง + โซ่เอนคิดูตรึงผู้โจมตี 1 เทิร์น · ดาบ EA = ตีปกติโดนศัตรูทุกคนรอบตัว 8 ช่อง ดาเมจ 3 ผลักออก 1 แล้วเกิดพายุ: สายฟ้าแดงผ่าช่องที่ศัตรูยืนทุกจบเทิร์น ดาเมจ 2 จนกว่าจะเก็บดาบ",
-      area: { kind: "self" },
-      cost: 0,
-      img: "/characters/gilgamesh_fake/skill1.webp",
-      instant: true,
-      effect: null, // จัดการใน characters/gilgamesh_fake.js (ปุ่ม 2 ตัวเลือก — skillPub choices)
-    },
-    secondary: {
-      name: "เมตตาจากราชา",
-      desc: "มือเปล่าเท่านั้น · ยิงไอเทมในคลังแบบปืนกล N นัด (1–14) ในกรอบ N×N รอบตัว (14 = ทั้งแผนที่) · แต่ละนัดเล็งศัตรูสุ่มในกรอบ ตกตรงตัว 45% ที่เหลือเฉไปรอบตัวเป้า ดาเมจ 1 (ลดเกราะก่อน) · โดนคนเดียวกันได้ไม่เกิน 3 นัดต่อชุด · ไอเทมที่ยิงหายไป · ความมั่งคั่ง +1 ต่อนัดที่โดน · โดน 3 นัดคุกเข่า (สตั้น 1 เทิร์น) · ใช้แล้วยังเดินได้แต่ตีปกติไม่ได้ในตานั้น · สนาม Eos: มีทั้งคลัง ตรงตัวทุกนัด ไม่มีเพดานต่อคน ความมั่งคั่ง +1 ทุกนัด ตีปกติต่อได้",
-      area: { kind: "self" },
-      cost: 0,
-      img: "/characters/gilgamesh_fake/skill2.webp",
-      instant: true,
-      effect: null,
-    },
-    ultimate: {
-      name: "Enuma Elish",
-      desc: "ใช้ความมั่งคั่ง 20 · ต้องถือ EA · เลือกทิศ: แนว 14×5 · ยิงต้นตาเดินถัดไปของกิล (ระหว่างรอเก็บดาบไม่ได้) · ได้แม่นยำ 1 เทิร์น · ศัตรูในแนวตายทันที · พื้นในแนวแตกหายไปจนเปลี่ยนภูมิภาค ร้านค้าในแนวหาย",
-      area: { kind: "line", len: 14, width: 5, hostile: true },
-      cost: 0,
-      img: "/characters/gilgamesh_fake/skill3.webp",
       instant: true,
       effect: null,
     },
@@ -1350,7 +1038,7 @@ const CHARACTERS = [
     // ---------- ฟ็อกซี่ (Five Nights at Freddy's) — เอาฮา — ดู characters/foxy.js (GRID_PLAN §7.37) ----------
     //  HP 10 / เกราะ 5 (สเปก = ค่าฐานกลาง 7+3 / 3+2 ใน combat.STAT_BONUS) · ระยะเดิน/พลังโจมตีตามช่วงเวลา (ฮุค mov / attackBaseOverride)
     id: "foxy",
-    gender: "m", // เพศ — ปากหวาน/หนุ่มเจ้าเสน่ห์ของคุเรไน โอโตยะ (characters/_gender.js)
+    gender: "m", // เพศ (characters/_gender.js — ข้อมูลเท่านั้น)
     name: "ฟ็อกซี่",
     avatar: 0,
     difficulty: "fun",
@@ -1660,73 +1348,6 @@ const CHARACTERS = [
       img: "/characters/chaika/chaika_model.webp",
       instant: true,
       effect: null,
-    },
-  },
-  // ไอเซ็น มาโคโตะ — ระดับง่าย (สเปกผู้ใช้ 2026-11-24 · GRID_PLAN §7.44 · characters/aizen_makoto.js)
-  {
-    id: "aizen_makoto",
-    gender: "m",
-    name: "ไอเซ็น มาโคโตะ",
-    avatar: 0,
-    difficulty: "easy",
-    img: "/characters/aizen_makoto/aizen.webp",
-    mov: 4,
-    range: [1, 1],
-    passive: {
-      name: "แบบนี้ไม่เท่ ไม่คูล",
-      desc: "ความเสียหายจากการโจมตีปกติที่ได้รับ −1 · ศัตรูทำให้เสียหายด้วยสกิล = แต้มสกิล +1 (ครั้งละ 1 ต่อการใช้สกิล) · ไม่ทำงานระหว่างสิงไคจู",
-    },
-    basic: {
-      name: "จงมาออกมา!!!!!!!!!",
-      desc: "อัญเชิญไคจู 1 ตัว เกิดสุ่มบนแผนที่ (ตัว 3×3 · เดิน 4 · พลังชีวิต 5 เกราะ 5 · บอทพุ่งตีศัตรูที่ใกล้สุด ไม่ตีเจ้าของ · ตามไปแผนที่ใหม่) · บนสนามได้ 2 ตัว ตัวเดิมซ้ำไม่ได้ · เร็ดคิง 🪨 ตี 2 กรอบ 3×3 · กริจิโอ โบน 🔥 ตี 1 กรวย 4 ลุกไหม้ 2 · เกลบาสซ่า 🌪️ ตี 2 กรอบ 4×3 ผลักถอยสุดกรอบ ชน +1 · กดตัวที่อยู่บนสนาม = เรียกกลับ (ไม่นับโควตาสกิล) · เรียกกลับ/ตาย = ตัวนั้นคูลดาวน์ 10 เทิร์น",
-      area: { kind: "self" },
-      cost: 0,
-      img: "/characters/aizen_makoto/skill1.webp",
-      instant: true,
-      effect: null, // จัดการใน characters/aizen_makoto.js
-    },
-    secondary: {
-      name: "เริ่มบทเรียน",
-      desc: "เข้าสิงไคจู 1 ตัวที่เรียกออกมา (ไม่จำกัดระยะ) — เดิน/ตี/พลังชีวิต/เกราะ เป็นของไคจู · ร่างไอเซ็นฟื้นพลังชีวิต 1 ต่อเทิร์น · กดอีกครั้ง (0 แต้ม · ไม่นับโควตาสกิล) = ลงจากร่าง · ร่างไคจูล้ม = ไอเซ็นหลุดออกมา ไคจูคูลดาวน์ 10 เทิร์น",
-      area: { kind: "self" },
-      cost: 2,
-      img: "/characters/aizen_makoto/skill2.webp",
-      instant: true,
-      effect: null,
-    },
-    ultimate: {
-      name: "ฉันนี่แหละ คืออุลตร้าแมน",
-      desc: "เก็บไคจูทั้งหมดกลับเข้าตัว (คูลดาวน์ 5 เทิร์น) แล้วแปลงร่างเป็นอุลตร้าแมนออร์บ ดาร์ก 5 เทิร์น: พลังชีวิตสูงสุด +3 เกราะ +2 (ฟื้นเต็ม · คืนร่างตัดส่วนเกิน) · พลังโจมตี +1 · ตัว 3×3 เดิน 5 · ตีปกติกวาด 3 ช่องหน้าตัว · แต้มสกิล +1 ต่อเทิร์น · ปุ่มสกิลเปลี่ยนเป็น Dark Slash / Orb Calibur / Dark Origium Ray",
-      area: { kind: "self" },
-      cost: 4,
-      img: "/characters/aizen_makoto/skill3.webp",
-      instant: true,
-      effect: null,
-    },
-  },
-  {
-    // ---------- เค็นโซ ซุกะ (Kamen Rider Bake) — ง่าย — ดู characters/kenzo_suga.js (GRID_PLAN §7.45) ----------
-    //  พลังชีวิต 10 / เกราะ 5 (ค่าตั้งต้น) · ปุ่มเดียว Bake Magnum (HUD ปืน client/src/screens/hud/BakeMagnum.jsx) · รอง/ท่าไม้ตายไม่มี
-    id: "kenzo_suga",
-    gender: "m",
-    name: "เค็นโซ ซุกะ",
-    avatar: 0,
-    difficulty: "easy",
-    img: "/characters/kenzo_suga/kenzo.webp",
-    mov: 4,
-    range: [1, 3],
-    passive: {
-      name: "นักวิทย์อัจฉริยะ",
-      desc: "ร่าง Kamen Rider Bake ตีปกติโดน = การกัดกิน +1 (พลังโจมตี −1 ต่อหน่วย สะสมถาวร · ตีปกติและสกิล ไม่รวมปฏิกิริยา · ต้านได้ · ล้างได้)",
-    },
-    basic: {
-      name: "Bake Magnum",
-      desc: "แปลงร่าง Kamen Rider Bake / คืนร่างมนุษย์ (ฟรี · ไม่นับโควตาสกิล) · ร่างไรเดอร์: ตีปกติแล้ว 30% ได้ตีอีกครั้ง (เลือกเป้าใหม่ได้) · ตีโดน 30% ผุพัง 2 เทิร์น · ต้นเทิร์นเสียพลังชีวิต 1 (ทะลุเกราะ) · ร่างมนุษย์: แต้มสกิลไม่ฟื้น · ต้นเทิร์นใช้แต้มสกิล 1 ฟื้นพลังชีวิต 1 (ไม่มีแต้ม = ไม่ฟื้น)",
-      area: { kind: "self" },
-      cost: 0,
-      img: "/characters/kenzo_suga/bake_magnum.webp",
-      instant: true,
-      effect: null, // form "henshin" / "revert" จาก BakeMagnum.jsx
     },
   },
   {

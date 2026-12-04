@@ -889,7 +889,7 @@ module.exports = {
     if (s.king) leaveKing(engine, p, false, "death");
   },
 
-  // ---------- ผลสกิลที่ตัดได้ (server/sever.js — รากฐานจิตของเรียวกิ) ----------
+  // ---------- ผลสกิลที่ตัดได้ (server/sever.js) ----------
   //  ร่าง Blade → คืนร่างมนุษย์ · กองการ์ด → ทิ้งทั้งกอง (ไม่คืนแต้ม) · ผล Rouze ที่รอตี → หาย · METAL → หาย
   severables(engine, p) {
     if (!isKazuma(p) || !p.alive) return [];

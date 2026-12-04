@@ -22,22 +22,17 @@ const RACE_OF = {
   // ผู้ใช้กำหนด
   ophy: "human", ice_spike: "spirit", echo: "divine", bamboo_kim: "human", chaika: "human",
   // มนุษย์
-  muimi: "human", sora_otosumi: "human", gray: "human",
+  muimi: "human", sora_otosumi: "human",
   gyro_zeppeli: "human", diego_alt: "human", kate: "human", emiliko: "human", fern: "human",
-  ryougi: "human", trafalgar_law: "human",
+  trafalgar_law: "human",
   giorno_giovanna: "human", roland: "human",
   midoriya_izuku: "human", naruhodo_ryuichi: "human", armstrong: "human",
-  kenzo_suga: "human",
-  // ปีศาจ — ครึ่งปีศาจ / ฟังไกร์ / ร่างกลืนกินของโอเบรอน / บอส Master
-  vergil: "demon", kurenai_otoya: "demon", oberon_vortigern: "demon", master: "demon",
+  // ปีศาจ — ครึ่งปีศาจ / ร่างกลืนกินของโอเบรอน / บอส Master
+  vergil: "demon", oberon_vortigern: "demon", master: "demon",
   // อันเดด — แวมไพร์ / อันเดดแบบ Blade (คิงฟอร์ม) / ออร์ฟน็อค
   dio_brando: "undead", kensaki_kazuma: "undead", inui_takumi: "undead",
-  // เทพ
-  arjuna: "divine", gilgamesh_fake: "divine",
-  // เครื่องจักร — แอนิมาโทรนิกส์ / รถบรรทุกแปลงร่าง
-  freddy_fazbear: "machine", foxy: "machine", old_truck: "machine",
-  // สัตว์อสูร — ราชาแมลง / ไคจู
-  kira: "beast", aizen_makoto: "beast",
+  // เครื่องจักร — แอนิมาโทรนิกส์
+  freddy_fazbear: "machine", foxy: "machine",
   // ภูต — ราชาภูตโอเบรอน / องค์หญิงดอกไม้ / ร่างเพลิงฟีนิกซ์
   oberon_summer: "spirit", celine: "spirit", joshua_rosfield: "spirit",
   // มังกร — อสูรกายดึกดำบรรพ์ (ไดโนเสาร์)

@@ -117,21 +117,6 @@ const FILES = {
   sora_orca_dash: "/characters/sora_otosumi/sora_orca_dash.mp3",
   sora_orca_storm: "/characters/sora_otosumi/sora_orca_storm.mp3",
   sora_orca_sonar: "/characters/sora_otosumi/sora_orca_sonar.mp3",
-  // กิระ (ราชาแมลงอวกาศ) — Mixkit ฟรี (ต้นฉบับ .claude/plans/kira-sfx-src/)
-  //  armor/unarmor/ult = ป้ายสกิล · hit/sweep = ตีปกติ (กิระ / ราชา) · wave = เอฟเฟกต์คลื่นความมืด · squeeze/regen/revive = server ส่ง sfx/ป้าย
-  kira_armor: "/characters/kira/sfx/kira_armor.mp3",
-  kira_unarmor: "/characters/kira/sfx/kira_unarmor.mp3",
-  kira_hit: "/characters/kira/sfx/kira_hit.mp3",
-  kira_sweep: "/characters/kira/sfx/kira_sweep.mp3",
-  kira_wave: "/characters/kira/sfx/kira_wave.mp3",
-  kira_squeeze: "/characters/kira/sfx/kira_squeeze.mp3",
-  kira_ult: "/characters/kira/sfx/kira_ult.mp3",
-  kira_revive: "/characters/kira/sfx/kira_revive.mp3",
-  kira_regen: "/characters/kira/sfx/kira_regen.mp3",
-  kira_king: "/characters/kira/kira_king_theme.mp3", // เพลงอัฐิราชา (Rcules no Inbou — ไฟล์จากผู้ใช้) เล่นค้างระหว่างท่าไม้ตาย
-  // รถบรรทุกเก่า / ออพติมัส ไพร์ม — Mixkit ฟรี (ต้นฉบับ .claude/plans/old-truck-sfx-src/ · สคริปต์ old-truck-sfx.sh · -16 LUFS)
-  //  slash/ram/counter = ตีปกติ (ดาบ / ร่างรถ / ฟันสวน) · transform/stance = ปุ่มหลังเล่นคลิปไปแล้ว · ult = คลื่นครึ่งวง · heal = ฟื้นพลังชีวิต
-  ot_slash: "/characters/old_truck/sfx/ot_slash.mp3",
   freddy_music: "/characters/freddy_fazbear/music.mp3", // เฟรดดี้: เพลงตอนเข้าใกล้ (กลางวัน) — ไฟล์จากผู้ใช้
   freddy_door: "/characters/freddy_fazbear/sfx/door.mp3", // เฟรดดี้: ประตูปิด (มินิเกมประตู — สังเคราะห์ด้วย ffmpeg)
   freddy_box: "/characters/freddy_fazbear/sfx/music_box.mp3", // เฟรดดี้: ปุ่มกล่องดนตรี (HUD)
@@ -140,12 +125,6 @@ const FILES = {
   freddy_steps: "/characters/freddy_fazbear/sfx/night_steps.mp3", // เฟรดดี้: เดินกลางคืน — บีบ+ดันที่ไฟล์ −9.4 LUFS 2026-11-20 (ผู้ใช้: เบาไป · ต้นฉบับ C:\Echo-media-backup\freddy_fazbear)
   foxy_steps: "/characters/foxy/sfx/steps.mp3", // ฟ็อกซี่: เดิน (กลางวัน+กลางคืน) — ไฟล์เดียวกับ freddy_steps (ดันแล้ว)
   foxy_board: "/characters/foxy/sfx/sound_board.mp3", // ฟ็อกซี่: ปุ่มกล่องเพลง (HUD) — ไฟล์ผู้ใช้ ดันที่ไฟล์ −9.7 LUFS (ผู้ใช้: ต้องดัง ข่มขวัญ)
-  ot_ram: "/characters/old_truck/sfx/ot_ram.mp3",
-  ot_counter: "/characters/old_truck/sfx/ot_counter.mp3",
-  ot_transform: "/characters/old_truck/sfx/ot_transform.mp3",
-  ot_stance: "/characters/old_truck/sfx/ot_stance.mp3",
-  ot_ult: "/characters/old_truck/sfx/ot_ult.mp3",
-  ot_heal: "/characters/old_truck/sfx/ot_heal.mp3",
   // โจรุโน่ โจวาน่า (characters/giorno_giovanna.js) — ตัดจากไฟล์ Gold Experience SFX ของผู้ใช้ (−14 LUFS)
   gio_life: "/characters/giorno_giovanna/sfx/gio_life.mp3",
   gio_reflect: "/characters/giorno_giovanna/sfx/gio_reflect.mp3",
@@ -180,71 +159,6 @@ const FILES = {
   gio_req_loop: "/characters/giorno_giovanna/sfx/gio_req_loop.mp3",
   // เพลงระหว่างร่าง Requiem (state.skillMusic "gio_requiem") · ไฟล์ −14 LUFS
   gio_requiem: "/characters/giorno_giovanna/sfx/gio_req_theme.mp3",
-  // คุเรไน โอโตยะ (characters/kurenai_otoya.js): เพลง 渡 ระหว่างดนตรีในหัวใจ (ไฟล์ผู้ใช้ −14 LUFS) · เสียงสังเคราะห์ 2 ตัว (−14 LUFS)
-  otoya_heart: "/characters/kurenai_otoya/otoya_heart_music.mp3",
-  otoya_sweet: "/characters/kurenai_otoya/sfx/otoya_sweet.mp3",
-  otoya_trap: "/characters/kurenai_otoya/sfx/otoya_trap.mp3",
-  // มหาเทพอรชุน: เสียงตี/สกิล/สับแผนที่ — ตัดจากคลิปที่ผู้ใช้ส่ง (−14 LUFS · ที่มาใน memory arjuna-spec)
-  arj_bomb: "/characters/arjuna/sfx/arj_bomb.mp3",
-  arj_arrow: "/characters/arjuna/sfx/arj_arrow.mp3",
-  arj_lamp: "/characters/arjuna/sfx/arj_lamp.mp3",
-  arj_purge: "/characters/arjuna/sfx/arj_purge.mp3",
-  arj_slash: "/characters/arjuna/sfx/arj_slash.mp3",
-  // เสียงพากย์มหาเทพอรชุน (ตัดจาก arjuna_voice.m4a ของผู้ใช้ −12 LUFS · characters/arjuna.js VOICE)
-  arj_v_turn7: "/characters/arjuna/voice/arj_v_turn7.mp3",
-  arj_v_turn8: "/characters/arjuna/voice/arj_v_turn8.mp3",
-  arj_v_turn9: "/characters/arjuna/voice/arj_v_turn9.mp3",
-  arj_v_turn10: "/characters/arjuna/voice/arj_v_turn10.mp3",
-  arj_v_turn11: "/characters/arjuna/voice/arj_v_turn11.mp3",
-  arj_v_hit8: "/characters/arjuna/voice/arj_v_hit8.mp3",
-  arj_v_hit9: "/characters/arjuna/voice/arj_v_hit9.mp3",
-  arj_v_hit10: "/characters/arjuna/voice/arj_v_hit10.mp3",
-  arj_v_hit11: "/characters/arjuna/voice/arj_v_hit11.mp3",
-  arj_v_hit12: "/characters/arjuna/voice/arj_v_hit12.mp3",
-  arj_v_struck4: "/characters/arjuna/voice/arj_v_struck4.mp3",
-  arj_v_struck5: "/characters/arjuna/voice/arj_v_struck5.mp3",
-  arj_v_struck6: "/characters/arjuna/voice/arj_v_struck6.mp3",
-  arj_v_lamp3: "/characters/arjuna/voice/arj_v_lamp3.mp3",
-  arj_v_lamp4: "/characters/arjuna/voice/arj_v_lamp4.mp3",
-  arj_v_lamp5: "/characters/arjuna/voice/arj_v_lamp5.mp3",
-  arj_v_purge4: "/characters/arjuna/voice/arj_v_purge4.mp3",
-  arj_v_purge5: "/characters/arjuna/voice/arj_v_purge5.mp3",
-  arj_v_jutti3: "/characters/arjuna/voice/arj_v_jutti3.mp3",
-  arj_v_jutti4: "/characters/arjuna/voice/arj_v_jutti4.mp3",
-  arj_v_death4: "/characters/arjuna/voice/arj_v_death4.mp3",
-  arj_v_kill4: "/characters/arjuna/voice/arj_v_kill4.mp3",
-  arj_v_kill5: "/characters/arjuna/voice/arj_v_kill5.mp3",
-  arj_v_kill6: "/characters/arjuna/voice/arj_v_kill6.mp3",
-  arj_v_kill7: "/characters/arjuna/voice/arj_v_kill7.mp3",
-  arj_v_turn1: "/characters/arjuna/voice/arj_v_turn1.mp3",
-  arj_v_turn2: "/characters/arjuna/voice/arj_v_turn2.mp3",
-  arj_v_turn3: "/characters/arjuna/voice/arj_v_turn3.mp3",
-  arj_v_turn4: "/characters/arjuna/voice/arj_v_turn4.mp3",
-  arj_v_turn5: "/characters/arjuna/voice/arj_v_turn5.mp3",
-  arj_v_turn6: "/characters/arjuna/voice/arj_v_turn6.mp3",
-  arj_v_hit1: "/characters/arjuna/voice/arj_v_hit1.mp3",
-  arj_v_hit2: "/characters/arjuna/voice/arj_v_hit2.mp3",
-  arj_v_hit3: "/characters/arjuna/voice/arj_v_hit3.mp3",
-  arj_v_hit4: "/characters/arjuna/voice/arj_v_hit4.mp3",
-  arj_v_hit5: "/characters/arjuna/voice/arj_v_hit5.mp3",
-  arj_v_hit6: "/characters/arjuna/voice/arj_v_hit6.mp3",
-  arj_v_hit7: "/characters/arjuna/voice/arj_v_hit7.mp3",
-  arj_v_struck1: "/characters/arjuna/voice/arj_v_struck1.mp3",
-  arj_v_struck2: "/characters/arjuna/voice/arj_v_struck2.mp3",
-  arj_v_struck3: "/characters/arjuna/voice/arj_v_struck3.mp3",
-  arj_v_lamp1: "/characters/arjuna/voice/arj_v_lamp1.mp3",
-  arj_v_lamp2: "/characters/arjuna/voice/arj_v_lamp2.mp3",
-  arj_v_purge1: "/characters/arjuna/voice/arj_v_purge1.mp3",
-  arj_v_purge2: "/characters/arjuna/voice/arj_v_purge2.mp3",
-  arj_v_purge3: "/characters/arjuna/voice/arj_v_purge3.mp3",
-  arj_v_jutti1: "/characters/arjuna/voice/arj_v_jutti1.mp3",
-  arj_v_jutti2: "/characters/arjuna/voice/arj_v_jutti2.mp3",
-  arj_v_death1: "/characters/arjuna/voice/arj_v_death1.mp3",
-  arj_v_death2: "/characters/arjuna/voice/arj_v_death2.mp3",
-  arj_v_death3: "/characters/arjuna/voice/arj_v_death3.mp3",
-  arj_v_kill1: "/characters/arjuna/voice/arj_v_kill1.mp3",
-  arj_v_kill2: "/characters/arjuna/voice/arj_v_kill2.mp3",
-  arj_v_kill3: "/characters/arjuna/voice/arj_v_kill3.mp3",
   // เสียงพากย์โจรุโน่ (ตัดจากไฟล์ ASBR ของผู้ใช้ −12 LUFS · characters/giorno_giovanna.js VOICE)
   gio_v_turn1: "/characters/giorno_giovanna/voice/gio_v_turn1.mp3",
   gio_v_turn2: "/characters/giorno_giovanna/voice/gio_v_turn2.mp3",
@@ -324,34 +238,6 @@ const FILES = {
   echo_queen: "/characters/echo/echo_queen_theme.mp3",
   // เคท: เพลงระหว่างมีม่านแดง (state.skillMusic "kate_storm") — intro ครั้งเดียว → loop วน (MUSIC_SEQUENCES) · ไฟล์ -14.4 LUFS ไม่ต้องลด
   kate_storm: "/characters/kate_emiliko/kate_theme_intro.m4a",
-  // เกรย์ — ซ้อน Mixkit ที่มีอยู่ (kate-emiliko / ice-spike / raido-hikaru sfx-src) + สังเคราะห์ ffmpeg · สคริปต์ gray-sfx.py · mono -16..-18 LUFS
-  gray_scythe: "/characters/gray/sfx/gray_scythe.mp3", // ตีปกติ: เคียว
-  gray_hammer: "/characters/gray/sfx/gray_hammer.mp3", // ตีปกติ: ค้อน (ทุบพื้น ~0.3 วิ)
-  gray_bow: "/characters/gray/sfx/gray_bow.mp3",       // ตีปกติ: ธนู
-  gray_chains: "/characters/gray/sfx/gray_chains.mp3", // จงบ้าคลั่ง: โซ่ตรึง (ซ้อนกับเสียงอาวุธ)
-  gray_keeper: "/characters/gray/sfx/gray_keeper.mp3", // คนเฝ้าสุสาน
-  gray_grave: "/characters/gray/sfx/gray_grave.mp3",   // Grave
-  gray_reap: "/characters/gray/sfx/gray_reap.mp3",     // เก็บศพ
-  gray_beam: "/characters/gray/sfx/gray_beam.mp3",     // ลำแสงรองโกมิเนียต: ชาร์จ 0–1.6 วิ → ระเบิดที่ 1.6 วิ → หางครืนถึง 3.8 วิ
-  // กิลกาเมช (Fake) — เสียงสังเคราะห์ (Claude · numpy) · characters/gilgamesh_fake.js SFX
-  gil_gate: "/characters/gilgamesh_fake/sfx/gil_gate.mp3",           // ประตูบาบิโลนเปิด (ก่อนชุดยิง)
-  gil_shot: "/characters/gilgamesh_fake/sfx/gil_shot.mp3",           // ยิง 1 นัด: ฟิ้ว + ปักโลหะ
-  gil_shot_big: "/characters/gilgamesh_fake/sfx/gil_shot_big.mp3",   // นัดสุดท้ายของชุด (ใหญ่สุด)
-  gil_ea_slash: "/characters/gilgamesh_fake/sfx/gil_ea_slash.mp3",   // ตีปกติด้วย EA (รอบตัว)
-  gil_thunder: "/characters/gilgamesh_fake/sfx/gil_thunder.mp3",     // พายุ: สายฟ้าแดงผ่า (จบเทิร์น)
-  gil_block: "/characters/gilgamesh_fake/sfx/gil_block.mp3",         // สมบัติโผล่มากันการโจมตี
-  gil_chain: "/characters/gilgamesh_fake/sfx/gil_chain.mp3",         // โซ่เอนคิดู
-  gil_enuma_charge: "/characters/gilgamesh_fake/sfx/gil_enuma_charge.mp3", // กด Enuma Elish (ครั้งที่ 2 ขึ้นไป — ครั้งแรกเป็นคลิป)
-  gil_enuma_fire: "/characters/gilgamesh_fake/sfx/gil_enuma_fire.mp3",     // ยิง Enuma Elish: เสียงจากวีดีโอผู้ใช้ — พูด "Enuma Elish!" → เว้นจังหวะ → ลำแสงที่ 3.25 วิ → ครืนถึง 10.9 วิ (หรี่ทุกเสียง — FOCUS_SFX)
-  gil_dissolve: "/characters/gilgamesh_fake/sfx/gil_dissolve.mp3",   // อาวุธที่ปักค้างสลายเป็นละอองทอง
-  gil_kneel: "/characters/gilgamesh_fake/sfx/gil_kneel.mp3",         // คุกเข่า (สตั้น)
-  gil_equip: "/characters/gilgamesh_fake/sfx/gil_equip.mp3",         // ชัก EA (ครั้งที่ 2 ขึ้นไป)
-  gil_unequip: "/characters/gilgamesh_fake/sfx/gil_unequip.mp3",     // เก็บ EA
-  // เพลง (ไฟล์จากผู้ใช้ · loudnorm -14 LUFS): ชาร์จ Enuma Elish = bite down · พายุของ EA = STRANGEFAKE (state.skillMusic)
-  gil_bite_down: "/characters/gilgamesh_fake/gil_bite_down.mp3",
-  gil_strange_fake: "/characters/gilgamesh_fake/gil_strange_fake.mp3",
-  // รองโกมิเนียต: เพลงระหว่างชาร์จ 2 เทิร์น — contro ครั้งเดียว → standBy วน (MUSIC_SEQUENCES) · เพลงเด่น (FEATURED_MUSIC)
-  gray_ult: "/characters/gray/gray_skill3_contro.m4a",
   // อาร์มสตรอง: เพลงระหว่างเปิด Nanomachines (state.skillMusic · ไฟล์ผู้ใช้ theme.mp3 loudnorm -14 LUFS)
   armstrong_nano: "/characters/armstrong/theme.mp3",
   // Bamboo-hatted Kim (GRID_PLAN §7.47 · ไฟล์ผู้ใช้): ตีปกติ / ฟันโดนของสกิล / ฟาดฟันลงสวนกลับ · เพลงตอนเหลือศัตรูคนเดียว (state.skillMusic · loudnorm -14 LUFS)
@@ -502,26 +388,6 @@ const FILES = {
     "turn1", "turn2", "turn3", "turn4", "turn5", "strike1", "strike2", "strike3", "strike4", "strike5", "struck1", "struck2", "struck3",
     "tender1", "tender2", "tender3", "weapon1", "weapon2", "ult1", "ult2",
   ].map((k) => [`celine_v_${k}`, `/characters/celine/voice/celine_v_${k}.m4a`])),
-  // ผู้นำแห่งตระกูลเรียวกิ (GRID_PLAN §7.17 · contract §4) — ทุกไฟล์ปรับ ~-16 LUFS เบากว่าเสียงพากย์ (~-10.5) ให้เสียงพากย์ไม่จม (ผู้ใช้สั่ง) · สคริปต์ .claude/plans/ryougi-sfx.py
-  //  ตีปกติ 2 ไฟล์ = เสียงจริงที่ผู้ใช้อนุมัติ (Mixkit ฟรี · ต้นฉบับ .claude/plans/ryougi-sfx-src/ — ตัดช่วงเงียบหัวไฟล์ด้วย RMS) · ที่เหลือสังเคราะห์ numpy ล้วน
-  //  ตีปกติ: จุดปะทะอยู่ต้นไฟล์ (BoardStage เล่นตรงจังหวะปะทะ) · เหตุการณ์: จังหวะในไฟล์ตรงกับฉาก ryougiFx.js (RYOUGI_FX)
-  ryougi_slash: "/characters/ryougi/sfx/ryougi_slash.mp3",           // ตีปกติ: ฟันเฉียงทะลุ 2 ช่อง (Mixkit "Quick saber cut" #2763)
-  ryougi_leap: "/characters/ryougi/sfx/ryougi_leap.mp3",             // ตีปกติระหว่างดับสิ้นซะ: ฟันกลางอากาศ → ฟันซ้ำหลังเป้า (Mixkit "Sword slashes in battle" #2158)
-  ryougi_eyes_open: "/characters/ryougi/sfx/ryougi_eyes_open.mp3",   // เปิดเนตรมณะ (จอมืด → ตาวาบ → รอยร้าวแผ่ทั่วแผนที่)
-  ryougi_yinyang: "/characters/ryougi/sfx/ryougi_yinyang.mp3",       // หยินหยาง: เยียวยา
-  ryougi_mind: "/characters/ryougi/sfx/ryougi_mind.mp3",             // รากฐานจิต: ใบมีดเรืองขาว
-  ryougi_sever: "/characters/ryougi/sfx/ryougi_sever.mp3",           // รากฐานจิต: ตัดผลสกิล
-  ryougi_dash: "/characters/ryougi/sfx/ryougi_dash.mp3",             // ดับสิ้นซะ: พุ่ง (ชาร์จ → พุ่ง 0.25 → ถึง 0.52 วิ)
-  ryougi_crumble: "/characters/ryougi/sfx/ryougi_crumble.mp3",       // ดับสิ้นซะ: พื้นพังทลาย
-  ryougi_kill: "/characters/ryougi/sfx/ryougi_kill.mp3",             // สังหารทันที: เส้นตัดขาว → ร่างแยก
-  ryougi_bloom_burst: "/characters/ryougi/sfx/ryougi_bloom.mp3",     // หลังดับสิ้นซะ: ซากุระระเบิดออก (คีย์ไม่ชนกับเพลง ryougi_bloom)
-  // เพลงระหว่างเนตรมณะ / หลังดับสิ้นซะ (state.skillMusic — อันที่เปิดใหม่กว่าชนะ) · -15.2 / -15.7 LUFS เบากว่าเป้าอยู่แล้ว
-  ryougi_eyes: "/characters/ryougi/ryougi_eyes_theme.m4a",
-  ryougi_bloom: "/characters/ryougi/ryougi_bloom_theme.m4a",
-  // เสียงพากย์เรียวกิ (server/voice.js) — คีย์ = ชื่อไฟล์
-  ...Object.fromEntries([
-    "turn1", "turn2", "turn3", "turn4", "strike1", "strike2", "strike3", "struck1", "struck2", "basic1", "secondary1", "secondary2", "ult1", "ult2", "kill1", "death1",
-  ].map((k) => [`ryougi_v_${k}`, `/characters/ryougi/voice/ryougi_v_${k}.m4a`])),
   // เคนซากิ คาซุมะ (GRID_PLAN §7.19) — ไฟล์จากผู้ใช้ ปรับ -14 LUFS (ffmpeg loudnorm)
   //  การ์ด = รูดการ์ด → ชื่อการ์ด → รูดการ์ดผ่าน ต่อกันในไฟล์เดียว · เล่นต่อคิว ไม่ซ้อนกัน (SFX_QUEUED) · open = กดเปิดแผงการ์ด (เล่นเฉพาะคนกด)
   ...Object.fromEntries([
@@ -542,8 +408,6 @@ const FILES = {
   // อินุอิ ทาคุมิ: เสียงจากผู้ใช้ · ปุ่ม 3 เสียงไล่ระดับ key1/2/3 + ENTER + 103/106/279/ยิง ตัดจาก Sound Effects Henshin And Finisher · standby จาก "เสียงปุ่มและ standby"
   ...Object.fromEntries(["key1", "key2", "key3", "enter", "standby", "henshin2", "exceed", "single", "burst", "charge", "shot", "shot_burst", "startup", "timeout"].map((k) => [`inui_${k}`, `/characters/inui_takumi/sfx/inui_${k}.m4a`])),
   inui_axel: "/characters/inui_takumi/inui_axel_theme.m4a", // เล่นตลอด Start Up
-  // เค็นโซ ซุกะ (Bake Magnum): เสียงจาก Mixkit ตัด/ผสม — แหล่งที่มา .claude/plans/kenzo-sfx-sources.md · ยังไม่มีคนฟัง
-  ...Object.fromEntries(["shot", "shot2", "open", "card", "chomp", "standby", "henshin", "eject", "corrode", "decay", "again"].map((k) => [`bake_${k}`, `/characters/kenzo_suga/sfx/bake_${k}.mp3`])),
   // โอเบรอน (วอร์ติเกิร์น): เสียงพากย์ 32 ประโยค (ตัดจากคลิปของผู้ใช้ — .claude/plans/oberon-voice-cut.py · -16 LUFS) · เสียงตีปกติ 4 แบบ (-14 LUFS) · เพลงสนาม
   ...Object.fromEntries(Array.from({ length: 32 }, (_, i) => { const k = `obv_v${String(i + 1).padStart(2, "0")}`; return [k, `/characters/oberon_vortigern/voice/${k}.mp3`]; })),
   ...Object.fromEntries(["buster", "quick", "arts", "extra"].map((k) => [`obv_hit_${k}`, `/characters/oberon_vortigern/sfx/obv_hit_${k}.mp3`])),
@@ -567,8 +431,6 @@ const FILES = {
   // ดิเอโก้ แบรนโด (อสูรกายดึกดำบรรพ์ · characters/diego_dino.js) — เสียงเอฟเฟกต์สังเคราะห์ .claude/plans/diego-dino-sfx.py (ยังไม่มีคนฟัง)
   //  เสียงพากย์ตัดตามประโยค (Whisper) จากไฟล์ผู้ใช้ → characters/diego_dino/voice · .claude/plans/diego-dino-voice-cut.py · หน้าฟัง diego-dino-voice.html
   ...Object.fromEntries(["claw", "bite", "crack", "virus", "possess", "charge", "slam", "leap", "drain", "revert"].map((k) => [`dino_${k}`, `/effect_sound/diego_dino/dino_${k}.m4a`])),
-  // ไอเซ็น มาโคโตะ (aizenFx.js · characters/aizen_makoto.js) — เสียงจาก Mixkit (ผู้ใช้อนุญาตให้โหลด 2026-11-24)
-  ...Object.fromEntries(["roar_redking", "roar_grigio", "roar_guebasser", "arrive", "step", "hit_rock", "hit_fire", "hit_wind", "crystal", "possess", "dismount", "orb_arrive", "orb_leave", "calibur", "inferno", "bump", "orb_strike"].map((k) => [`az_${k}`, `/characters/aizen_makoto/sfx/az_${k}.mp3`])),
   elem_crystal: "/characters/aizen_makoto/sfx/az_crystal.mp3", // ปฏิกิริยาตกผลึก (ธาตุหิน — server/element.js)
   ...Object.fromEntries([
     ...Array.from({ length: 13 }, (_, i) => `h${String(i + 1).padStart(2, "0")}`),
@@ -625,7 +487,6 @@ const FILES = {
 //  intro กับ loop เป็นคนละ element (loop โหลดรอไว้ระหว่าง intro) แล้วสลับก่อน intro จบเล็กน้อย = ต่อกันไม่มีช่องเงียบ (ดู getMusic)
 const MUSIC_SEQUENCES = {
   kate_storm: ["/characters/kate_emiliko/kate_theme_intro.m4a", "/characters/kate_emiliko/kate_theme_loop.mp3"],
-  gray_ult: ["/characters/gray/gray_skill3_contro.m4a", "/characters/gray/gray_skill3_standBy.m4a"],
 };
 
 // เพลงที่อยู่กลุ่มเดียวกัน = สลับไฟล์กันแล้ว "เล่นต่อจากตำแหน่งเดิม" (เช่นเพลงกลางวัน/กลางคืนของท่าเดียวกัน)
@@ -682,7 +543,6 @@ const LOUDNESS_GAIN = {
   "/nautilus/bgm_3.mp3": 0.56, // -10.9 LUFS → −16
   "/nautilus/bgm_4.mp3": 0.47, // -9.4 LUFS → −16
   "/nautilus/bgm_5.mp3": 0.78, // -10.6 LUFS → ≈ −12.7 (เท่า Genjitsu — ชั้นลึกเพลงดังกว่าเสียงเอฟเฟกต์)
-  // เกรย์ (ffmpeg ebur128 ทั้งไฟล์) — contro -14.6 / standBy -14.1 / skill3_intro.mp4 -16.2 / skill3_final.mp4 -15.5 อยู่ที่เป้าแล้ว ไม่อยู่ในตาราง
 };
 function pathGain(path) { return LOUDNESS_GAIN[path] ?? 1; }
 // ลงทะเบียนเสียงเพิ่มตอนรันไทม์ (Nautilus: board/fodlan/*Fx.js) · ชื่อซ้ำของเดิม = ไม่ทับ
@@ -707,15 +567,13 @@ const MUSIC_TRACK_SCALE = {
   journey_2_night: 1.78,
   // เพลงม่านแดงของเคท: ห้ามมีอะไรกลบ (ผู้ใช้สั่ง) — ดันเต็มหลอด (0.75 × 1.34 ≈ 1 × หลอดเสียง) ดู FEATURED_MUSIC
   kate_storm: 1.34,
-  // รองโกมิเนียตของเกรย์: เพลงชาร์จ 2 เทิร์นต้องครองฉาก — เต็มหลอดแบบม่านแดง
-  gray_ult: 1.34,
   // เพลงศาลของนารุโฮโดะ: ผู้ใช้ขอให้ดังกว่าเพลงต่อสู้ (2026-11-20 · ไฟล์ −12 LUFS แล้ว) — ดันเกือบเต็มหลอด (0.75 × 1.3 ≈ 0.98)
   ...Object.fromEntries(["trial", "think", "cornered", "trouble", "victory", "pursuit"].flatMap((k) => [[`naru_${k}`, 1.3], [`naru_bgm_${k}`, 1.3]])),
   naru_bgm_objection: 1.3,
 };
 // เพลงเด่น: ระหว่างเล่น เพลงนี้ไม่ถูกหรี่โดยลูปเสียงเฉพาะกิจ และเอฟเฟกต์/ลูปเสียงทุกตัวเบาลงเหลือค่านี้ (หยุดเพลงเมื่อไหร่กลับปกติเอง)
 //  เพลงพื้นหลังภูมิภาคไม่ซ้อนอยู่แล้ว (เล่นได้ทีละเพลง — stopMusicExcept)
-const FEATURED_MUSIC = { inui_axel: 1, kate_storm: 0.55, gray_ult: 0.6, joshua_phoenix_theme: 1 }; // โจชัว: เพลงนกไฟไม่ถูกลูปไฟ+ปีกกดเหลือ 25% (ผู้ใช้: เพลงเบาไป)
+const FEATURED_MUSIC = { inui_axel: 1, kate_storm: 0.55, joshua_phoenix_theme: 1 }; // โจชัว: เพลงนกไฟไม่ถูกลูปไฟ+ปีกกดเหลือ 25% (ผู้ใช้: เพลงเบาไป)
 function sfxDuck() {
   const d = currentMusic && !musicSuspensions.size ? FEATURED_MUSIC[currentMusic] : undefined;
   return d ?? 1;
@@ -1064,8 +922,8 @@ export function playSfx(name, opts) {
   if (group) return playQueued(group, name, opts);
   return playSfxNow(name, opts);
 }
-// เสียงที่ต้องเด่นคนเดียว (ผู้ใช้สั่ง 2026-11-09 — Enuma Elish ของกิลกาเมช): ระหว่างเล่น เพลงหยุด · เสียงอื่นเบาลงเหลือ FOCUS_OTHER · ลูปเสียงพัก
-const FOCUS_SFX = { gil_enuma_fire: 10900, foxy_board: 9800, joshua_hell_boom: 3500, death_pipe: 1400 }; // เสียงตกรอบมาตรฐาน: เสียงอื่น/เพลงเบาลง 1.4 วิ (ผู้ใช้ขอให้ดังกว่านี้ 2026-12-04) // โจชัว เพลิงนรก: ระเบิดเบสหนักเด่น // ฟ็อกซี่ กล่องเพลง: เด่นคนเดียว (ผู้ใช้: อย่าให้เบา)
+// เสียงที่ต้องเด่นคนเดียว (ผู้ใช้สั่ง 2026-11-09): ระหว่างเล่น เพลงหยุด · เสียงอื่นเบาลงเหลือ FOCUS_OTHER · ลูปเสียงพัก
+const FOCUS_SFX = { foxy_board: 9800, joshua_hell_boom: 3500, death_pipe: 1400 }; // เสียงตกรอบมาตรฐาน: เสียงอื่น/เพลงเบาลง 1.4 วิ (ผู้ใช้ขอให้ดังกว่านี้ 2026-12-04) // โจชัว เพลิงนรก: ระเบิดเบสหนักเด่น // ฟ็อกซี่ กล่องเพลง: เด่นคนเดียว (ผู้ใช้: อย่าให้เบา)
 const FOCUS_OTHER = 0.12;
 let focusUntil = 0, focusName = null;
 function beginFocus(name, ms) {

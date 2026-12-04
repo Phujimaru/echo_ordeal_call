@@ -22,7 +22,6 @@
 //   ?midoriya=1 = มิโดริยะ อิซึคุ · ปุ่มเล่น Smash ทุกแบบ / Full Cowl / ออร่า (MidoriyaFxDev.jsx)
 //   ?sora=1 = โซระ · ปุ่มเล่นวงล้อ/ระเบิด Mouse Separade ร่างปกติและ Fire Frame (SoraFxDev.jsx)
 //   ?kazuma=1 = เคนซากิ คาซุมะ · ปุ่มเล่นตีปกติ (ดาบ/หมัด/Blast/Slash) + พุ่ง Lightning Sonic + ทุกเหตุการณ์ของ socket "kazumaFx" (KazumaFxDev.jsx)
-//   ?otoya=1 = คุเรไน โอโตยะ · ปุ่มเล่นทุกเหตุการณ์ของ socket "otoyaFx" + สลับกลางคืนจันทร์แดง/สายดนตรี/Dark Kiva/หลุมพราง/Wake Up 2 (OtoyaFxDev.jsx)
 //   ?giorno=1 = โจรุโน่ โจวาน่า · ปุ่มเล่นทุกเหตุการณ์ของ socket "giornoFx" + ตีปกติ + สลับ Requiem/รอผลธนู/วนตาย/ต้นไม้/สะท้อน/Muda ที่ตัวหมาก (GiornoFxDev.jsx)
 //   ?divine=1 = นกหวีดอัญเชิญมนต์อสูรเทพ · ปุ่มเล่น 4 มนต์ (socket "divineFx" — DivineFxDev.jsx)
 //   ?law=1 = ทราฟาก้า ลอว์ · ปุ่มเล่นตีปกติ (ฟัน/Gamma Knife/Mess) + ทุกเหตุการณ์ของ socket "lawFx" + Room 5×5/9×9 · วัตถุลอย · มาร์ก · หัวใจ · หนามหิน (LawFxDev.jsx)
@@ -45,11 +44,8 @@ import KazumaFxDev from "./KazumaFxDev"; // ?kazuma=1 = ปุ่มเล่น
 import LawFxDev from "./LawFxDev"; // ?law=1 = ปุ่มเล่นเอฟเฟกต์ทราฟาก้า ลอว์
 import DioFxDev from "./DioFxDev"; // ?dio=1 = ปุ่มเล่นเอฟเฟกต์ดิโอ บรันโด
 import GiornoFxDev from "./GiornoFxDev"; // ?giorno=1 = ปุ่มเล่นเอฟเฟกต์โจรุโน่
-import OtoyaFxDev from "./OtoyaFxDev"; // ?otoya=1 = ปุ่มเล่นเอฟเฟกต์คุเรไน โอโตยะ
-import ArjunaFxDev from "./ArjunaFxDev"; // ?arjuna2=1 = ปุ่มเล่นเอฟเฟกต์มหาเทพอรชุน
 import DivineFxDev from "./DivineFxDev"; // ?divine=1 = ปุ่มเล่นมนต์อสูรเทพของนกหวีดอัญเชิญ
 import MidoriyaFxDev from "./MidoriyaFxDev";
-import KenzoFxDev from "./KenzoFxDev";
 import OberonFxDev from "./OberonFxDev";
 import JoshuaFxDev from "./JoshuaFxDev";
 import OphyFxDev from "./OphyFxDev";
@@ -148,12 +144,9 @@ const KAZUMA_DEV = Q.get("kazuma") === "1";
 const LAW_DEV = Q.get("law") === "1";
 const DIVINE_DEV = Q.get("divine") === "1";
 const GIORNO_DEV = Q.get("giorno") === "1";
-const OTOYA_DEV = Q.get("otoya") === "1";
 const DIO_DEV = Q.get("dio") === "1";
-const ARJUNA_DEV = Q.get("arjuna2") === "1";
 const SORA_DEV = Q.get("sora") === "1";
 const MIDORIYA_DEV = Q.get("midoriya") === "1";
-const KENZO_DEV = Q.get("kenzo") === "1"; // ?kenzo=1 = เค็นโซ ซุกะ · ปืน Bake Magnum (HUD จริง) + เอฟเฟกต์ยิง/การกัดกิน/แปลงร่าง (KenzoFxDev.jsx)
 const JOSHUA_DEV = Q.get("joshua") === "1";
 const OBERON_DEV = Q.get("oberon") === "1"; // ?oberon=1&area=90 = โอเบรอน (วอร์ติเกิร์น) · สนามกลืนกิน + เอฟเฟกต์ (OberonFxDev.jsx)
 const OPHY_DEV = Q.get("ophy") === "1"; // ?ophy=1 = Ophy · ปุ่มเล่นยิงขวด 11 ชนิด / สวนกลับ / หม้อระเบิด / ดื่ม / วาร์ป / ของตก / ไก่-นก (OphyFxDev.jsx)
@@ -274,7 +267,6 @@ export default function BoardPreview() {
   const [soraShell, setSoraShell] = useState(false); // ?sora=1: กระดองเต่าค้าง (SoraFxDev)
   const [zoom, setZoom] = useState(() => qInt("zoom", 0, 2, 0)); // 2 = มองจากด้านบน (ส่งเป็น view="top")
   const [sq, setSq] = useState(() => Q.get("sq") === "1");
-  const [otoyaDev, setOtoyaDev] = useState(null); // ?otoya=1: { night, links } (prop otoya ของ BoardCanvas)
   const map = useMemo(() => mapFor(area, sq), [area, sq]);
   const M = useMemo(() => ({ ...map, shop: null }), [map]); // ร้านแบบเดิม 1×1 เลิกใช้แล้ว — ?shops=1 = ร้าน 2×2 (shops)
   const shops = useMemo(() => (SHOPS_ON ? shopTrio(map) : null), [map]);
@@ -538,8 +530,7 @@ export default function BoardPreview() {
         zoom={zoom === 1 ? 2 : 0} view={zoom === 2 ? "top" : "tilt"}
         onZoomChange={changeZoom}
         focus={focus}
-        night={night || !!(otoyaDev && otoyaDev.night)}
-        otoya={otoyaDev}
+        night={night}
         lowQ={lowQ}
         anim={anim}
         fx={fx}
@@ -586,15 +577,12 @@ export default function BoardPreview() {
       {CELINE_DEV && <CelineFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} map={iceMap} cel={celDev} setCel={setCelDev} />}
       {DIO_DEV && <DioFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} setFreeze={setTimeFreeze} />}
       {GIORNO_DEV && <GiornoFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} />}
-      {OTOYA_DEV && <OtoyaFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} otoya={otoyaDev} setOtoya={setOtoyaDev} />}
-      {ARJUNA_DEV && <ArjunaFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} />}
       {KAZUMA_DEV && <KazumaFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} setAnim={setAnim} cinema={cinema} setCinema={setCinema} />}
       {LAW_DEV && <LawFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} setAnim={setAnim} law={lawDev} setLaw={setLawDev} />}
       {DIVINE_DEV && <DivineFxDev units={units} map={map} pushFx={pushFx} setFocus={setFocus} />}
       {SORA_DEV && <SoraFxDev units={units} pushFx={pushFx} setFocus={setFocus} setShell={setSoraShell} />}
       {OPHY_DEV && <OphyFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} setGround={setOphyGround} />}
       {JOSHUA_DEV && <JoshuaFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} map={map} />}
-      {KENZO_DEV && <KenzoFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} />}
       {OBERON_DEV && <OberonFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} />}
       {MIDORIYA_DEV && <MidoriyaFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} map={map} />}
       {NARU_DEV && <NaruhodoFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} />}

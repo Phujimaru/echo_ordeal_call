@@ -1,7 +1,7 @@
 // ============================================================
 //  useCharSocketFx — ส่วนของ BoardStage: เหตุการณ์ socket เฉพาะตัวละคร (ชุดสอง)
 //    เคท & เอมิลิโกะ · ไจโร · Clock Up เดินพร้อมกัน · ดิเอโก้ · ดิโอ
-//    เซลิน · เรียวกิ · คาซุมะ · โรลันด์ · ลอว์ · นกหวีดอัญเชิญ
+//    เซลิน · คาซุมะ · โรลันด์ · ลอว์ · นกหวีดอัญเชิญ
 //    ย้ายมาจาก BoardStage.jsx ทั้งก้อน (โค้ดเดิม · ค่าที่ใช้ส่งมาทาง ctx)
 // ============================================================
 /* eslint-disable react-hooks/exhaustive-deps, react-hooks/immutability -- โค้ดย้ายมาจาก BoardStage ทั้งก้อน:
@@ -21,25 +21,22 @@ import { MIDORIYA_T, smashDur } from "../midoriyaFx";
 import { HELL_T, JOSHUA_FX_DUR, JOSHUA_T } from "../joshuaFx";
 import { ophyEventFx } from "../ophyFx";
 import { chaikaEventFx } from "../chaikaFx";
-import { aizenEventFx } from "../aizenFx";
 import { SORA_FRAME_T, shellThrowDur } from "../soraFrameFx";
 import { MASTER_T, masterPose } from "../masterFx";
 import { DINO_T } from "../dinoFx";
 import { P as projectTile, LW, LH } from "../boardGeo";
 import { celineEventFx } from "../celineFx";
-import { ryougiEventFx } from "../ryougiFx";
 import { kazumaEventFx } from "../kazumaFx";
 import { rolandEventFx } from "../rolandFx";
 import { kimEventFx } from "../kimFx";
 import { LAW_ON_HIT, lawEventFx } from "../lawFx";
 import { divineEventFx } from "../divineFx";
 import { NARU_EVENTS, NARU_STATE, naruEventFx } from "../naruhodoFx";
-import { sameSide } from "../../duo";
-import { key, sizeOfP, boxOfP, dimOf } from "./stageRules";
+import { key, sizeOfP, boxOfP } from "./stageRules";
 import { withCard } from "../../cardPick";
 
 export default function useCharSocketFx(ctx) {
-  const { boardRef, byIdRef, celineHitAt, dashSkip, diegoDefer, hitFx, lawHitAt, look, lowQ, mapRef, myIdRef, pendingAttack, prevPlayers, pushFx, ryougiHitAt, ryougiSlain, setDiegoGhosts, setFaces, setGlides, setShake, shadowBusy, timers, wallClaim } = ctx;
+  const { boardRef, byIdRef, celineHitAt, dashSkip, diegoDefer, hitFx, lawHitAt, look, lowQ, mapRef, myIdRef, pendingAttack, prevPlayers, pushFx, setDiegoGhosts, setFaces, setGlides, setShake, shadowBusy, timers, wallClaim } = ctx;
   // ---------- เคท & เอมิลิโกะ: socket "shadowFx" (สัญญา .claude/plans/kate-emiliko-contract.md · ตัววาด shadowFx.js) ----------
   //  "storm" (ฉากท่าไม้ตายเคท) อยู่ที่อื่น — shadowEventFx ข้ามให้เอง
   useEffect(() => {
@@ -221,15 +218,6 @@ export default function useCharSocketFx(ctx) {
       if (!lowQ) for (const ms of out.shake) at(ms, () => setShake((n) => n + 1));
     };
     socket.on("chaikaFx", onChaika);
-    // ไอเซ็น มาโคโตะ (aizenFx.js): ไคจูปรากฏ · เข้าสิง/ลงร่าง · ออร์บ ดาร์ก · คลื่นดาบ · ลำแสง · ผลักชน — เสียง/จอสั่นตามจังหวะภาพ
-    const onAizen = (ev) => {
-      const out = aizenEventFx(ev);
-      const at = (ms, fn) => (ms > 0 ? timers.current.push(setTimeout(fn, ms)) : fn());
-      pushFx(out.fx);
-      for (const [name, ms] of out.sfx) at(ms, () => playSfx(name));
-      if (!lowQ) for (const ms of out.shake) at(ms, () => setShake((n) => n + 1));
-    };
-    socket.on("aizenFx", onAizen);
     hitFx.current.joshuaFx = onJoshua; // ลุกไหม้สวนกลับระหว่างตีปกติ: engine.boardFxAtHit — เล่นตรงจังหวะปะทะ
     const okT = (t) => !!t && Number.isFinite(t.x) && Number.isFinite(t.y);
     // อาร์มสตรอง (characters/armstrong.js): ไปคุยกับรากมะม่วง — ระเบิดปิดจบหลังคลิปปิดท้าย (คลิปจบแล้ว = เสียงไม่ซ้อนวีดีโอ)
@@ -310,7 +298,7 @@ export default function useCharSocketFx(ctx) {
       }
     };
     socket.on("soraFx", onSora);
-    return () => { socket.off("diegoFx", onDiego); socket.off("dioFx", onDio); socket.off("vergilFx", onVergil); socket.off("clockFx", onClock); socket.off("shipFx", onShip); socket.off("midoriyaFx", onMidoriya); socket.off("joshuaFx", onJoshua); socket.off("ophyFx", onOphy); socket.off("chaikaFx", onChaika); socket.off("aizenFx", onAizen); socket.off("armFx", onArm); socket.off("dinoFx", onDino); socket.off("soraFx", onSora); socket.off("clockWalk", onClockWalk); };
+    return () => { socket.off("diegoFx", onDiego); socket.off("dioFx", onDio); socket.off("vergilFx", onVergil); socket.off("clockFx", onClock); socket.off("shipFx", onShip); socket.off("midoriyaFx", onMidoriya); socket.off("joshuaFx", onJoshua); socket.off("ophyFx", onOphy); socket.off("chaikaFx", onChaika); socket.off("armFx", onArm); socket.off("dinoFx", onDino); socket.off("soraFx", onSora); socket.off("clockWalk", onClockWalk); };
   }, [pushFx, look, lowQ]);
 
   // องค์หญิงดอกไม้ เซลิน: socket "celineFx" { kind, id, color, ... } → celineFx.js (GRID_PLAN §7.15 · contract §5) · เสียงมาจาก server (ผลติดหลังตี = ev.sound เล่นที่นี่)
@@ -351,44 +339,6 @@ export default function useCharSocketFx(ctx) {
     };
     socket.on("celineFx", onCeline);
     return () => socket.off("celineFx", onCeline);
-  }, [pushFx, look, lowQ]);
-
-  // ผู้นำแห่งตระกูลเรียวกิ: socket "ryougiFx" { kind, id, color, at, size, ... } → ryougiFx.js (GRID_PLAN §7.17 · contract §3) · เสียงมาจาก server
-  //  dash / crumble = ตัวที่ฉากย้ายเอง (ryougiPose) จดไว้ใน shadowBusy · kill / sever จากการตีปกติ = เริ่มตอนจังหวะปะทะของฉากตี (gate ← ryougiHitAt)
-  //  kill = จับหน้าตาเป้าตอนเหตุการณ์มาถึง (state ตามมาเอาตัวออก) + กันระเบิดตกรอบ (ryougiSlain)
-  useEffect(() => {
-    const recOf = (id) => byIdRef.current[id] || (prevPlayers.current || {})[id] || null;
-    const posOf = (id) => { const p = recOf(id); return p && p.pos ? p.pos : null; };
-    const sizeOf = (id) => sizeOfP(recOf(id));
-    const lookOf = (id) => { const p = recOf(id); return p ? { img: p.masked ? null : p.img, color: p.masked ? "#ffffff" : p.color, name: p.name } : null; };
-    const foesOf = (owner) => {
-      const me0 = recOf(owner);
-      return Object.values(byIdRef.current).filter((p) => p && p.alive && p.pos && p.id !== owner
-        && !(me0 && (sameSide(p, me0) || (!!me0.teamId && p.teamId === me0.teamId)))
-        && (!me0 || dimOf(p) === dimOf(me0))).map((p) => p.id);
-    };
-    const at = (ms, fn) => (ms > 0 ? timers.current.push(setTimeout(fn, ms)) : fn());
-    const onRyougi = (ev) => {
-      const out = ryougiEventFx(ev, { posOf, sizeOf, lookOf, foesOf });
-      // เสียงสังหาร/ตัดผลสกิลจากการตีปกติ (ev.sound / ev.line) — server ส่งตอนเริ่มฉากตี → เล่นตรงจังหวะปะทะของฉากตีเรียวกิ
-      const sounds = [ev.sound, ev.line].filter(Boolean);
-      if (sounds.length) at(125, () => at(Math.max(0, ryougiHitAt.current - performance.now()), () => { for (const s of sounds) playSfx(s); }));
-      if (!out.fx.length) return;
-      const t0 = performance.now();
-      for (const id of out.slain) ryougiSlain.current[id] = t0 + 6000;
-      for (const b of out.busy) shadowBusy.current[b.id] = Math.max(shadowBusy.current[b.id] || 0, t0 + b.ms);
-      for (const g of out.gates) {
-        if (g.mode !== "hit") { g.gate.at = t0; continue; }
-        // state ของฉากตีตามมาหลัง socket นี้ — รอให้ฉากตีตั้งจังหวะปะทะก่อน (ไม่มีฉากตี = เริ่มทันที)
-        at(120, () => { const n = performance.now(); g.gate.at = ryougiHitAt.current > n ? ryougiHitAt.current : n; });
-      }
-      pushFx(out.fx);
-      for (const [pos, ms] of out.look) at(ms, () => look(pos));
-      if (!lowQ) for (const ms of out.shake) at(ms, () => setShake((n) => n + 1));
-      for (const [ms, list] of out.later) at(ms, () => pushFx(list));
-    };
-    socket.on("ryougiFx", onRyougi);
-    return () => socket.off("ryougiFx", onRyougi);
   }, [pushFx, look, lowQ]);
 
   // เคนซากิ คาซุมะ: socket "kazumaFx" { kind, id, color, at, size, ... } → kazumaFx.js (GRID_PLAN §7.19) · เสียงมาจาก server

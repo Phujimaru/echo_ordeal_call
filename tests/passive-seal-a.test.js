@@ -1,5 +1,5 @@
 // ลบสกิลติดตัว (noPassive — server/passiveSeal.js) กลุ่ม a:
-//  มุยมิ · โอเบรอน ฤดูร้อน · Echo · โซระ · เคท & เอมิลิโกะ · กิระ
+//  มุยมิ · โอเบรอน ฤดูร้อน · Echo · โซระ · เคท & เอมิลิโกะ
 process.env.JOURNEY_START_SECONDS = '0';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -32,9 +32,6 @@ function setup(list, mode = 'ffa') {
 }
 const seal = (p) => { p.statuses.noPassive = 2; };
 const unseal = (p) => { delete p.statuses.noPassive; };
-const view = (viewerId, id) => engine.buildStateFor(viewerId).players.find((p) => p.id === id);
-const vit = (p) => (p.hp || 0) + (p.armor || 0);
-function kill(p) { p.hp = 0; engine.instantDeath(p); if (!p.alive) p.pos = null; }
 
 const saved = {
   triggerCutscene: engine.triggerCutscene, queueCutscene: engine.queueCutscene, skillFlash: engine.skillFlash,
@@ -88,27 +85,6 @@ test('Echo ราชินีผู้อ่อนโยน: ติดลบส�
   assert.equal(e.hp, 4);
 });
 
-test('Echo สวมร่างกิระ + ติดลบสกิลติดตัว: ทั้งราชินีผู้อ่อนโยนและออร่าหมอกดำแดงของร่างที่สวมไม่ทำงาน', () => {
-  const P = setup([['E', 'echo', 4, 5], ['B', 'dummy', 5, 5]]);
-  const e = P.E;
-  engine.setActor('E');
-  engine.useSkill('E', 'basic', [], { form: 'kira' });
-  assert.equal(e.characterId, 'kira');
-  e.kira.king = true;
-  e.hp = 3; e.skillPoints = 2; e.gold = 0;
-  const before = vit(P.B);
-  seal(e);
-  for (const r of [0.01, 0.5, 0.9]) { Math.random = () => r; H.echo.onRoundStartTick(engine, e); }
-  Math.random = realRandom;
-  H.kira.onEndTurn(engine);
-  assert.deepEqual([e.skillPoints, e.gold, e.hp], [2, 0, 3], 'ราชินีไม่ทำงาน');
-  assert.equal(vit(P.B), before, 'ออร่าไม่ทำงาน');
-  assert.equal(H.kira.attackLane(e), false, 'ไม่มีคลื่นแนวตรง');
-  unseal(e);
-  H.kira.onEndTurn(engine);
-  assert.equal(vit(P.B), before - 1, 'ไม่ติด = ออร่าทำงาน');
-});
-
 test('โซระ เพื่อคุณหนู: ติดลบสกิลติดตัว = ร่างโซระไม่นับ/ไม่ฟื้น · My-Th ไม่มีคริ 20%', () => {
   const P = setup([['S', 'sora_otosumi', 3, 5], ['B', 'dummy', 9, 5]]);
   const s = P.S, so = H.sora_otosumi;
@@ -144,27 +120,5 @@ test('เคท & เอมิลิโกะ: ติดลบสกิลติ
   assert.equal(k.skillPoints, 3, 'ไม่ได้แต้มในม่าน');
   engine.doAttack('K', 'B');
   assert.equal(P.B.statuses.shadowMask || 0, 0, 'ไม่มืดบอด');
-});
-
-test('กิระ บดขยี้ส่วนเกิน: ติดลบสกิลติดตัว = ร่างราชาตีประชิด ไม่มีออร่า · ร่างกิระไม่นับ/ไม่ฟื้น', () => {
-  const P = setup([['K', 'kira', 4, 5], ['B', 'dummy', 5, 5]]);
-  const k = P.K, ki = H.kira;
-  k.kira.king = true;
-  seal(k);
-  assert.equal(ki.range(k), null);
-  assert.equal(ki.attackLane(k), false);
-  const before = vit(P.B);
-  ki.onEndTurn(engine);
-  assert.equal(vit(P.B), before);
-  k.kira.king = false; k.kira.switchRound = 0; k.hp = 2;
-  ki.onEndTurn(engine); ki.onEndTurn(engine);
-  assert.equal(k.kira.calm, 0);
-  assert.equal(k.hp, 2);
-  unseal(k);
-  ki.onEndTurn(engine);
-  assert.equal(k.kira.calm, 1);
-  k.kira.king = true;
-  assert.deepEqual(ki.range(k), ki.KING_RANGE);
-  assert.equal(ki.attackLane(k), true);
 });
 

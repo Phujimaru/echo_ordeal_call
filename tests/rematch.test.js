@@ -23,7 +23,7 @@ function setup(chars, mode = 'ffa') {
 test.after(() => { engine.clearPhaseTimer(); for (const id of Object.keys(engine.players)) delete engine.players[id]; });
 
 test('กดครบทุกคน = เริ่มแมตช์ใหม่ · ยังไม่ครบ = รอ · กดซ้ำ = ยกเลิก', () => {
-  setup(['muimi', 'fern', 'gray']);
+  setup(['muimi', 'fern', 'celine']);
   lobby.rematchVote('p0');
   lobby.rematchVote('p1');
   assert.equal(match.gameState, 'GAMEOVER');
@@ -40,7 +40,7 @@ test('กดครบทุกคน = เริ่มแมตช์ใหม�
 });
 
 test('คนที่หลุดไม่ต้องกด และถูกตัดออกจากแมตช์ใหม่', () => {
-  setup(['muimi', 'fern', 'gray']);
+  setup(['muimi', 'fern', 'celine']);
   match.players.p2.connected = false;
   lobby.rematchVote('p0');
   lobby.rematchVote('p1');

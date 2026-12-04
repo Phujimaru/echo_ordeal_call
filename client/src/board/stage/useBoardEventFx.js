@@ -1,30 +1,24 @@
 // ============================================================
 //  useBoardEventFx — ส่วนของ BoardStage: เหตุการณ์ socket บนกระดาน (ชุดแรก)
-//    คลื่นดาบ · คลื่นมืด · เกรย์ · กิลกาเมช · ออพติมัส · โจรุโน่ · โอโตยะ
-//    ธาตุ (ออร่า/ปฏิกิริยา/ระเบิด) · อรชุน · เฟิร์น · ขยายร่าง/พังสิ่งกีดขวาง
+//    คลื่นดาบ · โจรุโน่
+//    ธาตุ (ออร่า/ปฏิกิริยา/ระเบิด) · เฟิร์น · ขยายร่าง/พังสิ่งกีดขวาง
 //    ย้ายมาจาก BoardStage.jsx ทั้งก้อน (โค้ดเดิม · ค่าที่ใช้ส่งมาทาง ctx)
 // ============================================================
 /* eslint-disable react-hooks/exhaustive-deps, react-hooks/immutability -- โค้ดย้ายมาจาก BoardStage ทั้งก้อน:
    ค่าใน ctx เป็น ref / setState / ฟังก์ชันของ BoardStage (ที่นั่น lint รู้ว่าคงที่) · รายการ deps เดิมตามต้นฉบับ */
 import { useEffect, useLayoutEffect, useRef } from "react";
-import * as Rules from "../boardRules";
 import { socket } from "../../socket";
 import { playSfx } from "../../audio";
-import { DARK_T, QUAKE_T } from "../boardDraw";
-import { GRAY_BEAM, GRAY_EVENT_FX } from "../grayFx";
-import { GIL_EVENT_FX, GIL_T } from "../gilFx";
+import { QUAKE_T } from "../boardDraw";
 import { FERN_EVENT_FX } from "../fernFx";
-import { OT_ARC_HIT, OT_ARC_MS, OT_EVENT_FX } from "../optimusFx";
 import { GIO_EVENT_FX, GIO_FX_DUR, GIO_REWIND_HIT, GIO_SLAM_HIT } from "../giornoFx";
-import { BAKE_EVENT_FX, BAKE_FX_DUR } from "../bakeFx";
 import { OBV_EVENT_FX, OBV_FX_DUR } from "../oberonFx";
-import { ARJ_EVENT_FX } from "../arjunaBoardFx";
-import { otoyaEventFx } from "../otoyaFx";
-import { sameSide } from "../../duo";
-import { key, samePos, sizeOfP, dimOf } from "./stageRules";
+import { sizeOfP } from "./stageRules";
 
 export default function useBoardEventFx(ctx) {
   const { boardRef, hitFx, look, lowQ, prevPlayers, pushFx, setShake, state, timers } = ctx;
+  const playersRef = useRef(state.players);
+  useLayoutEffect(() => { playersRef.current = state.players; });
   // คลื่นดาบถล่ม (มุยมิ: ท่าไม้ตาย / ดาบสนิมระหว่างดาบสะบั้น) — { from, dir, len, width, color } · กล้องตามกลางแนว · จอสั่นตอนดาบแถวแรก/แถวท้ายปักพื้น
   useEffect(() => {
     const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
@@ -44,102 +38,9 @@ export default function useBoardEventFx(ctx) {
     socket.on("quakeFx", onQuake);
     return () => socket.off("quakeFx", onQuake);
   }, [pushFx, look, lowQ]);
-  // คลื่นความมืด (กิระ) — { from, dir, len, width, color } · กล้องตามกลางแนว · จอสั่นตอนแถวแรกซัดลง
-  useEffect(() => {
-    const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
-    const onDark = (b) => {
-      const v = b && DIRS[b.dir];
-      if (!v || !b.from || !Number.isFinite(b.from.x) || !Number.isFinite(b.from.y)) return;
-      const len = Number(b.len) || 4;
-      pushFx([{ kind: "darkWave", x: b.from.x, y: b.from.y, dir: b.dir, len, width: b.width, color: b.color }]);
-      playSfx("kira_wave");
-      const bd = boardRef.current || {}, half = Math.ceil(len / 2);
-      const cl = (n, hi) => Math.max(0, Math.min(Math.max(0, (hi || 1) - 1), n));
-      look({ x: cl(b.from.x + v[0] * half, bd.cols), y: cl(b.from.y + v[1] * half, bd.rows) });
-      if (!lowQ) timers.current.push(setTimeout(() => setShake((n) => n + 1), DARK_T.rise));
-    };
-    socket.on("darkWaveFx", onDark);
-    return () => socket.off("darkWaveFx", onDark);
-  }, [pushFx, look, lowQ]);
 
-  // เกรย์: socket "grayFx" { kind: keeper | grave | reap | beam, at, ... } → เอฟเฟกต์บนกระดาน (grayFx.js) · เสียง keeper/grave/reap มาจาก server
-  //  beam (รองโกมิเนียต): เสียงลำแสง + กล้องตามกลางแนว · ดาเมจลงที่ GRAY_BEAM.hit = คนในแนวสั่น + จอสั่น/แฟลช + กล้องสั่นแรง
-  const playersRef = useRef(state.players);
-  useLayoutEffect(() => { playersRef.current = state.players; });
-  useEffect(() => {
-    const onGray = (e) => {
-      const kind = e && GRAY_EVENT_FX[e.kind];
-      if (!kind || !e.at || !Number.isFinite(e.at.x) || !Number.isFinite(e.at.y)) return;
-      const f = { ...e, kind, x: e.at.x, y: e.at.y };
-      if (e.kind === "beam") {
-        const tiles = Array.isArray(e.tiles) ? e.tiles.filter((t) => t && Number.isFinite(t.x) && Number.isFinite(t.y)) : [];
-        const set = new Set(tiles.map((t) => key(t.x, t.y)));
-        const list = playersRef.current, caster = list.find((p) => p.alive && p.pos && samePos(p.pos, e.at)) || null;
-        const ally = (p) => !!caster && (p.id === caster.id || sameSide(p, caster) || (!!caster.teamId && p.teamId === caster.teamId));
-        f.hitIds = list.filter((p) => p.alive && p.pos && !ally(p) && (!caster || dimOf(p) === dimOf(caster)) && Rules.footprint(p.pos.x, p.pos.y, sizeOfP(p)).some((t) => set.has(key(t.x, t.y)))).map((p) => p.id);
-        f.hitDelay = GRAY_BEAM.hit;
-        playSfx("gray_beam");
-        if (tiles.length) {
-          const xs = tiles.map((t) => t.x), ys = tiles.map((t) => t.y);
-          look({ x: Math.round((Math.min(...xs) + Math.max(...xs)) / 2), y: Math.round((Math.min(...ys) + Math.max(...ys)) / 2) });
-        } else look(e.at);
-        if (!lowQ) {
-          timers.current.push(setTimeout(() => setShake((n) => n + 1), GRAY_BEAM.hit));
-          timers.current.push(setTimeout(() => pushFx([{ kind: "iceShake", x: 0, y: 0, amp: 9, dur: 1100 }]), GRAY_BEAM.hit));
-          timers.current.push(setTimeout(() => setShake((n) => n + 1), GRAY_BEAM.hit + 650));
-        }
-      } else look(e.kind === "reap" && e.from ? e.from : e.at);
-      pushFx([f]);
-    };
-    socket.on("grayFx", onGray);
-    return () => socket.off("grayFx", onGray);
-  }, [pushFx, look, lowQ]);
 
-  // กิลกาเมช (Fake): socket "gilFx" { kind, id, at, ... } → gilFx.js · เสียงมาจาก server (engine.sfx)
-  //  gate = กล้องตามกิล · volleyEnd = คนที่คุกเข่า (knelt ids → ตำแหน่ง) · bolts/storm = จอสั่น · enuma = กล้องตามกลางแนว + จอสั่นตอนลำแสงออก
-  useEffect(() => {
-    const onGil = (e) => {
-      const kind = e && GIL_EVENT_FX[e.kind];
-      if (!kind || !e.at || !Number.isFinite(e.at.x) || !Number.isFinite(e.at.y)) return;
-      const f = { ...e, kind, x: e.at.x, y: e.at.y };
-      const list = playersRef.current;
-      if (e.kind === "gate") look(e.at);
-      if (e.kind === "volleyEnd") {
-        f.kneelAt = (e.knelt || []).map((id) => list.find((p) => p.id === id && p.pos)).filter(Boolean).map((p) => ({ x: p.pos.x, y: p.pos.y }));
-      }
-      if (e.kind === "shot" && e.big && !lowQ) timers.current.push(setTimeout(() => pushFx([{ kind: "iceShake", x: 0, y: 0, amp: 7, dur: 600 }]), GIL_T.travelBig));
-      if ((e.kind === "bolts" || e.kind === "storm") && !lowQ) setShake((n) => n + 1);
-      if (e.kind === "enuma") {
-        const tiles = Array.isArray(e.tiles) ? e.tiles.filter((t) => t && Number.isFinite(t.x) && Number.isFinite(t.y)) : [];
-        if (tiles.length) {
-          const xs = tiles.map((t) => t.x), ys = tiles.map((t) => t.y);
-          look({ x: Math.round((Math.min(...xs) + Math.max(...xs)) / 2), y: Math.round((Math.min(...ys) + Math.max(...ys)) / 2) });
-        } else look(e.at);
-        if (!lowQ) {
-          timers.current.push(setTimeout(() => setShake((n) => n + 1), GIL_T.enumaHit));
-          timers.current.push(setTimeout(() => pushFx([{ kind: "iceShake", x: 0, y: 0, amp: 12, dur: 1600 }]), GIL_T.enumaHit));
-        }
-      }
-      pushFx([f]);
-    };
-    socket.on("gilFx", onGil);
-    return () => socket.off("gilFx", onGil);
-  }, [pushFx, look, lowQ]);
 
-  // รถบรรทุกเก่า / ออพติมัส ไพร์ม: socket "optimusFx" { kind: arc | transform | stance | heal, id, at, dir?, tiles?, form? } → optimusFx.js
-  //  เสียงมาจาก server (engine.sfx — characters/old_truck.js) · ท่าไม้ตาย: กล้องตามกลางวง + จอสั่นตอนคลื่นปะทะ
-  useEffect(() => {
-    const onOt = (e) => {
-      const kind = e && OT_EVENT_FX[e.kind];
-      if (!kind || !e.at || !Number.isFinite(e.at.x) || !Number.isFinite(e.at.y)) return;
-      const p = e.id != null ? playersRef.current.find((q) => q.id === e.id) : null;
-      look(e.at);
-      pushFx([{ ...e, kind, x: e.at.x, y: e.at.y, size: p ? sizeOfP(p) : 1 }]);
-      if (kind === "otArc" && !lowQ) timers.current.push(setTimeout(() => setShake((n) => n + 1), OT_ARC_HIT * OT_ARC_MS));
-    };
-    socket.on("optimusFx", onOt);
-    return () => socket.off("optimusFx", onOt);
-  }, [pushFx, look, lowQ]);
   // โจรุโน่: socket "giornoFx" { kind, id, at, size, toAt?, to?, tiles?, attacker?, from?, back?, gioAt?, seconds? } → giornoFx.js · เสียงมาจาก server (characters/giorno_giovanna.js)
   useEffect(() => {
     const onGio = (e) => {
@@ -157,21 +58,6 @@ export default function useBoardEventFx(ctx) {
     socket.on("giornoFx", onGio);
     return () => socket.off("giornoFx", onGio);
   }, [pushFx, look, lowQ]);
-  // เค็นโซ ซุกะ: socket "bakeFx" { kind, id, at, targetId?, n? } → bakeFx.js · corrode/decay มาตอนปะทะ (boardFxAtHit → hitFx)
-  //  เสียงการกัดกิน/ผุพัง/ได้ยิงอีกครั้งเล่นที่นี่ (ไม่มีคลิปในจังหวะนั้น) · แปลงร่าง/คืนร่าง เสียงมาจาก server
-  useEffect(() => {
-    const onBake = (e) => {
-      const kind = e && BAKE_EVENT_FX[e.kind];
-      if (!kind || !e.at || !Number.isFinite(e.at.x) || !Number.isFinite(e.at.y)) return;
-      pushFx([{ kind, x: e.at.x, y: e.at.y, size: e.size || 1, n: e.n | 0, dur: BAKE_FX_DUR[kind] }]);
-      if (kind === "bakeCorrode") playSfx("bake_corrode");
-      else if (kind === "bakeDecay") playSfx("bake_decay");
-      else if (kind === "bakeAgain") playSfx("bake_again");
-    };
-    hitFx.current.bakeFx = onBake;
-    socket.on("bakeFx", onBake);
-    return () => socket.off("bakeFx", onBake);
-  }, [pushFx]);
   // โอเบรอน (วอร์ติเกิร์น): socket "oberonFx" { kind, id, at, targets?, hits?, mode?, n?, reason? } → oberonFx.js
   //  swallow/release/lie = ฉากใหญ่ทั้งกระดาน (จอสั่น) · เสียงมาจาก server (ผู้ใช้จะส่งเสียงจริงมาภายหลัง)
   useEffect(() => {
@@ -189,18 +75,6 @@ export default function useBoardEventFx(ctx) {
     socket.on("oberonFx", onObv);
     return () => socket.off("oberonFx", onObv);
   }, [pushFx]);
-  // คุเรไน โอโตยะ: socket "otoyaFx" { kind, id, at, size, to?, targetId?, tsize?, n? } → otoyaFx.js · เสียงมาจาก server
-  useEffect(() => {
-    const onOtoya = (e) => {
-      const f = otoyaEventFx(e);
-      if (!f || !e.at || !Number.isFinite(e.at.x) || !Number.isFinite(e.at.y)) return;
-      look(e.kind === "trap" || e.kind === "seal" ? e.to || e.at : e.at);
-      pushFx([f]);
-      if ((e.kind === "henshin" || e.kind === "trap") && !lowQ) timers.current.push(setTimeout(() => pushFx([{ kind: "iceShake", x: 0, y: 0, amp: 4, dur: 360 }]), 300));
-    };
-    socket.on("otoyaFx", onOtoya);
-    return () => socket.off("otoyaFx", onOtoya);
-  }, [pushFx, look, lowQ]);
   // ระบบธาตุ (server/element.js · elementFx.js): ติดคราบ · ปฏิกิริยา (ฉาก + ป้ายชื่อ) · ระเบิดธาตุ
   useEffect(() => {
     const posOf = (id) => { const q = playersRef.current.find((u) => u.id === id); return q && q.pos ? { x: q.pos.x, y: q.pos.y, size: sizeOfP(q) } : null; };
@@ -266,17 +140,6 @@ export default function useBoardEventFx(ctx) {
     hitFx.current.sfx = (f) => { if (f && f.sound) playSfx(f.sound, f.voice ? { voice: true } : undefined); };
     return () => { socket.off("elemAura", onAura); socket.off("elemReact", onReact); socket.off("elemBomb", onBomb); socket.off("elemField", onField); };
   }, [pushFx, look, lowQ]);
-  // มหาเทพอรชุน: socket "arjunaFx" { kind, id, at, size } → arjunaBoardFx.js · จุติเล่นกับทุกคนที่ติดสถานะ
-  useEffect(() => {
-    const onArj = (e) => {
-      const kind = e && ARJ_EVENT_FX[e.kind];
-      if (!kind || !e.at || !Number.isFinite(e.at.x) || !Number.isFinite(e.at.y)) return;
-      look(e.at);
-      pushFx([{ ...e, kind, x: e.at.x, y: e.at.y, size: e.size || 1 }]);
-    };
-    socket.on("arjunaFx", onArj);
-    return () => socket.off("arjunaFx", onArj);
-  }, [pushFx, look]);
   // เฟิร์น: socket "fernFx" { kind: cast | boost | conceal | unveil | shield | empower | reset, at, id } → fernFx.js
   //  เสียงมาจาก server (engine.sfx ส่งพร้อมเหตุการณ์ — characters/fern.js) · conceal = เห็นเฉพาะเจ้าของ (กล้องไม่ตาม)
   useEffect(() => {
