@@ -436,16 +436,24 @@ body.leaving .echo-hero { opacity: 0; }
 /* แตะเพื่อเริ่ม: กันที่ไว้ตั้งแต่ช่วงโหลด (มองไม่เห็น) — เดิม [hidden] = ไม่มีที่ พอโหลดเสร็จปุ่มโผล่แล้วดันโลโก้ขึ้น 41px เหมือนจอหด/ขยาย (ผู้ใช้แจ้ง 2026-12-05) */
 #tap[hidden] { display: inline-block !important; visibility: hidden; animation: none; } /* !important ชนะ [hidden] { display: none !important } ด้านบน (id สูงกว่า) */
 
-/* ---------- จอแตะเพื่อเริ่ม: เจ้าหญิง Echo ผมลอยพลิ้ว มุมซ้ายล่าง (ผู้ใช้ 2026-12-05) ----------
-   ภาพ (img/echo_dive.webp — ช่วงอกขึ้นไป) หมุนกลับหัว ชิดซ้ายบน: รอยตัดที่อก = ขอบบนจอพอดี (ตัวต่อขึ้นไปนอกจอ ไม่ขาดครึ่ง) · หัวห้อย ผมไหลลง
-   พื้นหลังปกติของเกม (ไม่มีฉากน้ำ — ผู้ใช้: แค่แรงบันดาลใจ) · อยู่หลังลูกโลก · เห็นเฉพาะจอ boot · แตะ = จางหาย ลูกโลกขยายไปหน้าเมนู
-   ขนาด: สูงเต็มจอ 100vh ชิดซ้ายบน (ผู้ใช้สั่ง) · ภาพกว้าง:สูง 0.895 */
+/* ---------- จอแตะเพื่อเริ่ม: ภาพเจ้าหญิง Echo เต็มจอ (ผู้ใช้ 2026-12-05) ----------
+   img/echo_splash.webp = ภาพ 16:9 ทั้งเฟรม (ตัดพื้นขาวแล้ว) ผมที่ภาพตัดชนขอบบน/ซ้าย = ขอบจอพอดี · เธอแหงนมองไปทางขวา
+   ลูกโลกย่อเล็กฝั่งขวาตรงที่เธอแหงนมอง (LAYOUT.boot: กลางห่างขอบขวา 41.9vh · ยอด/ก้น 19.8vh/55.8vh) · โลโก้ใต้ลูกโลกชิดๆ · หลอดโหลด/แตะเพื่อเริ่ม กลางล่างที่เดิม (ผู้ใช้สั่ง)
+   อยู่หลังลูกโลก · เห็นเฉพาะจอ boot · แตะ = ภาพจางหาย ลูกโลกขยายไปหน้าเมนู */
 .splash { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
   visibility: hidden; opacity: 0; transition: opacity .8s ease, visibility 0s .8s; }
 body[data-screen="boot"] .splash { visibility: visible; opacity: 1; transition: opacity .8s ease; }
-.splash-echo { position: absolute; right: 0; top: 0; height: 100vh; width: auto; /* ชิดขวา เต็มความสูงจอ ไม่มีขอบจาง (ผู้ใช้ 2026-12-05) · ขอบผมที่ภาพตัดตรง = ขอบจอขวาพอดี */
-  transform-origin: 50% 50%; transform: scaleY(-1);
-  filter: drop-shadow(0 10px 26px rgba(28, 63, 110, 0.16)); animation: splashFloat 6s ease-in-out infinite alternate; }
-:root[data-ui="dark"] .splash-echo { filter: drop-shadow(0 0 26px rgba(48, 168, 220, 0.25)); }
-@keyframes splashFloat { from { transform: scaleY(-1) rotate(-.6deg) translateY(0); } to { transform: scaleY(-1) rotate(.6deg) translateY(1vh); } } /* กลับหัวแบบพลิกบน-ล่าง = หันหน้าออกจากลูกโลก · รอยตัดอกชิดขอบบนจอ — ผู้ใช้ 2026-12-05 */
+.splash-echo { position: absolute; right: 0; top: 0; height: 100vh; width: auto; /* ยึดขอบขวา สูงเต็มจอ — จอแคบกว่า 16:9 ตัดปลายผมซ้ายแทน */
+  transform-origin: 25% 100%; animation: splashBreath 7s ease-in-out infinite alternate; }
+@keyframes splashBreath { from { transform: scale(1); } to { transform: scale(1.015); } } /* ขยายจากมุมซ้ายล่าง — ไม่เห็นขอบภาพ */
 @media (prefers-reduced-motion: reduce) { .splash-echo { animation: none; } }
+.foot { left: auto; right: 52px; } /* ป้ายเวอร์ชันมุมขวาล่าง — ซ้ายล่างเป็นภาพเจ้าหญิง */
+/* จอแตะเพื่อเริ่ม: โลโก้/แตะเพื่อเริ่ม/หลอดโหลด อยู่กลางที่เดิม (ผู้ใช้สั่ง) แต่ทับภาพเจ้าหญิง → แสงเรืองรอบตัว (ไม่ใช่กล่อง) ให้อ่านออก */
+#boot .echo-logo { filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 14px rgba(255, 255, 255, .95)) drop-shadow(0 0 30px rgba(255, 255, 255, .8)); }
+#boot :is(.tap, .boot-status) { font-weight: 700; text-shadow: 0 0 4px #fff, 0 0 10px #fff, 0 0 18px rgba(255, 255, 255, .95); }
+#boot .boot-bar { box-shadow: 0 0 0 3px rgba(255, 255, 255, .9), 0 0 16px rgba(255, 255, 255, .9); }
+:root[data-ui="dark"] #boot .echo-logo { filter: drop-shadow(0 0 5px #061433) drop-shadow(0 0 14px rgba(6, 20, 51, .95)) drop-shadow(0 0 30px rgba(6, 20, 51, .8)); }
+:root[data-ui="dark"] #boot :is(.tap, .boot-status) { color: #fff; text-shadow: 0 0 4px #061433, 0 0 10px #061433, 0 0 18px rgba(6, 20, 51, .95); }
+:root[data-ui="dark"] #boot .boot-bar { box-shadow: 0 0 0 3px rgba(6, 20, 51, .9), 0 0 16px rgba(6, 20, 51, .9); }
+/* โลโก้ย้ายไปใต้ลูกโลกฝั่งขวา ชิดๆ (ผู้ใช้ 2026-12-05) — ออกจากคอลัมน์ (หลอดโหลด/แตะเพื่อเริ่ม ยึดขอบล่าง ไม่ขยับ) */
+#boot .echo-logo { position: fixed; left: calc(100vw - 41.9vh); top: 59vh; transform: translateX(-50%); width: min(460px, 44vh, 80vw); margin: 0; }

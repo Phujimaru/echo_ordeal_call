@@ -10,7 +10,8 @@ const BACK = params.has("back");
 
 // ตำแหน่ง/ขนาดลูกโลกของแต่ละหน้า (หน่วยฉาก: จอสูง ~3.44) — ชุดเดียวกับต้นแบบที่ผู้ใช้อนุมัติ
 const LAYOUT = {
-  boot: { x: 0, y: 0.3, s: 0.62 }, // ย่อเล็กบนฉาก splash · แตะแล้วขยายไปขนาดหน้าเมนู (ผู้ใช้ 2026-12-05)
+  // boot: ย่อเล็ก ฝั่งขวาตรงที่เจ้าหญิงในภาพ splash แหงนมอง — กลางห่างขอบขวา 41.9vh ทุกขนาดจอ (ภาพยึดขอบขวา) · โลโก้อยู่ใต้ลูกโลก (launcher.css) · แตะแล้วขยายไปหน้าเมนู (ผู้ใช้ 2026-12-05)
+  get boot() { return { x: (innerWidth / 2 - 0.419 * innerHeight) / (innerHeight / 3.44), y: 0.42, s: 0.62 }; },
   home: { x: 1.6, y: 0, s: 1.05 }, // ขยับขวา/ย่อเล็กน้อย เว้นที่ให้เจ้าหญิง Echo ยืนแตะโลก (.echo-hero ใน launcher.css คำนวณจากค่านี้)
   host: { x: 1.6, y: 0, s: 1.05 }, // เท่าหน้าแรก — เจ้าหญิง Echo อยู่ต่อ ปลายนิ้วยังแตะโลก (ผู้ใช้ 2026-12-05)
   join: { x: 1.6, y: 0, s: 1.05 },
@@ -221,6 +222,8 @@ function show(name) {
     globe.setDrag(name !== "boot");
   }
 }
+// ลูกโลกจอ boot คิดจากขนาดจอ → ปรับใหม่เมื่อหน้าต่างเปลี่ยนขนาด
+window.addEventListener("resize", () => { if (globe && current === "boot") globe.setLayout(LAYOUT.boot, true); });
 
 function setMessage(text) {
   $("message").textContent = text || "";
