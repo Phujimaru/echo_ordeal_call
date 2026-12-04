@@ -26,7 +26,7 @@ const STYLE = {
   breaker: "chaikaBreaker", burner: "chaikaBurner", tenseair: "chaikaTenseAir", annihilator: "chaikaAnnihilator", meraviglios: "chaikaMeraviglios",
 };
 const HUD = new Set(["blinder", "locator", "silencer", "concealer", "tornado", "buster"]);
-const HUD_R = { blinder: 4, silencer: 4, concealer: 4, buster: 4, tornado: 5 };
+const HUD_R = { blinder: 4, silencer: 4, concealer: 4, buster: 3, tornado: 5 };
 const GOD = new Set(["annihilator", "meraviglios"]);
 const HIT_CLIP = new Set(["ripper", "blinder", "boiler", "intruder", "annihilator", "meraviglios"]);
 const START_CLIP = new Set(["ripper", "boiler", "locator", "annihilator", "meraviglios"]);

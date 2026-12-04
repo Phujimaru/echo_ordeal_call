@@ -571,7 +571,7 @@ test("The Tornado: ดูดศัตรูในรัศมี 5 เข้า�
   assert.ok(p.didAttackRound);
 });
 
-test("The Buster: ดาเมจ 2 + ลุกไหม้ 1 ในรัศมี 4 · พื้นกองเพลิง · ทิ้งการ์ด", () => {
+test("The Buster: ดาเมจ 2 + ลุกไหม้ 1 ในรัศมี 3 · พื้นกองเพลิง · ทิ้งการ์ด", () => {
   const { p, t: b } = setup();
   b.statuses = {};
   load("buster");
@@ -582,6 +582,8 @@ test("The Buster: ดาเมจ 2 + ลุกไหม้ 1 ในรัศม
   assert.ok(b0 - b.hp >= 2);
   assert.ok(b.statuses.hburn >= 1);
   assert.ok(engine.ice.flameAt(9, 7));
+  assert.ok(engine.ice.flameAt(12, 6), "ห่าง 3 = ในวง");
+  assert.ok(!engine.ice.flameAt(13, 6), "ห่าง 4 = นอกวง");
 });
 
 test("หลุมดำ: ส่งตัวเลขดาเมจให้ client ทุกต้นเทิร์น (elemField hits)", () => {

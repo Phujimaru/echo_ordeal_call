@@ -1038,6 +1038,7 @@ function busterFx(g, e, now, p, seed, lowQ) {
     if (q < 0.1 && !lowQ) { g.fillStyle = rgba("255,230,190", 0.35 * (1 - q / 0.1)); g.fillRect(-1e4, -1e4, 2e4, 2e4); }
     // พื้นทั้งวงลุกเป็นไฟ (ไล่จากกลาง)
     const tiles = e.tiles || [];
+    const R = (tiles.length ? Math.max(1, ...tiles.map((t) => Math.abs(t.x - e.at.x) + Math.abs(t.y - e.at.y))) : 4) / 4; // วงคลื่นกระแทกตามรัศมีจริง (เดิมวาดเผื่อ 4)
     for (const t of tiles) {
       const local = clamp01(q * 4 - (Math.abs(t.x - e.at.x) + Math.abs(t.y - e.at.y)) * 0.35);
       if (local <= 0) continue;
@@ -1045,8 +1046,8 @@ function busterFx(g, e, now, p, seed, lowQ) {
     }
     // วงคลื่นกระแทก
     const sw = easeOut(clamp01(q * 1.6));
-    gEllipse(g, cx, cy, 0.4 + 4.4 * sw, 0.03, 56); g.strokeStyle = rgba(WHITE, 0.9 * (1 - sw)); g.lineWidth = 5 * (1 - sw) + 1; g.stroke();
-    gEllipse(g, cx, cy, 0.3 + 3.6 * sw, 0.03, 56); g.strokeStyle = rgba(TONE.flame, 0.8 * (1 - sw)); g.lineWidth = 4; g.stroke();
+    gEllipse(g, cx, cy, 0.4 + 4.4 * R * sw, 0.03, 56); g.strokeStyle = rgba(WHITE, 0.9 * (1 - sw)); g.lineWidth = 5 * (1 - sw) + 1; g.stroke();
+    gEllipse(g, cx, cy, 0.3 + 3.6 * R * sw, 0.03, 56); g.strokeStyle = rgba(TONE.flame, 0.8 * (1 - sw)); g.lineWidth = 4; g.stroke();
     // ลูกไฟยักษ์ลอยขึ้น
     const rise = C.s * 1.2 * easeOut(q);
     glow(g, C.bx, C.hy - rise, C.s * (1 + 3.4 * easeOut(clamp01(q * 2))), TONE.flame, (1 - q) * 0.95, "255,240,200");
