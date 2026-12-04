@@ -559,7 +559,7 @@ export function buildMockState(opts) {
       turnsLeft: area < 7 ? 6 - ((round - 1) % 6) : null,
       scene: null,
     },
-    maxPlayers: 7,
+    maxPlayers: 6,
     youId: ME,
     board: boardPublic(area),
     turnOrder: orderOf(players),

@@ -9,7 +9,7 @@ import { createSeatRing } from "../oc/seat/seatRing";
 import { warmPortraits } from "../oc/charselect/portraits";
 import "../oc/seat/seat.css";
 
-// หน้าเลือกลำดับผู้เล่น (ORDEAL CALL): ลูกโลก + วงแหวนที่นั่ง P1–P7
+// หน้าเลือกลำดับผู้เล่น (ORDEAL CALL): ลูกโลก + วงแหวนที่นั่ง P1–P6
 //  ยังไม่เลือกที่นั่ง = โลกใหญ่กลางจอ ไม่มีแผง · เลือกแล้ว = โลกย่อเลื่อนไปซ้าย แผงชื่อ/สีเลื่อนเข้ามาทางขวา
 //  กดที่ว่าง / Esc = ยกเลิกที่นั่ง (คืนที่จองให้ server) แผงเลื่อนออก โลกกลับมาใหญ่กลางจอ
 const LAYOUT_BIG = { x: 0, y: -0.08, s: 1.22 };
