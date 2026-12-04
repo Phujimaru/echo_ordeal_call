@@ -653,3 +653,34 @@ test("ตั้งปืน: กระสุนแนวเล็งรอบท
   assert.equal(b.hp, b0 - 3);
   assert.equal(u.hp, u0 - 3, "คนหลังเป้าบนเส้นโดน");
 });
+
+test("แรงสะท้อนกระสุนเทพถูก Silencer หน่วง แล้วฆ่าไจกะต้นเทิร์นหน้า: คลิป death เล่นก่อน แล้วค่อยตาย", (t) => {
+  t.mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
+  const { p, t: b } = setup({ points: 8 });
+  b.pos = { x: 13, y: 6 };
+  engine.useSkill("a", "basic");
+  ck.charAction(engine, p, "chaika:god");
+  engine.useSkill("a", "ultimate", [], { form: "annihilator" });
+  nextRound(); p.skillPoints = 8;
+  load("annihilator");
+  p.armor = 0; p.hp = 3;
+  p.statuses.chaikaDelay = 1; // ติด Silencer อยู่
+  engine.attackTarget("a", "b");
+  for (let i = 0; i < 120 && !(p.chaikaDelayQ || []).some((e) => e.god); i++) t.mock.timers.tick(250);
+  assert.equal(p.alive, true, "หน่วงไว้ ยังไม่ตาย");
+  assert.ok((p.chaikaDelayQ || []).some((e) => e.god), "แรงสะท้อนอยู่ในคิวหน่วง");
+  engine.endTurn(); engine.clearPhaseTimer();
+  match.cutsceneQueue.length = 0;
+  const stub = engine.queueCutscene;
+  engine.queueCutscene = realQueue;
+  try {
+    require("../../server/phases/draw").dealRound();
+    const v = match.cutsceneInfo && match.cutsceneInfo.video;
+    assert.equal(engine.gameState, "CUTSCENE");
+    assert.ok(v && v.endsWith("death.mp4"), `คลิป death ต้นเทิร์น (${v})`);
+    assert.equal(p.alive, true, "ระหว่างคลิป death ยังไม่ตาย");
+    assert.ok(p.hp <= 0);
+    for (let i = 0; i < 30 && p.alive; i++) t.mock.timers.tick(1000);
+  } finally { engine.queueCutscene = stub; engine.clearPhaseTimer(); }
+  assert.equal(p.alive, false, "ตายหลังคลิปจบ");
+});

@@ -121,7 +121,7 @@ function fresh() {
     stance: null, stanceReady: 0, god: null, godReady: 0, loaded: null, reserve: null,
     crate: Object.fromEntries(KEYS.map((k) => [k, !BULLETS[k].god])),
     flareRound: null, roundHp: null, roundArmor: null,
-    hits: [], twoPre: false, firing: null, aim: null, recoilPending: null,
+    hits: [], twoPre: false, firing: null, aim: null, recoilPending: null, deathPending: false,
   };
 }
 function st(p) { if (!p.chaika) p.chaika = fresh(); return p.chaika; }
@@ -475,7 +475,13 @@ function flushDelay(engine, p) {
   engine.log(`🔇 ${p.name} ความเสียหายที่หน่วงไว้ลง -${total}`);
   boardFx(engine, "delayBurst", { id: p.id, dmg: total });
   if (p.alive && p.hp <= 0) {
-    if (god && isChaika(p)) engine.queueCutscene(p, CUT.death);
+    if (god && isChaika(p) && p.chaika) {
+      // แรงสะท้อนกระสุนเทพที่หน่วงไว้ฆ่าไจกะ: คลิป death เล่นก่อน (คิวต้นเทิร์น) แล้วค่อยตายตอนจัดลำดับเดิน (onOrderBegin)
+      //  ระหว่างนี้ preventDeath กันตายจากผลต้นเทิร์นอื่น (ผู้ใช้ 2026-12-04: คลิป death ก่อนหมากระเบิด)
+      p.chaika.deathPending = true;
+      engine.queueCutscene(p, CUT.death);
+      return;
+    }
     engine.instantDeath(p);
   }
   if (!p.alive) p.pos = null;
@@ -895,6 +901,14 @@ module.exports = {
     p.chaika.recoilPending = null;
     applyRecoil(engine, p, r.k, { clipDone: true });
     engine.broadcastState();
+  },
+  preventDeath(engine, p) { return isChaika(p) && !!(p.chaika && p.chaika.deathPending); },
+  onOrderBegin(engine) {
+    for (const p of Object.values(engine.players)) {
+      if (!isChaika(p) || !p.chaika || !p.chaika.deathPending) continue;
+      p.chaika.deathPending = false;
+      if (p.alive && p.hp <= 0) { engine.instantDeath(p); if (!p.alive) p.pos = null; }
+    }
   },
   onDeath(engine, p) {
     if (p) p.chaikaDelayQ = null;
