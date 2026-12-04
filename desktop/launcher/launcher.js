@@ -372,12 +372,23 @@ function renderAddresses({ radmin, other }) {
   $("no-radmin").hidden = radmin.length > 0;
 }
 
+// แผงสร้างห้องกางเต็มตั้งแต่แรก (ผู้ใช้ 2026-12-04 — ไม่หดรอข้อมูล): แถว IP โครงเปล่า 2 แถวขนาดเท่าของจริง รอ IP มาแทน
+function ipSkeletons() {
+  return [false, true].map((dim) => {
+    const card = document.createElement("div");
+    card.className = "ip skel" + (dim ? " dim" : "");
+    card.setAttribute("aria-hidden", "true");
+    card.innerHTML = '<div><div class="k">&nbsp;</div><div class="v">&nbsp;</div></div><span class="copy">&nbsp;</span>';
+    return card;
+  });
+}
+
 async function startHosting() {
   const seq = ++hostSeq;
   setMessage("");
   show("host");
-  $("host-status").textContent = "กำลังเปิดห้อง";
-  $("ip-list").replaceChildren();
+  $("host-status").textContent = ""; // โครงแถว IP บอกว่ากำลังเปิดอยู่แล้ว — ไม่มีบรรทัดสถานะ (แผงไม่หดตอนข้อมูลมา)
+  $("ip-list").replaceChildren(...ipSkeletons());
   $("no-radmin").hidden = true;
   $("enter-room").disabled = true;
   const result = await window.echo.host();
