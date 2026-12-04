@@ -32,7 +32,7 @@
   --oc-cut: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
 }
 
-/* ---------- ธีมเวอร์ชัน RISING RESONANCE (ผู้ใช้สั่ง 2026-11-14): glitch · ส้ม/ฟ้า/กรมท่า — เฉพาะหน้าก่อนเข้าเกม (.oc-screen) ----------
+/* ---------- ธีมเวอร์ชัน RISING RESONANCE (ผู้ใช้สั่ง 2026-11-14): ส้ม/ฟ้า/กรมท่า (เอฟเฟกต์ glitch เอาออกแล้ว 2026-12-04) — เฉพาะหน้าก่อนเข้าเกม (.oc-screen) ----------
    ม่วง ECHO เดิม (--oc-echo*) ถูกแทนด้วยส้มในหน้าเหล่านี้ทั้งหมด · ฟ้าเส้น/มุมจอ = ฟ้าสด · ตัวหนังสือ = กรมท่า · ในด่านไม่แตะ
    ห้ามเพิ่มพื้นหลังลายตาราง/ตาข่ายบ่อยๆ (ผู้ใช้: "ตาลาย") */
 .oc-screen {
@@ -68,48 +68,8 @@
 .oc-tick.bl { bottom: 18px; left: 18px; border-right: 0; border-top: 0; }
 .oc-tick.br { bottom: 18px; right: 18px; border-left: 0; border-top: 0; }
 .oc-screen .oc-tick.tl, .oc-screen .oc-tick.br { border-color: var(--rr-o); }
-/* แถบสัญญาณขาดวาบผ่านจอเป็นระยะ (ส้ม/ฟ้า) */
-.oc-screen .oc-chrome::before, .oc-screen .oc-chrome::after {
-  content: ""; position: absolute; left: 0; right: 0; height: 2px; opacity: 0; pointer-events: none; mix-blend-mode: multiply;
-}
-.oc-screen .oc-chrome::before { background: linear-gradient(90deg, transparent 8%, var(--rr-o) 8% 31%, transparent 31% 52%, var(--rr-o) 52% 58%, transparent 58%); animation: ocBarA 7.3s steps(1) infinite; }
-.oc-screen .oc-chrome::after { height: 3px; background: linear-gradient(90deg, transparent 22%, var(--rr-b) 22% 47%, transparent 47% 71%, var(--rr-b) 71% 90%, transparent 90%); animation: ocBarB 9.1s steps(1) infinite; }
-@keyframes ocBarA { 0%, 61%, 64%, 100% { opacity: 0; top: 30%; } 62% { opacity: 0.75; top: 31%; transform: translateX(-3%); } 63% { opacity: 0.6; top: 64%; transform: translateX(4%); } }
-@keyframes ocBarB { 0%, 33%, 36%, 100% { opacity: 0; top: 70%; } 34% { opacity: 0.7; top: 18%; transform: translateX(3%); } 35% { opacity: 0.55; top: 47%; transform: translateX(-2%); } }
-:root[data-ui="dark"] .oc-screen .oc-chrome::before, :root[data-ui="dark"] .oc-screen .oc-chrome::after { mix-blend-mode: screen; }
-/* หัวข้อ: ขอบสีแยกส้ม/ฟ้า + กระตุกเป็นระยะ */
-.oc-screen :is(.oc-h1, .oc-h2) { text-shadow: -1px 0 rgba(255, 122, 26, 0.45), 1px 0 rgba(43, 184, 255, 0.5); animation: ocHeadGlitch 6.7s steps(1) infinite; }
-@keyframes ocHeadGlitch {
-  0%, 90%, 93.5%, 100% { transform: none; }
-  91% { transform: translate(2px, 0) skewX(-7deg); text-shadow: -3px 0 rgba(255, 122, 26, 0.85), 3px 0 rgba(43, 184, 255, 0.85); }
-  92% { transform: translate(-2px, 0); text-shadow: 2px 0 rgba(255, 122, 26, 0.8), -2px 0 rgba(43, 184, 255, 0.8); }
-  93% { transform: translate(1px, 0) skewX(4deg); }
-}
-@media (prefers-reduced-motion: reduce) { .oc-screen :is(.oc-h1, .oc-h2), .oc-screen .oc-chrome::before, .oc-screen .oc-chrome::after { animation: none; } }
 .oc-mark { position: absolute; top: 22px; left: 52px; font: 500 11px/1 var(--oc-f-ui); letter-spacing: 0.14em; color: var(--oc-ink-2); }
 .oc-mark b { color: var(--oc-azure); font-weight: 600; }
-/* ---------- ชื่อแพตช์แบบบัค (GlitchName — ผู้ใช้สั่ง 2026-11-14 · คู่สีส้ม #ff7a1a / ฟ้า #2bb8ff เหมือน glitch บนลูกโลก) ---------- */
-.rr-g { position: relative; display: inline-block; color: inherit; text-shadow: -1px 0 rgba(43, 184, 255, 0.6), 1px 0 rgba(255, 122, 26, 0.55); animation: rrg-flick 3.1s steps(1) infinite; }
-.rr-g::before, .rr-g::after { content: attr(data-text); position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; white-space: nowrap; letter-spacing: inherit; text-shadow: none; }
-.rr-g::before { color: #ff7a1a; animation: rrg-a 2.3s steps(1) infinite; }
-.rr-g::after { color: #2bb8ff; animation: rrg-b 2.9s steps(1) infinite; }
-.rr-bug { font-style: normal; color: #0b1a2e; background: #ff7a1a; border-radius: 1px; }
-@keyframes rrg-a {
-  0%, 41%, 46%, 79%, 83%, 100% { opacity: 0; transform: none; clip-path: inset(0); }
-  42% { opacity: 1; transform: translate(-4px, 0); clip-path: inset(0 0 55% 0); }
-  43% { opacity: 1; transform: translate(5px, 0); clip-path: inset(50% 0 0 0); }
-  44% { opacity: 0.9; transform: translate(-3px, 0); clip-path: inset(25% 0 35% 0); }
-  80% { opacity: 1; transform: translate(4px, 0); clip-path: inset(60% 0 0 0); }
-}
-@keyframes rrg-b {
-  0%, 17%, 22%, 61%, 65%, 100% { opacity: 0; transform: none; clip-path: inset(0); }
-  18% { opacity: 1; transform: translate(4px, 0); clip-path: inset(45% 0 10% 0); }
-  19% { opacity: 1; transform: translate(-5px, 0); clip-path: inset(0 0 60% 0); }
-  62% { opacity: 1; transform: translate(-3px, 0); clip-path: inset(30% 0 30% 0); }
-}
-@keyframes rrg-flick { 0%, 37%, 39%, 100% { opacity: 1; } 38% { opacity: 0.3; } }
-@media (prefers-reduced-motion: reduce) { .rr-g, .rr-g::before, .rr-g::after { animation: none; } }
-
 
 /* ---------- ตัวอักษร ---------- */
 .oc-h1 { font: 600 30px/1.15 var(--oc-f-ui); margin: 0; color: var(--oc-ink); text-wrap: balance; }

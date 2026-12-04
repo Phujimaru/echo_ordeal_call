@@ -7,8 +7,6 @@
 //  ใช้ทั้งในเกม (client) และหน้าแรกของโปรแกรม (desktop/launcher ผ่าน build แบบ iife)
 // ============================================================
 import * as THREE from "three";
-import { createGlitchSpots, GLITCH_SPOTS } from "./glitchSpots";
-import { createBrokenGlobe, DAMAGE } from "./brokenGlobe";
 
 export { THREE };
 
@@ -165,7 +163,6 @@ const REDUCED = typeof matchMedia === "function" && matchMedia("(prefers-reduced
  * opts.layout {x,y,s} = ตำแหน่ง/ขนาดเริ่มต้นของโลก (หน่วยฉาก: จอสูง ~3.44 หน่วยที่ระยะกล้อง)
  * opts.drag = true → ลากหมุนโลกได้ (มีแรงเหวี่ยง) · false = ไม่ให้ลาก (หน้าอื่นจัดการ pointer เอง)
  * opts.sand = true → ละอองดาวลอยรอบโลก
- * opts.broken = false → ลูกโลกปกติ (ค่าเริ่มต้น = ลูกโลกพัง · globe/brokenGlobe.js — ใช้กับลูกโลกก่อนเข้าเกม)
  */
 export function createGlobe(canvas, opts = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
@@ -205,11 +202,6 @@ export function createGlobe(canvas, opts = {}) {
     spin.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: COLORS.sky, transparent: true, opacity: 0.22 })));
   }
 
-  // จุด glitch บางจุดบนผิวโลก (สปอยอัปเดต — ผู้ใช้สั่ง 2026-11-14 · globe/glitchSpots.js) · opts.glitch = false = ปิด
-  //  ลูกโลกพัง (opts.broken = false = ปิด — ลูกโลกในด่าน) · รูแตกหลักมีจุด glitch + ละอองพิกเซลพ่นออกด้วย
-  const isBroken = opts.broken !== false;
-  const glitch = opts.glitch === false ? null : createGlitchSpots(THREE, spin, isBroken ? { spots: [...GLITCH_SPOTS, [DAMAGE[0][0], DAMAGE[0][1], 0.62, 2.9]] } : undefined);
-  const broken = isBroken ? createBrokenGlobe(THREE, { scene, camera, world, spin, globe, tex, dirFromLonLat }) : null;
 
   // แสงชั้นบรรยากาศ
   const halo = new THREE.Mesh(new THREE.SphereGeometry(1.2, 64, 48), new THREE.ShaderMaterial({
@@ -321,8 +313,6 @@ export function createGlobe(canvas, opts = {}) {
     }
     spin.rotation.y = yaw; tilt.rotation.x = pitch;
     if (sand) sand.rotation.y += dt * 0.01;
-    if (glitch) glitch.update(REDUCED ? 0 : clock);
-    if (broken) broken.update(REDUCED ? 1.7 : clock);
     scene.updateMatrixWorld();
     frameFns.forEach((fn) => fn(dt, clock));
     renderer.render(scene, camera);
@@ -384,7 +374,7 @@ export function createGlobe(canvas, opts = {}) {
     },
     get size() { return { w: W, h: H }; },
     dispose() {
-      alive = false; cancelAnimationFrame(raf); ro.disconnect(); broken?.dispose();
+      alive = false; cancelAnimationFrame(raf); ro.disconnect();
       listen(evEl, false);
       e.textures.delete(tex); tex.dispose();
       scene.traverse((o) => { o.geometry?.dispose?.(); const m = o.material; if (m) (Array.isArray(m) ? m : [m]).forEach((x) => { if (x.map && x.map !== tex) x.map.dispose(); x.dispose(); }); });

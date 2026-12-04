@@ -462,6 +462,13 @@
 :root[data-ui="dark"] .ocx-plate { background: rgba(14, 30, 58, 0.95); }
 :root[data-ui="dark"] .ocx-hex-face { background: #1a3459; }
 :root[data-ui="dark"] .ocx-veil { background: radial-gradient(120% 90% at 50% 46%, #0e1c38 0%, #070d1d 50%, #02040a 100%); }
+/* ฉากดิ่ง/ชน/เปลี่ยนภูมิภาคของ Origin (oc/intro/dive.css .ocd): ตัวอักษรอ่อนต้องอยู่บนพื้นเข้ม — เดิมป้ายภูมิภาค/แถบชื่อด่านเป็นขาวโปร่งบนแฟลชขาว (ผู้ใช้แจ้ง 2026-12-04) */
+:root[data-ui="dark"] .ocd { --oc-ink: #e8f0fa; --oc-ink-2: #a9c2e2; --oc-line: rgba(127, 184, 230, 0.32); }
+:root[data-ui="dark"] .ocd-bg { background: radial-gradient(120% 90% at 50% 46%, #0e1c38 0%, #070d1d 50%, #02040a 100%); }
+:root[data-ui="dark"] .ocx .ocd-bg { background: transparent; }
+:root[data-ui="dark"] .ocd-tag { background: rgba(14, 30, 58, 0.92); }
+:root[data-ui="dark"] .ocd-banner { background: linear-gradient(90deg, transparent, rgba(10, 22, 44, 0.92) 24%, rgba(10, 22, 44, 0.92) 76%, transparent); }
+:root[data-ui="dark"] .ocd-travel-veil { background: rgba(7, 13, 29, 0.55); }
 :root[data-ui="dark"] .ocv-spec { background: rgba(16, 34, 66, 0.9); border-color: rgba(127, 184, 230, 0.45); color: #e8f0fa; }
 :root[data-ui="dark"] .oc-spec-btn:focus-visible { outline-color: #e8f0fa; }
 

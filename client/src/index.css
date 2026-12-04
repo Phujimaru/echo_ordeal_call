@@ -49,41 +49,12 @@ body {
   z-index: 1;
 }
 
-/* ---------- โลโก้ ECHO แบบ glitch ---------- */
+/* ---------- ตัวอักษรหัวฉาก (เดิมเป็น glitch — เอาเอฟเฟกต์ออก ผู้ใช้สั่ง 2026-12-04) ---------- */
 .glitch {
   position: relative;
   color: #fff;
   letter-spacing: 0.12em;
   text-shadow: 0 0 26px rgba(155, 79, 150, 0.7);
-}
-.glitch::before,
-.glitch::after {
-  content: attr(data-text);
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  overflow: hidden;
-}
-.glitch::before {
-  color: var(--color-echo-cyan);
-  clip-path: inset(0 0 55% 0);
-  animation: glitchTop 2.4s infinite linear alternate;
-}
-.glitch::after {
-  color: var(--color-echo-magenta);
-  clip-path: inset(55% 0 0 0);
-  animation: glitchBot 2.4s infinite linear alternate;
-}
-@keyframes glitchTop {
-  0% { transform: translate(-2px, 0); }
-  50% { transform: translate(2px, -1px); }
-  100% { transform: translate(-1px, 1px); }
-}
-@keyframes glitchBot {
-  0% { transform: translate(2px, 0); }
-  50% { transform: translate(-2px, 1px); }
-  100% { transform: translate(1px, -1px); }
 }
 
 /* ---------- แถบหัว (header) แบบ diagonal cut ---------- */
@@ -278,26 +249,6 @@ body {
   font-family: var(--font-p-display);
   letter-spacing: 0.08em;
   text-shadow: 0 0 22px rgba(155, 79, 150, 0.85), 3px 3px 0 rgba(0, 0, 0, 0.9);
-}
-.glitch-p::before,
-.glitch-p::after {
-  content: attr(data-text);
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  overflow: hidden;
-}
-.glitch-p::before {
-  color: var(--color-p-accent-bright);
-  clip-path: inset(0 0 55% 0);
-  animation: glitchTop 2.2s infinite linear alternate;
-}
-.glitch-p::after {
-  color: var(--color-echo-cyan);
-  opacity: 0.6;
-  clip-path: inset(55% 0 0 0);
-  animation: glitchBot 2.2s infinite linear alternate;
 }
 
 /* หัวข้อ diagonal-cut สไตล์ Persona: นาวี่เข้ม + สแลชม่วงคมชัด */

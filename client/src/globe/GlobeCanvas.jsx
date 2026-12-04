@@ -22,8 +22,7 @@ export default function GlobeCanvas({ layout, layoutRate, drag = true, sand = tr
   // ลูกโลกของตัวเอง
   useEffect(() => {
     if (useShared) return undefined;
-    // ลูกโลกของตัวเอง = ฉากในด่าน (EchoRebirth · RegionTravel) → ลูกโลกปกติ ไม่พัง (ลูกโลกพังเฉพาะก่อนเข้าเกม)
-    const core = createGlobe(ref.current, { layout, drag, sand, autoSpin, broken: false });
+    const core = createGlobe(ref.current, { layout, drag, sand, autoSpin });
     coreRef.current = core;
     const cleanup = readyRef.current?.(core);
     return () => {
