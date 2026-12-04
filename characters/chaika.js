@@ -667,7 +667,9 @@ module.exports = {
         }
         engine.broadcastState();
       }), AFTER_CLIP_GAP * 1000);
-      return AFTER_CLIP_GAP + Math.max(hasFx ? AFTER_CLIP_FX_SEC : 0, push || back ? SLUG_FX_SEC : 0, b.self ? 1.2 : 0, 0.3);
+      // แรงสะท้อนถึงตาย: พักให้ปฏิกิริยา/เอฟเฟกต์แรงสะท้อนเล่นจบก่อนตัดเข้าคลิป death (ผู้ใช้ 2026-12-04: hit → ปฏิกิริยา → death)
+      const lethal = !!(b.self && a.alive && recoilLethal(a, b.self));
+      return AFTER_CLIP_GAP + Math.max(hasFx ? AFTER_CLIP_FX_SEC : 0, push || back ? SLUG_FX_SEC : 0, b.self ? 1.2 : 0, lethal ? 2.2 : 0, 0.3);
     };
   },
   preAttackClip(engine, a, card) {

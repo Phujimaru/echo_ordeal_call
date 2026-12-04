@@ -491,6 +491,9 @@ test("The Annihilator: คลื่นกว้าง 3 สุดแผนที
   const stub = engine.queueCutscene;
   engine.queueCutscene = realQueue;
   const seen = [];
+  const view = require("../../server/view");
+  const realEmit = view.emitBoardFx;
+  view.emitBoardFx = (ev, payload) => { if (ev === "elemReact" || (ev === "chaikaFx" && payload && payload.kind === "recoil")) seen.push(ev === "elemReact" ? "react" : "recoil"); return realEmit(ev, payload); };
   try {
     assert.equal(engine.attackTarget("a", "b"), true);
     assert.ok(u.hp < u0, "คนข้างแนวโดน");
@@ -500,8 +503,11 @@ test("The Annihilator: คลื่นกว้าง 3 สุดแผนที
       if (v && seen[seen.length - 1] !== v) seen.push(v);
       if (v === "death.mp4") assert.equal(p.alive, true, "ระหว่างคลิป death ไจกะยังไม่ตาย");
     }
-  } finally { engine.queueCutscene = stub; }
+  } finally { engine.queueCutscene = stub; view.emitBoardFx = realEmit; }
   assert.ok(seen.includes("death.mp4"), `คลิป death เล่น (${seen.join(" → ")})`);
+  // ยิง → คลิป hit → ปฏิกิริยา/เอฟเฟกต์ → คลิป death (ผู้ใช้ 2026-12-04)
+  const iHit = seen.indexOf("annihilator_hit.mp4"), iReact = seen.indexOf("react"), iRecoil = seen.indexOf("recoil"), iDeath = seen.indexOf("death.mp4");
+  assert.ok(iHit >= 0 && iHit < iReact && iReact < iDeath && iRecoil < iDeath, `ลำดับ ${seen.join(" → ")}`);
   assert.equal(p.alive, false, "แรงสะท้อน 3 ฆ่าได้ (หลังคลิป)");
 });
 
