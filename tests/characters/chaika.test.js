@@ -646,6 +646,18 @@ test("The Tense Air โหมดเทพ: ถอยจนชนขอบแผ�
   assert.deepEqual(p.pos, { x: 0, y: 6 });
 });
 
+test("กระสุนไม่จบตา (Blinder/Locator/Silencer/Concealer): ยิงแล้วใช้สกิลบรรจุกระสุนใหม่ได้อีก (ผู้ใช้ 2026-12-04)", () => {
+  const { p } = setup({ points: 8 });
+  load("locator");
+  assert.equal(p.chaika.loaded.k, "locator");
+  assert.equal(p.skillUsedRound, true, "บรรจุ = ใช้โควตาสกิล");
+  assert.equal(ck.charAction(engine, p, "chaika:fire"), true);
+  runFlow();
+  assert.ok(!p.skillUsedRound, "ยิงแล้วคืนโควตา");
+  load("ripper");
+  assert.equal(p.chaika.loaded && p.chaika.loaded.k, "ripper", "บรรจุนัดใหม่ได้");
+});
+
 test("The Silencer: ทุกคนในวง + ไจกะ — ความเสียหายเทิร์นนี้ไปลงต้นเทิร์นหน้า · ไม่จบตา", () => {
   const { p, t: b } = setup();
   load("silencer");
