@@ -99,7 +99,8 @@
   mask-composite: intersect;
   animation: csgArt 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) 0.05s both;
 }
-.csg-full-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 62% 100%; display: block; user-select: none; filter: drop-shadow(10px 6px 0 color-mix(in srgb, var(--csg-n) 35%, transparent)); }
+/* ภาพมีทุกสัดส่วน (แนวตั้ง 0.56 – แนวนอน 1.78): เต็มแผงแบบ cover ยึดส่วนบน (หน้า) — เดิม contain ทำให้ภาพแนวนอนเหลือแถบเล็กกองล่าง (ผู้ใช้แจ้ง 2026-12-04) */
+.csg-full-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; display: block; user-select: none; }
 .csg-full-art.dim .csg-full-img, .csg-full-art.dim .csg-full-emoji { filter: grayscale(1) brightness(0.8); }
 .csg-full-emoji { position: absolute; inset: 0; display: grid; place-items: center; font-size: 160px; background: none; }
 @keyframes csgSlab { from { opacity: 0; transform: translateX(-60px); } }
