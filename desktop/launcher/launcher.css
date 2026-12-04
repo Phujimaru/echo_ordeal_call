@@ -429,28 +429,29 @@ h2 { font: 600 26px/1.15 var(--f-ui); margin: 0; }
 /* จอแคบ: ไม่มีที่ยืน — ซ่อน (เมนูกับลูกโลกสำคัญกว่า) */
 @media (max-aspect-ratio: 4/3) { .echo-hero { display: none; } }
 
-/* ---------- จอแตะเพื่อเริ่ม: เจ้าหญิง Echo โผล่จากขอบล่างจอ (ผู้ใช้ 2026-12-05 · ภาพร่างของผู้ใช้) ----------
-   ภาพเดียวตัดเป็น 2 ชิ้น: มือ (ซ้ายล่าง) + หัวช่วงตาขึ้นไป (ขวาล่าง) · ลูกโลก/โลโก้/แตะเพื่อเริ่ม กลางจอตามเดิม
-   หัว: ชิดขวาล่าง กว้างไม่เกินครึ่งจอ (ขอบซ้ายภาพ ≥ กลางจอ — มุมบนซ้ายของภาพหัวว่าง ไม่ทับโลโก้) · ภาพกว้าง:สูง 2.415
-   มือ: ซ้ายล่าง กว้าง:สูง 0.88 · ทั้งคู่ขยับขึ้นลงช้าๆ เหมือนแอบมอง · แตะ = .waking หัวเงยขึ้น + มือโบก 2 ที (launcher.js onTap) */
+/* ---------- จอแตะเพื่อเริ่ม: เจ้าหญิง Echo โผล่จากขอบล่างจอ (ผู้ใช้ 2026-12-05 · ภาพร่าง+ภาพของผู้ใช้) ----------
+   หัวช่วงตาขึ้นไป = ซ้ายล่าง · มือชูนิ้วโป้ง = ขวาล่าง (นิ้วโป้งชี้ทางกลางจอ) · ลูกโลก/โลโก้/แตะเพื่อเริ่ม กลางจอตามเดิม
+   หัว: ชิดซ้ายล่าง กว้างไม่เกินครึ่งจอ · ภาพกว้าง:สูง 2.415 · H = ความสูงหัว
+   มือ: ขอบซ้ายชิดขอบขวาโลโก้ (โลโก้กว้าง min(560px, 80vw)) · สูง 1.15H · ภาพกว้าง:สูง 0.479 · ซ่อนอยู่ใต้ขอบจอ
+   แตะ = หัวเงย (ขยายจากขอบล่าง) + นิ้วโป้งเด้งขึ้นมา → ค้างให้เห็น → ทั้งคู่จมลงใต้ขอบจอ → เข้าเมนู (launcher.js onTap) */
 .echo-peek-head, .echo-peek-hand { position: fixed; z-index: 0; bottom: 0; width: auto; pointer-events: none; user-select: none; }
-.echo-peek-head { right: 0; height: min(34vh, calc(50vw / 2.415)); transform-origin: 60% 100%;
+.echo-peek-head { left: 0; height: min(32vh, calc((50vw - 80px) / 2.415)); transform-origin: 40% 100%;
   animation: peekIn 1s cubic-bezier(.2,.8,.2,1) .2s both, peekBob 5.2s ease-in-out 1.2s infinite; }
-/* มือ: ขนาดเทียบหัวตามภาพต้นฉบับ (0.96 เท่าความสูงหัว) · ขอบขวาชิดขอบซ้ายโลโก้ (ใกล้หัวที่สุดโดยไม่บังตัว E — ผู้ใช้ 2026-12-05 "มือห่างตัวเกินไป") */
-.echo-peek-hand { right: calc(50vw + min(280px, 40vw)); left: auto; height: calc(min(34vh, calc(50vw / 2.415)) * 0.96); transform-origin: 70% 100%;
-  animation: peekIn 1s cubic-bezier(.2,.8,.2,1) .45s both, peekSway 4.4s ease-in-out 1.45s infinite; }
+.echo-peek-hand { left: calc(50vw + min(280px, 40vw)); height: calc(min(32vh, calc((50vw - 80px) / 2.415)) * 1.15); transform-origin: 50% 100%;
+  transform: translateY(105%); } /* ซ่อนใต้ขอบจอ — โผล่ตอนแตะเท่านั้น (ผู้ใช้ 2026-12-05) */
 #boot .boot { position: relative; z-index: 1; }
 :root[data-ui="dark"] :is(.echo-peek-head, .echo-peek-hand) { filter: drop-shadow(0 0 16px rgba(48, 168, 220, 0.22)); }
 @keyframes peekIn { from { transform: translateY(100%); } }
 @keyframes peekBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(1.2vh); } }
-@keyframes peekSway { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-3deg); } }
 #boot.waking .echo-peek-head { animation: peekUp .7s cubic-bezier(.2,.8,.2,1) both; }
-#boot.waking .echo-peek-hand { animation: peekWave .7s ease-in-out both; }
+#boot.waking .echo-peek-hand { animation: thumbUp .5s cubic-bezier(.2,1.3,.4,1) .1s both; } /* นิ้วโป้งเด้งขึ้นจากใต้ขอบ */
+@keyframes thumbUp { from { transform: translateY(105%); } to { transform: translateY(0); } }
 @keyframes peekUp { to { transform: scale(1.06); } } /* ขยายจากขอบล่าง (ยกขึ้นจะเห็นรอยตัดใต้จมูก) */
-@keyframes peekWave { 0%, 100% { transform: rotate(0deg); } 25%, 75% { transform: rotate(-12deg); } 50% { transform: rotate(8deg); } }
-/* โบกเสร็จ: จมกลับลงใต้ขอบล่าง (มือตามหัวไปติดๆ) แล้ว launcher.js ค่อยเปลี่ยนหน้า */
+/* หัวเงยเสร็จ: จมกลับลงใต้ขอบล่าง (มือตามติดๆ) แล้ว launcher.js ค่อยเปลี่ยนหน้า */
 #boot.sinking .echo-peek-head { animation: peekDownHead .6s cubic-bezier(.5,0,.75,0) both; }
 #boot.sinking .echo-peek-hand { animation: peekDown .5s cubic-bezier(.5,0,.75,0) .05s both; }
 @keyframes peekDown { from { transform: none; } to { transform: translateY(105%); } }
 @keyframes peekDownHead { from { transform: scale(1.06); } to { transform: translateY(105%) scale(1.06); } } /* ต่อจากท่าเงยหน้า (ไม่เด้งขนาด) */
 @media (prefers-reduced-motion: reduce) { .echo-peek-head, .echo-peek-hand { animation: none !important; } }
+/* ป้ายเวอร์ชันมุมขวาล่าง — มุมซ้ายล่างเป็นหัวเจ้าหญิง Echo (จอแตะเพื่อเริ่ม) */
+.foot { left: auto; right: 52px; }

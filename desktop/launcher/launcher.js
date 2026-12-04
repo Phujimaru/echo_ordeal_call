@@ -340,8 +340,9 @@ function onTap(event) {
   if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) { goHome(); return; }
   boot.classList.add("waking");
   // โบกเสร็จ → จมกลับลงใต้ขอบจอ (ไม่ตัดหาย) แล้วค่อยเข้าเมนู (ผู้ใช้ 2026-12-05)
-  setTimeout(() => boot.classList.add("sinking"), 750);
-  setTimeout(() => { boot.classList.remove("waking", "sinking"); goHome(); }, 750 + 720); // รอจมสุด (หัว .6 วิ)
+  // หัวเงย + นิ้วโป้งเด้งขึ้น (.6 วิ) → ค้างให้เห็น → จมลง (.6 วิ) → เข้าเมนู
+  setTimeout(() => boot.classList.add("sinking"), 1150);
+  setTimeout(() => { boot.classList.remove("waking", "sinking"); goHome(); }, 1150 + 720);
 }
 
 // ---------- สร้างห้อง ----------
