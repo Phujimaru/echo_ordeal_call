@@ -415,9 +415,9 @@ h2 { font: 600 26px/1.15 var(--f-ui); margin: 0; }
 
 /* ---------- เจ้าหญิง Echo หน้าแรก (ผู้ใช้ 2026-12-04): ยืนระหว่างเมนูกับลูกโลก ปลายนิ้วแตะขอบโลก ----------
    ลูกโลกหน้า home = LAYOUT.home { x: 1.6, s: 1.05 } ใน launcher.js (หน่วยฉาก: จอสูง 3.44) → ศูนย์กลาง 50vw + 46.5vh · รัศมี 30.5vh
-   ภาพสูง 80vh (กว้าง 65.3vh) ชิดขอบล่าง · ปลายนิ้วอยู่ที่ 70.8% / 20.3% ของภาพ → ขอบโลกที่ความสูงนั้น ≈ 50vw + 18.4vh
+   ภาพวาดของผู้ใช้ (2026-12-05) สูง 80vh (กว้าง 57.7vh) ชิดขอบล่าง · ปลายนิ้วอยู่ที่ 80.9% / 24.2% ของภาพ → ขอบโลกที่ความสูงนั้น ≈ 50vw + 17.9vh
    อยู่หลังเมนู (ลำดับใน DOM ก่อน .left) แต่หน้าลูกโลก · หายใจช้าๆ */
-.echo-hero { position: fixed; z-index: 2; visibility: hidden; opacity: 0; transition: opacity .4s ease, visibility 0s .4s; bottom: 0; height: 80vh; width: auto; left: calc(50vw - 27.8vh);
+.echo-hero { position: fixed; z-index: 2; visibility: hidden; opacity: 0; transition: opacity .4s ease, visibility 0s .4s; bottom: 0; height: 80vh; width: auto; left: calc(50vw - 29.2vh);
   pointer-events: none; user-select: none; transform-origin: 50% 100%;
   filter: drop-shadow(0 18px 30px rgba(28, 63, 110, 0.18));
   animation: heroIn .9s cubic-bezier(.2,.8,.2,1) both, heroBreath 5s ease-in-out .9s infinite; }
@@ -457,3 +457,29 @@ body[data-screen="boot"] .splash { visibility: visible; opacity: 1; transition: 
 :root[data-ui="dark"] #boot .boot-bar { box-shadow: 0 0 0 3px rgba(6, 20, 51, .9), 0 0 16px rgba(6, 20, 51, .9); }
 /* โลโก้ย้ายไปใต้ลูกโลกฝั่งขวา ชิดๆ (ผู้ใช้ 2026-12-05) — ออกจากคอลัมน์ (หลอดโหลด/แตะเพื่อเริ่ม ยึดขอบล่าง ไม่ขยับ) */
 #boot .echo-logo { position: fixed; left: calc(100vw - 41.9vh); top: 59vh; transform: translateX(-50%); width: min(460px, 44vh, 80vw); margin: 0; }
+
+/* ---------- จอแตะเพื่อเริ่ม: ละอองแสงรอบตัวเจ้าหญิง + สลายเป็นละอองตอนแตะ (ผู้ใช้ 2026-12-05) ----------
+   ละออง = launcher.js makeMotes() สุ่มจุดรอบตัวเธอ (ครึ่งซ้ายจอ) ลอยขึ้นช้าๆ กะพริบ
+   แตะ = body.dissolving: ภาพเบลอ สว่างขึ้น จางหาย + ละอองพุ่งออกจากตัว (1.1 วิ) → เข้าเมนู ภาพเจ้าหญิงอีกภาพค่อยๆ ปรากฏ */
+.splash-motes, .splash-burst { position: absolute; inset: 0; pointer-events: none; }
+.splash-motes i, .splash-burst i { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 28%, #c9b2ff 48%, rgba(139, 99, 224, .9) 64%, transparent 74%);
+  box-shadow: 0 0 calc(var(--s) * 1.4) calc(var(--s) * .25) rgba(139, 99, 224, .75), 0 0 calc(var(--s) * 3) rgba(48, 168, 220, .35); opacity: 0; }
+/* ประกายสี่แฉกบางเม็ด */
+.splash-motes i.star, .splash-burst i.star { border-radius: 0; background: linear-gradient(135deg, #fff, #c9b2ff);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); box-shadow: none;
+  filter: drop-shadow(0 0 4px rgba(139, 99, 224, .9)); }
+.splash-motes i { animation: moteFloat var(--d) ease-in-out var(--w) infinite; }
+@keyframes moteFloat { 0% { opacity: 0; transform: translate(0, 0) scale(.5); } 25% { opacity: .95; } 60% { opacity: .5; } 80% { opacity: .9; } 100% { opacity: 0; transform: translate(var(--dx), -9vh) scale(1); } }
+:root[data-ui="dark"] .splash-motes i, :root[data-ui="dark"] .splash-burst i { box-shadow: 0 0 calc(var(--s) * 2) rgba(160, 200, 255, .9); }
+body.dissolving .splash-echo { animation: echoDissolve 1.1s ease-in forwards; }
+@keyframes echoDissolve { 0% { opacity: 1; filter: blur(0) brightness(1); transform: none; } 100% { opacity: 0; filter: blur(14px) brightness(1.8); transform: translateY(-2vh) scale(1.02); } }
+.splash-burst i { animation: moteBurst var(--d) cubic-bezier(.2,.7,.3,1) var(--w) forwards; }
+@keyframes moteBurst { 0% { opacity: 0; transform: translate(0, 0) scale(.4); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.2); } }
+body.dissolving .splash-motes { opacity: 0; transition: opacity .6s ease; }
+/* ภาพเจ้าหญิงหน้าเมนูค่อยๆ ปรากฏจากเบลอ (ต่อจากการสลายตัวในจอแรก) */
+.echo-hero { transition: opacity .4s ease, visibility 0s .4s, filter .9s ease; }
+body:is([data-screen="home"], [data-screen="host"], [data-screen="join"]) .echo-hero { transition: opacity .9s ease .1s, filter .9s ease .1s; }
+body[data-screen="boot"] .echo-hero { filter: blur(12px); }
+@media (prefers-reduced-motion: reduce) { .splash-motes, .splash-burst { display: none; } body.dissolving .splash-echo { animation: none; opacity: 0; } }
+body.dissolving #boot :is(.boot, .echo-logo) { opacity: 0; transition: opacity .7s ease; } /* โลโก้/แตะเพื่อเริ่ม จางไปพร้อมเจ้าหญิง */

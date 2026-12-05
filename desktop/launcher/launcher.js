@@ -337,8 +337,47 @@ function onTap(event) {
   if (event.type === "keydown" && ["F10", "F11", "Tab", "Shift", "Control", "Alt", "Meta", "Escape"].includes(event.key)) return;
   if (event.target instanceof Element && event.target.closest("#ocv")) return; // กดปุ่มเสียง/เมนูด้วยคีย์บอร์ด
   clickSound();
-  goHome();
+  // เจ้าหญิงในจอแรกสลายเป็นละออง (1.1 วิ) แล้วค่อยเข้าเมนู — ช้าลงให้เห็นการหายตัว (ผู้ใช้ 2026-12-05)
+  if (document.body.classList.contains("dissolving")) return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) { goHome(); return; }
+  document.body.classList.add("dissolving");
+  burstMotes();
+  setTimeout(() => { goHome(); setTimeout(() => { document.body.classList.remove("dissolving"); $("splash-burst").replaceChildren(); }, 1200); }, 1100);
 }
+
+// ละอองแสงรอบตัวเจ้าหญิงจอแรก: จุดสุ่มในบริเวณตัวเธอ (ครึ่งซ้ายจอ — ภาพยึดขอบขวา สูงเต็มจอ ตัวอยู่ช่วง x ≈ 100vw − 178vh … 100vw − 100vh)
+function moteEl(x, y, extra) {
+  const i = document.createElement("i");
+  const star = Math.random() < 0.25;
+  const s = star ? 14 + Math.random() * 10 : 5 + Math.random() * 7;
+  if (star) i.className = "star";
+  i.style.cssText = `--x:${x};--y:${y};--s:${s.toFixed(1)}px;${extra}`;
+  return i;
+}
+function herSpot() {
+  // สุ่มจุดในกรอบรอบตัวเธอ (หน่วย vh จากขอบขวา + vh จากขอบบน) — ผม/หน้า/ไหล่
+  const fromRight = 75 + Math.random() * 100; // vh จากขอบขวา
+  const top = 5 + Math.random() * 90;
+  return [`calc(100vw - ${fromRight.toFixed(1)}vh)`, `${top.toFixed(1)}vh`];
+}
+function makeMotes() {
+  const box = $("splash-motes");
+  if (!box || box.childElementCount) return;
+  for (let k = 0; k < 48; k++) {
+    const [x, y] = herSpot();
+    box.appendChild(moteEl(x, y, `--d:${(6 + Math.random() * 7).toFixed(1)}s;--w:${(-Math.random() * 10).toFixed(1)}s;--dx:${(Math.random() * 4 - 2).toFixed(1)}vw`));
+  }
+}
+function burstMotes() {
+  const box = $("splash-burst");
+  if (!box) return;
+  for (let k = 0; k < 60; k++) {
+    const [x, y] = herSpot();
+    const a = Math.random() * Math.PI * 2, r = 6 + Math.random() * 16;
+    box.appendChild(moteEl(x, y, `--d:${(0.8 + Math.random() * 0.6).toFixed(2)}s;--w:${(Math.random() * 0.5).toFixed(2)}s;--dx:${(Math.cos(a) * r).toFixed(1)}vh;--dy:${(Math.sin(a) * r - 10).toFixed(1)}vh`));
+  }
+}
+makeMotes();
 
 // ---------- สร้างห้อง ----------
 let hostSeq = 0;
