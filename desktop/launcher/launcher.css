@@ -483,3 +483,39 @@ body:is([data-screen="home"], [data-screen="host"], [data-screen="join"]) .echo-
 body[data-screen="boot"] .echo-hero { filter: blur(12px); }
 @media (prefers-reduced-motion: reduce) { .splash-motes, .splash-burst { display: none; } body.dissolving .splash-echo { animation: none; opacity: 0; } }
 body.dissolving #boot :is(.boot, .echo-logo) { opacity: 0; transition: opacity .7s ease; } /* โลโก้/แตะเพื่อเริ่ม จางไปพร้อมเจ้าหญิง */
+
+/* ---------- ลายสีม่วงเจ้าหญิง Echo บนเมนู (ผู้ใช้ 2026-12-05: "เกมไม่ค่อยมีสีนาง") ----------
+   ขอบปุ่ม/แผงไล่ลาเวนเดอร์ → ไวโอเล็ต → ฟ้า · วงไอคอน/ลูกศรม่วง · แสงฟุ้งลาเวนเดอร์หลังคอลัมน์เมนู · ประกายดาวสี่แฉก (ดาวบนโบว์ของเธอ) */
+:root { --e-lav: #bca6ef; --e-vio: #7b4bb6; --e-lav-soft: #f1ebfc;
+  --e-star-v: url("img/star_violet.svg"); --e-star-l: url("img/star_lavender.svg"); } /* ไฟล์จริง — CSP ของหน้า launcher บล็อก data: */
+:root[data-ui="dark"] { --e-lav-soft: #2a2152; }
+/* ขอบไล่สีของปุ่มรอง */
+.menu button:not(.main) .mb-bg { border: 1.5px solid transparent;
+  background: linear-gradient(var(--r-plate), var(--r-plate)) padding-box, linear-gradient(110deg, var(--e-lav), var(--e-vio) 45%, var(--r-sky)) border-box !important; }
+.menu button:not(.main) .mb-hex { background: var(--e-lav-soft) !important; }
+.menu button:not(.main) .mb-emb svg * { stroke: var(--e-vio); }
+:root[data-ui="dark"] .menu button:not(.main) .mb-emb svg * { stroke: var(--e-lav); }
+.menu button:not(.main) .mb-chev i { background: var(--e-vio); }
+:root[data-ui="dark"] .menu button:not(.main) .mb-chev i { background: var(--e-lav); }
+/* ปุ่มหลัก: ไวโอเล็ตแซมขอบซ้ายของฟ้า */
+.menu button.main .mb-bg { background: linear-gradient(115deg, var(--e-vio) 0%, var(--r-hot) 32%, var(--r-hot-2) 100%) !important; }
+.menu button.main:hover .mb-bg { background: linear-gradient(115deg, #6a3aa6 0%, #1a74ad 32%, var(--r-hot) 100%) !important; }
+/* แสงฟุ้ง + ประกายดาวรอบคอลัมน์เมนู */
+.home-col { position: relative; }
+.home-col::before { content: ""; position: absolute; inset: -70px -90px; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(188, 166, 239, .55), rgba(188, 166, 239, .18) 60%, transparent); }
+:root[data-ui="dark"] .home-col::before { background: radial-gradient(closest-side, rgba(123, 75, 182, .42), rgba(123, 75, 182, .12) 60%, transparent); }
+.home-col::after { content: ""; position: absolute; inset: -46px -58px; z-index: -1; pointer-events: none;
+  background: var(--e-star-v) 96% 0 / 20px no-repeat, var(--e-star-l) 6% 22% / 12px no-repeat, var(--e-star-l) 100% 58% / 11px no-repeat,
+              var(--e-star-v) 0 92% / 15px no-repeat, var(--e-star-l) 78% 100% / 10px no-repeat;
+  animation: eStars 3.6s ease-in-out infinite alternate; }
+@keyframes eStars { from { opacity: .55; } to { opacity: 1; } }
+/* แผงสร้างห้อง/เข้าร่วม: ขอบไล่สี + ประกายดาวที่มุม */
+.panel { border: 1.5px solid transparent;
+  background: linear-gradient(var(--r-plate), var(--r-plate)) padding-box, linear-gradient(120deg, var(--e-lav), var(--e-vio) 40%, var(--r-sky)) border-box; }
+.panel::before, .panel::after { display: block !important; content: ""; position: absolute; border: 0 !important; pointer-events: none; }
+.panel::before { top: -11px; right: 26px; left: auto; width: 22px; height: 22px; background: var(--e-star-v) center / contain no-repeat; }
+.panel::after { bottom: -8px; left: 30px; right: auto; width: 15px; height: 15px; background: var(--e-star-l) center / contain no-repeat; }
+@media (prefers-reduced-motion: reduce) { .home-col::after { animation: none; } }
+.btn.primary:not(:disabled) { background: linear-gradient(115deg, var(--e-vio) 0%, var(--r-hot) 38%, var(--r-hot-2) 100%); } /* ปุ่มหลักในแผง: ไวโอเล็ตแซมเหมือนปุ่มเมนู */
+.btn.primary:not(:disabled):hover { background: linear-gradient(115deg, #6a3aa6 0%, #1a74ad 38%, var(--r-hot) 100%); }
