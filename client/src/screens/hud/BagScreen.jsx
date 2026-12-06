@@ -22,6 +22,7 @@ function useStageK() {
 }
 // นกหวีดอัญเชิญมนต์อสูรเทพ (server/whistle.js) — ช่องพิเศษที่ 6 ของทุกคน · ไม่ใช่ของในกระเป๋า (ทิ้ง/ให้/แลกไม่ได้)
 const WHISTLE = "__whistle";
+const CHARM_KEY = "charm:";
 function WhistleIcon({ className = "" }) {
   return (
     <svg className={`bag-whistle-ico ${className}`} viewBox="0 0 120 120" aria-hidden="true">
@@ -56,8 +57,11 @@ export default function BagScreen({ me, players, myTurn, bagSlots = 5, draw = nu
   const [cleanseKey, setCleanseKey] = useState(null);
   const [bombEl, setBombEl] = useState("fire"); // ระเบิดธาตุ: ธาตุที่จะโยน (เลือกตอนโยน — ผู้ใช้ตอบ 2026-11-14) // ยาล้างสถานะ: สถานะที่เลือกจะล้าง (ผู้ใช้สั่ง 2026-11-08 — เลือกเอง ลดทีละขั้น)
   const whistle = me?.whistle || null; // { cd, chance } · ยูนิตที่ถูกเรียก = ไม่มี
-  const whistleSel = !!whistle && (selUid === WHISTLE || !items.length);
-  const sel = whistleSel ? null : items.find((it) => it.uid === selUid) || items[0] || null;
+  // เครื่องราง (server/charms.js): คอลัมน์ซ้าย 2 ช่อง · เลือก = ดูรายละเอียด (ไม่มีปุ่มคำสั่ง)
+  const charms = me?.charms || [];
+  const charmSel = typeof selUid === "string" && selUid.startsWith(CHARM_KEY) ? charms.find((c) => CHARM_KEY + c.uid === selUid) || null : null;
+  const whistleSel = !charmSel && !!whistle && (selUid === WHISTLE || !items.length);
+  const sel = whistleSel || charmSel ? null : items.find((it) => it.uid === selUid) || items[0] || null;
   const slots = Math.max(bagSlots + (items.some((it) => it.type === "kebread") ? 1 : 0), items.length); // ขนมปังเอมิลิโกะไม่กินช่อง
 
   // Esc = ปิด
@@ -178,15 +182,7 @@ export default function BagScreen({ me, players, myTurn, bagSlots = 5, draw = nu
             </span>
             <span className="bag-title">กระเป๋า</span>
             <span className="bag-lat">Inventory</span>
-            {/* เครื่องราง 2 ช่อง (server/charms.js) — สวมอยู่ · ซื้อที่โรงช่าง */}
-            <span className="bag-charms">
-              {Array.from({ length: CHARM_SLOTS }, (_, i) => {
-                const c = (me?.charms || [])[i];
-                if (!c) return <span key={`c${i}`} className="bag-charm empty" />;
-                const ci = shopInfoOf(c);
-                return <span key={c.uid} className="bag-charm" title={ci.desc}><Icon info={ci} className="bag-charm-img" /><b>{ci.label(c)}</b><small>{ci.short}</small></span>;
-              })}
-            </span>
+            <span className="bag-gold" title="เหรียญ"><i aria-hidden="true" /><b>{me?.gold ?? 0}</b></span>
             {Array.isArray(shops) && shops.length > 0 && (
               <span className="bag-shops">
                 {shops.map((sh) => (
@@ -200,6 +196,22 @@ export default function BagScreen({ me, players, myTurn, bagSlots = 5, draw = nu
           </div>
 
           <div className="bag-body">
+            {/* เครื่องราง 2 ช่อง (ผู้ใช้ 2026-12-06 · ซื้อที่โรงช่าง · สวมถาวร) */}
+            <div className="bag-charmcol">
+              <div className="bag-col-ttl">เครื่องราง</div>
+              {Array.from({ length: CHARM_SLOTS }, (_, i) => {
+                const c = charms[i];
+                if (!c) return <div key={`c${i}`} className="bag-socket empty" aria-hidden="true"><span className="bag-socket-ring" /></div>;
+                const ci = shopInfoOf(c);
+                return (
+                  <button type="button" key={c.uid} className="bag-socket" data-sel={charmSel && charmSel.uid === c.uid ? "true" : "false"} onClick={() => pick(CHARM_KEY + c.uid)}>
+                    <span className="bag-socket-ring"><Icon info={ci} className="bag-socket-img" /></span>
+                    <b>{ci.label(c)}</b>
+                    <small>{ci.short}</small>
+                  </button>
+                );
+              })}
+            </div>
             <div className={`bag-grid${slots > 9 ? " big" : ""}`}>
               {Array.from({ length: slots }, (_, i) => {
                 const it = items[i];
@@ -221,8 +233,14 @@ export default function BagScreen({ me, players, myTurn, bagSlots = 5, draw = nu
               )}
             </div>
 
-            <div className="bag-detail" data-empty={sel || whistleSel ? "false" : "true"}>
-              {whistleSel ? (
+            <div className="bag-detail" data-empty={sel || whistleSel || charmSel ? "false" : "true"}>
+              {charmSel ? (
+                <>
+                  <div className="bag-detail-art bag-charm-art"><Icon info={shopInfoOf(charmSel)} className="bag-detail-img" /></div>
+                  <div className="bag-detail-name">{shopInfoOf(charmSel).label(charmSel)}</div>
+                  <div className="bag-detail-desc">{shopInfoOf(charmSel).desc}</div>
+                </>
+              ) : whistleSel ? (
                 <>
                   <div className="bag-detail-art bag-whistle-art"><WhistleIcon className="bag-detail-img" /></div>
                   <div className="bag-detail-name">นกหวีดอัญเชิญมนต์อสูรเทพ</div>

@@ -13,6 +13,7 @@ import { measureHud } from "./hudMeasure";
 import NautilusGuide from "../../nautilus/NautilusGuide";
 import NtWhaleBar from "../../nautilus/NtWhaleBar";
 import ShopScreen from "./shops/ShopScreen";
+import BagScreen from "./BagScreen";
 
 const COLS = ["#3d8bd9", "#9b4f96", "#e0812f", "#2fa39a", "#d2455b", "#6b7fd6", "#c49a2c"];
 const MOCK_STATUS = [
@@ -146,6 +147,10 @@ export default function HudPreview() {
             ["o2Tank", "ship", 3], ["whaleBait", "ship", 4], ["fortune", "apoth", 3], ["cardColor", "apoth", 2], ["armor", "apoth", 3], ["cleanse", "apoth", 2],
             ["windBoots", "forge", 4], ["battery", "forge", 5], ["elemBomb", "forge", 4], ["lifeCrystal", "cara", 8], ["armorCrystal", "cara", 8],
           ].map(([type, tab, price], i) => ({ id: `n${i}`, type, tab, price, value: type === "armor" ? 2 : undefined, stock: 2, stockMax: 2 })) }} />}
+          {/* ?hud=1&bagprev=1 = กระเป๋าแบบใหม่ (เครื่องราง | ช่องของ | รายละเอียด) · bagprev=2 = เครื่องรางว่าง */}
+          {q.get("bagprev") != null && <BagScreen myTurn players={[]} bagSlots={5} onClose={() => {}} me={{ id: "me", gold: 23, whistle: { cd: 0, chance: 20 }, maxSkill: 8, skillPoints: 3,
+            charms: q.get("bagprev") === "2" ? [] : [{ uid: "c1", type: "charmSoul" }, { uid: "c2", type: "charmSwift" }],
+            inventory: [{ uid: "i1", type: "haste" }, { uid: "i2", type: "armor", value: 2 }, { uid: "i3", type: "phoenix" }, { uid: "i4", type: "battery", charge: 3 }] }} />}
           {/* ?hud=1&forgeshop=1 = โรงช่างที่มีเครื่องราง (server/charms.js) · สวมครบ 2 ช่องแล้ว → ซื้อ = เลือกอันที่แทน */}
           {q.get("forgeshop") != null && <ShopScreen me={{ gold: 30, inventory: [], charms: [{ uid: "c1", type: "charmTravel" }, { uid: "c2", type: "charmLuck" }] }} onClose={() => {}} shop={{ id: "forge", kind: "forge", turnsLeft: 4, items: [
             ["charmHunter", 8], ["charmFeather", 6], ["charmTravel", 8], ["battery", 15], ["elemBomb", 5],
