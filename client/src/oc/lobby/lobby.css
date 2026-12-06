@@ -395,6 +395,7 @@
 .ocl-diff button[data-on="true"][data-d="hard"] { background: #c9483f; border-color: #c9483f; }
 .ocl-diff button[data-on="true"][data-d="easy"] { background: #3f9a6b; border-color: #3f9a6b; }
 .ocl-diff button[data-on="true"][data-d="lament"] { background: #2a1838; border-color: #7a3fd0; box-shadow: 0 0 12px rgba(122,63,208,.55); }
+.ocl-whale { grid-template-columns: repeat(2, minmax(0, 1fr)); } /* ปลาวาฬทาลัสซา เปิด/ปิด (Origin) */
 .ocl-diff-pips { display: flex; gap: 3px; }
 .ocl-diff-pips i { width: 7px; height: 7px; transform: rotate(45deg); border: 1.5px solid currentColor; opacity: .5; }
 .ocl-diff-pips i[data-on="true"] { background: currentColor; opacity: 1; }
@@ -465,6 +466,11 @@
 
 /* ---------- แผง Eos (ความยาก/โซน) ให้เข้าชุดเดียวกัน ---------- */
 .ocl-votepanel .ocl-diff button { border-radius: 14px; border-color: var(--vp-line); background: var(--vp-soft); }
+/* ตัวที่เลือก: ทับพื้นอ่อนของแผงโหวต (เดิมพื้นจางจนตัวหนังสือขาวมองไม่เห็น) */
+.ocl-votepanel .ocl-diff button[data-on="true"] { background: var(--oc-azure); border-color: var(--oc-azure); color: #fff; }
+.ocl-votepanel .ocl-diff button[data-on="true"][data-d="hard"] { background: #c9483f; border-color: #c9483f; }
+.ocl-votepanel .ocl-diff button[data-on="true"][data-d="easy"] { background: #3f9a6b; border-color: #3f9a6b; }
+.ocl-votepanel .ocl-diff button[data-on="true"][data-d="lament"] { background: #2a1838; border-color: #7a3fd0; }
 .ocl-votepanel .ocl-diff-pips i { border-radius: 50%; transform: none; }
 .ocl-votepanel .ocl-jr-grid { display: flex; flex-wrap: wrap; gap: 6px; }
 .ocl-votepanel .ocl-jr-tile { clip-path: none; border: 0; border-radius: 999px; padding: 6px 12px; background: var(--vp-soft); flex-direction: row; }

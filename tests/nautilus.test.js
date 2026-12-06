@@ -52,6 +52,28 @@ test('โหวต: Nautilus ไม่มีหมุดแยกแล้ว (�
   match.world = 'nautilus';
 });
 
+test('โหวตปลาวาฬใน Origin (ผู้ใช้ 2026-12-07): เปิด/ปิดทาลัสซาของภูมิภาค Nautilus ตามเสียงข้างมาก', () => {
+  for (const id of Object.keys(engine.players)) delete engine.players[id];
+  for (const i of [0, 1]) engine.players['p' + i] = { id: 'p' + i, name: 'P' + i, position: i + 1, characterId: 'dummy', alive: true, connected: true, cards: [], takeCard: false, statuses: {}, statusAmt: {}, seen: {}, inventory: [] };
+  match.gameState = 'TEAM_MODE';
+  match.modeVotes = {};
+  match.nautilusWhale = null;
+  lobby.voteGameMode('p0', 'ffa', 'earth', null, false);
+  assert.equal(engine.players.p0.ntWhale, false);
+  lobby.voteGameMode('p1', 'ffa', 'earth', null, false);
+  engine.clearPhaseTimer();
+  assert.equal(match.world, 'earth');
+  assert.equal(match.nautilusWhale, false, 'ปิดทั้งคู่ = ไม่มีปลาวาฬ');
+  assert.equal(require('../server/fodlan/thalassa.js').enabled(match), false);
+  match.gameState = 'TEAM_MODE';
+  match.modeVotes = {};
+  lobby.voteGameMode('p0', 'ffa', 'earth', null, true);
+  lobby.voteGameMode('p1', 'ffa', 'earth', null, false);
+  engine.clearPhaseTimer();
+  assert.equal(match.nautilusWhale, true, 'เสมอ = เปิด');
+  match.nautilusWhale = null;
+});
+
 test('เริ่มแมตช์: ชั้น 1 = ด่าน 7 · area 46 · กระดาน 20×16 · ไม่ใช่การเดินทางของ Origin · publicInfo มีความลึก', () => {
   setup();
   assert.equal(Board.NAUTILUS_AREA, 46);
