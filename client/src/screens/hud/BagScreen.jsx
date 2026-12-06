@@ -177,11 +177,10 @@ export default function BagScreen({ me, players, myTurn, bagSlots = 5, draw = nu
       <div className="bag-stage" style={{ "--k": k }}>
         <div className="bag-panel" onClick={(e) => e.stopPropagation()}>
           <div className="bag-head">
-            <span className="bag-head-ico" aria-hidden="true">
-              <svg viewBox="0 0 48 48"><path d="M8 18 H40 L37 42 H11 Z" /><path d="M17 18 V13 a7 7 0 0 1 14 0 V18" /><path d="M8 26 H40" /><path d="M21 26 V31 H27 V26" /></svg>
-            </span>
-            <span className="bag-title">กระเป๋า</span>
-            <span className="bag-lat">Inventory</span>
+            <div className="bag-ttlbox">
+              <span className="bag-title">กระเป๋า</span>
+              <span className="bag-lat">Inventory</span>
+            </div>
             <span className="bag-gold" title="เหรียญ"><i aria-hidden="true" /><b>{me?.gold ?? 0}</b></span>
             {Array.isArray(shops) && shops.length > 0 && (
               <span className="bag-shops">
@@ -196,46 +195,47 @@ export default function BagScreen({ me, players, myTurn, bagSlots = 5, draw = nu
           </div>
 
           <div className="bag-body">
-            {/* เครื่องราง 2 ช่อง (ผู้ใช้ 2026-12-06 · ซื้อที่โรงช่าง · สวมถาวร) */}
-            {/* ตู้เครื่องราง (กำมะหยี่ + ราวทอง): จี้ห้อยโซ่แกว่ง + ป้ายชื่อ · ว่าง = เงาจี้เส้นประ */}
-            <div className="bag-cabinet">
-              <div className="bag-cab-ttl"><span>เครื่องราง</span><b>{charms.length}/{CHARM_SLOTS}</b></div>
-              <div className="bag-cab-rod" aria-hidden="true" />
-              <div className="bag-cab-row">
+            {/* เครื่องราง 2 ช่อง (ผู้ใช้ 2026-12-06 · ซื้อที่โรงช่าง · สวมถาวร) — แผงขาวมนแบบหน้าก่อนเกม: ไม่มีกรอบซ้อน เส้นคั่นบาง */}
+            <section className="bag-sec bag-sec-charm">
+              <div className="bag-lbl"><span>เครื่องราง</span><b>{charms.length}/{CHARM_SLOTS}</b></div>
+              <div className="bag-charm-list">
                 {Array.from({ length: CHARM_SLOTS }, (_, i) => {
                   const c = charms[i];
-                  if (!c) return <div key={`c${i}`} className="bag-pend empty" aria-hidden="true"><span className="bag-pend-chain" /><span className="bag-pend-ghost" /><span className="bag-pend-plate" /></div>;
+                  if (!c) return <div key={`c${i}`} className="bag-well empty" aria-hidden="true"><span className="bag-well-disc" /></div>;
                   const ci = shopInfoOf(c);
                   return (
-                    <button type="button" key={c.uid} className="bag-pend" style={{ animationDelay: `${-i * 1.3}s` }} data-sel={charmSel && charmSel.uid === c.uid ? "true" : "false"} onClick={() => pick(CHARM_KEY + c.uid)}>
-                      <span className="bag-pend-chain" />
-                      <span className="bag-pend-art"><Icon info={ci} className="bag-pend-img" /></span>
-                      <span className="bag-pend-plate"><b>{ci.label(c)}</b><small>{ci.short}</small></span>
+                    <button type="button" key={c.uid} className="bag-well" data-sel={charmSel && charmSel.uid === c.uid ? "true" : "false"} onClick={() => pick(CHARM_KEY + c.uid)}>
+                      <span className="bag-well-disc"><Icon info={ci} className="bag-well-img" /></span>
+                      <b>{ci.label(c)}</b>
+                      <small>{ci.short}</small>
                     </button>
                   );
                 })}
               </div>
-            </div>
-            <div className={`bag-grid${slots > 9 ? " big" : ""}`}>
-              {Array.from({ length: slots }, (_, i) => {
-                const it = items[i];
-                if (!it) return <div key={`e${i}`} className="bag-slot empty" aria-hidden="true"><i /></div>;
-                const inf = shopInfoOf(it);
-                return (
-                  <button type="button" key={it.uid} className="bag-slot" data-sel={sel && sel.uid === it.uid ? "true" : "false"} onClick={() => pick(it.uid)}>
-                    <Icon info={inf} className="bag-slot-img" />
-                    <span className="bag-slot-name">{inf.label(it)}</span>
+            </section>
+            <section className="bag-sec bag-sec-items">
+              <div className="bag-lbl"><span>ไอเทม</span><b>{items.filter((it) => it.type !== "kebread").length}/{bagSlots}</b></div>
+              <div className={`bag-grid${slots > 9 ? " big" : ""}`}>
+                {Array.from({ length: slots }, (_, i) => {
+                  const it = items[i];
+                  if (!it) return <div key={`e${i}`} className="bag-slot empty" aria-hidden="true"><i /></div>;
+                  const inf = shopInfoOf(it);
+                  return (
+                    <button type="button" key={it.uid} className="bag-slot" data-sel={sel && sel.uid === it.uid ? "true" : "false"} onClick={() => pick(it.uid)}>
+                      <Icon info={inf} className="bag-slot-img" />
+                      <span className="bag-slot-name">{inf.label(it)}</span>
+                    </button>
+                  );
+                })}
+                {whistle && (
+                  <button type="button" className="bag-slot bag-slot-whistle" data-sel={whistleSel ? "true" : "false"} onClick={() => pick(WHISTLE)}>
+                    <WhistleIcon className="bag-slot-img" />
+                    <span className="bag-slot-name">นกหวีดอัญเชิญมนต์อสูรเทพ</span>
+                    {whistle.cd > 0 && <span className="bag-whistle-cd">{whistle.cd}</span>}
                   </button>
-                );
-              })}
-              {whistle && (
-                <button type="button" className="bag-slot bag-slot-whistle" data-sel={whistleSel ? "true" : "false"} onClick={() => pick(WHISTLE)}>
-                  <WhistleIcon className="bag-slot-img" />
-                  <span className="bag-slot-name">นกหวีดอัญเชิญมนต์อสูรเทพ</span>
-                  {whistle.cd > 0 && <span className="bag-whistle-cd">{whistle.cd}</span>}
-                </button>
-              )}
-            </div>
+                )}
+              </div>
+            </section>
 
             <div className="bag-detail" data-empty={sel || whistleSel || charmSel ? "false" : "true"}>
               {charmSel ? (

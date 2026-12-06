@@ -523,8 +523,26 @@
 :root[data-ui="dark"] .game-root { background: #0b1830 !important; }
 
 
-/* กระเป๋าแบบใหม่ 2026-12-06 (โหมดมืด) — ตู้เครื่องรางเป็นสีเข้มอยู่แล้ว */
-:root[data-ui="dark"] .bag-detail-desc { color: #bee3f8; background: rgba(127,184,230,.12); }
-:root[data-ui="dark"] .bag-gold { background: linear-gradient(115deg, #4a3810, #2e2208); box-shadow: inset 0 0 0 2px rgba(232,179,74,.6); }
-:root[data-ui="dark"] .bag-gold b { color: #ffe08a; }
-:root[data-ui="dark"] .bag-cabinet { box-shadow: inset 0 0 0 3px #e8b34a, inset 0 0 0 7px rgba(255,243,196,.35), inset 0 0 0 9px #a8761e, inset 0 0 60px rgba(0,0,0,.55), 0 10px 26px rgba(0,0,0,.45); }
+
+/* กระเป๋าแบบใหม่ 2026-12-06 รอบ 3 (โหมดมืด) */
+:root[data-ui="dark"] .bag-panel { color: #eaf3fc; background: #12264a; box-shadow: 0 40px 90px -36px rgba(0,0,0,.7), 0 0 0 1px rgba(143,208,240,.12); }
+:root[data-ui="dark"] .bag-head, :root[data-ui="dark"] .bag-sec + .bag-sec, :root[data-ui="dark"] .bag-detail { border-color: rgba(143,208,240,.14); }
+:root[data-ui="dark"] :is(.bag-title, .bag-lbl, .bag-gold b, .bag-well, .bag-detail-name, .bag-slot, .bag-slot-whistle .bag-slot-name) { color: #eaf3fc; }
+:root[data-ui="dark"] .bag-lat { color: #bca6ef; } :root[data-ui="dark"] .bag-lat::before, :root[data-ui="dark"] .bag-lbl::before { background: #bca6ef; }
+:root[data-ui="dark"] :is(.bag-gold, .bag-x, .bag-slot, .bag-slot-whistle, .bag-btn:not(.primary):not(.ghost)) { background: #1a3460; color: #eaf3fc; }
+:root[data-ui="dark"] .bag-slot:hover { background: #21406f; }
+:root[data-ui="dark"] :is(.bag-slot, .bag-slot-whistle)[data-sel="true"] { background: #234677; box-shadow: 0 0 0 2px #8fb8ff; }
+:root[data-ui="dark"] .bag-slot.empty { background: transparent; outline-color: rgba(143,208,240,.18); }
+:root[data-ui="dark"] :is(.bag-well-disc, .bag-detail-art, .bag-charm-art) { background: radial-gradient(circle at 50% 38%, #2a4f86, #1a3460 65%, #142a50); box-shadow: inset 0 0 0 1px rgba(143,208,240,.18); }
+:root[data-ui="dark"] .bag-well[data-sel="true"] .bag-well-disc { box-shadow: 0 0 0 3px #12264a, 0 0 0 6px #8fb8ff; }
+:root[data-ui="dark"] .bag-well.empty .bag-well-disc { background: transparent; outline-color: rgba(143,208,240,.2); }
+:root[data-ui="dark"] :is(.bag-well small, .bag-lbl b, .bag-detail-desc) { color: #a9c4e6; }
+:root[data-ui="dark"] .bag-detail-short { color: #bee3f8; background: #1a3460; }
+:root[data-ui="dark"] :is(.bag-slot, .bag-slot-whistle, .bag-slot:hover, .bag-slot-whistle:hover) { box-shadow: none; }
+:root[data-ui="dark"] .bag-slot-whistle:hover { background: #21406f; }
+:root[data-ui="dark"] .bag-slot-whistle .bag-whistle-stats { color: #a9c4e6; }
+:root[data-ui="dark"] .bag-detail { background: none; }
+:root[data-ui="dark"] .bag-btn:not(.primary):not(.ghost) { background: #1a3460; }
+:root[data-ui="dark"] .bag-btn.primary { background: linear-gradient(90deg, #3d8bd9, #7b4bb6); }
+:root[data-ui="dark"] .bag-btn.ghost { color: #a9c4e6; box-shadow: inset 0 0 0 1px rgba(143,208,240,.3); }
+:root[data-ui="dark"] .bag-grid :is(.bag-slot, .bag-slot-whistle)[data-sel="true"] { background: #234677; box-shadow: 0 0 0 2px #8fb8ff; }
