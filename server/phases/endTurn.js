@@ -78,6 +78,7 @@ function endTurn() {
   // ระบบเหรียญ (patch 2.2 full): จบเทิร์น +1 เหรียญให้ทุกคน (เพดาน GOLD_MAX 100 — เต็มแล้วไม่ได้เพิ่มจน spending ลดลง)
   //  คนเดินลำดับแรกได้เพิ่มอีกตอนจัดลำดับ (phases/action.js beginOrder)
   for (const p of Duo.cardHolders()) shop.addGold(p, GOLD_PER_TURN + Journey.goldBonus(engine)); // ระบบคู่: เหรียญร่วมกัน = ครั้งเดียวต่อฝ่าย
+  require("../charms").onEndTurn(); // เครื่องรางโชคลาภ (เหรียญ +1) · เยียวยา (เลือดไม่ถึงครึ่ง ฟื้น 1)
   shop.chargeBatteries(); // วงจรพลังงาน: ถังในกระเป๋าชาร์จแต้มสกิล +1 (เพดาน 5)
   require("../deck").onEndTurn(); // ระบบการ์ดใหม่: ชุดเหลือง (แต้มสกิล +1) / แดง / โบนัส 21 นับเวลาลง · ครบเวลา = การ์ดในชุดลงกองทิ้ง
 

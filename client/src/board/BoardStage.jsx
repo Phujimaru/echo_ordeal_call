@@ -1219,6 +1219,7 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
         law={lawProp}
         gyroBalls={gyroBalls}
         ophyGround={ophyGround}
+        coinBags={state.coinBags || null}
         diego={diegoGround}
         soraShells={state.board && Array.isArray(state.board.soraShells) ? state.board.soraShells : null}
         timeFreeze={state.timeFreeze || null}

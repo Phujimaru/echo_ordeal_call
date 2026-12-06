@@ -52,6 +52,7 @@ function dealRound() {
   match.tsSnap = null;
   // ร้านค้าบนแผนที่: ตั้ง/ย้ายจุดทุก 6 เทิร์น (สุ่มของใหม่) · ไม่ย้าย = คิดผลของภูมิภาคต่อร้านตามช่วงเวลาของเทิร์นนี้
   shop.maybeMoveShop();
+  require("../coinBags").spawnRound(); // ถุงเหรียญปรากฏ (ffa/duo/trio)
   const world = match.roundNumber;
   const prevNight = dayNight.isNightRound(world - 1);
 

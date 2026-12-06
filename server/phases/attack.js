@@ -53,7 +53,8 @@ function critMultOf(attacker) {
 // หลบหลีกเฉพาะตัวของเป้า (%) (ฮุค ownEvade — เซลิน: ดาบเล็ก 5%) — ทอยแยกหลังสถานะหลบหลีก ก่อนช่องพุ่ม · แม่นยำเจาะได้
 function ownEvadeOf(target) {
   const hook = target && CHAR_HOOKS[target.characterId];
-  return (hook && hook.ownEvade && Number(hook.ownEvade(target))) || 0;
+  // + เครื่องรางขนนก (server/charms.js) หลบ +10%
+  return ((hook && hook.ownEvade && Number(hook.ownEvade(target))) || 0) + require("../charms").evadeBonus(target);
 }
 // ลำแสงตีปกติ (ฮุค attackBeam ของตัวละคร) — ความยาวลำแสงเป็นช่อง · 0 = ตีแบบปกติ (พุ่งชน/ฟัน)
 function attackBeamOf(attacker) {
@@ -353,6 +354,7 @@ function strikeBody(attacker, target, counter) {
   const landedRaw = landedHook && landedHook.onStrikeLanded && target.alive ? landedHook.onStrikeLanded(engine, attacker, target, { counter }) : null;
   // ชื่อป้ายต้องเป็น array — สตริงเดี่ยว (โอเบรอน 6.6.1) ถูก client แตกเป็นตัวอักษรทีละแถว
   const landedFx = Array.isArray(landedRaw) ? landedRaw : typeof landedRaw === "string" && landedRaw ? [landedRaw] : [];
+  if (!counter && dmg > 0 && attacker.pos && target.pos) require("../charms").onStrikeHit(attacker, target, Board.dist(Board.boxOf(attacker), Board.boxOf(target))); // เครื่องรางหนาม: โดนตีประชิด = ผู้ตีเสียหาย 1
   if (!counter && target.alive) require("../fodlan").onStrikeLanded(attacker, target); // Eos: อาวุธจักรพรรดิ (ฟื้นเกราะ/ผลัก/สตั้น/แทงทะลุ …)
   // เลือดหมดจากการตี = ตกรอบทันที (เดิมกวาดตอนจบเทิร์น — บนกระดานคนตายต้องหายจากช่องก่อนตีสวน/คนถัดไป)
   if (target.alive && target.hp <= 0) {

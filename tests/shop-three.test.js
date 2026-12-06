@@ -39,7 +39,9 @@ test('ต้นเกม: ร้านยา + โรงช่าง ปรา�
   assert.deepEqual([apoth.w, apoth.h], [1, 1]);
   assert.deepEqual([forge.w, forge.h], [1, 1]);
   assert.deepEqual(types(apoth), [...Shop.SHOP_ITEMS.apoth].sort());
-  assert.deepEqual(types(forge), [...Shop.SHOP_ITEMS.forge].sort());
+  const Charms = require("../server/charms");
+  assert.deepEqual(types(forge).filter((t) => !Charms.isCharm(t)), [...Shop.SHOP_ITEMS.forge].sort());
+  assert.equal(new Set(types(forge).filter((t) => Charms.isCharm(t))).size, Charms.CHARM_OFFER, "โรงช่างสุ่มเครื่องราง 3 แบบไม่ซ้ำ");
   assert.ok(Board.dist({ x: apoth.x, y: apoth.y, size: 1 }, { x: forge.x, y: forge.y, size: 1 }) >= 2);
   for (const s of [apoth, forge]) {
     assert.equal(Shop.shopAt(s.x, s.y), s);

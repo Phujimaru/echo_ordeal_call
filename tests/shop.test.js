@@ -40,7 +40,7 @@ function stockShop(...items) {
 function shopNextTo(p) { engine.setShopPos({ x: p.pos.x, y: p.pos.y - 1 }); }
 
 // ---------- การสุ่มสินค้า ----------
-const SHOP_TYPES = ['fortune', 'cardColor', 'cardCut', 'armor', 'cleanse', 'resist'];
+const SHOP_TYPES = ['fortune', 'cardCut', 'armor', 'cleanse', 'resist', 'haste', 'windBoots']; // ปรับร้าน 2026-12-06: ยาเปลี่ยนสีการ์ดเลิกขาย · ยาเร่ง · รองเท้าวายุย้ายมาร้านยา
 test('openShop (ร้านยาเจริญชัย): ของทุกชนิดของร้านช่องละ 1 ไม่ซ้ำ · จำนวนที่ซื้อได้ต่อช่องสุ่ม 2–5 · id ขึ้นต้น apoth_', () => {
   const seenStock = new Set();
   for (let r = 0; r < 200; r++) {

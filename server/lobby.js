@@ -359,6 +359,7 @@ function startMatch() {
   match.originShip = null; // ปืนใหญ่บนเรือด่าน IV (server/originShip.js)
   if (Fodlan.inWorld()) Fodlan.start(); // Fodlan: ด่าน I เสมอ (สภาพอากาศเกิดเร็วสุดเทิร์น 3 — GRID_PLAN §8.5)
   else { action.placeOnBoard(startArea); Fodlan.enterRegion(startArea); } // กระดานภูมิภาคแรก (ปกติ I) · แจกจุดเกิด (GRID_PLAN §3) · dev เริ่มที่ด่าน Fodlan/Nautilus = เปิดกติกาของด่าน
+  match.coinBags = []; // ถุงเหรียญ (server/coinBags.js)
   match.shops = []; match.shopCycleRound = null; match.merchantCycle = null; // ล้างสต็อกร้านค้าเก่าค้างจากแมตช์ก่อน (placeOnBoard ยกร้านออก — ตั้งใหม่ตอนเทิร์นแรก)
   match.cutsceneQueue = [];
   match.skillBeats = [];

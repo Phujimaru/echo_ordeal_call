@@ -5,7 +5,7 @@
 //   kind อื่น = หน้าตาแบบ apoth
 //  คีย์: ←→↑↓/WASD เลือก · Enter ซื้อ · Esc ปิด · ดับเบิลคลิกของ = ซื้อ
 import { useEffect, useRef, useState } from "react";
-import { shopInfoOf, DRAW_ITEM_TYPES, BATTERY_MAX } from "../../../data/shop";
+import { shopInfoOf, DRAW_ITEM_TYPES, BATTERY_MAX, CHARM_SLOTS, isCharmType } from "../../../data/shop";
 import { socket } from "../../../socket";
 import { clickSound, playSfx } from "../../../audio";
 import "./shopScreen.css";
@@ -25,6 +25,7 @@ const SHELF_LABEL = { draw: "ช่วงจั่ว", turn: "ตาเดิ�
 const SHELF_ORDER = ["draw", "turn"];
 const HANG_POS = [[110, 110], [520, 230]]; // ตำแหน่งป้ายแขวน 2 ชิ้นตามต้นแบบ (ผนังรูพรุน 980 × 720)
 const BUY = "ซื้อ";
+const OWNED = "มีแล้ว";
 
 function useStageK() {
   const calc = () => Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
@@ -54,10 +55,19 @@ function dialsOf(it) {
   return [];
 }
 
-function BagBar({ items, bagSlots, hitN, left }) {
+function BagBar({ items, bagSlots, hitN, left, charms = [] }) {
   const slots = Math.max(bagSlots, items.length);
   return (
     <div className={`shs-bagbar${left ? " left" : ""}`} data-full={items.length >= bagSlots ? "true" : "false"}>
+      {/* เครื่องราง 2 ช่อง (server/charms.js) — แยกจากกระเป๋า */}
+      <div className="shs-charms">
+        {Array.from({ length: CHARM_SLOTS }, (_, i) => {
+          const c = charms[i];
+          if (!c) return <span key={`c${i}`} className="shs-charm empty" />;
+          const info = shopInfoOf(c);
+          return <span key={c.uid} className="shs-charm" title={`${info.label(c)} · ${info.short}`}><Ico info={info} className="shs-slot-it" /></span>;
+        })}
+      </div>
       <span key={hitN} className={`shs-bag-ico${hitN ? " hit" : ""}`}>👜</span>
       {/* กระเป๋าใหญ่ (ฮุค bagSlots) = แสดงแค่ 6 ชิ้นล่าสุด + ตัวเลข */}
       <div className="shs-slots">
@@ -85,6 +95,8 @@ export default function ShopScreen({ shop, me, block = null, bagSlots = 5, onClo
   const gold = me?.gold ?? 0;
   const inv = me?.inventory || [];
   const bagItems = inv.filter((it) => it.type !== "kebread"); // ขนมปังเอมิลิโกะไม่กินช่อง
+  const myCharms = me?.charms || [];
+  const [swap, setSwap] = useState(null); // เครื่องรางช่องเต็ม: ของที่จะซื้อ → เลือกอันที่ทิ้ง
 
   // ชั้นวาง (apoth) — ลำดับรายการเลือกด้วยคีย์ = ลำดับที่เห็นบนจอ
   const groupOf = (type) => (DRAW_ITEM_TYPES.includes(type) ? "draw" : "turn");
@@ -115,16 +127,20 @@ export default function ShopScreen({ shop, me, block = null, bagSlots = 5, onClo
     if (it.closed) return "ปิดขาย";
     if (isOut(it)) return "หมด";
     if (block) return block;
+    if (isCharmType(it.type) && myCharms.some((c) => c.type === it.type)) return OWNED;
     if (gold < it.price) return "เหรียญไม่พอ";
     return BUY;
   };
 
   const pick = (it) => { if (sel?.id !== it.id) clickSound(); setSelId(it.id); };
 
-  const buy = (it) => {
+  const buy = (it, replaceUid) => {
     if (!it || labelOf(it) !== BUY) return;
+    // เครื่องรางเต็ม 2 ช่อง = เลือกอันที่จะทิ้งก่อน
+    if (isCharmType(it.type) && myCharms.length >= CHARM_SLOTS && !replaceUid) { clickSound(); setSwap(it); return; }
+    setSwap(null);
     playSfx("buy_something");
-    socket.emit("buyShopItem", { shopId: shop.id, itemId: it.id });
+    socket.emit("buyShopItem", { shopId: shop.id, itemId: it.id, ...(replaceUid ? { replaceUid } : {}) });
     // ของบินเข้ากระเป๋า + ประกาย
     const st = document.querySelector(".shs-stage"), bar = st && st.querySelector(".shs-bagbar");
     if (!st || !bar) return;
@@ -151,7 +167,7 @@ export default function ShopScreen({ shop, me, block = null, bagSlots = 5, onClo
       const key = { KeyW: "w", KeyA: "a", KeyS: "s", KeyD: "d" }[e.code] || e.key; // ตำแหน่งปุ่ม — แป้นไทยก็ใช้ได้
       const i = sel ? list.findIndex((x) => x.id === sel.id) : -1;
       let hit = true;
-      if (key === "Escape") onClose?.();
+      if (key === "Escape") { if (swap) setSwap(null); else onClose?.(); }
       else if (key === "Tab" && tabs.length > 1) nextTab(e.shiftKey ? -1 : 1);
       else if (["ArrowRight", "ArrowDown", "d", "s"].includes(key)) { if (list.length) pick(list[Math.min(list.length - 1, i + 1)]); }
       else if (["ArrowLeft", "ArrowUp", "a", "w"].includes(key)) { if (list.length) pick(list[Math.max(0, i - 1)]); }
@@ -351,7 +367,22 @@ export default function ShopScreen({ shop, me, block = null, bagSlots = 5, onClo
             </nav>
           )}
           {meta.look === "forge" ? renderForge() : meta.look === "cara" ? renderCara() : renderApoth()}
-          <BagBar items={bagItems} bagSlots={bagSlots} hitN={hitN} left={meta.look === "forge"} />
+          <BagBar items={bagItems} bagSlots={bagSlots} hitN={hitN} left={meta.look === "forge"} charms={myCharms} />
+          {swap && (
+            <div className="shs-swap" onClick={(e) => { e.stopPropagation(); setSwap(null); }}>
+              <div className="shs-swap-box" onClick={(e) => e.stopPropagation()}>
+                <div className="shs-swap-new"><Ico info={shopInfoOf(swap)} className="shs-it" /><b>{shopInfoOf(swap).label(swap)}</b></div>
+                <div className="shs-swap-ttl">แทนที่</div>
+                <div className="shs-swap-list">
+                  {myCharms.map((c) => { const info = shopInfoOf(c); return (
+                    <button type="button" key={c.uid} className="shs-swap-it" onClick={() => buy(swap, c.uid)}>
+                      <Ico info={info} className="shs-it" /><b>{info.label(c)}</b><small>{info.short}</small>
+                    </button>
+                  ); })}
+                </div>
+              </div>
+            </div>
+          )}
         </section>
         {flies.map((f) => (
           <span key={f.id} className="shs-fx">

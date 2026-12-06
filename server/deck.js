@@ -27,6 +27,7 @@ const BLUE_RESIST_TURNS = 2;  // ชุดฟ้า: ต้านสถานะ
 const BONUS21_TURNS = 2;      // โบนัส 21: พลังโจมตี +1 และต้านสถานะ 2 เทิร์น
 const BONUS21_SP = 2;
 const KING_GOLD = 10;
+const HASTE_SPEED = 5;         // ยาเร่ง (server/shop.js): ความเร็ว +5 เทิร์นถัดไป (ผู้ใช้ 2026-12-06 · ตัวเลข Claude ตั้ง)
 const COLOR_NAME = { red: "แดง", blue: "ฟ้า", green: "เขียว", yellow: "เหลือง" };
 const COLOR_ICON = { red: "🔴", blue: "🔵", green: "🟢", yellow: "🟡" };
 
@@ -122,7 +123,9 @@ function bustedOf(p) { return scoreOf(p) > CAP; }
 // ความเร็วที่ใช้จัดลำดับ: Joker = 21 เฉพาะเทิร์นที่จองไว้
 function speedOf(p) {
   if (!p) return 0;
-  return p.jokerRound === match.roundNumber ? CAP : scoreOf(p);
+  // + ยาเร่ง (ร้านยา: เทิร์นถัดจากที่ดื่ม +HASTE_SPEED) + เครื่องรางสายฟ้า (server/charms.js)
+  const haste = p.hasteRound === match.roundNumber ? HASTE_SPEED : 0;
+  return (p.jokerRound === match.roundNumber ? CAP : scoreOf(p)) + haste + require("./charms").speedBonus(p);
 }
 
 // ============================================================

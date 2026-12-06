@@ -2,7 +2,7 @@
 //  เวที 1920 × 1080 ย่อพอดีจอ · ซ้าย = ช่องกระเป๋าเต็มจำนวน (ช่องว่างเป็นกรอบเส้นประ) · ขวา = รายละเอียดของชิ้นที่เลือก + ปุ่มคำสั่ง
 //  เงื่อนไขทั้งหมดเหมือน InventoryModal เดิม (Game.jsx) — ใช้ได้เฉพาะตาตัวเอง = ปุ่มจาง ไม่มีข้อความบอก
 import { useEffect, useState } from "react";
-import { shopInfoOf, DRAW_ITEM_TYPES, BATTERY_MAX } from "../../data/shop";
+import { shopInfoOf, DRAW_ITEM_TYPES, BATTERY_MAX, CHARM_SLOTS } from "../../data/shop";
 import { socket } from "../../socket";
 import { clickSound } from "../../audio";
 import { sameSide } from "../../duo";
@@ -148,6 +148,8 @@ export default function BagScreen({ me, players, myTurn, bagSlots = 5, draw = nu
     } else if (type === "ophyPotion" && sel.potion === "warp") {
       // น้ำยาวาร์ปของ Ophy: ดื่ม = เลือกช่องว่างในระยะ 4 (Game.jsx pickReq "ophyWarp")
       actions = <button type="button" className="bag-btn primary" disabled={!myTurn || !onOphyWarp} onClick={() => { clickSound(); onOphyWarp(sel); }}>ดื่ม</button>;
+    } else if (type === "phoenix") {
+      actions = null; // ขนนกฟีนิกซ์: ทำงานเองตอนตาย (server/combat.js instantDeath)
     } else if (type === "ophyPotion") {
       actions = <button type="button" className="bag-btn primary" disabled={!myTurn} onClick={() => emit("useInventoryItem", { uid: sel.uid })}>ดื่ม</button>;
     } else if (type === "kebread") {
@@ -176,6 +178,15 @@ export default function BagScreen({ me, players, myTurn, bagSlots = 5, draw = nu
             </span>
             <span className="bag-title">กระเป๋า</span>
             <span className="bag-lat">Inventory</span>
+            {/* เครื่องราง 2 ช่อง (server/charms.js) — สวมอยู่ · ซื้อที่โรงช่าง */}
+            <span className="bag-charms">
+              {Array.from({ length: CHARM_SLOTS }, (_, i) => {
+                const c = (me?.charms || [])[i];
+                if (!c) return <span key={`c${i}`} className="bag-charm empty" />;
+                const ci = shopInfoOf(c);
+                return <span key={c.uid} className="bag-charm" title={ci.desc}><Icon info={ci} className="bag-charm-img" /><b>{ci.label(c)}</b><small>{ci.short}</small></span>;
+              })}
+            </span>
             {Array.isArray(shops) && shops.length > 0 && (
               <span className="bag-shops">
                 {shops.map((sh) => (

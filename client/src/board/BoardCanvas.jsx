@@ -770,7 +770,7 @@ export default function BoardCanvas(props) {
         uiK: rts ? 1 : 0, // Eos: ป้าย/แถบเลือดบนหมากวัดจากขนาดหมาก (boardDraw UI_PIECE)
         info, view: dView, dpr, bake, ice: p.ice || null, turn: st.turn, night, lowQ, units: list, hl, warpGround: st.warpGround,
         shops: p.shops || null, hover: hov, fx: st.fxActive,
-        hitT: st.hitT, storms, ferns: p.ferns || null, gyroBalls: p.gyroBalls || null, ophyGround: p.ophyGround || null,
+        hitT: st.hitT, storms, ferns: p.ferns || null, gyroBalls: p.gyroBalls || null, ophyGround: p.ophyGround || null, coinBags: p.coinBags || null,
         diego: p.diego || null, timeFreeze: p.timeFreeze || null, elemFields: p.elemFields || null, soraShells: p.soraShells || null,
         celine: p.celine || null, naruSight: p.naruSight || null, law: p.law || null, fodlan: p.fodlan || null,
       }, now);

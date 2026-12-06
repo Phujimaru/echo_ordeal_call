@@ -43,6 +43,7 @@ import { MIDORIYA_FX_DUR, isMidoriyaFx, midoriyaFx } from "./midoriyaFx";
 import { JOSHUA_FX_DUR, isJoshuaFx, joshuaFx } from "./joshuaFx";
 import { OBV_FX_DUR, isObvFx, oberonFx } from "./oberonFx";
 import { OPHY_FX_DUR, isOphyFx, ophyFx, ophyGroundItems } from "./ophyFx";
+import { coinBagItems } from "./coinFx";
 import { CHAIKA_FX_DUR, chaikaFx, isChaikaFx } from "./chaikaFx";
 import { NARU_FX_DUR, drawNaruSight, isNaruFx, naruhodoFx } from "./naruhodoFx";
 import { DINO_FX_DUR, isDinoFx, dinoFx } from "./dinoFx";
@@ -288,6 +289,8 @@ export function drawFrame(g, st, now) {
   if ((st.gyroBalls && st.gyroBalls.length) || fx.some((e) => e.kind === "gyroThrow")) gyroBallItems(items, g, st.gyroBalls, fx, now, lowQ);
   // Ophy: วัตถุดิบที่ตก + ช่องพลังงานธาตุ (ทุกคนเห็น — ophyFx.js) — เรียงความลึกกับตัวละคร
   if (st.ophyGround) ophyGroundItems(items, g, st.ophyGround, now, lowQ, depthOf);
+  // ถุงเหรียญ (server/coinBags.js — ทุกคนเห็น) — coinFx.js
+  if (st.coinBags && st.coinBags.length) coinBagItems(items, g, st.coinBags, now, lowQ, depthOf);
   // เปลวไฟกองไฟของดิเอโก้ — เรียงความลึกกับตัวละคร
   if (dFx) diegoFireItems(items, g, dGround, fx, now, lowQ, amb);
   // เซลิน: พุ่มดอกไม้ (ครึ่งหลัง/หน้าตัวละคร) · กำแพงที่ค้างไว้ถึงจังหวะปะทะ · พรีวิวกำแพงตอนเลือกช่อง

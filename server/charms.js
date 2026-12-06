@@ -1,0 +1,113 @@
+// เครื่องราง — ของติดตัวถาวร 2 ช่องแยกจากกระเป๋า (ผู้ใช้สั่ง 2026-12-06 · ตัวเลข Claude ตั้ง)
+//  ขายที่โรงช่างลุงเริง: สุ่มมา CHARM_OFFER แบบจาก CHARMS ทุกรอบที่ร้านปรากฏ (server/shop.js stockShop)
+//  p.charms = [{ uid, type }] · ซื้อแล้วสวมทันที (ไม่เข้ากระเป๋า) · ช่องเต็ม = ต้องเลือกอันที่จะทิ้ง (opts.replaceUid) · แบบซ้ำกันสวมไม่ได้
+//  ต่อยูนิต (ระบบคู่: ตัวที่ซื้อ) · Echo สวมร่างยังใส่อยู่ (อยู่ที่ตัวผู้เล่น) · ล้างตอนเริ่มแมตช์ (combat.resetCombat) · ฟื้นแบบเกิดใหม่ = คงไว้
+// export ก่อน require (ไฟล์ใน server/ require วนกัน)
+Object.assign(module.exports, {
+  charmsOf, has, equip, rollOffer,
+  movBonus, evadeBonus, speedBonus, adjustDamage, onKill, onStrikeHit, onEndTurn, publicOf,
+});
+
+const match = require("./match");
+
+const CHARM_SLOTS = 2;
+const CHARM_OFFER = 3; // จำนวนแบบที่โรงช่างสุ่มมาขายต่อรอบ
+// ชนิด → ชื่อ/ราคา/ค่า (คำอธิบายฝั่ง client อยู่ที่ client/src/data/shop.js)
+const CHARMS = {
+  charmTravel: { name: "เครื่องรางนักเดินทาง", price: 8, mov: 1 },
+  charmFeather: { name: "เครื่องรางขนนก", price: 6, evade: 10 },
+  charmSwift: { name: "เครื่องรางสายฟ้า", price: 6, speed: 3 },
+  charmThorn: { name: "เครื่องรางหนาม", price: 7, thorn: 1 },
+  charmSoul: { name: "เครื่องรางวิญญาณ", price: 7, killHeal: 3 },
+  charmGuard: { name: "เครื่องรางโล่", price: 8, guard: 1 },
+  charmHunter: { name: "เครื่องรางนักล่า", price: 8, hunt: 1 },
+  charmLuck: { name: "เครื่องรางโชคลาภ", price: 6, gold: 1 },
+  charmMend: { name: "เครื่องรางเยียวยา", price: 7, mend: 1 },
+};
+const isCharm = (type) => Object.prototype.hasOwnProperty.call(CHARMS, type);
+function charmsOf(p) { return (p && Array.isArray(p.charms)) ? p.charms : []; }
+function has(p, type) { return charmsOf(p).some((c) => c.type === type); }
+const sum = (p, key) => charmsOf(p).reduce((n, c) => n + ((CHARMS[c.type] && CHARMS[c.type][key]) || 0), 0);
+const combat = () => require("./combat");
+
+// สวม: คืนข้อความ log หรือ null (สวมไม่ได้) · ช่องเต็ม = replaceUid ต้องชี้เครื่องรางที่สวมอยู่
+function equip(p, type, replaceUid) {
+  if (!p || !isCharm(type)) return null;
+  const list = (p.charms = charmsOf(p).slice());
+  if (list.some((c) => c.type === type)) return null; // แบบเดียวกันซ้อนไม่ได้
+  let dropped = null;
+  if (list.length >= CHARM_SLOTS) {
+    const i = list.findIndex((c) => c.uid === replaceUid);
+    if (i < 0) return null;
+    [dropped] = list.splice(i, 1);
+  }
+  match.charmSeq = (match.charmSeq || 0) + 1;
+  list.push({ uid: `charm_${match.charmSeq}`, type });
+  p.charms = list;
+  return dropped ? `${CHARMS[type].name} (แทน ${CHARMS[dropped.type].name})` : CHARMS[type].name;
+}
+// สุ่มแบบที่โรงช่างจะขายรอบนี้
+function rollOffer() {
+  const keys = Object.keys(CHARMS);
+  for (let i = keys.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [keys[i], keys[j]] = [keys[j], keys[i]]; }
+  return keys.slice(0, CHARM_OFFER).map((type) => ({ type, price: CHARMS[type].price }));
+}
+
+// ---------- ผลของเครื่องราง (ระบบกลางเรียก) ----------
+// ระยะเดิน (phases/action.js movOf)
+function movBonus(p) { return sum(p, "mov"); }
+// หลบหลีก % (phases/attack.js ownEvadeOf — ตีปกติและสกิล)
+function evadeBonus(p) { return sum(p, "evade"); }
+// ความเร็ว (deck.speedOf — ลำดับเดิน)
+function speedBonus(p) { return sum(p, "speed"); }
+// ความเสียหายที่ p ได้รับจากต้นตอศัตรู (combat.adjustIncomingDamage) — ไม่ใช่ดาเมจต่อเทิร์นจากสถานะ
+//  นักล่า: ผู้ทำเสียหายใส่เป้าที่พลังชีวิตไม่เกินครึ่ง +1 · โล่: ครั้งแรกของแต่ละเทิร์นที่โดนศัตรู −1 (ลดถึง 0 ได้)
+function adjustDamage(p, n) {
+  if (!(n > 0) || !p || p._statusDamage) return n;
+  const src = match.effectSourceId && match.players[match.effectSourceId];
+  if (!src || src.id === p.id || combat().sameTeam(src, p)) return n;
+  let out = n;
+  if (sum(src, "hunt") > 0 && (p.hp || 0) <= Math.floor(combat().maxHpOf(p) / 2)) out += sum(src, "hunt");
+  if (sum(p, "guard") > 0 && p.charmGuardRound !== match.roundNumber) {
+    p.charmGuardRound = match.roundNumber;
+    out = Math.max(0, out - sum(p, "guard"));
+    match.lastLog.push(`🛡️ ${p.name} เครื่องรางโล่ — ความเสียหาย −${sum(p, "guard")}`);
+  }
+  return out;
+}
+// สังหารผู้เล่น (combat.instantDeath) → วิญญาณ: ผู้สังหารฟื้นพลังชีวิต
+function onKill(killer) {
+  const n = sum(killer, "killHeal");
+  if (!n || !killer.alive) return;
+  const got = combat().healHp(killer, n);
+  if (got > 0) match.lastLog.push(`👻 ${killer.name} เครื่องรางวิญญาณ — ฟื้นพลังชีวิต +${got}`);
+}
+// ตีปกติโดนเป้า (phases/attack.js strikeBody) → หนาม: เป้าที่สวมหนามโดนตีจากระยะประชิด = ผู้ตีเสียหาย 1 (ลดเกราะก่อน)
+function onStrikeHit(attacker, target, dist) {
+  const n = sum(target, "thorn");
+  if (!n || dist !== 1 || !attacker.alive || combat().sameTeam(attacker, target)) return;
+  combat().withEffectSource(target, () => combat().dealMixed(attacker, n));
+  match.lastLog.push(`🌵 ${attacker.name} โดนเครื่องรางหนามของ ${target.name} -${n}`);
+  if (attacker.alive && attacker.hp <= 0) {
+    combat().instantDeath(attacker);
+    if (!attacker.alive) match.lastLog.push(`💀 ${attacker.name} เลือดจริงหมด ตกรอบ!`);
+  }
+}
+// จบเทิร์น (phases/endTurn.js): โชคลาภ เหรียญ +1 · เยียวยา พลังชีวิตไม่ถึงครึ่ง ฟื้น 1
+function onEndTurn() {
+  const shop = require("./shop");
+  const Duo = require("./duo");
+  for (const p of Object.values(match.players)) {
+    if (!p.alive || p.summon || !charmsOf(p).length) continue;
+    const g = sum(p, "gold");
+    if (g) shop.addGold(Duo.ownerOf(p), g);
+    const m = sum(p, "mend");
+    if (m && (p.hp || 0) < combat().maxHpOf(p) / 2) {
+      const got = combat().healHp(p, m);
+      if (got > 0) match.lastLog.push(`🌿 ${p.name} เครื่องรางเยียวยา — ฟื้นพลังชีวิต +${got}`);
+    }
+  }
+}
+// ส่งให้ client (ทุกคนเห็นเครื่องรางของทุกคน — ข้อมูลสำคัญต่อการตัดสินใจ)
+function publicOf(p) { return charmsOf(p).map((c) => ({ uid: c.uid, type: c.type })); }
+Object.assign(module.exports, { CHARMS, CHARM_SLOTS, CHARM_OFFER, isCharm });

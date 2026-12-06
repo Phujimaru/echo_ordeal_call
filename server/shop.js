@@ -15,8 +15,9 @@ const {
   BAG_SLOTS, BATTERY_MAX, BATTERY_REGEN, FORTUNE_MAX, GOLD_MAX, SHOP_ARMOR_AMOUNT, SHOP_ARMOR_PRICE, SHOP_BATTERY_PRICE,
   SHOP_CARD_COLOR_PRICE, SHOP_CARD_CUT_PRICE, SHOP_CLEANSE_PRICE, SHOP_FORTUNE_AMOUNT, SHOP_FORTUNE_PRICE, SHOP_INTERVAL_TURNS,
   SHOP_RESIST_PRICE, SHOP_RESIST_TURNS, SHOP_STOCK_MAX, SHOP_STOCK_MIN, SHOP_TORCH_PRICE, SHOP_GYSAHL_PRICE, SHOP_PILLAR_WARD_PRICE, SHOP_BARRICADE_PRICE, SHOP_EOS_REVIVE_PRICE, SHOP_O2_TANK_PRICE, SHOP_WHALE_BAIT_PRICE,
-  SHOP_LIFE_CRYSTAL_PRICE, SHOP_ARMOR_CRYSTAL_PRICE, SHOP_WIND_BOOTS_PRICE, WIND_BOOTS_MOV, SHOP_ELEM_BOMB_PRICE, ELEM_BOMB_SIZE,
+  SHOP_LIFE_CRYSTAL_PRICE, SHOP_ARMOR_CRYSTAL_PRICE, SHOP_WIND_BOOTS_PRICE, WIND_BOOTS_MOV, SHOP_ELEM_BOMB_PRICE, ELEM_BOMB_SIZE, SHOP_HASTE_PRICE, SHOP_PHOENIX_PRICE,
 } = require("./constants");
+const Charms = require("./charms");
 const { BASIC_DEBUFF_CLEAR, SOFT_DEBUFF_STEP } = require("../characters/_universal_status");
 const Board = require("./board");
 const cardDeck = require("./deck");
@@ -53,10 +54,12 @@ function addGold(p, n) {
 //  ทุกร้านกินช่องทั้งก้อน · ซื้อได้เมื่อยืนติดขอบร้าน (ระยะ 1) · ร้านถูกพัง = หายจนถึงรอบปรากฏถัดไปของร้านนั้น
 //  ของในร้าน: ชนิดละช่องเดียว ไม่ซ้ำ · สุ่มจำนวนที่ซื้อได้ต่อช่อง (ของกลาง ใครถึงก่อนได้ก่อน)
 const SHOP_NAMES = { apoth: "ร้านยาเจริญชัย", forge: "โรงช่างลุงเริง", cara: "พ่อค้าเร่", nautilus: "นอติลุส" }; // nautilus = เรือ Nautilus (โหมด Nautilus — server/fodlan/nautilusShip.js: ร้าน = ตัวเรือ 6×2 ที่ท่าจอด)
+// ปรับร้าน 2026-12-06 (ผู้ใช้): ร้านยา = ของใช้แล้วหมด (ยาเปลี่ยนสีการ์ดเลิกขาย · ยาเกราะ +2 · ยาเร่ง · รองเท้าวายุย้ายมา)
+//  โรงช่าง = เครื่องราง (สุ่ม Charms.CHARM_OFFER แบบต่อรอบ — stockShop) + วงจรพลังงาน + ระเบิดธาตุ · พ่อค้าเร่ = ผลึก + ขนนกฟีนิกซ์
 const SHOP_ITEMS = {
-  apoth: ["fortune", "cardColor", "cardCut", "armor", "cleanse", "resist"],
-  forge: ["windBoots", "battery", "elemBomb"],
-  cara: ["lifeCrystal", "armorCrystal"],
+  apoth: ["fortune", "cardCut", "armor", "cleanse", "resist", "haste", "windBoots"],
+  forge: ["battery", "elemBomb"],
+  cara: ["lifeCrystal", "armorCrystal", "phoenix"],
 };
 const SHOP_DIMS = { apoth: [1, 1], forge: [1, 1], cara: [2, 1], nautilus: [6, 2] };
 const MERCHANT_PCT = 25;
@@ -75,6 +78,8 @@ function shopCatalog(kind) {
     { type: "elemBomb", price: SHOP_ELEM_BOMB_PRICE },
     { type: "lifeCrystal", price: SHOP_LIFE_CRYSTAL_PRICE },
     { type: "armorCrystal", price: SHOP_ARMOR_CRYSTAL_PRICE },
+    { type: "haste", price: SHOP_HASTE_PRICE },
+    { type: "phoenix", price: SHOP_PHOENIX_PRICE },
   ];
   return SHOP_ITEMS[kind] ? all.filter((it) => SHOP_ITEMS[kind].includes(it.type)) : all; // ไม่ระบุ = ทุกอย่าง
 }
@@ -96,6 +101,9 @@ function shopItemName(item) {
   if (item.type === "armorCrystal") return "ผลึกเกราะ";
   if (item.type === "windBoots") return "รองเท้าวายุ";
   if (item.type === "elemBomb") return "ระเบิดธาตุ";
+  if (item.type === "haste") return "ยาเร่ง";
+  if (item.type === "phoenix") return "ขนนกฟีนิกซ์";
+  if (Charms.isCharm(item.type)) return Charms.CHARMS[item.type].name;
   if (item.type === "armor") return `ยาฟื้นเกราะ +${item.value}`;
   if (item.type === "kebread") return "ขนมปัง";
   if (item.type === "giornoArrow") return "ธนู Requiem";
@@ -149,8 +157,11 @@ function stockShop(s) {
   match.shopRoundSeq = (match.shopRoundSeq || 0) + 1;
   // ร้านเรือ Nautilus: ของทุกร้านอยู่บนเรือ แต่แยกแท็บตามร้านเดิม (ผู้ใช้ 2026-11-19: "กด tab เปลี่ยนร้านค้าได้ ไม่ใช่เอาทุกอย่างมาอัดไว้ร้านเดียว")
   //  it.tab = apoth / forge / cara (จำนวนในร้านสุ่มตามร้านนั้น) · ของเฉพาะเรือ (ถังออกซิเจน · เหยื่อล่อ) = tab "ship" (syncStageItems)
-  const tabOf = (type) => (s.kind === "nautilus" ? Object.keys(SHOP_ITEMS).find((k) => SHOP_ITEMS[k].includes(type)) || null : null);
-  s.items = shopCatalog(s.kind).map((it, i) => { const tab = tabOf(it.type); return { id: `${s.id}_${match.shopRoundSeq}_${i}`, ...it, ...(tab ? { tab } : {}), stockBase: rollStock(tab || s.kind), bought: 0, sold: false, soldTo: null }; });
+  const tabOf = (type) => (s.kind === "nautilus" ? (Charms.isCharm(type) ? "forge" : Object.keys(SHOP_ITEMS).find((k) => SHOP_ITEMS[k].includes(type)) || null) : null);
+  // เครื่องราง: โรงช่าง (และแท็บโรงช่างของเรือ Nautilus) สุ่มแบบใหม่ทุกรอบที่ร้านปรากฏ · แบบละ 1 ชิ้น
+  const charms = s.kind === "forge" || s.kind === "nautilus" ? Charms.rollOffer() : [];
+  const sold = shopCatalog(s.kind).filter((it) => SHOP_ITEMS[s.kind] || Object.values(SHOP_ITEMS).some((l) => l.includes(it.type))); // เรือ Nautilus: เฉพาะของที่ร้านไหนสักร้านขายอยู่ (ยาเปลี่ยนสีการ์ดเลิกขาย)
+  s.items = [...charms, ...sold].map((it, i) => { const tab = tabOf(it.type); return { id: `${s.id}_${match.shopRoundSeq}_${i}`, ...it, ...(tab ? { tab } : {}), stockBase: Charms.isCharm(it.type) ? 1 : rollStock(tab || s.kind), bought: 0, sold: false, soldTo: null }; });
   const mul = eosPriceMul();
   if (mul !== 1) for (const it of s.items) it.price = Math.ceil(it.price * mul); // Eos Lament: ร้านแพง ×1.5
 }
@@ -452,7 +463,7 @@ function viewShop(id, shopId) {
   if (sh.ship) require("./fodlan").emitFx("nt_shop_open", { id: p.id, shopId: sh.id }); // เรือ Nautilus: เปิดประตูเรือ (ภาพ client)
   view.broadcastState();
 }
-function buyShopItem(id, shopId, itemId) {
+function buyShopItem(id, shopId, itemId, opts = {}) {
   if (itemId === undefined) { itemId = shopId; shopId = null; } // ทางเข้าเดิม buyShopItem(id, itemId) — หาร้านที่มีของชิ้นนี้
   const p = match.players[id];
   if (!p || !p.alive || (p.summon && !p.summon.controlled)) return; // ร่างแยกที่คุมได้ซื้อให้เจ้าของได้ (เหรียญ/กระเป๋าใช้ร่วม — ผู้ใช้สั่ง 2026-10-21) · ตัวเหมือนซื้อไม่ได้
@@ -463,9 +474,24 @@ function buyShopItem(id, shopId, itemId) {
   const remote = remoteShop(p);
   if (!sh || (!remote && !nearShopOf(p, sh))) return; // ต้องยืนติดร้าน (ระยะ 1 จากขอบร้าน) — GRID_PLAN §8.1 · Gate of Babylon ซื้อจากไหนก็ได้
   const item = (sh.items || []).find((it) => it.id === itemId);
-  if (bagFull(p)) return; // กระเป๋าเต็ม
   if (!item || item.sold) return;
+  const charm = Charms.isCharm(item.type);
+  if (!charm && bagFull(p)) return; // กระเป๋าเต็ม (เครื่องรางไม่เข้ากระเป๋า)
   if ((p.gold || 0) < item.price) return;
+  // เครื่องราง: สวมทันที · แบบซ้ำ = ไม่ได้ · ช่องเต็ม = ต้องเลือกอันที่จะทิ้ง (opts.replaceUid)
+  if (charm) {
+    if (p.summon) return;
+    const got = Charms.equip(p, item.type, opts.replaceUid);
+    if (!got) return;
+    item.bought = (item.bought || 0) + 1;
+    item.soldTo = p.id;
+    refreshShopForJourney();
+    p.gold -= item.price;
+    if (!remote) action.lockMove(p, "shop");
+    match.lastLog.push(`🔮 ${p.name} สวม${got} จาก${SHOP_NAMES[sh.kind] || "ร้านค้า"} (-${item.price} เหรียญ)`);
+    view.broadcastState();
+    return;
+  }
   p.inventory = p.inventory || [];
   if (item.type === "torch" && !require("./fodlan/stage2").torchOnSale()) return; // คบเพลิง: ขายเฉพาะ Fodlan ด่าน II
   if ((item.type === "gysahl" || item.type === "pillarWard" || item.type === "barricade") && !require("./fodlan/stage6").gysahlOnSale()) return; // ผักกิซาล / เกราะเสา: ขายเฉพาะ Eos
@@ -571,7 +597,12 @@ function useInventoryItem(id, uid, opts = {}) {
     view.broadcastState();
     return;
   }
-  if (item.type === "resist") {
+  if (item.type === "haste") {
+    // ยาเร่ง: ความเร็ว +5 ในลำดับเดินเทิร์นถัดไป (deck.speedOf) · ดื่มซ้ำในเทิร์นเดียวไม่ซ้อน
+    if (p.hasteRound === match.roundNumber + 1) return;
+    p.hasteRound = match.roundNumber + 1;
+    match.lastLog.push(`⏩ ${p.name} ดื่มยาเร่ง — เทิร์นหน้าความเร็ว +5`);
+  } else if (item.type === "resist") {
     p.statuses.resist = Math.max(p.statuses.resist || 0, SHOP_RESIST_TURNS);
     match.lastLog.push(`🛡️ ${p.name} ใช้ยาต้านสถานะ — ต้านสถานะผิดปกติ ${SHOP_RESIST_TURNS} เทิร์น จากคลัง`);
   } else if (item.type === "lifeCrystal") {

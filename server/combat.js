@@ -281,6 +281,16 @@ function instantDeath(p, force) {
     match.lastLog.push(`🪔 ${p.name} จุติ — คืนชีพด้วยพลังชีวิต 1 ล้างดีบัฟทั้งหมด`);
     return;
   }
+  // ขนนกฟีนิกซ์ (พ่อค้าเร่ · ในกระเป๋า): ตายแบบไม่ absolute = ใช้อัตโนมัติ เหลือพลังชีวิต 1 (ผู้ใช้ 2026-12-06)
+  if (!absolute && Array.isArray(p.inventory)) {
+    const fi = p.inventory.findIndex((it) => it && it.type === "phoenix");
+    if (fi >= 0) {
+      p.inventory.splice(fi, 1);
+      p.hp = Math.max(1, p.hp || 0);
+      match.lastLog.push(`🔥 ${p.name} ขนนกฟีนิกซ์ — รอดด้วยพลังชีวิต 1`);
+      return;
+    }
+  }
   p.hp = 0; p.alive = false; p.result = "dead"; p.locked = true;
   Ride.onDeath(p); // ขี่ผู้เล่นอื่น (server/ride.js): ตัวที่ขี่ตาย = ทิ้งศพที่ช่องของตัวที่ถูกขี่ · ตัวที่ถูกขี่ตาย = คนขี่ร่วง
   Duo.onDeath(p); // ระบบคู่ / ศพค้าง (ยูนะ): ล้มแล้วทิ้งร่างไว้ (ไม่มีใครเก็บร่าง = ร่างหาย) · ยังจั่วไพ่ได้ถ้าอีกตัวรอด
@@ -295,6 +305,7 @@ function instantDeath(p, force) {
   require("./matchStats").onKill(p, match.effectSourceId); // สรุปผลแมตช์
   try { require("./fodlan").onKill(p, match.effectSourceId); } catch { /* ไม่อยู่ในโลก Fodlan/Eos */ } // Eos: ค่าหัวผู้เล่น
   if (killer) runHook(CHAR_HOOKS[killer.characterId], "onKill", engine, killer, p);
+  if (killer && killer.id !== p.id && !killer.summon) require("./charms").onKill(killer); // เครื่องรางวิญญาณ
 }
 
 // สรุปผลหลังดาเมจจากสกิลของโมดูลตัวละคร/ไอเทม: ตกรอบทันทีเมื่อ HP หมด
@@ -408,6 +419,8 @@ function adjustIncomingDamage(p, n, isNormalAttack, kind) {
   n = hook && hook.adjustIncomingDamage ? hook.adjustIncomingDamage(engine, p, n, isNormalAttack, kind) : n;
   // ประเภทตัวละคร × ธาตุ (Zombie/Holy/Metal) + กระตุ้น (ดาเมจต่อเทิร์น ×2) — server/element.js typeAdjust (ปัดขึ้น)
   if (n > 0) n = Element().typeAdjust(p, n);
+  // เครื่องรางนักล่า (ผู้ทำ +1 ใส่เป้าเลือดไม่เกินครึ่ง) / เครื่องรางโล่ (ครั้งแรกของเทิร์น −1) — server/charms.js
+  if (n > 0) n = require("./charms").adjustDamage(p, n);
   // ออร่าของคนอื่นที่เพิ่ม/ลดความเสียหายที่ได้รับ (ฮุค auraIncoming(engine, p, n) → ส่วนต่าง · ยูนะ: Delete +1 / Smile for You −1)
   //  ทุกความเสียหาย (ตีปกติ · สกิล · ผลต่อเทิร์น) ที่ยังเหลือ > 0 หลังฮุคของเป้าเอง · ลดถึง 0 ได้
   if (n > 0) {
@@ -559,6 +572,8 @@ function resetCombat(p) {
   p.crystalHp = 0;     // ผลึกชีวิต: พลังชีวิตสูงสุดที่เพิ่มถาวร (แมตช์นี้)
   p.crystalArmor = 0;  // ผลึกเกราะ: เกราะสูงสุดที่เพิ่มถาวร (แมตช์นี้)
   p.inventory = [];  // ของที่ซื้อจากร้านค้า รอใช้ (หายทุกแมตช์ใหม่)
+  p.charms = [];     // เครื่องราง 2 ช่อง (server/charms.js — หายทุกแมตช์ใหม่)
+  p.charmGuardRound = 0; p.hasteRound = 0;
   p.whistleReady = 0;              // นกหวีดอัญเชิญมนต์อสูรเทพ (server/whistle.js): เป่าได้อีกตั้งแต่เทิร์นนี้
   p.tempHp = 0;           // เลือดชั่วคราวจากฮีลล้น (healOverflow)
   p.tempHpTurns = 0;      // เลือดชั่วคราวหายเองเมื่อครบ 2 เทิร์น

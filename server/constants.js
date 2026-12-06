@@ -35,7 +35,9 @@ const FORTUNE_MAX = 3;           // โชคลาภ ซ้อนทับไ�
 const SHOP_RESIST_PRICE = 5;
 const SHOP_RESIST_TURNS = 2;     // ยาต้านสถานะ: ต้านสถานะผิดปกติ 2 เทิร์น (เดิม 1 — ผู้ใช้สั่ง 2026-11-08)
 const SHOP_ARMOR_PRICE = 3;
-const SHOP_ARMOR_AMOUNT = 1;     // ยาฟื้นเกราะ: ฟื้นเกราะ +1 หน่วย
+const SHOP_ARMOR_AMOUNT = 2;     // ยาฟื้นเกราะ: ฟื้นเกราะ +2 หน่วย (ผู้ใช้ 2026-12-06 · เดิม +1)
+const SHOP_HASTE_PRICE = 5;      // ยาเร่ง (ร้านยา · 2026-12-06): ความเร็ว +5 เทิร์นถัดไป (deck.speedOf HASTE_SPEED)
+const SHOP_PHOENIX_PRICE = 12;   // ขนนกฟีนิกซ์ (พ่อค้าเร่ · 2026-12-06): อยู่ในกระเป๋า — ตายครั้งถัดไป (ไม่ absolute) รอดด้วยพลังชีวิต 1 (combat.instantDeath)
 const SHOP_CARD_CUT_PRICE = 5;   // กรรไกรตัดไพ่: ตัดไพ่ใบล่าสุดในมือออก คืนเข้ากองกลาง (ไอเทมช่วงจั่ว — ผู้ใช้สั่งคืน 2026-11-08 · เดิมคือยาลดไพ่)
 const SHOP_CLEANSE_PRICE = 3;    // ยาล้างสถานะ: ล้างดีบัฟทั้งหมดบนตัว (ผู้ใช้สั่ง 2026-11-08)
 const SHOP_BATTERY_PRICE = 15;   // วงจรพลังงาน: ถังเก็บแต้มสกิล ชาร์จเอง +1/เทิร์น เก็บได้ BATTERY_MAX · ถอนออกมาเท่าที่เลือก (ผู้ใช้สั่ง 2026-11-08)
@@ -94,7 +96,7 @@ module.exports = {
   SHOP_INTERVAL_TURNS, BAG_SLOTS, SHOP_STOCK_MIN, SHOP_STOCK_MAX, SHOP_CARD_COLOR_PRICE, SHOP_FORTUNE_PRICE,
   SHOP_FORTUNE_AMOUNT, FORTUNE_MAX, SHOP_RESIST_PRICE, SHOP_RESIST_TURNS, SHOP_ARMOR_PRICE, SHOP_ARMOR_AMOUNT, SHOP_TORCH_PRICE, SHOP_GYSAHL_PRICE, SHOP_PILLAR_WARD_PRICE, SHOP_BARRICADE_PRICE, SHOP_EOS_REVIVE_PRICE, SHOP_O2_TANK_PRICE, SHOP_WHALE_BAIT_PRICE,
   SHOP_CARD_CUT_PRICE, SHOP_CLEANSE_PRICE, SHOP_BATTERY_PRICE, BATTERY_MAX, BATTERY_REGEN,
-  SHOP_LIFE_CRYSTAL_PRICE, SHOP_ARMOR_CRYSTAL_PRICE, SHOP_WIND_BOOTS_PRICE, WIND_BOOTS_MOV, SHOP_ELEM_BOMB_PRICE, ELEM_BOMB_SIZE,
+  SHOP_LIFE_CRYSTAL_PRICE, SHOP_ARMOR_CRYSTAL_PRICE, SHOP_WIND_BOOTS_PRICE, WIND_BOOTS_MOV, SHOP_ELEM_BOMB_PRICE, ELEM_BOMB_SIZE, SHOP_HASTE_PRICE, SHOP_PHOENIX_PRICE,
   TEMP_HP_TURNS, CYCLE_TURNS, EOS_CYCLE_TURNS, TRANSFORMS, JOURNEY_START_SECONDS, JOURNEY_ADVANCE_SECONDS,
   FODLAN_START_SECONDS, EOS_START_SECONDS, FODLAN_ADVANCE_SECONDS, TEAM_IDS, RESYNC_EVERY,
 };

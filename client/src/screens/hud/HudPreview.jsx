@@ -146,6 +146,10 @@ export default function HudPreview() {
             ["o2Tank", "ship", 3], ["whaleBait", "ship", 4], ["fortune", "apoth", 3], ["cardColor", "apoth", 2], ["armor", "apoth", 3], ["cleanse", "apoth", 2],
             ["windBoots", "forge", 4], ["battery", "forge", 5], ["elemBomb", "forge", 4], ["lifeCrystal", "cara", 8], ["armorCrystal", "cara", 8],
           ].map(([type, tab, price], i) => ({ id: `n${i}`, type, tab, price, value: type === "armor" ? 2 : undefined, stock: 2, stockMax: 2 })) }} />}
+          {/* ?hud=1&forgeshop=1 = โรงช่างที่มีเครื่องราง (server/charms.js) · สวมครบ 2 ช่องแล้ว → ซื้อ = เลือกอันที่แทน */}
+          {q.get("forgeshop") != null && <ShopScreen me={{ gold: 30, inventory: [], charms: [{ uid: "c1", type: "charmTravel" }, { uid: "c2", type: "charmLuck" }] }} onClose={() => {}} shop={{ id: "forge", kind: "forge", turnsLeft: 4, items: [
+            ["charmHunter", 8], ["charmFeather", 6], ["charmTravel", 8], ["battery", 15], ["elemBomb", 5],
+          ].map(([type, price], i) => ({ id: `f${i}`, type, price, stock: 1, stockMax: 1 })) }} />}
           {q.get("whale") != null && <NtWhaleBar whale={{ on: true, hp: Number(q.get("whale")) || 42, hpMax: 60 }} zoom={hudK} />}
           {ntGuide > 0 && <NautilusGuide state={{ fodlan: { stage: ntGuide, name: ["", "", "", "", "", "", "", "แนวปะการังแสงรำไร", "สุสานเรือรบ", "หุบปล่องเพลิง", "นครบาดาลที่สาบสูญ", "ห้วงเหวไร้แสง"][ntGuide] } }} onClose={() => setNtGuide(0)} />}
           {target && (

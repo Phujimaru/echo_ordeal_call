@@ -231,6 +231,7 @@ function buildStateInner(viewerId) {
     attack: match.gameState === "ATTACKING" && !attackUnseen(viewer, match.lastAttack) ? match.lastAttack : null,
     dash: match.dash, // การพุ่งล่าสุดบนกระดาน (โซระ: Mouse Separade) — client เล่นตาม seq ใหม่
     log: masked ? [] : ((match.gameState === "ORDER" || match.gameState === "TRANSITION" || match.gameState === "GAMEOVER") ? Visibility.filterLog(match.lastLog, viewer) : []),
+    coinBags: require("./coinBags").publicBags(), // ถุงเหรียญบนกระดาน [{ id, x, y, gold }]
     shops: shop.publicShops(), // ร้านค้าบนแผนที่ 2×2 (ร้านยาเจริญชัย / โรงช่างลุงเริง / พ่อค้าเร่): { id, kind, name, x, y, size, turnsLeft, items }
     bagSlots: BAG_SLOTS,
     deckCount: (match.centralDeck || []).length, // ระบบการ์ดใหม่: ใบที่เหลือในกองกลาง · กองทิ้ง
@@ -358,6 +359,7 @@ function buildStateInner(viewerId) {
         gold: p.gold || 0, // ร้านค้ามายา (patch 2.2 full): เหรียญสะสม — ทุกคนเห็นของกันและกันได้
         goldMax: shop.goldCapOf(p), // เพดานเหรียญรายบุคคล
         cleansable: mine ? shop.cleansableOf(p) : undefined, // ยาล้างสถานะ: ดีบัฟที่เลือกล้างได้ (เจ้าตัวเท่านั้น)
+        charms: require("./charms").publicOf(p), // เครื่องราง 2 ช่อง — ทุกคนเห็น (server/charms.js)
         inventory: mine || teamReveal ? (p.inventory || []) : null, // ของในคลัง — เห็นของตัวเอง + เพื่อนร่วมทีม (ให้/แลกของ)
         whistle: mine && !p.summon ? require("./whistle").publicOf(p) : undefined, // นกหวีดอัญเชิญมนต์อสูรเทพ { cd, chance } (ช่องพิเศษที่ 6 ของกระเป๋า)
         muimiEmergencyUses: p.characterId === "muimi" ? (p.muimiEmergencyUses != null ? p.muimiEmergencyUses : CHAR_HOOKS.muimi.EMERGENCY_USES) : undefined,

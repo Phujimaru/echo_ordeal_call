@@ -16,6 +16,19 @@ const SHOP_ITEM_INFO = {
   // ระเบิดธาตุ (โรงช่างลุงเริง · ผู้ใช้สั่ง 2026-11-14 · GRID_PLAN §8.7): เลือกธาตุตอนโยน · วง 3×3 · ระยะเดินปกติ
   elemBomb: { icon: "💣", label: () => "ระเบิดธาตุ", short: "3×3", desc: "" },
   armor: { icon: "🔧", label: (it) => `ยาฟื้นเกราะ +${it.value}`, short: "ฟื้นเกราะ", desc: "ฟื้นเกราะทันที" },
+  // ร้านปรับ 2026-12-06: ยาเร่ง (ร้านยา) · ขนนกฟีนิกซ์ (พ่อค้าเร่ — อยู่ในกระเป๋า ทำงานเอง)
+  haste: { icon: "⏩", label: () => "ยาเร่ง", short: "เทิร์นหน้าความเร็ว +5", desc: "ความเร็ว +5 ในลำดับเดินเทิร์นถัดไป" },
+  phoenix: { icon: "🔥", label: () => "ขนนกฟีนิกซ์", short: "กันตาย 1 ครั้ง", desc: "อยู่ในกระเป๋า: ครั้งถัดไปที่ตาย รอดด้วยพลังชีวิต 1" },
+  // เครื่องราง (server/charms.js): สวมทันที 2 ช่อง แยกจากกระเป๋า · ถาวรทั้งแมตช์
+  charmTravel: { icon: "🧭", charm: true, label: () => "เครื่องรางนักเดินทาง", short: "ระยะเดิน +1", desc: "ระยะเดิน +1 ถาวร" },
+  charmFeather: { icon: "🪶", charm: true, label: () => "เครื่องรางขนนก", short: "หลบหลีก +10%", desc: "หลบหลีกการโจมตีและสกิล +10%" },
+  charmSwift: { icon: "⚡", charm: true, label: () => "เครื่องรางสายฟ้า", short: "ความเร็ว +3", desc: "ความเร็วในลำดับเดิน +3 ทุกเทิร์น" },
+  charmThorn: { icon: "🌵", charm: true, label: () => "เครื่องรางหนาม", short: "โดนตีประชิด สะท้อน 1", desc: "ศัตรูตีปกติโดนจากระยะประชิด = ผู้ตีเสียหาย 1" },
+  charmSoul: { icon: "👻", charm: true, label: () => "เครื่องรางวิญญาณ", short: "สังหาร ฟื้นพลังชีวิต 3", desc: "สังหารผู้เล่น = ฟื้นพลังชีวิต 3" },
+  charmGuard: { icon: "🛡️", charm: true, label: () => "เครื่องรางโล่", short: "ครั้งแรกของเทิร์น −1", desc: "ความเสียหายครั้งแรกที่ได้รับจากศัตรูในแต่ละเทิร์น −1" },
+  charmHunter: { icon: "🎯", charm: true, label: () => "เครื่องรางนักล่า", short: "ใส่เป้าเลือดไม่เกินครึ่ง +1", desc: "ทำความเสียหายใส่ศัตรูที่พลังชีวิตไม่เกินครึ่ง +1" },
+  charmLuck: { icon: "🪙", charm: true, label: () => "เครื่องรางโชคลาภ", short: "จบเทิร์นเหรียญ +1", desc: "จบเทิร์นได้เหรียญ +1" },
+  charmMend: { icon: "🌿", charm: true, label: () => "เครื่องรางเยียวยา", short: "เลือดไม่ถึงครึ่ง ฟื้น 1/เทิร์น", desc: "จบเทิร์นพลังชีวิตไม่ถึงครึ่ง = ฟื้นพลังชีวิต 1" },
   // คบเพลิง — ขายเฉพาะ Fodlan ด่าน II เรเมียร์ (server/fodlan/stage2.js · ป่าหมอก)
   torch: { icon: "🔥", label: () => "คบเพลิง", short: "มองทะลุหมอก 4 ช่อง", desc: "ปักบนช่องที่ยืน — ทุกคนมองทะลุหมอกรอบคบเพลิง 4 ช่อง (นับแบบการเดิน) จนเปลี่ยนแผนที่ · ศัตรูตีดับได้" },
   // ผักกิซาล — ขายเฉพาะสนาม Eos (server/fodlan/stage6.js useGysahl · GRID_PLAN §8.6)
@@ -36,6 +49,8 @@ const SHOP_ITEM_INFO = {
   giornoArrow: { icon: "🏹", img: "/characters/giorno_giovanna/req_arrow.webp", label: () => "ธนู Requiem", short: "แปลงร่าง 50/50", descOf: (it) => `จบตาทันที · ตาถัดไปสุ่ม 50/50: แปลงร่าง Gold Experience Requiem 3 เทิร์น หรือตายทันที · คูลดาวน์ 5 เทิร์นหลังคืนร่าง${it.cd > 0 ? ` · เหลือคูลดาวน์ ${it.cd} เทิร์น` : ""}` },
 };
 export const DRAW_ITEM_TYPES = ["fortune", "cardColor", "cardCut"];
+export const CHARM_SLOTS = 2; // ตรงกับ server/charms.js CHARM_SLOTS
+export const isCharmType = (type) => !!(SHOP_ITEM_INFO[type] && SHOP_ITEM_INFO[type].charm);
 export const BATTERY_MAX = 5; // ตรงกับ server/constants.js BATTERY_MAX
 
 export function shopInfoOf(it) {

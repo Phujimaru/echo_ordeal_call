@@ -251,7 +251,8 @@ function movOf(p) {
   const n = Ice.movCutImmune(p) ? Math.max(0, baseMovOf(p) + Math.max(0, fod))
     : Math.max(0, baseMovOf(p) - Ice.slowAmt(p) - (walksThrough(p) ? 0 : movPenalty(p, a)) + fod);
   // รองเท้าวายุ (ไอเทมร้านค้า): ระยะเดินตานี้ +a.movBonus — บวกหลังหักโทษ (ใช้ตอนไม่มีระยะเลยก็ยังเดินได้ตามรองเท้า)
-  const total = n + ((a && a.movBonus) || 0);
+  // เครื่องรางนักเดินทาง (server/charms.js): ระยะเดิน +1 ถาวร — บวกหลังหักโทษเหมือนรองเท้า
+  const total = n + ((a && a.movBonus) || 0) + require("../charms").movBonus(p);
   return a && a.movLeft != null ? Math.min(total, a.movLeft) : total;
 }
 // โทษระยะเดินจากของบนกระดานของคนอื่น (ฮุค broadcast movPenalty(engine, p, from) → จำนวน · ดิเอโก้: เริ่มตาเดินบนน้ำมัน −1)
@@ -442,6 +443,7 @@ function placeOnBoard(area) {
   Dim.resetAll(); // ชั้นมิติ (server/dimension.js): ทุกคนกลับกระดานหลัก
   match.board = { area };
   Board.setWrap(0); // แผนที่ภูมิภาค/ด่านไม่ต่อวงรอบ (dist/covers ใช้ค่านี้)
+  require("../coinBags").clear(); // ถุงเหรียญของภูมิภาคเดิมหาย
   shop.clearShops(); // ยกร้านออก — ต้นเทิร์นถัดไป (maybeMoveShop) ร้านปรากฏบนแผนที่ใหม่
   const map = boardMap();
   const alive = combat.alivePlayers();
@@ -1058,7 +1060,13 @@ function walkTo(id, x, y, { step = false, cardIndex } = {}) {
 //  ctx = เหตุการณ์ไถลของการเดินนี้ (ไม่ไถล = null → ส่ง iceFx แยกเฉพาะผลของฮุค · anim = ภาพเดินของเหตุการณ์ walk)
 //  hadIce = ช่องที่การเดินก่อนหน้าในตานี้ทำเป็นน้ำแข็งไว้แล้ว (ยังเห็นอยู่บนจอ) — ไม่เล่นภาพวางน้ำแข็งซ้ำ
 function afterWalk(p, walk, ctx, anim, hadIce) {
-  if (p.alive) combat.broadcastHook("onUnitWalked", engine, p); // ฮุค broadcast: ใครก็ได้เดิน/ก้าว (คุเรไน: ดนตรีในหัวใจ หลุดเมื่อเป้าออกนอกระยะ)
+  if (p.alive) combat.broadcastHook("onUnitWalked", engine, p);
+  // ถุงเหรียญ (server/coinBags.js): เดินผ่าน/ไถลผ่าน = เก็บ · ย้อนการเดินได้ = คืน
+  {
+    const slidAll = ctx ? ctx.events.filter((e) => e.kind === "slide" && e.id === p.id).flatMap((e) => e.path) : [];
+    const rec = require("../coinBags").collectAlong(p, [...walk, ...slidAll]);
+    if (rec && !match.action.locked) match.action.iceUndo = [...(match.action.iceUndo || []), rec];
+  } // ฮุค broadcast: ใครก็ได้เดิน/ก้าว (คุเรไน: ดนตรีในหัวใจ หลุดเมื่อเป้าออกนอกระยะ)
   const hook = CHAR_HOOKS[p.characterId];
   if (!hook || !hook.afterWalk || !p.alive) return;
   const own = ctx ? ctx : Ice.begin();

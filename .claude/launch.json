@@ -1058,6 +1058,41 @@
       "env": {
         "ECHO_SERVER_PORT": "3103"
       }
+    },
+    {
+      "name": "server-shop",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "server.js"
+      ],
+      "port": 3105,
+      "env": {
+        "PORT": "3105",
+        "ECHO_DEV_RICH": "1",
+        "ECHO_DEV_ACTION_TIME": "600",
+        "JOURNEY_START_SECONDS": "0",
+        "NODE_PATH": "C:/Echo/node_modules"
+      }
+    },
+    {
+      "name": "client-shop",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "client",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5305",
+        "--strictPort",
+        "--host",
+        "127.0.0.1"
+      ],
+      "port": 5305,
+      "env": {
+        "ECHO_SERVER_PORT": "3105"
+      }
     }
   ]
 }
