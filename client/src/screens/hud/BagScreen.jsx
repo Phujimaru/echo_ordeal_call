@@ -197,20 +197,24 @@ export default function BagScreen({ me, players, myTurn, bagSlots = 5, draw = nu
 
           <div className="bag-body">
             {/* เครื่องราง 2 ช่อง (ผู้ใช้ 2026-12-06 · ซื้อที่โรงช่าง · สวมถาวร) */}
-            <div className="bag-charmcol">
-              <div className="bag-col-ttl">เครื่องราง</div>
-              {Array.from({ length: CHARM_SLOTS }, (_, i) => {
-                const c = charms[i];
-                if (!c) return <div key={`c${i}`} className="bag-socket empty" aria-hidden="true"><span className="bag-socket-ring" /></div>;
-                const ci = shopInfoOf(c);
-                return (
-                  <button type="button" key={c.uid} className="bag-socket" data-sel={charmSel && charmSel.uid === c.uid ? "true" : "false"} onClick={() => pick(CHARM_KEY + c.uid)}>
-                    <span className="bag-socket-ring"><Icon info={ci} className="bag-socket-img" /></span>
-                    <b>{ci.label(c)}</b>
-                    <small>{ci.short}</small>
-                  </button>
-                );
-              })}
+            {/* ตู้เครื่องราง (กำมะหยี่ + ราวทอง): จี้ห้อยโซ่แกว่ง + ป้ายชื่อ · ว่าง = เงาจี้เส้นประ */}
+            <div className="bag-cabinet">
+              <div className="bag-cab-ttl"><span>เครื่องราง</span><b>{charms.length}/{CHARM_SLOTS}</b></div>
+              <div className="bag-cab-rod" aria-hidden="true" />
+              <div className="bag-cab-row">
+                {Array.from({ length: CHARM_SLOTS }, (_, i) => {
+                  const c = charms[i];
+                  if (!c) return <div key={`c${i}`} className="bag-pend empty" aria-hidden="true"><span className="bag-pend-chain" /><span className="bag-pend-ghost" /><span className="bag-pend-plate" /></div>;
+                  const ci = shopInfoOf(c);
+                  return (
+                    <button type="button" key={c.uid} className="bag-pend" style={{ animationDelay: `${-i * 1.3}s` }} data-sel={charmSel && charmSel.uid === c.uid ? "true" : "false"} onClick={() => pick(CHARM_KEY + c.uid)}>
+                      <span className="bag-pend-chain" />
+                      <span className="bag-pend-art"><Icon info={ci} className="bag-pend-img" /></span>
+                      <span className="bag-pend-plate"><b>{ci.label(c)}</b><small>{ci.short}</small></span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
             <div className={`bag-grid${slots > 9 ? " big" : ""}`}>
               {Array.from({ length: slots }, (_, i) => {

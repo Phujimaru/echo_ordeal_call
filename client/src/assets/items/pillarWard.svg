@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<defs><linearGradient id="st" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e6e9ef"/><stop offset="1" stop-color="#9aa3b4"/></linearGradient><linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fb8ff"/><stop offset="1" stop-color="#1f4f8f"/></linearGradient><radialGradient id="gl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+
+<g fill="#000" opacity=".18" transform="translate(2 4)"><rect x="38" y="14" width="52" height="104"/></g>
+<rect x="32" y="10" width="64" height="12" rx="2" fill="#c7cfdb" stroke="#2a3550" stroke-width="2.5"/>
+<rect x="38" y="22" width="52" height="86" fill="url(#st)" stroke="#2a3550" stroke-width="2.5"/>
+<path d="M50 22 v86 M64 22 v86 M78 22 v86" stroke="#8a93a6" stroke-width="2" opacity=".6"/>
+<rect x="32" y="106" width="64" height="12" rx="2" fill="#c7cfdb" stroke="#2a3550" stroke-width="2.5"/>
+<path d="M64 46 L84 52 C84 74 76 86 64 94 C52 86 44 74 44 52 Z" fill="url(#sh)" stroke="#fff" stroke-width="3"/>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<defs><linearGradient id="cd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4ecf7"/></linearGradient><linearGradient id="bl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#9aa8bd"/></linearGradient><linearGradient id="hd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d79ad2"/><stop offset="1" stop-color="#6e2c7a"/></linearGradient></defs>
+<g fill="#000" opacity=".15" transform="translate(2 4)"><rect x="10" y="14" width="56" height="80" rx="8" transform="rotate(-14 38 54)"/></g>
+<g transform="rotate(-14 38 54)">
+<rect x="10" y="14" width="56" height="80" rx="8" fill="url(#cd)" stroke="#2a3550" stroke-width="3"/>
+<text x="19" y="38" font-family="Chakra Petch, sans-serif" font-weight="700" font-size="20" fill="#d2455b">7</text>
+<path d="M38 46 l-10 12 l10 12 l10 -12 z" fill="#d2455b"/>
+</g>
+<path d="M20 86 L70 60" stroke="#d2455b" stroke-width="2.5" stroke-dasharray="5 4" stroke-linecap="round"/>
+<path d="M78 66 L34 30 L40 26 Z" fill="url(#bl)" stroke="#2a3550" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M78 66 L26 52 L28 45 Z" fill="url(#bl)" stroke="#2a3550" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M78 66 L88 82" stroke="#6e2c7a" stroke-width="7" stroke-linecap="round"/>
+<path d="M78 66 L96 72" stroke="#6e2c7a" stroke-width="7" stroke-linecap="round"/>
+<circle cx="94" cy="96" r="13" fill="none" stroke="url(#hd)" stroke-width="7"/>
+<circle cx="110" cy="76" r="13" fill="none" stroke="url(#hd)" stroke-width="7"/>
+<circle cx="78" cy="66" r="4.5" fill="#e8b34a" stroke="#2a3550" stroke-width="1.5"/>
+</svg>

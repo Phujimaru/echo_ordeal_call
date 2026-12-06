@@ -50,10 +50,12 @@ const SHOP_ITEM_INFO = {
 };
 export const DRAW_ITEM_TYPES = ["fortune", "cardColor", "cardCut"];
 // ภาพเครื่องราง (SVG วาดเอง — client/src/assets/charms/<ชนิด>.svg · ผู้ใช้ 2026-12-06: ไม่ใช้ไอคอนสำเร็จรูป)
-const CHARM_ART = import.meta.glob("../assets/charms/*.svg", { eager: true, query: "?url", import: "default" });
+// + ภาพไอเทมทุกชิ้น (client/src/assets/items/<ชนิด>.svg) — ของที่มีภาพอยู่แล้ว (ขนมปัง/ธนู/น้ำยา Ophy) ใช้ภาพเดิม
+const CHARM_ART = import.meta.glob(["../assets/charms/*.svg", "../assets/items/*.svg"], { eager: true, query: "?url", import: "default" });
 for (const [p, url] of Object.entries(CHARM_ART)) {
   const type = p.split("/").pop().replace(".svg", "");
-  if (SHOP_ITEM_INFO[type]) SHOP_ITEM_INFO[type].img = url;
+  const info = SHOP_ITEM_INFO[type];
+  if (info && !info.img && !info.imgOf) info.img = url;
 }
 export const CHARM_SLOTS = 2; // ตรงกับ server/charms.js CHARM_SLOTS
 export const isCharmType = (type) => !!(SHOP_ITEM_INFO[type] && SHOP_ITEM_INFO[type].charm);

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<defs><linearGradient id="tk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9fe6ff"/><stop offset="1" stop-color="#2a7fb0"/></linearGradient><radialGradient id="gl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+
+<g fill="#000" opacity=".18" transform="translate(2 4)"><rect x="40" y="26" width="48" height="92" rx="22"/></g>
+<rect x="56" y="10" width="16" height="18" rx="3" fill="#7d8aa0" stroke="#2a3550" stroke-width="2.5"/>
+<rect x="48" y="8" width="32" height="8" rx="3" fill="#9aa8bd" stroke="#2a3550" stroke-width="2"/>
+<rect x="40" y="26" width="48" height="92" rx="22" fill="url(#tk)" stroke="#2a3550" stroke-width="3"/>
+<rect x="40" y="62" width="48" height="22" fill="#fff" opacity=".9"/>
+<text x="64" y="79" text-anchor="middle" font-family="Chakra Petch, sans-serif" font-weight="700" font-size="17" fill="#2a7fb0">O₂</text>
+<circle cx="96" cy="40" r="5" fill="#d9f6ff" stroke="#8ad0ee" stroke-width="1.5"/><circle cx="104" cy="26" r="3.5" fill="#d9f6ff" stroke="#8ad0ee" stroke-width="1.5"/>
+<ellipse cx="50" cy="48" rx="4" ry="16" fill="url(#gl)"/>
+</svg>
