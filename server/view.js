@@ -187,6 +187,7 @@ function buildStateInner(viewerId) {
     roundNumber: match.roundNumber,
     deckEmpty: (match.centralDeck || []).length === 0 && (match.discardPile || []).length === 0,
     cycle: nightNow ? "night" : "day", // กลางวัน/กลางคืน
+    cycleFlip: match.gameState === "ORDER" && !!match.orderCycleFlip, // เทิร์นนี้กลางวัน/กลางคืนสลับ → ฉากลำดับเดินรอฉากกลางวัน/กลางคืน (board/BoardStage.jsx)
     oberonField: require("./oberonField").publicInfo(), // สนธยายามค่ำคืน — สนามกลืนกิน 10×10 ของโอเบรอน (client board/oberonFx.js)
     // การเดินทาง (ffa/duo/trio): ภูมิภาค + กลางวัน/กลางคืน + คำอธิบายผลสนาม + ฉากแผนที่ที่กำลังพักเกมรอ
     journey: Journey.publicInfo(engine, match.journeyScene),

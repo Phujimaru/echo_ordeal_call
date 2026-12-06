@@ -17,6 +17,8 @@ const { CHAR_BY_ID } = require("../../characters");
 const CHAR_HOOKS = require("../../characters/index");
 const Status = require("../../characters/_universal_status");
 const { ACTION_TIME, ORDER_TIME, GOLD_FIRST_BONUS, DEFAULT_MOV, DEFAULT_RANGE } = require("../constants");
+const dayNight = require("../dayNight");
+const CYCLE_SCENE_TIME = 3.7; // วินาที — ฉากกลางวัน/กลางคืน 3.5 วิ + เผื่อ
 const Board = require("../board");
 const match = require("../match");
 const combat = require("../combat");
@@ -679,7 +681,11 @@ function beginOrder() {
   // ฮุค broadcast onOrderBegin(engine): ลำดับเดินเทิร์นนี้เรียงแล้ว (ดิเอโก้: เดอะเวิลด์ที่ไม่ถูกตี = ตาหยุดเวลาก่อนทุกคน — TimeStop.queueExtra)
   combat.broadcastHook("onOrderBegin", engine);
   match.gameState = "ORDER";
-  timers.startPhaseTimer(ORDER_TIME, nextActor);
+  // กลางวัน/กลางคืนสลับเทิร์นนี้: client เล่นฉากกลางวัน/กลางคืนก่อนฉากลำดับเดิน (ผู้ใช้ 2026-12-07 — เทิร์น → กลางวัน/กลางคืน → ตาใคร)
+  //  → ยืดช่วง ORDER เท่าฉากนั้น (client screens/Game.jsx SCENE_MS.cycle)
+  const r = match.roundNumber;
+  match.orderCycleFlip = r > 1 && dayNight.isNightRound(r) !== dayNight.isNightRound(r - 1);
+  timers.startPhaseTimer(ORDER_TIME + (match.orderCycleFlip ? CYCLE_SCENE_TIME : 0), nextActor);
   view.broadcastState();
 }
 // เวลาต่อตาเดิน — เครื่องมือ dev: ECHO_DEV_ACTION_TIME=300 ยืดเวลาไว้ทดสอบ (ไม่ตั้ง = ACTION_TIME)

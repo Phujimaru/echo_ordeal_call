@@ -101,7 +101,15 @@ function turnInArea(round, legStart = 1) {
   return ((Math.max(start, round) - start) % AREA_TURNS) + 1;
 }
 // สุ่มภูมิภาคถัดไป: ทุกภูมิภาคใน REGIONS โอกาสเท่ากัน ไม่ซ้ำภูมิภาคที่อยู่ตอนนี้ (ผู้ใช้ 2026-12-06)
+// dev: ECHO_DEV_ROUTE=47,1,51 = ภูมิภาคถัดไปตามลำดับนี้ (วนซ้ำ) — ทดสอบการเปลี่ยนสนามแต่ละแบบ · ไม่ตั้ง = สุ่ม
+let devRouteAt = 0;
+function devRouteNext() {
+  const list = String(process.env.ECHO_DEV_ROUTE || "").split(",").map(Number).filter(isRegion);
+  return list.length ? list[devRouteAt++ % list.length] : null;
+}
 function pickNextArea(from, random = Math.random) {
+  const dev = devRouteNext();
+  if (dev != null) return dev;
   const pool = REGIONS.filter((a) => a !== Number(from));
   return pool[Math.floor(random() * pool.length) % pool.length];
 }
