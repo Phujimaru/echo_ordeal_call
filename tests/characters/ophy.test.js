@@ -309,7 +309,8 @@ test('เรียงกระเป๋า: ของชุดเดิมเท
   assert.equal(act('O', 'ophy:sort:c:base.5|||||/s:|||||/m:|||||'), true);
   assert.equal(O.ophy.call[0].k, 'base');
   assert.equal(act('O', 'ophy:sort:c:|||||/s:base.5|||||/m:|||||'), false); // คูลดาวน์
-  engine.setRoundNumber(engine.roundNumber + 2);
+  assert.equal(O.ophy.sortReady - engine.roundNumber, 1); // ป้าย ⏳1
+  engine.setRoundNumber(engine.roundNumber + 1); // เทิร์นถัดไปเรียงได้อีก
   assert.equal(act('O', 'ophy:sort:c:|||||/s:base.6|||||/m:|||||'), false); // ของไม่ตรง
   assert.equal(act('O', 'ophy:sort:c:|||||/s:base.3|base.2||||/m:|||||'), true);
 });
@@ -485,4 +486,17 @@ test('ปรับสมดุล 2: ผลึกเวท 45% ได้ 1 · �
   Math.random = (() => { const seq = [0.1, 0.99]; let i = 0; return () => seq[i++ % seq.length]; })();
   hook().onActorEnd(engine, O);
   assert.equal(matN(O, 'herb'), 3);
+});
+
+test('น้ำยาเยียวยา (เนิฟ 2026-12-06): พลังชีวิตต่ำกว่า 9 = ฟื้น 1 + เยียวยา 1 · 9 ขึ้นไป = เยียวยา 1 อย่างเดียว', () => {
+  const { O } = setup([['O', 'ophy', 4, 7], ['A', 'dummy', 12, 7]]);
+  engine.setActor('O');
+  O.hp = 8; O.statuses = {};
+  combat.withEffectSource(O, () => hook().drinkItem(engine, O, { potion: 'heal' }));
+  assert.equal(O.hp, 9);
+  assert.equal(O.statuses.mend, 1);
+  O.statuses = {};
+  combat.withEffectSource(O, () => hook().drinkItem(engine, O, { potion: 'heal' }));
+  assert.equal(O.hp, 9);
+  assert.equal(O.statuses.mend, 1);
 });
