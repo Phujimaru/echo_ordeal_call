@@ -446,6 +446,11 @@ body[data-screen="boot"] .splash { visibility: visible; opacity: 1; transition: 
 .splash-echo { position: absolute; right: 0; top: 0; height: 100vh; width: auto; /* ยึดขอบขวา สูงเต็มจอ — จอแคบกว่า 16:9 ตัดปลายผมซ้ายแทน */
   transform-origin: 25% 100%; animation: splashBreath 7s ease-in-out infinite alternate; }
 @keyframes splashBreath { from { transform: scale(1); } to { transform: scale(1.015); } } /* ขยายจากมุมซ้ายล่าง — ไม่เห็นขอบภาพ */
+/* จอกว้างกว่า 16:9 (จอ ultrawide / หน้าต่างเตี้ย — ผู้ใช้แจ้ง 2026-12-07 "จอบางคนไม่ปกติ"): ภาพไม่ถึงขอบซ้าย → ขอบซ้ายของภาพเป็นเส้นตัดกลางจอ
+   → ขอบซ้ายจางกลืนพื้นหลัง (ปลายผมค่อยๆ หาย) แทนเส้นตรง */
+@media (min-aspect-ratio: 161/90) { /* กว้างกว่า 16:9 จริง (16:9 พอดี = ภาพชนขอบซ้ายพอดี ไม่ต้องจาง) */
+  .splash-echo { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 22%); mask-image: linear-gradient(to right, transparent 0, #000 22%); }
+}
 @media (prefers-reduced-motion: reduce) { .splash-echo { animation: none; } }
 .foot { left: auto; right: 52px; } /* ป้ายเวอร์ชันมุมขวาล่าง — ซ้ายล่างเป็นภาพเจ้าหญิง */
 /* จอแตะเพื่อเริ่ม: โลโก้/แตะเพื่อเริ่ม/หลอดโหลด อยู่กลางที่เดิม (ผู้ใช้สั่ง) แต่ทับภาพเจ้าหญิง → แสงเรืองรอบตัว (ไม่ใช่กล่อง) ให้อ่านออก */
