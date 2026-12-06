@@ -17,7 +17,6 @@ import { NAUTILUS_GEO, NAUTILUS_COLOR } from "../../nautilus/nautilusMeta";
 import { OcButton, OcPanel } from "../ui";
 
 const MODE_TITLES = { ffa: "อิสระ", duo: "คู่หู", trio: "สหายทั้ง 3 เอ๋ย", eos: "ร่วมมือ" };
-const MODE_SUBTITLES = { ffa: "ทุกคนสู้กันเอง", duo: "ทีมละ 2 คน", trio: "ทีมละ 3 คน", eos: "PVE" };
 // ไอคอนในวงหมุดโหมด (lobby.css .ocl-mt-disc)
 const MODE_ICONS = {
   ffa: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l9.5 9.5M4 5l1-1M13 12l-2.5 2.5M8.5 15.5L6 18M19 4L9.5 13.5M20 5l-1-1M11 12l2.5 2.5M15.5 15.5L18 18M4.5 19.5l2-2M19.5 19.5l-2-2" /></svg>,
@@ -93,8 +92,26 @@ function RegionPool() {
     </div>
   );
 }
-const TEAM_SIZE = { ffa: 1, duo: 2, trio: 3 };
-const PERSON = <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" /></svg>;
+// ลวดลายใต้ชื่อโหมด (ผู้ใช้ 2026-12-06 แทนไอคอนคน): ประกายสี่แฉกแบบเจ้าหญิง Echo + เส้นไล่ฟ้า→ม่วงจางออก + จุดไข่ปลา
+function VpOrnament() {
+  return (
+    <svg className="ocl-vp-orn" viewBox="0 0 132 14" aria-hidden="true">
+      <defs>
+        <linearGradient id="vpOrnLine" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stopColor="#3d8bd9" />
+          <stop offset="0.55" stopColor="#7b4bb6" />
+          <stop offset="1" stopColor="#bca6ef" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path className="s" d="M7 0.5 C7.6 4.6 9.4 6.4 13.5 7 C9.4 7.6 7.6 9.4 7 13.5 C6.4 9.4 4.6 7.6 0.5 7 C4.6 6.4 6.4 4.6 7 0.5 Z" />
+      <path className="s2" d="M20 4 C20.25 5.9 21.1 6.75 23 7 C21.1 7.25 20.25 8.1 20 10 C19.75 8.1 18.9 7.25 17 7 C18.9 6.75 19.75 5.9 20 4 Z" />
+      <rect x="27" y="6.25" width="78" height="1.5" rx="0.75" fill="url(#vpOrnLine)" />
+      <circle cx="112" cy="7" r="1.3" className="d" />
+      <circle cx="119" cy="7" r="1" className="d" />
+      <circle cx="125" cy="7" r="0.7" className="d" />
+    </svg>
+  );
+}
 
 const worldOf = (o) => o.world || "earth";
 
@@ -467,9 +484,7 @@ export default function ModeVote({ state, core, interceptRef, focus, onFocus, wo
             <div className="ocl-vp-head">
               <div className="ocl-vp-ttl">
                 <h2 className="oc-h2">{modeTitle(panelOpt.mode)}</h2>
-                <span className="ocl-vp-size" aria-label={MODE_SUBTITLES[panelOpt.mode]}>
-                  {panelOpt.mode === "eos" ? <b className="oc-latin">PVE</b> : Array.from({ length: TEAM_SIZE[panelOpt.mode] || 1 }, (_, i) => <i key={i}>{PERSON}</i>)}
-                </span>
+                <VpOrnament />
               </div>
               <span className="ocl-vp-world oc-latin">{VOTE_WORLD_TITLES[serverWorld(world)] || WORLD_TITLES[world]}</span>
             </div>

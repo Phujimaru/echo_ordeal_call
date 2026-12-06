@@ -439,6 +439,15 @@
 .ocl-votepanel .ocl-vp-head { flex-direction: row; align-items: flex-start; gap: 12px; }
 .ocl-vp-ttl { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .ocl-vp-ttl .oc-h2 { margin: 0; font-size: 30px; line-height: 1; color: var(--vp-ink); }
+.ocl-vp-orn { width: 132px; height: 14px; display: block; overflow: visible; }
+.ocl-vp-orn .s { fill: #7b4bb6; }
+.ocl-vp-orn .s2 { fill: #bca6ef; }
+.ocl-vp-orn .d { fill: #bca6ef; }
+:root[data-ui="dark"] .oc-screen .ocl-vp-orn .s { fill: #bca6ef; }
+@media (prefers-reduced-motion: no-preference) {
+  .ocl-vp-orn .s { transform-origin: 7px 7px; animation: ocl-orn-twinkle 3.2s ease-in-out infinite; }
+}
+@keyframes ocl-orn-twinkle { 0%, 100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(0.8) rotate(45deg); } }
 .ocl-vp-size { display: flex; gap: 3px; color: var(--oc-azure); }
 .ocl-vp-size i { display: grid; }
 .ocl-vp-size svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
