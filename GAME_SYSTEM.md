@@ -63,7 +63,7 @@ tests/                           node --test (ไม่มี dep เพิ่�
 | `board.js` | **กระดาน (ฟังก์ชันล้วน)**: แผนที่ภูมิภาค I–VII (`MAPS`, `mapOf`) + ช่องพิเศษ (`TERRAIN_INFO`, `specialAt`, `moveCost`, `terrainEvade`, `terrainAtk`, `tileInfo`, `endTurnTile`), เดินแบบมีค่าเดิน/ทรายดูด/น้ำแข็ง (`reachable`/`pathTo`), ระยะ (`tilesInRange`/`aoeTiles`/`lineTiles`), `attackTargets`, `canCounter`, `pushback`, `threatZone`, `assignSpawns`, `pickShopSpot`, `nearShop` · **client ใช้สำเนาที่สร้างอัตโนมัติ** `client/src/board/boardRules.js` (`node scripts/gen-board-rules.js` — เทสต์ `board-rules-sync` ฟ้องถ้าไม่ตรง) |
 | `phases/summary.js` | `resolveRound` (เปิดไพ่), `afterResolve` (คัตซีนหลังเปิดไพ่ → `action.beginOrder`) |
 | `phases/action.js` | **ลำดับเดิน + ตาเดิน**: `placeOnBoard`, `turnOrderOf`, `beginOrder`, `nextActor`, `canAct`, `lockMove`, `lockStrike`, `moveTo`, `undoMove`, `attackTarget`, `waitAction`, `finishActor`, `movOf`/`baseMovOf`/`rangeOf` |
-| `phases/attack.js` | `attackableTargets`, `computeAttackBase`, `estimateAttackOn`, `strike` (ตี 1 ครั้ง), `boardAttack` (ตี → สวน → ถอย), `doAttack` (ตี 1 ครั้งไม่มีกระดาน), `attackSoundOf` |
+| `phases/attack.js` | `attackableTargets`, `computeAttackBase`, `estimateAttackOn`, `strike` (ตี 1 ครั้ง), `boardAttack` (ตี → [สวน → ถอย เฉพาะเป้าที่มีสกิลสวน]), `doAttack` (ตี 1 ครั้งไม่มีกระดาน), `attackSoundOf` |
 | `phases/endTurn.js` | `endTurn` + `gameOver()` (ตัดสินจบเกม) + `maybeJourneyAdvance()` (ฉากเปลี่ยนภูมิภาค — ใช้ภายในไฟล์) |
 
 **กติกาเวลาแก้โค้ดใน server/**
@@ -95,7 +95,7 @@ LOBBY → TEAM_MODE → CUTSCENE (ฉากเปิดแมตช์ + กา�
 | `CUTSCENE` | เล่นวีดีโอในคิว (พัก state เดิมไว้) **หรือ** พักเกมให้ client เล่นฉากที่ไม่มีคลิป (`cutsceneInfo = null`): ฉากเปิดแมตช์ `gameIntroHoldSeconds() + JOURNEY_START_SECONDS` · ฉากเปลี่ยนภูมิภาค `JOURNEY_ADVANCE_SECONDS` · ฉากโลกแตกของ Echo `REBIRTH_SECONDS` 18 (ในตาเดินของ Echo — จบฉากแล้ว `finishActor`) | ตาม `seconds` ของแต่ละคลิป/ฉาก |
 | `ORDER` | เปิดแต้มแล้วเรียงลำดับเดิน (`match.turnOrder`) · คนแรกได้เหรียญ +1 | `ORDER_TIME` 6.5s (`ORDER_TIME_MS` 6500) → `nextActor` |
 | `ACTION` | ตาเดินของ `match.actorId`: เดิน 1 ครั้ง (ย้อนได้) · สกิล/ไอเทม/ซื้อของ (ทำแล้วเดินไม่ได้อีก) · โจมตีหรือ "รอ" = จบตา | `ACTION_TIME` 60s → `finishActor` · คนถือตาตายกลางตา (ไม่มีฉากค้าง) = `watchActorDeath` จบตาทันที (combat.instantDeath / summon.onDeath เรียก) |
-| `ATTACKING` | ฉากตี/ตีสวน/ถอย ของคนที่กำลังเดิน (`state.attack` = `lastAttack` มี `counter`/`push`) แล้ว `runCutsceneQueue(finishActor)` | `ATTACKFX_TIME` 3s (+2 มีป้ายสกิล · +2 มีตีสวน) |
+| `ATTACKING` | ฉากตี (+ตีสวน/ถอย ถ้าเป้ามีสกิลสวน) ของคนที่กำลังเดิน (`state.attack` = `lastAttack` มี `counter`/`push`) แล้ว `runCutsceneQueue(finishActor)` | `ATTACKFX_TIME` 3s (+2 มีป้ายสกิล · +2 มีตีสวน) |
 | `TRANSITION` | แบนเนอร์ "รอบที่ N" | `TRANSITION_TIME` 3s |
 | `GAMEOVER` | ประกาศผู้ชนะสุดท้าย (socket `backToLobby` กลับห้องรอ) | – |
 
@@ -122,8 +122,8 @@ moveTo / undoMove      phases/action.js  BFS ใน board.js (เดิน movOf
                                          · ทุกการเดินคิดจาก action.from บน startMap() (ถอดน้ำแข็ง/ของพังจากการเดินตานี้ — walkUndoPatch)
                                          · เดินแล้วคลิกใหม่ = rewindWalk แล้วเดินใหม่จากจุดเริ่ม · คีย์บอร์ด = Board.stepPath (ลูกศร FE ต่อ action.trail)
 useSkill / useInventoryItem / buyShopItem   ทำแล้ว lockMove(p) = เดินไม่ได้อีก
-attackTarget(id,t,card) phases/action.js  มือว่าง = ไม่ได้ · ทิ้งการ์ด (§4) · เป้าในระยะ rangeOf(p) → attack.boardAttack(): strike → (เป้ารอด+ตีถึง) ตีสวน
-                                         → pushback ถอย 1 ช่อง/ชน −1 → ATTACKING → runCutsceneQueue(finishActor)
+attackTarget(id,t,card) phases/action.js  มือว่าง = ไม่ได้ · ทิ้งการ์ด (§4) · เป้าในระยะ rangeOf(p) → attack.boardAttack(): strike → (เฉพาะเป้าที่ action.counters + รอด + ตีถึง) ตีสวน
+                                         → pushback ถอย 1 ช่อง/ชน −1 · ปกติไม่มีสวน/ถอย → ATTACKING → runCutsceneQueue(finishActor)
 waitAction / หมดเวลา    phases/action.js  finishActor(): จุดฟื้นฟู +1 → tileEndEffect → (ทิ้งการ์ดของการตี) → deck.endOfOwnTurn (รับการ์ดตามปุ่มสลับ) → nextActor()
 endTurn()              phases/endTurn.js ลดเทิร์นสถานะทั้งหมด, แต้มสกิล+เหรียญ, chargeBatteries, Journey.onEndTurn, broadcastHook("onEndTurn"),
                                          กวาดคนเลือดหมด (หายจากกระดาน) → runCutsceneQueue → gameOver() / maybeJourneyAdvance()
@@ -190,7 +190,8 @@ endTurn()              phases/endTurn.js ลดเทิร์นสถานะ
 `muimi.onAttackLanded` → `empower` หมดไป → ป้ายสกิล (`skills` แยกฝั่ง atk/def) → `ATTACKING`
 
 **ไม่มีดาเมจแพ้รอบแล้ว** — แต้มใช้จัดลำดับเดินเท่านั้น (GRID_PLAN §10)
-**ตีบนกระดาน** (`boardAttack`): `strike` (ท่อข้างบน — เลือดหมดตกรอบทันที) → ถ้าเป้ารอดและผู้ตีอยู่ใน `rangeOf(เป้า)` → `strike` ตีสวน
+**ตีบนกระดาน** (`boardAttack`): `strike` (ท่อข้างบน — เลือดหมดตกรอบทันที) · **ระบบกลางไม่มีตีสวน** (ผู้ใช้ตัดสิน 2026-10-09 · GRID_PLAN §6) — ตีแล้วจบ ไม่สวน ไม่ถอย
+· ตีสวนเป็นสกิลเฉพาะตัวละคร: เป้าที่ `action.counters(เป้า)` เปิด (ฮุค `counters` / ข้อมูล `counter: true` / `p.counterBack` — ตอนนี้มีแค่โรลันด์ Crystal Atelier · ตัวอื่นที่ "สวนกลับ" ทำในโค้ดตัวเอง: อาร์มสตรอง · Kim · ดิเอโก้ · โจรุโน่ · Ophy) + รอด + ผู้ตีอยู่ใน `rangeOf(เป้า)` (หรือ `counterAnyRange`) → `strike` ตีสวน
 → ผู้ตีถอย `Board.pushback` 1 ช่อง (ทางตัน = ไม่ขยับ + `dealMixed` 1 "ชน −1") · `doAttack(by, target)` = ตี 1 ครั้งไม่มีกระดาน (เทสต์/โค้ดตัวละคร)
 · หลังตี/ตีสวนแต่ละครั้ง (ก่อนถอย/ผลัก): ฮุค `onStrikeResolved` ของผู้ตี · ผู้สวนมีฮุค `counterPush` = กำหนดการถอยเอง (ไม่ถอยซ้อน) · ฟังก์ชันจาก `afterBoardAttack` คืนตัวเลข = พักฉากอีกกี่วินาทีก่อนจบตา (§23)
 
@@ -719,7 +720,7 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 - ปุ่มกลาง HUD: ช่วงจั่ว = จั่ว / พอ · ORDER/ACTION/ATTACKING = ย้อน (`undoMove`) / รอ (`endAction`)
 - สกิล: `area.kind` self = ส่งทันที · target / aoe / line = `pickReq` → BoardStage เลือกเป้า/ยืนยัน/ทิศ แล้วส่ง `useSkill {tier, targets | dir}` ·
   ป้ายระยะบนปุ่ม (`areaText`) · target ที่ไม่มีใครในระยะ (และเลือกตัวเองไม่ได้) = ปุ่มเทา
-- ฉากตี (ATTACKING): BoardStage วาดฟัน → สวน → ถอย/ชน (`attack.counter`, `attack.push`) แทน `AttackFx` เต็มจอ (`OverlayLayer boardFx`) ·
+- ฉากตี (ATTACKING): BoardStage วาดฟัน (→ สวน → ถอย/ชน เมื่อมี `attack.counter`, `attack.push` — เฉพาะเป้าที่มีสกิลสวน) แทน `AttackFx` เต็มจอ (`OverlayLayer boardFx`) ·
   เลือด/เกราะเปลี่ยนนอกฉากตี = ตัวเลขลอยบนตัวนั้น
 - เพลง: ORDER/ACTION/ATTACKING เล่นเพลงภูมิภาคต่อ (`audioPolicy.js` — ไม่สลับไปเพลงโจมตีแล้ว)
 - **เครื่องมือ dev**: `?autoplay=<characterId>` (เข้าห้องที่นั่ง 1 → พร้อม → โหวต ffa) คู่กับ `node scripts/dev-bots.js [จำนวน]` (บอทเดินเข้าหาแล้วตี) ·
