@@ -1,0 +1,118 @@
+/* ============================================================
+   ปุ่มสกิล + ปุ่มคำสั่ง (ขวาล่าง) แบบมน — ภาษาเดียวกับหน้าก่อนเกม/กระเป๋าใหม่ (ผู้ใช้เลือก 2026-12-07)
+   ขาว มน โล่ง · ไม่มีมุมตัด/หกเหลี่ยม/เงาแข็งเอียง · ฟ้าโลโก้ > ม่วงน้อย (ประกาย/ไล่สีปุ่มหลัก)
+   ครอบ .hc (HudCommand) ทั้งหมด — น้ำหนักสูงกว่าสกิน P5 (hudP5.css) · โหลดท้ายสุด (main.jsx)
+   ============================================================ */
+:root {
+  --hr-ink: #1c3f6e; --hr-mute: #5b7aa6; --hr-bg: #ffffff; --hr-soft: #f4f7fb; --hr-line: rgba(61,139,217,.14);
+  --hr-shadow: 0 18px 32px -18px rgba(14,30,58,.55), 0 0 0 1px rgba(61,139,217,.08);
+  --hr-grad: linear-gradient(90deg, #3d8bd9, #7b4bb6);
+}
+:root[data-ui="dark"] {
+  --hr-ink: #eaf3fc; --hr-mute: #a9c4e6; --hr-bg: #12264a; --hr-soft: #1a3460; --hr-line: rgba(143,208,240,.16);
+  --hr-shadow: 0 18px 32px -18px rgba(0,0,0,.7), 0 0 0 1px rgba(143,208,240,.12);
+}
+
+/* ---------- ปุ่มสกิล: การ์ดขาวมน · รูปในวงกลม · ชื่อใต้รูป · ราคา/ระยะเป็นแคปซูล ---------- */
+:root[data-hud] .hc .hud-skills { gap: 14px; align-items: stretch; }
+:root[data-hud] .hc .hud-skill { width: 138px; padding: 14px 10px 12px; gap: 8px; justify-content: flex-start; border-radius: 26px; background: var(--hr-bg); box-shadow: var(--hr-shadow); color: var(--hr-ink); transform: none; filter: none;
+  transition: transform .2s cubic-bezier(.3,1.4,.5,1), box-shadow .2s; }
+:root[data-hud] .hc .hud-skill[data-tier="ultimate"] { width: 150px; }
+:root[data-hud] .hc .hud-skill[data-state="ready"]:hover, :root[data-hud] .hc .hud-skill[data-state="active"]:hover { transform: translateY(-5px); filter: none; }
+:root[data-hud] .hc .hud-skill-hex,
+:root[data-hud] .hc .hud-skill[data-tier="ultimate"] .hud-skill-hex { width: 96px; height: 96px; transform: none; filter: none; border-radius: 50%; }
+:root[data-hud] .hc .hud-skill[data-tier="ultimate"] .hud-skill-hex { width: 104px; height: 104px; }
+:root[data-hud] .hc .hud-skill .hud-hexframe,
+:root[data-hud] .hc .hud-skill .hud-hexframe-dark,
+:root[data-hud] .hc .hud-skill .hud-hexframe-in { clip-path: none; border-radius: 50%; }
+/* วงรอบรูป: พร้อม = ฟ้า · ท่าไม้ตาย = ไล่ฟ้า→ม่วง · ใช้ไม่ได้ = เทาจาง */
+:root[data-hud] .hc .hud-skill .hud-hexframe,
+:root[data-hud] .hc .hud-skill[data-state] .hud-skill-hex { background: #cfe0f3; animation: none; }
+:root[data-hud] .hc .hud-skill[data-state="ready"] .hud-skill-hex { background: #7fb8e6; }
+:root[data-hud] .hc .hud-skill[data-tier="ultimate"][data-state="ready"] .hud-skill-hex { background: var(--hr-grad); }
+:root[data-hud] .hc .hud-skill[data-state="active"] .hud-skill-hex { background: var(--hr-grad); }
+:root[data-hud] .hc .hud-skill .hud-hexframe-dark { inset: 3px; background: var(--hr-bg); }
+:root[data-hud] .hc .hud-skill .hud-hexframe-in { inset: 6px; background: var(--hr-soft); }
+:root[data-hud] .hc .hud-skill-hex::after { display: none; }
+:root[data-hud] .hc .hud-skill[data-state="nosp"] .hud-skill-hex,
+:root[data-hud] .hc .hud-skill[data-state="off"] .hud-skill-hex { opacity: .55; }
+:root[data-hud] .hc .hud-skill-cd { border-radius: 50%; background: rgba(28,63,110,.55); color: #fff; font-style: normal; font: 700 34px/1 "Chakra Petch", sans-serif; }
+:root[data-hud] .hc .hud-skill-blank { color: #9fb6d6; }
+/* ชื่อ: ไม่มีกล่อง */
+:root[data-hud] .hc .hud-skill-label,
+:root[data-hud] .hc .hud-skill[data-tier="ultimate"] .hud-skill-label { padding: 0 2px; background: none; border: 0; clip-path: none; transform: none; box-shadow: none; gap: 2px; }
+:root[data-hud] .hc .hud-skill-label > * { transform: none; }
+:root[data-hud] .hc .hud-skill-tier { display: flex; align-items: center; gap: 5px; justify-content: center; font: 700 15px/1.25 "Chakra Petch", Kanit, sans-serif; color: var(--hr-ink); }
+:root[data-hud] .hc .hud-skill-tier::before { content: ""; flex: none; width: 9px; height: 9px; background: #7fb8e6; -webkit-mask: var(--oc-star) center / contain no-repeat; mask: var(--oc-star) center / contain no-repeat; }
+:root[data-hud] .hc .hud-skill[data-tier="ultimate"] .hud-skill-tier { color: #7b4bb6; }
+:root[data-hud] .hc .hud-skill[data-tier="ultimate"] .hud-skill-tier::before { background: #7b4bb6; }
+:root[data-hud] .hc .hud-skill-name { font: 500 13px/1.3 Kanit, sans-serif; color: var(--hr-mute); }
+/* ราคา (ขวาบน) · ระยะ (ซ้ายบน): แคปซูลเล็ก */
+:root[data-hud] .hc .hud-skill-cost { top: 8px; right: 8px; padding: 3px 9px; border: 0; border-radius: 999px; clip-path: none; transform: none; background: var(--hr-soft); color: var(--hr-ink); font: 600 12px/1.2 Kanit, sans-serif; box-shadow: none; }
+:root[data-hud] .hc .hud-skill-cost[data-cheap="true"] { background: #fff1c4; color: #7a4a10; }
+:root[data-hud] .hc .hud-skill-range { position: static; order: 9; transform: none; padding: 3px 10px; border: 0; border-radius: 999px; clip-path: none; background: var(--hr-soft); color: #3d6fb0; font: 600 12px/1.2 Kanit, sans-serif; box-shadow: none; white-space: nowrap; }
+:root[data-hud] .hc .hud-skill-ammo { margin-top: -6px; border-radius: 999px; background: var(--hr-soft); padding: 3px 7px; gap: 3px; box-shadow: none; }
+:root[data-hud] .hc .hud-skill-ammo > span { width: 7px; height: 7px; border-radius: 50%; background: rgba(61,139,217,.22); }
+:root[data-hud] .hc .hud-skill-ammo > span[data-on="true"] { background: #3d8bd9; }
+:root[data-hud] .hc .hud-skill-card { border-radius: 8px; }
+:root[data-hud] .hc .hud-skill > kbd.hk-skill { top: 8px; left: 8px; bottom: auto; right: auto; }
+
+/* ---------- ปุ่มลัด (มุมปุ่ม) ---------- */
+:root[data-hud] .hc .hk { border-radius: 999px; border: 0; padding: 2px 7px; background: var(--hr-soft); color: var(--hr-mute); box-shadow: none; transform: none; }
+
+/* ---------- คอลัมน์คำสั่ง ---------- */
+:root[data-hud] .hc .hc-col { gap: 10px; width: 260px; }
+
+/* โจมตี: แคปซูลไล่ฟ้า→ม่วง · ตราวงกลมขาว · ไม่มีเป้า = แคปซูลขาวจาง */
+:root[data-hud] .hc .atkb { height: 80px; padding: 0 22px 0 10px; border-radius: 999px; transform: none; filter: none; color: #fff;
+  background: var(--hr-grad); box-shadow: 0 18px 30px -16px #5a62c8; transition: transform .2s cubic-bezier(.3,1.4,.5,1), box-shadow .2s; }
+:root[data-hud] .hc .atkb:hover:not(:disabled) { transform: translateY(-3px); filter: none; box-shadow: 0 22px 34px -16px #5a62c8; }
+:root[data-hud] .hc .atkb-bg, :root[data-hud] .hc .atkb-slash, :root[data-hud] .hc .atkb-chev { display: none; }
+:root[data-hud] .hc .atkb-emb { width: 60px; height: 60px; margin: 0; }
+:root[data-hud] .hc .atkb-hex { clip-path: none; border-radius: 50%; background: #fff; animation: none; }
+:root[data-hud] .hc .atkb-hex::after { display: none; }
+:root[data-hud] .hc .atkb-ico { width: 40px; height: 40px; }
+:root[data-hud] .hc .atkb-blade { fill: #fff; stroke: #1c3f6e; }
+:root[data-hud] .hc .atkb-guard { stroke: #7b4bb6; }
+:root[data-hud] .hc .atkb-grip { stroke: #1c3f6e; }
+:root[data-hud] .hc .atkb > b { color: #fff; font: 700 30px/1 "Chakra Petch", Kanit, sans-serif; font-style: normal; transform: none; }
+:root[data-hud] .hc .atkb-count { right: -4px; bottom: -2px; border-radius: 999px; background: #fff; color: #3d6fb0; box-shadow: 0 0 0 2px #7b9fe0; font-style: normal; }
+:root[data-hud] .hc .atkb .hk { background: rgba(255,255,255,.22); color: #fff; }
+:root[data-hud] .hc .atkb[data-off="true"] { background: var(--hr-bg); color: var(--hr-mute); box-shadow: var(--hr-shadow); }
+:root[data-hud] .hc .atkb[data-off="true"] > b { color: var(--hr-mute); opacity: .7; }
+:root[data-hud] .hc .atkb[data-off="true"] .atkb-hex { background: var(--hr-soft); filter: none; }
+:root[data-hud] .hc .atkb[data-off="true"] .atkb-ico { filter: grayscale(1) opacity(.5); }
+:root[data-hud] .hc .atkb[data-off="true"] .hk { background: var(--hr-soft); color: var(--hr-mute); }
+
+/* กระเป๋า: แคปซูลขาว · ตราวงกลมฟ้าอ่อน · ช่องเป็นจุดกลม */
+:root[data-hud] .hc .bb { height: 70px; padding: 0 20px 0 8px; border-radius: 999px; transform: none; filter: none; background: var(--hr-bg); box-shadow: var(--hr-shadow); color: var(--hr-ink);
+  transition: transform .2s cubic-bezier(.3,1.4,.5,1); }
+:root[data-hud] .hc .bb:hover { transform: translateY(-3px); filter: none; }
+:root[data-hud] .hc .bb-bg { display: none; }
+:root[data-hud] .hc .bb-emb { width: 54px; height: 54px; margin: 0; }
+:root[data-hud] .hc .bb-hex { clip-path: none; border-radius: 50%; background: var(--hr-soft); }
+:root[data-hud] .hc .bb-hex::after { display: none; }
+:root[data-hud] .hc .bb-icon { width: 36px; height: 36px; }
+:root[data-hud] .hc .bb-txt b, :root[data-hud] .hc .bb > b { color: var(--hr-ink); font: 700 22px/1 "Chakra Petch", Kanit, sans-serif; font-style: normal; }
+:root[data-hud] .hc .bb-pips i { width: 9px; height: 9px; border-radius: 50%; clip-path: none; background: rgba(61,139,217,.2); }
+:root[data-hud] .hc .bb-pips i[data-on="true"] { background: var(--hr-grad); }
+:root[data-hud] .hc .bb[data-full="true"] .bb-pips i[data-on="true"] { background: #d2455b; }
+:root[data-hud] .hc .bb-count { border-radius: 999px; background: #7b4bb6; color: #fff; box-shadow: none; font-style: normal; }
+:root[data-hud] .hc .bb[data-hot="true"] { box-shadow: var(--hr-shadow), 0 0 0 3px rgba(123,75,182,.35); }
+
+/* ย้อน / จบตา / ร้าน / ปุ่มพิเศษ: แคปซูล */
+:root[data-hud] .hc .hc-btn { height: 58px; padding: 0 20px; border-radius: 999px; clip-path: none; transform: none; filter: none; background: var(--hr-bg); color: var(--hr-ink); box-shadow: var(--hr-shadow); justify-content: center; }
+:root[data-hud] .hc .hc-btn > * { transform: none; }
+:root[data-hud] .hc .hc-btn::before, :root[data-hud] .hc .hc-btn::after { display: none; }
+:root[data-hud] .hc .hc-btn b { color: inherit; font: 700 20px/1.1 "Chakra Petch", Kanit, sans-serif; font-style: normal; text-shadow: none; }
+:root[data-hud] .hc .hc-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--hr-shadow); filter: none; }
+:root[data-hud] .hc .hc-btn:disabled { opacity: .5; }
+:root[data-hud] .hc .hc-btn.end { background: var(--hr-ink); color: var(--hr-bg); box-shadow: 0 16px 28px -16px rgba(14,30,58,.7); }
+:root[data-hud] .hc .hc-btn.end b { color: var(--hr-bg); }
+:root[data-hud] .hc .hc-btn.end .hk { background: rgba(255,255,255,.18); color: inherit; }
+:root[data-hud] .hc .hc-btn.shop { background: #fff8e0; color: #7a4a10; }
+:root[data-hud] .hc .hc-row { gap: 10px; }
+:root[data-hud] .hc .hc-row .hc-btn { flex: 1; }
+:root[data-ui="dark"][data-hud] .hc .hud-skill[data-tier="ultimate"] .hud-skill-tier { color: #cdb6ff; }
+:root[data-ui="dark"][data-hud] .hc .hud-skill[data-tier="ultimate"] .hud-skill-tier::before { background: #cdb6ff; }
+:root[data-ui="dark"][data-hud] .hc .hud-skill-range { color: #a9d0f5; }

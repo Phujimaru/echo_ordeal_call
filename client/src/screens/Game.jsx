@@ -33,6 +33,7 @@ import VergilCombo, { vergilQuickTarget } from "./hud/VergilCombo";
 import { SelfHud, HudPanel, HudStatusDrawer, HudTopBar } from "./hud/SelfHud";
 import PersonaPanel from "./hud/PersonaPanel";
 import "./hud/hudP5.css";
+import "./hud/hudRound.css"; // ปุ่มสกิล/คำสั่งแบบมน (ผู้ใช้ 2026-12-07) — หลังสกิน P5
 import "./hud/hudP5top.css";
 import "./hud/hudP5scenes.css";
 // HUD แนว Persona 5 (UI_PLAN.md รอบ 4) — ค่าเริ่มตั้งแต่ 2026-12-03 (ผู้ใช้สั่งเปิดใช้) · ?newhud=0 = ดู HUD เดิม
