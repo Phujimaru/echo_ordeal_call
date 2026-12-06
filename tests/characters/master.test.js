@@ -238,22 +238,24 @@ test("ตัวอัญเชิญ: Undead 2 + Raider 1 รอบตัว · 
   assert.ok(engine.summon.ofOwner("m").length <= 10);
 });
 
-test("ประเภท: Zombie ไฟ ×2 / พิษ ×0.5 ไม่ติดพิษร้าย · Holy มืด ×2.5 ไม่ติดอ่อนแอ · Metal น้ำแข็ง ×0.75 (ปัดขึ้น)", () => {
+test("ประเภท: Zombie ไฟ +1 / พิษ −1 ไม่ติดพิษร้าย · Holy มืด +1 ไม่ติดอ่อนแอ · Metal น้ำแข็ง −1 (เหลืออย่างน้อย 1)", () => {
   const { m, b } = setup();
   m.hp = 20;
   engine.withEffectSource(b, () => Element.withElement("fire", () => combat.dealMixed(m, 3)));
-  assert.equal(m.hp, 14);
+  assert.equal(m.hp, 16);
   engine.withEffectSource(b, () => Element.withElement("poison", () => combat.dealMixed(m, 3)));
-  assert.equal(m.hp, 12);
+  assert.equal(m.hp, 14);
   assert.equal(require("../../characters/_universal_status").applyPoison(m, 2), false);
   m.master.phase = 2;
   engine.withEffectSource(b, () => Element.withElement("dark", () => combat.dealMixed(m, 2)));
-  assert.equal(m.hp, 7);
+  assert.equal(m.hp, 11);
   assert.equal(engine.withEffectSource(b, () => engine.applyDebuff(m, "weak", 1, 2)), false);
   const r = M.summonWave(engine, m)[2]; // Holy Crusader
   r.summon.utype = "metal"; r.hp = 10;
   engine.withEffectSource(b, () => Element.withElement("ice", () => combat.dealMixed(r, 2)));
-  assert.equal(r.hp, 8);
+  assert.equal(r.hp, 9);
+  engine.withEffectSource(b, () => Element.withElement("ice", () => combat.dealMixed(r, 1)));
+  assert.equal(r.hp, 8, "ต้าน −1 แต่เหลืออย่างน้อย 1");
 });
 
 test("ปฏิกิริยาใหม่: แสงจ้า (ตาบอด + ลบสกิลติดตัว 3) กันซ้ำ 5 เทิร์น · หลุมดำดูด/ระเบิด · หมอกพิษ · กระตุ้น ×2", () => {

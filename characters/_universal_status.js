@@ -429,7 +429,7 @@ function tickBurn(engine, p) {
     // _statusDamage: บอกฮุคของตัวละครว่าก้อนนี้เป็น "ดาเมจจากสถานะ/ดีบัฟ" ไม่ใช่ดาเมจจากสกิลหรือการโจมตี
     const dmg = 1 + dotFieldBonus(engine); // การเดินทาง (ป่าไม้ต้องสาป กลางคืน): 50% แรงขึ้น +1
     p._statusDamage = true;
-    p._dotKind = "burn"; // ประเภท Zombie (server/element.js typeAdjust): ลุกไหม้ ×2
+    p._dotKind = "burn"; // ชนิดดาเมจต่อเทิร์น (เดิม Zombie ลุกไหม้ ×2 — เลิกแล้ว 2026-12-06: แพ้ทางไม่มีผลกับดาเมจต่อเทิร์น)
     engine.dealMixed(p, dmg); // ลุกไหม้: ลดเกราะก่อน ถ้าไม่มีเกราะจึงเข้าเลือดจริง
     p._statusDamage = false;
     p._dotKind = null;

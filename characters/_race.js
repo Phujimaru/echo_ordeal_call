@@ -3,7 +3,7 @@
 //  8 เผ่า: มนุษย์ · ปีศาจ · อันเดด · เทพ · เครื่องจักร · สัตว์อสูร · ภูต · มังกร
 //  ผู้ใช้กำหนดเอง: ophy = มนุษย์ · ice_spike = ภูต · echo = เทพ · bamboo_kim = มนุษย์ · chaika = มนุษย์
 //  ตัวที่เหลือ: Claude เสนอตามที่มาของตัวละคร (ผู้ใช้สั่ง 2026-12-03 "Claude เสนอเผ่าทุกตัว") — ผู้ใช้แก้ได้ที่ไฟล์นี้ไฟล์เดียว
-//  ตอนนี้ใช้จัดหมวดหน้าเลือกตัว (แทนระดับความยาก) · ระบบแพ้ทางธาตุยังไม่ได้ต่อเข้า engine
+//  ใช้จัดหมวดหน้าเลือกตัว + แพ้ทางธาตุ (RACE_ELEMENTS → server/element.js typeAdjust)
 //  ไฟล์ข้อมูลล้วน (ไม่ require ไฟล์อื่น) — characters.js publicRoster ใส่ race ให้ client
 // ============================================================
 
@@ -41,4 +41,18 @@ const RACE_OF = {
 
 const raceOf = (id) => RACE_OF[id] || "human";
 
-module.exports = { RACES, RACE_OF, raceOf };
+// แพ้ทาง/ต้านธาตุของแต่ละเผ่า (UPGRADE_PLAN ตารางเผ่า × ธาตุ) — ผู้ใช้ 2026-12-06: ไม่ใช้ตัวคูณ %
+//  แพ้ทาง (เดิม แพ้หนัก ×2 + แพ้ ×1.5 รวมกัน) = โดนแรงขึ้น +1 · ต้าน = −1 (เหลืออย่างน้อย 1)
+//  เฉพาะการโจมตี/สกิล/ปฏิกิริยา — ดาเมจต่อเทิร์นจากสถานะไม่โดน · คอลัมน์ "ต้านสถานะ" ยังไม่ได้ต่อ (มีแค่ภูตต้านตรึง)
+const RACE_ELEMENTS = {
+  human: { weak: [], resist: [] },
+  demon: { weak: ["light", "ice"], resist: ["dark", "fire"] },
+  undead: { weak: ["fire", "light"], resist: ["dark", "poison"] },
+  divine: { weak: ["dark", "poison"], resist: ["light", "wind"] },
+  machine: { weak: ["bolt", "water"], resist: ["ice", "poison"] },
+  beast: { weak: ["fire", "poison"], resist: ["wind", "rock"] },
+  spirit: { weak: ["wind", "rock"], resist: ["water", "ice"] },
+  dragon: { weak: ["ice", "rock"], resist: ["fire", "bolt"] },
+};
+
+module.exports = { RACES, RACE_OF, raceOf, RACE_ELEMENTS };

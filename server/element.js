@@ -619,17 +619,30 @@ function holeBlast(f, src) {
 
 // ============================================================
 //  ประเภทตัวละคร (Master + ตัวอัญเชิญ — GRID_PLAN §7.34 · ผู้ใช้: ใส่เฉพาะ Master + ตัวอัญเชิญ)
-//   Zombie: พิษ (ธาตุ + ปฏิกิริยา) ×0.5 · ไม่ติดพิษร้าย · ไฟ (ธาตุ + ปฏิกิริยา) ×2 · ลุกไหม้ ×2
-//   Holy: แสง ×0.5 · ไม่ติดอ่อนแอ/เชื่องช้า · มืด ×2.5
-//   Metal: น้ำแข็ง/สายฟ้า (ธาตุ + ปฏิกิริยา) ×0.75 · ไฟ (ธาตุ + ปฏิกิริยา) ×1.5
-//   ตัวคูณปัดขึ้น · ปฏิกิริยาที่มีทั้งธาตุแรงขึ้นและอ่อนลง = นับธาตุที่โดนก่อน (คราบเดิม) ก่อน (ผู้ใช้)
+//   แพ้ทาง/ต้าน = ±1 ไม่ใช่ตัวคูณ (ผู้ใช้ 2026-12-06): แพ้ทาง +1 · ต้าน −1 (เหลืออย่างน้อย 1) · ดาเมจต่อเทิร์นจากสถานะไม่โดน
+//   Zombie: พิษ (ธาตุ + ปฏิกิริยา) −1 · ไม่ติดพิษร้าย · ไฟ (ธาตุ + ปฏิกิริยา) +1
+//   Holy: แสง −1 · ไม่ติดอ่อนแอ/เชื่องช้า · มืด +1
+//   Metal: น้ำแข็ง/สายฟ้า (ธาตุ + ปฏิกิริยา) −1 · ไฟ (ธาตุ + ปฏิกิริยา) +1
+//   ตัวอื่น (ไม่มีประเภทข้างบน) = ตามเผ่า characters/_race.js RACE_ELEMENTS · ยูนิตที่ถูกเรียกไม่มีเผ่า
+//   ปฏิกิริยาที่มีทั้งธาตุแรงขึ้นและอ่อนลง = นับธาตุที่โดนก่อน (คราบเดิม) ก่อน (ผู้ใช้)
 //   ฮุคตัวละคร unitType(p) → "zombie" | "holy" | "metal" · ยูนิตที่ถูกเรียก summon.utype
 // ============================================================
 const TYPE_RULES = {
-  zombie: { poison: 0.5, fire: 2, burn: 2 },
-  holy: { light: 0.5, dark: 2.5 },
-  metal: { ice: 0.75, bolt: 0.75, fire: 1.5 },
+  zombie: { poison: -1, fire: 1 },
+  holy: { light: -1, dark: 1 },
+  metal: { ice: -1, bolt: -1, fire: 1 },
 };
+// เผ่าของตัวละคร → ตาราง ±1 แบบเดียวกับ TYPE_RULES (Echo สวมร่าง = เผ่าของร่างที่สวม · statId)
+function raceRule(p) {
+  if (!p || p.summon) return null;
+  const Race = require("../characters/_race");
+  const r = Race.RACE_ELEMENTS[Race.raceOf(p.statId || p.characterId)];
+  if (!r) return null;
+  const rule = {};
+  for (const el of r.weak) rule[el] = 1;
+  for (const el of r.resist) rule[el] = -1;
+  return rule;
+}
 // spirit = เผ่าภูต (UPGRADE_PLAN ตารางเผ่า: ต้านตรึง) — Ice Spike (ผู้ใช้ 2026-12-03 ข้อ 7 ข) · ยังไม่ลงตัวคูณธาตุของเผ่า
 const TYPE_IMMUNE = { zombie: ["poison"], holy: ["weak", "slow"], spirit: ["rooted"] };
 const TYPE_NAMES = { zombie: "Zombie", holy: "Holy", metal: "Metal", spirit: "ภูต" };
@@ -646,21 +659,20 @@ function typeBlocks(p, key) {
 }
 function typeAdjust(p, n) {
   if (!(n > 0) || !p) return n;
-  let mult = 1;
-  const t = typeOf(p), rule = t && TYPE_RULES[t];
-  if (rule) {
-    if (p._dotKind === "burn" && rule.burn) mult = rule.burn;
-    else if (match.reactEls) {
+  let shift = 0;
+  const t = typeOf(p), rule = (t && TYPE_RULES[t]) || raceRule(p);
+  if (rule && !p._statusDamage) {
+    if (match.reactEls) {
       const [a, b] = match.reactEls;
       const k = rule[a] != null ? a : rule[b] != null ? b : null;
-      if (k) mult = rule[k];
-    } else if (!p._statusDamage) {
+      if (k) shift = rule[k];
+    } else {
       const el = current();
-      if (el && rule[el] != null) mult = rule[el];
+      if (el && rule[el] != null) shift = rule[el];
     }
   }
-  if (p._statusDamage && ((p.statuses && p.statuses.stirred) || 0) > 0) mult *= 2; // กระตุ้น: ดาเมจต่อเทิร์น ×2
-  const out = mult === 1 ? n : Math.ceil(n * mult);
+  let out = shift > 0 ? n + shift : shift < 0 ? Math.max(1, n + shift) : n;
+  if (p._statusDamage && ((p.statuses && p.statuses.stirred) || 0) > 0) out *= 2; // กระตุ้น: ดาเมจต่อเทิร์น ×2
   // ดาเมจของปฏิกิริยา ± ภูมิต่ำ/ภูมิสูง/ฮุค reactionShift (Ophy GRID_PLAN §7.43) — ลดถึง 0 ได้
   return match.reactEls && !p._statusDamage ? Math.max(0, out + reactShift(p)) : out;
 }
