@@ -519,3 +519,16 @@ body.dissolving #boot :is(.boot, .echo-logo) { opacity: 0; transition: opacity .
 @media (prefers-reduced-motion: reduce) { .home-col::after { animation: none; } }
 .btn.primary:not(:disabled) { background: linear-gradient(115deg, var(--e-vio) 0%, var(--r-hot) 38%, var(--r-hot-2) 100%); } /* ปุ่มหลักในแผง: ไวโอเล็ตแซมเหมือนปุ่มเมนู */
 .btn.primary:not(:disabled):hover { background: linear-gradient(115deg, #6a3aa6 0%, #1a74ad 38%, var(--r-hot) 100%); }
+
+/* ---------- ละอองรวมตัวเป็นเจ้าหญิงหน้าเมนู (ผู้ใช้ 2026-12-06) ----------
+   launcher.js gatherMotes(): ละอองที่พุ่งออกจากจอแรกบินโค้งกลับมาเกาะตามรูปร่างภาพ echo_menu.webp (HERO_PTS)
+   ระหว่างนั้น body.gathering = ภาพเจ้าหญิงหน้าเมนูซ่อนอยู่ · ปลดแล้วภาพค่อยๆ ชัดจากเบลอ/สว่าง ขณะละอองจางลงบนตัวเธอ */
+.echo-gather { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
+.echo-gather i { position: absolute; left: 0; top: 0; border-radius: 50%; opacity: 0; will-change: transform, opacity;
+  background: radial-gradient(circle, #fff 0 28%, #c9b2ff 48%, rgba(139, 99, 224, .9) 64%, transparent 74%);
+  box-shadow: 0 0 8px 2px rgba(139, 99, 224, .7), 0 0 18px rgba(48, 168, 220, .35); }
+.echo-gather i.star { border-radius: 0; background: linear-gradient(135deg, #fff, #c9b2ff); box-shadow: none;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); filter: drop-shadow(0 0 4px rgba(139, 99, 224, .9)); }
+body.gathering .echo-hero { opacity: 0 !important; filter: blur(14px) brightness(1.7); }
+body:is([data-screen="home"], [data-screen="host"], [data-screen="join"]):not(.gathering) .echo-hero { transition: opacity 1s ease, filter 1.1s ease; }
+@media (prefers-reduced-motion: reduce) { .echo-gather { display: none; } }

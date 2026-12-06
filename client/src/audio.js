@@ -528,7 +528,7 @@ const LOUDNESS_GAIN = {
   "/theme_song/battle_phase.mp3": 0.65,
   "/theme_song/day_4.0.mp3": 0.78,
   "/theme_song/main_home_4.0.mp3": 0.69,
-  "/theme_song/main5.0.mp3": 0.85, // Epic of Remnant (ผู้ใช้เปลี่ยน 2026-11-14) -12.6 LUFS
+  "/theme_song/main5.0.mp3": 0.59, // Marble Phantasm Moon Castle (ผู้ใช้เปลี่ยน 2026-12-06) -9.4 LUFS → -14
   "/theme_song/lobby5.0.mp3": 1, // Board Games (ผู้ใช้เปลี่ยน 2026-11-14) ต้นฉบับ -17.2 → ดันที่ไฟล์ loudnorm -14 LUFS
   "/characters/echo/echo_queen_theme.mp3": 0.65, // -10.2 LUFS (ffmpeg ebur128 ช่วง 20 วิแรก)
   // Fodlan (ffmpeg ebur128 ทั้งไฟล์) — ผู้ใช้ขอให้ดังกว่าเพลงอื่น (2026-10-27): เป้า -11.3 LUFS (เพลงอื่น -14)
