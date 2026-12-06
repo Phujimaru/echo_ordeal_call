@@ -2,13 +2,13 @@
 //  Bamboo-hatted Kim — unique · id "bamboo_kim" (สเปกผู้ใช้ 2026-12-03 · GRID_PLAN §7.47)
 //  พลังชีวิต 13 / เกราะ 2 / แต้มสกิล 0/8 / พลังโจมตีพื้นฐาน 2 · มนุษย์ · กายภาพ · ธาตุปกติ
 //
-//  Poise 0–50 (p.kim.poise): คริ 2%/หน่วย ทั้งตีปกติและสกิล (ผู้ใช้ 2026-12-04 · Poise 50 = คริ 100%) · ไม่หายเมื่อติดคริ
+//  Poise 0–50 (p.kim.poise): คริ 1.8%/หน่วย ทั้งตีปกติและสกิล (ผู้ใช้ 2026-12-06 · เดิม 2%) · ติดคริทุกครั้ง Poise −7 (ผู้ใช้ 2026-12-06)
 //  ทอยลูกเต๋าแข่ง (clash): Kim d20 (+3 ระหว่างเหรียญหงายหัว · ท่าไม้ตาย −1 ทุก Poise 2) vs เป้า d20 · เสมอทอยใหม่
 //
 //  ติดตัว 1 วิชาดาบแห่งมาตุภูมิ: ต้นเทิร์น Poise +2 (+1 ทุกครั้งที่ใช้สกิลพื้นฐานครบ 2 ครั้ง · สูงสุด 8/เทิร์น)
 //    · ดูดเลือด 50% ของความเสียหายที่ทำ (ปัดขึ้น — นับต่อการกระทำ engine.cmdSeq)
-//    · ทุก 2 เทิร์น (ตลอดเกม · นับต้นเทิร์นของ Kim: ครั้งที่ 2, 4, 6…) Poise −4–10 สุ่ม (ผู้ใช้ 2026-12-04)
-//    · เหลือศัตรูคนเดียว: พลังโจมตี +1 · คริติด = 10% ดาเมจ +1 · สกิลรอง −1 แต้ม · เพลงบอส
+//    · ทุก 3 เทิร์น (ตลอดเกม · นับต้นเทิร์นของ Kim: ครั้งที่ 3, 6, 9…) Poise −4–12 สุ่ม (ผู้ใช้ 2026-12-06 · เดิม ทุก 2 เทิร์น −4–10)
+//    · เหลือศัตรูคนเดียว: คริติด = 25% ดาเมจ +1 · ต้นเทิร์นแต้มสกิล +1 · สกิลรอง −1 แต้ม · เพลงบอส Intervallo VII-2 (ผู้ใช้ 2026-12-06 · เลิกพลังโจมตี +1)
 //  ติดตัว 2 Yield My Flesh to Claim Their Bones (ครั้งเดียวต่อเกม — ผู้ใช้ 2026-12-03):
 //    HP ถึง 0 = ยกเลิกดาเมจก้อนนั้น (คืนเลือด/เกราะก่อนโดน) + HP ไม่ต่ำกว่า 1 ตลอดเทิร์นนี้
 //    · Poise ≥ 30 = เทิร์นถัดไปรับการ์ดไม่ได้ แต่เดินลำดับแรก (orderFirst + blocksTakeCard)
@@ -54,9 +54,9 @@ const BEAT = { dice: 0.75, swing: 0.32 };
 const MUSIC = "kim_theme";
 
 const HP = 13, ARMOR = 2, ATK = 2;
-const POISE = { max: 50, gainStart: 2, gainMax: 8, perBasic: 2, critPerUnit: 2 };
-const LAST = { atk: 1, critBonusPct: 10, secondaryCut: 1 };
-const DRAIN = { every: 2, min: 4, max: 10 };
+const POISE = { max: 50, gainStart: 2, gainMax: 8, perBasic: 2, critPerUnit: 1.8, critLoss: 7 };
+const LAST = { critBonusPct: 25, sp: 1, secondaryCut: 1 };
+const DRAIN = { every: 3, min: 4, max: 12 };
 const YIELD = { poise: 30 };
 const COIN = { dice: 3, sp: 1, armor: 1, poise: 3 };
 const DASH = { len: 4, stepMs: 70 };
@@ -174,10 +174,13 @@ function enemiesLeft(engine, p) {
 }
 function lastStand(engine, p) { return isMe(p) && p.alive && passiveOn(p) && enemiesLeft(engine, p) === 1; }
 
-// ---------- คริของ Kim (Poise 2%/หน่วย + คริสนาม) ----------
-function critPctOf(engine, p) { return st(p).poise * POISE.critPerUnit + (engine.critBonusFor ? engine.critBonusFor(p) : 0); }
+// ---------- คริของ Kim (Poise 1.8%/หน่วย + คริสนาม) ----------
+const poiseCrit = (p) => Math.round(st(p).poise * POISE.critPerUnit * 10) / 10;
+function critPctOf(engine, p) { return poiseCrit(p) + (engine.critBonusFor ? engine.critBonusFor(p) : 0); }
 function rollCrit(engine, p) { return Math.random() * 100 < critPctOf(engine, p); }
-// เหลือศัตรูคนเดียว: คริติด = 10% ดาเมจ +1 (ลงเพิ่มหลังผล)
+// ติดคริทุกครั้ง (ตีปกติ/สกิล) = Poise −7
+function critSpend(engine, p) { if (passiveOn(p)) addPoise(engine, p, -POISE.critLoss, "คริติคอล"); }
+// เหลือศัตรูคนเดียว: คริติด = 25% ดาเมจ +1 (ลงเพิ่มหลังผล)
 function critExtra(engine, p, t) {
   if (!lastStand(engine, p) || !t.alive || Math.random() * 100 >= LAST.critBonusPct) return;
   engine.dealMixed(t, 1, false);
@@ -193,7 +196,10 @@ function slash(engine, p, t, name, { bonus = 0, pierce = false, sure = true, mov
   fx(engine, p, "impact", { move, to: at, targetId: t.id, dmg: res ? res.dmg | 0 : 0, dodge: !!(res && (res.dodge || res.blocked)), crit: !!crit, kill: !!(res && res.kill) });
   if (!res || res.dodge || res.blocked) return res;
   engine.sfx(sound);
-  if (crit && t.alive) critExtra(engine, p, t);
+  if (crit) {
+    if (t.alive) critExtra(engine, p, t);
+    critSpend(engine, p);
+  }
   return res;
 }
 
@@ -377,11 +383,10 @@ module.exports = {
   maxHp(p) { return isMe(p) ? HP : undefined; },
   maxArmor(p, base) { return isMe(p) ? ARMOR : base; },
   attackBaseOverride(engine, attacker) { return isMe(attacker) ? ATK : 1; },
-  damageBonus(engine, attacker) { return lastStand(engine, attacker) ? LAST.atk : 0; },
-  critPct(p) { return isMe(p) ? st(p).poise * POISE.critPerUnit : 0; },
+  critPct(p) { return isMe(p) ? poiseCrit(p) : 0; },
   attackSound(p) { return isMe(p) ? SFX.attack : undefined; },
 
-  // ---------- ต้นเทิร์น: เหรียญเริ่มเกม · Poise +N · ทุก 2 เทิร์น Poise −4–10 ----------
+  // ---------- ต้นเทิร์น: เหรียญเริ่มเกม · Poise +N · ทุก 3 เทิร์น Poise −4–12 · เหลือศัตรูคนเดียว แต้มสกิล +1 ----------
   //  นับต้นเทิร์นของ Kim เอง (s.ticks) ไม่ใช่เลขเทิร์นของแมตช์ — Echo สวมร่างกลางเกม/ฟื้นใน Eos เริ่มนับใหม่
   onRoundStartTick(engine, p) {
     if (!isMe(p) || !p.alive) return;
@@ -393,6 +398,11 @@ module.exports = {
     if (s.ticks % DRAIN.every === 0) {
       const n = DRAIN.min + Math.floor(Math.random() * (DRAIN.max - DRAIN.min + 1));
       addPoise(engine, p, -n, "วิชาดาบแห่งมาตุภูมิ");
+    }
+    if (lastStand(engine, p)) {
+      const before = p.skillPoints || 0;
+      engine.addSkill(p, LAST.sp, "passive");
+      if ((p.skillPoints || 0) > before) engine.log(`🗡️ ${p.name} วิชาดาบแห่งมาตุภูมิ — แต้มสกิล +${(p.skillPoints || 0) - before}`);
     }
   },
   onActorStart(engine, p) {
@@ -419,10 +429,11 @@ module.exports = {
       engine.healHp(src, 1);
     }
   },
-  // คริติดจากตีปกติ + เหลือศัตรูคนเดียว = 10% ดาเมจ +1
+  // คริติดจากตีปกติ: เหลือศัตรูคนเดียว = 25% ดาเมจ +1 · Poise −7
   onStrikeResolved(engine, attacker, target, res) {
     if (!isMe(attacker) || !res || !res.crit || !target) return;
     critExtra(engine, attacker, target);
+    critSpend(engine, attacker);
   },
 
   // ---------- ดาเมจเข้า: Mark (เหลือ 1) · จุดคืนเลือดของติดตัว 2 ----------

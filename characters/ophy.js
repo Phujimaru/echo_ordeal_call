@@ -13,7 +13,7 @@
 //   · ไม่มีดาเมจ (ผลของยาเท่านั้น) · โดนตัวเองถ้าอยู่ในวง · ไม่จบตา แต่เดินต่อไม่ได้ · ตาละ 1 ครั้ง (ยกเว้น calculated)
 //   · ยา 4 ขวดถัดไปลอยบนหัว (ทุกคนเห็น)
 //  ติดตัว 3 กระเป๋าวิเศษ 6×3: เรียกใช้ (ลำดับ 1–6) / กักตุน / วัตถุดิบ · ยาจุรวม 50 ขวด ช่องละ 5 · วัตถุดิบช่องละ 15
-//   · เรียงลำดับ = ลากสลับแล้วยืนยัน (คูลดาวน์ 1 เทิร์น) · ยาที่ปรุงได้เข้ากักตุน เต็มแล้วล้นไปเรียกใช้
+//   · เรียงลำดับ = ลากสลับแล้วยืนยัน (คูลดาวน์ 1 เทิร์น = เทิร์นถัดไปเรียงได้อีก) · ยาที่ปรุงได้เข้ากักตุน เต็มแล้วล้นไปเรียกใช้
 //  สกิลพื้นฐาน ปรุงยา (0): ของ 3 อย่างในหม้อ (สลับตำแหน่งได้) · ถูกสูตร = ได้ยา (35% ไม่เสียของ · สำเร็จติดกันทุก 3 ขวด = ฟื้นพลัง 2 ขั้น)
 //   · ผิดสูตร = เสียของ 2 ใน 3 (สุ่ม) + ระเบิด 3×3 เสียหาย 1 (รวมตัวเอง) ผลัก 2 ช่อง + จบตาทันที · รีเซ็ตโบนัส
 //  สกิลรอง Lock in (2 · คูลดาวน์ 2): 1 เทิร์น — ถูกเล็ง/โจมตี = โยนยาสวนกลับตามลำดับ (ไม่จำกัดครั้ง · ยาหมด = ไม่โยน)
@@ -63,7 +63,8 @@ const STREAK = 3, STREAK_REGEN = 1; // ฟื้นพลัง 1 ขั้น (
 const DRINK_MAX = 4, DRINK_COST = 1; // ดื่มได้ไม่เกิน 4 ครั้งต่อเทิร์น · ครั้งละพลังงาน 1 (ปรับสมดุลครั้งที่ 2)
 const CRYSTAL_PCT = 45;    // ใช้สกิล/ยิงยา → ผลึกเวท 1 (เดิม 35% 1–2)
 const RED_PER_CRYSTAL = 2; // การ์ดแดงครบ 2 ใบ (สะสมข้ามเทิร์น) = ผลึกเวท 1
-const SORT_CD = 1, LOCK_CD = 2, ULT_CD = 1;
+const SORT_CD = 1, LOCK_CD = 2, ULT_CD = 1; // SORT_CD: เรียงแล้วใช้ได้อีกทีเทิร์นถัดไป (ป้ายขึ้น ⏳1 — ผู้ใช้ 2026-12-06 · เดิมข้าม 1 เทิร์น ป้ายขึ้น 2)
+const HEAL_FULL_BELOW = 9; // น้ำยาเยียวยา: พลังชีวิตต่ำกว่า 9 = ฟื้น 1 ทันที + เยียวยา 1 · 9 ขึ้นไป = เยียวยา 1 อย่างเดียว (เนิฟ 2026-12-06)
 const CALC_COST = 2;       // calculated: ยิงครั้งที่ 2 ขึ้นไป (ตายตัว)
 const DOT_SHRUG = 40;      // % ไม่ได้รับผลสถานะต่อเทิร์น
 const PULSE_CAP = 3;       // แก่นชีพจรสูงสุดต่อเทิร์น
@@ -289,7 +290,7 @@ function potionOn(engine, p, u, k, how) {
     case "bolt": if (harm && (self || !engine.friendlyEffectBlocked(u))) engine.applyShock(u, T(1)); break;
     case "venom": if (harm && (self || !engine.friendlyEffectBlocked(u))) engine.applyPoison(u, T(1)); break;
     case "flame": if (harm && (self || !engine.friendlyEffectBlocked(u))) engine.applyBurn(u, 1); break;
-    case "heal": engine.healHp(u, 1); Status.applyMend(u, 1, 1); break;
+    case "heal": if ((u.hp || 0) < HEAL_FULL_BELOW) engine.healHp(u, 1); Status.applyMend(u, 1, 1); break;
     case "noheal": if (harm) engine.applyDebuff(u, "nohealing", null, T(1)); break;
     case "ward": Status.cleanseOneStep(u); engine.applyBuff(u, "immHigh", null, T(2)); break;
     case "invis": engine.applyBuff(u, "invis", null, T(1)); break; // 1 เทิร์นทั้งยิง/ดื่ม (ปรับสมดุลครั้งที่ 2 — เดิม 2)
@@ -645,7 +646,7 @@ function sortBag(engine, p, str) {
   s.call = a.call; s.store = a.store; s.mats = a.mats;
   if (changed) {
     s.cursor = 0;
-    s.sortReady = roundOf(engine) + 1 + SORT_CD;
+    s.sortReady = roundOf(engine) + SORT_CD;
   }
   return true;
 }

@@ -278,11 +278,33 @@ test("Yield My Flesh: ถึง 0 = ยกเลิกดาเมจ · ไม�
   assert.equal(p.alive, false);
 });
 
-test("เหลือศัตรูคนเดียว: พลังโจมตี +1 · สกิลรอง −1 แต้ม", () => {
+test("เหลือศัตรูคนเดียว: สกิลรอง −1 แต้ม · ต้นเทิร์นแต้มสกิล +1 · ไม่มีพลังโจมตี +1 แล้ว", () => {
   const { p } = setup({ three: false });
   assert.equal(K.lastStand(engine, p), true);
-  assert.equal(K.damageBonus(engine, p), 1);
+  assert.equal(K.damageBonus, undefined);
   assert.equal(K.skillCost(p, "secondary", 5), 4);
+  p.kim.coinPending = false;
+  p.skillPoints = 2;
+  K.onRoundStartTick(engine, p);
+  assert.equal(p.skillPoints, 3);
+  const { p: q } = setup(); // ศัตรู 2 คน = ไม่ฟื้น
+  q.kim.coinPending = false;
+  q.skillPoints = 2;
+  K.onRoundStartTick(engine, q);
+  assert.equal(q.skillPoints, 2);
+});
+
+test("ติดคริติคอล = Poise −7 (ไม่ต่ำกว่า 0)", () => {
+  const { p } = setup();
+  const foe = Object.values(engine.players).find((u) => u.id !== p.id);
+  p.kim.poise = 20;
+  K.onStrikeResolved(engine, p, foe, { crit: true });
+  assert.equal(p.kim.poise, 13);
+  K.onStrikeResolved(engine, p, foe, { crit: false });
+  assert.equal(p.kim.poise, 13);
+  p.kim.poise = 3;
+  K.onStrikeResolved(engine, p, foe, { crit: true });
+  assert.equal(p.kim.poise, 0);
 });
 
 test("Poise ต้นเทิร์น +2 · ลบสกิลติดตัวแล้วไม่เพิ่ม", () => {
@@ -295,33 +317,37 @@ test("Poise ต้นเทิร์น +2 · ลบสกิลติดตั�
   assert.equal(p.kim.poise, 2);
 });
 
-test("ทุก 2 เทิร์น Poise −4–10 (ตลอดเกม ไม่ต้องเหลือศัตรูคนเดียว)", () => {
+test("ทุก 3 เทิร์น Poise −4–12 (ตลอดเกม ไม่ต้องเหลือศัตรูคนเดียว)", () => {
   const { p } = setup();
   assert.equal(K.lastStand(engine, p), false);
   p.kim.coinPending = false;
   p.kim.poise = 30;
-  Math.random = () => 0.99; // ลดมากสุด 10
+  Math.random = () => 0.99; // ลดมากสุด 12
   K.onRoundStartTick(engine, p); // ครั้งที่ 1: +2
-  assert.equal(p.kim.poise, 32);
-  K.onRoundStartTick(engine, p); // ครั้งที่ 2: +2 −10
+  K.onRoundStartTick(engine, p); // ครั้งที่ 2: +2
+  assert.equal(p.kim.poise, 34);
+  K.onRoundStartTick(engine, p); // ครั้งที่ 3: +2 −12
   assert.equal(p.kim.poise, 24);
   Math.random = () => 0; // ลดน้อยสุด 4
-  K.onRoundStartTick(engine, p); // ครั้งที่ 3: +2
-  K.onRoundStartTick(engine, p); // ครั้งที่ 4: +2 −4
-  assert.equal(p.kim.poise, 24);
-  p.kim.poise = 3;
+  K.onRoundStartTick(engine, p); // ครั้งที่ 4: +2
+  K.onRoundStartTick(engine, p); // ครั้งที่ 5: +2
+  K.onRoundStartTick(engine, p); // ครั้งที่ 6: +2 −4
+  assert.equal(p.kim.poise, 26);
+  p.kim.poise = 0;
+  p.kim.ticks = 2;
   Math.random = () => 0.99;
-  K.onRoundStartTick(engine, p);
   K.onRoundStartTick(engine, p); // ไม่ต่ำกว่า 0
   assert.equal(p.kim.poise, 0);
 });
 
-test("คริ 2% ต่อ Poise · Poise 50 = คริ 100%", () => {
+test("คริ 1.8% ต่อ Poise · Poise 50 = คริ 90%", () => {
   const { p } = setup();
   p.kim.poise = 10;
-  assert.equal(K.critPct(p), 20);
+  assert.equal(K.critPct(p), 18);
+  p.kim.poise = 7;
+  assert.equal(K.critPct(p), 12.6);
   p.kim.poise = 50;
-  assert.equal(K.critPct(p), 100);
+  assert.equal(K.critPct(p), 90);
 });
 
 test("ตารางทิ้งการ์ด: พื้นฐาน/ท่าไม้ตายทิ้ง · สกิลรองไม่ทิ้ง", () => {
