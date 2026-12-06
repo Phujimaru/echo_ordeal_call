@@ -179,3 +179,35 @@ test('ถุงเหรียญ: ต้นเทิร์นปรากฏ 2 
   Coins.spawnRound();
   assert.equal(match.coinBags.length, 0);
 });
+
+test('โทรเลข (ร้านยา 4): เปิดร้านไกลได้ = ล็อกการเดิน · เปิดดูไม่เสีย · ซื้อครั้งแรกใช้ 1 ใบ แล้วซื้อต่อได้ · เปิดใหม่ต้องใช้อีกใบ · ไม่มีโทรเลข = ซื้อไกลไม่ได้', () => {
+  Math.random = () => 0.99;
+  engine.maybeMoveShop();
+  const apoth = Shop.shopById('apoth'), forge = Shop.shopById('forge');
+  const tg = apoth.items.find((it) => it.type === 'telegraph');
+  assert.ok(tg); assert.equal(tg.price, 4);
+  // ยืนไกลจากทุกร้าน
+  const far = (s) => Math.abs(s.x - 0) + Math.abs(s.y - 0) > 1;
+  assert.ok(far(apoth) && far(forge));
+  const p = mk({ x: 0, y: 0 }, { gold: 30, inventory: [{ uid: 't1', type: 'telegraph' }, { uid: 't2', type: 'telegraph' }] });
+  actor(p);
+  const armor = apoth.items.find((it) => it.type === 'armor');
+  Shop.buyShopItem(p.id, apoth.id, armor.id);
+  assert.equal(p.gold, 30, 'ยังไม่เปิดผ่านโทรเลข = ซื้อไม่ได้');
+  Shop.viewShop(p.id, apoth.id);
+  assert.equal(match.action.locked, true, 'เปิดแล้วเดินไม่ได้');
+  assert.equal(p.inventory.filter((it) => it.type === 'telegraph').length, 2, 'เปิดดูไม่เสีย');
+  Shop.buyShopItem(p.id, apoth.id, armor.id);
+  assert.equal(p.inventory.filter((it) => it.type === 'telegraph').length, 1, 'ซื้อครั้งแรกใช้ 1 ใบ');
+  Shop.buyShopItem(p.id, apoth.id, armor.id);
+  assert.equal(p.inventory.filter((it) => it.type === 'armor').length, 2);
+  assert.equal(p.inventory.filter((it) => it.type === 'telegraph').length, 1, 'ซื้อต่อในการเปิดเดียวกันไม่เสียเพิ่ม');
+  const forgeItem = forge.items.find((it) => it.type === 'elemBomb');
+  Shop.buyShopItem(p.id, forge.id, forgeItem.id);
+  assert.ok(!p.inventory.some((it) => it.type === 'elemBomb'), 'ร้านที่ไม่ได้เปิดผ่านโทรเลข = ซื้อไม่ได้');
+  Shop.viewShop(p.id, forge.id);
+  Shop.buyShopItem(p.id, forge.id, forgeItem.id);
+  assert.ok(p.inventory.some((it) => it.type === 'elemBomb'));
+  assert.equal(p.inventory.filter((it) => it.type === 'telegraph').length, 0, 'เปิดใหม่ใช้อีกใบ');
+  assert.equal(engine.buildStateFor(p.id).action.telegraph.shopId, forge.id);
+});

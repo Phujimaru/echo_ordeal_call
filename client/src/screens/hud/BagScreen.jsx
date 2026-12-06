@@ -152,6 +152,17 @@ export default function BagScreen({ me, players, myTurn, bagSlots = 5, draw = nu
     } else if (type === "ophyPotion" && sel.potion === "warp") {
       // น้ำยาวาร์ปของ Ophy: ดื่ม = เลือกช่องว่างในระยะ 4 (Game.jsx pickReq "ophyWarp")
       actions = <button type="button" className="bag-btn primary" disabled={!myTurn || !onOphyWarp} onClick={() => { clickSound(); onOphyWarp(sel); }}>ดื่ม</button>;
+    } else if (type === "telegraph") {
+      // โทรเลข: เลือกร้านที่จะเปิด (ล็อกการเดินเหมือนเปิดร้านจริง · ซื้อครั้งแรก = ใช้ 1 ใบ)
+      actions = (
+        <div className="bag-tele">
+          {(shops || []).map((sh) => (
+            <button type="button" key={sh.id} className="bag-btn primary" disabled={!myTurn} onClick={() => { clickSound(); onShop && onShop(sh); }}>
+              <span aria-hidden="true">{SHOP_CREST[sh.kind] || "🏪"}</span> {sh.name}
+            </button>
+          ))}
+        </div>
+      );
     } else if (type === "phoenix") {
       actions = null; // ขนนกฟีนิกซ์: ทำงานเองตอนตาย (server/combat.js instantDeath)
     } else if (type === "ophyPotion") {
@@ -182,15 +193,7 @@ export default function BagScreen({ me, players, myTurn, bagSlots = 5, draw = nu
               <span className="bag-lat">Inventory</span>
             </div>
             <span className="bag-gold" title="เหรียญ"><i aria-hidden="true" /><b>{me?.gold ?? 0}</b></span>
-            {Array.isArray(shops) && shops.length > 0 && (
-              <span className="bag-shops">
-                {shops.map((sh) => (
-                  <button type="button" key={sh.id} className="bag-shop-btn" disabled={!tradeOk} onClick={() => { clickSound(); onShop && onShop(sh); }}>
-                    <span aria-hidden="true">{SHOP_CREST[sh.kind] || "🏪"}</span>{sh.name}
-                  </button>
-                ))}
-              </span>
-            )}
+            {/* ปุ่มร้านบนหัวกระเป๋าเอาออกแล้ว (ผู้ใช้ 2026-12-07: ซ้ำกับปุ่มในรายละเอียดโทรเลข) — เปิดร้านไกลผ่านโทรเลขเท่านั้น */}
             <button type="button" className="bag-x" aria-label="ปิด" onClick={() => { clickSound(); onClose(); }}>✕</button>
           </div>
 

@@ -15,7 +15,7 @@ const {
   BAG_SLOTS, BATTERY_MAX, BATTERY_REGEN, FORTUNE_MAX, GOLD_MAX, SHOP_ARMOR_AMOUNT, SHOP_ARMOR_PRICE, SHOP_BATTERY_PRICE,
   SHOP_CARD_COLOR_PRICE, SHOP_CARD_CUT_PRICE, SHOP_CLEANSE_PRICE, SHOP_FORTUNE_AMOUNT, SHOP_FORTUNE_PRICE, SHOP_INTERVAL_TURNS,
   SHOP_RESIST_PRICE, SHOP_RESIST_TURNS, SHOP_STOCK_MAX, SHOP_STOCK_MIN, SHOP_TORCH_PRICE, SHOP_GYSAHL_PRICE, SHOP_PILLAR_WARD_PRICE, SHOP_BARRICADE_PRICE, SHOP_EOS_REVIVE_PRICE, SHOP_O2_TANK_PRICE, SHOP_WHALE_BAIT_PRICE,
-  SHOP_LIFE_CRYSTAL_PRICE, SHOP_ARMOR_CRYSTAL_PRICE, SHOP_WIND_BOOTS_PRICE, WIND_BOOTS_MOV, SHOP_ELEM_BOMB_PRICE, ELEM_BOMB_SIZE, SHOP_HASTE_PRICE, SHOP_PHOENIX_PRICE,
+  SHOP_LIFE_CRYSTAL_PRICE, SHOP_ARMOR_CRYSTAL_PRICE, SHOP_WIND_BOOTS_PRICE, WIND_BOOTS_MOV, SHOP_ELEM_BOMB_PRICE, ELEM_BOMB_SIZE, SHOP_HASTE_PRICE, SHOP_PHOENIX_PRICE, SHOP_TELEGRAPH_PRICE,
 } = require("./constants");
 const Charms = require("./charms");
 const { BASIC_DEBUFF_CLEAR, SOFT_DEBUFF_STEP } = require("../characters/_universal_status");
@@ -57,7 +57,7 @@ const SHOP_NAMES = { apoth: "ร้านยาเจริญชัย", forge:
 // ปรับร้าน 2026-12-06 (ผู้ใช้): ร้านยา = ของใช้แล้วหมด (ยาเปลี่ยนสีการ์ดเลิกขาย · ยาเกราะ +2 · ยาเร่ง · รองเท้าวายุย้ายมา)
 //  โรงช่าง = เครื่องราง (สุ่ม Charms.CHARM_OFFER แบบต่อรอบ — stockShop) + วงจรพลังงาน + ระเบิดธาตุ · พ่อค้าเร่ = ผลึก + ขนนกฟีนิกซ์
 const SHOP_ITEMS = {
-  apoth: ["fortune", "cardCut", "armor", "cleanse", "resist", "haste", "windBoots"],
+  apoth: ["fortune", "cardCut", "armor", "cleanse", "resist", "haste", "windBoots", "telegraph"],
   forge: ["battery", "elemBomb"],
   cara: ["lifeCrystal", "armorCrystal", "phoenix"],
 };
@@ -80,6 +80,7 @@ function shopCatalog(kind) {
     { type: "armorCrystal", price: SHOP_ARMOR_CRYSTAL_PRICE },
     { type: "haste", price: SHOP_HASTE_PRICE },
     { type: "phoenix", price: SHOP_PHOENIX_PRICE },
+    { type: "telegraph", price: SHOP_TELEGRAPH_PRICE },
   ];
   return SHOP_ITEMS[kind] ? all.filter((it) => SHOP_ITEMS[kind].includes(it.type)) : all; // ไม่ระบุ = ทุกอย่าง
 }
@@ -103,6 +104,7 @@ function shopItemName(item) {
   if (item.type === "elemBomb") return "ระเบิดธาตุ";
   if (item.type === "haste") return "ยาเร่ง";
   if (item.type === "phoenix") return "ขนนกฟีนิกซ์";
+  if (item.type === "telegraph") return "โทรเลข";
   if (Charms.isCharm(item.type)) return Charms.CHARMS[item.type].name;
   if (item.type === "armor") return `ยาฟื้นเกราะ +${item.value}`;
   if (item.type === "kebread") return "ขนมปัง";
@@ -364,6 +366,8 @@ function bagSlotsOf(p) {
   if (Number.isFinite(n)) return n;
   return BAG_SLOTS;
 }
+// มีโทรเลขในกระเป๋า (ร้านยา — เปิดร้านจากระยะไกล)
+function hasTelegraph(p) { return !!p && (p.inventory || []).some((it) => it && it.type === "telegraph"); }
 function bagFull(p) {
   return (p.inventory || []).filter((it) => it.type !== "kebread").length >= bagSlotsOf(p);
 }
@@ -456,6 +460,16 @@ function viewShop(id, shopId) {
   if (!p || !p.alive || (p.summon && !p.summon.controlled)) return;
   if (!action.canAct(p)) return;
   if (remoteShop(p)) { if (!shopId || !shopById(shopId)) return; view.broadcastState(); return; } // ซื้อจากระยะไกล = ไม่ล็อกการเดิน
+  // โทรเลข (ร้านยา · ผู้ใช้ 2026-12-07): ไม่ได้ยืนติดร้าน + มีโทรเลขในกระเป๋า = เปิดร้านนั้นจากระยะไกล · ล็อกการเดินเหมือนเปิดร้านจริง
+  //  ไม่เสียโทรเลขตอนเปิดดู · ซื้อครั้งแรกของการเปิดครั้งนี้ = ใช้ 1 ใบ (buyShopItem) · เปิดใหม่ = นับใหม่
+  const far = shopId ? shopById(shopId) : null;
+  if (far && !nearShopOf(p, far) && hasTelegraph(p)) {
+    match.action.telegraph = { shopId: far.id, paid: false };
+    if (!match.action.locked) action.lockMove(p, "shop");
+    match.lastLog.push(`📨 ${p.name} ส่งโทรเลขถึง${SHOP_NAMES[far.kind] || "ร้านค้า"}`);
+    view.broadcastState();
+    return;
+  }
   if (match.action.locked) return;
   const sh = adjacentShop(p, shopId);
   if (!sh) return;
@@ -472,17 +486,31 @@ function buyShopItem(id, shopId, itemId, opts = {}) {
   if (asleep(p)) return; // หลับไหล: ซื้อของไม่ได้
   const sh = shopId ? shopById(shopId) : shopsList().find((s) => (s.items || []).some((it) => it.id === itemId));
   const remote = remoteShop(p);
-  if (!sh || (!remote && !nearShopOf(p, sh))) return; // ต้องยืนติดร้าน (ระยะ 1 จากขอบร้าน) — GRID_PLAN §8.1 · Gate of Babylon ซื้อจากไหนก็ได้
+  // โทรเลข: เปิดร้านนี้ผ่านโทรเลขในตานี้ (viewShop) · ยังไม่จ่าย = ต้องมีโทรเลขเหลือ
+  const tg = sh && !remote && !nearShopOf(p, sh) && match.action && match.action.telegraph && match.action.telegraph.shopId === sh.id ? match.action.telegraph : null;
+  const tgPay = !!tg && !tg.paid;
+  if (tgPay && !hasTelegraph(p)) return;
+  if (!sh || (!remote && !tg && !nearShopOf(p, sh))) return; // ต้องยืนติดร้าน (ระยะ 1 จากขอบร้าน) — GRID_PLAN §8.1 · Gate of Babylon ซื้อจากไหนก็ได้ · โทรเลข
   const item = (sh.items || []).find((it) => it.id === itemId);
   if (!item || item.sold) return;
   const charm = Charms.isCharm(item.type);
-  if (!charm && bagFull(p)) return; // กระเป๋าเต็ม (เครื่องรางไม่เข้ากระเป๋า)
+  // กระเป๋าเต็ม (เครื่องรางไม่เข้ากระเป๋า) · จ่ายโทรเลขครั้งนี้ = ช่องว่างเพิ่ม 1
+  if (!charm && (p.inventory || []).filter((it) => it.type !== "kebread").length - (tgPay ? 1 : 0) >= bagSlotsOf(p)) return;
   if ((p.gold || 0) < item.price) return;
+  // ผ่านทุกด่านแล้ว (ด่านหลังจากนี้ = ของเฉพาะโหมด/เครื่องรางซ้ำ — ตรวจก่อนจ่ายด้านล่าง)
+  const payTelegraph = () => {
+    if (!tgPay) return;
+    const i = (p.inventory || []).findIndex((it) => it && it.type === "telegraph");
+    if (i >= 0) p.inventory.splice(i, 1);
+    tg.paid = true;
+    match.lastLog.push(`📨 ${p.name} ใช้โทรเลข 1 ใบ`);
+  };
   // เครื่องราง: สวมทันที · แบบซ้ำ = ไม่ได้ · ช่องเต็ม = ต้องเลือกอันที่จะทิ้ง (opts.replaceUid)
   if (charm) {
     if (p.summon) return;
     const got = Charms.equip(p, item.type, opts.replaceUid);
     if (!got) return;
+    payTelegraph();
     item.bought = (item.bought || 0) + 1;
     item.soldTo = p.id;
     refreshShopForJourney();
@@ -497,6 +525,7 @@ function buyShopItem(id, shopId, itemId, opts = {}) {
   if ((item.type === "gysahl" || item.type === "pillarWard" || item.type === "barricade") && !require("./fodlan/stage6").gysahlOnSale()) return; // ผักกิซาล / เกราะเสา: ขายเฉพาะ Eos
   if (item.type === "eosRevive" && !require("./fodlan/stage6").reviveOnSale()) return; // ขนนกคืนชีพ: เฉพาะ Lament
   if ((item.type === "o2Tank" || item.type === "whaleBait") && !require("./fodlan").isNautilus()) return; // ถังออกซิเจนสำรอง / เหยื่อล่อ: เฉพาะ Nautilus
+  payTelegraph();
   item.bought = (item.bought || 0) + 1; // ช่องละหลายชิ้น (refreshShopForJourney คิด stock/sold ใหม่)
   item.soldTo = p.id;
   refreshShopForJourney();
@@ -742,4 +771,4 @@ function cleansableOf(p) {
   if (!p || !p.statuses) return [];
   return BASIC_DEBUFF_CLEAR.concat(SOFT_DEBUFF_STEP).filter((k) => (p.statuses[k] || 0) > 0);
 }
-Object.assign(module.exports, { basePriceOf, BOUND_ITEMS, SHOP_NAMES, SHOP_ITEMS, SHOP_DIMS, MERCHANT_PCT, MERCHANT_TURNS, tilesOfShop, throwElemBomb });
+Object.assign(module.exports, { hasTelegraph, basePriceOf, BOUND_ITEMS, SHOP_NAMES, SHOP_ITEMS, SHOP_DIMS, MERCHANT_PCT, MERCHANT_TURNS, tilesOfShop, throwElemBomb });

@@ -247,7 +247,11 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
   const bagFull = (me?.inventory || []).filter((it) => it && it.type !== "kebread").length >= (me?.bagSlots || state.bagSlots || 5);
   const openShop = shopId ? shopList.find((sh) => sh.id === shopId) || null : null; // ข้อมูลสดของร้านที่เปิดอยู่ (ร้านหายไป = ปิดเอง)
   // me.remoteShop (ฮุค remoteShop — จุดเสียบกลาง): ซื้อจากร้านไหนก็ได้บนแผนที่ ไม่ต้องยืนติด
-  const shopBlock = !myTurn || canto ? "ไม่ใช่ตาของคุณ" : !openShop || (!nearShops.includes(openShop) && !me?.remoteShop) ? "ต้องอยู่ติดร้าน" : bagFull ? "กระเป๋าเต็ม" : null;
+  // โทรเลข (ร้านยา · server/shop.js): มีในกระเป๋า = เปิดร้านไหนก็ได้จากกระเป๋า · ร้านที่เปิดผ่านโทรเลขในตานี้ (state.action.telegraph) ซื้อได้ · จ่ายแล้วซื้อต่อได้
+  const hasTelegraph = (me?.inventory || []).some((it) => it && it.type === "telegraph");
+  const tg = state.action?.telegraph || null;
+  const viaTelegraph = !!openShop && !!tg && tg.shopId === openShop.id && (tg.paid || hasTelegraph);
+  const shopBlock = !myTurn || canto ? "ไม่ใช่ตาของคุณ" : !openShop || (!nearShops.includes(openShop) && !me?.remoteShop && !viaTelegraph) ? "ต้องอยู่ติดร้าน" : bagFull && !(viaTelegraph && !tg.paid) ? "กระเป๋าเต็ม" : null;
   const viewShop = (sh) => { if (!sh) return; clickSound(); socket.emit("viewShop", { shopId: sh.id }); setShopId(sh.id); };
   // ป้ายระยะบนปุ่มสกิล (GRID_PLAN §7.2)
   //  target รูปเฉพาะ (area.cells — ไม่มี range) = ไม่มีป้ายระยะ
@@ -876,7 +880,7 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
           bagOpen={bagOpen} onCloseBag={() => setBagOpen(false)} players={state.players} gameState={state.gameState} roundNumber={state.roundNumber}
           myTurn={myTurn} bagSlots={me?.bagSlots || state.bagSlots}
           skillConfirm={skillConfirm} onConfirmSkill={confirmSkillUse} onCancelSkill={cancelSkillConfirm}
-          remoteShops={me?.remoteShop ? shopList : null} onRemoteShop={(sh) => { setBagOpen(false); viewShop(sh); }}
+          remoteShops={me?.remoteShop || hasTelegraph ? shopList : null} onRemoteShop={(sh) => { setBagOpen(false); viewShop(sh); }}
         />
       </div>
     );
@@ -1173,7 +1177,7 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
         bagOpen={bagOpen} onCloseBag={() => setBagOpen(false)} players={state.players} gameState={state.gameState} roundNumber={state.roundNumber}
         myTurn={myTurn && !canto && !me?.summon} bagSlots={me?.bagSlots || state.bagSlots} newBag={!!state.board} drawBag={drawBag} onDrawUse={useDrawFromBag}
         skillConfirm={skillConfirm} onConfirmSkill={confirmSkillUse} onCancelSkill={cancelSkillConfirm}
-        remoteShops={me?.remoteShop ? shopList : null} onRemoteShop={(sh) => { setBagOpen(false); viewShop(sh); }}
+        remoteShops={me?.remoteShop || hasTelegraph ? shopList : null} onRemoteShop={(sh) => { setBagOpen(false); viewShop(sh); }}
         onBomb={(it, el) => { setBagOpen(false); setPickReq({ kind: "bomb", uid: it.uid, el }); }}
         onOphyWarp={(it) => { setBagOpen(false); setPickReq({ kind: "ophyWarp", uid: it.uid }); }}
       />

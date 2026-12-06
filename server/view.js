@@ -218,6 +218,7 @@ function buildStateInner(viewerId) {
       from: match.action.from, moved: match.action.moved, locked: match.action.locked, path: match.action.path || null,
       canto: !!match.action.canto, // เดินต่อหลังจบตา (เอมิลิโกะ): ได้แค่เดิน/ย้อน/รอ
       noStrike: !!match.action.noStrike, // ตีปกติไม่ได้ในตานี้ (กินขนมปัง — action.lockStrike)
+      telegraph: match.action.telegraph ? { ...match.action.telegraph } : null, // ร้านที่เปิดผ่านโทรเลขในตานี้ { shopId, paid } (server/shop.js)
       // เดินต่อ/เดินใหม่จากจุดเริ่มตา: เส้นทางที่เดินมา (ลูกศรคีย์บอร์ด) + แผนที่ตอนเริ่มตา (ถอดน้ำแข็ง/ของพังจากการเดินตานี้)
       trail: match.action.trail || null, walkUndo: action.walkUndoPatch(),
     } : null,

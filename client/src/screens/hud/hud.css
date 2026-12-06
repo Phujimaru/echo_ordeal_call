@@ -1467,3 +1467,5 @@ button:disabled .hk, button[data-usable="false"] .hk { opacity: .45; }
 .bag-btn.primary { color: #fff; background: linear-gradient(90deg, #3d8bd9, #7b4bb6); box-shadow: 0 14px 28px -14px #5a62c8; }
 .bag-btn.ghost { background: transparent; color: #5b7aa6; box-shadow: inset 0 0 0 1px rgba(61,139,217,.3); }
 .bag-cl { border-radius: 999px; clip-path: none; }
+.bag-tele { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.bag-tele .bag-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }

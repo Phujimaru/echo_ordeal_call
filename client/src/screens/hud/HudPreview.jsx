@@ -150,7 +150,8 @@ export default function HudPreview() {
           {/* ?hud=1&bagprev=1 = กระเป๋าแบบใหม่ (เครื่องราง | ช่องของ | รายละเอียด) · bagprev=2 = เครื่องรางว่าง */}
           {q.get("bagprev") != null && <BagScreen myTurn players={[]} bagSlots={5} onClose={() => {}} me={{ id: "me", gold: 23, whistle: { cd: 0, chance: 20 }, maxSkill: 8, skillPoints: 3,
             charms: q.get("bagprev") === "2" ? [] : [{ uid: "c1", type: "charmSoul" }, { uid: "c2", type: "charmSwift" }],
-            inventory: [{ uid: "i1", type: "haste" }, { uid: "i2", type: "armor", value: 2 }, { uid: "i3", type: "phoenix" }, { uid: "i4", type: "battery", charge: 3 }] }} />}
+            inventory: [{ uid: "i1", type: "haste" }, { uid: "i2", type: "armor", value: 2 }, { uid: "i3", type: "phoenix" }, { uid: "i4", type: "battery", charge: 3 }, { uid: "i5", type: "telegraph" }] }}
+            shops={[{ id: "apoth", kind: "apoth", name: "ร้านยาเจริญชัย" }, { id: "forge", kind: "forge", name: "โรงช่างลุงเริง" }]} onShop={() => {}} />}
           {/* ?hud=1&forgeshop=1 = โรงช่างที่มีเครื่องราง (server/charms.js) · สวมครบ 2 ช่องแล้ว → ซื้อ = เลือกอันที่แทน */}
           {q.get("forgeshop") != null && <ShopScreen me={{ gold: 30, inventory: [], charms: [{ uid: "c1", type: "charmTravel" }, { uid: "c2", type: "charmLuck" }] }} onClose={() => {}} shop={{ id: "forge", kind: "forge", turnsLeft: 4, items: [
             ["charmHunter", 8], ["charmFeather", 6], ["charmTravel", 8], ["battery", 15], ["elemBomb", 5],
