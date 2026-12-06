@@ -107,7 +107,7 @@ const ROSTER = [
   { id: "p1", name: "ฟ้าใส", char: "oberon_summer", position: 2, pos: { x: 9, y: 7 }, hp: 6, armor: 1, sp: 3, gold: 6, team: "B",
     cards: [{ value: 10, color: "green" }, { value: 9, color: "yellow" }], score: 19, statuses: { burn: 1, elWater: 2 }, statusAmt: {} }, // คราบน้ำ (ระบบธาตุ — ดูเอฟเฟกต์บนหมาก)
   { id: "p2", name: "ต้นกล้า", char: "muimi", position: 3, pos: { x: 3, y: 4 }, hp: 7, armor: 3, sp: 2, gold: 4, team: "A",
-    cards: [{ value: 6, color: "yellow" }, { value: 8, color: "red" }], score: 14, statuses: {}, statusAmt: {} },
+    cards: [{ value: 6, color: "yellow" }, { value: 8, color: "red" }], score: 14, statuses: { elIce: 2 }, statusAmt: {} }, // คราบน้ำแข็งบนตัวที่เป็นภาพตัวเต็ม (ป้ายคราบธาตุมุมขวาบนของภาพ)
   { id: "p3", name: "มิวมิว", char: "oberon_summer", position: 4, pos: { x: 12, y: 9 }, hp: 3, armor: 0, sp: 7, gold: 12, team: "B",
     cards: [{ value: 10, color: "blue" }, { value: 3, color: "green" }, { value: 8, color: "blue" }], score: 21, statuses: { poison: 2, elFire: 2 }, statusAmt: {} }, // คราบไฟ
   { id: "p4", name: "บอส", char: "muimi", position: 5, pos: { x: 10, y: 4 }, hp: 4, armor: 2, sp: 1, gold: 2, team: "C",
@@ -345,6 +345,7 @@ function playerPublic(r, o) {
     inventory: mine ? clone(MY_BAG) : null,
     // ?acts=N = ปุ่มพิเศษ N อัน (ดูการจัดวางปุ่มคำสั่ง)
     actions: mine && typeof location !== "undefined" && Number(new URLSearchParams(location.search).get("acts")) > 0 ? [["fd:mount", "🐤", "ขี่"], ["fd:seize", "🔷", "ยึด"], ["fd:lights", "💡", "สาดไฟ (อีก 3)"], ["fd:fix", "🔧", "ซ่อมรถ"], ["fd:supply", "📦", "ขนของ"]].slice(0, Number(new URLSearchParams(location.search).get("acts"))).map(([key, icon, name]) => ({ key, icon, name })) : undefined,
+    muimi: r.char === "muimi" ? { standee: "/characters/muimi/muimi.webp" } : undefined, // ภาพตัวเต็มแทนหมาก (ตรงกับเกมจริง)
     muimiEmergencyUses: r.char === "muimi" ? 2 : undefined,
     muimiEmergencyMax: r.char === "muimi" ? 2 : undefined,
     muimiEmergencyUsed: r.char === "muimi" ? false : undefined,

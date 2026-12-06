@@ -352,7 +352,11 @@ function drawUnit(g, u, now, boxes) {
   if (u.gyro) gyroUnitFront(g, u, now, wx, wy, bx, hy, hexR);
   // ชุ่มน้ำมัน (หยดอำพันไหล) / ติดตาข่าย (ลวดรัดตัว) — ใครก็ติดได้
   if (u.dstat) diegoUnitFront(g, u, now, wx, wy, bx, hy, hexR);
-  if (u.elem && !tb) elemUnitFront(g, u, bx, hy, hexR); // ป้ายไอคอนคราบธาตุมุมขวาบนของหมาก
+  // ป้ายไอคอนคราบธาตุมุมขวาบนของหมาก · ภาพตัวเต็มแทนหมาก (tb) = มุมขวาบนของภาพ (เดิมข้ามไป — ป้ายหายกับตัวที่ใช้ภาพตัวเต็ม · ผู้ใช้แจ้ง 2026-12-07)
+  if (u.elem) {
+    if (!tb) elemUnitFront(g, u, bx, hy, hexR);
+    else if (Number.isFinite(tb.top) && Number.isFinite(tb.cx)) elemUnitFront(g, u, Math.min(Number.isFinite(tb.right) ? tb.right : tb.cx + hexR, tb.cx + hexR * 1.2) - hexR * 0.78, tb.top + hexR * 1.1, hexR);
+  }
   if (u.giorno) gioUnitFront(g, u, now, wx, wy); // เปลวทอง Requiem ครึ่งหน้า · ธนูปักตัว (รอผลธนู)
   if (u.ophy) ophyUnitFront(g, u, now, bx, hy, hexR); // Ophy: ยา 4 ขวดถัดไปเหนือหัว · Lock in · calculated (ophyFx.js)
   if (u.naru && !tb) naruUnitFront(g, u, now, bx, hy, hexR); // นารุโฮโดะ (naruhodoFx.js): แว่นขยาย (กำลังถูกสืบสวน — เห็นเฉพาะคนสืบ) · มือชี้แดง (ถูกคัดค้าน)
