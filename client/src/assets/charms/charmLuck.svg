@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<defs><linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4b8"/><stop offset=".45" stop-color="#e8b34a"/><stop offset="1" stop-color="#94601a"/></linearGradient><radialGradient id="bd" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#ffe58a"/><stop offset="1" stop-color="#a8701a"/></radialGradient><radialGradient id="gl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient></defs>
+<circle cx="64" cy="12" r="8" fill="none" stroke="url(#gd)" stroke-width="4"/>
+<rect x="57" y="18" width="14" height="14" rx="3" fill="url(#gd)" stroke="#7a4a10" stroke-width="1"/>
+<g fill="#000" opacity=".22" transform="translate(2 4)"><circle cx="64" cy="72" r="40"/></g>
+<g fill="url(#bd)" stroke="url(#gd)" stroke-width="6" stroke-linejoin="round"><circle cx="64" cy="72" r="40"/></g>
+<g fill="none" stroke="#fff6d0" stroke-width="1.5" opacity=".6" transform="translate(64 72) scale(.86) translate(-64 -72)"><circle cx="64" cy="72" r="40"/></g>
+<g>
+    <circle cx="64" cy="72" r="26" fill="url(#gd)" stroke="#7a4a10" stroke-width="2"/>
+    <circle cx="64" cy="72" r="20" fill="none" stroke="#fff3b0" stroke-width="1.5" opacity=".8"/>
+    <circle cx="64" cy="63" r="8" fill="#3fb065" stroke="#1f6a3a" stroke-width="1.5"/><circle cx="73" cy="72" r="8" fill="#3fb065" stroke="#1f6a3a" stroke-width="1.5"/><circle cx="64" cy="81" r="8" fill="#3fb065" stroke="#1f6a3a" stroke-width="1.5"/><circle cx="55" cy="72" r="8" fill="#3fb065" stroke="#1f6a3a" stroke-width="1.5"/>
+    <path d="M64 72 Q70 84 68 92" fill="none" stroke="#1f6a3a" stroke-width="2.5" stroke-linecap="round"/></g>
+<ellipse cx="50" cy="48" rx="16" ry="8" fill="url(#gl)" transform="rotate(-25 50 48)"/>
+</svg>

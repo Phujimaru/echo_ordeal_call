@@ -246,3 +246,4 @@
 .shs-swap-it .shs-it { font-size: 46px; }
 .shs-swap-it b { font: 700 22px/1.2 Kanit; color: var(--ink, #1c2a44); }
 .shs-swap-it small { font: 500 18px/1.2 Kanit; color: var(--mute); }
+.shs-charm-img { transform: scale(1.3); transform-origin: 50% 60%; }

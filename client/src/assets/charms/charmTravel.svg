@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<defs><linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4b8"/><stop offset=".45" stop-color="#e8b34a"/><stop offset="1" stop-color="#94601a"/></linearGradient><radialGradient id="bd" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#5fd0e6"/><stop offset="1" stop-color="#0b4d66"/></radialGradient><radialGradient id="gl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient></defs>
+<circle cx="64" cy="12" r="8" fill="none" stroke="url(#gd)" stroke-width="4"/>
+<rect x="57" y="18" width="14" height="14" rx="3" fill="url(#gd)" stroke="#7a4a10" stroke-width="1"/>
+<g fill="#000" opacity=".22" transform="translate(2 4)"><circle cx="64" cy="72" r="40"/></g>
+<g fill="url(#bd)" stroke="url(#gd)" stroke-width="6" stroke-linejoin="round"><circle cx="64" cy="72" r="40"/></g>
+<g fill="none" stroke="#fff6d0" stroke-width="1.5" opacity=".6" transform="translate(64 72) scale(.86) translate(-64 -72)"><circle cx="64" cy="72" r="40"/></g>
+<g>
+    <circle cx="64" cy="72" r="24" fill="none" stroke="#fff8e6" stroke-width="2.5" opacity=".7"/>
+    <polygon points="64,44 70,72 64,100 58,72" fill="#fff8e6"/>
+    <polygon points="64,44 70,72 58,72" fill="#ff5a5a"/>
+    <polygon points="36,72 64,66 92,72 64,78" fill="#fff8e6" opacity=".85"/>
+    <circle cx="64" cy="72" r="4" fill="url(#gd)" stroke="#5a3a10" stroke-width="1"/></g>
+<ellipse cx="50" cy="48" rx="16" ry="8" fill="url(#gl)" transform="rotate(-25 50 48)"/>
+</svg>

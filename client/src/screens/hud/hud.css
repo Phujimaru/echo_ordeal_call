@@ -1397,6 +1397,6 @@ button:disabled .hk, button[data-usable="false"] .hk { opacity: .45; }
 .bag-charms { display: flex; gap: 10px; margin-left: 22px; align-items: center; }
 .bag-charm { display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 8px; align-items: center; padding: 6px 14px 6px 8px; border-radius: 999px; background: radial-gradient(circle at 20% 30%, #fff, #f1e6ff); box-shadow: inset 0 0 0 2px rgba(155,79,150,.5); }
 .bag-charm.empty { width: 44px; height: 44px; padding: 0; background: rgba(255,255,255,.35); box-shadow: inset 0 0 0 2px rgba(155,79,150,.25); }
-.bag-charm-img { grid-row: 1 / 3; font-size: 26px; line-height: 1; }
+.bag-charm-img { grid-row: 1 / 3; font-size: 26px; line-height: 1; width: 34px; height: 34px; object-fit: contain; }
 .bag-charm b { font: 600 14px/1.2 Kanit, sans-serif; color: #3a2a55; }
 .bag-charm small { font: 400 12px/1.2 Kanit, sans-serif; color: #7a6a95; }

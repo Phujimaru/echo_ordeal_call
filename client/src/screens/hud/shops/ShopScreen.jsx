@@ -39,7 +39,7 @@ function useStageK() {
 }
 
 function Ico({ info, className = "" }) {
-  if (info.img) return <img className={`${className} shs-img`} src={info.img} alt="" draggable={false} />;
+  if (info.img) return <img className={`${className} shs-img${info.charm ? " shs-charm-img" : ""}`} src={info.img} alt="" draggable={false} />; // เครื่องราง: ภาพมีห่วงห้อย = ขยายให้ตัวจี้เท่าไอคอนอื่น
   return <span className={className}>{info.icon}</span>;
 }
 const Coin = ({ s }) => <span className={s ? "shs-coin s" : "shs-coin"} />;
