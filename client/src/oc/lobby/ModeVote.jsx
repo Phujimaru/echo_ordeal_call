@@ -68,33 +68,46 @@ const modeTitle = (m) => MODE_TITLES[m] || m;
 
 const DICE = <svg className="ocl-jr-dice" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" /><circle cx="9" cy="9" r="1.4" /><circle cx="15" cy="15" r="1.4" /><circle cx="15" cy="9" r="1.4" /><circle cx="9" cy="15" r="1.4" /><circle cx="12" cy="12" r="1.4" /></svg>;
 
-// เส้นทางแบบ "จุดเริ่มต้นเสมอ → สุ่มจากที่เหลือทุก T เทิร์น" (Origin / Fodlan) — การ์ดจุดเริ่ม + แถบสุ่ม + ตารางสีประจำพื้นที่
-function JourneyPool({ list, name = (a) => a.short || a.name, cols = 3 }) {
-  const [first, ...rest] = list;
+// เส้นทางของ Origin (ออกแบบใหม่ 2026-12-06): จุดเริ่มต้น (ภูมิภาค I · เทิร์น 1–T) → สุ่มทุก T เทิร์นจากทุกภูมิภาค
+//  แบ่งกลุ่มตามที่มา Origin / Fodlan / Nautilus เป็นชิปมน (เลข + ชื่อสั้น) — ไม่มีคำอธิบาย
+const REGION_GROUPS = [
+  { key: "origin", name: "Origin", ids: [1, 2, 3, 4, 5, 6, 7] },
+  { key: "fodlan", name: "Fodlan", ids: [40, 41, 42, 43, 44] },
+  { key: "nautilus", name: "Nautilus", ids: [46, 47, 48, 49, 51] },
+];
+function RegionPool() {
+  const byId = new Map(ALL_AREAS.map((a) => [a.id, a]));
+  const first = byId.get(1);
   return (
-    <div className="ocl-journey">
-      <div className="ocl-jr-start" style={{ "--c": first.color }}>
-        <span className="ocl-jr-badge oc-latin">{first.numeral}</span>
-        <b>{name(first)}</b>
-        <span className="ocl-jr-turns">{turnRange(0)}</span>
+    <div className="ocl-rp">
+      <div className="ocl-rp-route">
+        <span className="ocl-rp-start" style={{ "--c": first.color }}>
+          <i className="oc-latin">{first.numeral}</i>
+          <b>{first.short}</b>
+          <small>เทิร์น 1–{T}</small>
+        </span>
+        <span className="ocl-rp-arrow" aria-hidden="true" />
+        <span className="ocl-rp-every">{DICE}<b>ทุก {T} เทิร์น</b></span>
       </div>
-      <div className="ocl-jr-split" aria-hidden="true">
-        {DICE}
-        <span>สุ่ม</span>
-        <span className="ocl-jr-every">ทุก {T} เทิร์น</span>
-      </div>
-      <ul className="ocl-jr-grid" style={{ "--cols": cols }}>
-        {rest.map((a) => (
-          <li key={a.id} className="ocl-jr-tile" style={{ "--c": a.color, "--g": a.glow }}>
-            <span className="ocl-jr-badge oc-latin">{a.numeral}</span>
-            <span className="ocl-jr-name">{name(a)}</span>
-          </li>
-        ))}
-      </ul>
+      {REGION_GROUPS.map((g) => (
+        <div key={g.key} className="ocl-rp-group" data-g={g.key}>
+          <span className="ocl-rp-gname oc-latin">{g.name}</span>
+          <ul className="ocl-rp-chips">
+            {g.ids.map((id) => byId.get(id)).filter(Boolean).map((a) => (
+              <li key={a.id} style={{ "--c": a.color }}>
+                <i className="oc-latin">{a.numeral}</i>
+                <span>{a.short}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </div>
   );
 }
-const turnRange = (i) => (i === 0 ? `เทิร์น 1–${T}` : "สุ่ม");
+const TEAM_SIZE = { ffa: 1, duo: 2, trio: 3 };
+const PERSON = <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" /></svg>;
+
 const worldOf = (o) => o.world || "earth";
 
 function useOptions(state, world) {
@@ -462,9 +475,16 @@ export default function ModeVote({ state, core, interceptRef, focus, onFocus, wo
       <div className={`ocl-vote-side${focus ? " open" : ""}`} aria-hidden={!focus}>
         {panelOpt && (
           <OcPanel className="ocl-votepanel" data-mode={panelOpt.mode}>
+            {/* หัวแผง (ออกแบบใหม่ 2026-12-06): ไอคอนโหมด · ชื่อโหมด · ขนาดทีมเป็นไอคอนคน · ชื่อสนาม */}
             <div className="ocl-vp-head">
-              <h2 className="oc-h2">{modeTitle(panelOpt.mode)}</h2>
-              <span className="oc-muted">{MODE_SUBTITLES[panelOpt.mode]}</span>
+              <span className="ocl-vp-ico" aria-hidden="true">{MODE_ICONS[panelOpt.mode]}</span>
+              <div className="ocl-vp-ttl">
+                <h2 className="oc-h2">{modeTitle(panelOpt.mode)}</h2>
+                <span className="ocl-vp-size" aria-label={MODE_SUBTITLES[panelOpt.mode]}>
+                  {panelOpt.mode === "eos" ? <b className="oc-latin">PVE</b> : Array.from({ length: TEAM_SIZE[panelOpt.mode] || 1 }, (_, i) => <i key={i}>{PERSON}</i>)}
+                </span>
+              </div>
+              <span className="ocl-vp-world oc-latin">{VOTE_WORLD_TITLES[serverWorld(world)] || WORLD_TITLES[world]}</span>
             </div>
 
             {world === "eos" ? (
@@ -497,9 +517,8 @@ export default function ModeVote({ state, core, interceptRef, focus, onFocus, wo
               </>
             ) : world === "origin" ? (
               <section className="ocl-sec">
-                <div className="ocl-seclabel">เส้นทาง</div>
                 {/* ภูมิภาค I เสมอ → จากนั้นสุ่มจากทุกภูมิภาค (รวมด่าน Fodlan/Nautilus — 2026-12-06) ทุก T เทิร์น (ผู้ใช้สั่งเปลี่ยนจากรายการ 2026-11-09) */}
-                <JourneyPool list={ALL_AREAS} cols={4} />
+                <RegionPool />
               </section>
             ) : null}
 
@@ -513,13 +532,10 @@ export default function ModeVote({ state, core, interceptRef, focus, onFocus, wo
               </div>
               <ul className="ocl-tally">
                 {[...state.players].sort((a, b) => a.position - b.position).map((p) => {
-                  const img = p.character?.img || p.img;
+                  // ห้ามเห็นตัวละครกันในหน้าโหวต (ผู้ใช้ 2026-12-06 — server ไม่ส่งภาพของคนอื่นแล้วด้วย): วงสีที่นั่ง + เลขที่นั่ง
                   return (
                     <li key={p.id} className={p.modeVote ? "voted" : ""} style={{ "--pc": p.color }}>
-                      <span className="ocl-tl-av">
-                        {img ? <img src={img} alt="" draggable="false" onError={(e) => { e.currentTarget.style.display = "none"; }} /> : null}
-                        <b>{(p.name || "?").slice(0, 1)}</b>
-                      </span>
+                      <span className="ocl-tl-av"><b className="oc-latin">{p.position}</b></span>
                       <span className="nm">{p.name}</span>
                       {p.id === state.youId && <span className="ocl-tl-you">คุณ</span>}
                       {p.modeVote ? (

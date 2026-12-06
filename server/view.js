@@ -468,8 +468,14 @@ function buildStateInner(viewerId) {
       const held = TimeStop.frozenView(p);
       if (held && !blackout) Object.assign(out, { hp: held.hp, armor: held.armor, shield: held.shield, tempHp: held.tempHp, statuses: show ? { ...held.statuses } : publicStatuses({ ...p, statuses: held.statuses }), statusAmt: held.statusAmt });
       return secret ? unseenPub(out, p) : out;
-    }).map((o) => (masked && Duo.sideKey(match.players[o.id]) !== viewerId ? maskPub(o) : o)),
+    }).map((o) => (masked && Duo.sideKey(match.players[o.id]) !== viewerId ? maskPub(o) : o))
+      // หน้าโหวตสนาม/โหมด (TEAM_MODE): ห้ามเห็นตัวละครของคนอื่น (ผู้ใช้สั่ง 2026-12-06) — ส่งแค่ชื่อ/สีที่นั่ง
+      .map((o) => (match.gameState === "TEAM_MODE" && Duo.sideKey(match.players[o.id]) !== viewerId ? pregameHide(o) : o)),
   };
+}
+// หน้าโหวต: ตัวละครของคนอื่นเป็นความลับ (ภาพ/ชื่อ/สกิลไม่ส่ง)
+function pregameHide(o) {
+  return { ...o, img: null, avatar: null, character: { name: "", img: null, cover: null } };
 }
 // "มืดบอด": หมากของคนอื่นเหลือแค่ตำแหน่ง — สีขาว ไม่มีชื่อ/ภาพ/ตัวเลข
 function maskPub(o) {
