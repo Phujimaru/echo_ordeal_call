@@ -148,3 +148,8 @@
 :root[data-hud="p5"] .bs-tile-tags span { border-radius: 0; background: var(--p5-ink); color: #fff; font-weight: 600; }
 :root[data-hud="p5"][data-ui="dark"] .bs-tile-tags span { background: var(--p5-sky); color: var(--p5-ink); }
 @keyframes p5TileIn { from { opacity: 0; translate: -14px 0; } }
+
+/* ชื่อภูมิภาค/บรรทัดรองไม่โดนตัดหัวท้าย (ผู้ใช้แจ้ง 2026-12-07): สระบน-ล่าง/วรรณยุกต์ + ขอบตัวหนังสือ 5px ล้นกล่อง overflow:hidden ที่สูงแค่ 1.2 บรรทัด */
+:root[data-hud="p5"] .hud-top .hud-top-name { overflow: visible; max-width: none; line-height: 1.55; }
+:root[data-hud="p5"] .hud-top .hud-top-sub { line-height: 1.55; }
+:root[data-hud="p5"] .hud-top .hud-top-region { padding-bottom: 8px; }
