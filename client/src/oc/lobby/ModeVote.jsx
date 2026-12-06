@@ -10,7 +10,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { socket } from "../../socket";
 import { clickSound, uiSound } from "../../audio";
 import { dirFromLonLat, regionDir, COLORS } from "../../globe/globeCore";
-import { ALL_AREAS, JOURNEY_AREAS, JOURNEY_TURNS_PER_AREA as T } from "../../journey/areas";
+import { ALL_AREAS, JOURNEY_AREAS } from "../../journey/areas";
 import { FODLAN_GEO } from "../../fodlan/stages";
 import { EOS_GEO } from "../../eos/eosMeta";
 import { NAUTILUS_GEO, NAUTILUS_COLOR } from "../../nautilus/nautilusMeta";
@@ -66,10 +66,9 @@ const EARTH_SUBS = new Set(["eos"]); // สนามย่อยบนโลก�
 
 const modeTitle = (m) => MODE_TITLES[m] || m;
 
-const DICE = <svg className="ocl-jr-dice" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" /><circle cx="9" cy="9" r="1.4" /><circle cx="15" cy="15" r="1.4" /><circle cx="15" cy="9" r="1.4" /><circle cx="9" cy="15" r="1.4" /><circle cx="12" cy="12" r="1.4" /></svg>;
 
-// เส้นทางของ Origin (ออกแบบใหม่ 2026-12-06): จุดเริ่มต้น (ภูมิภาค I · เทิร์น 1–T) → สุ่มทุก T เทิร์นจากทุกภูมิภาค
-//  แบ่งกลุ่มตามที่มา Origin / Fodlan / Nautilus เป็นชิปมน (เลข + ชื่อสั้น) — ไม่มีคำอธิบาย
+// ภูมิภาคของ Origin (ออกแบบใหม่รอบ 2 — ผู้ใช้ 2026-12-06 "รก" · ถอดแถวจุดเริ่มต้น/ทุก 6 เทิร์น):
+//  3 แถว Origin / Fodlan / Nautilus · แต่ละภูมิภาคเป็นวงเลขสีเดียว · ชื่อขึ้นตอนชี้
 const REGION_GROUPS = [
   { key: "origin", name: "Origin", ids: [1, 2, 3, 4, 5, 6, 7] },
   { key: "fodlan", name: "Fodlan", ids: [40, 41, 42, 43, 44] },
@@ -77,26 +76,15 @@ const REGION_GROUPS = [
 ];
 function RegionPool() {
   const byId = new Map(ALL_AREAS.map((a) => [a.id, a]));
-  const first = byId.get(1);
   return (
     <div className="ocl-rp">
-      <div className="ocl-rp-route">
-        <span className="ocl-rp-start" style={{ "--c": first.color }}>
-          <i className="oc-latin">{first.numeral}</i>
-          <b>{first.short}</b>
-          <small>เทิร์น 1–{T}</small>
-        </span>
-        <span className="ocl-rp-arrow" aria-hidden="true" />
-        <span className="ocl-rp-every">{DICE}<b>ทุก {T} เทิร์น</b></span>
-      </div>
       {REGION_GROUPS.map((g) => (
-        <div key={g.key} className="ocl-rp-group" data-g={g.key}>
+        <div key={g.key} className="ocl-rp-row" data-g={g.key}>
           <span className="ocl-rp-gname oc-latin">{g.name}</span>
-          <ul className="ocl-rp-chips">
+          <ul className="ocl-rp-dots">
             {g.ids.map((id) => byId.get(id)).filter(Boolean).map((a) => (
-              <li key={a.id} style={{ "--c": a.color }}>
-                <i className="oc-latin">{a.numeral}</i>
-                <span>{a.short}</span>
+              <li key={a.id} style={{ "--c": a.color }} data-name={a.name} aria-label={a.name}>
+                <span className="oc-latin">{a.numeral}</span>
               </li>
             ))}
           </ul>
@@ -477,7 +465,6 @@ export default function ModeVote({ state, core, interceptRef, focus, onFocus, wo
           <OcPanel className="ocl-votepanel" data-mode={panelOpt.mode}>
             {/* หัวแผง (ออกแบบใหม่ 2026-12-06): ไอคอนโหมด · ชื่อโหมด · ขนาดทีมเป็นไอคอนคน · ชื่อสนาม */}
             <div className="ocl-vp-head">
-              <span className="ocl-vp-ico" aria-hidden="true">{MODE_ICONS[panelOpt.mode]}</span>
               <div className="ocl-vp-ttl">
                 <h2 className="oc-h2">{modeTitle(panelOpt.mode)}</h2>
                 <span className="ocl-vp-size" aria-label={MODE_SUBTITLES[panelOpt.mode]}>
@@ -524,25 +511,17 @@ export default function ModeVote({ state, core, interceptRef, focus, onFocus, wo
 
             <section className="ocl-sec">
               <div className="ocl-seclabel">ผลโหวต <span>{votedCount} / {state.players.length}</span></div>
-              {/* แถบรวม: ช่องละคน · โหวตแล้ว = สีโหมดที่โหวต (เรียงตามโหมด) · ยังไม่โหวต = ช่องว่าง */}
-              <div className="ocl-tl-bar" aria-hidden="true">
-                {[...state.players].sort((a, b) => (a.modeVote ? 0 : 1) - (b.modeVote ? 0 : 1) || String(a.modeVote).localeCompare(String(b.modeVote))).map((p) => (
-                  <i key={p.id} data-mode={p.modeVote || undefined} />
-                ))}
-              </div>
               <ul className="ocl-tally">
                 {[...state.players].sort((a, b) => a.position - b.position).map((p) => {
                   // ห้ามเห็นตัวละครกันในหน้าโหวต (ผู้ใช้ 2026-12-06 — server ไม่ส่งภาพของคนอื่นแล้วด้วย): วงสีที่นั่ง + เลขที่นั่ง
                   return (
-                    <li key={p.id} className={p.modeVote ? "voted" : ""} style={{ "--pc": p.color }}>
+                    <li key={p.id} className={p.modeVote ? "voted" : ""} data-you={p.id === state.youId ? "true" : undefined} style={{ "--pc": p.color }}>
                       <span className="ocl-tl-av"><b className="oc-latin">{p.position}</b></span>
                       <span className="nm">{p.name}</span>
-                      {p.id === state.youId && <span className="ocl-tl-you">คุณ</span>}
                       {p.modeVote ? (
-                        <span className="ocl-tl-vote" data-mode={p.modeVote}>
+                        <span className="ocl-tl-vote" data-mode={p.modeVote} aria-label={`${modeTitle(p.modeVote)} · ${VOTE_WORLD_TITLES[p.modeWorld || "earth"]}`}>
                           <span className="ocl-tl-ico">{MODE_ICONS[p.modeVote]}</span>
                           <span>{modeTitle(p.modeVote)}</span>
-                          <small>{VOTE_WORLD_TITLES[p.modeWorld || "earth"]}</small>
                         </span>
                       ) : (
                         <span className="ocl-tl-wait" aria-label="ยังไม่โหวต"><i /><i /><i /></span>

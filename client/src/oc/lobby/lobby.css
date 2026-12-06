@@ -422,113 +422,76 @@
 .ocl-nt-depth small { margin-left: 2px; font-size: 10px; }
 
 /* ============================================================
-   แผงโหวต — ออกแบบใหม่ทั้งหมด (ผู้ใช้สั่ง 2026-12-06): มน นุ่ม มินิมอล แบบหน้า launcher
-   ขาวมากสุด > ฟ้า > ม่วงน้อยสุด · ไม่มีมุมตัด/ป้ายเฉียง/หกเหลี่ยม · ไม่มีคำอธิบาย (ชื่อ ตัวเลข ไอคอน)
+   แผงโหวต — ออกแบบใหม่ (ผู้ใช้สั่ง 2026-12-06 · รอบ 2 "รก" → โล่งขึ้น)
+   แผ่นขาวมนผืนเดียว ไม่มีกล่องซ้อนกล่อง · เส้นแบ่งบาง · ขาวมากสุด > ฟ้า > ม่วงน้อยสุด · ไม่มีคำอธิบาย
    วางท้ายไฟล์ = ทับสไตล์แผ่นมุมตัดเดิมด้านบน (ใช้ร่วมกับแผง Eos)
    ============================================================ */
 .ocl-votepanel {
-  --vp-r: 24px; --vp-soft: #f3f7fc; --vp-soft-2: #e9f0f9; --vp-ink: var(--oc-ink); --vp-sub: var(--oc-ink-2);
-  --vp-violet: #7b4bb6; --vp-lav: #bca6ef;
-  border-radius: var(--vp-r); border: 1px solid rgba(61, 139, 217, 0.14); background: #fff;
-  box-shadow: 0 24px 60px -24px rgba(28, 63, 110, 0.35), 0 2px 6px rgba(28, 63, 110, 0.06);
-  padding: 20px; gap: 18px; clip-path: none;
+  --vp-ink: var(--oc-ink); --vp-sub: var(--oc-ink-3); --vp-line: rgba(61, 139, 217, 0.12); --vp-soft: #f2f6fb; --vp-violet: #7b4bb6;
+  border-radius: 28px; border: 0; background: #fff; clip-path: none;
+  box-shadow: 0 30px 70px -30px rgba(28, 63, 110, 0.4), 0 0 0 1px rgba(61, 139, 217, 0.08);
+  padding: 26px 26px 22px; gap: 22px;
 }
 .ocl-votepanel::before, .ocl-votepanel::after { display: none; }
-:root[data-ui="dark"] .oc-screen .ocl-votepanel { --vp-soft: #1a3155; --vp-soft-2: #213b63; background: #12264a; border-color: rgba(143, 208, 240, 0.16); }
+:root[data-ui="dark"] .oc-screen .ocl-votepanel { --vp-ink: #eef4fb; --vp-sub: #7f97b8; --vp-line: rgba(143, 208, 240, 0.12); --vp-soft: #1a3155; background: #12264a; box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(143, 208, 240, 0.1); }
 
-/* หัวแผง */
-.ocl-votepanel .ocl-vp-head { flex-direction: row; align-items: center; gap: 12px; }
-.ocl-vp-ico {
-  flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
-  background: linear-gradient(135deg, #3d8bd9, var(--vp-violet)); box-shadow: 0 6px 16px -6px rgba(123, 75, 182, 0.6);
-}
-.ocl-vp-ico svg { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.ocl-vp-ttl { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.ocl-vp-ttl .oc-h2 { margin: 0; font-size: 24px; line-height: 1.1; }
-.ocl-vp-size { display: flex; gap: 2px; color: var(--oc-azure); }
+/* หัวแผง: ชื่อโหมดตัวใหญ่ · คนต่อทีม · ชื่อสนามตัวเล็กมุมขวา */
+.ocl-votepanel .ocl-vp-head { flex-direction: row; align-items: flex-start; gap: 12px; }
+.ocl-vp-ttl { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.ocl-vp-ttl .oc-h2 { margin: 0; font-size: 30px; line-height: 1; color: var(--vp-ink); }
+.ocl-vp-size { display: flex; gap: 3px; color: var(--oc-azure); }
 .ocl-vp-size i { display: grid; }
-.ocl-vp-size svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
-.ocl-vp-size b { font: 400 11px/1 var(--oc-f-logo); letter-spacing: 0.12em; }
-.ocl-vp-world {
-  flex: none; padding: 6px 12px; border-radius: 999px; background: var(--vp-soft);
-  font: 400 11px/1 var(--oc-f-logo); letter-spacing: 0.12em; color: var(--vp-sub);
-}
+.ocl-vp-size svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.ocl-vp-size b { font: 400 10.5px/1 var(--oc-f-logo); letter-spacing: 0.14em; }
+.ocl-vp-world { flex: none; padding-top: 6px; font: 400 10.5px/1 var(--oc-f-logo); letter-spacing: 0.18em; text-transform: uppercase; color: var(--vp-sub); }
 
-/* หัวข้อย่อย: ตัวหนังสือเล็ก + เส้นบาง */
-.ocl-votepanel .ocl-seclabel { font: 600 12px/1 var(--oc-f-ui); color: var(--vp-sub); }
-.ocl-votepanel .ocl-seclabel::after { background: var(--vp-soft-2); }
-.ocl-votepanel .ocl-seclabel span { color: var(--oc-azure); }
-
-/* ---------- เส้นทาง Origin: จุดเริ่ม → สุ่มทุก T เทิร์น → กลุ่มชิป ---------- */
-.ocl-rp { display: flex; flex-direction: column; gap: 12px; }
-.ocl-rp-route { display: flex; align-items: center; gap: 8px; }
-.ocl-rp-start {
-  flex: none; display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 5px; border-radius: 999px;
-  background: color-mix(in srgb, var(--c) 16%, #fff); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
+/* ---------- ภูมิภาค: 3 แถว · วงเลข ---------- */
+.ocl-rp { display: flex; flex-direction: column; gap: 12px; padding: 18px 0; border-top: 1px solid var(--vp-line); border-bottom: 1px solid var(--vp-line); }
+.ocl-rp-row { display: flex; align-items: center; gap: 14px; }
+.ocl-rp-gname { flex: none; width: 88px; font: 400 10px/1 var(--oc-f-logo); letter-spacing: 0.16em; text-transform: uppercase; color: var(--vp-sub); }
+.ocl-rp-dots { list-style: none; margin: 0; padding: 0; display: flex; gap: 7px; }
+.ocl-rp-dots li {
+  position: relative; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--c); color: #fff; font: 400 9px/1 var(--oc-f-logo); cursor: default;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35); transition: transform 0.18s;
 }
-:root[data-ui="dark"] .oc-screen .ocl-rp-start { background: color-mix(in srgb, var(--c) 22%, #12264a); }
-.ocl-rp-start i, .ocl-rp-chips i {
-  flex: none; display: grid; place-items: center; border-radius: 50%; font-style: normal; color: #fff;
-  background: color-mix(in srgb, var(--c) 88%, #0b1a35);
+.ocl-rp-dots li:hover { transform: translateY(-2px) scale(1.08); }
+.ocl-rp-dots li::after {
+  content: attr(data-name); position: absolute; bottom: calc(100% + 8px); left: 50%; translate: -50% 4px; z-index: 2;
+  padding: 6px 10px; border-radius: 999px; background: var(--oc-ink); color: #fff; font: 600 12px/1 var(--oc-f-ui); white-space: nowrap;
+  opacity: 0; pointer-events: none; transition: opacity 0.15s, translate 0.15s;
 }
-.ocl-rp-start i { width: 28px; height: 28px; font: 400 11px/1 var(--oc-f-logo); }
-.ocl-rp-start b { font: 700 14px/1 var(--oc-f-ui); color: var(--vp-ink); }
-.ocl-rp-start small { font: 600 11px/1 var(--oc-f-ui); color: var(--vp-sub); font-variant-numeric: tabular-nums; }
-.ocl-rp-arrow { flex: 1; min-width: 16px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--vp-soft-2), var(--oc-azure)); position: relative; }
-.ocl-rp-arrow::after { content: ""; position: absolute; right: -1px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--oc-azure); }
-.ocl-rp-every {
-  flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px;
-  background: var(--oc-azure); color: #fff;
-}
-.ocl-rp-every .ocl-jr-dice { width: 15px; height: 15px; stroke: #fff; }
-.ocl-rp-every .ocl-jr-dice circle { fill: #fff; }
-.ocl-rp-every b { font: 600 12px/1 var(--oc-f-ui); font-variant-numeric: tabular-nums; white-space: nowrap; }
-
-.ocl-rp-group { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 16px; background: var(--vp-soft); }
-.ocl-rp-gname { font: 400 10.5px/1 var(--oc-f-logo); letter-spacing: 0.16em; color: var(--vp-sub); padding-left: 2px; }
-.ocl-rp-group[data-g="fodlan"] .ocl-rp-gname { color: #b9832a; }
-.ocl-rp-group[data-g="nautilus"] .ocl-rp-gname { color: #1f9aa6; }
-.ocl-rp-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 5px; }
-.ocl-rp-chips li {
-  display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 3px; border-radius: 999px;
-  background: #fff; box-shadow: 0 1px 0 rgba(28, 63, 110, 0.06), 0 0 0 1px rgba(28, 63, 110, 0.06);
-  transition: transform 0.15s, box-shadow 0.15s;
-}
-:root[data-ui="dark"] .oc-screen .ocl-rp-chips li { background: #12264a; box-shadow: 0 0 0 1px rgba(143, 208, 240, 0.12); }
-.ocl-rp-chips li:hover { transform: translateY(-1px); box-shadow: 0 0 0 1.5px var(--c); }
-.ocl-rp-chips i { width: 20px; height: 20px; font: 400 8.5px/1 var(--oc-f-logo); }
-.ocl-rp-chips span { font: 600 12px/1 var(--oc-f-ui); color: var(--vp-ink); white-space: nowrap; }
+.ocl-rp-dots li:hover::after { opacity: 1; translate: -50% 0; }
 
 /* ---------- แผง Eos (ความยาก/โซน) ให้เข้าชุดเดียวกัน ---------- */
-.ocl-votepanel .ocl-diff button { border-radius: 14px; border-color: var(--vp-soft-2); background: var(--vp-soft); }
+.ocl-votepanel .ocl-diff button { border-radius: 14px; border-color: var(--vp-line); background: var(--vp-soft); }
 .ocl-votepanel .ocl-diff-pips i { border-radius: 50%; transform: none; }
-.ocl-votepanel .ocl-jr-grid { display: flex; flex-wrap: wrap; gap: 5px; }
+.ocl-votepanel .ocl-jr-grid { display: flex; flex-wrap: wrap; gap: 6px; }
 .ocl-votepanel .ocl-jr-tile { clip-path: none; border: 0; border-radius: 999px; padding: 6px 12px; background: var(--vp-soft); flex-direction: row; }
 .ocl-votepanel .ocl-jr-tile::before { position: static; width: 8px; height: 8px; border-radius: 50%; flex: none; }
 
-/* ---------- ผลโหวต ---------- */
-.ocl-votepanel .ocl-tl-bar { gap: 4px; height: 6px; }
-.ocl-votepanel .ocl-tl-bar i { transform: none; border-radius: 999px; background: var(--vp-soft-2); }
-.ocl-votepanel .ocl-tl-bar i[data-mode] { background: var(--a); }
-.ocl-votepanel .ocl-tally { gap: 6px; }
-.ocl-votepanel .ocl-tally li { clip-path: none; border: 0; border-radius: 16px; background: var(--vp-soft); min-height: 44px; padding: 6px 8px 6px 6px; }
+/* ---------- ผลโหวต: รายชื่อเรียบ ไม่มีกล่อง ---------- */
+.ocl-votepanel .ocl-seclabel { font: 600 12px/1 var(--oc-f-ui); color: var(--vp-sub); }
+.ocl-votepanel .ocl-seclabel::after { display: none; }
+.ocl-votepanel .ocl-seclabel span { margin-left: auto; color: var(--vp-sub); }
+.ocl-votepanel .ocl-tally { gap: 2px; }
+.ocl-votepanel .ocl-tally li { clip-path: none; border: 0; border-radius: 14px; background: transparent; min-height: 42px; padding: 4px 6px; }
+.ocl-votepanel .ocl-tally li[data-you="true"] { background: var(--vp-soft); }
 .ocl-votepanel .ocl-tally li::before { display: none; }
-.ocl-votepanel .ocl-tl-av {
-  width: 32px; height: 32px; clip-path: none; border-radius: 50%; background: var(--pc);
-  box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px color-mix(in srgb, var(--pc) 45%, transparent);
-}
-:root[data-ui="dark"] .oc-screen .ocl-votepanel .ocl-tl-av { box-shadow: 0 0 0 2px #12264a, 0 0 0 3.5px color-mix(in srgb, var(--pc) 55%, transparent); }
+.ocl-votepanel .ocl-tally .nm { color: var(--vp-ink); }
+.ocl-votepanel .ocl-tl-av { width: 30px; height: 30px; clip-path: none; border-radius: 50%; background: var(--pc); }
 .ocl-votepanel .ocl-tl-av::after { display: none; }
-.ocl-votepanel .ocl-tl-av b { font: 400 12px/1 var(--oc-f-logo); }
-.ocl-votepanel .ocl-tl-you { clip-path: none; border-radius: 999px; padding: 4px 9px; background: color-mix(in srgb, var(--pc) 18%, #fff); color: var(--pc); }
-:root[data-ui="dark"] .oc-screen .ocl-votepanel .ocl-tl-you { background: color-mix(in srgb, var(--pc) 30%, #12264a); color: #fff; }
+.ocl-votepanel .ocl-tl-av b { font: 400 11px/1 var(--oc-f-logo); }
 .ocl-votepanel .ocl-tl-vote { clip-path: none; border-radius: 999px; padding: 6px 12px 6px 8px; }
 .ocl-votepanel .ocl-tl-wait i { border-radius: 50%; transform: none; }
 
-/* ปุ่มโหวต: แคปซูล ฟ้า → ม่วง */
+/* ปุ่มโหวต: แคปซูลฟ้า → ม่วง */
 .ocl-votepanel > .oc-btn.primary {
   clip-path: none; border-radius: 999px; min-height: 52px; font-size: 17px;
-  background: linear-gradient(90deg, #3d8bd9, var(--vp-violet)); box-shadow: 0 12px 26px -12px rgba(123, 75, 182, 0.7);
+  background: linear-gradient(90deg, #3d8bd9, var(--vp-violet)); box-shadow: 0 14px 28px -14px rgba(123, 75, 182, 0.75);
 }
 .ocl-votepanel > .oc-btn.primary::before { display: none; }
-.ocl-votepanel > .oc-btn.primary:disabled { opacity: 1; background: var(--vp-soft-2); color: var(--vp-sub); box-shadow: none; }
+.ocl-votepanel > .oc-btn.primary:disabled { opacity: 1; background: var(--vp-soft); color: var(--vp-sub); box-shadow: none; }
+
+/* หมุดโหมดบนลูกโลกที่โหวตแล้ว: พื้นสี่เหลี่ยมของ .oc-tag.on ห้ามโผล่หลังแคปซูล */
+.ocl-modetag.on { background: transparent; border-color: transparent; }
