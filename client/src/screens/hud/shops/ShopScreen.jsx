@@ -246,11 +246,18 @@ export default function ShopScreen({ shop, me, block = null, bagSlots = 5, onClo
 
   // ---------- โรงช่าง ----------
   const renderForge = () => {
+    // หลายชิ้น (เครื่องรางสุ่ม 3 แบบ + ของประจำ — 2026-12-06): จัดเป็นตารางเต็มแผง 980 × 720 · ป้ายใหญ่สุดเท่าที่ช่องพอ · แถวสุดท้ายที่ไม่เต็มจัดกึ่งกลาง
     const many = list.length > 2;
-    const hs = many ? Math.max(0.5, Math.min(0.75, 2.4 / list.length)) : 1;
-    const posOf = (i) => (many
-      ? [50 + (i % 3) * 300, 70 + Math.floor(i / 3) * 330 + (i % 2) * 60]
-      : HANG_POS[i]);
+    const cols = list.length <= 4 ? 2 : 3, rows = Math.ceil(list.length / cols);
+    const cellW = 980 / cols, cellH = 720 / rows;
+    const hs = many ? Math.min(0.95, (cellW - 24) / 330, (cellH - 36) / 380) : 1;
+    const posOf = (i) => {
+      if (!many) return HANG_POS[i];
+      const r = Math.floor(i / cols), c = i % cols;
+      const inRow = Math.min(cols, list.length - r * cols);
+      const shift = ((cols - inRow) * cellW) / 2;
+      return [shift + c * cellW + (cellW - 330 * hs) / 2, r * cellH + (cellH - 380 * hs) / 2 + 14];
+    };
     const selIdx = sel ? list.findIndex((x) => x.id === sel.id) : -1;
     const sp = selIdx >= 0 ? posOf(selIdx) : null;
     const { n, max } = sel ? stockOf(sel) : { n: 0, max: 0 };
