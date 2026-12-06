@@ -26,14 +26,14 @@ test.after(() => {
   for (const id of Object.keys(engine.players)) delete engine.players[id];
 });
 
-test('ไม่ตั้ง env: เริ่มเทิร์น 1 บนกระดานภูมิภาค I · เหรียญเริ่ม 0', () => {
+test('ไม่ตั้ง env: เริ่มเทิร์น 1 บนกระดานภูมิภาค I · เหรียญเริ่ม 10 (START_GOLD)', () => {
   delete process.env.ECHO_DEV_START_ROUND;
   delete process.env.ECHO_DEV_RICH;
   const { A } = start();
   assert.equal(engine.roundNumber, 1);
   assert.equal(engine.buildStateFor('A').board.area, 1);
   // ระบบการ์ดใหม่: เริ่มแมตช์เข้าลำดับเดินทันที — คนเดินลำดับแรกได้เหรียญ +1 แล้ว
-  assert.deepEqual(Object.values(engine.players).map((p) => p.gold).sort(), [0, 1]);
+  assert.deepEqual(Object.values(engine.players).map((p) => p.gold).sort((a, b) => a - b), [10, 11]);
 });
 
 test('ECHO_DEV_START_ROUND=13 + ECHO_DEV_START_AREA=3: เทิร์นแรกคือ 13 บนกระดานภูมิภาค III · ECHO_DEV_RICH=1 เหรียญ/แต้มเต็ม', () => {

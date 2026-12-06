@@ -23,6 +23,7 @@ const MAX_ARMOR = 3;    // เกราะเริ่มต้น (patch พิ
 const MAX_SKILL = 8;
 // ---------- ร้านค้ามายา + เศรษฐกิจเหรียญ (patch 2.2 full) ----------
 const GOLD_MAX = 100;            // เพดานเหรียญต่อผู้เล่น (เดิม 30 — ผู้ใช้สั่ง 2026-11-08)
+const START_GOLD = 10;           // เหรียญตั้งต้นตอนเริ่มแมตช์ (ผู้ใช้สั่ง 2026-12-06 · เดิม 0) — lobby.startMatch แจกให้ผู้ถือการ์ด (ไม่ใช่ตัวที่สองระบบคู่/ยูนิตที่ถูกเรียก)
 const GOLD_PER_TURN = 1;         // เหรียญที่ได้ทุกจบเทิร์น (ทุกคน)
 const GOLD_FIRST_BONUS = 1;      // เหรียญเพิ่มให้คนเดินลำดับแรก (รวมกับของทุกคน = 2)
 const SHOP_INTERVAL_TURNS = 6;   // ร้านค้าตั้งบนแผนที่ 6 เทิร์น (= AREA_TURNS) แล้วย้ายจุด + สุ่มของใหม่ (GRID_PLAN §8.1)
@@ -89,7 +90,7 @@ const RESYNC_EVERY = 10; // ทุกกี่วินาทีถึงจะ 
 module.exports = {
   SKILL_COST_MAX, MAX_PLAYERS, CARD_TIME,
   ORDER_TIME_MS, ORDER_TIME, ACTION_TIME, DEFAULT_MOV, DEFAULT_RANGE, TRANSITION_TIME, RECONNECT_GRACE_MS, RESERVATION_TTL_MS,
-  ATTACKFX_TIME, MAX_HP, MAX_ARMOR, MAX_SKILL, GOLD_MAX, GOLD_PER_TURN, GOLD_FIRST_BONUS,
+  ATTACKFX_TIME, MAX_HP, MAX_ARMOR, MAX_SKILL, GOLD_MAX, START_GOLD, GOLD_PER_TURN, GOLD_FIRST_BONUS,
   SHOP_INTERVAL_TURNS, BAG_SLOTS, SHOP_STOCK_MIN, SHOP_STOCK_MAX, SHOP_CARD_COLOR_PRICE, SHOP_FORTUNE_PRICE,
   SHOP_FORTUNE_AMOUNT, FORTUNE_MAX, SHOP_RESIST_PRICE, SHOP_RESIST_TURNS, SHOP_ARMOR_PRICE, SHOP_ARMOR_AMOUNT, SHOP_TORCH_PRICE, SHOP_GYSAHL_PRICE, SHOP_PILLAR_WARD_PRICE, SHOP_BARRICADE_PRICE, SHOP_EOS_REVIVE_PRICE, SHOP_O2_TANK_PRICE, SHOP_WHALE_BAIT_PRICE,
   SHOP_CARD_CUT_PRICE, SHOP_CLEANSE_PRICE, SHOP_BATTERY_PRICE, BATTERY_MAX, BATTERY_REGEN,

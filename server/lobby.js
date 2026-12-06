@@ -12,7 +12,7 @@ const { POSITION_COLORS } = require("../characters");
 const Journey = require("../characters/_journey");
 const CHAR_HOOKS = require("../characters/index");
 const {
-  JOURNEY_START_SECONDS, FODLAN_START_SECONDS, EOS_START_SECONDS, RESERVATION_TTL_MS, TEAM_IDS,
+  JOURNEY_START_SECONDS, FODLAN_START_SECONDS, EOS_START_SECONDS, RESERVATION_TTL_MS, TEAM_IDS, START_GOLD,
 } = require("./constants");
 const { io } = require("./app");
 const match = require("./match");
@@ -337,6 +337,8 @@ function startMatch() {
   for (const p of Object.values(match.players)) combat.resetCombat(p);
   // ระบบการ์ดใหม่ (server/deck.js): กองกลาง + กองทิ้งใหม่ทั้งแมตช์ · ทุกคนเริ่มด้วยการ์ด 1 ใบ (ไม่ใช่การ์ดพิเศษ) · ตัวที่สองของระบบคู่ใช้มือเจ้าของ
   { const cardDeck = require("./deck"); cardDeck.resetMatchDeck(); match.cardAsk = null; for (const p of Object.values(match.players)) if (!p.duoOf && !p.summon) cardDeck.dealStartHand(p); }
+  // เหรียญตั้งต้น (ผู้ใช้สั่ง 2026-12-06): ผู้ถือการ์ดทุกคน (ระบบคู่ = กระเป๋าเงินร่วมที่เจ้าของ) · ผ่าน addGold = เคารพเพดานรายตัว
+  for (const p of Object.values(match.players)) if (!p.duoOf && !p.summon) shop.addGold(p, START_GOLD);
   // เครื่องมือ dev: ECHO_DEV_RICH=1 = เริ่มแมตช์ด้วยเหรียญเต็มเพดาน + แต้มสกิลเต็ม (ทดสอบร้าน/ท่าไม้ตายได้ทันที) · ไม่ตั้ง = ปกติ
   if (process.env.ECHO_DEV_RICH === "1") {
     for (const p of Object.values(match.players)) { p.gold = shop.goldCapOf(p); p.skillPoints = combat.maxSkillOf(p); }
