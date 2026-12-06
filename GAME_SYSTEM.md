@@ -64,7 +64,7 @@ tests/                           node --test (ไม่มี dep เพิ่�
 | `phases/summary.js` | `resolveRound` (เปิดไพ่), `afterResolve` (คัตซีนหลังเปิดไพ่ → `action.beginOrder`) |
 | `phases/action.js` | **ลำดับเดิน + ตาเดิน**: `placeOnBoard`, `turnOrderOf`, `beginOrder`, `nextActor`, `canAct`, `lockMove`, `lockStrike`, `moveTo`, `undoMove`, `attackTarget`, `waitAction`, `finishActor`, `movOf`/`baseMovOf`/`rangeOf` |
 | `phases/attack.js` | `attackableTargets`, `computeAttackBase`, `estimateAttackOn`, `strike` (ตี 1 ครั้ง), `boardAttack` (ตี → สวน → ถอย), `doAttack` (ตี 1 ครั้งไม่มีกระดาน), `attackSoundOf` |
-| `phases/endTurn.js` | `endTurn` + `gameOver()` (ตัดสินจบเกม) + `maybeJourneyAdvance()` (ฉากเปลี่ยนภูมิภาค — ใช้ภายในไฟล์) + `journeyRebirth()` (ท่าไม้ตาย Echo ก่อกำเนิดใหม่ — `engine.journeyRebirth`) |
+| `phases/endTurn.js` | `endTurn` + `gameOver()` (ตัดสินจบเกม) + `maybeJourneyAdvance()` (ฉากเปลี่ยนภูมิภาค — ใช้ภายในไฟล์) |
 
 **กติกาเวลาแก้โค้ดใน server/**
 - สถานะแมตช์อ่าน/เขียนผ่าน `match.<ชื่อ>` เสมอ (`match.gameState = "ACTION"`) — ห้าม destructure ออกมาเก็บ ค่าจะไม่อัปเดต
@@ -414,7 +414,6 @@ qtePending() / sweepQte()                กันสรุปรอบ (checkAl
     · คืน **จำนวนที่เข้ากระเป๋าจริง** หลังตัดตามเพดาน · การเสียเหรียญ (ซื้อของ / วังวนน้ำ) หัก `p.gold` ตรง
 - **ร้านค้าบนแผนที่** (GRID_PLAN §8.1) — ร้านเดียว: ร้านค้ามายา **ของครบทุกชนิด ชนิดละ 1 ช่อง ไม่ซ้ำ** (`shopCatalog()` → `openShop()` · ผู้ใช้สั่ง 2026-11-08) ตั้งที่ `match.shopPos`
   - `dealRound` → `maybeMoveShop()`: ยังไม่มีที่ตั้ง (เริ่มเกม / `placeOnBoard` เปลี่ยนภูมิภาคยกร้านออก) หรือครบ `SHOP_INTERVAL_TURNS` (6) นับจาก `shopOpenedRound`
-    · ก่อกำเนิดใหม่ของ Echo เรียก `relocateShop()` ทันทีกลางเทิร์น (`shopOpenedRound` = เทิร์นนั้น → นับ 6 เทิร์นใหม่ ตรงกับภูมิภาคใหม่)
     → `relocateShop()` สุ่มจุดจาก `map.shopSpots` (`board.pickShopSpot`: ไม่ซ้ำจุดเดิม · ข้ามจุดที่มีคนยืน) + สุ่มจำนวนต่อช่องใหม่ · เทิร์น 1, 7, 13, 19 … (ตรงกับจังหวะเปลี่ยนภูมิภาค 7, 13, 19 … พอดี — ทั้งคู่ 6 เทิร์น)
   - ร้านกินช่อง: `action.boardBlocked()` ส่งให้ `reachable` (เดิน) และ `pushback` (ถอยชนร้าน = ชน −1)
   - ซื้อได้เมื่อ **ยืนติดร้าน** (`board.nearShop` ระยะ 1) ในตาตัวเอง · ซื้อแล้วเดินไม่ได้อีก (`lockMove`) · ซื้อหลายชิ้นได้
@@ -465,9 +464,21 @@ qtePending() / sweepQte()                กันสรุปรอบ (checkAl
 - **เกราะฟื้น +1 ทุกเทิร์นเลขคู่** เหมือนกันทั้งวัน/คืน (บล็อกโดย `decay`) — ภูมิภาค 5-7 ฟื้นทุกเทิร์น (`Journey.armorRegenDue`)
 - **เวลาโลก** `engine.worldRound` = `roundNumber` (ตัวละครอ่านวัน/คืนผ่าน `engine.isNightRound(engine.worldRound)`)
 - `cycleShift` = ตัวเลื่อนวงจรทั้งเกม (`engine.setCycleShift` ใช้ในเทสต์) — ถ้าจะเลื่อนวงจร **ต้องคำนวณใหม่ตรงๆ ห้ามบวกสะสม** (บวกคงที่ทำให้เกิดวันแทรกกลางคืนสั้นๆ)
-  · ก่อกำเนิดใหม่ของ Echo ตั้ง `cycleShift = เวลาโลก − 1` (เทิร์นที่ใช้ท่า = กลางวันแรก) · รีเซ็ตเป็น 0 ใน `startMatch()`/`backToLobby()`
+  · รีเซ็ตเป็น 0 ใน `startMatch()`/`backToLobby()`
 
-### 10.1 การเดินทาง 7 ภูมิภาค (ffa / duo / trio)
+### 10.1 การเดินทาง (ffa / duo / trio) — Origin 7 ภูมิภาค + ด่าน Fodlan/Nautilus ที่รวมเข้ามา
+
+> **รวมด่านเข้า Origin (ผู้ใช้สั่ง 2026-12-06):** กองสุ่มภูมิภาค = `Journey.REGIONS` (17) = เลข area ของกระดาน —
+> Origin 1–7 · ด่าน Fodlan 40–44 · Nautilus ชั้น 1–4 46–49 · ทะเลข้อมูล 51 (ชั้น 5 ห้วงเหว 50 **ถอดออก**) · `pickNextArea(from)` สุ่มทุกตัวยกเว้นที่อยู่ (รวมภูมิภาค I) · ทุกภูมิภาคอยู่ 6 เทิร์น
+> - ข้ามภูมิภาค (`maybeJourneyAdvance`): `Fodlan.leaveRegion()` (ฮุค leave ของด่าน · สภาพอากาศจบ) → `placeOnBoard(to)` → `Fodlan.enterRegion(to)` (ด่าน Fodlan/Nautilus: `match.fodlan = { hosted: true, stage, route, … }` + ฮุค enter)
+> - `Fodlan.hosted()` = การเดินทางยืมตัวคุมด่าน · `Fodlan.active()` เป็นจริงเฉพาะตอนกระดานเป็นด่าน (ภูมิภาค Origin = ไม่ทำงาน) · `Fodlan.isNautilus()` = อยู่ภูมิภาคใต้ทะเล
+> - ระบบใต้ทะเล (ออกซิเจน · ทาลัสซา · เรือ) มีเฉพาะตอนอยู่ภูมิภาค Nautilus — ลงทะเลทุกครั้ง = ถังเต็ม · ทาลัสซาเลือดเต็ม โผล่เทิร์นที่ 4 ของการมาเยือน (`WHALE_FROM_TURN`) · ทะเลข้อมูลไม่มีออกซิเจน ทาลัสซาร่างข้อมูลถาวร
+> - ความมืดของชั้นใต้ทะเลถอดออกหมด (stage9/10 ไม่ส่ง vision/hides · สุสานเรือรบ `dark` = 0)
+> - ด่าน Fodlan/Nautilus ไม่มีผลกลางวัน/กลางคืนของ Origin (`Journey.is(…)` เช็คเลข area 1–7 · `armorRegenDue` เฉพาะ Origin 5–7) · ผลค้างของหลุมศพ (`persist`) ทำงานทุกภูมิภาค
+> - `state.journey` = `{ …, origin: false }` ในด่านเหล่านี้ · `state.fodlan` (กติกา/กระดานของด่าน · `hosted: true` · ไม่มี `scene`) ส่งเฉพาะตอนอยู่ด่าน
+> - ฉากเปิดแมตช์/เปลี่ยนภูมิภาคใช้ของ Origin อย่างเดียว (`RegionTravel` — ตำแหน่งบนลูกโลก `client/src/journey/areas.js` `EXTRA_AREAS.geo`) · ฉาก 3D/ดำน้ำของ Fodlan/Nautilus ถอดออก · หมุด Fodlan/Nautilus บนหน้าโหวตถอดออก (`lobby.WORLDS` = earth / eos)
+> - เพลง: ด่าน Fodlan = `fodlan_<ด่าน>` · ใต้ทะเล = `nautilusMusic()` (audioPolicy) · เทสต์ `tests/origin-merged-regions.test.js`
+
 
 โมดูลกลาง [characters/_journey.js](characters/_journey.js) (require ตรง — ไม่ใช่ตัวละคร) · เทสต์ [tests/journey.test.js](tests/journey.test.js)
 - `Journey.active(engine)` = `gameMode` เป็น ffa/duo/trio (ทุกโหมดที่มีตอนนี้)
@@ -476,8 +487,6 @@ qtePending() / sweepQte()                กันสรุปรอบ (checkAl
   state: `match.journeyArea` (ภูมิภาคปัจจุบัน — อ่านผ่าน `Journey.areaNow(engine)` / `engine.journeyArea`) + `match.journeyRoute` (ที่ผ่านมาตามลำดับ) · ตั้งใน `startMatch()`/`backToLobby()` · ข้ามใน `maybeJourneyAdvance()` เมื่อ `Journey.legEnds(round, match.legStart)`
   **`match.legStart`** (`engine.legStart` · ค่าเริ่ม 1 · รีเซ็ตใน `startMatch()`/`backToLobby()`) = เวลาโลกที่ภูมิภาคปัจจุบันเริ่มนับ — `legEnds(round, legStart)` = `(round − legStart + 1) % AREA_TURNS === 0` ·
   `turnInArea(round, legStart)` → `publicInfo.turnsLeft` (HUD) · นับจาก `roundNumber` · ข้ามภูมิภาคปกติไม่ต้องแตะ legStart (นับ modulo ต่อเนื่อง)
-  · **ก่อกำเนิดใหม่ (ท่าไม้ตาย Echo)** เริ่มภูมิภาคใหม่กลางเทิร์น: `legStart = เวลาโลก` + `cycleShift = เวลาโลก − 1` + `relocateShop()` → เทิร์นที่ใช้ = เทิร์นที่ 1 (กลางวัน) อยู่ครบ 6 เทิร์น ·
-    ใช้ในเทิร์นที่เคยเป็นเทิร์นสุดท้าย (6, 12, …) ไม่ข้ามภูมิภาคซ้ำตอนจบเทิร์น (legEnds นับจาก legStart ใหม่แล้ว)
   เทสต์ตั้งภูมิภาคเองด้วย `engine.setJourneyArea(n)` (เลขเทิร์นไม่บอกภูมิภาคแล้ว)
   กลางวัน/กลางคืนอ่านจาก `isNightRound()` — ทุกภูมิภาคเริ่มด้วยกลางวัน 3 เทิร์นแล้วกลางคืน 3 เทิร์น
   · client: `JOURNEY_TURNS_PER_AREA` ใน `client/src/journey/areas.js` ต้องตรง `AREA_TURNS` (ป้ายเส้นทางหน้าเลือกโหมด `ModeVote.jsx`: I = เทิร์น 1–6 · อื่น = สุ่ม)
@@ -496,11 +505,6 @@ qtePending() / sweepQte()                กันสรุปรอบ (checkAl
 - **ฉากเดินทาง** (5.1: บนลูกโลก — `client/src/oc/intro/MatchIntro.jsx` เปิดแมตช์+ดิ่ง, `RegionTravel.jsx` เปลี่ยนภูมิภาค): server พักเฟส CUTSCENE (ไม่มีคลิป) — `journeyScene` `{ seq, active, mode, area, fromArea, route }` (`route` = ภูมิภาคที่ผ่านมาก่อนปลายทาง — ฉากวาดเส้นทางเก่าค้างไว้)
   · `start` = ต่อท้าย `gameIntroHoldSeconds()` ใน `startMatch()` (+`JOURNEY_START_SECONDS` 6 — client ดิ่งต่อจากฉากเปิดตัวที่ `onOutro`) · `advance` = `maybeJourneyAdvance()` ใน `server/phases/endTurn.js`
   ก่อนเทิร์นแรกของภูมิภาคใหม่ (+`JOURNEY_ADVANCE_SECONDS` 9) · เทสต์ที่ต้องการเทิร์น 1 ทันทีตั้ง env `JOURNEY_START_SECONDS=0`
-  · `rebirth` = ท่าไม้ตาย Echo ก่อกำเนิดใหม่ (`journeyRebirth()` ใน `server/phases/endTurn.js` — เรียกจาก `applyInstantSkill` ผ่าน `engine.journeyRebirth(p, impact)`):
-    สุ่ม `to` ไว้ก่อน → `journeyScene = { seq, active: true, mode: "rebirth", area: to, fromArea, route: [...journeyRoute], casterId }` · CUTSCENE `REBIRTH_SECONDS` 18 ·
-    **ระหว่างฉาก `journeyArea`/กระดานยังเป็นภูมิภาคเดิม** (`publicInfo` ไม่นับ rebirth เป็น advance · client ไม่เปิด `RegionTravel` ให้ mode นี้) ·
-    หมดเวลา: `impact()` (ศัตรูเสีย 2 ในนามของ Echo) → ศัตรูหมด = `gameOver()` ไม่เปลี่ยนภูมิภาค → ไม่งั้น `journeyArea`/route → `placeOnBoard(to)` → `legStart`/`cycleShift`/`relocateShop()` → `active = false` → `finishActor()`
-    (`useSkill` เห็นเฟส CUTSCENE หลังผลสกิลแล้วแค่บรอดแคสต์)
   · `RegionTravel` (≈8.4 วิ): ซูมออก → **สุ่ม** (หมุด II–VII ยกเว้นต้นทางติดไฟสลับ ช้าลงจนล็อกปลายทาง · ป้ายเลขโรมัน+ชื่อสลับตาม · โลกเอียงตามหมุด · เส้นประเส้นทางโผล่หลังล็อกเท่านั้น) → เส้นวิ่งไปปลายทาง → ดิ่งลง
   · `state.journey` (`Journey.publicInfo`) ระหว่างฉาก advance แสดงภูมิภาค **ปลายทาง** แล้ว (ฉากหลัง/เพลงเปลี่ยนใต้ฉากเดินทาง)
 - เพลง: `journey_<area>_<day|night>` ใน `client/src/audio.js` (5.1 เลิกใช้เพลง `journey_map` ระหว่างฉากเดินทาง — เล่นเพลงภูมิภาคปลายทางทันที · เปิดแมตช์ยังเป็น `lobby5`) — ไฟล์อยู่ `client/public/journey/` (R2)

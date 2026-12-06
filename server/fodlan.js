@@ -14,12 +14,17 @@
 //   เริ่มด่าน 7 เสมอ → ต้นเทิร์น 7 / 13 / 19 / 25 ดิ่งลงชั้นถัดไป (stage + 1) → ด่าน 11 อยู่จนมีผู้ชนะ (ไม่เปลี่ยนอีก)
 //   สภาพอากาศ: กติกาเดียวกับ Fodlan (50% · เร็วสุดเทิร์น 3 ของชั้น · 3 เทิร์น · ครั้งเดียวต่อชั้น) · ชนิดสุ่มจากชุดของชั้น (nautilusLayer.WEATHER_POOLS)
 //   ของกลางของชั้น = server/fodlan/nautilusLayer.js
+//  รวมด่านเข้า Origin (ผู้ใช้สั่ง 2026-12-06): โลก earth ใช้ด่าน Fodlan 1–5 + Nautilus ชั้น 1–4 + ทะเลข้อมูล เป็น "ภูมิภาค" ของการเดินทาง
+//   (characters/_journey.js REGIONS · สุ่ม/ข้ามภูมิภาคที่ phases/endTurn.js maybeJourneyAdvance → enterRegion/leaveRegion ของไฟล์นี้)
+//   hosted() = ด่านของตัวคุมนี้ถูกยืมโดยการเดินทาง · active() เป็นจริงเฉพาะตอนกระดานเป็นด่านของตัวคุม (ภูมิภาค Origin = ไม่ทำงาน)
+//   ระบบใต้ทะเล (ออกซิเจน · ทาลัสซา · เรือ) มีเฉพาะตอนอยู่ภูมิภาค Nautilus — เข้าใหม่ = เริ่มใหม่ (ถังเต็ม · ทาลัสซาเลือดเต็ม โผล่เทิร์นที่ 4 ของการมาเยือน)
+//   ความมืดของชั้นใต้ทะเลถอดออกทั้งหมด (ผู้ใช้ 2026-12-06)
 //  กติกาของแต่ละด่าน (กิมมิก + ผลของสภาพอากาศ) อยู่ที่ server/fodlan/stageN.js · ผังกระดาน server/fodlan/mapN.js
 //   ฮุคทั้งหมดและที่มาของแต่ละจุด: server/fodlan/README.md · ไฟล์นี้แค่ส่งต่อเข้าโมดูลของด่านปัจจุบัน
 //   สถานะของการมาเยือนแต่ละครั้ง = match.fodlan.s (ล้างทุกครั้งที่เข้าด่าน) · st.weather = สภาพอากาศของครั้งนี้ (อ่านอย่างเดียว)
 // ============================================================
 Object.assign(module.exports, {
-  inWorld, isEos, isNautilus, active, start, reset, stageNow, areaOf, weatherNow, startWeather, maybeAdvance, onEndTurn, publicInfo,
+  inWorld, hosted, isEos, isNautilus, active, start, reset, stageNow, areaOf, stageOfArea, enterRegion, leaveRegion, weatherNow, startWeather, maybeAdvance, onEndTurn, publicInfo,
   mapLayer, keepsTile, incomingDamage, rangeMod, critPct, strikePierces, onStrikeLanded, layerVer, preRound, onUnitEnd, hudActions, charAction, objects, strikeObject, canHitObject,
   movMod, flatWalk, carWalk, carSeats, carDriver, noSkill, onKill, eosWinner, eosOutcome, shields, absorbDamage, atkBonus, preventDeath, hides, vision, playerInfo, makeCtx, stageState, maxHpBonus,
   emitFx,
@@ -65,10 +70,13 @@ function modOf(stage) {
 }
 
 function inWorld() { return match.world === "fodlan" || match.world === "eos" || match.world === "nautilus"; }
+// การเดินทางของ Origin ยืมด่านของตัวคุมนี้อยู่ (match.fodlan ถูกสร้างตอนเข้าภูมิภาค Fodlan/Nautilus ครั้งแรก — enterRegion)
+function hosted() { return !inWorld() && !!match.fodlan && !!match.fodlan.hosted; }
 function isEos() { return match.world === "eos"; }
-function isNautilus() { return match.world === "nautilus"; }
-function active() { return inWorld() && !!match.fodlan && !!match.board && (Board.isFodlanArea(match.board.area) || Board.isEosArea(match.board.area) || Board.isNautilusArea(match.board.area)); }
+function isNautilus() { return match.world === "nautilus" || (hosted() && !!match.board && Board.isNautilusArea(match.board.area)); }
+function active() { return (inWorld() || hosted()) && !!match.fodlan && !!match.board && (Board.isFodlanArea(match.board.area) || Board.isEosArea(match.board.area) || Board.isNautilusArea(match.board.area)); }
 function areaOf(stage) { return Board.FODLAN_AREA + stage - 1; }
+function stageOfArea(area) { return Number(area) - Board.FODLAN_AREA + 1; }
 function stageNow() { return match.fodlan ? match.fodlan.stage : 1; }
 function weatherNow() { const w = match.fodlan && match.fodlan.weather; return w && w.left > 0 ? w : null; }
 function stageState() { return match.fodlan ? match.fodlan.s : null; }
@@ -190,10 +198,11 @@ function call(name, fallback, ...args) {
 // ผลค้างทั้งแมตช์ (ข้ามด่าน — ชีพจรเทพ / ศิลาตราที่ถือ / ร่างอสูร ของด่าน V): โมดูลด่าน export `persist: { ฮุค(ctx, st, …) }`
 //  ถามทุกด่านที่มีฮุคนั้น ไม่ว่าตอนนี้อยู่ด่านไหน · st = สถานะของด่านนั้นถ้ากำลังอยู่ด่านนั้น ไม่งั้น null · เก็บสถานะเองที่ match.fodlan
 //  คืนผลของทุกด่านเป็น array
+//  การเดินทาง (hosted): ผลค้างทำงานทุกภูมิภาค รวม Origin (ชีพจรเทพของบัลลังก์ — ฟื้นได้ครั้งเดียวต่อเกม)
 function persistAll(name, ...args) {
-  if (!active()) return [];
+  if (!active() && !hosted()) return [];
   const out = [];
-  for (const s of isEos() ? [EOS_STAGE] : isNautilus() ? NT_STAGES : [1, 2, 3, 4, 5]) {
+  for (const s of isEos() ? [EOS_STAGE] : hosted() ? [1, 2, 3, 4, 5] : isNautilus() ? NT_STAGES : [1, 2, 3, 4, 5]) {
     const mod = modOf(s), fn = mod.persist && mod.persist[name];
     if (typeof fn !== "function") continue;
     try { out.push(fn(makeCtx(), s === stageNow() ? stageState() : null, ...args)); }
@@ -243,6 +252,34 @@ function start() {
   const devWx = process.env.ECHO_DEV_EOS_WEATHER;
   if (isEos() && EOS_WEATHER.includes(devWx)) startWeather(devWx);
 }
+// ---------- การเดินทางของ Origin ยืมด่าน (ผู้ใช้สั่ง 2026-12-06) ----------
+// ออกจากภูมิภาค (ก่อน placeOnBoard ของภูมิภาคใหม่): ฮุค leave ของด่านที่กำลังออก (หลุมศพ: ศิลาตราหาย) · สภาพอากาศจบ
+function leaveRegion() {
+  if (!hosted() || !active()) return;
+  call("leave", undefined);
+  match.fodlan.weather = null;
+  match.fodlan.s = null;
+}
+// เข้าภูมิภาค area (หลัง placeOnBoard): ด่าน Fodlan/Nautilus = สถานะใหม่ของการมาเยือน · ภูมิภาค Origin = ไม่ทำอะไร
+//  Nautilus: ระบบใต้ทะเลเริ่มใหม่ทุกครั้งที่ลงทะเล — ถังเต็ม · เรือรีเซ็ต · ทาลัสซาเลือดเต็ม โผล่เทิร์นที่ 4 ของการมาเยือน (ต้นกลางคืน · เดิมเทิร์น 10 = เทิร์นที่ 4 ของชั้น 2)
+function enterRegion(area) {
+  if (inWorld()) return;
+  if (!(Board.isFodlanArea(area) || Board.isNautilusArea(area))) return;
+  const stage = stageOfArea(area);
+  if (!match.fodlan) match.fodlan = { hosted: true, stage, route: [], weather: null, s: null };
+  const f = match.fodlan;
+  f.stage = stage;
+  f.route.push(stage);
+  f.weather = null;
+  if (Board.isNautilusArea(area)) {
+    const real = Object.values(match.players).filter((p) => p && !p.summon && !p.duoOf).length;
+    try { NtMode.reset(makeCtx(), real); } catch (err) { console.error("[fodlan] nautilus.reset โยน error:", err); }
+    if (f.whale) f.whale.nextAt = match.roundNumber + 1 + WHALE_FROM_TURN - 1;
+  }
+  enterStage();
+}
+const WHALE_FROM_TURN = 4;
+
 // ด่านถัดไป: 2–5 ไม่ซ้ำด่านที่อยู่ตอนนี้ (ด่าน I เป็นจุดเริ่มต้นเท่านั้น — แบบการเดินทางของ Origin)
 function pickNext(from, random = Math.random) {
   const pool = [];
@@ -296,7 +333,7 @@ function nautilusNext(from) { return from >= Nt.FIRST_STAGE && from < Nt.LAST_ST
 // จบด่าน (ครบ 6 เทิร์น) → สุ่มด่านถัดไป → พักเกม CUTSCENE ให้ client เล่นฉากเปลี่ยนแผนที่ (fodlan/FodlanTravel.jsx)
 //  คืน true = จัดการแล้ว (ผู้เรียกหยุด) · startTimer = พักเฟสแล้วแจกไพ่ (phases/endTurn.js)
 function maybeAdvance(startTimer, random = Math.random) {
-  if (isEos() || !active()) return false;
+  if (isEos() || hosted() || !active()) return false; // การเดินทางของ Origin ข้ามภูมิภาคเอง (phases/endTurn.js maybeJourneyAdvance)
   const st = match.fodlan;
   const from = st.stage;
   // Nautilus ชั้น 5: ครบ 3 เทิร์นแล้วกลายร่าง (Nt.LAYER_TURNS) · ชั้นอื่นครบ 6 เทิร์นตามการเดินทาง
@@ -412,7 +449,8 @@ function atkBonus(p, target = null) { return (Number(call("atkBonus", 0, p, targ
 function preventDeath(p) { return !!call("preventDeath", false, p) || persistAll("preventDeath", p).some(Boolean); }
 // เลือดสูงสุดเพิ่ม (combat.maxHpOf) — ร่างอสูรศิลาตรา +5
 function maxHpBonus(p) { return p && !p.summon ? sumOf(persistAll("maxHpBonus", p)) : 0; }
-// Nautilus ชั้นมืด: ยืนในลำแสงไฟฉายเรือ = ทุกคนเห็น · ช่องในลำแสงต่อเข้ากับช่องที่มองเห็น
+// การมองเห็นที่ด่านจำกัด (หมอกเรเมียร์ · พายุแนวปะการัง) · Nautilus: ยืนในลำแสงไฟฉายเรือ = ทุกคนเห็น · ช่องในลำแสงต่อเข้ากับช่องที่มองเห็น
+//  ความมืดของชั้นใต้ทะเล 3–5 ถอดออกแล้ว (ผู้ใช้ 2026-12-06 — ntVents/ntCity ไม่ส่งฮุค vision/hides ให้ stage9/10)
 function hides(viewer, target) { return !!call("hides", false, viewer, target) && !ntCall("lit", false, target); }
 function vision(viewer) {
   const v = call("vision", null, viewer);
@@ -435,13 +473,15 @@ function playerInfo(p) {
 
 // ข้อมูลที่ส่งให้ client (state.fodlan) — null = ไม่ได้อยู่ในสนาม Fodlan
 function publicInfo() {
-  if (!inWorld() || !match.fodlan) return null;
+  if (!match.fodlan || (!inWorld() && !(hosted() && active()))) return null; // การเดินทาง: เฉพาะตอนอยู่ภูมิภาคที่เป็นด่านของตัวคุมนี้
   const st = match.fodlan;
-  const scene = match.journeyScene;
+  const scene = hosted() ? null : match.journeyScene; // การเดินทาง: ฉากข้ามภูมิภาคส่งทาง state.journey (ฉากของ Origin)
   const w = weatherNow();
-  const round = match.roundNumber;
+  // การเดินทาง: ระหว่างฉากข้ามภูมิภาค (advance) นับเป็นเทิร์นแรกของภูมิภาคใหม่แล้ว (แบบ Journey.publicInfo)
+  const js = match.journeyScene;
+  const round = match.roundNumber + (hosted() && js && js.active && js.mode === "advance" ? 1 : 0);
   const s = st.s;
-  const ntLast = isNautilus() && nautilusNext(st.stage) == null; // Nautilus ชั้นสุดท้าย: ไม่มีนับถอยหลัง
+  const ntLast = isNautilus() && !hosted() && nautilusNext(st.stage) == null; // Nautilus ชั้นสุดท้าย: ไม่มีนับถอยหลัง (การเดินทาง: ทะเลข้อมูลอยู่ 6 เทิร์นเหมือนภูมิภาคอื่น)
   return {
     stage: st.stage,
     name: STAGE_NAMES[st.stage],
@@ -449,7 +489,8 @@ function publicInfo() {
     depth: isNautilus() ? Nt.DEPTHS[st.stage] : undefined,
     whaleEnabled: isNautilus() ? match.nautilusWhale !== false : undefined, // ทาลัสซาเปิด/ปิด (โหวต) — ขั้น 2 ข้ามอีเวนต์/ฉากข่มขวัญ/เพลงปลาวาฬเมื่อปิด
     weather: w ? { kind: w.kind, left: w.left } : null,
-    turnsLeft: ntLast ? null : ((isNautilus() && Nt.LAYER_TURNS[st.stage]) || Journey.AREA_TURNS) - Journey.turnInArea(round, match.legStart) + 1,
+    turnsLeft: ntLast ? null : ((isNautilus() && !hosted() && Nt.LAYER_TURNS[st.stage]) || Journey.AREA_TURNS) - Journey.turnInArea(round, match.legStart) + 1,
+    hosted: hosted() || undefined, // ภูมิภาคของการเดินทาง Origin (client: ฉาก/เพลงตาม state.journey)
     route: [...st.route],
     scene: scene ? { seq: scene.seq, active: !!scene.active, mode: scene.mode, stage: scene.area, fromStage: scene.fromArea } : null,
     // ของด่านปัจจุบัน: ข้อมูลวาด (ฮุค publicInfo) + ของที่ตีได้ + เหตุการณ์ล่าสุด

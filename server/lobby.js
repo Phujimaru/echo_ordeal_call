@@ -100,7 +100,7 @@ function modeOptionsFor(count = Object.keys(match.players).length, world = "eart
   });
 }
 // สนามที่โหวตได้: โลก (Origin — การเดินทาง) / Fodlan (บนโลก — GRID_PLAN §8.5) / Nautilus — มีโหมด ffa / duo / trio ชุดเดียวกัน · Eos = โหมด eos อย่างเดียว
-const WORLDS = ["earth", "fodlan", "eos", "nautilus"]; // eos = สนาม Eos แผนที่เดียว 32×32 (GRID_PLAN §8.6) · nautilus = ดิ่งใต้ทะเล 5 ชั้น ffa/duo/trio (§8.9)
+const WORLDS = ["earth", "eos"]; // Fodlan / Nautilus รวมเข้า Origin เป็นภูมิภาคของการเดินทาง (ผู้ใช้ 2026-12-06 — characters/_journey.js REGIONS)
 // โหมดนี้เล่นในสนามนี้ได้ไหม (eos คู่กับสนาม Eos เท่านั้น)
 function worldHasMode(world, mode) { return (world === "eos") === (mode === "eos"); } // Eos = eos (PVE) อย่างเดียว
 function normWorld(w) { return WORLDS.includes(w) ? w : "earth"; }
@@ -316,7 +316,7 @@ function devStartRound() {
 }
 function devStartArea() {
   const n = Math.floor(Number(process.env.ECHO_DEV_START_AREA));
-  return Number.isFinite(n) && n >= 1 && n <= Journey.AREA_COUNT ? n : 0;
+  return Journey.isRegion(n) ? n : 0; // ภูมิภาคใดก็ได้ในกองสุ่ม (Origin 1–7 · ด่าน Fodlan 40–44 · Nautilus 46–49 / 51)
 }
 
 function startMatch() {
@@ -356,7 +356,7 @@ function startMatch() {
   match.fodlan = null;
   match.originShip = null; // ปืนใหญ่บนเรือด่าน IV (server/originShip.js)
   if (Fodlan.inWorld()) Fodlan.start(); // Fodlan: ด่าน I เสมอ (สภาพอากาศเกิดเร็วสุดเทิร์น 3 — GRID_PLAN §8.5)
-  else action.placeOnBoard(startArea); // กระดานภูมิภาคแรก (ปกติ I) · แจกจุดเกิด (GRID_PLAN §3)
+  else { action.placeOnBoard(startArea); Fodlan.enterRegion(startArea); } // กระดานภูมิภาคแรก (ปกติ I) · แจกจุดเกิด (GRID_PLAN §3) · dev เริ่มที่ด่าน Fodlan/Nautilus = เปิดกติกาของด่าน
   match.shops = []; match.shopCycleRound = null; match.merchantCycle = null; // ล้างสต็อกร้านค้าเก่าค้างจากแมตช์ก่อน (placeOnBoard ยกร้านออก — ตั้งใหม่ตอนเทิร์นแรก)
   match.cutsceneQueue = [];
   match.skillBeats = [];

@@ -182,8 +182,7 @@ test('รูปปั้นเรืองแสง: ตีแตก → กล�
   assert.ok(Fodlan.strikeObject(a, id) > 0);
   assert.equal(ctx().map().special['1,9'], 'fd_nt_shards');
   assert.ok((b.statuses.blind || 0) > 0);
-  assert.equal(Fodlan.hides(c, a), false, 'คนเรืองแสงทุกคนเห็น');
-  assert.ok(Fodlan.vision(c).includes('3,9'), 'แสงรอบตัว 2 ช่อง');
+  assert.equal(Fodlan.hides(c, a), false, 'ไม่มีความมืดแล้ว — ทุกคนเห็นกัน');
 });
 
 test('แท่นบูชาทะเล: ถวาย 3 เหรียญ = เสริมพลัง +2 + ออกซิเจน +3 · คนละครั้ง', () => {
@@ -228,13 +227,9 @@ test('กระแสน้ำเย็นจัด: ทุกคนเดิน
   assert.ok(Fodlan.publicInfo().board.warn.some((w) => w.kind === 'cold'));
 });
 
-test('ความมืด: เห็นแค่ระยะเดินตัวเอง (ทีมเห็นร่วม) + ช่องในแสง (วงอักขระ) · ศัตรูไกลในมืด = มองไม่เห็น', () => {
+test('ไม่มีความมืดแล้ว (ผู้ใช้ 2026-12-06): ทุกคนเห็นทั้งกระดาน · ศัตรูไกลก็มองเห็น', () => {
   const [a, b] = setup();
   a.pos = { x: 0, y: 0 }; b.pos = { x: 19, y: 15 };
-  const vis = Fodlan.vision(a);
-  assert.ok(vis.includes('1,1') && !vis.includes('19,15'));
-  assert.ok(vis.includes('10,12'), 'วงอักขระเรืองแสง');
-  assert.equal(Fodlan.hides(a, b), true);
-  b.pos = { x: 10, y: 12 };
-  assert.equal(Fodlan.hides(a, b), false, 'ยืนในวงอักขระ = ทุกคนเห็น');
+  assert.equal(Fodlan.vision(a), null);
+  assert.equal(Fodlan.hides(a, b), false);
 });

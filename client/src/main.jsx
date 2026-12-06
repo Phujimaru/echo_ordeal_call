@@ -9,10 +9,6 @@ import "./index.css";
 import "./uiTheme.js";
 import "./ui-theme.css";
 
-// ?ntglobe = หน้าดูฉากลูกโลกของ Nautilus → ฉากดำน้ำ (เฉพาะ dev) — ดู oc/intro/NtGlobePreview.jsx
-const NtGlobePreview = import.meta.env.DEV && new URLSearchParams(location.search).has("ntglobe")
-  ? React.lazy(() => import("./oc/intro/NtGlobePreview.jsx"))
-  : null;
 // ?arena=1..3 = หน้าดูสนาม 2.5D (เฉพาะ dev) — ดู journey/arena/ArenaPreview.jsx
 const ArenaPreview = import.meta.env.DEV && new URLSearchParams(location.search).has("arena")
   ? React.lazy(() => import("./journey/arena/ArenaPreview.jsx"))
@@ -38,22 +34,12 @@ const TravelPreview = import.meta.env.DEV && hudQ.has("travel")
   ? React.lazy(() => import("./oc/intro/TravelPreview.jsx"))
   : null;
 
-// ?ntdive=start | ?ntdive=advance&from=7&to=8 = ฉากดำน้ำของ Nautilus (เฉพาะ dev) — nautilus/NautilusDivePreview.jsx
-const NtDivePreview = import.meta.env.DEV && hudQ.has("ntdive") ? React.lazy(() => import("./nautilus/NautilusDivePreview.jsx")) : null;
-// ?fodlan / ?fodlan=3&wx=1 / ?fodlan=travel&from=1&to=4 = หน้าดูฉากเข้าโหมด Fodlan (เฉพาะ dev) — ดู fodlan/FodlanPreview.jsx
-const FodlanPreview = import.meta.env.DEV && hudQ.has("fodlan")
-  ? React.lazy(() => import("./fodlan/FodlanPreview.jsx"))
-  : null;
 
 // ?eos / ?eos=zone = หน้าดูฉากเข้าสนาม Eos + ป้ายเข้าพื้นที่ (เฉพาะ dev) — ดู eos/EosPreview.jsx
 const EosPreview = import.meta.env.DEV && hudQ.has("eos")
   ? React.lazy(() => import("./eos/EosPreview.jsx"))
   : null;
 
-// ?rebirth=1..7 = หน้าดูฉากท่าไม้ตาย Echo "ก่อกำเนิดใหม่" (เฉพาะ dev) — ดู oc/intro/EchoRebirthPreview.jsx
-const RebirthPreview = import.meta.env.DEV && hudQ.has("rebirth")
-  ? React.lazy(() => import("./oc/intro/EchoRebirthPreview.jsx"))
-  : null;
 
 
 // ?freddy=foe|freddy|watch = หน้าดูมินิเกมประตูของเฟรดดี้ ฟาซแบร์ (เฉพาะ dev) — ดู screens/hud/FreddyDoorsPreview.jsx
@@ -66,6 +52,6 @@ const CourtPreview = import.meta.env.DEV && hudQ.has("court") ? React.lazy(() =>
 
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    {CourtPreview ? <React.Suspense fallback={null}><CourtPreview /></React.Suspense> : NtDivePreview ? <React.Suspense fallback={null}><NtDivePreview /></React.Suspense> : FreddyPreview ? <React.Suspense fallback={null}><FreddyPreview /></React.Suspense> : EosPreview ? <React.Suspense fallback={null}><EosPreview /></React.Suspense> : FodlanPreview ? <React.Suspense fallback={null}><FodlanPreview /></React.Suspense> : RebirthPreview ? <React.Suspense fallback={null}><RebirthPreview /></React.Suspense> : TravelPreview ? <React.Suspense fallback={null}><TravelPreview /></React.Suspense> : VictoryPreview ?<React.Suspense fallback={null}><VictoryPreview /></React.Suspense> : BoardPreview ? <React.Suspense fallback={null}><BoardPreview /></React.Suspense> : HudPreview ? <React.Suspense fallback={null}><HudPreview /></React.Suspense> : ArenaPreview ? <React.Suspense fallback={null}><ArenaPreview /></React.Suspense> : NtGlobePreview ? <React.Suspense fallback={null}><NtGlobePreview /></React.Suspense> : <App />}
+    {CourtPreview ? <React.Suspense fallback={null}><CourtPreview /></React.Suspense> : FreddyPreview ? <React.Suspense fallback={null}><FreddyPreview /></React.Suspense> : EosPreview ? <React.Suspense fallback={null}><EosPreview /></React.Suspense> : TravelPreview ? <React.Suspense fallback={null}><TravelPreview /></React.Suspense> : VictoryPreview ?<React.Suspense fallback={null}><VictoryPreview /></React.Suspense> : BoardPreview ? <React.Suspense fallback={null}><BoardPreview /></React.Suspense> : HudPreview ? <React.Suspense fallback={null}><HudPreview /></React.Suspense> : ArenaPreview ? <React.Suspense fallback={null}><ArenaPreview /></React.Suspense> : <App />}
   </React.StrictMode>
 );

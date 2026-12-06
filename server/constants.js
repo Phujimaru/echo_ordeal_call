@@ -75,9 +75,6 @@ const TRANSFORMS = require("../characters/_transforms")();
 //  start เริ่มตั้งแต่ฉากเปิดตัว "เริ่มปิดฉาก" (1 วิสุดท้ายของ gameIntroHoldSeconds + ส่วนเผื่อ ~1 วิ) จึงบวกเพิ่มแค่ 6 วิ
 const JOURNEY_START_SECONDS = Math.max(0, Number(process.env.JOURNEY_START_SECONDS ?? 6));
 const JOURNEY_ADVANCE_SECONDS = Math.max(0, Number(process.env.JOURNEY_ADVANCE_SECONDS ?? 9)); // เดิม 7 — +2 วิ ให้ฉากสุ่มภูมิภาค
-// ท่าไม้ตาย Echo "ก่อกำเนิดใหม่": พักเกม (CUTSCENE · journeyScene mode "rebirth") ตามความยาวฉากโลกแตกฝั่ง client (~17 วิ + เผื่อ)
-//  ความเสียหาย + เปลี่ยนภูมิภาคลงตอนหมดเวลานี้ (phases/endTurn.js journeyRebirth)
-const REBIRTH_SECONDS = 18;
 // โหมด Fodlan (GRID_PLAN §8.5): ฉากเข้าแมตช์ 13 วิ (ดิ่งลงหมุด → แผนที่ทวีป → ฉากเข้าด่าน) · ฉากเปลี่ยนด่าน 10 วิ (client fodlan/stages.js) — +1 วิเผื่อเน็ตหน่วง
 //  เริ่มฉากตั้งแต่ฉากเปิดตัวผู้เล่น "เริ่มปิดฉาก" แบบเดียวกับ JOURNEY_START_SECONDS · env 0 = ไม่มีฉาก (เทสต์)
 const FODLAN_START_SECONDS = Math.max(0, Number(process.env.FODLAN_START_SECONDS ?? process.env.JOURNEY_START_SECONDS ?? 12));
@@ -98,5 +95,5 @@ module.exports = {
   SHOP_CARD_CUT_PRICE, SHOP_CLEANSE_PRICE, SHOP_BATTERY_PRICE, BATTERY_MAX, BATTERY_REGEN,
   SHOP_LIFE_CRYSTAL_PRICE, SHOP_ARMOR_CRYSTAL_PRICE, SHOP_WIND_BOOTS_PRICE, WIND_BOOTS_MOV, SHOP_ELEM_BOMB_PRICE, ELEM_BOMB_SIZE,
   TEMP_HP_TURNS, CYCLE_TURNS, EOS_CYCLE_TURNS, TRANSFORMS, JOURNEY_START_SECONDS, JOURNEY_ADVANCE_SECONDS,
-  REBIRTH_SECONDS, FODLAN_START_SECONDS, EOS_START_SECONDS, FODLAN_ADVANCE_SECONDS, TEAM_IDS, RESYNC_EVERY,
+  FODLAN_START_SECONDS, EOS_START_SECONDS, FODLAN_ADVANCE_SECONDS, TEAM_IDS, RESYNC_EVERY,
 };

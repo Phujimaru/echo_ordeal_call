@@ -3,13 +3,12 @@
 Object.assign(module.exports, {
   gameOver,
   endTurn,
-  journeyRebirth,
 });
 
 const CHAR_HOOKS = require("../../characters/index");
 const { NO_TICK_STATUS } = require("../../characters/_universal_status");
 const Journey = require("../../characters/_journey");
-const { GOLD_PER_TURN, JOURNEY_ADVANCE_SECONDS, FODLAN_ADVANCE_SECONDS, REBIRTH_SECONDS, TRANSITION_TIME, TEAM_IDS } = require("../constants");
+const { GOLD_PER_TURN, JOURNEY_ADVANCE_SECONDS, FODLAN_ADVANCE_SECONDS, TRANSITION_TIME, TEAM_IDS } = require("../constants");
 const match = require("../match");
 const { engine } = require("../engine");
 const combat = require("../combat");
@@ -74,7 +73,7 @@ function endTurn() {
     combat.addSkill(Duo.cardUnit(p), regen + dayBonus);
   }
   if (dayBonus) match.lastLog.push(Journey.active(engine)
-    ? `🗺️ ${Journey.AREAS[Journey.areaNow(engine) - 1].name} — ทุกคนได้แต้มสกิลเพิ่ม +${dayBonus}`
+    ? `🗺️ ${Journey.nameOf(Journey.areaNow(engine))} — ทุกคนได้แต้มสกิลเพิ่ม +${dayBonus}`
     : "☀️ จบเทิร์นช่วงกลางวัน — ทุกคนได้แต้มสกิลเพิ่ม +1");
   // ระบบเหรียญ (patch 2.2 full): จบเทิร์น +1 เหรียญให้ทุกคน (เพดาน GOLD_MAX 100 — เต็มแล้วไม่ได้เพิ่มจน spending ลดลง)
   //  คนเดินลำดับแรกได้เพิ่มอีกตอนจัดลำดับ (phases/action.js beginOrder)
@@ -218,8 +217,10 @@ function maybeJourneyAdvance() {
   match.journeyArea = to;
   match.journeyRoute.push(to);
   match.journeyScene = { seq: ++match.journeySceneSeq, active: true, mode: "advance", area: to, fromArea: from, route };
-  match.lastLog.push(`🗺️ ออกเดินทางต่อ — มุ่งหน้าสู่ภูมิภาคที่ ${to} ${Journey.AREAS[to - 1].name}`);
+  match.lastLog.push(`🗺️ ออกเดินทางต่อ — มุ่งหน้าสู่${Journey.nameOf(to)}`);
+  Fodlan.leaveRegion(); // ออกจากด่าน Fodlan/Nautilus (ฮุค leave ของด่าน · สภาพอากาศจบ)
   action.placeOnBoard(to); // แผนที่ใหม่ → ทุกคนกลับไปยืนจุดเกิด (GRID_PLAN §3)
+  Fodlan.enterRegion(to); // ภูมิภาคที่เป็นด่าน Fodlan/Nautilus: เปิดกติกาของด่าน (ผู้ใช้ 2026-12-06 — รวมด่านเข้า Origin)
   match.cutsceneInfo = null;
   match.gameState = "CUTSCENE";
   timers.startPhaseTimer(JOURNEY_ADVANCE_SECONDS, () => { match.journeyScene.active = false; draw.dealRound(); });
@@ -235,40 +236,3 @@ function fodlanAdvanceTimer() {
   view.broadcastState();
 }
 
-// ท่าไม้ตาย Echo "ก่อกำเนิดใหม่" (characters/echo.js): สุ่มภูมิภาคปลายทางไว้ก่อน → พักเกม CUTSCENE ให้ client เล่นฉากโลกแตก
-//  (journeyScene mode "rebirth" — ระหว่างฉาก client ยังเห็นภูมิภาค/กระดานเดิม · Journey.publicInfo ไม่นับเป็น advance)
-//  ฉากจบ: impact() (ความเสียหายของท่า ในนามคนใช้ — การกลืนกินระดับ EX นับผ่าน effectSource) → ศัตรูหมด = จบเกมทันที ไม่เปลี่ยนภูมิภาค
-//   → ไม่งั้นเปลี่ยนภูมิภาค + ทุกคนไปจุดเกิด + นับเวลาใหม่หมด: เทิร์นนี้ = เทิร์นที่ 1 ของภูมิภาคใหม่ (legStart) และเป็นกลางวัน (cycleShift)
-//     ร้านค้าตั้งจุดใหม่ สุ่มของใหม่ นับ 6 เทิร์นใหม่ → ตาเดินของคนใช้จบทันที (finishActor) · คนที่ยังไม่เดินเดินต่อบนแผนที่ใหม่
-//  เรียกจาก applyInstantSkill (ระหว่าง useSkill — server/skills.js เห็นเฟส CUTSCENE แล้วแค่บรอดแคสต์)
-function journeyRebirth(p, impact) {
-  if (!p || !Journey.active(engine)) return false;
-  const from = Journey.areaNow(engine);
-  const to = Journey.pickNextArea(from);
-  const casterId = p.id;
-  const scene = { seq: ++match.journeySceneSeq, active: true, mode: "rebirth", area: to, fromArea: from, route: [...match.journeyRoute], casterId };
-  match.journeyScene = scene;
-  match.cutsceneInfo = null;
-  match.gameState = "CUTSCENE";
-  timers.startPhaseTimer(REBIRTH_SECONDS, () => finishRebirth(scene, impact));
-  return true;
-}
-function finishRebirth(scene, impact) {
-  const caster = match.players[scene.casterId];
-  scene.active = false;
-  if (impact && caster) combat.withEffectSource(caster, impact);
-  for (const o of Object.values(match.players)) if (!o.alive) o.pos = null; // คนตกรอบหายจากกระดาน
-  if (gameOver()) return; // ศัตรูหมด = จบเกมทันที ไม่ต้องเปลี่ยนภูมิภาค
-  const to = scene.area;
-  const world = match.roundNumber;
-  match.journeyArea = to;
-  match.journeyRoute.push(to);
-  action.placeOnBoard(to); // แผนที่ใหม่ → ทุกคนกลับไปยืนจุดเกิด (ยกร้านออก)
-  match.legStart = world;      // เทิร์นนี้ = เทิร์นที่ 1 ของภูมิภาคใหม่ (Journey.legEnds/turnInArea)
-  match.forcedNight = null; // กลางคืนบังคับ (Wake Up 1) จบเมื่อเปลี่ยนภูมิภาค
-  match.cycleShift = world - 1; // เทิร์นนี้ = กลางวันแรก (ตั้งค่าใหม่ตรงๆ ห้ามบวกสะสม — GAME_SYSTEM §10)
-  for (const o of Object.values(match.players)) o.nightTaxTier = null; // ภาษีกลางคืนที่สุ่มไว้ต้นเทิร์นเป็นของภูมิภาคเดิม
-  shop.clearShops(); shop.relocateShop(); // ร้านยา/โรงช่างปรากฏจุดใหม่ + ของใหม่ (พ่อค้าเร่จากไป) · รอบนับใหม่จากเทิร์นนี้
-  match.lastLog.push(`🌍 โลกถือกำเนิดใหม่ — มาถึงภูมิภาคที่ ${to} ${Journey.AREAS[to - 1].name}`);
-  action.finishActor(); // ตาเดินของคนใช้จบทันที (ตีต่อไม่ได้) → คนถัดไป / จบเทิร์น (บรอดแคสต์ในนั้น)
-}

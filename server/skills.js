@@ -205,7 +205,7 @@ function runSkill(id, tier, targets, opts = {}) {
   runDeferred();
   // ผลขอฉากต่อ (engine.skillBeat / คลิปที่คิวระหว่างผล) = พักตาเดินเล่นให้จบ แล้วกลับมาด้วยเวลาที่เหลือ
   if (match.skillBeats.length || match.cutsceneQueue.length) { cutscene.pausePlayingForCutscene(undefined, { endTurn: endsNow }); return; }
-  // สกิลพักเกมเล่นฉากเองแล้ว (Echo ก่อกำเนิดใหม่ — engine.journeyRebirth ตั้ง CUTSCENE + ตัวจับเวลาไว้) = แค่บรอดแคสต์
+  // สกิลพักเกมเล่นฉากเองแล้ว (ตั้ง CUTSCENE + ตัวจับเวลาไว้เอง) = แค่บรอดแคสต์
   if (match.gameState === "CUTSCENE") { view.broadcastState(); return; }
   if (endTurnPhase.gameOver()) return; // สกิลฆ่าศัตรูคนสุดท้าย = จบเกมทันที
   if (endsNow) { action.finishActor(); return; }

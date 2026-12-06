@@ -15,31 +15,22 @@
 //    X = L + 2900 → onOutro() — App คืน { area, durationMs } ถ้า server ยังพักเกมรอฉากดิ่ง (โหมดการเดินทาง)
 //      มีฉากดิ่ง: ยาว D = durationMs (≤ 7 วิ) · ส่งต่อที่ชน (0.82D + 0.1 ของช่วงเผย) · onDone ที่ X + D
 //      ไม่มี: การ์ดไหลออก + ม่านขาว · ส่งต่อที่ X+600 · onDone ที่ X+1300 (server พักเกินนี้อย่างน้อย 1 วิ)
-//      { fodlan, stage, weather }: ดิ่งลงหมุด Fodlan → ทะลุเมฆ → แผนที่ทวีป → โฉบลงด่าน → ฉากเข้าด่าน (fodlan/fodlanFlight.js · GRID_PLAN §8.5 · ?fodlan)
-//       prop fodlan = { stage, weather } (รู้ตั้งแต่เริ่มฉาก) = เริ่มสร้างแผนที่/ฉากด่านระหว่างการ์ดโคจร ไม่ต้องรอ onOutro
 //      { eos, board, self, night }: ฉากเข้าสนาม Eos (GRID_PLAN §8.6) — โลกหมุนหาหมุด Eos → ดิ่งชน (eos/eosFlight.js) → แฟลชฟ้า
 //       → ฉาก 3 มิติดินแดน Lucis (eos/eosTheatre.js) + ชั้น DOM (eos/EosCine.jsx) → แฟลชขาวส่งต่อ (D − 240)
-//      { nautilus }: โลกหมุนหาหมุด Nautilus กลางมหาสมุทร → ดิ่งลงผิวทะเล → แฟลชละอองน้ำ (nautilus/ntFlight.js + NtGlobeCine) → ส่งต่อ (D − 200)
-//       App เปิดฉากดำน้ำ (nautilus/NautilusDive.jsx mode "start" เริ่มที่ผิวทะเล) ใต้แฟลช
 // ============================================================
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import GlobeCanvas from "../../globe/GlobeCanvas";
-import { regionDir } from "../../globe/globeCore";
-import { clampJourneyArea } from "../../journey/areas";
+import { geoDir } from "../../globe/globeCore";
+import { clampJourneyArea, areaGeo } from "../../journey/areas";
 import {
   REDUCED, clamp01, easeOutCubic, easeInOutCubic, span, aimAngles, setAim, nearYaw, createMarker, createDiveCamera,
 } from "./diveKit";
 import { DiveStreaks, DiveReticle, RegionTag, DiveImpact, Chrome } from "./DiveFx";
 import "./dive.css";
 import "./intro.css";
-import { createFodlanFlight } from "../../fodlan/fodlanFlight";
-import FodlanCine from "../../fodlan/FodlanCine";
-import { FODLAN_INTRO_MS, clampFodlanStage } from "../../fodlan/stages";
 import EosCine from "../../eos/EosCine";
 import { EOS_INTRO_MS } from "../../eos/eosMeta";
 import { createEosFlight } from "../../eos/eosFlight";
-import { createNtFlight } from "../../nautilus/ntFlight";
-import NtGlobeCine from "../../nautilus/NtGlobeCine";
 
 const FINALE_MS = 2900;
 const FIRST_MS = 120;
@@ -116,7 +107,7 @@ function OrbitCard({ p, cardRef }) {
   );
 }
 
-export default function MatchIntro({ players, area = 1, lowQ = false, fodlan: fodlanPrep = null, title = null, onFodlanMap, onOutro, onHandoff, onDone }) {
+export default function MatchIntro({ players, area = 1, lowQ = false, title = null, onOutro, onHandoff, onDone }) {
   const ordered = useMemo(() => [...players].sort((a, b) => a.position - b.position), [players]);
   const n = ordered.length;
   const perMs = introPerMs(n);
@@ -133,12 +124,7 @@ export default function MatchIntro({ players, area = 1, lowQ = false, fodlan: fo
   const [dive, setDive] = useState(null);         // { area, D }
   const [dphase, setDphase] = useState(0);        // ช่วงดิ่ง: 0 หมุนเข้า · 1 หัวข้อ · 2 ล็อก · 3 ดิ่ง · 4 ชน/เผย
   const [handed, setHanded] = useState(false);    // ส่งต่อแล้ว — ลูกโลกร่วมปิด ห้าม render GlobeCanvas อีก
-  const [fodlan, setFodlan] = useState(null);     // ฉากเข้าโหมด Fodlan { D, stage, weather }
   const [eos, setEos] = useState(null);           // ฉากเข้าสนาม Eos { D, live, board, self, night }
-  const [ntrip, setNtrip] = useState(null);       // ฉากเข้าโหมด Nautilus ช่วงลูกโลก { D }
-  const prepRef = useRef(fodlanPrep);
-  const mapRef = useRef(onFodlanMap); // Fodlan: เห็นแผนที่ทวีปแล้ว (App สลับเพลง)
-  useLayoutEffect(() => { mapRef.current = onFodlanMap; });
 
   const cbRef = useRef({ onOutro, onHandoff, onDone });
   useLayoutEffect(() => { cbRef.current = { onOutro, onHandoff, onDone }; });
@@ -169,18 +155,7 @@ export default function MatchIntro({ players, area = 1, lowQ = false, fodlan: fo
     at(L, () => setLineup(true));
     at(X, () => {
       const spec = cbRef.current.onOutro?.() || null;
-      if (spec && spec.fodlan) {
-        // Fodlan: การ์ดไหลออก → ดิ่งลงหมุด Fodlan → แผนที่ทวีป → ฉากเข้าด่าน → แฟลชขาวส่งต่อ
-        const D = Math.max(6000, Number(spec.durationMs) || FODLAN_INTRO_MS);
-        // Nautilus (§8.9 ขั้น 1): ยืมฉาก Fodlan — ฉากด่าน = sceneStage · ป้ายชื่อ/เสียงบรรยากาศ = ชั้นจริง (spec.stage 7–11) · ดิ่งลงหมุด Nautilus
-        const f = { at: performance.now(), D, stage: clampFodlanStage(spec.sceneStage ?? spec.stage), title: spec.stage, geo: spec.geo || null, mark: spec.mark || null, weather: !!spec.weather, music: spec.music };
-        tlRef.current.out = true;
-        tlRef.current.fodlan = f;
-        setFodlan(f);
-        setMode("fodlan");
-        at(D - 240, handoff);
-        at(D, done);
-      } else if (spec && spec.eos) {
+      if (spec && spec.eos) {
         // Eos: การ์ดไหลออก → โลกหมุนหาหมุด Eos → ดิ่งชน → (แฟลช) ฉาก 3 มิติดินแดน Lucis (eos/eosTheatre.js) → แฟลชขาวส่งต่อ
         const D = Math.max(6000, Number(spec.durationMs) || EOS_INTRO_MS);
         tlRef.current.out = true;
@@ -188,15 +163,6 @@ export default function MatchIntro({ players, area = 1, lowQ = false, fodlan: fo
         setEos({ D, self: spec.self || null });
         setMode("eos");
         at(D - 240, handoff);
-        at(D, done);
-      } else if (spec && spec.nautilus) {
-        // Nautilus: การ์ดไหลออก → โลกหมุนหาหมุด Nautilus → ดิ่งลงผิวทะเล → แฟลชละอองน้ำทึบ → ส่งต่อ (App เปิดฉากดำน้ำใต้แฟลช)
-        const D = Math.max(2400, Number(spec.durationMs) || 3600);
-        tlRef.current.out = true;
-        tlRef.current.ntrip = { at: performance.now(), D };
-        setNtrip({ D });
-        setMode("nautilus");
-        at(D - 200, handoff);
         at(D, done);
       } else if (spec && spec.durationMs > 0) {
         const D = Math.max(3000, Number(spec.durationMs) || 7000);
@@ -237,7 +203,7 @@ export default function MatchIntro({ players, area = 1, lowQ = false, fodlan: fo
     // ทิศของโลก: หมุนต่อเนื่องเส้นเดียวตั้งแต่เปิดฉากจนหยุดที่ภูมิภาคเริ่มต้น (จบที่ X + 0.28D)
     //  มุมรวม Θ ≡ yaw ของเป้าหมาย (mod 2π) และไม่น้อยกว่า SWEEP · เริ่มจาก world.rotation = 0 (ต่อจากหน้าเลือกโหมด)
     let aimArea = clampJourneyArea(area);
-    let target = regionDir(aimArea - 1);
+    let target = geoDir(areaGeo(aimArea));
     let wraps = null, lastYaw = null;
     const totalTurn = (yaw) => {
       lastYaw = lastYaw == null ? yaw : nearYaw(lastYaw, yaw); // ไม่ให้กระโดด 2π ตอนข้าม ±π
@@ -247,12 +213,7 @@ export default function MatchIntro({ players, area = 1, lowQ = false, fodlan: fo
 
     let diveCam = null;
     let marker = null;
-    // Fodlan: รู้ด่าน/สภาพอากาศตั้งแต่ต้น = เริ่มสร้างเลย (ไม่งั้นสร้างตอน onOutro — ภาพค้างใต้แฟลชจนเสร็จ)
-    let fodlanCam = null;
     let eosCam = null;
-    let ntCam = null;
-    const makeFodlan = (spec) => createFodlanFlight(core, { stage: clampFodlanStage(spec.sceneStage ?? spec.stage), ambStage: spec.title ?? spec.stage, ...(spec.geo ? { geo: spec.geo } : {}), weather: !!spec.weather, lowQ, wrapEl: stageEl, start, music: spec.music !== false, onMap: () => mapRef.current?.() });
-    if (prepRef.current) fodlanCam = makeFodlan(prepRef.current);
     const P = new THREE.Vector3();
     const ring = { cx: 0, cy: 0, r: 1 };
 
@@ -262,7 +223,7 @@ export default function MatchIntro({ players, area = 1, lowQ = false, fodlan: fo
       const dv = tlRef.current.dive;
 
       // ---------- ทิศของโลก ----------
-      if (dv && dv.area !== aimArea) { aimArea = dv.area; target = regionDir(aimArea - 1); lastYaw = null; }
+      if (dv && dv.area !== aimArea) { aimArea = dv.area; target = geoDir(areaGeo(aimArea)); lastYaw = null; }
       const aim = aimAngles(core, target);
       const theta = totalTurn(aim.yaw);
       const turnEnd = X + T.lock * (dv ? dv.D : 7000);
@@ -324,15 +285,6 @@ export default function MatchIntro({ players, area = 1, lowQ = false, fodlan: fo
         el.style.zIndex = String(10 + Math.round((depth + 1) * 10));
       });
 
-      // ---------- Fodlan ----------
-      const fv = tlRef.current.fodlan;
-      if (fv) {
-        if (!fodlanCam || fodlanCam.theatre.stageInfo.id !== fv.stage) { fodlanCam?.dispose(); fodlanCam = makeFodlan(fv); }
-        // dev: window.__fdU = 0..1 หยุดฉากไว้ที่จุดนั้น (ตรวจภาพทีละช่วง — FodlanPreview)
-        const fu = import.meta.env.DEV && window.__fdU != null ? window.__fdU : clamp01((now - fv.at) / fv.D);
-        fodlanCam.frame(fu, dt, (now - start) / 1000);
-        return;
-      }
       // ---------- Eos: หมุน → ดิ่งลงหมุด ----------
       const ev = tlRef.current.eos;
       if (ev) {
@@ -341,14 +293,6 @@ export default function MatchIntro({ players, area = 1, lowQ = false, fodlan: fo
         eosCam.frame(import.meta.env.DEV && window.__eosGU != null ? window.__eosGU : clamp01((now - ev.at) / ev.D), (now - start) / 1000);
         return;
       }
-      // ---------- Nautilus: หมุน → ดิ่งลงผิวทะเล ----------
-      const nv = tlRef.current.ntrip;
-      if (nv) {
-        if (!ntCam) ntCam = createNtFlight(core, { lowQ, wrapEl: stageEl, start });
-        ntCam.frame(clamp01((now - nv.at) / nv.D));
-        return;
-      }
-
       if (!dv) return;
       // ---------- ช่วงดิ่ง (ลุคเดิมของ GlobeDive) ----------
       if (!diveCam) diveCam = createDiveCamera(core, { lowQ, wrapEl: stageEl });
@@ -376,9 +320,7 @@ export default function MatchIntro({ players, area = 1, lowQ = false, fodlan: fo
       off();
       // ฉากร่วมอาจอยู่ต่อ (เช่นกลับห้องรอกลางฉาก) — คืนค่าที่ฉากนี้แก้ไว้ (ของ 3D/กล้อง/world ถูก scopeCore เก็บกวาด)
       diveCam?.restore();
-      fodlanCam?.dispose();
       eosCam?.dispose();
-      ntCam?.dispose();
       if (core.sand) core.sand.visible = sandShown;
       core.world.rotation.set(0, 0, 0);
     };
@@ -392,7 +334,6 @@ export default function MatchIntro({ players, area = 1, lowQ = false, fodlan: fo
     "ocd ocx",
     leaving ? "is-leaving" : "",
     mode === "out" ? "is-out" : "",
-    mode === "fodlan" ? "is-fodlan" : "",
     mode === "eos" ? "is-eos" : "",
     diving ? `ocd-p${dphase}` : "",
     crash ? "is-crash" : "",
@@ -448,9 +389,7 @@ export default function MatchIntro({ players, area = 1, lowQ = false, fodlan: fo
 
       {mode === "out" && <div className="ocx-veil" aria-hidden="true" />}
       {diving && <DiveImpact area={A} lowQ={lowQ} />}
-      {fodlan && <FodlanCine D={fodlan.D} stage={fodlan.title ?? fodlan.stage} {...(fodlan.mark ? { mark: fodlan.mark } : {})} />}
       {eos && <EosCine D={eos.D} self={eos.self} />}
-      {ntrip && <NtGlobeCine D={ntrip.D} />}
     </div>
   );
 }

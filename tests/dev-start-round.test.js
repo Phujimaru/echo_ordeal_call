@@ -51,12 +51,12 @@ test('ECHO_DEV_START_ROUND=13 + ECHO_DEV_START_AREA=3: เทิร์นแร�
   }
 });
 
-test('ECHO_DEV_START_ROUND=13 อย่างเดียว: ภูมิภาคสุ่มจาก II–VII เหมือนเกมจริง', () => {
+test('ECHO_DEV_START_ROUND=13 อย่างเดียว: ภูมิภาคสุ่มจากกองทั้งหมด (ไม่ใช่ I) เหมือนเกมจริง', () => {
   process.env.ECHO_DEV_START_ROUND = '13';
   delete process.env.ECHO_DEV_START_AREA;
   delete process.env.ECHO_DEV_RICH;
   start();
   const area = engine.buildStateFor('A').board.area;
-  assert.ok(area >= 2 && area <= 7);
+  assert.ok(require('../characters/_journey.js').REGIONS.includes(area) && area !== 1);
   assert.equal(engine.journeyArea, area);
 });

@@ -224,11 +224,9 @@ test('ตัวเรือถล่ม: เทิร์นที่ 2 ของ
   assert.equal(seen.size, total);
 });
 
-test('ฉากมืดลง: เทิร์นที่ 1–2 ของชั้นสว่าง · เทิร์นที่ 3 = 0.5 · เทิร์นที่ 4 ขึ้นไปมืดสนิท', () => {
+test('ฉากมืดลงถอดออก (ผู้ใช้ 2026-12-06): ทุกเทิร์นของชั้นสว่าง', () => {
   setup();
-  match.roundNumber = 8; assert.equal(Fodlan.publicInfo().board.wreck.dark, 0);
-  match.roundNumber = 9; assert.equal(Fodlan.publicInfo().board.wreck.dark, 0.5);
-  match.roundNumber = 10; assert.equal(Fodlan.publicInfo().board.wreck.dark, 1);
+  for (const r of [8, 9, 10, 12]) { match.roundNumber = r; assert.equal(Fodlan.publicInfo().board.wreck.dark, 0); }
 });
 
 test('ฝูงฉลาม: ต้นเทิร์นล็อกคนเลือดน้อยสุด (นอกห้องเรือ) เตือน 3×3 → จบเทิร์นกัดทุกคนในวง 2 + เลือดไหล · หนีออกได้', () => {

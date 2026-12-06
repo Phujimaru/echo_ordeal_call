@@ -10,10 +10,10 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { socket } from "../../socket";
 import { clickSound, uiSound } from "../../audio";
 import { dirFromLonLat, regionDir, COLORS } from "../../globe/globeCore";
-import { JOURNEY_AREAS, JOURNEY_TURNS_PER_AREA as T } from "../../journey/areas";
-import { FODLAN_GEO, FODLAN_STAGES } from "../../fodlan/stages";
+import { ALL_AREAS, JOURNEY_AREAS, JOURNEY_TURNS_PER_AREA as T } from "../../journey/areas";
+import { FODLAN_GEO } from "../../fodlan/stages";
 import { EOS_GEO } from "../../eos/eosMeta";
-import { NAUTILUS_GEO, NAUTILUS_COLOR, NAUTILUS_LAYERS } from "../../nautilus/nautilusMeta";
+import { NAUTILUS_GEO, NAUTILUS_COLOR } from "../../nautilus/nautilusMeta";
 import { OcButton, OcPanel } from "../ui";
 
 const MODE_TITLES = { ffa: "อิสระ", duo: "คู่หู", trio: "สหายทั้ง 3 เอ๋ย", eos: "ร่วมมือ" };
@@ -38,8 +38,8 @@ const EOS_MODE_GEO = { eos: [EOS_GEO.lon + 2, EOS_GEO.lat - 6] };
 const NT_MODE_GEO = { ffa: [NAUTILUS_GEO.lon - 8, NAUTILUS_GEO.lat + 8], duo: [NAUTILUS_GEO.lon, NAUTILUS_GEO.lat - 12], trio: [NAUTILUS_GEO.lon + 20, NAUTILUS_GEO.lat - 2] }; // ทั้ง 3 หมุดอยู่ในทะเล (ไม่ทับทวีป)
 // ชั้นหมุดสนามย่อยบนโลก: กล้องหันไปกลางช่วงลองจิจูดของหมุดริมสุดสองข้าง (Nautilus ↔ Fodlan)
 //  เดิมใช้ค่าเฉลี่ยเวกเตอร์ของหมุดทุกอัน — พอมีหมุด Nautilus แล้วหมุด Fodlan ไปอยู่ริมขอบโลก
-const EARTH_VIEW = [(NAUTILUS_GEO.lon + FODLAN_GEO.lon) / 2, -4];
-const SUBS = ["origin", "fodlan", "eos", "nautilus"];
+const EARTH_VIEW = [(20 + EOS_GEO.lon) / 2, 8]; // Origin + Eos (Fodlan/Nautilus รวมเข้า Origin แล้ว — 2026-12-06)
+const SUBS = ["origin", "eos"]; // หมุด Fodlan / Nautilus ถอดออก — ด่านของทั้งสองเป็นภูมิภาคของ Origin (ผู้ใช้ 2026-12-06)
 const SUB_GEO = { origin: [20, 22], fodlan: [FODLAN_GEO.lon, FODLAN_GEO.lat], eos: [EOS_GEO.lon, EOS_GEO.lat], nautilus: [NAUTILUS_GEO.lon, NAUTILUS_GEO.lat] };
 const FODLAN_GOLD = 0xe0a63a;
 const EOS_BLUE = 0x7fd4ff;
@@ -52,8 +52,6 @@ const EOS_ZONES = [
   { id: "lake", name: "Cleigne", color: "#5a9fd6" },
   { id: "altissia", name: "Altissia", color: "#9fe0e8" },
 ];
-// ไอคอนปลาวาฬ (ปุ่มเปิด/ปิดทาลัสซา)
-const WHALE_ICO = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13c0-3.3 3.6-6 8.5-6 4 0 6.5 1.8 7.5 4l2-2.5v6L19 13c-1 2.6-4 4.5-8 4.5C6.6 17.5 3 15.6 3 13z" /><circle cx="7.5" cy="11.5" r=".9" /><path d="M10 6c0-1.4 1-2.5 2-2.5M10 6c0-1.4-1-2.5-2-2.5" /></svg>;
 const ORDER = ["ffa", "duo", "trio"];
 const PIN_MODES = [...ORDER, "eos"]; // หมุดโหมดบนลูกโลก — eos มีเฉพาะชุด eos (geo ชุดอื่นไม่มี = ข้าม)
 const WORLDS = ["earth"];
@@ -64,7 +62,7 @@ const VOTE_WORLD_TITLES = { earth: "Origin", fodlan: "Fodlan", eos: "Eos", nauti
 // world ฝั่ง client → world ที่ส่งให้ server
 const serverWorld = (w) => (w === "origin" || w === "earth" || !w ? "earth" : w);
 const onEarth = (w) => w === "earth" || w === "origin" || w === "fodlan" || w === "eos" || w === "nautilus";
-const EARTH_SUBS = new Set(["fodlan", "eos", "nautilus"]); // สนามย่อยบนโลกที่ server เก็บเป็น world ของตัวเอง
+const EARTH_SUBS = new Set(["eos"]); // สนามย่อยบนโลกที่ server เก็บเป็น world ของตัวเอง
 
 const modeTitle = (m) => MODE_TITLES[m] || m;
 
@@ -139,20 +137,12 @@ export default function ModeVote({ state, core, interceptRef, focus, onFocus, wo
 
   // ความยากของ Eos (ผู้ใช้สั่ง 2026-11-10 — เลือกในหน้าโหวต): ส่งไปพร้อมโหวต · โหวตแล้วเปลี่ยนความยาก = ส่งโหวตซ้ำ
   const [eosDiff, setEosDiff] = useState("normal");
-  // Nautilus (GRID_PLAN §8.9 · ผู้ใช้สั่ง 2026-11-19): เปิด/ปิดปลาวาฬทาลัสซา ส่งไปพร้อมโหวต (ค่าเริ่ม = เปิด) · โหวตแล้วกดสลับ = ส่งโหวตซ้ำ
-  const [ntWhale, setNtWhale] = useState(true);
-  const vote = (mode, diff = eosDiff, whale = ntWhale) => {
+  const vote = (mode, diff = eosDiff) => {
     const opt = optsRef.current.find((o) => o.mode === mode);
     if (!opt || !opt.enabled || opt.suspended) return;
     uiSound("confirm");
     const w = serverWorld(world);
-    socket.emit("selectGameMode", { mode, world: w, ...(mode === "eos" ? { diff } : null), ...(w === "nautilus" ? { whale: !!whale } : null) });
-  };
-  const toggleWhale = () => {
-    const on = !ntWhale;
-    setNtWhale(on);
-    const me = state.players.find((p) => p.id === state.youId);
-    if (me && me.modeVote && me.modeWorld === "nautilus") vote(me.modeVote, eosDiff, on); else clickSound();
+    socket.emit("selectGameMode", { mode, world: w, ...(mode === "eos" ? { diff } : null) });
   };
   const pickDiff = (d) => {
     setEosDiff(d);
@@ -382,7 +372,6 @@ export default function ModeVote({ state, core, interceptRef, focus, onFocus, wo
   }, [focus, world, core]);
 
   const panelOpt = options.find((o) => o.mode === shown) || null;
-  const ntVoters = state.players.filter((p) => p.modeVote && p.modeWorld === "nautilus");
   const votedCount = state.players.filter((p) => p.modeVote).length;
   const blocked = (o) => !o.enabled || o.suspended;
   // ป้ายโลกนับรวมทั้ง Origin และ Fodlan (สองสนามอยู่บนโลก) · ป้ายสนามย่อยนับแยก
@@ -506,40 +495,11 @@ export default function ModeVote({ state, core, interceptRef, focus, onFocus, wo
                 </ul>
               </section>
               </>
-            ) : world === "nautilus" ? (
-              <>
-              <section className="ocl-sec">
-                <div className="ocl-seclabel">ชั้น</div>
-                <ol className="ocl-nt-layers">
-                  {NAUTILUS_LAYERS.map((l) => (
-                    <li key={l.id} style={{ "--c": l.color }}>
-                      <span className="ocl-jr-badge oc-latin">{l.numeral}</span>
-                      <b>{l.name}</b>
-                      <span className="ocl-nt-depth">{l.depth.toLocaleString("en-US").replace("-", "−")}<small>ม.</small></span>
-                    </li>
-                  ))}
-                </ol>
-              </section>
-              <section className="ocl-sec">
-                {/* ทาลัสซาเปิด/ปิด — ชื่อ + สถานะ (ไม่มีคำอธิบาย · CLAUDE.md) · จุดสี = คนที่โหวต Nautilus (จาง = ปิด) */}
-                <button type="button" role="switch" aria-checked={ntWhale} className="ocl-ntwhale" data-on={ntWhale ? "true" : "false"} onClick={toggleWhale}>
-                  <span className="ocl-ntw-ico" aria-hidden="true">{WHALE_ICO}</span>
-                  <b>ทาลัสซา</b>
-                  {ntVoters.length > 0 && <span className="ocl-dots">{ntVoters.map((p) => <i key={p.id} style={{ background: p.color, opacity: p.ntWhale === false ? 0.3 : 1 }} />)}</span>}
-                  <span className="ocl-ntw-knob" aria-hidden="true"><i /></span>
-                </button>
-              </section>
-              </>
-            ) : world === "fodlan" ? (
-              <section className="ocl-sec">
-                <div className="ocl-seclabel">ด่าน</div>
-                <JourneyPool list={FODLAN_STAGES} name={(st) => st.name} cols={2} />
-              </section>
             ) : world === "origin" ? (
               <section className="ocl-sec">
                 <div className="ocl-seclabel">เส้นทาง</div>
-                {/* ภูมิภาค I เสมอ → จากนั้นสุ่มจาก II–VII ทุก T เทิร์น (ผู้ใช้สั่งเปลี่ยนจากรายการ 2026-11-09) */}
-                <JourneyPool list={JOURNEY_AREAS} />
+                {/* ภูมิภาค I เสมอ → จากนั้นสุ่มจากทุกภูมิภาค (รวมด่าน Fodlan/Nautilus — 2026-12-06) ทุก T เทิร์น (ผู้ใช้สั่งเปลี่ยนจากรายการ 2026-11-09) */}
+                <JourneyPool list={ALL_AREAS} cols={4} />
               </section>
             ) : null}
 

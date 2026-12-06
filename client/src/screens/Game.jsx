@@ -167,7 +167,7 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
   const duoUnits = hand && hand.duoWith ? unitsOfSide(hand, state.players) : null;
   const handAlive = !!hand && sideAlive(hand, state.players);
   const others = roster.filter((p) => p.id !== state.youId);
-  const arenaJourney = state.journey;
+  const arenaJourney = state.journey && state.journey.origin !== false ? state.journey : null; // ด่าน Fodlan/Nautilus ในการเดินทาง: กระดานของด่านเอง ไม่มีฉากหลังภูมิภาค Origin
   const seatOthers = others;
   const iAmAttacker = phase === "ATTACK" && state.attackerId === state.youId;
   const attacker = state.players.find((p) => p.id === state.attackerId);
@@ -990,9 +990,9 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
       {eosMapOpen && state.world === "eos" && <EosMap state={state} onClose={() => setEosMapOpen(false)} />}
       {eosGuideOpen && state.world === "eos" && <EosGuide onClose={() => setEosGuideOpen(false)} />}
       {eosSitOpen && state.world === "eos" && <EosSituation state={state} onClose={() => setEosSitOpen(false)} />}
-      {ntWxOpen && state.world === "nautilus" && <NautilusWeather state={state} onClose={() => setNtWxOpen(false)} />}
-      {ntGuideOpen && state.world === "nautilus" && <NautilusGuide state={state} onClose={() => setNtGuideOpen(false)} />}
-      {state.world === "nautilus" && !fcOpen && <NtWhaleBar whale={state.fodlan?.board?.whale} zoom={hudZ} />}
+      {ntWxOpen && state.fodlan?.nautilus && <NautilusWeather state={state} onClose={() => setNtWxOpen(false)} />}
+      {ntGuideOpen && state.fodlan?.nautilus && <NautilusGuide state={state} onClose={() => setNtGuideOpen(false)} />}
+      {state.fodlan?.nautilus && !fcOpen && <NtWhaleBar whale={state.fodlan?.board?.whale} zoom={hudZ} />}
       {/* สนาม Eos: ป้ายเข้าพื้นที่ เมื่อตัวเราเดินเข้าโซนใหม่ (eos/EosZoneCard.jsx) */}
       {state.world === "eos" && state.board && <EosZoneCard state={state} />}
       {state.world === "eos" && state.board && <EosScoreboard state={state} />}
@@ -1007,15 +1007,15 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
         night={nightNow}
         round={phase === "PLAYING" || inBoardTurn ? state.roundNumber : null}
         timer={<BoardTimer phaseKey={`${phase}-${state.roundNumber}-${state.actorId || ""}`} mine={myTurn} />}
-        journey={state.journey && (phase === "PLAYING" || inBoardTurn)
+        journey={state.journey && state.journey.origin !== false && (phase === "PLAYING" || inBoardTurn)
           ? { ...journeyArea(state.journey.area), name: state.journey.name, turnsLeft: state.journey.turnsLeft }
           : state.fodlan && state.world === "eos" && (phase === "PLAYING" || inBoardTurn) // Eos (§8.6): ชื่อสนาม + สภาพอากาศ
             ? (() => { const sit = eosSituation(state).filter((s) => s.key !== "diff"); return { numeral: "✦", color: "#2f5f9c", glow: "#9fe2ff", name: "Eos", eos: true, sit, alert: sitCount(sit) }; })()
           : state.fodlan && (phase === "PLAYING" || inBoardTurn) // Fodlan: ป้ายด่าน + สภาพอากาศ (ไม่มีหน้าผลภูมิภาค)
             ? { ...fodlanStage(state.fodlan.stage), name: state.fodlan.name, turnsLeft: state.fodlan.turnsLeft, weather: state.fodlan.weather, depth: state.fodlan.depth, attr: state.fodlan.board?.imaginary?.sym || null } // Nautilus: + ความลึก · ชั้น 6 คุณสมบัติจินตภาพ
             : null}
-        onJourney={state.world === "eos" ? () => { clickSound(); setEosSitOpen(true); } : state.world === "nautilus" ? () => { clickSound(); setNtWxOpen(true); } : state.fodlan ? undefined : () => { clickSound(); setJourneyInfoOpen(true); }}
-        onGuide={state.world === "nautilus" ? () => { clickSound(); setNtGuideOpen(true); } : undefined}
+        onJourney={state.world === "eos" ? () => { clickSound(); setEosSitOpen(true); } : state.fodlan?.nautilus ? () => { clickSound(); setNtWxOpen(true); } : state.fodlan ? undefined : () => { clickSound(); setJourneyInfoOpen(true); }}
+        onGuide={state.fodlan?.nautilus ? () => { clickSound(); setNtGuideOpen(true); } : undefined}
         zoom={hudZ}
       />}
       {/* ---------- แผงตัวเรา (ดีไซน์ HudMain — กระจกน้ำเงินตัดมุม) ----------

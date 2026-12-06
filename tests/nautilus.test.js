@@ -40,19 +40,16 @@ test.after(() => {
   for (const id of Object.keys(engine.players)) delete engine.players[id];
 });
 
-test('โหวต: สนาม nautilus มีโหมด ffa / duo / trio · ไม่มี eos · โหวตครบ = แมตช์อยู่ในโลก nautilus', () => {
+test('โหวต: Nautilus ไม่มีหมุดแยกแล้ว (รวมเข้า Origin 2026-12-06) — โหวต nautilus = ไม่มีผล', () => {
   for (const id of Object.keys(engine.players)) delete engine.players[id];
   engine.players.p0 = { id: 'p0', name: 'P0', position: 1, characterId: 'dummy', alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {}, seen: {}, inventory: [], ready: true };
-  const opts = lobby.modeVoteSummary().filter((o) => o.world === 'nautilus');
-  assert.deepEqual(opts.map((o) => o.mode).sort(), ['duo', 'ffa', 'trio']);
+  assert.deepEqual(lobby.modeVoteSummary().filter((o) => o.world === 'nautilus'), []);
   match.gameState = 'TEAM_MODE';
-  lobby.voteGameMode('p0', 'eos', 'nautilus');
-  assert.equal(match.gameState, 'TEAM_MODE', 'eos บน nautilus = โหวตไม่ได้');
+  match.modeVotes = {};
   lobby.voteGameMode('p0', 'ffa', 'nautilus');
   engine.clearPhaseTimer();
-  assert.equal(match.world, 'nautilus');
-  assert.equal(match.gameMode, 'ffa');
-  assert.equal(Fodlan.stageNow(), 7);
+  assert.equal(match.world, 'earth');
+  match.world = 'nautilus';
 });
 
 test('เริ่มแมตช์: ชั้น 1 = ด่าน 7 · area 46 · กระดาน 20×16 · ไม่ใช่การเดินทางของ Origin · publicInfo มีความลึก', () => {
@@ -241,26 +238,6 @@ test('ทาลัสซาเปิด/ปิด: เสียงข้าง�
   assert.equal(lobby.ntWhaleOf(v(true, true, false, null, null)), true);
   assert.equal(lobby.ntWhaleOf(v(), false), false, 'เล่นอีกรอบ = ค่าเดิม');
   assert.equal(lobby.ntWhaleOf(v(true), false), true, 'มีโหวตใหม่ = ตามโหวต');
-
-  // ผ่านหน้าโหวตจริง: 2 คนปิด 1 คนเปิด → ปิด · state.fodlan.whaleEnabled
-  for (const id of Object.keys(engine.players)) delete engine.players[id];
-  for (let i = 0; i < 3; i++) engine.players['p' + i] = { id: 'p' + i, name: 'P' + i, position: i + 1, characterId: 'dummy', alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {}, seen: {}, inventory: [], ready: true };
-  match.gameState = 'TEAM_MODE';
-  match.nautilusWhale = null;
-  lobby.voteGameMode('p0', 'ffa', 'nautilus', null, false);
-  assert.equal(match.players.p0.ntWhale, false);
-  lobby.voteGameMode('p1', 'ffa', 'nautilus', null, true);
-  lobby.voteGameMode('p2', 'ffa', 'nautilus', null, false);
-  engine.clearPhaseTimer();
-  assert.equal(match.world, 'nautilus');
-  assert.equal(match.nautilusWhale, false);
-  assert.equal(Fodlan.publicInfo().whaleEnabled, false);
-  // ไม่ส่งค่า = เปิด (ค่าเริ่ม)
-  match.gameState = 'TEAM_MODE';
-  for (const id of ['p0', 'p1', 'p2']) lobby.voteGameMode(id, 'ffa', 'nautilus');
-  engine.clearPhaseTimer();
-  assert.equal(match.nautilusWhale, true);
-  assert.equal(Fodlan.publicInfo().whaleEnabled, true);
 });
 
 test('เพลง (audioPolicy): ชั้น 7–10 เพลงประจำชั้น (Great Void Sea Battle I–IV) · ทาลัสซาอยู่ = nautilus_whale (ปิดในโหวต = เงียบ) · ชั้น 11 = เพลงชั้น 5 (ปลาวาฬอยู่ = เพลงปลาวาฬ) · ชั้น 12 ทะเลข้อมูล = nautilus_abyss แม้ปลาวาฬอยู่ · เพลงท่าไม้ตายทับได้', () => {

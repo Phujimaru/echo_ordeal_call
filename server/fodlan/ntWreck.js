@@ -497,7 +497,8 @@ function onEndTurn(ctx, st) {
 }
 
 // ---------- ข้อมูลให้ client ----------
-function darkOf(ctx) { const t = turnIn(ctx, round(ctx)); return t >= 4 ? 1 : t === 3 ? 0.5 : 0; }
+// ฉากมืดลงถอดออก (ผู้ใช้ 2026-12-06 — ความมืดของชั้นใต้ทะเล) · เดิม: เทิร์นที่ 3 ของชั้นมืดครึ่ง · 4+ มืดสนิท
+function darkOf() { return 0; }
 function publicInfo(ctx, st) {
   const s = S(st); if (!s) return {};
   const warn = [

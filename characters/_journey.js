@@ -2,17 +2,23 @@
 //  การเดินทาง (Journey) — ระบบสนามของโหมดสงครามทั่วไป (ffa / duo / trio)
 //  ไฟล์นี้ไม่ใช่ตัวละคร (ไม่อยู่ใน CHAR_HOOKS) — โมดูลใน server/ require ตรง
 //
-//  เริ่มที่ภูมิภาค 1 เสมอ แล้วเปลี่ยนภูมิภาคทุก AREA_TURNS (6) เทิร์น — ภูมิภาคถัดไปสุ่มจาก 2–7 (ไม่ซ้ำที่อยู่ตอนนี้) ไปจนจบเกม
+//  เริ่มที่ภูมิภาค 1 เสมอ แล้วเปลี่ยนภูมิภาคทุก AREA_TURNS (6) เทิร์น — ภูมิภาคถัดไปสุ่มจากทั้ง REGIONS (ไม่ซ้ำที่อยู่ตอนนี้) ไปจนจบเกม
+//  รวมด่าน (ผู้ใช้สั่ง 2026-12-06): ภูมิภาค = เลข area ของกระดาน — Origin 1–7 · ด่าน Fodlan 40–44 · Nautilus ชั้น 1–4 46–49 · ทะเลข้อมูล 51
+//   ด่าน Fodlan/Nautilus ใช้กติกาของด่านนั้น (server/fodlan.js enterRegion) · ไม่มีผลกลางวัน/กลางคืนของ Origin · Nautilus ชั้น 5 (area 50) ถอดออก
 //  แต่ละภูมิภาคมีผลประจำภูมิภาค (ทั้ง 6 เทิร์น) + ผลกลางวัน + ผลกลางคืน (กลางวัน/กลางคืนไม่ทับกัน)
 //  ผลของภูมิภาค "แทน" กฎกลางวัน/กลางคืนเดิมทั้งหมด (โบนัสแต้มเช้าคู่ / ภาษีสกิลกลางคืน) —
 //
 //  ภูมิภาคปัจจุบัน = engine.journeyArea (สุ่มตอนข้ามภูมิภาค — phases/endTurn.js maybeJourneyAdvance)
-//  กลางวัน/กลางคืนอ่านจาก engine.isNightRound() · เทิร์นในภูมิภาคนับจาก engine.legStart (ค่าเริ่ม 1 —
-//  ท่าไม้ตาย Echo "ก่อกำเนิดใหม่" เริ่มภูมิภาคใหม่กลางทาง: phases/endTurn.js journeyRebirth)
+//  กลางวัน/กลางคืนอ่านจาก engine.isNightRound() · เทิร์นในภูมิภาคนับจาก engine.legStart (ค่าเริ่ม 1)
 // ============================================================
 
 const AREA_TURNS = 6;  // = กลางวัน 3 + กลางคืน 3 (CYCLE_TURNS × 2 · เดิม 5) — ภูมิภาคใหม่เริ่มเทิร์น 7, 13, 19, … ตรงจังหวะร้านค้าปรากฏ (SHOP_INTERVAL_TURNS)
-const AREA_COUNT = 7;
+const AREA_COUNT = 7; // ภูมิภาคของ Origin เอง (AREAS) — กองสุ่มทั้งหมดอยู่ที่ REGIONS
+const FODLAN_REGIONS = [40, 41, 42, 43, 44];
+const NAUTILUS_REGIONS = [46, 47, 48, 49, 51]; // ชั้น 1–4 + ทะเลข้อมูล (ชั้น 5 ห้วงเหว 50 ถอดออก — ผู้ใช้ 2026-12-06)
+const REGIONS = [1, 2, 3, 4, 5, 6, 7, ...FODLAN_REGIONS, ...NAUTILUS_REGIONS];
+const isOrigin = (area) => Number(area) >= 1 && Number(area) <= AREA_COUNT;
+const isRegion = (area) => REGIONS.includes(Number(area));
 
 // ตัวเลขบาลานซ์ (ดูเหตุผลใน GAME_SYSTEM.md หัวข้อ "การเดินทาง")
 const MEADOW_GIFT_PCT = 30;       // 2 กลางวัน: ได้ไอเทมฟรีตอนจบเทิร์น
@@ -81,10 +87,10 @@ function active(engine) {
   return ["ffa", "duo", "trio"].includes(engine.gameMode);
 }
 function areaNow(engine) {
-  return Math.min(AREA_COUNT, Math.max(1, Number(engine.journeyArea) || 1));
+  const a = Number(engine.journeyArea);
+  return isRegion(a) ? a : 1;
 }
 // จบเทิร์นนี้แล้วข้ามภูมิภาค — นับจาก legStart (เวลาโลกที่ภูมิภาคปัจจุบันเริ่มนับ · ค่าเริ่ม 1 = เทิร์นสุดท้าย 6, 12, 18, …)
-//  ท่าไม้ตาย Echo "ก่อกำเนิดใหม่" ตั้ง legStart = เทิร์นที่ใช้ท่า (phases/endTurn.js journeyRebirth) → ภูมิภาคใหม่อยู่ครบ AREA_TURNS นับจากเทิร์นนั้น
 function legEnds(round, legStart = 1) {
   const start = Number(legStart) || 1;
   return round >= start && (round - start + 1) % AREA_TURNS === 0;
@@ -94,11 +100,16 @@ function turnInArea(round, legStart = 1) {
   const start = Number(legStart) || 1;
   return ((Math.max(start, round) - start) % AREA_TURNS) + 1;
 }
-// สุ่มภูมิภาคถัดไป: 2–7 (ภูมิภาค 1 เป็นจุดเริ่มต้นเท่านั้น) ไม่ซ้ำภูมิภาคที่อยู่ตอนนี้
-function pickNextArea(from) {
-  const pool = [];
-  for (let a = 2; a <= AREA_COUNT; a++) if (a !== from) pool.push(a);
-  return pool[Math.floor(Math.random() * pool.length)];
+// สุ่มภูมิภาคถัดไป: ทุกภูมิภาคใน REGIONS โอกาสเท่ากัน ไม่ซ้ำภูมิภาคที่อยู่ตอนนี้ (ผู้ใช้ 2026-12-06)
+function pickNextArea(from, random = Math.random) {
+  const pool = REGIONS.filter((a) => a !== Number(from));
+  return pool[Math.floor(random() * pool.length) % pool.length];
+}
+// ชื่อภูมิภาค (Origin = AREAS · ด่านอื่น = ชื่อด่านของ server/fodlan.js)
+function nameOf(area) {
+  if (isOrigin(area)) return AREAS[area - 1].name;
+  const F = require("../server/fodlan");
+  return F.STAGE_NAMES[F.stageOfArea(area)] || `ภูมิภาค ${area}`;
 }
 // ภูมิภาค/ช่วงเวลาของเทิร์นปัจจุบัน — null = ไม่ได้อยู่ในโหมดที่มีการเดินทาง
 function current(engine) {
@@ -120,7 +131,7 @@ function is(engine, area, half) {
 }
 
 module.exports = {
-  AREA_TURNS, AREA_COUNT, AREAS,
+  AREA_TURNS, AREA_COUNT, AREAS, REGIONS, FODLAN_REGIONS, NAUTILUS_REGIONS, isOrigin, isRegion, nameOf,
   MEADOW_GIFT_PCT, MEADOW_NIGHT_STOCK, FOREST_ATK_MISS_PCT, FOREST_SKILL_MISS_PCT, FOREST_DOT_PCT,
   WHIRL_SHOP_MIN_PRICE, WHIRL_TOLL_PCT, WHIRL_TOLL_GOLD, DESERT_REFUND, ICE_CRIT_PCT, ICE_STUN_PCT, END_DECAY_PCT,
   active, areaNow, legEnds, turnInArea, pickNextArea, current, is,
@@ -142,11 +153,11 @@ module.exports = {
     return n;
   },
   goldBonus(engine) { return is(engine, 4) ? 1 : 0; },
-  // 5-7: เกราะฟื้นทุกเทิร์น (ปกติฟื้นเฉพาะเทิร์นเลขคู่)
+  // Origin 5-7: เกราะฟื้นทุกเทิร์น (ปกติฟื้นเฉพาะเทิร์นเลขคู่) — ด่าน Fodlan/Nautilus (area 40+) ไม่นับ
   //  every = รอบการฟื้นของตัวละคร (ฮุค armorRegenEvery — มุยมิ 3) · ผลของด่าน (ฟื้นทุกเทิร์น) ชนะรอบของตัวละคร
   armorRegenDue(engine, round, every = 2) {
     const c = current(engine);
-    return (c && c.area >= 5) || round % Math.max(1, every | 0) === 0;
+    return (c && c.area >= 5 && isOrigin(c.area)) || round % Math.max(1, every | 0) === 0;
   },
 
   // ---------- ราคาสกิล (ต้องคิดเหมือนกันทั้ง useSkill() และ buildStateFor()) ----------
@@ -274,18 +285,16 @@ module.exports = {
   publicInfo(engine, scene) {
     if (!active(engine)) return null;
     // ระหว่างฉากเดินทางไปภูมิภาคใหม่ (advance) ให้ client เห็นภูมิภาคปลายทางแล้ว (ฉากหลัง/เพลงเปลี่ยนใต้ฉากแผนที่)
-    //  ฉาก "rebirth" (ท่าไม้ตาย Echo) ไม่ใช่: ภูมิภาค/กระดานเปลี่ยนตอนฉากจบ — ระหว่างฉาก client ยังเห็นภูมิภาคเดิม
     const round = scene && scene.active && scene.mode === "advance" ? worldRoundOf(engine) + 1 : worldRoundOf(engine);
     const area = areaNow(engine); // advance: ตั้งเป็นภูมิภาคปลายทางตั้งแต่เริ่มฉากแล้ว
     const night = !!engine.isNightRound(round);
-    const a = AREAS[area - 1];
+    const a = isOrigin(area) ? AREAS[area - 1] : { name: nameOf(area), passive: null, day: null, night: null }; // ด่าน Fodlan/Nautilus: กติกาอยู่ที่ state.fodlan
     const turn = turnInArea(round, engine.legStart);
     return {
-      area, night, name: a.name, passive: a.passive, day: a.day, nightDesc: a.night,
+      area, night, name: a.name, passive: a.passive, day: a.day, nightDesc: a.night, origin: isOrigin(area),
       turnsLeft: AREA_TURNS - turn + 1, // เทิร์นที่เหลือในภูมิภาคนี้
       scene: scene ? {
         seq: scene.seq, active: !!scene.active, mode: scene.mode, area: scene.area, fromArea: scene.fromArea, route: scene.route || null,
-        casterId: scene.casterId || null, // rebirth: คนใช้ท่า
       } : null,
     };
   },

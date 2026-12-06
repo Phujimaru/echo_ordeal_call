@@ -33,6 +33,8 @@ export function dirFromLonLat(lon, lat) {
   return dirFromPhiTheta((lon * Math.PI) / 180, ((90 - lat) * Math.PI) / 180);
 }
 export const regionDir = (i) => dirFromLonLat(REGION_GEO[i].lon, REGION_GEO[i].lat);
+// ทิศของตำแหน่ง { lon, lat } ใดๆ (ภูมิภาคที่รวมเข้ามาจาก Fodlan/Nautilus — journey/areas.js areaGeo)
+export const geoDir = (g) => dirFromLonLat(g.lon, g.lat);
 
 // ---------------- พื้นผิวโลก (สร้างครั้งเดียว) ----------------
 const TW = 1600, TH = 800;

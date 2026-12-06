@@ -250,7 +250,6 @@ Object.defineProperties(engine, Object.getOwnPropertyDescriptors({
   endTurn: endTurnPhase.endTurn,
   // ท่าไม้ตาย Echo "ก่อกำเนิดใหม่": พักเกมเล่นฉาก (journeyScene mode "rebirth") → impact() → เปลี่ยนภูมิภาค + นับเวลาใหม่ → จบตา
   //  ใช้ได้เฉพาะใน applyInstantSkill (useSkill เห็นเฟส CUTSCENE แล้วแค่บรอดแคสต์) — phases/endTurn.js
-  journeyRebirth: endTurnPhase.journeyRebirth,
   // จบเกมด้วยผู้ชนะที่ระบุ (gameOver ข้ามกติกาทีม/คนสุดท้าย) · พักจบเทิร์น (CUTSCENE ไม่มีคลิป) ให้ฉากเล่นจบก่อนสรุปผล — phases/endTurn.js
   declareWinner(p) { match.forcedWinnerId = p ? p.id : null; },
   voice(p, event) { return require("./voice").play(p, event); }, // เสียงพากย์เหตุการณ์เฉพาะตัว

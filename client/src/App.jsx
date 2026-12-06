@@ -11,15 +11,9 @@ import VolumeControl from "./components/VolumeControl";
 import TransitionCurtain from "./components/TransitionCurtain";
 import MatchIntro from "./oc/intro/MatchIntro";
 import RegionTravel from "./oc/intro/RegionTravel";
-import FodlanTravel from "./fodlan/FodlanTravel";
-import NautilusDive from "./nautilus/NautilusDive";
-import NtDataSurge from "./nautilus/NtDataSurge"; // ชั้น 5 → ชั้น 6 ทะเลข้อมูล: ออร่าจากร่องลึกกลืนสนาม
-import { NT_GLOBE_MS } from "./nautilus/ntFlight";
 import { fodlanAudio } from "./fodlan/fodlanAudio";
 import { eosAudio, eosBedsFor, eosMusicPicker } from "./eos/eosAudio";
-import { FODLAN_INTRO_MS, FODLAN_TRAVEL_MS } from "./fodlan/stages";
 import { EOS_INTRO_MS } from "./eos/eosMeta";
-import EchoRebirth from "./oc/intro/EchoRebirth";
 import { ghostScreen } from "./oc/intro/screenGhost";
 import { OcScreen } from "./oc/ui";
 import { SharedGlobeStage } from "./globe/SharedGlobe";
@@ -93,12 +87,11 @@ export default function App() {
   // การเดินทาง: ฉากลูกโลก (start = ช่วงดิ่งของ MatchIntro · advance = ฉากเปลี่ยนภูมิภาค RegionTravel) — server พักเกมรอไว้แล้ว
   //  ความยาวฉากคิดจากเวลาที่เหลือของช่วงพัก (timeLeft) ทุกเครื่องจึงจบพร้อมกันแม้ฉากเปิดตัวของแต่ละเครื่องจะจบไม่พร้อมกัน
   const [travel, setTravel] = useState(null); // ฉาก advance: { seq, area, fromArea, durationMs }
-  const [rebirth, setRebirth] = useState(null); // ท่าไม้ตาย Echo (mode "rebirth"): { seq, area, fromArea, endsInMs } — ดู oc/intro/EchoRebirth
+
   const journeySeqRef = useRef(null);      // ฉากที่เล่น/จองไว้แล้ว (กันเล่นซ้ำจากบรอดแคสต์ถัดๆ ไป)
   const pendingJourneyRef = useRef(null);  // ฉาก start ที่รอช่วงเปิดตัวผู้เล่นจบก่อน
   const journeyStateRef = useRef(null);    // ก้อน journey ล่าสุด (startPendingJourney อ่านว่าช่วงพักยังไม่หมด)
-  const worldRef = useRef("earth");        // สนามของแมตช์ (earth | fodlan | eos | nautilus) — fodlan = ดิ่งลงหมุด Fodlan → แผนที่ทวีป แทนดิ่งลงโลก
-  const fodlanRef = useRef(null);          // ก้อน state.fodlan ล่าสุด (ด่าน/สภาพอากาศ/ฉาก)
+  const worldRef = useRef("earth");        // สนามของแมตช์ (earth | eos) — Fodlan/Nautilus รวมเข้า Origin แล้ว (2026-12-06)
   const prevGameStateRef = useRef(null);
   const screenKeyRef = useRef("setup"); // หน้าปัจจุบัน (navigate ใช้ตัดสินว่าต้องมีม่านไหม)
   const [roster, setRoster] = useState([]);
@@ -156,7 +149,6 @@ export default function App() {
       const nowInMatch = matchStates.has(s.gameState);
       if (["LOBBY", "TEAM_MODE", "TEAM_SETUP"].includes(s.gameState)) {
         setTravel(null);
-        setRebirth(null);
         setIntro(null);
         setShowIntro(false);
         pendingJourneyRef.current = null;
@@ -164,16 +156,11 @@ export default function App() {
       // การเดินทาง: ช่วงพักรอฉากลูกโลกเริ่มใหม่ -> start รอช่วงเปิดตัวผู้เล่นจบก่อน · advance เล่นทันที
       journeyStateRef.current = s.journey || null;
       worldRef.current = s.world || "earth";
-      fodlanRef.current = s.fodlan || null;
-      // Fodlan: ฉากเข้า/เปลี่ยนแผนที่มาทาง state.fodlan.scene (ด่าน = stage) แทน state.journey
-      const fScene = s.fodlan?.scene;
-      const jScene = s.journey?.scene || (fScene ? { ...fScene, area: fScene.stage, fromArea: fScene.fromStage } : null);
+      // ฉากเข้า/เปลี่ยนภูมิภาคมาทาง state.journey เท่านั้น (ด่าน Fodlan/Nautilus รวมเข้า Origin แล้ว — ผู้ใช้ 2026-12-06)
+      const jScene = s.journey?.scene || null;
       if (jScene?.active && jScene.seq !== journeySeqRef.current) {
         journeySeqRef.current = jScene.seq;
         if (jScene.mode === "start") pendingJourneyRef.current = jScene;
-        else if (jScene.mode === "rebirth") setRebirth({ seq: jScene.seq, area: jScene.area, fromArea: jScene.fromArea, endsInMs: (Number(s.timeLeft) || 18) * 1000 });
-        else if (s.world === "nautilus") setTravel({ seq: jScene.seq, nautilus: true, mode: "advance", area: jScene.area, fromArea: jScene.fromArea, whale: s.fodlan?.whaleEnabled !== false, durationMs: journeyDurationMs(s.timeLeft, FODLAN_TRAVEL_MS) }); // ฉากดำน้ำของ Nautilus เอง (nautilus/NautilusDive.jsx)
-        else if (s.world === "fodlan") setTravel({ seq: jScene.seq, fodlan: true, area: jScene.area, fromArea: jScene.fromArea, weather: !!s.fodlan?.weather, durationMs: journeyDurationMs(s.timeLeft, FODLAN_TRAVEL_MS) });
         else setTravel({ seq: jScene.seq, area: jScene.area, fromArea: jScene.fromArea, route: jScene.route, durationMs: journeyDurationMs(s.timeLeft, 8400) });
       }
       if (!wasInMatch && nowInMatch) {
@@ -181,9 +168,6 @@ export default function App() {
         ghostScreen(".ocl"); // หน้าเลือกโหมด/จัดทีมจางหายแทนการหายวับ (ลูกโลกอยู่ต่อในฉากเปิดแมตช์)
         setIntro({
           key: Date.now(), players: rosterOf(s.players), area: s.journey?.scene?.area || 1,
-          // Fodlan: รู้ด่าน/สภาพอากาศตั้งแต่ต้น = MatchIntro สร้างแผนที่/ฉากด่านระหว่างการ์ดโคจร (เพลงคุมโดย audioPolicy)
-          fodlan: s.world === "fodlan" && s.fodlan ? { stage: s.fodlan.stage, weather: !!s.fodlan.weather, music: false }
-            : null, // Nautilus: ไม่ยืมฉาก Fodlan แล้ว — ฉากเข้าด่านของตัวเอง (nautilus/NautilusDive.jsx)
         });
         setShowIntro(true);
       }
@@ -313,14 +297,12 @@ export default function App() {
   // Fodlan: "ช่วงเวลา" = ด่าน + สภาพอากาศ (เพลงด่านเริ่มใหม่เมื่อเปลี่ยนด่าน/สภาพอากาศมา-หมด)
   const fodlanNow = stage === "connected" ? state?.fodlan : null;
   const cycle = stage === "connected" && state
-    ? (journeyNow ? `${journeyNow.area}-${journeyNow.night ? "night" : "day"}` : fodlanNow ? `f${fodlanNow.stage}-${fodlanNow.weather ? "wx" : ""}` : state.cycle)
+    ? (fodlanNow ? `f${fodlanNow.stage}-${fodlanNow.weather ? "wx" : ""}` : journeyNow ? `${journeyNow.area}-${journeyNow.night ? "night" : "day"}` : state.cycle) // ด่าน Fodlan/Nautilus ในการเดินทาง: เพลงตามด่าน/สภาพอากาศ
     : null;
   const skillMusic = stage === "connected" && state ? state.skillMusic : null;
   const skillMusicSeq = stage === "connected" && state ? state.skillMusicSeq : 0;
   const introOn = !!intro; // ฉากเปิดแมตช์ (รวมช่วงดิ่ง) ยังเป็นเพลงห้องรอ
   // Fodlan: ฉากเปิดแมตช์มาถึงแผนที่ทวีปแล้ว → เพลงฉากแผนที่ (ล้างเมื่อฉากเปิดแมตช์จบ)
-  const [fodlanMapOn, setFodlanMapOn] = useState(false);
-  if (!introOn && fodlanMapOn) setFodlanMapOn(false);
   // Fodlan: เสียงบรรยากาศของด่าน (ป่า ฝน ชายหาด ลม …) ดังต่อเนื่องตลอดที่อยู่บนกระดาน · ออกจากแมตช์ = จางหาย
   //  ฉากเข้าด่าน/เปลี่ยนด่านสั่ง setStage เองตอนเข้าฉากด่าน — ที่นี่ตามให้ตรงกับ state (ด่าน/สภาพอากาศเปลี่ยน · รีคอนเนกต์)
   //  ระหว่างฉาก (เปิดแมตช์/เปลี่ยนแผนที่) ไม่ยุ่ง: ฉากแผนที่ไม่มีเสียงบรรยากาศ — ฉากเข้าด่านเปิดเสียงของด่านเองตอนเข้าฉากด่าน
@@ -389,7 +371,7 @@ export default function App() {
     // 5.1: เข้าห้องแล้ว (ตั้งแต่หน้าเลือกลำดับ) เปลี่ยนเป็นเพลงห้องรอ lobby5 ทันที — main5 อยู่แค่ใน launcher · ฉากเปิดตัว + ซูมเข้าโลก ยังเป็น lobby5 (intro)
     {
       const track = musicForState(stage === "connected" ? state : null, {
-        lowQ, cycleSeq: cycleSeq.current, attackSeq: attackSeq.current, intro: introOn, fodlanMap: fodlanMapOn,
+        lowQ, cycleSeq: cycleSeq.current, attackSeq: attackSeq.current, intro: introOn,
       });
       if (track.name) playMusic(track.name, track.seq);
       else stopMusic();
@@ -408,7 +390,7 @@ export default function App() {
     if (sounds.attack && !(state?.board && window.innerWidth >= 768)) {
       playSfx(state?.attack?.byAttackSound || "attack");
     }
-  }, [stage, phase, cycle, skillMusic, skillMusicSeq, lowQ, state?.cutscene?.id, state?.attack?.id, state?.roundNumber, journeyNow?.scene?.active, journeyNow?.scene?.seq, fodlanNow?.scene?.active, introOn, fodlanMapOn]);
+  }, [stage, phase, cycle, skillMusic, skillMusicSeq, lowQ, state?.cutscene?.id, state?.attack?.id, state?.roundNumber, journeyNow?.scene?.active, journeyNow?.scene?.seq, fodlanNow?.scene?.active, introOn]);
 
   const goCharacter = (n, pos, col) => {
     setName(n);
@@ -464,22 +446,8 @@ export default function App() {
       };
     }
 
-    const live = journeyStateRef.current?.scene || (fodlanRef.current?.scene ? { ...fodlanRef.current.scene } : null);
+    const live = journeyStateRef.current?.scene || null;
     if (pending && live?.active && live.seq === pending.seq) {
-      if (worldRef.current === "fodlan") {
-        const f = fodlanRef.current;
-        return { fodlan: true, stage: f?.stage || 1, weather: !!f?.weather, music: false, durationMs: journeyDurationMs(getTickSeconds(), FODLAN_INTRO_MS) };
-      }
-      if (worldRef.current === "nautilus") {
-        // ฉากเข้าด่านของ Nautilus เอง (nautilus/NautilusDive.jsx mode "start"): ผิวทะเล → เรือดำลง → −30 ม. → โซนาร์เผยกระดาน — เล่นต่อจากการ์ดเปิดแมตช์
-        //  ผู้ใช้สั่ง 2026-11-19: ก่อนดำน้ำ โลกซูมเข้าหมุด Nautilus (MatchIntro โหมด nautilus · ntFlight.js) → แฟลชละอองน้ำ → ฉากดำน้ำเปิดใต้แฟลช (เวลารวมเท่าเดิม)
-        const f = fodlanRef.current, total = journeyDurationMs(getTickSeconds(), FODLAN_INTRO_MS);
-        const G = total >= 9000 ? NT_GLOBE_MS : 0; // เวลาเหลือน้อย (รีคอนเนกต์) = ข้ามช่วงลูกโลก
-        const go = () => setTravel({ seq: `ntstart-${pending.seq}`, nautilus: true, mode: "start", area: f?.stage || 7, fromArea: f?.stage || 7, whale: f?.whaleEnabled !== false, durationMs: total - G });
-        if (!G) { go(); return null; }
-        setTimeout(go, G - 220);
-        return { nautilus: true, durationMs: G };
-      }
       return { area: pending.area, durationMs: journeyDurationMs(getTickSeconds(), 7000) };
     }
     return null;
@@ -494,7 +462,6 @@ export default function App() {
     setIntro(null);
   };
   const finishTravel = () => setTravel(null);
-  const finishRebirth = () => setRebirth(null);
 
   let screen;
   let screenKey;
@@ -570,33 +537,14 @@ export default function App() {
           key={intro.key}
           players={intro.players}
           area={intro.area}
-          fodlan={intro.fodlan}
           title={intro.title}
-          onFodlanMap={() => setFodlanMapOn(true)}
           lowQ={lowQ}
           onOutro={startPendingJourney}
           onHandoff={handoffIntro}
           onDone={finishIntro}
         />
       )}
-      {travel && travel.nautilus && !intro && stage === "connected" && (
-        travel.mode === "advance" && Number(travel.area) === 12
-          ? <NtDataSurge key={travel.seq} to={travel.area} durationMs={travel.durationMs} lowQ={lowQ} onDone={finishTravel} />
-          : <NautilusDive key={travel.seq} mode={travel.mode} from={travel.fromArea} to={travel.area} whale={travel.whale} durationMs={travel.durationMs} lowQ={lowQ} onDone={finishTravel} />
-      )}
-      {travel && travel.fodlan && !intro && stage === "connected" && (
-        <FodlanTravel
-          key={travel.seq}
-          from={travel.fromArea}
-          to={travel.area}
-          weather={travel.weather}
-          durationMs={travel.durationMs}
-          lowQ={lowQ}
-          music={false}
-          onDone={finishTravel}
-        />
-      )}
-      {travel && !travel.fodlan && !travel.nautilus && !intro && stage === "connected" && (
+      {travel && !intro && stage === "connected" && (
         <RegionTravel
           key={travel.seq}
           from={travel.fromArea}
@@ -605,17 +553,6 @@ export default function App() {
           durationMs={travel.durationMs}
           lowQ={lowQ}
           onDone={finishTravel}
-        />
-      )}
-      {rebirth && !intro && stage === "connected" && (
-        <EchoRebirth
-          key={rebirth.seq}
-          from={rebirth.fromArea}
-          to={rebirth.area}
-          endsInMs={rebirth.endsInMs}
-          waiting={!!(state?.journey?.scene?.active && state.journey.scene.seq === rebirth.seq)}
-          lowQ={lowQ}
-          onDone={finishRebirth}
         />
       )}
     </SharedGlobeStage>

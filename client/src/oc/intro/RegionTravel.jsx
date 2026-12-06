@@ -9,8 +9,8 @@
 // ============================================================
 import { useEffect, useRef, useState } from "react";
 import GlobeCanvas from "../../globe/GlobeCanvas";
-import { regionDir, COLORS } from "../../globe/globeCore";
-import { clampJourneyArea, journeyArea } from "../../journey/areas";
+import { geoDir, COLORS } from "../../globe/globeCore";
+import { clampJourneyArea, journeyArea, areaGeo } from "../../journey/areas";
 import {
   REDUCED, clamp01, easeOutCubic, easeInOutCubic, span, aimAngles, setAim, createMarker, createDiveCamera, slerpDir, glowTexture,
 } from "./diveKit";
@@ -69,7 +69,7 @@ export default function RegionTravel({ from, to, route, durationMs, lowQ = false
     const start = performance.now();
     core.setAutoSpin(0);
     core.setDrag(false);
-    const dA = regionDir(a - 1), dB = regionDir(b - 1);
+    const dA = geoDir(areaGeo(a)), dB = geoDir(areaGeo(b));
     const same = a === b;
     // ภูมิภาคเดียวกัน (ไม่ควรเกิด) — เบี่ยงต้นทางเล็กน้อยให้เส้นทางมีความยาว
     if (same) dA.applyAxisAngle(new THREE.Vector3(0, 1, 0), -0.6);
@@ -126,7 +126,7 @@ export default function RegionTravel({ from, to, route, durationMs, lowQ = false
     const past = Array.isArray(route) ? route.map(clampJourneyArea) : [];
     for (let k = 1; k < past.length && !same; k++) {
       if (past[k - 1] === past[k]) continue;
-      const s0 = regionDir(past[k - 1] - 1), s1 = regionDir(past[k] - 1);
+      const s0 = geoDir(areaGeo(past[k - 1])), s1 = geoDir(areaGeo(past[k]));
       const sAng = Math.acos(Math.max(-1, Math.min(1, s0.dot(s1))));
       const sLift = 0.03 + 0.07 * (sAng / Math.PI);
       const sp = [];

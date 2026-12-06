@@ -21,6 +21,5 @@ module.exports = {
   onUnitEnd: V.onUnitEnd,
   onEndTurn: V.onEndTurn,
   hazardAt: V.hazardAt,
-  vision: V.vision,
-  hides: V.hides,
+  // ความมืดถอดออก (ผู้ใช้ 2026-12-06): ไม่ส่งฮุค vision/hides — ทุกคนเห็นทั้งกระดาน
 };

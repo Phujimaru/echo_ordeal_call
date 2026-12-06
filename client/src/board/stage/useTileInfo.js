@@ -13,7 +13,7 @@ export default function useTileInfo(ctx) {
   // สนาม Eos: ของที่ตัวสูงยื่นบังช่องหลัง → ชี้ที่ตัวของก็ขึ้นป้ายของชิ้นนั้น (ผู้ใช้ 2026-11-10 "บางมุมรถพัง ชี้แล้วไม่บอก")
   const tallTiles = useMemo(() => {
     // Nautilus: ทาลัสซาว่ายลอยสูงเหนือพื้น → กดที่ตัวปลาวาฬ = ช่องลำตัว (ตีได้) · เดิมกดแล้วได้ช่องพื้นด้านหลัง = ตีไม่ได้ (ผู้ใช้แจ้ง 2026-11-19)
-    if (state.world === "nautilus") {
+    if (state.fodlan && state.fodlan.nautilus) { // ภูมิภาคใต้ทะเล (รวมเข้า Origin 2026-12-06)
       const objs = state.fodlan && state.fodlan.board && state.fodlan.board.objects;
       const out = (objs || []).filter((o) => o && o.kind === "whale" && Number.isFinite(o.x)).map((o) => ({ x: o.x, y: o.y, h: 2.6, hit: true }));
       return out.length ? out : null;

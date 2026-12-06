@@ -23,7 +23,6 @@ module.exports = {
   weatherStart: C.weatherStart,
   weatherEnd: C.weatherEnd,
   movMod: C.movMod,
-  vision: C.vision,
-  hides: C.hides,
+  // ความมืดถอดออก (ผู้ใช้ 2026-12-06): ไม่ส่งฮุค vision/hides — ทุกคนเห็นทั้งกระดาน
   hazardAt: C.hazardAt,
 };

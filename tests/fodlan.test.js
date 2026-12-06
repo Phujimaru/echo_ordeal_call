@@ -39,18 +39,16 @@ test.after(() => {
   for (const id of Object.keys(engine.players)) delete engine.players[id];
 });
 
-test('โหวต: สนาม Fodlan มีโหมด ffa / duo / trio · ไม่มี eos · โหวตครบ = แมตช์อยู่ในโลก fodlan', () => {
+test('โหวต: Fodlan ไม่มีหมุดแยกแล้ว (รวมเข้า Origin 2026-12-06) — โหวต fodlan = ไม่มีผล', () => {
   for (const id of Object.keys(engine.players)) delete engine.players[id];
   engine.players.p0 = { id: 'p0', name: 'P0', position: 1, characterId: 'dummy', alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {}, seen: {}, inventory: [], ready: true };
-  const opts = lobby.modeVoteSummary().filter((o) => o.world === 'fodlan');
-  assert.deepEqual(opts.map((o) => o.mode).sort(), ['duo', 'ffa', 'trio']);
+  assert.deepEqual(lobby.modeVoteSummary().filter((o) => o.world === 'fodlan'), []);
   match.gameState = 'TEAM_MODE';
-  lobby.voteGameMode('p0', 'eos', 'fodlan');
-  assert.equal(match.gameState, 'TEAM_MODE', 'eos บน Fodlan = โหวตไม่ได้');
+  match.modeVotes = {};
   lobby.voteGameMode('p0', 'ffa', 'fodlan');
   engine.clearPhaseTimer();
-  assert.equal(match.world, 'fodlan');
-  assert.equal(match.gameMode, 'ffa');
+  assert.equal(match.world, 'earth', 'สนามที่ไม่รู้จัก = Origin');
+  match.world = 'fodlan';
 });
 
 test('เริ่มแมตช์: ด่าน I (area 40) เสมอ · ไม่ใช่การเดินทางของ Origin · state.fodlan ส่งด่าน/เทิร์นที่เหลือ', () => {

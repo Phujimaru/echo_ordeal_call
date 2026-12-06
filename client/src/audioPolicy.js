@@ -1,12 +1,12 @@
 // Shared music priorities for every mode.
 // ECHO 5.1: main5 เล่นเฉพาะใน launcher ของโปรแกรม · เข้าห้องแล้ว (เลือกลำดับ/ตัวละคร/ห้องรอ/โหวตโหมด/จัดทีม + ฉากเปิดตัวแมตช์) = lobby5 จนเข้าด่าน
-export function musicForState(state, { lowQ = false, cycleSeq = 0, attackSeq = 0, intro = false, fodlanMap = false } = {}) {
+export function musicForState(state, { lowQ = false, cycleSeq = 0, attackSeq = 0, intro = false } = {}) {
   const phase = state?.gameState;
   if (!phase) return { name: "lobby5" };
   if (["LOBBY", "TEAM_MODE", "TEAM_SETUP"].includes(phase)) return { name: "lobby5" };
   // Fodlan (GRID_PLAN §8.5): ฉากเปิดแมตช์ — การ์ด/ลูกโลกหมุนดิ่ง = เพลงห้องรอเดิม · เห็นแผนที่ทวีปแล้ว (fodlanMap) = เพลงฉากแผนที่ (ผู้ใช้สั่ง)
   // Nautilus (§8.9): ฉากเปิดยืมฉาก Fodlan แต่ไม่มีเพลงแผนที่ — ห้องรอเงียบลงตอนเห็นแผนที่ (ชั้น 1 ไม่มีเพลง)
-  if (intro) return { name: state?.world === "eos" ? "eos_intro" : state?.world === "nautilus" && fodlanMap ? null : state?.fodlan && fodlanMap ? "fodlan_map" : "lobby5" }; // Eos: ฉากเปิด = Somnus
+  if (intro) return { name: state?.world === "eos" ? "eos_intro" : "lobby5" }; // Eos: ฉากเปิด = Somnus
   if (phase === "GAMEOVER" && state?.world === "eos") return { name: "eos_end" }; // Eos: หน้าจบเกม = Omnis Lacrima
   const cs = phase === "CUTSCENE" ? state.cutscene : null;
   if (cs && (!lowQ || cs.announce)) return { name: null };
@@ -19,8 +19,10 @@ export function musicForState(state, { lowQ = false, cycleSeq = 0, attackSeq = 0
   // Nautilus (GRID_PLAN §8.9 · ผู้ใช้สั่ง 2026-11-19): ชั้น 1–4 ไม่มีเพลง (เสียงบรรยากาศใต้น้ำจาก fodlanAudio) · ทาลัสซาอยู่ (state.fodlan.board.whale · ขั้น 2)
   //  = nautilus_whale ทับเฉพาะชั้น 1–4 · ชั้น 5 = nautilus_abyss ตลอดจนจบเกม (ปลาวาฬโผล่ก็ไม่เปลี่ยน) · ปิดทาลัสซาในโหวต (whaleEnabled false) = ไม่มีเพลงปลาวาฬ
   //  ฉากเปลี่ยนชั้นไม่มีเพลงของตัวเอง (ใช้เพลงของชั้นปลายทาง) · เพลงท่าไม้ตายทับได้
-  if (state?.world === "nautilus" && state?.fodlan && isMatchPhase(phase) && !state?.skillMusic) return { name: nautilusMusic(state.fodlan) };
-  const fodlan = state?.world === "eos" || state?.world === "nautilus" ? null : state?.fodlan;
+  //  รวมเข้า Origin (2026-12-06): อยู่ภูมิภาคใต้ทะเล = state.fodlan.nautilus
+  const ntOn = !!state?.fodlan && (state.fodlan.nautilus || (Number(state.fodlan.stage) >= 7 && Number(state.fodlan.stage) <= 12));
+  if (ntOn && isMatchPhase(phase) && !state?.skillMusic) return { name: nautilusMusic(state.fodlan) };
+  const fodlan = state?.world === "eos" || ntOn ? null : state?.fodlan;
   if (fodlan && isMatchPhase(phase)) {
     if (fodlan.scene?.active) return { name: "fodlan_map" };
     if (!state?.skillMusic) return { name: `fodlan_${fodlan.stage}${fodlan.weather ? "_wx" : ""}` };

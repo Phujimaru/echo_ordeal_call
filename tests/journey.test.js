@@ -73,13 +73,14 @@ test('ภูมิภาคเปลี่ยนทุก 6 เทิร์น �
   assert.equal(engine.buildStateFor('p0').journey.turnsLeft, 1, 'ภูมิภาค 7 ก็ย้ายต่อ ไม่ค้างถาวร');
 });
 
-test('สุ่มภูมิภาคถัดไป: ได้แค่ 2–7 · ไม่ซ้ำที่อยู่ตอนนี้ · ไม่กลับไปภูมิภาค 1', () => {
-  for (const from of [1, 2, 3, 4, 5, 6, 7]) {
+test('สุ่มภูมิภาคถัดไป: ทั้ง 17 ภูมิภาค (Origin 1–7 · Fodlan 40–44 · Nautilus 46–49 · ทะเลข้อมูล 51) · ไม่ซ้ำที่อยู่ตอนนี้ · ไม่มีชั้น 5 (50)', () => {
+  assert.deepEqual(Journey.REGIONS, [1, 2, 3, 4, 5, 6, 7, 40, 41, 42, 43, 44, 46, 47, 48, 49, 51]);
+  for (const from of Journey.REGIONS) {
     const seen = new Set();
-    for (const r of [0, 0.17, 0.34, 0.51, 0.68, 0.85, 0.999]) seen.add(withRandom(r, () => Journey.pickNextArea(from)));
-    const want = [2, 3, 4, 5, 6, 7].filter((a) => a !== from);
-    assert.deepEqual([...seen].sort(), want, `จาก ${from}`);
+    for (let i = 0; i < 16; i++) seen.add(Journey.pickNextArea(from, () => (i + 0.5) / 16));
+    assert.deepEqual([...seen].sort((a, b) => a - b), Journey.REGIONS.filter((a) => a !== from), `จาก ${from}`);
   }
+  assert.ok(!Journey.isRegion(50), 'ห้วงเหว (ชั้น 5) ถอดออก');
 });
 
 test('เริ่มเกม: พักรอฉากเปิดตัว + ฉากแผนที่ "start" แล้วค่อยเริ่มเทิร์น 1 (ลำดับเดิน)', async () => {
@@ -107,7 +108,7 @@ test('ข้ามเข้าภูมิภาคใหม่: สุ่มป
   engine.clearPhaseTimer();
   at(6, 1);
   engine.setGameState('ATTACKING');
-  Math.random = () => 0.99; // สุ่มได้ตัวท้ายของ [2..7] = 7
+  Math.random = () => 0.35; // [2..7, 40..44, 46..49, 51] (16 ตัว) → ตัวที่ 5 = 7
   engine.endTurn();
   Math.random = realRandom;
   assert.ok(await waitState(() => engine.buildStateFor('p0').journey.scene?.active));
