@@ -1,6 +1,5 @@
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { clickSound } from "../audio";
-import { socket } from "../socket";
 import { FALLBACK } from "../data/avatars";
 import { POSITION_COLORS } from "../data/positions";
 import GlobeCanvas from "../globe/GlobeCanvas";
@@ -16,7 +15,7 @@ import { ELEMENTS, SKILL_ELEMENTS } from "../data/elements";
 // หน้าเลือกตัวละคร (ผู้ใช้เลือกแบบ "ตารางรูป + แผงใหญ่" 2026-12-04 แทนการ์ดโคจรรอบลูกโลก)
 //  แท็บเผ่าด้านบน (ทั้งหมด + เผ่าจาก roster.race) · ตารางรูปหน้าหกเหลี่ยมเรียงแบบรังผึ้ง ขนาดคำนวณให้ครบทุกตัวในจอเดียว (fitHoneycomb)
 //  ชี้ = แผงขวาแสดงตัวนั้นชั่วคราว · กด = เลือก (ค้างบนแผง + ปุ่มยืนยันใช้ได้) · กดตัวเดิม/ที่ว่าง/Esc = เลิกเลือก
-//  แผง: ภาพเต็มตัว · ชื่อ · เผ่า · สถิติ (เลือก/ชนะ/อัตราชนะ จาก socket "charStats" ชุดเดียวกับแถบสถิติ) · สกิล (ชี้ = คำอธิบายลอยข้างแผง) · โหมด · ยืนยัน
+//  แผง: ภาพเต็มตัว · ชื่อ · เผ่า (เลือก/ชนะ/อัตราชนะถอดออก 2026-12-06 — ดูที่ปุ่มสถิติ) · ชุดเดียวกับแถบสถิติ) · สกิล (ชี้ = คำอธิบายลอยข้างแผง) · โหมด · ยืนยัน
 //  คีย์ลัด: Esc = ปิดสถิติ / เลิกเลือก · Enter = ยืนยัน · ลูกศร = เลื่อนตัวที่เลือกในตาราง
 //  ยืนยัน (ช่วงก่อนเข้าเกม) = ส่งกรอบภาพเต็มตัวให้ห้องรอ (heroHandoff) ทำภาพบินไปเป็นตราโปรไฟล์
 //  ลูกโลกร่วมยังอยู่ (เลื่อนไปหลังแผงขวา) เพื่อให้ฉากต่อเนื่องกับหน้าเลือกที่นั่ง/ห้องรอ
@@ -135,12 +134,6 @@ function skillRows(sel) {
 }
 
 // สถิติจาก host (server/charStats.js) — ข้อมูลเก่า = { [id]: stats } ตรงๆ
-const statsOf = (data) => (data && typeof data === "object" ? data.chars || data : {});
-const rateText = (s) => {
-  if (!s || !(s.picks > 0)) return "—";
-  const r = (s.wins / s.picks) * 100;
-  return `${r % 1 === 0 ? r : r.toFixed(1)}%`;
-};
 
 // confirmLabel / backLabel / title: ปรับข้อความหน้าจอได้ (ค่าเริ่มต้นใช้ตอนเลือกตัวก่อนเข้าห้องรอ)
 export default function CharacterSelect({ roster, position, color: myColor, name, takenChars = [], confirmLabel = "ยืนยัน", backLabel = "ย้อนกลับ", title, onConfirm, onBack }) {
@@ -172,15 +165,8 @@ export default function CharacterSelect({ roster, position, color: myColor, name
   const [hover, setHover] = useState(null);
   const [statsOpen, setStatsOpen] = useState(false);
   const [desc, setDesc] = useState(null); // { i, top } แถวสกิลที่ชี้อยู่
-  const [stats, setStats] = useState(null);
   const [modeOf, setModeOf] = useState({}); // id → key โหมดที่เลือก (ไม่เลือก = โหมดแรก)
 
-  useEffect(() => {
-    const on = (data) => setStats(statsOf(data));
-    socket.on("charStats", on);
-    socket.emit("charStats");
-    return () => socket.off("charStats", on);
-  }, []);
 
   const modeKey = (c) => (c && Array.isArray(c.modes) && c.modes.length ? (modeOf[c.id] || c.modes[0].key) : null);
   const withMode = (c) => {
@@ -199,7 +185,6 @@ export default function CharacterSelect({ roster, position, color: myColor, name
   const shownStatus = statusOf(shown);
   const canConfirm = !!sel && !sel.locked && !blockReason(sel);
   const skills = skillRows(shown);
-  const st = shown && stats ? stats[shown.id] : null;
 
   const activeGroup = race === ALL ? null : grouped.find((g) => g.key === race) || null;
   const list = activeGroup ? activeGroup.chars : orderedRoster;
@@ -404,11 +389,6 @@ export default function CharacterSelect({ roster, position, color: myColor, name
                 <h2 className="csg-name">{shown.name}</h2>
               </div>
 
-              <dl className="csg-stats">
-                <div><dt>เลือก</dt><dd>{st ? st.picks || 0 : "—"}</dd></div>
-                <div><dt>ชนะ</dt><dd>{st ? st.wins || 0 : "—"}</dd></div>
-                <div><dt>อัตราชนะ</dt><dd>{rateText(st)}</dd></div>
-              </dl>
 
               {Array.isArray(shownBase.modes) && shownBase.modes.length > 1 && (
                 <div className="csg-modes" role="radiogroup">

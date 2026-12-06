@@ -1,0 +1,92 @@
+/* ============================================================
+   หน้าก่อนเกมแบบมน (ผู้ใช้สั่ง 2026-12-06 — ภาษาเดียวกับแผงโหวตรอบ 2 ที่ผู้ใช้ชอบ)
+   มน นุ่ม โล่ง · ไม่มีมุมตัด/ป้ายเฉียง/เงาแข็ง/ขีดมุม · ขาวมากสุด > ฟ้า > ม่วงน้อยสุด
+   ปุ่มหลักยังเป็นสีที่นั่งของเรา (--me — ผู้ใช้ 2026-12-04) ไล่ไปม่วงโลโก้
+   โหลดท้ายสุด (main.jsx หลัง ui-theme.css · ไฟล์ของแต่ละหน้า import ไฟล์นี้ซ้ำไม่ได้ จึงเพิ่มน้ำหนักด้วย :is(.oc-screen) ที่จำเป็น)
+   ============================================================ */
+
+/* ---------- ลวดลาย Echo (ผู้ใช้ชอบ 2026-12-06) — ไม่แปะเป็นชิ้น แต่ประยุกต์เข้าไปในแต่ละส่วน ----------
+   ประกายสี่แฉก (--oc-star · ใช้เป็น mask) · เส้นไล่ฟ้า→ม่วงที่จางออก (--oc-trail) · จุดไข่ปลาเล็กลงเรื่อยๆ (--oc-dots)
+   หัวข้อในแผง = ประกาย + ชื่อ + เส้นจาง + จุด · ปุ่มหลัก = ประกายนำหน้า · สีที่เลือก/แท็บ/สวิตช์ = ประกายแทนจุด/วงกลม
+   ช่องกรอกตอนพิมพ์ = เส้นไล่สีใต้ช่อง · ป้าย P = ประกายระยิบมุมขวาบน */
+:root {
+  --oc-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M7 0C7.6 4.6 9.4 6.4 14 7C9.4 7.6 7.6 9.4 7 14C6.4 9.4 4.6 7.6 0 7C4.6 6.4 6.4 4.6 7 0Z'/%3E%3C/svg%3E");
+  --oc-trail: linear-gradient(90deg, #3d8bd9, #7b4bb6 60%, rgba(188, 166, 239, 0));
+  --oc-dots: radial-gradient(circle, #bca6ef 1.3px, transparent 1.6px) 0 50% / 7px 7px no-repeat,
+    radial-gradient(circle, #bca6ef 1px, transparent 1.3px) 7px 50% / 6px 6px no-repeat,
+    radial-gradient(circle, #bca6ef 0.7px, transparent 1px) 13px 50% / 5px 5px no-repeat;
+}
+@keyframes oc-star-twinkle { 0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; } 50% { transform: scale(0.72) rotate(45deg); opacity: 0.8; } }
+
+/* หัวข้อในแผง (ชื่อ · สี · ผลโหวต …): ✦ ชื่อ ───────── ··· */
+.oc-screen .oc-panel :is(.oc-label, .ocl-seclabel) { display: flex; align-items: center; gap: 8px; }
+.oc-screen .oc-panel :is(.oc-label, .ocl-seclabel)::before {
+  content: ""; flex: none; width: 10px; height: 10px; background: #7b4bb6; -webkit-mask: var(--oc-star) center / contain no-repeat; mask: var(--oc-star) center / contain no-repeat;
+}
+.oc-screen .oc-panel .seat-field-head { align-items: center; gap: 10px; }
+.oc-screen .oc-panel .seat-field-head::after, .oc-screen .oc-panel .seat-field > .oc-label::after, .oc-screen .ocl-votepanel .ocl-seclabel::after {
+  content: ""; display: block; flex: 1; min-width: 24px; height: 6px; margin-left: 2px; order: 1;
+  background: var(--oc-dots), linear-gradient(90deg, rgba(61, 139, 217, 0.55), rgba(123, 75, 182, 0.35) 70%, transparent) 0 50% / calc(100% - 22px) 1.5px no-repeat;
+  background-position: right 0 center, right 7px center, right 13px center, 0 50%;
+}
+.oc-screen .oc-panel .seat-field-head .seat-count { order: 2; }
+.oc-screen .ocl-votepanel .ocl-seclabel span { order: 2; margin-left: 0; }
+
+/* ---------- ลวดลายประจำ (EchoOrnament — oc/ui.jsx · ใช้ในหัวแผงโหวต) ---------- */
+.oc-orn { width: 132px; height: 14px; display: block; overflow: visible; }
+.oc-orn .s { fill: #7b4bb6; }
+.oc-orn .s2, .oc-orn .d { fill: #bca6ef; }
+:root[data-ui="dark"] .oc-orn .s { fill: #bca6ef; }
+@media (prefers-reduced-motion: no-preference) {
+  .oc-orn .s { transform-box: fill-box; transform-origin: center; animation: oc-orn-twinkle 3.2s ease-in-out infinite; }
+}
+@keyframes oc-orn-twinkle { 0%, 100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(0.8) rotate(45deg); } }
+
+/* ---------- แผง ---------- */
+.oc-screen .oc-panel {
+  border-radius: 28px; border: 0; background: #fff; clip-path: none;
+  box-shadow: 0 30px 70px -30px rgba(28, 63, 110, 0.4), 0 0 0 1px rgba(61, 139, 217, 0.08);
+}
+.oc-screen .oc-panel::before, .oc-screen .oc-panel::after { display: none; }
+:root[data-ui="dark"] .oc-screen .oc-panel { background: #12264a; box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(143, 208, 240, 0.1); }
+
+/* ---------- ปุ่ม ---------- */
+.oc-screen .oc-btn { clip-path: none; border-radius: 999px; }
+.oc-screen .oc-btn.primary {
+  border-radius: 999px; clip-path: none; min-height: 52px; padding-inline: 30px; font-size: 17px; text-shadow: none; filter: none;
+  background: linear-gradient(90deg, var(--me, #3d8bd9), color-mix(in srgb, var(--me, #3d8bd9) 35%, #7b4bb6));
+  box-shadow: 0 14px 28px -14px color-mix(in srgb, var(--me, #3d8bd9) 70%, #7b4bb6);
+}
+/* ประกายนำหน้าข้อความ — ระยิบตอนชี้ */
+.oc-screen .oc-btn.primary::before {
+  display: block; content: ""; position: static; inset: auto; z-index: 0; width: 13px; height: 13px; flex: none; border: 0; clip-path: none;
+  background: currentColor; -webkit-mask: var(--oc-star) center / contain no-repeat; mask: var(--oc-star) center / contain no-repeat;
+}
+.oc-screen .oc-btn.primary:not(:disabled):hover::before { animation: oc-star-twinkle 1.2s ease-in-out infinite; }
+.oc-screen .oc-btn.primary:disabled::before { opacity: 0.5; }
+.oc-screen .oc-btn.primary:not(:disabled):hover { filter: brightness(1.06); transform: translateY(-1px); }
+.oc-screen .oc-btn.primary:disabled { opacity: 1; filter: none; background: #eef3f9; color: #8ba3c2; box-shadow: none; }
+:root[data-ui="dark"] .oc-screen .oc-btn.primary:disabled { background: #1a3155; color: #6f87a8; }
+/* ย้อนกลับ: แคปซูลขาว ลูกศรในวงฟ้า */
+.oc-screen .oc-btn.oc-back {
+  clip-path: none; border-radius: 999px; padding: 8px 18px 8px 8px; gap: 10px; font-size: 14px; filter: none;
+  background: #fff; color: var(--oc-ink); box-shadow: 0 10px 24px -14px rgba(28, 63, 110, 0.45), 0 0 0 1px rgba(61, 139, 217, 0.1);
+}
+.oc-screen .oc-btn.oc-back::before { display: none; }
+.oc-screen .oc-btn.oc-back > span { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #eaf3fc; color: var(--oc-azure); }
+.oc-screen .oc-btn.oc-back:hover { filter: none; transform: translateX(-2px); }
+:root[data-ui="dark"] .oc-screen .oc-btn.oc-back { background: #12264a; color: #eef4fb; box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(143, 208, 240, 0.12); }
+:root[data-ui="dark"] .oc-screen .oc-btn.oc-back > span { background: #1a3155; color: #8fd0f0; }
+
+/* ---------- ช่องกรอก ---------- */
+.oc-screen .oc-input { border-radius: 14px; border: 1.5px solid #e3ecf6; background: #f6f9fd; padding: 13px 16px; transition: border-color 0.15s, background 0.15s; }
+.oc-screen .oc-input:focus { outline: none; border-color: #e3ecf6; background: #fff linear-gradient(90deg, var(--me, #3d8bd9), #7b4bb6 60%, rgba(188, 166, 239, 0)) 16px calc(100% - 1px) / calc(100% - 32px) 2px no-repeat; }
+:root[data-ui="dark"] .oc-screen .oc-input { background: #1a3155; border-color: #26416b; color: #eef4fb; }
+
+/* ป้าย P ใหญ่ของแผงที่นั่ง: ประกายระยิบมุมขวาบน (ไม่ใช่ลวดลายแปะใต้) */
+.oc-screen .seat-pick .big { position: relative; padding-right: 14px; }
+.oc-screen .seat-pick .big:not(.none)::after {
+  content: ""; position: absolute; right: -2px; top: 0; width: 13px; height: 13px; background: #bca6ef;
+  -webkit-mask: var(--oc-star) center / contain no-repeat; mask: var(--oc-star) center / contain no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) { .oc-screen .seat-pick .big:not(.none)::after { animation: oc-star-twinkle 3.2s ease-in-out infinite; } }

@@ -134,7 +134,6 @@ export default function Setup({ taken, initialName = "", initialPos = null, init
         <OcPanel as="form" onSubmit={(e) => { e.preventDefault(); if (ready) submit(); }}>
           <div className="seat-pick">
             <span className={`big${shownPos ? "" : " none"}`}>{shownPos ? `P${shownPos}` : "P–"}</span>
-            {shownPos && <span className="oc-muted">ลำดับที่ {shownPos}</span>}
           </div>
 
           <div className="seat-field">

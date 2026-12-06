@@ -8,6 +8,7 @@ import "./index.css";
 // โหมดมืดของ UI ในเกม: ตั้ง <html data-ui> ก่อนเรนเดอร์ + กฎทับธีมขาว (ต้องโหลดหลัง CSS อื่น)
 import "./uiTheme.js";
 import "./ui-theme.css";
+import "./oc/rounded.css"; // หน้าก่อนเกมแบบมน (2026-12-06) — ท้ายสุด
 
 // ?arena=1..3 = หน้าดูสนาม 2.5D (เฉพาะ dev) — ดู journey/arena/ArenaPreview.jsx
 const ArenaPreview = import.meta.env.DEV && new URLSearchParams(location.search).has("arena")
