@@ -126,7 +126,9 @@ function dealRound() {
     //  ฮุค blocksArmorRegen(p) → true = เกราะไม่ฟื้น (ฮุคกลาง — ตอนนี้ยังไม่มีตัวละครใช้)
     const armorHook = CHAR_HOOKS[p.characterId];
     const armorLocked = !!(armorHook && armorHook.blocksArmorRegen && armorHook.blocksArmorRegen(p));
-    if (!armorLocked && !((p.statuses.decay || 0) > 0) && Journey.armorRegenDue(engine, world)) combat.healArmor(p, 1);
+    //  ฮุค armorRegenEvery(p) → ฟื้นทุกกี่เทิร์น (ปกติ 2 · มุยมิ 3 — เนิฟผู้ใช้ 2026-12-06) · ผลของด่านที่ฟื้นทุกเทิร์นยังชนะ
+    const armorEvery = (armorHook && armorHook.armorRegenEvery && armorHook.armorRegenEvery(p)) || 2;
+    if (!armorLocked && !((p.statuses.decay || 0) > 0) && Journey.armorRegenDue(engine, world, armorEvery)) combat.healArmor(p, 1);
     // ตื่นขึ้น (awaken, สถานะ Universal): ฟื้นพลังชีวิตเทิร์นละ 1 หน่วย
     if ((p.statuses.awaken || 0) > 0 && combat.healHp(p, 1) > 0) {
       match.lastLog.push(`⏰ ${p.name} การตื่นขึ้น — ฟื้นพลังชีวิต +1`);

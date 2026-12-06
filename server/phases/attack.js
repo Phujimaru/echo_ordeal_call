@@ -338,7 +338,7 @@ function strikeBody(attacker, target, counter) {
   const reflected = match.lastReflect && match.lastReflect.byId === target.id ? match.lastReflect : null;
   match.lastReflect = null;
   if (reflected) dmg = 0;
-  // มุยมิ: ดาบเก่าๆ/ดาบสะบั้นฟื้นฟูเมื่อโจมตีปกติ และใจที่ไม่ยอมแพ้ยืดเวลาท่าไม้ตาย
+  // มุยมิ: ดาบสะบั้นที่แท้จริง / ใจที่ไม่ยอมแพ้ ฟื้นฟูเมื่อโจมตีปกติ (การตี 1 ครั้งได้ครั้งเดียว)
   const muimiAttackFx = CHAR_HOOKS.muimi.onAttackLanded(engine, attacker);
   // เสริมพลัง (empower): ใช้แล้วหมดไปทันทีเมื่อได้โจมตี
   if (empowerAtk) {
@@ -382,12 +382,12 @@ function strikeBody(attacker, target, counter) {
   if (cardAtkBonus > 0) atkFx(`การ์ดแดงครบ 3 ใบ +${cardAtkBonus}`); // ระบบกองการ์ดกลาง
   if (mightAtk > 0) atkFx(`เสริมพลัง +${mightAtk}`);
   if (weakAtk > 0) atkFx(`อ่อนแอ -${weakAtk}`);
-  if (muimiTowerAtk > 0) atkFx(`ดาบสะบั้น — พลังโจมตี +${muimiTowerAtk}`, CHAR_HOOKS.muimi.IMG.skill3);
+  if (muimiTowerAtk > 0) atkFx(`ดาบสะบั้นที่แท้จริง — พลังโจมตี +${muimiTowerAtk}`, CHAR_HOOKS.muimi.IMG.skill3);
   if (muimiAttackFx) atkFx(
     muimiAttackFx.mode === "tower"
-      ? `ดาบสะบั้น — ฟื้นพลังชีวิต +${muimiAttackFx.hp}${muimiAttackFx.extended ? " · ยืดเวลา +1 เทิร์น" : ""}`
-      : `ดาบเก่าๆ — ฟื้นพลังชีวิต +${muimiAttackFx.hp} · แต้มสกิล +${muimiAttackFx.sp}`,
-    muimiAttackFx.mode === "tower" ? CHAR_HOOKS.muimi.IMG.skill3 : CHAR_HOOKS.muimi.IMG.skill2,
+      ? `ดาบสะบั้นที่แท้จริง — ฟื้นพลังชีวิต +${muimiAttackFx.hp} · แต้มสกิล +${muimiAttackFx.sp}`
+      : `ใจที่ไม่ยอมแพ้ — ฟื้นพลังชีวิต +${muimiAttackFx.hp} · แต้มสกิล +${muimiAttackFx.sp}${muimiAttackFx.cd ? ` · คูลดาวน์ท่าไม้ตาย -${muimiAttackFx.cd}` : ""}`,
+    muimiAttackFx.mode === "tower" ? CHAR_HOOKS.muimi.IMG.skill3 : CHAR_HOOKS.muimi.IMG.base,
   );
   if (blockFx) defFx(blockFx.name, blockFx.img || view.displayImg(target));
   if (reflected) defFx(`${reflected.name} — สะท้อน ${reflected.n}`, reflected.img || view.displayImg(target));

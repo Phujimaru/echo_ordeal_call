@@ -363,6 +363,7 @@ function buildStateInner(viewerId) {
         muimiEmergencyUses: p.characterId === "muimi" ? (p.muimiEmergencyUses != null ? p.muimiEmergencyUses : CHAR_HOOKS.muimi.EMERGENCY_USES) : undefined,
         muimiEmergencyMax: p.characterId === "muimi" ? CHAR_HOOKS.muimi.EMERGENCY_USES : undefined,
         muimiEmergencyUsed: p.characterId === "muimi" ? p.muimiEmergencyUsedRound === match.roundNumber : undefined,
+        muimiDash: p.characterId === "muimi" ? CHAR_HOOKS.muimi.dashLeft(engine, p) : undefined, // หายไปซะ: จำนวนสะสมที่เหลือ
         muimiUltCd: mine && p.characterId === "muimi" ? CHAR_HOOKS.muimi.ultCooldownLeft(engine, p) : undefined,
         atCap: cardDeck.scoreOf(p) >= cardDeck.scoreCap(p), // แต้มเต็มเพดาน (21) -> ปิดปุ่มจั่ว รอเปิดไพ่เอง
         skillUsed: !!p.skillUsedRound,    // ใช้สกิลไปแล้วในเทิร์นนี้ (1 อันต่อเทิร์น)
@@ -418,6 +419,7 @@ function buildStateInner(viewerId) {
         courtAlibi: mine && (p.courtAlibi || 0) > 0 ? p.courtAlibi : undefined, // ข้อแก้ตัวของศาลนารุโฮโดะ (เจ้าตัว)
         armstrong: hook && hook.armstrongState ? hook.armstrongState(engine, p) : undefined, // อาร์มสตรอง: นาโน / ท่าสวนที่ค้าง / คูลดาวน์บุหรี่ — GRID_PLAN §7.39
         celine: hook && hook.celineState ? hook.celineState(engine, p) : undefined, // เซลิน: อาวุธ / ความอ่อนโยนที่เหลือ / คูลดาวน์คฑา / ราชาดอกไม้ — GRID_PLAN §7.15
+        muimi: hook && hook.muimiState ? hook.muimiState(engine, p) : undefined, // มุยมิ: ตัวเต็มบนกระดาน (ปกติ / ดาบสะบั้นที่แท้จริง) + ทักษะเหนือชั้น
         kim: hook && hook.kimState ? hook.kimState(engine, p) : undefined, // Bamboo-hatted Kim: Poise · เหรียญ · ตั้งท่าฟาดฟันลง · Mark · เหลือศัตรูคนเดียว · ภาพท่าทางบนกระดาน — GRID_PLAN §7.47
         roland: hook && hook.rolandState ? hook.rolandState(engine, p) : undefined, // โรลันด์: Emotion / Furioso charge / BS Page ที่เหลือ
         obv: hook && hook.obvState ? hook.obvState(engine, p) : undefined, // โอเบรอน (วอร์ติเกิร์น): Vesper ใต้หมาก / เคียว / สนามของตัวเอง — GRID_PLAN §7.46
@@ -452,6 +454,7 @@ function buildStateInner(viewerId) {
         mov: (show || promoShow || teamReveal) ? action.movOf(p) : action.baseMovOf(p),
         baseMov: action.baseMovOf(p), range: action.rangeOf(p),
         strikeRay: action.strikeRay(p) || undefined, // ตีปกติเป็นแนวยิง { len, width, diag } (ไจกะ ตั้งปืน — Board.rayToward)
+        strikeArc: action.strikeArc(p) || undefined, // กรวยของ strikeCone เป็นครึ่งวง (มุยมิ: ดาบสะบั้นที่แท้จริง)
         strikeCone: action.strikeCone(p) || undefined, // ตีปกติเป็นกรวยทางทิศของเป้า (โจชัว ร่างนกฟีนิกซ์ 3)
         strikeRect: action.strikeRect(p) || undefined, // ตีปกติเป็นกรอบ [ลึก, กว้าง] ทางทิศของเป้า (ชิโร่ Nine Lives Blade Works [2, 3])
         laneLen: action.laneLen(p) || undefined, // ความยาวแนวที่ฟันจริง (เรียวกิ 2 — เล็งประชิด โดนคนด้านหลังเป้าด้วย)

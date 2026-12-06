@@ -12,8 +12,6 @@ export default function PersonaPanel({ portrait, name, onName, hp = 0, maxHp = 0
   const n = cards.length;
   const total = cards.reduce((s, c) => s + (c.special ? 0 : Number(c.value) || 0), 0);
   const low = maxHp > 0 && hp / maxHp <= 0.3;
-  const hpCells = Math.min(maxHp, 20);
-  const hpOn = maxHp > 20 ? Math.round((hp / maxHp) * 20) : hp;
   return (
     <div className="p5" data-low={low ? "true" : "false"}>
       {/* ชั้นหลัง: แผ่นฟ้าเยื้อง + แผ่นน้ำเงินหมึก */}
@@ -65,16 +63,11 @@ export default function PersonaPanel({ portrait, name, onName, hp = 0, maxHp = 0
       {/* ชื่อ */}
       <button type="button" className="p5-name" onClick={onName}><i className="p5-name-back" aria-hidden="true" /><i className="p5-name-rim" aria-hidden="true" /><span>{name}</span></button>
 
-      {/* พลังชีวิต: ตัวเลขใหญ่เอียง + แถบช่องเฉียง */}
-      <div className="p5-hp">
+      {/* พลังชีวิต: ตัวเลขใหญ่เอียง (แถบซี่สีแดงถอดออก — ผู้ใช้สั่ง 2026-12-06) */}
+      <div className="p5-hp" data-wide={hp >= 10 ? "true" : undefined}>
         <span className="p5-hp-k">HP</span>
         <span className="p5-hp-n">{hp}</span>
         <span className="p5-hp-max">/{maxHp}</span>
-      </div>
-      <div className="p5-hpbar" style={{ "--cells": hpCells }}>
-        {Array.from({ length: hpCells }, (_, i) => (
-          <span key={i} data-on={i < hpOn ? "true" : "false"} data-temp={i >= hp && i < hp + tempHp ? "true" : "false"} />
-        ))}
       </div>
 
       {/* เกราะ: โล่ + ตัวเลข */}

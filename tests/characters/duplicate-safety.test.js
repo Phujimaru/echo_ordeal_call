@@ -104,7 +104,8 @@ test('มุยมิ 2 คน: เสบียงฉุกเฉินและ
   assert.equal(a.muimiEmergencyUses, muimi.EMERGENCY_USES - 1);
   assert.equal(b.muimiEmergencyUses, muimi.EMERGENCY_USES);
   assert.equal(muimi.canUseSkill(engine, b, 'basic'), true);
-  muimi.onUltExpire(engine, a);
+  a.statuses.muimiTower = 1; a.skillPoints = 0;
+  muimi.onRoundStartTick(engine, a); // แต้มไม่พอให้กิน = ดาบสะบั้นหมด → คูลดาวน์
   assert.equal(muimi.canUseSkill(engine, a, 'ultimate'), false);
   assert.equal(muimi.canUseSkill(engine, b, 'ultimate'), true, 'คูลดาวน์ของอีกคนต้องไม่ติดมา');
   engine.setRoundNumber(engine.roundNumber + 1); // ตัวเลขคูลดาวน์เริ่มโชว์เทิร์นถัดจากที่ตั้งล็อก

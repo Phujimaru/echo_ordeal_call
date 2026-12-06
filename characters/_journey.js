@@ -143,9 +143,10 @@ module.exports = {
   },
   goldBonus(engine) { return is(engine, 4) ? 1 : 0; },
   // 5-7: เกราะฟื้นทุกเทิร์น (ปกติฟื้นเฉพาะเทิร์นเลขคู่)
-  armorRegenDue(engine, round) {
+  //  every = รอบการฟื้นของตัวละคร (ฮุค armorRegenEvery — มุยมิ 3) · ผลของด่าน (ฟื้นทุกเทิร์น) ชนะรอบของตัวละคร
+  armorRegenDue(engine, round, every = 2) {
     const c = current(engine);
-    return (c && c.area >= 5) || round % 2 === 0;
+    return (c && c.area >= 5) || round % Math.max(1, every | 0) === 0;
   },
 
   // ---------- ราคาสกิล (ต้องคิดเหมือนกันทั้ง useSkill() และ buildStateFor()) ----------

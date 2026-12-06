@@ -64,7 +64,7 @@ test('switching music leaves one track; foreground audio blocks retries until re
   secondRelease();
   await Promise.resolve();
   assert.equal(instances.filter((a) => !a.paused).length, 1);
-  assert.ok(instances.find((a) => !a.paused).src.includes('overload_force_theme'));
+  assert.ok(instances.find((a) => !a.paused).src.includes('muimi_theme'));
   api.stopMusic();
   window.emit('keydown');
   assert.ok(instances.every((a) => a.paused));

@@ -35,11 +35,11 @@ test.before(() => {
 test.after(() => { Object.assign(engine, saved); for (const id of Object.keys(engine.players)) delete engine.players[id]; });
 test.afterEach(() => { Math.random = realRandom; engine.clearPhaseTimer(); });
 
-test('ข้อมูลระยะสกิล: มุยมิ self/self/แนว 4×3 · โอเบรอน รอบตัว/เป้า/เป้า = ระยะเดิน', () => {
+test('ข้อมูลระยะสกิล: มุยมิ self/แนว 4×1/แนว 5×3 · โอเบรอน รอบตัว/เป้า/เป้า = ระยะเดิน', () => {
   const { CHAR_BY_ID } = require('../characters.js');
   const m = CHAR_BY_ID.muimi, o = CHAR_BY_ID.oberon_summer;
-  assert.deepEqual([m.basic.area.kind, m.secondary.area.kind], ['self', 'self']);
-  assert.deepEqual(m.ultimate.area, { kind: 'line', len: 4, width: 3, hostile: true });
+  assert.deepEqual([m.basic.area.kind, m.secondary.area.kind], ['self', 'line']);
+  assert.deepEqual(m.ultimate.area, { kind: 'line', len: 5, width: 3, hostile: true });
   for (const t of ['basic', 'secondary', 'ultimate']) assert.equal(o[t].area.range, 'mov');
   assert.equal(o.basic.area.kind, 'aoe');
   for (const ch of [m, o]) for (const t of ['basic', 'secondary', 'ultimate']) assert.doesNotMatch(ch[t].desc, /ก่อนเปิดไพ่|ไพ่แตก/);
@@ -106,8 +106,8 @@ test('จุดจบของความฝัน: ให้หลังเป
   assert.ok(P.T.statuses.stun > 0);
 });
 
-test('คลื่นดาบมุยมิ: ต้องเลือกทิศ · โดนศัตรูทุกคนในแนว 4×3 เท่าพลังโจมตี (1+3) เกราะรับก่อน · คนนอกแนวไม่โดน · ใช้แล้วจบตาเดิน', () => {
-  const P = setup([['M', 'muimi', 7, 9], ['A', 'dummy', 7, 8], ['B', 'dummy', 6, 5], ['C', 'dummy', 7, 4], ['D', 'dummy', 9, 8]]);
+test('คลื่นดาบมุยมิ: ต้องเลือกทิศ · โดนศัตรูทุกคนในแนว 5×3 เท่าพลังโจมตี (1+3) เกราะรับก่อน · คนนอกแนวไม่โดน · ใช้แล้วจบตาเดิน', () => {
+  const P = setup([['M', 'muimi', 7, 9], ['A', 'dummy', 7, 8], ['B', 'dummy', 6, 4], ['C', 'dummy', 7, 3], ['D', 'dummy', 9, 8]]);
   P.A.armor = 2;
   engine.setActor('M');
   engine.useSkill('M', 'ultimate', [], {});
@@ -115,34 +115,25 @@ test('คลื่นดาบมุยมิ: ต้องเลือกทิ
   engine.useSkill('M', 'ultimate', [], { dir: 'up' });
   assert.ok(P.M.statuses.muimiTower > 0);
   assert.equal(P.A.armor, 0); assert.equal(P.A.hp, 3, 'ดาเมจ 4: เกราะ 2 ก่อน แล้วเลือด 2');
-  assert.equal(P.B.hp, 1, 'แนวกว้าง 3 · ยาว 4 (y 8..5)');
-  assert.equal(P.C.hp, 5, 'ยาวเกิน 4 ช่อง');
+  assert.equal(P.B.hp, 1, 'แนวกว้าง 3 · ยาว 5 (y 8..4)');
+  assert.equal(P.C.hp, 5, 'ยาวเกิน 5 ช่อง');
   assert.equal(P.D.hp, 5, 'นอกแนวด้านข้าง');
-  // เนิฟ: โบนัส +3 เป็นของคลื่นดาบเท่านั้น — ตีปกติหลังจากนั้นระหว่างดาบสะบั้นได้แค่ +1
+  // โบนัส +3 เป็นของคลื่นดาบเท่านั้น — ตีปกติระหว่างดาบสะบั้นที่แท้จริงได้ +2
   assert.equal(engine.attackPowerAgainst(P.M, P.D), 1 + muimi.TOWER_ATK_BONUS);
-  assert.equal(muimi.TOWER_ATK_BONUS, 1);
-  // เนิฟ 2026-10-19: ท่าไม้ตายจบตาเดินทันที — เดินต่อไม่ได้
+  assert.equal(muimi.TOWER_ATK_BONUS, 2);
+  // ท่าไม้ตายจบตาเดินทันที — เดินต่อไม่ได้
   assert.notEqual(engine.actorId === 'M' && engine.gameState === 'ACTION', true);
   assert.equal(engine.moveTo('M', 7, 10), false);
 });
 
-test('คลื่นดาบมุยมิ: ศัตรูในแนวหลบได้ทุกคน = เสียดาบสะบั้น + เข้าคูลดาวน์ทันที · โดนอย่างน้อย 1 คน = ได้ตามปกติ', () => {
-  let P = setup([['M', 'muimi', 7, 9], ['E', 'dummy', 7, 8]]);
+test('คลื่นดาบมุยมิ: ศัตรูในแนวหลบได้ทุกคนก็ยังได้ดาบสะบั้นที่แท้จริง (ผู้ใช้ยกเลิกกติกาเสียท่า 2026-12-06)', () => {
+  const P = setup([['M', 'muimi', 7, 9], ['E', 'dummy', 7, 8]]);
   engine.applyEvade(P.E, 100);
   Math.random = () => 0;
   engine.setActor('M');
   engine.useSkill('M', 'ultimate', [], { dir: 'up' });
   assert.equal(P.E.hp, 5, 'หลบหลีก 100%');
-  assert.equal(P.M.statuses.muimiTower, undefined, 'หลบหมด = เสียดาบสะบั้น');
-  assert.equal(muimi.canUseSkill(engine, P.M, 'ultimate'), false, 'เข้าคูลดาวน์ทันที (ตัวเลขเริ่มนับเทิร์นหน้า — muimi.test.js)');
-
-  P = setup([['M', 'muimi', 7, 9], ['E', 'dummy', 7, 8], ['G', 'dummy', 6, 7]]);
-  engine.applyEvade(P.E, 100);
-  Math.random = () => 0;
-  engine.setActor('M');
-  engine.useSkill('M', 'ultimate', [], { dir: 'up' });
-  assert.equal(P.G.hp, 1, 'โดน 1 คน');
-  assert.ok(P.M.statuses.muimiTower > 0, 'โดนอย่างน้อย 1 คน = ยังได้ดาบสะบั้น');
+  assert.ok(P.M.statuses.muimiTower > 0);
 });
 
 test('คลื่นดาบมุยมิ: หลบหลีกหลบได้ · ไม่โดนเพื่อนร่วมทีม', () => {
@@ -156,39 +147,25 @@ test('คลื่นดาบมุยมิ: หลบหลีกหลบไ
   assert.equal(P.G.hp, 1);
 });
 
-test('ดาบสนิมระหว่างดาบสะบั้น: 4 แต้ม · คลื่นดาบแนว 4×3 ดาเมจ 2 (1+1) · ไม่ได้สถานะใดเพิ่ม · ปกติยังเป็น self 4 แต้ม', () => {
-  const P = setup([['M', 'muimi', 7, 9], ['A', 'dummy', 7, 8], ['B', 'dummy', 6, 5], ['C', 'dummy', 7, 4]]);
-  let me = engine.buildStateFor('M').players.find((p) => p.id === 'M');
-  assert.deepEqual(me.character.secondary.area, { kind: 'self' });
-  assert.equal(me.character.secondary.cost, 4);
-  P.M.statuses.muimiTower = 2;
-  me = engine.buildStateFor('M').players.find((p) => p.id === 'M');
-  assert.deepEqual(me.character.secondary.area, muimi.WAVE_AREA);
-  assert.deepEqual(muimi.WAVE_AREA, require('../characters.js').CHAR_BY_ID.muimi.ultimate.area, 'คลื่นเท่าท่าไม้ตาย');
-  assert.equal(me.character.secondary.cost, 4);
-  const fx = [];
-  const realFx = engine.boardFx;
-  engine.boardFx = (event, payload) => fx.push({ event, payload });
-  try {
-    engine.setActor('M');
-    engine.useSkill('M', 'secondary', [], {});
-    assert.equal(P.M.skillPoints, 8, 'ไม่เลือกทิศ = กดไม่ได้');
-    engine.useSkill('M', 'secondary', [], { dir: 'up' });
-  } finally {
-    engine.boardFx = realFx;
-  }
-  assert.equal(P.M.skillPoints, 4);
-  assert.equal(P.A.hp, 3, 'ดาเมจ 1 + 1');
-  assert.equal(P.B.hp, 3);
-  assert.equal(P.C.hp, 5, 'ยาวเกิน 4 ช่อง');
-  assert.equal(P.M.statuses.muimiTower, 2, 'ไม่ยืดดาบสะบั้น');
-  assert.equal(P.M.statuses.muimiRusty, undefined, 'ไม่ได้ดาบเก่าๆ');
-  assert.equal(P.M.statuses.resist, undefined, 'ไม่ได้ต้านสถานะ');
-  assert.deepEqual(fx, [{ event: 'quakeFx', payload: { from: { x: 7, y: 9 }, dir: 'up', len: 4, width: 3, color: engine.colorOf(P.M) } }]);
+test('หายไปซะ: แนว 4×1 ต้องเลือกทิศ · 2 แต้ม · ใช้แล้วเดินไม่ได้อีก', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
+  const P = setup([['M', 'muimi', 2, 7], ['A', 'dummy', 12, 12]]);
+  const me = engine.buildStateFor('M').players.find((p) => p.id === 'M');
+  assert.deepEqual(me.character.secondary.area, { kind: 'line', len: 4, width: 1, hostile: true });
+  assert.equal(me.character.secondary.cost, 2);
+  assert.equal(me.muimiDash, muimi.DASH.charges);
+  engine.setActor('M');
+  engine.useSkill('M', 'secondary', [], {});
+  assert.equal(P.M.skillPoints, 8, 'ไม่เลือกทิศ = กดไม่ได้');
+  engine.useSkill('M', 'secondary', [], { dir: 'right' });
+  t.mock.timers.tick(3000);
+  assert.equal(P.M.skillPoints, 6);
+  assert.deepEqual(P.M.pos, { x: 6, y: 7 });
   assert.equal(engine.action.locked, true);
+  engine.clearPhaseTimer();
 });
 
-test('ท่าไม้ตายมุยมิ: พื้นระเบิดบนกระดาน (quakeFx) ตามแนวที่เลือก', () => {
+test('ท่าไม้ตายมุยมิ: คลื่นระเบิดรอบตัว + พื้นระเบิดบนกระดาน (quakeFx) ตามแนวที่เลือก', () => {
   const P = setup([['M', 'muimi', 7, 9], ['A', 'dummy', 7, 8]]);
   const fx = [];
   const realFx = engine.boardFx;
@@ -199,5 +176,8 @@ test('ท่าไม้ตายมุยมิ: พื้นระเบิด
   } finally {
     engine.boardFx = realFx;
   }
-  assert.deepEqual(fx, [{ event: 'quakeFx', payload: { from: { x: 7, y: 9 }, dir: 'left', len: 4, width: 3, color: engine.colorOf(P.M) } }]);
+  assert.deepEqual(fx, [
+    { event: 'muimiFx', payload: { kind: 'burst', id: 'M', at: { x: 7, y: 9 } } },
+    { event: 'quakeFx', payload: { from: { x: 7, y: 9 }, dir: 'left', len: 5, width: 3, color: engine.colorOf(P.M) } },
+  ]);
 });

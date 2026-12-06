@@ -8,7 +8,7 @@ Object.assign(module.exports, {
   placeOnBoard, expireChasm, boardMap, boardUnits, boardBlocked, movOf, baseMovOf, rangeOf, turnOrderOf,
   beginOrder, nextActor, canAct, lockMove, lockStrike, rebaseMove, moveTo, undoMove, attackTarget, useCardSet, setTakeCard, setAutoTakeCard, answerTakeCard, waitAction, finishActor, watchActorDeath,
   removeFromOrder, joinOrder, hasActed, areaRange, resolveArea, areaTiles, tileArea, counters, tileEndEffect,
-  sizeOf, boxOf, resizeUnit, breakObstacles, addChasm, smashes, tileFree, chargeTiles, lanes, laneLen, strikeRect, strikeCone, strikeRay, canStrike, laneVictims,
+  sizeOf, boxOf, resizeUnit, breakObstacles, addChasm, smashes, tileFree, chargeTiles, lanes, laneLen, strikeRect, strikeCone, strikeArc, strikeRay, canStrike, laneVictims,
   actionTimeUp, clockOf, freshMove, hopTiles, stuck, nearFreeTile, resumeAction, runExtras, resumeFrom,
   walkUndoPatch, startMap, flowerWalk, swims, flies, walksThrough, walkUnits, leashOf, tauntOf, tauntAllows,
 });
@@ -338,6 +338,11 @@ function laneLen(p) {
   const n = hook && hook.laneLen ? Number(hook.laneLen(p)) : 0;
   return Number.isFinite(n) && n > 0 ? n : 0;
 }
+// กรวยของ strikeCone เป็นครึ่งวงรัศมีเท่ากันแทน (ฮุค strikeArc(p) → true — มุยมิ: ดาบสะบั้นที่แท้จริง ครึ่งวง 2)
+function strikeArc(p) {
+  const hook = p && CHAR_HOOKS[p.characterId];
+  return !!(hook && hook.strikeArc && hook.strikeArc(p));
+}
 // ตีปกติเป็นกรอบทางทิศของเป้า (ฮุค strikeRect(p) → [ลึก, กว้าง] — ชิโร่ Nine Lives Blade Works [2, 3]) · null = ไม่ใช่
 //  เล็งตามระยะแมนฮัตตันปกติ (rangeOf) · ทุกศัตรูในกรอบโดน (laneVictims) — ไม่ใช้ร่วมกับ attackLane
 function strikeRect(p) {
@@ -371,7 +376,7 @@ function canStrike(p, target) {
   if (lanes(p)) return !!Board.laneOf(boardMap(), p.pos.x, p.pos.y, sizeOf(p), rangeOf(p), boxOf(target), lanes(p) === "face");
   // ตีเป็นกรอบ: เป้าต้องอยู่ในกรอบ (Master กว้าง 4 ลึก 1 — เป้าห่าง 2 ช่องตรงหน้า = กรอบไม่ครอบ จะโดนคนเดียว · ผู้ใช้ 2026-11-16 "ต้องโดนทุกคนในแนว")
   const cone = strikeCone(p);
-  if (cone && !Board.coneToward(boardMap(), p.pos.x, p.pos.y, sizeOf(p), boxOf(target), cone)) return false;
+  if (cone && !Board.coneToward(boardMap(), p.pos.x, p.pos.y, sizeOf(p), boxOf(target), cone, strikeArc(p))) return false;
   const rect = strikeRect(p);
   if (rect && !Board.rectToward(boardMap(), p.pos.x, p.pos.y, sizeOf(p), boxOf(target), rect[0], rect[1])) return false;
   return Board.inRange(rangeOf(p), Board.dist(boxOf(p), boxOf(target)));
@@ -406,7 +411,7 @@ function laneVictims(p, target) {
   // ตีเป็นกรวย (ฮุค strikeCone): ศัตรูทุกคนในกรวยทางทิศของเป้า
   const coneLen = !lanes(p) && strikeCone(p);
   if (coneLen) {
-    const cone = Board.coneToward(boardMap(), p.pos.x, p.pos.y, sizeOf(p), boxOf(target), coneLen);
+    const cone = Board.coneToward(boardMap(), p.pos.x, p.pos.y, sizeOf(p), boxOf(target), coneLen, strikeArc(p));
     if (!cone) return null;
     const ids = Board.unitsOnTiles(boardUnits(), cone.tiles).map((u) => u.id)
       .filter((id) => id !== p.id && id !== target.id && !combat.sameTeam(p, match.players[id]));

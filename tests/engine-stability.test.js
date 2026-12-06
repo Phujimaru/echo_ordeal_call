@@ -144,7 +144,7 @@ test('ผลต้นเทิร์นฆ่าศัตรูคนสุด�
   assert.equal(match.phaseTimerId, null);
 });
 
-test('มุยมิที่ตกรอบ: ดาบสะบั้นหมดเวลาไม่ตั้งคูลดาวน์/ไม่ log', () => {
+test('มุยมิที่ตกรอบ: ดาบสะบั้นที่แท้จริงหายไป ไม่ตั้งคูลดาวน์/ไม่ log', () => {
   const { p0 } = setup(3, ['muimi']);
   p0.statuses.muimiTower = 1;
   engine.instantDeath(p0);
@@ -153,5 +153,5 @@ test('มุยมิที่ตกรอบ: ดาบสะบั้นหม
   engine.endTurn();
   assert.equal(p0.statuses.muimiTower, undefined);
   assert.equal(p0.muimiUltLock, lockBefore);
-  assert.ok(!match.lastLog.some((l) => l.includes('ดาบสะบั้นหมดเวลา')));
+  assert.ok(!match.lastLog.some((l) => l.includes('ใช้ท่าไม้ตายซ้ำไม่ได้')));
 });

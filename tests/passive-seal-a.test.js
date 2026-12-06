@@ -44,18 +44,26 @@ test.before(() => {
 test.after(() => { Object.assign(engine, saved); for (const id of Object.keys(engine.players)) delete engine.players[id]; engine.clearPhaseTimer(); });
 test.afterEach(() => { Math.random = realRandom; engine.setGameMode('ffa'); engine.setCycleShift(0); engine.clearPhaseTimer(); });
 
-test('มุยมิ ใจที่ไม่ยอมแพ้: ติดลบสกิลติดตัว = ตีปกติระหว่างดาบสะบั้นไม่ยืดเวลา (ฟื้นพลังชีวิตยังได้)', () => {
+test('มุยมิ ใจที่ไม่ยอมแพ้: ติดลบสกิลติดตัว = ตีปกติไม่ฟื้น/ไม่ลดคูลดาวน์ · ผลของดาบสะบั้นที่แท้จริง (ท่าไม้ตาย) ยังได้', () => {
   const P = setup([['M', 'muimi', 3, 5], ['B', 'dummy', 9, 5]]);
   const m = P.M;
-  m.statuses.muimiTower = 2; m.hp = 2;
+  m.hp = 2; m.skillPoints = 0; m.muimiUltLock = engine.roundNumber + 5;
   seal(m);
-  const r = H.muimi.onAttackLanded(engine, m);
-  assert.equal(m.statuses.muimiTower, 2, 'ไม่ยืด');
-  assert.equal(r.extended, false);
-  assert.equal(m.hp, 4, 'ฟื้นของท่าไม้ตายยังได้');
-  unseal(m);
+  m.muimiHitSeq = -1;
+  assert.equal(H.muimi.onAttackLanded(engine, m), null);
+  assert.equal(m.hp, 2, 'ไม่ฟื้น');
+  assert.equal(m.muimiUltLock, engine.roundNumber + 5, 'ไม่ลดคูลดาวน์');
+  m.statuses.muimiTower = 1;
+  m.muimiHitSeq = -1;
   H.muimi.onAttackLanded(engine, m);
-  assert.equal(m.statuses.muimiTower, 3, 'ไม่ติด = ยืด +1');
+  assert.equal(m.hp, 2 + H.muimi.TOWER_HEAL, 'ฟื้นของท่าไม้ตายยังได้');
+  delete m.statuses.muimiTower;
+  unseal(m);
+  m.muimiHitSeq = -1;
+  const r = H.muimi.onAttackLanded(engine, m);
+  assert.equal(r.mode, 'heart');
+  assert.equal(m.hp, 2 + H.muimi.TOWER_HEAL + H.muimi.HEART_HEAL, 'ไม่ติด = ฟื้น');
+  assert.equal(m.muimiUltLock, engine.roundNumber + 5 - H.muimi.HEART_CD);
 });
 
 test('โอเบรอน หน้าไหว้หลังหลอก: ติดลบสกิลติดตัว = จบเทิร์นไม่ได้แต้ม/เหรียญ', () => {

@@ -51,8 +51,6 @@ function endTurn() {
       if (p.statuses[k] <= 0) {
         delete p.statuses[k];
         if (p.statusAmt) delete p.statusAmt[k]; // ล้างจำนวน (amount) ของสถานะพื้นฐานที่หมดอายุ (patch 2.0.8)
-        // มุยมิ: “ดาบสะบั้น” หมดเวลา -> เริ่มคูลดาวน์ท่าไม้ตาย
-        if (k === "muimiTower" && p.characterId === "muimi" && p.alive) CHAR_HOOKS.muimi.onUltExpire(engine, p);
       }
     }
     for (const k of Object.keys(p.seen || {})) {

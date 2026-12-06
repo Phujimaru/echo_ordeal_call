@@ -62,25 +62,18 @@ test('ทุกโมดูลชุด A: ฮุคถูกเรียกก�
   }
 });
 
-test('มุยมิ: ดาบเก่าๆ → ดาบสะบั้น (ล่าสุดก่อน) · ตัดดาบสะบั้น = ล็อกท่าไม้ตายเหมือนหมดเวลา', () => {
+test('มุยมิ: ตัดดาบสะบั้นที่แท้จริง = หมด + ท่าไม้ตายเข้าคูลดาวน์เหมือนแต้มหมด', () => {
   const P = setup([['M', 'muimi', 1, 5], ['B', 'dummy', 8, 5]]);
   const M = P.M, hook = CHAR_HOOKS.muimi;
   assert.equal(engine.sever.latest(engine, M), null, 'ยังไม่มีผล');
-  cast(M, 'secondary');
-  assert.equal(latestKey(M), 'muimiRusty');
   cast(M, 'ultimate', [], { dir: 'right' });
-  assert.equal(M.statuses.muimiTower, hook.TOWER_TURNS);
-  assert.equal(latestKey(M), 'muimiTower', 'ดาบสะบั้นได้มาทีหลัง');
-  assert.deepEqual(engine.sever.cut(engine, M), { key: 'muimiTower', label: 'ดาบสะบั้น' });
+  assert.ok(hook.towerActive(M));
+  assert.equal(latestKey(M), 'muimiTower');
+  assert.deepEqual(engine.sever.cut(engine, M), { key: 'muimiTower', label: 'ดาบสะบั้นที่แท้จริง' });
   assert.ok(!M.statuses.muimiTower);
-  assert.equal(M.muimiUltLock, engine.roundNumber + hook.ULT_COOLDOWN_TURNS, 'ท่าไม้ตายเข้าคูลดาวน์ (ล็อกเดียวกับหมดเวลา)');
-  M.statuses.muimiRusty = 0; // ดูเฉพาะล็อก (ระหว่างดาบเก่าๆ ท่าไม้ตายกดไม่ได้อยู่แล้ว)
+  assert.equal(M.muimiUltLock, engine.roundNumber + hook.ULT_COOLDOWN_TURNS, 'ท่าไม้ตายเข้าคูลดาวน์');
   assert.equal(hook.canUseSkill(engine, M, 'ultimate'), false);
-  M.statuses.muimiRusty = hook.RUSTY_TURNS;
-  assert.equal(M.statuses.resist, hook.RESIST_TURNS, 'ต้านสถานะเป็นบัฟกลาง ไม่ถูกตัดพร้อมกัน');
-  assert.equal(latestKey(M), 'muimiRusty');
-  engine.sever.cut(engine, M);
-  assert.ok(!M.statuses.muimiRusty);
+  assert.ok(M.statuses.resist > 0, 'ต้านสถานะเป็นบัฟกลาง ไม่ถูกตัดพร้อมกัน');
   assert.equal(engine.sever.cut(engine, M), null, 'ไม่เหลืออะไรให้ตัด');
 });
 

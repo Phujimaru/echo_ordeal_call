@@ -21,8 +21,8 @@ function vergilCanHurt(p, targets) {
 module.exports = {
   muimi: {
     basic: false, // เสบียงฉุกเฉิน — ฟื้นฟู
-    secondary: (p) => ((p.statuses && p.statuses.muimiTower) || 0) > 0, // ระหว่างดาบสะบั้น = คลื่นดาบ · ปกติ = ได้ดาบเก่าๆ
-    ultimate: true, // คลื่นดาบสะบั้น 4×3
+    secondary: true, // หายไปซะ — พุ่งผ่านศัตรู = ตี (พุ่งตามทิศ ยังไม่รู้เป้า = ถือว่าทำความเสียหายได้)
+    ultimate: true, // คลื่นดาบสะบั้น 5×3
   },
   oberon_summer: {
     basic: false, // ม่านแห่งราตรี — บัฟ + ฟื้นฟู

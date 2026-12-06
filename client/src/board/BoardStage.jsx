@@ -318,7 +318,7 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
     const area = !!me.strikeArea;
     const hits0 = (n) => ring ? inZone(n.x, n.y) && cheb1(n) : inZone(n.x, n.y) && (laneOn ?!!Rules.laneOf(map, n.x, n.y, sizeOfP(me), range, boxOfP(foe), me.lane === "face") : Rules.inRange(range, Rules.dist({ x: n.x, y: n.y, size: sizeOfP(me) }, boxOfP(foe))));
     // ตีเป็นกรอบ (me.strikeRect): เป้าต้องอยู่ในกรอบจากช่องที่ยืน (server canStrike คัดแบบเดียวกัน)
-    const coneOk = (n) => laneOn || ring || !me.strikeCone || !!Rules.coneToward(map, n.x, n.y, sizeOfP(me), boxOfP(foe), me.strikeCone); // ตีกรวย (โจชัว นกฟีนิกซ์)
+    const coneOk = (n) => laneOn || ring || !me.strikeCone || !!Rules.coneToward(map, n.x, n.y, sizeOfP(me), boxOfP(foe), me.strikeCone, !!me.strikeArc); // ตีกรวย · strikeArc = ครึ่งวง (มุยมิ) (โจชัว นกฟีนิกซ์)
     const rectOk = (n) => coneOk(n) && (laneOn || ring || !Array.isArray(me.strikeRect) || !!Rules.rectToward(map, n.x, n.y, sizeOfP(me), boxOfP(foe), me.strikeRect[0], me.strikeRect[1]));
     // แนวยิง 4/8 ทิศ (me.strikeRay { len, width, diag } — ไจกะ ตั้งปืน · server action.strikeRay คัดแบบเดียวกัน)
     const ray = me.strikeRay ? me.strikeRay : null;
@@ -336,7 +336,7 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
     const stand = { x: best.x, y: best.y };
     // ตีแนวตรง: ทุกคนในแนวเดียวกับเป้าโดนด้วย (ไฮไลต์ทั้งแนว)
     // ตีเป็นกรอบ (me.strikeRect [ลึก, กว้าง] — ชิโร่ Nine Lives Blade Works): ทุกคนในกรอบทางทิศของเป้าโดนด้วย
-    const coneLane = !laneOn && me.strikeCone ? Rules.coneToward(map, stand.x, stand.y, sizeOfP(me), boxOfP(foe), me.strikeCone) : null;
+    const coneLane = !laneOn && me.strikeCone ? Rules.coneToward(map, stand.x, stand.y, sizeOfP(me), boxOfP(foe), me.strikeCone, !!me.strikeArc) : null;
     const rayLane = ray ? Rules.rayToward(map, stand.x, stand.y, sizeOfP(me), boxOfP(foe), ray.len, ray.width, ray.diag) : null;
     const rect = rayLane || coneLane || (!laneOn && Array.isArray(me.strikeRect) ? Rules.rectToward(map, stand.x, stand.y, sizeOfP(me), boxOfP(foe), me.strikeRect[0], me.strikeRect[1]) : null);
     const ringLane = ring ? { tiles: (() => { const out = [], sz = sizeOfP(me); for (let y = stand.y - 1; y <= stand.y + sz; y++) for (let x = stand.x - 1; x <= stand.x + sz; x++) { if (x >= stand.x && x < stand.x + sz && y >= stand.y && y < stand.y + sz) continue; if (x >= 0 && y >= 0 && x < (map.cols || 14) && y < (map.rows || 14)) out.push({ x, y }); } return out; })() } : null;
@@ -865,7 +865,7 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
       wings: !mk && !!p.shadow && !!p.shadow.inStorm && (p.characterId || (p.character && p.character.id)) === "kate",
       // อินุอิ Start Up / ช่วง Clock Up (state.clockUp): ภาพค้างตามตัว (faizFx.js)
       faizTrail: state.clockUp && state.clockUp.members.some((m) => m.id === p.id && !m.over) ? "clock" : !!(p.inui && p.inui.startUp && p.inui.startUp.running),
-      aura: !mk && p.joshua && p.joshua.phoenix > 0 ? "joshuaPhoenix" : p.midoriya && p.midoriya.cowl > 0 ? "midoriyaCowl" : p.kazuma && p.kazuma.king ? "kazumaKing" : p.inui && p.inui.exceed ? "faizExceed" : null, // คาซุมะ King Form: ตราโพทอง
+      aura: !mk && p.muimi && p.muimi.tower ? "muimiTower" : !mk && p.joshua && p.joshua.phoenix > 0 ? "joshuaPhoenix" : p.midoriya && p.midoriya.cowl > 0 ? "midoriyaCowl" : p.kazuma && p.kazuma.king ? "kazumaKing" : p.inui && p.inui.exceed ? "faizExceed" : null, // คาซุมะ King Form: ตราโพทอง
       // ไจโร: ม้าใต้หมาก (mounted) · ออร่าทอง/เกลียวทองคำ (empowered) · ม้าโดนตี = แวบ (horseHp ลด) — gyroFx.js (มืดบอด = ไม่เห็น)
       gyro: !mk && p.gyro ? { mounted: !!p.gyro.mounted, empowered: !!p.gyro.empowered, horseHp: p.gyro.horseHp } : null,
       // ดิเอโก้: ซิลเวอร์ บูลเล็ตใต้หมาก (mounted) · ม้าโดนตี = แวบ · ชุ่มน้ำมัน/ติดตาข่าย = หยดน้ำมัน/ลวดรัดตัว (ใครก็ติดได้) — diegoFx.js
@@ -875,7 +875,7 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
       // ไก่ / นก (น้ำยาแปลงร่างของ Ophy — ใครก็ติดได้ · server/morph.js) ทับทุกภาพ · Ophy เอง = ภาพตัวเต็มแทนหมาก
       standee: !mk && p.morph === "chicken" ? "/characters/ophy/chicken.webp" : !mk && p.morph === "bird" ? "/characters/ophy/bird.webp"
         : !mk && p.ophy && (p.characterId || (p.character && p.character.id)) === "ophy" ? "/characters/ophy/standee.webp"
-        : !mk && p.joshua && p.joshua.bird ? "/characters/joshua_rosfield/phoenix.webp" : !mk && p.freddy ? p.freddy.standee || null : !mk && p.foxy ? p.foxy.standee || null : !mk && p.master ? p.master.standee || null : !mk && p.dino ? p.dino.standee || null : !mk && p.kim ? p.kim.standee || null : !mk && p.chaika ? "/characters/chaika/chaika_model.webp" : null, // ไจกะ ทราบัน: ภาพเต็มตัวพิงโลงศพ (ผู้ใช้สั่ง 2026-12-03) · เฟรดดี้ / Master + ตัวอัญเชิญ / ดิเอโก้ อสูรกายดึกดำบรรพ์ (ร่างคน/ไดโนเสาร์ · ขี่ม้า = หกเหลี่ยม): ภาพตัวเต็มแทนหมาก
+        : !mk && p.joshua && p.joshua.bird ? "/characters/joshua_rosfield/phoenix.webp" : !mk && p.freddy ? p.freddy.standee || null : !mk && p.foxy ? p.foxy.standee || null : !mk && p.master ? p.master.standee || null : !mk && p.dino ? p.dino.standee || null : !mk && p.kim ? p.kim.standee || null : !mk && p.chaika ? "/characters/chaika/chaika_model.webp" : !mk && p.muimi ? p.muimi.standee || null : null, // มุยมิ: ตัวเต็ม (ปกติ / ดาบสะบั้นที่แท้จริง — ผู้ใช้สั่ง 2026-12-06) · // ไจกะ ทราบัน: ภาพเต็มตัวพิงโลงศพ (ผู้ใช้สั่ง 2026-12-03) · เฟรดดี้ / Master + ตัวอัญเชิญ / ดิเอโก้ อสูรกายดึกดำบรรพ์ (ร่างคน/ไดโนเสาร์ · ขี่ม้า = หกเหลี่ยม): ภาพตัวเต็มแทนหมาก
       // Bamboo-hatted Kim: ภาพยืนเป็นแผ่นเฟรม (frames × fps) · ท่าโดนตี / พุ่งตี / เดิน สลับภาพ (freddyFx.drawStandee)
       standeeAnim: !mk && p.kim && p.kim.standee ? { frames: p.kim.frames | 0, fps: p.kim.fps | 0, poses: p.kim.poses || null, scale: Number(p.kim.scale) || 1 } : null,
       // ดิเอโก้ อสูรกายดึกดำบรรพ์ (dinoFx.js): ร่าง/ความบ้าคลั่ง · ไวรัสบนตัว (ใครก็ติดได้) · กำลังถูกควบคุมร่าง (server/possess.js)

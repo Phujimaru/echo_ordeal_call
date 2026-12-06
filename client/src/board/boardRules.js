@@ -1727,14 +1727,15 @@ function rectToward(map, x, y, size, target, depth, width) {
 }
 // ตีปกติเป็นกรวย (ฮุค strikeCone — โจชัว ร่างนกฟีนิกซ์: กรวย 3) ทางทิศของเป้า — ทิศเลือกแบบ rectToward · ช่องแบบ lineTiles cone
 //  คืน { dir, tiles } · เป้าไม่อยู่ในกรวย = null
-function coneToward(map, x, y, size, target, len) {
+function coneToward(map, x, y, size, target, len, arc = false) {
   syncWrap(map);
   if (!target) return null;
   const n = Math.max(1, size | 0), tn = Math.max(1, (target.size | 0) || 1);
   const dx = wdx(x + (n - 1) / 2, target.x + (tn - 1) / 2), dy = (target.y + (tn - 1) / 2) - (y + (n - 1) / 2);
   if (!dx && !dy) return null;
   const dir = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up");
-  const tiles = lineTiles(map, x, y, dir, len, 1, n, 0, true);
+  // arc = ครึ่งวงรัศมี len แทนกรวย (ฮุค strikeArc — มุยมิ: ดาบสะบั้นที่แท้จริง)
+  const tiles = arc ? lineTiles(map, x, y, dir, 1, 1, n, len) : lineTiles(map, x, y, dir, len, 1, n, 0, true);
   if (!tiles.some((t) => covers(target, t.x, t.y))) return null;
   return { dir, tiles: tiles.map((t) => ({ x: t.x, y: t.y })) };
 }

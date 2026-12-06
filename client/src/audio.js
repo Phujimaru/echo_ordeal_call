@@ -86,7 +86,9 @@ const FILES = {
   divine_judgmentBolt: "/item/divine_whistle/sfx/judgmentBolt.mp3",
   buy_something: "/effect_sound/buy_something.mp3",
   change_cutscene: "/effect_sound/change_cutscene.mp3",
-  muimi: "/overload_force/overload_force_theme.mp3",
+  muimi: "/characters/muimi/muimi_theme.mp3", // เพลงประจำดาบสะบั้นที่แท้จริง (ไฟล์ผู้ใช้ 2026-12-06)
+  muimi_voice_atk1: "/characters/muimi/muimi_voice_atk1.mp3", // เสียงพากย์ตอนตีปกติ (server/voice.js — ไฟล์ผู้ใช้)
+  muimi_voice_atk2: "/characters/muimi/muimi_voice_atk2.mp3",
   muimi_normal_hit: "/characters/muimi/mumi_normal_hit.mp3",
   muimi_ub_hit: "/characters/muimi/mumi_ub_hit.mp3",
   // โอเบรอน (ฤดูร้อน): เสียงตอนกดสกิลแต่ละช่อง (ส่งชื่อมากับ skillFlash)
@@ -511,6 +513,8 @@ const VIDEO_BASE = 1;
 const LOUDNESS_GAIN = {
   "/characters/muimi/muimi_skill3_short.mp4": 0.88,
   "/characters/muimi/mumi_ub_hit.mp3": 0.79,
+  "/characters/muimi/muimi_theme.mp3": 0.53,
+  "/characters/muimi/muimi_skill3_new.mp4": 0.65,
   "/overload_force/overload_force_theme.mp3": 0.53,
   // การเดินทาง (วัดด้วย Web Audio: RMS บล็อก 0.4 วิ ตัดบล็อกที่เบากว่า -50 dBFS) — ไฟล์ที่เบากว่า -14 อยู่แล้วไม่อยู่ในตาราง
   //  ⚠️ map2 กลางคืน (Full Bloom in the Breeze.mp3) เบากว่าเป้า ~5 dB — ต้องเข้ารหัสใหม่ให้ดังขึ้นที่ตัวไฟล์ถ้าต้องการให้เท่ากัน

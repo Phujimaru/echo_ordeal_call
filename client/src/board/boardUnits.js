@@ -13,6 +13,7 @@ import { DIEGO_RIDE_Z, diegoHorse, diegoUnitBack, diegoUnitFront } from "./diego
 import { VESPER_RIDE_Z, oberonVesper } from "./oberonFx";
 import { faizGhosts, faizTrailClear } from "./faizFx";
 import { midoriyaAuraBack, midoriyaAuraFront } from "./midoriyaFx";
+import { muimiAuraBack, muimiAuraFront } from "./muimiFx";
 import { joshuaAuraBack, joshuaAuraFront, drawPhoenixBird } from "./joshuaFx";
 import { ophyUnitFront } from "./ophyFx";
 import { naruUnitFront } from "./naruhodoFx";
@@ -257,6 +258,7 @@ function drawRider(g, rider, hx, hy, R, alpha = 1) {
 function drawUnit(g, u, now, boxes) {
   if (u.dino) dinoAuraBack(g, u.rx + 0.5 + (u.ox || 0), u.ry + 0.5 + (u.oy || 0), now, u.lowQ, u.alpha == null ? 1 : u.alpha, u.dino); // ดิเอโก้ อสูรกายดึกดำบรรพ์: เงาหาง/ไอรอบเท้า
   if (u.aura === "joshuaPhoenix") joshuaAuraBack(g, u.rx + 0.5 + (u.ox || 0), u.ry + 0.5 + (u.oy || 0), now, u.lowQ, u.alpha == null ? 1 : u.alpha); // โจชัว ร่างนกเพลิง
+  if (u.aura === "muimiTower") muimiAuraBack(g, u.rx + 0.5 + (u.ox || 0), u.ry + 0.5 + (u.oy || 0), now, u.lowQ, u.alpha == null ? 1 : u.alpha); // มุยมิ ดาบสะบั้นที่แท้จริง: สี่เหลี่ยมส้มลอยขึ้น
   if (u.aura === "midoriyaCowl") midoriyaAuraBack(g, u.rx + 0.5 + (u.ox || 0), u.ry + 0.5 + (u.oy || 0), now, u.lowQ, u.alpha == null ? 1 : u.alpha); // มิโดริยะ Full Cowl
   if (u.aura === "kazumaKing") kazumaKingAuraBack(g, u.rx + 0.5 + (u.ox || 0), u.ry + 0.5 + (u.oy || 0), now, u.lowQ, u.alpha == null ? 1 : u.alpha);
   let jx = 0, jy = 0;
@@ -392,6 +394,7 @@ function drawUnit(g, u, now, boxes) {
   g.restore();
   if (u.dino || u.dvirus || u.possessed) dinoAuraFront(g, u.rx + 0.5 + (u.ox || 0), u.ry + 0.5 + (u.oy || 0), now, u.lowQ, u.alpha == null ? 1 : u.alpha, u); // ไอหายใจ / สปอร์ไวรัส / ถูกควบคุมร่าง (ใครก็ติดได้)
   if (u.aura === "joshuaPhoenix") joshuaAuraFront(g, u.rx + 0.5 + (u.ox || 0), u.ry + 0.5 + (u.oy || 0), now, u.lowQ, u.alpha == null ? 1 : u.alpha);
+  if (u.aura === "muimiTower") muimiAuraFront(g, u.rx + 0.5 + (u.ox || 0), u.ry + 0.5 + (u.oy || 0), now, u.lowQ, u.alpha == null ? 1 : u.alpha);
   if (u.aura === "midoriyaCowl") midoriyaAuraFront(g, u.rx + 0.5 + (u.ox || 0), u.ry + 0.5 + (u.oy || 0), now, u.lowQ, u.alpha == null ? 1 : u.alpha);
   if (u.aura === "kazumaKing") kazumaKingAuraFront(g, u.rx + 0.5 + (u.ox || 0), u.ry + 0.5 + (u.oy || 0), now, u.lowQ, u.alpha == null ? 1 : u.alpha);
   if (boxes) boxes.push(unitBox(u, wx, wy, bx, by, s, hy, hexR, tb));

@@ -28,10 +28,9 @@ const chaika = require("./chaika"); // ไจกะ: ตั้งปืน + sta
 
 module.exports = function buildTransforms() {
   return {
-    // มุยมิ: ครั้งแรกเล่นคลิปเต็ม 23.803 วิ ครั้งถัดไปเล่นคลิปสั้น 11.078 วิ
-    // ปัดขึ้นเผื่อเวลาตัดฉากเพื่อให้วิดีโอเล่นจบครบ และ queueCutscene ทำให้เล่นทุกครั้งที่กด
-    muimiUltimateFull:  { img: muimiImg.skill3, video: "/characters/muimi/muimi_skill3.mp4",       title: "ดาบสะบั้นหอคอยสวรรค์", label: "ปล่อยท่าไม้ตาย", seconds: 24, music: "muimi", afterReveal: false },
-    muimiUltimateShort: { img: muimiImg.skill3, video: "/characters/muimi/muimi_skill3_short.mp4", title: "ดาบสะบั้นหอคอยสวรรค์", label: "ปล่อยท่าไม้ตาย", seconds: 12, music: "muimi", afterReveal: false },
+    // มุยมิ: คลิปท่าไม้ตายใหม่ 17.67 วิ (ไฟล์ผู้ใช้ 2026-12-06) เล่นครั้งแรกของแมตช์ — ครั้งถัดไปเป็นการ์ดแจ้งเตือน (muimiUltimateShort ไม่มีวีดีโอ)
+    muimiUltimateFull:  { img: muimiImg.skill3, video: "/characters/muimi/muimi_skill3_new.mp4", title: "ดาบสะบั้นหอคอยสวรรค์ที่แท้จริง", label: "ปล่อยท่าไม้ตาย", seconds: 18, music: "muimi", afterReveal: false },
+    muimiUltimateShort: { img: muimiImg.skill3, title: "ดาบสะบั้นหอคอยสวรรค์ที่แท้จริง", label: "ปล่อยท่าไม้ตาย", seconds: 0, music: "muimi", afterReveal: false },
     // โซระ โอโตสุมิ — แปลงร่าง/ท่าไม้ตายเล่นครั้งแรกต่อเกม · คลิปชนเล่นทุกครั้งที่ชนโดน (sora_otosumi.js คิวเอง)
     //  ความยาวจริง 20.37 / 11.70 / 8.33 วิ ปัดขึ้น
     soraTransform: { img: sora.IMG.myth,   video: sora.VIDEO.transform, title: "Kamen Rider My-Th", label: "แปลงร่าง", seconds: 21, music: null, afterReveal: false },

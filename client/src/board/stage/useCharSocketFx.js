@@ -29,6 +29,7 @@ import { celineEventFx } from "../celineFx";
 import { kazumaEventFx } from "../kazumaFx";
 import { rolandEventFx } from "../rolandFx";
 import { kimEventFx } from "../kimFx";
+import { muimiEventFx } from "../muimiFx";
 import { LAW_ON_HIT, lawEventFx } from "../lawFx";
 import { divineEventFx } from "../divineFx";
 import { NARU_EVENTS, NARU_STATE, naruEventFx } from "../naruhodoFx";
@@ -370,10 +371,18 @@ export default function useCharSocketFx(ctx) {
       for (const [pos, ms] of out.look) at(ms, () => look(pos));
       if (!lowQ) for (const ms of out.shake) at(ms, () => setShake((n) => n + 1));
     };
+    // มุยมิ: socket "muimiFx" { kind: dash | slash | arc | spin | burst } → muimiFx.js · เสียงส่งจาก server (engine.sfx)
+    const onMuimi = (ev) => {
+      const out = muimiEventFx(ev);
+      if (out.fx.length) pushFx(out.fx);
+      for (const [pos, ms] of out.look) at(ms, () => look(pos));
+      if (!lowQ) for (const ms of out.shake) at(ms, () => setShake((n) => n + 1));
+    };
     socket.on("kazumaFx", onKazuma);
     socket.on("rolandFx", onRoland);
     socket.on("kimFx", onKim);
-    return () => { socket.off("kazumaFx", onKazuma); socket.off("rolandFx", onRoland); socket.off("kimFx", onKim); };
+    socket.on("muimiFx", onMuimi);
+    return () => { socket.off("kazumaFx", onKazuma); socket.off("rolandFx", onRoland); socket.off("kimFx", onKim); socket.off("muimiFx", onMuimi); };
   }, [pushFx, look, lowQ]);
   // ทราฟาก้า ลอว์: socket "lawFx" { kind, id, color, at, size, ... } → lawFx.js (GRID_PLAN §7.20 · .claude/plans/law-contract.md §4) · ยังไม่มีเสียง
   //  shuffle = วาร์ปทันที (จดไว้ใน shadowBusy — ไม่เลื่อนเดินตอน state มาถึง) · gamma / mess / mark = รอถึงจังหวะปะทะของฉากตีลอว์ (lawHitAt)

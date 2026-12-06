@@ -38,7 +38,7 @@ const BLOCKED = new Set(["master"]); // Echo ต้องสวมร่าง�
 const KEEP_ON_MIMIC = [
   "skillPoints", "gold", "inventory", "hp", "armor", "shield", "tempHp", "tempHpTurns", "statuses", "statusAmt",
   "kazumaTimeCut", "obsVeilStack", "obsLarkStack", "obsDreamQueue", "obsDreamUseRound",
-  "mountId", "lastRidePos", "giornoTree",
+  "mountId", "lastRidePos", "giornoTree", "muimiDelayQ",
 ];
 // ของประจำตัวที่ resetCombat แจก — ได้ครั้งเดียวต่อเกม (ไม่ปั๊มด้วยการสวมร่างซ้ำ) และหายตอนคืนร่างถ้ายังไม่ใช้
 const KIT_ITEMS = { giorno_giovanna: "giornoArrow", kate: "kebread" }; // เคท: ขนมปังของเอมิลิโกะ (ได้ตอนโคลนเกิด)

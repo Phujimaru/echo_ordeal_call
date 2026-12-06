@@ -105,6 +105,10 @@
 .p5-hp-k { font: italic 700 17px/1 "Chakra Petch", sans-serif; color: var(--sub); margin-right: 6px; }
 .p5-hp-n { font-size: 66px; line-height: .9; color: var(--txt); text-shadow: 3px 3px 0 var(--hp); }
 .p5-hp-max { font-size: 22px; color: var(--sub); margin-left: 2px; }
+/* พลังชีวิต 2 หลัก (10 ขึ้นไป): ย่อตัวเลขให้ "/สูงสุด" ไม่ชนโล่เกราะ (แผงกว้างไม่พอให้เลื่อนโล่) */
+.p5-hp[data-wide="true"] { top: 170px; }
+.p5-hp[data-wide="true"] .p5-hp-n { font-size: 48px; text-shadow: 2px 2px 0 var(--hp); }
+.p5-hp[data-wide="true"] .p5-hp-max { font-size: 17px; margin-left: 1px; }
 .p5[data-low="true"] .p5-hp-n { color: var(--hp); text-shadow: 4px 4px 0 var(--txt); animation: p5Shake .5s ease-in-out infinite; }
 @keyframes p5Shake { 0%, 100% { translate: 0 0; } 25% { translate: -2px 1px; } 75% { translate: 2px -1px; } }
 .p5-hpbar {
@@ -123,7 +127,7 @@
 .p5-ar-max { font-size: 16px; color: var(--sub); margin-left: 1px; }
 
 /* ---------- แต้มสกิล ---------- */
-.p5-sp { position: absolute; left: 226px; top: 246px; display: flex; align-items: center; gap: 7px; transform: rotate(-4deg); }
+.p5-sp { position: absolute; left: 226px; top: 226px; display: flex; align-items: center; gap: 7px; transform: rotate(-4deg); }
 .p5-sp-k { font: italic 700 15px/1 "Chakra Petch", sans-serif; color: var(--vio-t); }
 .p5-sp-gems { display: flex; gap: 4px; }
 .p5-sp-gems > i { width: 11px; height: 11px; transform: rotate(45deg); background: var(--off); border: 1.5px solid var(--off-b); }

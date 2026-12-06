@@ -320,7 +320,7 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
   // free = ช่องนี้ไม่กินโควตา 1 สกิล/เทิร์น — skillUsed แล้วยังกดได้
   const giftFree = (t) => !!(giftLocks[t] && giftLocks[t].free);
   const muimiBasicLocked = isMuimi && ((me?.muimiEmergencyUses || 0) <= 0 || !!me?.muimiEmergencyUsed);
-  const muimiUltLocked = isMuimi && ((me?.statuses?.muimiRusty || 0) > 0 || (me?.statuses?.muimiTower || 0) > 0 || muimiUltCd > 0);
+  const muimiUltLocked = isMuimi && ((me?.statuses?.muimiTower || 0) > 0 || muimiUltCd > 0);
 
   // สกิลช่วงจั่วการ์ด: server แจ้งมา -> เด้งทันที (ไม่ตัดเข้าจอดำ) แล้วหายเอง
   //  บั๊กเดิม: ป้ายนี้มีช่องเดียวใช้ร่วมกันทั้งเกม ถ้ามีสกิลใหม่ (ของใครก็ได้) เด้งเข้ามาถี่กว่า 1.8 วิ
@@ -1097,7 +1097,7 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
                   {ch?.basic && !ch.basic.book && <SkillSlot variant="hud" label="พื้นฐาน" tier="basic" skill={ch?.basic} points={me.skillPoints} rangeLabel={areaText(ch?.basic?.area)} card={strikeTier("basic")} disabled={slotOff("basic")} onUse={requestSkillUse} cooldown={giftCd("basic")} ammo={isMuimi ? me.muimiEmergencyUses : me.inui?.opened ? me.inui.ammo : undefined} />}
                   {me.kazuma
                     ? <BladeRouzerSlot kazuma={me.kazuma} skill={ch?.secondary} disabled={slotOff("secondary")} onOpen={() => requestSkillUse("secondary", ch?.secondary, "รอง", ch?.secondary?.cost)} />
-                    : ch?.secondary && <SkillSlot variant="hud" label="รอง" tier="secondary" skill={ch?.secondary} points={me.skillPoints} rangeLabel={areaText(ch?.secondary?.area)} card={strikeTier("secondary")} disabled={slotOff("secondary")} onUse={requestSkillUse} cooldown={giftCd("secondary")} />}
+                    : ch?.secondary && <SkillSlot variant="hud" label="รอง" tier="secondary" skill={ch?.secondary} points={me.skillPoints} rangeLabel={areaText(ch?.secondary?.area)} card={strikeTier("secondary")} disabled={slotOff("secondary")} onUse={requestSkillUse} cooldown={giftCd("secondary")} ammo={isMuimi ? me.muimiDash : undefined} />}
                   {ch?.ultimate && me.chaika && <ChaikaCoffinSlot chaika={me.chaika} skill={ch.ultimate} disabled={slotOff("ultimate")} onOpen={() => requestSkillUse("ultimate", ch.ultimate, "ท่าไม้ตาย", ch.ultimate.cost)} />}
                   {ch?.ultimate && !me.chaika && <SkillSlot variant="hud" label="ท่าไม้ตาย" tier="ultimate" skill={ch?.ultimate} points={me.skillPoints} rangeLabel={areaText(ch?.ultimate?.area)} card={strikeTier("ultimate")} disabled={slotOff("ultimate")} onUse={requestSkillUse} cooldown={muimiUltCd || giftCd("ultimate")} />}
                 </>

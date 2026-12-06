@@ -3,6 +3,7 @@
 //  ไม่ใช่หมากหกเหลี่ยม — ภาพตัวเต็มตัดพื้นหลังยืนบนช่อง (ผู้ใช้สั่ง 2026-11-11)
 //  u.standee = url ภาพ · หันตามทางเดิน · เดิน = โยกเล็กน้อย · คืนกรอบบนจอให้ drawUnit วางหลอดพลัง/กล่องคลิก
 // ============================================================
+import { standeeSwing } from "./muimiFx";
 import { P, gEllipse } from "./boardGeo";
 
 const REDUCED = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -41,7 +42,7 @@ function animPose(u, now, moving) {
 }
 // จุดยึดเท้าตามแนวนอนของภาพยืน (สัดส่วนความกว้างภาพ · ปกติ 0.5 = กลางภาพ) — ภาพที่ตัวไม่อยู่กลาง (ปืนยาวยื่นออกข้าง)
 //  ไจกะ: ตัว+โลงศพอยู่ซ้ายของภาพ ลำกล้องยาวไปทางขวา (ผู้ใช้สั่ง 2026-12-03 ให้ตัวตรงฐาน)
-const STANDEE_ANCHOR = { "/characters/chaika/chaika_model.webp": 0.27 };
+const STANDEE_ANCHOR = { "/characters/chaika/chaika_model.webp": 0.27, "/characters/muimi/muimi.webp": 0.71, "/characters/muimi/muimi_model_ub.webp": 0.34 }; // มุยมิ: ตัวอยู่เยื้อง (ดาบยื่นออกข้าง)
 export function drawStandee(g, u, now, wx, wy, liftZ = 0) {
   const tr = faceOf(u, wx, wy, now), moving = now - tr.moveT < 160;
   const pose = animPose(u, now, moving);
@@ -59,6 +60,9 @@ export function drawStandee(g, u, now, wx, wy, liftZ = 0) {
   if (liftZ <= 0.05) { gEllipse(g, wx + 0.03, wy + 0.05, 0.38, 0, 28, 0.32); g.fillStyle = "rgba(0,0,0,.32)"; g.fill(); }
   const foot = by + s * 0.12;
   g.translate(bx, foot); g.rotate(sway); g.scale(tr.face > 0 ? 1 : -1, 1);
+  // ท่าทางระหว่างฟัน (มุยมิ — muimiFx.standeeSwing): เอน/เหวี่ยง/หมุนรอบจุดยืน ในแกนของทิศที่หัน
+  const sw = standeeSwing(u.id, now);
+  if (sw && !REDUCED) { g.translate(sw.dx * s, -sw.hop * s); g.rotate(sw.rot); g.scale(sw.sx, 1); }
   if (u.isActor) { g.shadowColor = "rgba(255,255,255,.55)"; g.shadowBlur = 14; }
   const ax = (!pose && STANDEE_ANCHOR[u.standee]) || 0.5;
   if (frames > 1) g.drawImage(img, fi * fw, 0, fw, img.naturalHeight, -W * ax, -H, W, H);

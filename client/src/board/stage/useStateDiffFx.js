@@ -14,6 +14,7 @@ import { FERN_SFX_LEAD } from "../fernFx";
 import { GIO_MS as STYLE_MS_GIO } from "../giornoFx";
 const REPEAT_MS = 300; // ฮิตเพิ่มของการตีครั้งเดียว (card.repeat — ฮุค strikeRepeat) ห่างจากฮิตแรก
 import { KAZUMA_FX, kazumaFourDur, kazumaSonicDur } from "../kazumaFx";
+import { MUIMI_DASH_STEP } from "../muimiFx";
 import { ROLAND_FX } from "../rolandFx";
 import { sideAlive } from "../../duo";
 import { key, samePos, sizeOfP, boxOfP, isDoubleP, BIG_ART, spikeOfId, boardSpikeLv } from "./stageRules";
@@ -77,6 +78,17 @@ export default function useStateDiffFx(ctx) {
         if (dir.x || dir.y) setFaces((f) => ({ ...f, [id]: { x: Math.sign(dir.x), y: Math.sign(dir.y) } }));
         look(end);
         if (!lowQ && pts.length > 1) later((pts.length - 1) * KAZUMA_FX.dashStep, () => setShake((n) => n + 1));
+      } else if (s0 && d.style === "muimiDash") {
+        // มุยมิ หายไปซะ: ตัวพุ่งตามเส้นทาง (MUIMI_DASH_STEP ต่อช่อง = STEP_MS ของ server) + เส้นพุ่ง/เงาค้าง (muimiFx.js) — ไม่มีระเบิดฟ้าของโซระ
+        const u = byId[id], tower = !!(u && u.muimi && u.muimi.tower);
+        const moveMs = Math.max(0, pts.length - 1) * MUIMI_DASH_STEP;
+        if (pts.length > 1) {
+          dashSkip.current[id] = end;
+          anims.push({ kind: "move", id, path: pts, stepMs: MUIMI_DASH_STEP, seq: ++fxSeq.current });
+          pushFx([{ kind: "muimiDash", x: s0.x, y: s0.y, to: end, tower, img: (u && u.muimi && u.muimi.standee) || null, moveMs, dur: moveMs + 420 }]);
+          setFaces((f) => ({ ...f, [id]: { x: Math.sign(end.x - s0.x), y: Math.sign(end.y - s0.y) } }));
+        }
+        look(end);
       } else if (s0 && d.style === "roland") {
         // โรลันด์ (Crystal Atelier / Furioso): เลื่อนตัวตามเส้นทาง (ROLAND_FX.dashStep = BEAT.dashStep ของ server)
         if (pts.length > 1) {

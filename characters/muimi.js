@@ -1,57 +1,112 @@
 // ============================================================
-// มุยมิ — เสบียงฉุกเฉิน / ดาบสนิม / ดาบสะบั้นหอคอยสวรรค์
+// มุยมิ — เสบียงฉุกเฉิน / หายไปซะ / ดาบสะบั้นหอคอยสวรรค์ที่แท้จริง
+//  ปรับปรุงใหญ่ (สเปกผู้ใช้ 2026-12-06 · GRID_PLAN §7.3):
+//   พื้นฐาน  เสบียงฉุกเฉิน — ฟื้นเลือด 1 เกราะ 1 แต้ม 3 + ความเสียหายที่ได้รับจนจบเทิร์นที่กดเลื่อนไปลงต้นเทิร์นที่ 2 ถัดไป (แยกทีละก้อน)
+//   รอง     หายไปซะ — พุ่ง 4 ช่องผ่านทุกคนไปยืนสุดทาง · เจอศัตรู = ตีด้วยพลังโจมตีปกติ แล้วจบตา · สะสม 3 ครั้ง คูลดาวน์แยกครั้งละ 3 เทิร์น
+//   ท่าไม้ตาย ดาบสะบั้นหอคอยสวรรค์ที่แท้จริง — คลื่นดาบ 5×3 (🪨) + สถานะ "ดาบสะบั้นที่แท้จริง" ที่กินแต้มสกิล 2/เทิร์นจนแต้มไม่พอ
+//            ระหว่างนั้น: โจมตี +2 (🔥) · ตีปกติ = ครึ่งวงรัศมี 2 · ตีแต่ละครั้งฟื้นเลือด 2 แต้ม 2 · ใช้แล้วจบตา · หมดแล้วคูลดาวน์ 10 เทิร์น
+//   ติดตัว 1 ใจที่ไม่ยอมแพ้ — นอกดาบสะบั้น: ตีปกติฟื้นเลือด 1 แต้ม 1 และลดคูลดาวน์ท่าไม้ตาย 2 เทิร์น
+//   ติดตัว 2 คมดาบแห่งการบดขยี้ — ระหว่างดาบสะบั้น พุ่ง 2 ครั้ง = ครั้งที่ 3 ระเบิดรอบตัวรัศมี 3 (🪨 · พลังโจมตี +3)
 // ============================================================
 
 const ID = "muimi";
 const PassiveSeal = require("../server/passiveSeal");
+const Board = require("../server/board");
 
 const EMERGENCY_USES = 2; // ต้องตรงกับ basic.ammo ใน characters.js (เทสต์เช็คให้)
-const EMERGENCY_HEAL = 2;
-const EMERGENCY_SP = 2;
-const RUSTY_TURNS = 3;
-const RUSTY_HEAL = 1;     // ตีปกติโดนระหว่าง "ดาบเก่าๆ"
-const RUSTY_SP = 1;
-const TOWER_TURNS = 2;
-const TOWER_HEAL = 2;     // ตีปกติโดนระหว่าง "ดาบสะบั้น"
-const TOWER_EXTEND = 1;   // ...และยืดเวลาดาบสะบั้น +1 เทิร์น (สกิลติดตัว ใจที่ไม่ยอมแพ้)
+const EMERGENCY_HEAL = 1;
+const EMERGENCY_ARMOR = 1;
+const EMERGENCY_SP = 3;
+const DELAY_TURNS = 2;    // ความเสียหายที่หน่วงไว้ลงต้นเทิร์นที่ (เทิร์นที่โดน + 2)
+// หายไปซะ: สะสม charges ครั้ง · ใช้ 1 ครั้ง = ครั้งนั้นกลับมาหลังผ่านไป cd เทิร์นเต็ม (นับแยกทีละครั้ง — แบบเดียวกับล็อกท่าไม้ตาย)
+const DASH = { name: "หายไปซะ", len: 4, charges: 3, cd: 3 }; // charges ต้องตรงกับ secondary.ammo ใน characters.js
+const STEP_MS = 70;       // เวลาต่อช่องของแอนิเมชันพุ่ง (client setDash)
+const HEART_HEAL = 1;     // ใจที่ไม่ยอมแพ้ (ติดตัว 1)
+const HEART_SP = 1;
+const HEART_CD = 2;
+const TOWER_HEAL = 2;     // ตีปกติ/เปิดคลื่นระหว่าง "ดาบสะบั้นที่แท้จริง"
+const TOWER_SP = 2;
+const TOWER_ATK_BONUS = 2;
+const TOWER_DRAIN = 2;    // แต้มสกิลที่กินต่อเทิร์น — ต้นเทิร์นแต้มไม่ถึง = ดาบสะบั้นหมด (กินแล้วเหลือ 0 พอดียังอยู่)
+const TOWER_ARC = 2;      // ตีปกติระหว่างดาบสะบั้น = ครึ่งวงรัศมี 2 ทางทิศของเป้า
 const RESIST_TURNS = 3;
-// เนิฟ (ผู้ใช้สั่ง 2026-10-09): ตีปกติระหว่างดาบสะบั้น +3 → +1 · คูลดาวน์ท่าไม้ตาย 5 → 3 เทิร์น
-//  คลื่นดาบยังแรงเท่าเดิม (ฐาน 1 + 3 = 4) จึงแยกโบนัสของคลื่นออกจากโบนัสตีปกติ
-const TOWER_ATK_BONUS = 1;
-const WAVE_ATK_BONUS = 3;
-const ULT_COOLDOWN_TURNS = 3;
-// ดาบสนิมระหว่างดาบสะบั้น (ผู้ใช้สั่ง 2026-10-09): กดได้ · เปลี่ยนผลเป็นคลื่นดาบแนวเดียวกับท่าไม้ตาย (ราคา/แรงดู TOWER_SEC_COST)
-//  แต่ไม่ได้สถานะใดๆ (ไม่ได้ดาบเก่าๆ / ไม่ยืดดาบสะบั้น / ไม่ได้ต้านสถานะ) และไม่มีกติกา "หลบหมด = เสียท่าไม้ตาย"
-const WAVE_AREA = { kind: "line", len: 4, width: 3, hostile: true }; // ต้องตรงกับ ultimate.area ใน characters.js
-// ผู้ใช้สั่ง 2026-10-12: ดาบสนิมระหว่างดาบสะบั้น 6 → 4 แต้ม · ดาเมจ 4 → 2 (ฐาน 1 + 1) — แยกโบนัสจากคลื่นของท่าไม้ตาย
-const TOWER_SEC_COST = 4;
-const SEC_WAVE_ATK_BONUS = 1;
+const ARMOR_REGEN_EVERY = 3;
+const WAVE_ATK_BONUS = 3; // คลื่นดาบ / ระเบิดบดขยี้: พลังโจมตี +3 (แทน +TOWER_ATK_BONUS ของตีปกติ)
+const ULT_COOLDOWN_TURNS = 10;
+const WAVE_AREA = { kind: "line", len: 5, width: 3, hostile: true }; // ต้องตรงกับ ultimate.area ใน characters.js
+const CRUSH = { name: "คมดาบแห่งการบดขยี้", need: 2, range: 3 };
 
 const IMG = {
-  base: "/characters/muimi/muimi.webp",
-  ultimate: "/characters/muimi/muimi_ub.webp",
+  base: "/characters/muimi/muimi_profile.webp",       // ภาพประจำตัว (หน้าเลือกตัว · โปรไฟล์)
+  ultimate: "/characters/muimi/muimi_profile_ub.webp", // โปรไฟล์ระหว่างดาบสะบั้นที่แท้จริง
+  model: "/characters/muimi/muimi.webp",               // ตัวเต็มบนกระดาน
+  modelUb: "/characters/muimi/muimi_model_ub.webp",    // ตัวเต็มบนกระดานระหว่างดาบสะบั้นที่แท้จริง
   skill1: "/characters/muimi/muimi_skill1.webp",
-  skill2: "/characters/muimi/muimi_skill2.png",
-  skill3: "/characters/muimi/muimi_skill3.webp",
+  skill2: "/characters/muimi/muimi_skill2_new.webp",
+  skill3: "/characters/muimi/muimi_skill3_new.webp",
 };
 const SFX = { normal: "muimi_normal_hit", tower: "muimi_ub_hit" }; // คีย์ใน client/src/audio.js
+const VOICE = ["muimi_voice_atk1", "muimi_voice_atk2"];
 
+function matchOf() { return require("../server/match"); }
 function isMuimi(p) { return !!p && p.characterId === ID; }
-function rustyActive(p) { return isMuimi(p) && ((p.statuses && p.statuses.muimiRusty) || 0) > 0; }
 function towerActive(p) { return isMuimi(p) && ((p.statuses && p.statuses.muimiTower) || 0) > 0; }
+function delayOn(p) { return !!p && ((p.statuses && p.statuses.muimiDelay) || 0) > 0; }
+const foe = (engine, p, t) => !!t && t.alive && !!t.pos && t.id !== p.id && !engine.sameTeam(p, t);
 
-// ท่าไม้ตายถูกล็อกอยู่ไหม — p.muimiUltLock = เทิร์นสุดท้ายที่ยังใช้ไม่ได้ (onUltExpire / คลื่นดาบถูกหลบหมด)
+// ท่าไม้ตายถูกล็อกอยู่ไหม — p.muimiUltLock = เทิร์นสุดท้ายที่ยังใช้ไม่ได้ (ตั้งตอนดาบสะบั้นหมด / ถูกตัด)
 function ultLocked(engine, p) { return (p.muimiUltLock || 0) >= engine.roundNumber; }
-// ตั้งล็อกท่าไม้ตาย: นับ ULT_COOLDOWN_TURNS เทิร์นถัดจากเทิร์นนี้ (ไม่ย่นล็อกที่ยาวกว่าอยู่แล้ว)
 function lockUlt(engine, p) { p.muimiUltLock = Math.max(p.muimiUltLock || 0, engine.roundNumber + ULT_COOLDOWN_TURNS); }
 
-// สกิลที่ไม่นับโควตาสกิลหลักของเทิร์น (กดได้แม้ใช้โควตาไปแล้ว + กดแล้วไม่กินโควตา): เสบียงฉุกเฉิน
-const isQuotaFree = (p, tier) => isMuimi(p) && tier === "basic";
+// ---------- หายไปซะ: จำนวนสะสม ----------
+//  p.muimiDash = [เทิร์นสุดท้ายที่ครั้งนั้นยังใช้ไม่ได้ …] ของครั้งที่ใช้ไปแล้ว — เก็บเป็นเลขเทิร์น จึงเดินเองแม้มุยมิทำอะไรไม่ได้
+function dashBusy(engine, p) { return (p.muimiDash || []).filter((r) => r >= engine.roundNumber); }
+function dashLeft(engine, p) { return Math.max(0, DASH.charges - dashBusy(engine, p).length); }
+function dashCooldown(engine, p) {
+  const busy = dashBusy(engine, p);
+  return busy.length >= DASH.charges ? Math.min(...busy) - engine.roundNumber + 1 : 0;
+}
 
-// คลื่นดาบที่กำลังลงผล — p.muimiWave = { bonus, striking } บนตัวมุยมิ (ไม่ใช้ตัวแปรระดับโมดูล: ค้างข้ามแมตช์/เทสต์ได้)
+// ---------- ดาบสะบั้นที่แท้จริง ----------
+function endTower(engine, p, why) {
+  if (!p.statuses || !p.statuses.muimiTower) return;
+  delete p.statuses.muimiTower;
+  if (p.seen) delete p.seen.muimiTower;
+  p.muimiCrush = 0;
+  lockUlt(engine, p);
+  engine.log(`⏳ ${p.name} ดาบสะบั้นที่แท้จริง${why || "หมดแล้ว"} — ใช้ท่าไม้ตายซ้ำไม่ได้อีก ${ULT_COOLDOWN_TURNS} เทิร์น`);
+}
+
+// ผลเมื่อโจมตี 1 ครั้ง (ตีปกติโดน · พุ่งตีโดน · เปิดคลื่นดาบ) — คืน { mode, hp, sp, cd } ไว้ขึ้นป้าย
+//  ระหว่างดาบสะบั้น = ผลของท่าไม้ตาย · นอกนั้น = สกิลติดตัว ใจที่ไม่ยอมแพ้ (ลบสกิลติดตัว = ไม่ทำงาน)
+function strikeGain(engine, p) {
+  if (!p.alive) return null;
+  if (towerActive(p)) {
+    const hp = engine.healHp(p, TOWER_HEAL);
+    const before = p.skillPoints;
+    engine.addSkill(p, TOWER_SP);
+    const sp = p.skillPoints - before;
+    engine.log(`⚔️ ${p.name} ดาบสะบั้นที่แท้จริง — ฟื้นพลังชีวิต +${hp} และแต้มสกิล +${sp}`);
+    return { mode: "tower", hp, sp, cd: 0 };
+  }
+  if (!PassiveSeal.on(p)) return null;
+  const hp = engine.healHp(p, HEART_HEAL);
+  const before = p.skillPoints;
+  engine.addSkill(p, HEART_SP);
+  const sp = p.skillPoints - before;
+  let cd = 0;
+  if (ultLocked(engine, p)) {
+    const was = p.muimiUltLock;
+    p.muimiUltLock = Math.max(engine.roundNumber - 1, was - HEART_CD);
+    cd = was - p.muimiUltLock;
+  }
+  engine.log(`💗 ${p.name} ใจที่ไม่ยอมแพ้ — ฟื้นพลังชีวิต +${hp} และแต้มสกิล +${sp}${cd ? ` · คูลดาวน์ท่าไม้ตาย -${cd}` : ""}`);
+  return { mode: "heart", hp, sp, cd };
+}
+
+// คลื่นดาบ / ระเบิดที่กำลังลงผล — p.muimiWave = { bonus, striking } บนตัวมุยมิ (ไม่ใช้ตัวแปรระดับโมดูล: ค้างข้ามแมตช์/เทสต์ได้)
 //  striking = ช่วงลูปฟันคน: ทุกเป้าใช้โบนัสคลื่นแทน TOWER_ATK_BONUS
-//  หลังลูป = เฉพาะเป้าที่ไม่ใช่ผู้เล่น — หนามน้ำแข็งในแนว (skills.js ต่อคิวไว้หลังคลื่น แล้วคิดดาเมจผ่าน computeAttackBase)
-//   จึงแรงเท่าตีคน (ผู้ใช้สั่ง "ให้แรงเท่าตีคน") แม้หลบหมดจนดาบสะบั้นหายไปแล้ว · ค่าประเมินพลังโจมตีใส่ผู้เล่นไม่โดนลากตาม
+//  หลังลูป = เฉพาะเป้าที่ไม่ใช่ผู้เล่น — หนามน้ำแข็งในแนว (skills.js ต่อคิวไว้หลังคลื่น แล้วคิดดาเมจผ่าน computeAttackBase) จึงแรงเท่าตีคน
 //  ล้างทิ้งเมื่อชุดผลหลังคลิปจบ (microtask — ชุดผลรันต่อกันแบบ synchronous จึงไม่มีตีปกติแทรกได้)
 function waveBonusAgainst(engine, attacker, target) {
   const wave = attacker.muimiWave;
@@ -59,28 +114,140 @@ function waveBonusAgainst(engine, attacker, target) {
   const isPlayer = !!target && engine.players[target.id] === target;
   return wave.striking || !isPlayer ? wave.bonus : null;
 }
-
-// คลื่นดาบแนว 4×3 ใส่ศัตรูทุกคนในแนว (ท่าไม้ตาย + ดาบสนิมระหว่างดาบสะบั้น) — คืนจำนวนศัตรูที่ฟัน/โดน
-//  เอฟเฟกต์บนกระดาน (quakeFx: ของถล่มลงทุกช่องในแนว + พื้นระเบิด) + เสียงฟัน ลงพร้อมดาเมจ
-function swordWave(engine, p, targets, dir, name, bonus) {
+// ฟันศัตรูทุกคนใน ids ด้วยพลังโจมตี + bonus (หลบได้ · เกราะรับก่อน · ไม่โดนเพื่อน) → { tried, hits }
+function slashAll(engine, p, ids, name, bonus) {
   let tried = 0, hits = 0;
-  if (p.pos && dir) engine.boardFx("quakeFx", { from: { ...p.pos }, dir, len: WAVE_AREA.len, width: WAVE_AREA.width, color: engine.colorOf(p) });
   const wave = { bonus, striking: true };
   p.muimiWave = wave;
   queueMicrotask(() => { if (p.muimiWave === wave) delete p.muimiWave; });
   try {
-    for (const id of targets || []) {
+    for (const id of ids || []) {
       const t = engine.players[id];
-      if (!t || !t.alive || t.id === p.id || engine.sameTeam(p, t)) continue;
+      if (!foe(engine, p, t)) continue;
       tried++;
       const res = engine.skillStrike(p, t, name);
-      if (!res.dodge) hits++;
+      if (res && !res.dodge && !res.blocked) hits++;
     }
   } finally {
     wave.striking = false;
   }
-  engine.sfx(SFX.tower);
   return { tried, hits };
+}
+// คลื่นดาบแนว 5×3 ของท่าไม้ตาย — เอฟเฟกต์บนกระดาน (quakeFx: ของถล่มลงทุกช่องในแนว + พื้นระเบิด) + เสียงฟัน ลงพร้อมดาเมจ
+function swordWave(engine, p, targets, dir) {
+  if (p.pos) engine.boardFx("muimiFx", { kind: "burst", id: p.id, at: { ...p.pos } }); // คลื่นระเบิดรอบตัวตอนเปิดท่า
+  if (p.pos && dir) engine.boardFx("quakeFx", { from: { ...p.pos }, dir, len: WAVE_AREA.len, width: WAVE_AREA.width, color: engine.colorOf(p) });
+  const out = slashAll(engine, p, targets, "คลื่นดาบสะบั้น", WAVE_ATK_BONUS);
+  engine.sfx(SFX.tower);
+  return out;
+}
+
+// ---------- หายไปซะ: แผนการพุ่ง ----------
+//  ผ่านทุกคน (ไม่ชน) ไปยืนช่องว่างไกลสุดในแนว · สิ่งกีดขวาง/ร้านค้า/ขอบแผนที่ = หยุดหน้า
+//  met = ศัตรูในแนวก่อนถึงสิ่งกีดขวาง (เรียงใกล้ → ไกล) · contact = ช่องที่มุยมิอยู่ตอนเจอศัตรูคนแรก (จุดตั้งครึ่งวงระหว่างดาบสะบั้น)
+function planDash(engine, p, dir) {
+  const tiles = engine.chargeTiles(p, dir, DASH.len);
+  const line = [];
+  for (const c of tiles) {
+    if (c.obstacle || c.shop) break;
+    line.push(c);
+  }
+  let landIdx = -1;
+  line.forEach((c, i) => { if (!c.unitId) landIdx = i; });
+  const path = [{ ...p.pos }, ...line.slice(0, landIdx + 1).map((c) => ({ x: c.x, y: c.y }))];
+  const met = [];
+  let contact = null;
+  line.forEach((c, i) => {
+    const u = c.unitId ? engine.players[c.unitId] : null;
+    if (!foe(engine, p, u) || met.includes(u.id)) return;
+    if (!contact) contact = i > 0 ? { x: line[i - 1].x, y: line[i - 1].y } : { ...p.pos };
+    met.push(u.id);
+  });
+  return { line, path, land: path[path.length - 1], met, contact };
+}
+function idsOnTiles(engine, tiles) {
+  return Board.unitsOnTiles(engine.boardUnits(), tiles).map((u) => u.id);
+}
+function dash(engine, p, dir) {
+  const tower = towerActive(p);
+  // คมดาบแห่งการบดขยี้ (ติดตัว 2): ระหว่างดาบสะบั้น พุ่งครบ CRUSH.need ครั้งแล้ว ครั้งถัดไป = ระเบิดรอบตัว
+  const crush = tower && PassiveSeal.on(p) && (p.muimiCrush || 0) >= CRUSH.need;
+  (p.muimiDash = dashBusy(engine, p)).push(engine.roundNumber + DASH.cd);
+  const from = { ...p.pos };
+  const plan = planDash(engine, p, dir);
+  if (plan.land.x !== from.x || plan.land.y !== from.y) {
+    engine.rebaseMove(p);
+    p.pos = { ...plan.land };
+  }
+  engine.setDash({ id: p.id, path: plan.path, style: "muimiDash" });
+  if (tower && PassiveSeal.on(p)) p.muimiCrush = crush ? 0 : (p.muimiCrush || 0) + 1;
+  // พื้นที่ที่โดน: ระเบิดรอบจุดลง · ครึ่งวงจากจุดที่เจอศัตรู หันตามทิศที่พุ่ง · ปกติ = เฉพาะศัตรูที่พุ่งผ่าน
+  const map = engine.boardMap();
+  let tiles = [], ids = [], name = DASH.name, bonus = 0;
+  if (crush) {
+    tiles = Board.aoeTiles(map, p.pos.x, p.pos.y, CRUSH.range, 1);
+    ids = idsOnTiles(engine, tiles);
+    name = CRUSH.name;
+    bonus = WAVE_ATK_BONUS;
+  } else if (tower && plan.contact) {
+    tiles = Board.lineTiles(map, plan.contact.x, plan.contact.y, dir, 1, 1, 1, TOWER_ARC);
+    ids = [...new Set([...plan.met, ...idsOnTiles(engine, tiles)])];
+  } else {
+    ids = plan.met.slice();
+  }
+  ids = ids.filter((id) => foe(engine, p, engine.players[id]));
+  // ตีโดนใคร = จบตาเดิน (แบบตีปกติ) — ตัดสินตอนกด (endsTurnAfter) · ระหว่างดาบสะบั้นโบนัสโจมตีมาจาก damageBonus อยู่แล้ว
+  p.muimiDashEnds = ids.length > 0;
+  engine.hitArea(p, tiles.length ? tiles : plan.line.map((c) => ({ x: c.x, y: c.y })), ids);
+  const secs = Math.max(0.35, (plan.path.length - 1) * STEP_MS / 1000 + 0.25);
+  engine.skillBeat(secs, () => {
+    if (!p.alive || !p.pos) return;
+    if (crush) engine.boardFx("muimiFx", { kind: "spin", id: p.id, at: { ...p.pos }, r: CRUSH.range });
+    else if (tower && plan.contact) engine.boardFx("muimiFx", { kind: "arc", id: p.id, at: { ...plan.contact }, dir, r: TOWER_ARC });
+    else if (ids.length) engine.boardFx("muimiFx", { kind: "slash", id: p.id, hits: ids.map((id) => engine.players[id]).filter((t) => t && t.pos).map((t) => ({ ...t.pos })), dir });
+    if (!ids.length) return;
+    const res = crush ? slashAll(engine, p, ids, name, bonus) : (() => {
+      let tried = 0, hits = 0;
+      for (const id of ids) {
+        const t = engine.players[id];
+        if (!foe(engine, p, t)) continue;
+        tried++;
+        const r = engine.skillStrike(p, t, name);
+        if (r && !r.dodge && !r.blocked) hits++;
+      }
+      return { tried, hits };
+    })();
+    engine.sfx(tower ? SFX.tower : SFX.normal);
+    if (res.hits > 0) strikeGain(engine, p);
+  });
+  return crush ? ` — ${CRUSH.name}` : "";
+}
+
+// ---------- เสบียงฉุกเฉิน: ความเสียหายหน่วง ----------
+function flushDelay(engine, p) {
+  const q = p.muimiDelayQ;
+  if (!q || !q.length) return;
+  const due = q.filter((e) => e.due <= engine.roundNumber);
+  if (!due.length) return;
+  p.muimiDelayQ = q.filter((e) => e.due > engine.roundNumber);
+  if (!p.muimiDelayQ.length) p.muimiDelayQ = null;
+  if (!p.alive) return;
+  // แยกทีละก้อน (ผู้ใช้: "โดนหลายครั้ง จะคิดแยกกัน") — เกราะ/โล่รับก่อนตามชนิดเดิมของก้อนนั้น
+  p.muimiFlushing = true;
+  try {
+    for (const e of due) {
+      if (!p.alive) break;
+      const src = (e.src && engine.players[e.src]) || null;
+      const before = (p.hp || 0) + (p.armor || 0) + (p.shield || 0);
+      engine.withEffectSource(src, () => engine.withElement(e.el, () => {
+        if (e.kind === "direct") engine.dealDirect(p, e.n); else engine.dealMixed(p, e.n);
+      }));
+      const lost = Math.max(0, before - ((p.hp || 0) + (p.armor || 0) + (p.shield || 0)));
+      engine.log(`🍖 ${p.name} ความเสียหายที่หน่วงไว้ลง -${lost}`);
+      if (p.alive && p.hp <= 0) engine.instantDeath(p);
+    }
+  } finally { p.muimiFlushing = false; }
+  if (!p.alive) p.pos = null;
 }
 
 module.exports = {
@@ -88,69 +255,109 @@ module.exports = {
   IMG,
   EMERGENCY_USES,
   EMERGENCY_HEAL,
+  EMERGENCY_ARMOR,
   EMERGENCY_SP,
-  RUSTY_TURNS,
-  TOWER_TURNS,
+  DELAY_TURNS,
+  DASH,
+  CRUSH,
+  HEART_HEAL,
+  HEART_SP,
+  HEART_CD,
+  TOWER_HEAL,
+  TOWER_SP,
+  TOWER_DRAIN,
+  TOWER_ARC,
   RESIST_TURNS,
   TOWER_ATK_BONUS,
   WAVE_ATK_BONUS,
   ULT_COOLDOWN_TURNS,
+  ARMOR_REGEN_EVERY,
   WAVE_AREA,
-  TOWER_SEC_COST,
-  SEC_WAVE_ATK_BONUS,
 
-  rustyActive,
   towerActive,
+  dashLeft,
+  planDash,
 
   resetCombat(p) {
     p.muimiEmergencyUses = EMERGENCY_USES;
     p.muimiEmergencyUsedRound = 0;
     p.muimiUltLock = 0;
-    p.muimiTowerAt = 0; // ลำดับตอนได้ดาบสะบั้น / ดาบเก่าๆ (engine.severStamp — ตัดผลสกิล server/sever.js)
-    p.muimiRustyAt = 0;
+    p.muimiTowerAt = 0; // ลำดับตอนได้ดาบสะบั้น (engine.severStamp — ตัดผลสกิล server/sever.js)
+    p.muimiDash = [];
+    p.muimiCrush = 0;   // ทักษะเหนือชั้น (ติดตัว 2)
+    p.muimiHitSeq = 0;
+    p.muimiDashEnds = false;
+    p.muimiDelayQ = null;
     delete p.muimiWave;
   },
 
+  // เนิฟ (ผู้ใช้สั่ง 2026-12-06): เกราะฟื้นทุก 3 เทิร์น (ปกติ 2) — ผลของด่านที่ปรับการฟื้นเกราะยังใช้ตามด่าน (Journey.armorRegenDue)
+  armorRegenEvery(p) { return isMuimi(p) ? ARMOR_REGEN_EVERY : 0; },
   displayImg(p) { return towerActive(p) ? IMG.ultimate : null; },
+  // ตัวเต็มบนกระดาน (view.js → players[].muimi · BoardStage standee) — ทุกคนเห็น
+  muimiState(engine, p) {
+    if (!isMuimi(p) || p.summon) return undefined;
+    const tower = towerActive(p);
+    return { standee: tower ? IMG.modelUb : IMG.model, tower, crush: tower ? p.muimiCrush || 0 : 0 };
+  },
   // เสียงตีปกติ (attackSoundOf): ระหว่างดาบสะบั้น = เสียงฟันของท่าไม้ตาย
   attackSound(p) {
     if (!isMuimi(p)) return undefined;
     return towerActive(p) ? SFX.tower : SFX.normal;
   },
+  // ท่าตีบนกระดาน (client muimiFx.js): ฟันเสี้ยวจันทร์ · ระหว่างดาบสะบั้น = กวาดครึ่งวง
+  attackStyle(p) { return !isMuimi(p) ? null : towerActive(p) ? "muimiArc" : "muimiSlash"; },
+  voiceLines(p) { return isMuimi(p) ? { strike: VOICE } : null; },
 
-  skillCost(p, tier, base) { return tier === "secondary" && towerActive(p) ? TOWER_SEC_COST : base; },
-  skillArea(p, tier, area) { return tier === "secondary" && towerActive(p) ? WAVE_AREA : area; },
+  // ---------- ระหว่างดาบสะบั้นที่แท้จริง: ตีปกติ = ครึ่งวงรัศมี 2 ธาตุไฟ ----------
+  range(p) { return towerActive(p) ? [1, TOWER_ARC] : null; },
+  strikeCone(p) { return towerActive(p) ? TOWER_ARC : 0; },
+  strikeArc(p) { return towerActive(p); },
+  attackElement(engine, p) { return towerActive(p) ? "fire" : null; },
+  // คลื่นดาบ / ระเบิดบดขยี้ = หิน · พุ่งตีระหว่างดาบสะบั้น = ไฟ (ถามก่อนลงผล — ทักษะเหนือชั้นยังเป็นค่าก่อนกด)
+  skillElement(engine, p, tier) {
+    if (!isMuimi(p)) return null;
+    if (tier === "ultimate") return "rock";
+    if (tier === "secondary" && towerActive(p)) return PassiveSeal.on(p) && (p.muimiCrush || 0) >= CRUSH.need ? "rock" : "fire";
+    return null;
+  },
+
+  skillPub(p, tier) {
+    if (!isMuimi(p) || tier !== "secondary") return null;
+    return { ammo: DASH.charges };
+  },
+  skillLocks(engine, p) {
+    if (!isMuimi(p)) return undefined;
+    return { secondary: { free: true, cd: dashCooldown(engine, p) } };
+  },
 
   canUseSkill(engine, p, tier) {
     if (!isMuimi(p)) return true;
     if (tier === "basic") {
       return (p.muimiEmergencyUses || 0) > 0 && p.muimiEmergencyUsedRound !== engine.roundNumber;
     }
-    // ระหว่างดาบสะบั้นท่าไม้ตายกดซ้ำไม่ได้ (ผู้ใช้สั่ง) · ดาบสนิมกดได้ = คลื่นดาบ (skillArea/skillCost)
-    if (tier === "ultimate") return !rustyActive(p) && !towerActive(p) && !ultLocked(engine, p);
+    if (tier === "secondary") return dashLeft(engine, p) > 0;
+    if (tier === "ultimate") return !towerActive(p) && !ultLocked(engine, p);
     return true;
   },
 
-  // เสบียงฉุกเฉินไม่นับโควตาสกิลหลัก — กดได้แม้ใช้สกิลอื่นไปแล้ว และกดแล้วยังใช้สกิลอื่นได้อีก
-  skipsTurnQuota: isQuotaFree,
-  ignoresTurnQuota: isQuotaFree,
-  // เนิฟ (ผู้ใช้สั่ง 2026-10-19): ท่าไม้ตายใช้แล้วจบตาเดินทันทีหลังคลื่นดาบลง — ตีปกติ/ใช้ยา/ใช้สกิลต่อในตานั้นไม่ได้
-  //  (กันคอมโบประชิด คลื่นดาบ + ตีปกติในตาเดียว)
+  // เสบียงฉุกเฉิน + หายไปซะ ไม่นับโควตาสกิลหลัก — กดได้แม้ใช้สกิลอื่นไปแล้ว และกดแล้วยังใช้สกิลอื่นได้อีก
+  //  (หายไปซะกดซ้ำได้จนหมดจำนวนสะสม · พุ่งตีโดน = จบตา)
+  skipsTurnQuota(p, tier) { return isMuimi(p) && (tier === "basic" || tier === "secondary"); },
+  ignoresTurnQuota(p, tier) { return isMuimi(p) && (tier === "basic" || tier === "secondary"); },
+  // ท่าไม้ตายใช้แล้วจบตาเดินทันทีหลังคลื่นดาบลง (ผู้ใช้ยืนยัน 2026-12-06)
   endsTurn(engine, p, tier) { return isMuimi(p) && tier === "ultimate"; },
-
-  onUltExpire(engine, p) {
-    if (!isMuimi(p)) return;
-    lockUlt(engine, p);
-    engine.log(`⏳ ${p.name} ดาบสะบั้นหมดเวลาแล้ว — ใช้ดาบสะบั้นหอคอยสวรรค์ซ้ำไม่ได้อีก ${ULT_COOLDOWN_TURNS} เทิร์น`);
+  endsTurnAfter(engine, p, tier) {
+    if (!isMuimi(p) || tier !== "secondary") return false;
+    const ends = !!p.muimiDashEnds;
+    p.muimiDashEnds = false;
+    return ends;
   },
 
-  // ตัวเลขคูลดาวน์ที่แสดง (view.js muimiUltCd): 3 → 2 → 1 ในสามเทิร์นถัดจากเทิร์นที่ตั้งล็อก แล้วกดได้เทิร์นต่อจากนั้น
-  //  หมดเวลาตามปกติตั้งล็อกตอนจบเทิร์น · คลื่นดาบถูกหลบหมดตั้งล็อกกลางเทิร์นที่กด — เทิร์นนั้นล็อกจริง (ultLocked)
-  //  แต่ไม่โชว์ตัวเลข (ไม่งั้นขึ้น 4 — ปุ่มปิดอยู่แล้วเพราะเพิ่งใช้สกิลของเทิร์นไป) ทั้งสองทางจึงเห็น 3, 2, 1 เหมือนกัน
+  // ตัวเลขคูลดาวน์ที่แสดง (view.js muimiUltCd): 10 → 1 ในสิบเทิร์นถัดจากเทิร์นที่ดาบสะบั้นหมด แล้วกดได้เทิร์นต่อจากนั้น
   ultCooldownLeft(engine, p) {
     if (!isMuimi(p) || !ultLocked(engine, p)) return 0;
-    const left = p.muimiUltLock - engine.roundNumber + 1;
-    return left > ULT_COOLDOWN_TURNS ? 0 : left;
+    return Math.min(ULT_COOLDOWN_TURNS, p.muimiUltLock - engine.roundNumber + 1);
   },
 
   applyInstantSkill(engine, p, tier, targets, opts = {}) {
@@ -159,77 +366,80 @@ module.exports = {
       p.muimiEmergencyUses = Math.max(0, (p.muimiEmergencyUses || 0) - 1);
       p.muimiEmergencyUsedRound = engine.roundNumber;
       const hp = engine.healHp(p, EMERGENCY_HEAL);
+      const armor = engine.healArmor(p, EMERGENCY_ARMOR) || 0;
       const before = p.skillPoints;
       engine.addSkill(p, EMERGENCY_SP);
       const sp = p.skillPoints - before;
-      engine.log(`🍖 ${p.name} ใช้เสบียงฉุกเฉิน — ฟื้นพลังชีวิต +${hp} และแต้มสกิล +${sp} (เหลือ ${p.muimiEmergencyUses} ครั้ง)`);
-      return ` — พลังชีวิต +${hp} · แต้มสกิล +${sp}`;
+      // หน่วงความเสียหายจนจบเทิร์นนี้ (สถานะ 1 เทิร์น — ลดตอนจบเทิร์น)
+      p.statuses.muimiDelay = 1;
+      engine.log(`🍖 ${p.name} ใช้เสบียงฉุกเฉิน — พลังชีวิต +${hp} · เกราะ +${armor} · แต้มสกิล +${sp} · หน่วงความเสียหายจนจบเทิร์น (เหลือ ${p.muimiEmergencyUses} ครั้ง)`);
+      return ` — พลังชีวิต +${hp} · เกราะ +${armor} · แต้มสกิล +${sp}`;
     }
-    if (tier === "secondary" && towerActive(p)) {
-      engine.log(`🌊 ${p.name} ดาบสนิม — ปล่อยคลื่นดาบ`);
-      engine.deferAfterCutscene(() => { swordWave(engine, p, targets, opts.dir, "คลื่นดาบ", SEC_WAVE_ATK_BONUS); });
-      return " — คลื่นดาบ";
-    }
-    if (tier === "secondary") {
-      p.statuses.muimiRusty = RUSTY_TURNS;
-      p.muimiRustyAt = engine.severStamp();
-      engine.log(`🗡️ ${p.name} ได้รับสถานะ “ดาบเก่าๆ” ${RUSTY_TURNS} เทิร์น`);
-      return " — ได้รับสถานะ ดาบเก่าๆ";
-    }
+    if (tier === "secondary") return dash(engine, p, opts.dir);
     if (tier === "ultimate") {
-      const resistBefore = p.statuses.resist || 0;
-      p.statuses.muimiTower = TOWER_TURNS;
+      p.statuses.muimiTower = 1; // สแตค (NO_TICK_STATUS) — อยู่จนแต้มสกิลไม่พอให้กิน
       p.muimiTowerAt = engine.severStamp();
+      p.muimiCrush = 0;
       // เขียน resist ตรงๆ (ไม่ผ่าน engine.applyBuff) โดยตั้งใจ: applyBuff ประทับ statusAt ทำให้ต้านสถานะนี้กลายเป็น
-      //  "บัฟล่าสุด" ที่ stripLatestBuff ดึงทิ้งก่อน — พฤติกรรมเดิมถือว่าเก่ากว่าบัฟอื่นเสมอ · หลบหมดคืนค่าเดิม (resistBefore)
-      p.statuses.resist = Math.max(resistBefore, RESIST_TURNS);
+      //  "บัฟล่าสุด" ที่ stripLatestBuff ดึงทิ้งก่อน — พฤติกรรมเดิมถือว่าเก่ากว่าบัฟอื่นเสมอ
+      p.statuses.resist = Math.max(p.statuses.resist || 0, RESIST_TURNS);
       p.transformAt = engine.nextTransformCounter();
-      // วีดีโอ (ผู้ใช้สั่ง): ฉบับเต็ม 1 ครั้ง ฉบับสั้น 1 ครั้ง ต่อแมตช์ — หลังจากนั้นเป็นการ์ดแจ้งเตือน ไม่หยุดเกม
+      // วีดีโอ (ผู้ใช้สั่ง 2026-12-06): เล่นครั้งแรกของแมตช์ — หลังจากนั้นเป็นการ์ดแจ้งเตือน ไม่หยุดเกม
       p.cutsceneShown ||= {};
-      const clip = !p.cutsceneShown.muimiUltimateFull ? "muimiUltimateFull" : !p.cutsceneShown.muimiUltimateShort ? "muimiUltimateShort" : null;
-      if (clip) { p.cutsceneShown[clip] = true; engine.queueCutscene(p, clip); }
+      if (!p.cutsceneShown.muimiUltimateFull) { p.cutsceneShown.muimiUltimateFull = true; engine.queueCutscene(p, "muimiUltimateFull"); }
       else engine.notifyTransform(p, "muimiUltimateShort");
-      engine.log(`⚔️ ${p.name} ได้รับสถานะ “ดาบสะบั้น” ${TOWER_TURNS} เทิร์น และ “ต้านสถานะผิดปกติ” ${RESIST_TURNS} เทิร์น`);
-      // คลื่นดาบแนว 4×3 (GRID_PLAN §7.3): ลงผล "หลังวีดีโอจบ" พร้อมเสียงฟัน · พลังโจมตี +WAVE_ATK_BONUS (แทน +TOWER_ATK_BONUS ของตีปกติ) · เฉพาะศัตรู
-      //  มีศัตรูในแนวแต่หลบได้ทุกคน = เสียท่าไม้ตาย (ดาบสะบั้น + ต้านสถานะที่ได้) และเข้าคูลดาวน์ทันที · โดนอย่างน้อย 1 คน = ได้ตามปกติ
-      //  แนวว่างไม่มีศัตรู = ได้ดาบสะบั้นตามปกติ (ไม่มีใครหลบ)
+      engine.log(`⚔️ ${p.name} ได้รับสถานะ “ดาบสะบั้นที่แท้จริง” และ “ต้านสถานะผิดปกติ” ${RESIST_TURNS} เทิร์น`);
+      // คลื่นดาบแนว 5×3: ลงผล "หลังวีดีโอจบ" พร้อมเสียงฟัน · พลังโจมตี +WAVE_ATK_BONUS · เฉพาะศัตรู
+      //  การเปิดคลื่นถือว่าได้โจมตีแล้ว = ฟื้นพลังชีวิต/แต้มสกิลของดาบสะบั้นเสมอ (ผู้ใช้สั่ง) · ถูกหลบหมดก็ยังได้สถานะ
       engine.deferAfterCutscene(() => {
-        const { tried, hits } = swordWave(engine, p, targets, opts.dir, "คลื่นดาบสะบั้น", WAVE_ATK_BONUS);
-        if (tried > 0 && hits === 0) {
-          delete p.statuses.muimiTower;
-          if (resistBefore > 0) p.statuses.resist = resistBefore; else delete p.statuses.resist;
-          lockUlt(engine, p);
-          engine.log(`💨 คลื่นดาบของ ${p.name} ถูกหลบทั้งหมด — เสียดาบสะบั้น · ใช้ท่าไม้ตายซ้ำไม่ได้ ${ULT_COOLDOWN_TURNS} เทิร์น`);
-        }
+        swordWave(engine, p, targets, opts.dir);
+        strikeGain(engine, p);
       });
-      return " — ได้รับสถานะ ดาบสะบั้น";
+      return " — ได้รับสถานะ ดาบสะบั้นที่แท้จริง";
     }
     return "";
   },
 
-  // ตัดผลสกิล (server/sever.js): ดาบสะบั้น (ท่าไม้ตาย) · ดาบเก่าๆ (สกิลรอง)
-  //  ดาบสะบั้นถูกตัด = จบแบบหมดเวลาเอง → ล็อกท่าไม้ตาย ULT_COOLDOWN_TURNS (ต้านสถานะที่ได้พร้อมกันเป็นบัฟกลาง — ไม่แตะ)
+  // ---------- จังหวะ ----------
+  onRoundStartTick(engine, p) {
+    if (p && p.muimiDelayQ && p.muimiDelayQ.length) flushDelay(engine, p);
+    if (!p || !p.alive || !towerActive(p)) return;
+    // ดาบสะบั้นที่แท้จริงกินแต้มสกิล TOWER_DRAIN ต่อเทิร์น — แต้มไม่ถึง = หมด (กินแล้วเหลือ 0 พอดียังอยู่)
+    if ((p.skillPoints || 0) < TOWER_DRAIN) { endTower(engine, p, "หมดแล้ว (แต้มสกิลไม่พอ)"); return; }
+    p.skillPoints -= TOWER_DRAIN;
+    engine.log(`⚔️ ${p.name} ดาบสะบั้นที่แท้จริง — แต้มสกิล -${TOWER_DRAIN}`);
+  },
+
+  // ตกรอบ = ดาบสะบั้นที่แท้จริงหายไปเฉยๆ (สแตคไม่ลดเอง · ไม่ตั้งคูลดาวน์/ไม่บันทึก)
+  onDeath(engine, p) {
+    if (!isMuimi(p) || !p.statuses) return;
+    delete p.statuses.muimiTower;
+    p.muimiCrush = 0;
+  },
+
+  // ความเสียหายหน่วง (broadcast — ทุกความเสียหายที่ p ได้รับระหว่างสถานะของเสบียงฉุกเฉิน) → จดคิวไว้ที่ตัว คืนส่วนต่าง −n
+  auraIncoming(engine, p, n, kind) {
+    if (!(n > 0) || !delayOn(p) || p.muimiFlushing) return 0;
+    const M = matchOf();
+    (p.muimiDelayQ ||= []).push({
+      n, src: M.effectSourceId || null, el: require("../server/element").current(),
+      kind: kind === "direct" ? "direct" : "mixed", due: engine.roundNumber + DELAY_TURNS,
+    });
+    return -n;
+  },
+
+  // ตัดผลสกิล (server/sever.js): ดาบสะบั้นที่แท้จริง — ถูกตัด = จบแบบหมดเอง → เข้าคูลดาวน์ (ต้านสถานะที่ได้พร้อมกันเป็นบัฟกลาง — ไม่แตะ)
   severables(engine, p) {
-    if (!isMuimi(p) || !p.statuses) return [];
-    const out = [];
-    if (towerActive(p)) {
-      out.push({
-        key: "muimiTower", label: "ดาบสะบั้น", at: p.muimiTowerAt || 0,
-        cancel() { delete p.statuses.muimiTower; if (p.seen) delete p.seen.muimiTower; lockUlt(engine, p); },
-      });
-    }
-    if (rustyActive(p)) {
-      out.push({
-        key: "muimiRusty", label: "ดาบเก่าๆ", at: p.muimiRustyAt || 0,
-        cancel() { delete p.statuses.muimiRusty; if (p.seen) delete p.seen.muimiRusty; },
-      });
-    }
-    return out;
+    if (!isMuimi(p) || !p.statuses || !towerActive(p)) return [];
+    return [{
+      key: "muimiTower", label: "ดาบสะบั้นที่แท้จริง", at: p.muimiTowerAt || 0,
+      cancel() { endTower(engine, p, "ถูกตัด"); },
+    }];
   },
 
   damageBonus(engine, attacker, target, ctx) {
     if (!isMuimi(attacker)) return 0;
-    // คลื่นดาบ: ไม่ใช่ตีปกติ จึงไม่ใส่ ctx.muimiTowerAtk (ป้ายนั้นใช้ในฉากตีปกติ)
+    // คลื่นดาบ / ระเบิดบดขยี้: ไม่ใช่ตีปกติ จึงไม่ใส่ ctx.muimiTowerAtk (ป้ายนั้นใช้ในฉากตีปกติ)
     const wave = waveBonusAgainst(engine, attacker, target);
     if (wave != null) return wave;
     if (!towerActive(attacker)) return 0;
@@ -237,24 +447,12 @@ module.exports = {
     return TOWER_ATK_BONUS;
   },
 
+  // ตีปกติโดน (attack.strike เรียกต่อเป้า) — การตี 1 ครั้งที่โดนหลายคน (ครึ่งวง) ได้ผลครั้งเดียว (แยกครั้งด้วย engine.cmdSeq)
   onAttackLanded(engine, attacker) {
     if (!isMuimi(attacker)) return null;
-    if (towerActive(attacker)) {
-      const hp = engine.healHp(attacker, TOWER_HEAL);
-      // ยืดเวลา = สกิลติดตัว ใจที่ไม่ยอมแพ้ — ลบสกิลติดตัว (server/passiveSeal.js) = ไม่ยืด (ฟื้นพลังชีวิตเป็นผลของท่าไม้ตาย ยังได้)
-      const extended = PassiveSeal.on(attacker);
-      if (extended) attacker.statuses.muimiTower += TOWER_EXTEND;
-      engine.log(`⚔️ ${attacker.name} ดาบสะบั้น — ฟื้นพลังชีวิต +${hp}${extended ? ` และยืดเวลาท่าไม้ตาย +${TOWER_EXTEND} เทิร์น` : ""}`);
-      return { mode: "tower", hp, sp: 0, extended };
-    }
-    if (rustyActive(attacker)) {
-      const hp = engine.healHp(attacker, RUSTY_HEAL);
-      const before = attacker.skillPoints;
-      engine.addSkill(attacker, RUSTY_SP);
-      const sp = attacker.skillPoints - before;
-      engine.log(`🗡️ ${attacker.name} ดาบเก่าๆ — ฟื้นพลังชีวิต +${hp} และแต้มสกิล +${sp}`);
-      return { mode: "rusty", hp, sp, extended: false };
-    }
-    return null;
+    const seq = engine.cmdSeq;
+    if (seq && attacker.muimiHitSeq === seq) return null;
+    attacker.muimiHitSeq = seq;
+    return strikeGain(engine, attacker);
   },
 };
