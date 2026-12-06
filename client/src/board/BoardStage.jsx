@@ -44,6 +44,7 @@ import useIceFx from "./stage/useIceFx";
 import useCharSocketFx from "./stage/useCharSocketFx";
 import useCharLayers from "./stage/useCharLayers";
 import useTileInfo from "./stage/useTileInfo";
+import UnitCard from "./stage/UnitCard";
 import { withCard } from "../cardPick";
 
 
@@ -1045,6 +1046,8 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
   }, [wallMode, dirPick, flipWall]);
 
   const { tallTiles, tileInfo } = useTileInfo({ board, celFlora, hover, map, shops, spikeList, state });
+  // ชี้ที่ตัวผู้เล่นคนอื่น = การ์ดข้อมูล (UnitCard · ผู้ใช้ 2026-12-07) แทนป้ายข้อมูลช่อง · มองไม่เห็น (hp null) = ไม่ขึ้น
+  const cardUnit = hoverUnit && hoverUnit.hp != null && (!me || hoverUnit.id !== me.id) ? hoverUnit : null;
 
   // ---------- เปลี่ยนภูมิภาค: กระดานเดิมซูมออก (ลอยขึ้นไปหาลูกโลก) → รอฉาก RegionTravel ชนผิวโลก → กระดานใหม่ซูมเข้า ----------
   //  เริ่มแมตช์ (ต่อจาก MatchIntro) ก็ซูมเข้า · mount ใหม่ในภูมิภาคเดิม (หลังคัตซีน) ไม่เล่นซ้ำ — ดู journey/arena/arenaLandBus.js
@@ -1309,7 +1312,8 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
       {rxOpen && <ReactionPanel />}
 
       {/* ป้ายข้อมูลช่อง */}
-      {tileInfo && (
+      {cardUnit && <UnitCard p={cardUnit} me={me} />}
+      {tileInfo && !cardUnit && (
         <div className="bs-tile" ref={tileRef} style={tileTop != null ? { top: tileTop } : undefined}>
           <div className="bs-tile-name">{tileInfo.icon ? `${tileInfo.icon} ` : ""}{tileInfo.name}</div>
           {tileInfo.stats && ( /* มอน Eos: ตัวเลขใหญ่ก่อน คำอธิบายท้ายสุด */
