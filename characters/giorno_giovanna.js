@@ -516,7 +516,7 @@ module.exports = {
       const uses = lifeUses(eng, p);
       const full = p.hp >= eng.maxHpOf(p);
       const heal = bagItems(p).map((it) => ({
-        key: it.uid, item: { ...it }, img: re ? IMG.re.skill1 : IMG.skill1, cost: re ? 0 : LIFE_COST_ITEMS, area: { kind: "self" },
+        key: it.uid, name: require("../server/shop").shopItemName(it), item: { ...it }, img: re ? IMG.re.skill1 : IMG.skill1, cost: re ? 0 : LIFE_COST_ITEMS, area: { kind: "self" },
         desc: `ฟื้นพลังชีวิต ${LIFE_HEAL}`, locked: uses >= LIFE_PER_TURN || full, left: LIFE_PER_TURN - uses, free: true,
       }));
       if (!re) return { choices: heal };

@@ -50,22 +50,29 @@ export function UpNext({ ids, byId, me, show }) {
 //   onOverlay(bool) = หน้าคาดการณ์เปิด/ปิด (Game ซ่อน HUD ทั้งหมด) · onCall(bool) = ฉากเต็มจอกำลังเล่น
 // ป้ายโบนัสในฉากตี — ผลที่มีต่อการตีครั้งนี้จาก server (การ์ดฉากตี skills: side "atk" = ฝั่งผู้ตี · "def" = ฝั่งเป้า)
 //  เช่น คริติคอล · แท่นพลัง · ม่านแห่งราตรี · มีด +1 · คุ้มครอง · เปราะบาง · ขึ้นตอนปะทะแล้วค้างจนจบฉาก
+// ป้ายโบนัสในฉากตี — ออกแบบใหม่ 2026-12-07 (ผู้ใช้: "ออกแบบตรงนี้ใหม่"): ไม่มีกล่อง/หัวลูกศร
+//  หัว = รูปในหกเหลี่ยมขอบขาว + ชื่อตัวเอียงใหญ่ ขีดเฉียงสีผู้เล่น · ป้าย = แถบเฉียงขาวเรียงขั้นบันได เงาสีผู้เล่น (ผู้ตีเอียงขวา / เป้ากลับด้าน)
+//  คริติคอล = แถบทอง · ปัดป้อง = แถบทองเงาแดง
+const tagKind = (n) => (/ปัดป้อง/.test(n) ? "parry" : /คริติคอล/.test(n) ? "crit" : null);
 export function AttackTags({ a, byId }) {
   const all = a.skills || [];
   const atk = all.filter((s) => (s.side ? s.side === "atk" : s.by === a.byName));
   const def = all.filter((s) => (s.side ? s.side === "def" : s.by !== a.byName));
   if (!atk.length && !def.length) return null;
-  const col = (list, side, name, color) => list.length > 0 && (
+  const col = (list, side, name, color, img) => list.length > 0 && (
     <div className="bs-tags-col" data-side={side} style={{ "--bs-c": color || "#7fb8e6" }}>
-      <b className="bs-tags-name">{name}</b>
-      {list.map((s, i) => <span key={i} className="bs-tag" style={{ "--i": i }}>{s.name}</span>)}
+      <div className="bs-tags-head">
+        <span className="bs-tags-face">{img ? <img src={img} alt="" draggable={false} /> : null}</span>
+        <b className="bs-tags-name">{name}</b>
+      </div>
+      {list.map((s, i) => <span key={i} className="bs-tag" data-kind={tagKind(s.name) || undefined} style={{ "--i": i }}><span>{s.name}</span></span>)}
     </div>
   );
   const by = byId[a.byId], tg = byId[a.targetId];
   return (
     <div className="bs-tags" aria-live="polite">
-      {col(atk, "atk", a.byName, a.byColor || (by && by.color))}
-      {col(def, "def", a.targetName, a.targetColor || (tg && tg.color))}
+      {col(atk, "atk", a.byName, a.byColor || (by && by.color), a.byImg || (by && by.img))}
+      {col(def, "def", a.targetName, a.targetColor || (tg && tg.color), a.targetImg || (tg && tg.img))}
     </div>
   );
 }

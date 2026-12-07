@@ -339,6 +339,8 @@ function startMatch() {
   { const cardDeck = require("./deck"); cardDeck.resetMatchDeck(); match.cardAsk = null; for (const p of Object.values(match.players)) if (!p.duoOf && !p.summon) cardDeck.dealStartHand(p); }
   // เหรียญตั้งต้น (ผู้ใช้สั่ง 2026-12-06): ผู้ถือการ์ดทุกคน (ระบบคู่ = กระเป๋าเงินร่วมที่เจ้าของ) · ผ่าน addGold = เคารพเพดานรายตัว
   for (const p of Object.values(match.players)) if (!p.duoOf && !p.summon) shop.addGold(p, START_GOLD);
+  // ของตั้งต้น (ผู้ใช้สั่ง 2026-12-07): ผู้เล่นทุกคนได้โทรเลข 1 ใบ (เปิดร้านจากระยะไกล — server/shop.js) · ระบบคู่ = กระเป๋าเจ้าของ
+  for (const p of Object.values(match.players)) if (!p.duoOf && !p.summon) shop.grantInventoryItem(p, { type: "telegraph" });
   // เครื่องมือ dev: ECHO_DEV_RICH=1 = เริ่มแมตช์ด้วยเหรียญเต็มเพดาน + แต้มสกิลเต็ม (ทดสอบร้าน/ท่าไม้ตายได้ทันที) · ไม่ตั้ง = ปกติ
   if (process.env.ECHO_DEV_RICH === "1") {
     for (const p of Object.values(match.players)) { p.gold = shop.goldCapOf(p); p.skillPoints = combat.maxSkillOf(p); }

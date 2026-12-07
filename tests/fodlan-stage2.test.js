@@ -33,7 +33,7 @@ function setup(n = 3) {
   engine.setGameMode('ffa');
   match.world = 'fodlan';
   Math.random = () => 0.99;
-  engine.startMatch(); require("./cardHelper").stockHands();
+  engine.startMatch(); for (const q of Object.values(engine.players)) q.inventory = (q.inventory || []).filter((it) => it.type !== "telegraph"); /* telegraph-strip: ไม่นับโทรเลขที่แจกตอนเริ่มเกม (ผู้ใช้ 2026-12-07) */ require("./cardHelper").stockHands();
   Math.random = realRandom;
   engine.clearPhaseTimer();
 }

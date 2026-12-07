@@ -17,7 +17,7 @@ function setup(list) {
   for (const id of Object.keys(engine.players)) delete engine.players[id];
   list.forEach(([id, ch], i) => { engine.players[id] = blank(id, ch, i + 1); });
   engine.setGameMode('ffa');
-  engine.startMatch(); require("../cardHelper").stockHands();
+  engine.startMatch(); for (const q of Object.values(engine.players)) q.inventory = (q.inventory || []).filter((it) => it.type !== "telegraph"); /* telegraph-strip: ไม่นับโทรเลขที่แจกตอนเริ่มเกม (ผู้ใช้ 2026-12-07) */ require("../cardHelper").stockHands();
   engine.clearPhaseTimer();
   engine.setJourneyArea(1);
   engine.setCycleShift(0);

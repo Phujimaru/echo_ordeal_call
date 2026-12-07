@@ -320,7 +320,7 @@ module.exports = {
     if (tier === "basic") {
       const items = bagItems(p);
       const one = items.map((it) => ({
-        key: it.uid, item: { ...it }, img: IMG.skill1, area: { kind: "self" },
+        key: it.uid, name: require("../server/shop").shopItemName(it), item: { ...it }, img: IMG.skill1, area: { kind: "self" },
         desc: `ทำลาย 1 ชิ้น: พลังชีวิต +${SCRAP.hp} · เกราะ +${SCRAP.armor} · แต้มสกิล +${SCRAP.sp}`,
       }));
       const all = items.length > 1 ? [{ key: "all", name: `ทั้งหมด ${items.length} ชิ้น`, img: IMG.skill1, area: { kind: "self" },

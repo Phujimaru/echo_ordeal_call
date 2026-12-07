@@ -252,3 +252,23 @@ test('แบบเดียวกันสวมซ้อนได้: ผลบ
   assert.equal(deck.spendCard(p, p, 0).kept, true);
   assert.ok(!deck.spendCard(p, p, 1).kept, 'เงาสะท้อนไพ่ 2 อัน = เทิร์นละ 1 ใบเท่าเดิม');
 });
+
+test('โทรเลข: เปิดร้านหนึ่งแล้วไม่ซื้อ เปลี่ยนไปเปิดอีกร้านได้ ไม่เสียโทรเลข · กระเป๋าเต็มก็ซื้อได้ (โทรเลขที่ใช้ไปคืนช่อง) · ทุกคนได้โทรเลข 1 ใบตอนเริ่มเกม (ผู้ใช้ 2026-12-07)', () => {
+  Math.random = () => 0.99;
+  engine.maybeMoveShop();
+  const apoth = Shop.shopById('apoth'), forge = Shop.shopById('forge');
+  const slots = Shop.bagSlotsOf ? Shop.bagSlotsOf({ inventory: [] }) : 5;
+  const filler = Array.from({ length: slots - 1 }, (_, i) => ({ uid: `f${i}`, type: 'resist' }));
+  const p = mk({ x: 0, y: 0 }, { gold: 30, inventory: [{ uid: 't1', type: 'telegraph' }, ...filler] });
+  actor(p);
+  Shop.viewShop(p.id, apoth.id); // เปิดร้านยา ไม่ซื้อ
+  Shop.viewShop(p.id, forge.id); // เปลี่ยนไปโรงช่าง
+  assert.equal(engine.buildStateFor(p.id).action.telegraph.shopId, forge.id, 'เปลี่ยนร้านได้');
+  assert.equal(p.inventory.filter((it) => it.type === 'telegraph').length, 1, 'เปิดดู/เปลี่ยนร้านไม่เสียโทรเลข');
+  assert.equal(p.inventory.length, slots, 'กระเป๋าเต็ม');
+  const bomb = forge.items.find((it) => it.type === 'elemBomb');
+  Shop.buyShopItem(p.id, forge.id, bomb.id);
+  assert.ok(p.inventory.some((it) => it.type === 'elemBomb'), 'กระเป๋าเต็มก็ซื้อได้ — โทรเลขที่ใช้ไปคืนช่อง');
+  assert.ok(!p.inventory.some((it) => it.type === 'telegraph'));
+  assert.equal(p.inventory.length, slots);
+});

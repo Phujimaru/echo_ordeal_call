@@ -32,7 +32,7 @@ function setup(chars = ['dummy', 'dummy', 'dummy'], mode = 'ffa') {
     };
   });
   engine.setGameMode(mode);
-  engine.startMatch(); require("./cardHelper").stockHands();
+  engine.startMatch(); for (const q of Object.values(engine.players)) q.inventory = (q.inventory || []).filter((it) => it.type !== "telegraph"); /* telegraph-strip: ไม่นับโทรเลขที่แจกตอนเริ่มเกม (ผู้ใช้ 2026-12-07) */ require("./cardHelper").stockHands();
   engine.clearPhaseTimer();
   return engine.players;
 }
@@ -89,7 +89,7 @@ test('เริ่มเกม: พักรอฉากเปิดตัว + 
     engine.players['p' + i] = { id: 'p' + i, name: 'P' + i, position: i + 1, characterId: ch, alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {}, seen: {}, inventory: [], teamId: null };
   });
   engine.setGameMode('ffa');
-  engine.startMatch(); require("./cardHelper").stockHands();
+  engine.startMatch(); for (const q of Object.values(engine.players)) q.inventory = (q.inventory || []).filter((it) => it.type !== "telegraph"); /* telegraph-strip: ไม่นับโทรเลขที่แจกตอนเริ่มเกม (ผู้ใช้ 2026-12-07) */ require("./cardHelper").stockHands();
   assert.equal(engine.gameState, 'CUTSCENE');
   const scene = engine.buildStateFor('p0').journey.scene;
   assert.equal(scene.active, true);
