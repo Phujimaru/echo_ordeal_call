@@ -46,6 +46,7 @@ const STAT_BONUS_OF = {
   ophy: { hp: 0, armor: 0 }, // Ophy: พลังชีวิต 13 / เกราะ 2 ตามสเปก (ฮุค maxHp/maxArmor · GRID_PLAN §7.43)
   ice_spike: { hp: 0, armor: 0 }, // Ice Spike: พลังชีวิต 13 / เกราะ 2 ตามที่ผู้ใช้กำหนด 2026-12-03 (ฮุค maxHp/maxArmor)
   bamboo_kim: { hp: 0, armor: 0 }, // Bamboo-hatted Kim: พลังชีวิต 13 / เกราะ 2 ตามสเปก (ฮุค maxHp/maxArmor · GRID_PLAN §7.47)
+  celine: { hp: 0, armor: 0 }, // เซลิน: พลังชีวิต 10 / เกราะ 5 เขียนตรงในไฟล์ (ผู้ใช้สั่ง 2026-12-08 · เดิม 7/3 + โบนัส)
   master: { hp: 0, armor: 0 }, // Master: พลังชีวิต 25 (patch 1 · ฮุค maxHp) · เกราะ 0 ตามสเปก (GRID_PLAN §7.34)
 };
 const statBonusOf = (p) => (p && STAT_BONUS_OF[statId(p)]) || STAT_BONUS;

@@ -69,7 +69,7 @@ test.beforeEach(() => { for (const k of Object.keys(calls)) calls[k] = []; });
 test.afterEach(() => { Math.random = realRandom; engine.setGameMode('ffa'); engine.setCycleShift(0); engine.clearPhaseTimer(); match.cutsceneQueue.length = 0; });
 const fxOf = (kind) => calls.fx.filter((f) => f.event === 'celineFx' && f.payload.kind === kind).map((f) => f.payload);
 
-test('ข้อมูล: พิเศษ · พลังชีวิต 10 เกราะ 5 (รวมค่าเพิ่ม +3/+2 ผู้ใช้สั่ง 2026-11-14) · เดิน 4 · ดาบเล็กประชิด · ราคา 0/6 · คำอธิบายไม่มีจังหวะไพ่', () => {
+test('ข้อมูล: พิเศษ · พลังชีวิต 10 เกราะ 5 (ค่าในไฟล์เซลินตรงๆ ไม่บวกโบนัสกลาง — ผู้ใช้สั่ง 2026-12-08) · เดิน 4 · ดาบเล็กประชิด · ราคา 0/6 · คำอธิบายไม่มีจังหวะไพ่', () => {
   const ch = CHAR_BY_ID.celine;
   assert.equal(ch.name, 'องค์หญิงดอกไม้ เซลิน');
   assert.equal(ch.difficulty, 'special');
@@ -91,7 +91,7 @@ test('ข้อมูล: พิเศษ · พลังชีวิต 10 เ�
   assert.deepEqual(v.character.secondary.choices.map((c) => c.key), ['dagger', 'dragon', 'great', 'fire', 'wind', 'thunder']);
 });
 
-test('สวนดอกไม้: ทุกช่องที่เดินผ่าน (รวมช่องออก/ปลาย) เป็นพุ่ม 3 เทิร์น · ย้อนการเดิน = หาย · เหยียบพุ่มเดิมไม่นับเวลาใหม่', () => {
+test('สวนดอกไม้: ทุกช่องที่เดินผ่าน (รวมช่องออก/ปลาย) เป็นพุ่ม 5 เทิร์น · ย้อนการเดิน = หาย · เหยียบพุ่มเดิมไม่นับเวลาใหม่', () => {
   setup([['C', 'celine', 2, 7], ['B', 'dummy', 12, 8]]);
   engine.setActor('C');
   assert.ok(engine.moveTo('C', 5, 7));

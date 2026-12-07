@@ -1,7 +1,7 @@
 // ============================================================
 //  องค์หญิงดอกไม้ เซลิน (Céline — Fire Emblem Engage) — ระดับพิเศษ · id "celine" · กติกาที่ผู้ใช้ตัดสิน GRID_PLAN §7.15
 //
-//  ค่าพื้นฐาน: พลังชีวิต 7 · เกราะ 3 · พลังโจมตี 1 · เดิน 4 · แต้มสกิลสูงสุด 8 (ค่ากลาง)
+//  ค่าพื้นฐาน: พลังชีวิต 10 · เกราะ 5 (ค่าจริงในเกม · ไม่บวกโบนัสกลาง) · พลังโจมตี 1 · เดิน 4 · แต้มสกิลสูงสุด 8 (ค่ากลาง)
 //  จุดด้อย: ซ่อนตัวในพุ่มไม่ได้เลย (ฮุค bushExposed — server/visibility.js) · คนอื่นในพุ่มใช้กติกาพุ่มกลางตามเดิม
 //  พุ่มดอกไม้ของเซลิน = ชั้นพื้น server/flora.js (special "bloom": หลบหลีก +20% · ซ่อนตัว · เดิน 1 ก้าว) — วางทับช่องเดิม ผลช่องเดิมหาย
 //
@@ -58,8 +58,8 @@ const VOICE = {
 };
 const STRIKE_VOICE = ["celine_v_strike1", "celine_v_strike2", "celine_v_strike3", "celine_v_strike4", "celine_v_strike5"];
 
-const HP = 7;
-const ARMOR = 3;
+const HP = 10; // ค่าจริงในเกม (ผู้ใช้สั่ง 2026-12-08) — ไม่รับโบนัสกลาง +3/+2 (server/combat.js STAT_BONUS_OF.celine)
+const ARMOR = 5;
 const TENDER_PER_TURN = 3;
 const HEAL_AMT = 1;
 const HEAL_LIMIT = 4;
