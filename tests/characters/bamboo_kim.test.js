@@ -219,15 +219,15 @@ test("ฟาดฟันลง: ท่าหมดเมื่อถึงตา
   assert.equal(p.kim.stance, null);
 });
 
-test("ท่าไม้ตาย แพ้: ผ่าอัฐิ ทะลุเกราะ +1 · เลือดออก 2 · เหน็บชา 2 · Poise +4 · Mark", () => {
+test("ท่าไม้ตาย แพ้: ผ่าอัฐิ ดาเมจ +1 ลดเกราะก่อน · เลือดออก 2 · เหน็บชา 2 · Poise +4 · Mark", () => {
   const { p, t } = setup();
   t.armor = 5;
   p.kim.poise = 20; // ลูกเต๋า −10
   dice(15, 10); // 15 − 10 = 5 < 10 → แพ้
   engine.useSkill("a", "ultimate", [], { dir: "right" });
   runFlow();
-  assert.equal(t.armor, 5);
-  assert.equal(t.hp, 47);
+  assert.equal(t.armor, 2); // ดาเมจ 3 ลงเกราะก่อน (ไม่ทะลุเกราะ — ผู้ใช้ 2026-12-07)
+  assert.equal(t.hp, 50);
   assert.equal(t.statuses.hbleed, 2);
   assert.equal(t.statuses.numb, 2);
   assert.equal(p.kim.poise, 27);

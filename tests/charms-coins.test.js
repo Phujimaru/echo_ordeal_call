@@ -272,3 +272,39 @@ test('โทรเลข: เปิดร้านหนึ่งแล้วไ
   assert.ok(!p.inventory.some((it) => it.type === 'telegraph'));
   assert.equal(p.inventory.length, slots);
 });
+
+test('เนตรเหยี่ยว: การกระทำแรก (ตี/สกิล) ในตาเดินของตัวเองแต่ละเทิร์น = แม่นยำ · ครั้งที่สอง/ตาคนอื่น = ไม่ · เทิร์นใหม่กลับมา (ผู้ใช้ 2026-12-07)', () => {
+  const Status = require('../characters/_universal_status.js');
+  const p = mk({ x: 3, y: 3 });
+  const q = mk({ x: 4, y: 3 });
+  actor(p);
+  assert.equal(Status.accurateActive(p), false, 'ไม่สวม = ไม่แม่นยำ');
+  Charms.aimStart(p);
+  assert.equal(Status.accurateActive(p), false, 'ไม่สวม aimStart ไม่มีผล');
+  assert.ok(Charms.equip(p, 'charmAim'));
+  Charms.aimStart(p);
+  assert.equal(Status.accurateActive(p), true, 'การกระทำแรก = แม่นยำ');
+  match.actorId = q.id;
+  assert.equal(Status.accurateActive(p), false, 'ตาคนอื่น (ตีสวน) ไม่ติด');
+  match.actorId = p.id;
+  Charms.aimStart(p);
+  assert.equal(Status.accurateActive(p), false, 'การกระทำที่สองของเทิร์น = ไม่แม่นยำ');
+  match.roundNumber++;
+  Charms.aimStart(p);
+  assert.equal(Status.accurateActive(p), true, 'เทิร์นใหม่ใช้ได้อีก');
+  // ตีจริง: เป้าหลบ 100% ก็ยังโดน
+  q.statuses.evade = 3; q.statusAmt.evade = 100; q.cards = [];
+  match.roundNumber++;
+  p.charmAimLive = false;
+  const hp = q.hp + q.armor;
+  action.attackTarget(p.id, q.id);
+  assert.ok(q.hp + q.armor < hp, 'ตีครั้งแรกเจาะหลบหลีกได้');
+  // เทียบ: ไม่สวม = หลบพ้น
+  const r = mk({ x: 3, y: 4 });
+  const t = mk({ x: 4, y: 4 }, { cards: [] });
+  t.statuses.evade = 3; t.statusAmt.evade = 100;
+  actor(r);
+  const hp2 = t.hp + t.armor;
+  action.attackTarget(r.id, t.id);
+  assert.equal(t.hp + t.armor, hp2, 'ไม่สวม = หลบหลีก 100% หลบพ้น');
+});

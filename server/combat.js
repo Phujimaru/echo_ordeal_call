@@ -285,7 +285,7 @@ function instantDeath(p, force) {
     const fi = p.inventory.findIndex((it) => it && it.type === "phoenix");
     if (fi >= 0) {
       p.inventory.splice(fi, 1);
-      p.hp = Math.max(1, p.hp || 0);
+      p.hp = 1; // ตายทันทีตอนเลือดยังเหลือ (ธนู Requiem พลาด ฯลฯ) ก็เหลือ 1 ตามสเปก
       match.lastLog.push(`🔥 ${p.name} ขนนกฟีนิกซ์ — รอดด้วยพลังชีวิต 1`);
       return;
     }

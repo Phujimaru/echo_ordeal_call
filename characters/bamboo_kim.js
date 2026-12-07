@@ -20,7 +20,7 @@
 //  รอง ฟาดฟันลง 5 แต้ม คูลดาวน์ 3: ตั้งท่าคุ้มตัวเอง/คนในกรอบ 5×5 ถึงตาถัดไป ทำงาน 1 ครั้ง (ผู้ใช้ 2026-12-03)
 //    ถูกโจมตี = ทอยแข่งกับผู้โจมตี · ชนะ = ไม่รับความเสียหาย + พุ่งไปฟัน (คริได้) + เลือดออก 2 · แพ้ = โดนตามปกติ
 //  ท่าไม้ตาย 6 แต้ม คูลดาวน์ 5: พุ่ง 4×1 + Mark Yield My Flesh 2 เทิร์น (โอกาสดาเมจที่ได้รับเหลือ 1 = Poise × 2% ≤ 80%)
-//    ชนะ = เฉือนเนื้อหนังมังสาของตน · แพ้ = ผ่าอัฐิศัตรู (ทะลุเกราะ +1 · เลือดออก 2 + เหน็บชา 2)
+//    ชนะ = เฉือนเนื้อหนังมังสาของตน · แพ้ = ผ่าอัฐิศัตรู (ดาเมจ +1 ลดเกราะก่อน — ผู้ใช้ 2026-12-07 เลิกทะลุเกราะ · เลือดออก 2 + เหน็บชา 2)
 // ============================================================
 const PassiveSeal = require("../server/passiveSeal");
 const Board = require("../server/board");
@@ -280,7 +280,7 @@ function castUlt(engine, p, dir) {
         });
       } else {
         swingThen(engine, p, t, "bones", () => {
-          const hit = slash(engine, p, t, ULT.lose.name, { bonus: ULT.lose.bonus, pierce: true, move: "bones" });
+          const hit = slash(engine, p, t, ULT.lose.name, { bonus: ULT.lose.bonus, move: "bones" });
           addPoise(engine, p, ULT.lose.poise, ULT.lose.name);
           if (hit && !hit.dodge && !hit.blocked && t.alive) {
             engine.applyBleed(t, ULT.lose.bleed);

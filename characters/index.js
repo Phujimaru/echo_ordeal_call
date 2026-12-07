@@ -69,6 +69,7 @@ CHAR_HOOKS.master_summon = require("./_master_summon");
 // รายการตามลำดับ (ไม่ enumerable — CHAR_HOOKS ยังเป็นแผนที่ id → โมดูลล้วนๆ)
 // "แม่นยำ" จากออร่า (ฮุค auraAccurate(p)) — _universal_status.accurateActive ถามทุกแหล่ง
 for (const mod of CHARACTER_MODULES) if (typeof mod.auraAccurate === "function") Status.addAccurateSource((p) => mod.auraAccurate(p));
+Status.addAccurateSource((p) => require("../server/charms").aimActive(p)); // เครื่องรางเนตรเหยี่ยว: การกระทำแรกของเทิร์น
 Object.defineProperty(CHAR_HOOKS, "MODULES", { value: Object.freeze(CHARACTER_MODULES.slice()) });
 
 module.exports = CHAR_HOOKS;

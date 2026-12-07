@@ -5,7 +5,7 @@
 // export ก่อน require (ไฟล์ใน server/ require วนกัน)
 Object.assign(module.exports, {
   charmsOf, has, equip, rollOffer, noStack,
-  movBonus, evadeBonus, cardBonus, twinReady, useTwin, adjustDamage, onKill, onStrikeHit, onEndTurn, publicOf,
+  movBonus, evadeBonus, aimStart, aimActive, cardBonus, twinReady, useTwin, adjustDamage, onKill, onStrikeHit, onEndTurn, publicOf,
 });
 
 const match = require("./match");
@@ -26,6 +26,8 @@ const CHARMS = {
   charmMend: { name: "น้ำตานางไม้", price: 7, mend: 1 },
   // การ์ดใบแรกที่ใช้ในแต่ละเทิร์น (ตี/สกิล/ปัด) ไม่หาย แต่สีหาย (เข้าชุดสีไม่ได้ · ยังนับแต้ม/ปัดได้) · ใช้ใบนั้นอีกครั้ง = หาย (ผู้ใช้ 2026-12-07 · ราคา Claude ตั้ง)
   charmTwin: { name: "เงาสะท้อนไพ่", price: 9, twin: 1, noStack: true },
+  // แม่นยำ (บัฟ Universal) กับการกระทำแรก (ตีปกติ/สกิล) ในตาเดินของตัวเองแต่ละเทิร์น (ผู้ใช้ 2026-12-07 · ชื่อ/ราคา Claude ตั้ง)
+  charmAim: { name: "เนตรเหยี่ยว", price: 8, aim: 1, noStack: true },
 };
 const isCharm = (type) => Object.prototype.hasOwnProperty.call(CHARMS, type);
 function noStack(type) { return !!(CHARMS[type] && CHARMS[type].noStack); }
@@ -72,6 +74,18 @@ function rollOffer() {
 function movBonus(p) { return sum(p, "mov"); }
 // หลบหลีก % (phases/attack.js ownEvadeOf — ตีปกติและสกิล)
 function evadeBonus(p) { return sum(p, "evade"); }
+// เนตรเหยี่ยว: การกระทำแรก (ตีปกติ — action.strikeTarget / สกิล — skills.runSkill) ของเทิร์น ติดแม่นยำ
+//  aimStart เรียกตอนเริ่มการกระทำ (ก่อนทอยหลบ/ถามปัด · สกิลที่รันซ้ำหลังปัดไม่เรียกซ้ำ) — ครั้งแรกของเทิร์น = live · ครั้งถัดไป = ดับ
+//  aimActive = แหล่ง "แม่นยำ" (characters/index.js → _universal_status.accurateActive) · เฉพาะตาเดินของตัวเอง (ตีสวนตาคนอื่นไม่ติด)
+function aimStart(p) {
+  if (!p || !(sum(p, "aim") > 0)) return;
+  if (p.charmAimRound === match.roundNumber) { p.charmAimLive = false; return; }
+  p.charmAimRound = match.roundNumber;
+  p.charmAimLive = true;
+}
+function aimActive(p) {
+  return !!p && !!p.charmAimLive && p.charmAimRound === match.roundNumber && match.actorId === p.id && sum(p, "aim") > 0;
+}
 // เงาสะท้อนไพ่: ยังใช้สิทธิ์เทิร์นนี้ได้ไหม (เครื่องรางอยู่ที่ยูนิตที่ใช้การ์ดหรือผู้ถือมือ · นับต่อผู้ถือมือ)
 function twinReady(u, h) { return !!h && (sum(u, "twin") > 0 || sum(h, "twin") > 0) && h.twinRound !== match.roundNumber; }
 function useTwin(h) { if (h) h.twinRound = match.roundNumber; }

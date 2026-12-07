@@ -97,6 +97,21 @@ test('ธนู: 50% ตายทันที', () => {
   assert.equal(gio.reqOn(P.G), false);
 });
 
+test('ธนูพลาด + มีขนนกฟีนิกซ์ในกระเป๋า = รอดด้วยพลังชีวิต 1 ขนนกหาย (ผู้ใช้ 2026-12-07)', () => {
+  const P = setup([['G', 'giorno_giovanna', 4, 7], ['B', 'dummy', 8, 7], ['C', 'dummy', 8, 8]]);
+  engine.setActor('G');
+  P.G.inventory.push({ uid: 'phx1', type: 'phoenix' });
+  P.G.giorno.arrowWait = 1;
+  Math.random = () => 0.9;
+  gio.onActorReady(engine, P.G);
+  engine.clearPhaseTimer();
+  assert.deepEqual(calls.queue, ['gioFail']);
+  assert.equal(P.G.alive, true, 'ขนนกฟีนิกซ์กันตายจากธนูพลาด');
+  assert.equal(P.G.hp, 1);
+  assert.ok(!P.G.inventory.some((it) => it.type === 'phoenix'), 'ขนนกถูกใช้');
+  assert.ok(P.G.pos, 'ยังอยู่บนกระดาน');
+});
+
 test('ร่าง: พลังโจมตี +1 · คริ 70% · เดิน 6 · 0 แต้ม · สกิลติดตัว 2 ปิด · อยู่ 3 เทิร์น แล้วคูลดาวน์ธนู 5', () => {
   const P = setup([['G', 'giorno_giovanna', 4, 7], ['B', 'dummy', 8, 7]]);
   awaken(P.G);

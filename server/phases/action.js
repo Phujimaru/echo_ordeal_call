@@ -1341,6 +1341,7 @@ function strikeTarget(id, targetId) {
   Visibility.onHostileAct(p, "strike", target); // ตีจากในพุ่ม = โผล่จนจบเทิร์น · นักบินปริศนาปรากฏตัว
   // ฮุค interceptStrike(engine, p, target) → { after } = รับช่วงการตีนี้ (เฟรดดี้: มินิเกมประตู) — ฉากที่ฮุคคิวไว้ (skillBeat) เล่นก่อน
   //  after() คืน "strike" = ตีลงต่อโดยข้ามด่านหลบ (match.strikeSure) · ตัวเลข = วินาทีพักฉากก่อนจบตา
+  require("../charms").aimStart(p); // เนตรเหยี่ยว: ตีครั้งนี้ = การกระทำของเทิร์น (ก่อนทอยหลบ/ถามปัด)
   const icHook = CHAR_HOOKS[p.characterId];
   const ic = icHook && icHook.interceptStrike ? combat.withEffectSource(p, () => combat.runHook(icHook, "interceptStrike", engine, p, target)) : null;
   if (ic && typeof ic.after === "function") {
