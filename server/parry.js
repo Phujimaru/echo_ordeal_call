@@ -61,21 +61,34 @@ function canParry(target, attacker, value) {
 
 // ---------- ตีปกติ (phases/action.js strikeTarget → ก่อน attack.boardAttack) ----------
 //  คืน true = เปิดหน้าต่างถามแล้ว (การตีลงทีหลังใน resolve) · false = ตีต่อได้เลย
+//  ตีปกติที่โดนหลายคน (action.laneVictims — แนวยิงไจกะ · กรวย · กรอบ · รอบตัว) = ถามทุกเป้าในแนวพร้อมกัน (ผู้ใช้แจ้งบัค 2026-12-07)
 function askStrike(p, target, cont) {
   if (match.parryAsk) return false;
   const sc = match.strikeCard && match.strikeCard.id === p.id ? match.strikeCard : null;
   const card = attackCardOf(p, sc ? sc.index : null);
   const value = card ? card.value : 0;
-  const holder = canParry(target, p, value);
-  if (!holder) return false;
+  const lane = require("./phases/action").laneVictims(p, target);
+  const ids = [target.id, ...((lane && lane.ids) || [])];
   // ทอยหลบก่อน (ผู้ใช้ตัดสิน) — เก็บผลไว้ให้ strike ใช้ ไม่ทอยซ้ำ · หลบพ้น = ไม่ต้องเสียการ์ดปัด
   const attack = require("./phases/attack");
   const accurate = attack.accurateOf(p) || match.strikeSure === p.id;
-  const dres = attack.strikeDodgeRoll(p, target, "โจมตี", accurate);
-  match.parryDodge = { a: p.id, t: target.id, res: dres || null };
-  if (dres) return false;
-  match.strikeCard = null; // ทิ้งการ์ดของผู้ตีตอนตัดสินผล (ปัดสำเร็จ = ไม่ทิ้ง)
-  open({ kind: "strike", attackerId: p.id, card, value, sc, entries: [{ targetId: target.id, holderId: holder.id }], enemyIds: [target.id], cont });
+  const map = {};
+  const entries = [];
+  const enemyIds = [];
+  for (const id of ids) {
+    const t = match.players[id];
+    if (!t || !t.alive || t.id === p.id || combat.sameTeam(t, p) || enemyIds.includes(t.id)) continue;
+    enemyIds.push(t.id);
+    const holder = canParry(t, p, value);
+    if (!holder) continue;
+    const dres = attack.strikeDodgeRoll(p, t, "โจมตี", accurate);
+    map[t.id] = dres || null;
+    if (!dres) entries.push({ targetId: t.id, holderId: holder.id });
+  }
+  match.parryDodge = Object.keys(map).length ? { a: p.id, map } : null;
+  if (!entries.length) return false;
+  match.strikeCard = null; // ทิ้งการ์ดของผู้ตีตอนตัดสินผล (ปัดสำเร็จทุกเป้า = ไม่ทิ้ง)
+  open({ kind: "strike", attackerId: p.id, card, value, sc, entries, enemyIds, cont });
   return true;
 }
 
@@ -205,11 +218,13 @@ function resolve() {
 
 // ---------- ผลที่ท่อการโจมตีถาม ----------
 // ผลทอยหลบล่วงหน้าของตีปกติ: undefined = ไม่มี (ทอยเอง) · null = หลบไม่พ้น · object = ผลฉากหลบ — ใช้ได้ครั้งเดียว
+//  ตีหลายเป้า (แนวยิง) = ผลแยกต่อเป้า
 function takeDodge(attacker, target) {
   const d = match.parryDodge;
-  if (!d || d.a !== attacker.id || d.t !== target.id) return undefined;
-  match.parryDodge = null;
-  return d.res;
+  if (!d || d.a !== attacker.id || !d.map || !(target.id in d.map)) return undefined;
+  const v = d.map[target.id];
+  delete d.map[target.id];
+  return v;
 }
 // ผลทอยหลบล่วงหน้าของสกิล: undefined = ไม่มี · true/false — ใช้ได้ครั้งเดียวต่อเป้า
 function takeSkillDodge(attacker, target) {

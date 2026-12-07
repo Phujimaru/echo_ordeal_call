@@ -229,7 +229,7 @@ function pathTiles(a, b) {
 }
 
 // ---------- ยิงจากปุ่ม HUD ----------
-function hudFire(engine, p, tile, cardIndex) {
+function hudFire(engine, p, tile, cardIndex, parryDone) {
   if (!engine.canAct(p)) return false;
   const s = st(p);
   const k = loadedKey(p);
@@ -238,7 +238,17 @@ function hudFire(engine, p, tile, cardIndex) {
   if (b.hud === "tile" && (!tile || !hudTiles(engine, p).some((t) => t.x === tile.x && t.y === tile.y))) return false;
   if (b.card) {
     if (Deck().needsCardToStrike(p) && !((Deck().holderOf(p).cards || []).length)) return false;
-    Deck().discardForAttack(p, Number.isInteger(cardIndex) ? cardIndex : undefined, "attack");
+    // ปัดป้องด้วยแต้มการ์ด (server/parry.js · ผู้ใช้แจ้ง 2026-12-07 "หลายตัวยังไม่ได้เช็ค"): กระสุนที่ทิ้งการ์ด (Buster) = ศัตรูในวงถามปัดก่อนยิง
+    //  ปัดได้ = ไม่โดน (landBuster → skillStrike → skillDodge) · ทุกศัตรูในวงปัดได้ = ไม่ทิ้งการ์ด
+    if (!parryDone) {
+      const Parry = require("../server/parry");
+      Parry.reset();
+      const card = Parry.attackCardOf(p, Number.isInteger(cardIndex) ? cardIndex : null);
+      const center0 = b.hud === "tile" ? { x: tile.x, y: tile.y } : { ...p.pos };
+      const foes = unitsIn(engine, diamond(engine, center0, b.r), (t) => t.id !== p.id && !engine.sameTeam(p, t)).map((t) => t.id);
+      if (foes.length && Parry.askAction(p, foes, card, ` ${b.name}`, (res) => hudFire(engine, p, tile, cardIndex, res))) return true;
+    }
+    if (!(parryDone && parryDone.keepCard)) Deck().discardForAttack(p, Number.isInteger(cardIndex) ? cardIndex : undefined, "attack");
   }
   s.loaded = null;
   const keep = !!b.free;

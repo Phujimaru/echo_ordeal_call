@@ -207,6 +207,29 @@ test('state ฝั่ง client: parryAsk บอกแค่สีการ์�
   Parry.answer('B', 'B', null);
 });
 
+test('ตีปกติโดนหลายคน (แนวยิงไจกะ — action.laneVictims): ถามทุกเป้าในแนว · ปัดได้เฉพาะคนที่สละการ์ด · คนอื่นโดนตามเดิม (บัคผู้ใช้ 2026-12-07)', () => {
+  const { K, B, C } = setup([['K', 'chaika', 3, 7], ['B', 'dummy', 5, 7], ['C', 'dummy', 5, 8]]);
+  K.chaika = K.chaika || {};
+  K.chaika.loaded = { k: 'commander' };
+  K.cards = [c(2)];
+  B.cards = [c(9)];
+  C.cards = [c(8, 'blue')];
+  const lane = require('../server/phases/action').laneVictims(K, B);
+  assert.ok(lane && lane.ids.includes('C'), 'C อยู่ในแนวยิง');
+  engine.setActor('K');
+  const hpB = B.hp, hpC = C.hp;
+  assert.equal(engine.attackTarget('K', 'B', 0), true);
+  assert.ok(match.parryAsk);
+  assert.deepEqual(match.parryAsk.entries.map((e) => e.targetId).sort(), ['B', 'C'], 'ถามทั้งเป้าหลักและเป้าในแนว');
+  Parry.answer('C', 'C', 0); // C ปัด (8 > 2)
+  Parry.answer('B', 'B', null); // B รับดาเมจ
+  assert.equal(match.parryAsk, null);
+  assert.equal(C.hp, hpC, 'C ปัดได้ = ไม่โดน');
+  assert.deepEqual(C.cards, [], 'C เสียการ์ด');
+  assert.ok(B.hp < hpB, 'B ไม่ปัด = โดน');
+  assert.deepEqual(K.cards, [], 'ผู้ตีทิ้งการ์ด (ไม่ได้ปัดครบทุกเป้า)');
+});
+
 test('ท่าหมู่โดนหลายคน: ปัดได้เฉพาะคนที่สละการ์ด · คนที่ไม่ปัดโดนตามเดิม · ผู้ใช้ยังเสียการ์ด (ไม่ได้ปัดครบทุกเป้า) (ผู้ใช้ 2026-12-07)', () => {
   const { M, B, C } = setup([['M', 'midoriya_izuku', 3, 7], ['B', 'dummy', 4, 7], ['C', 'dummy', 5, 7]]);
   const tier = ['basic', 'secondary', 'ultimate'].find((t) => deck.isStrikeSkill(M, t));

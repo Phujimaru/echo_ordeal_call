@@ -548,7 +548,9 @@ function boardAttack(attacker, target, done) {
       const o = match.players[id];
       if (!o || !o.alive || !attacker.alive) continue;
       const r = strike(attacker, o);
-      card.extra.push({ targetId: o.id, targetName: o.name, dmg: r.dmg, dodge: !!r.dodge, kill: !!r.kill, crit: !!r.crit });
+      card.extra.push({ targetId: o.id, targetName: o.name, dmg: r.dmg, dodge: !!r.dodge, parry: !!r.parry, kill: !!r.kill, crit: !!r.crit });
+      // เป้ารองในแนวที่ปัดได้ (server/parry.js askStrike ถามทุกเป้าในแนว) — เอฟเฟกต์ปัดบนกระดานตอนปะทะ (เป้าหลักใช้ธง parry ในการ์ด)
+      if (r.parry && o.pos) require("../engine").engine.boardFxAtHit("parryFx", { x: o.pos.x, y: o.pos.y, size: action.sizeOf(o), color: lobby.colorOf(o) });
     }
     Visibility.onAreaHit(attacker, lane.ids); // คนล่องหนในแนวโดน = ปรากฏตัว
   }
