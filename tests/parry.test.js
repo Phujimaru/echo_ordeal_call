@@ -83,24 +83,36 @@ test('ตีปกติ: ไม่ปัด (กดรับดาเมจ / �
   assert.ok(s.B.hp < hp2);
 });
 
-test('ต้องแต้มมากกว่า: เท่ากันหรือน้อยกว่า = ไม่ถาม ตีลงเลย · ตอบด้วยใบที่ไม่สูงกว่าถูกปฏิเสธ', () => {
+test('เลือกได้ทุกใบ (ผู้ใช้ 2026-12-07): ถามแม้ไม่มีใบที่สูงกว่า · ใบเท่ากัน/ต่ำกว่า = ปัดพลาด เสียการ์ด + โดนตามเดิม · ผู้ตีทิ้งการ์ด', () => {
   const { A, B } = setup();
   A.cards = [c(6)];
   B.cards = [c(6, 'blue'), c(4)];
   engine.setActor('A');
   const hp = B.hp;
   engine.attackTarget('A', 'B', 0);
-  assert.equal(match.parryAsk, null, 'ไม่มีใบที่สูงกว่า = ไม่ถาม');
-  assert.ok(B.hp < hp);
+  assert.ok(match.parryAsk, 'ไม่มีใบที่สูงกว่าก็ยังถาม (ป้ายรอไม่บอกใบ้)');
+  assert.equal(Parry.answer('B', 'B', idxOf(B, 6)), true, 'ใบเท่ากันเลือกได้');
+  assert.equal(match.parryAsk, null);
+  assert.ok(B.hp < hp, 'แต้มเท่ากัน = ปัดพลาด โดนตามเดิม');
+  assert.deepEqual(B.cards, [c(4)], 'ปัดพลาดก็เสียการ์ดใบนั้น');
+  assert.deepEqual(A.cards, [], 'ผู้ตีทิ้งการ์ดตามปกติ');
   const s = setup();
   s.A.cards = [c(6)]; s.B.cards = [c(4), c(8)];
   engine.setActor('A');
+  const hp2 = s.B.hp;
   engine.attackTarget('A', 'B', 0);
-  assert.ok(match.parryAsk);
-  assert.equal(Parry.answer('B', 'B', idxOf(s.B, 4)), false, 'ใบ 4 ปัด 6 ไม่ได้');
-  assert.ok(match.parryAsk, 'ยังรออยู่');
-  Parry.answer('B', 'B', idxOf(s.B, 8));
-  assert.deepEqual(s.B.cards, [c(4)]);
+  Parry.answer('B', 'B', idxOf(s.B, 4));
+  assert.ok(s.B.hp < hp2, 'ใบ 4 ปัด 6 ไม่ได้');
+  assert.deepEqual(s.B.cards, [c(8)]);
+});
+
+test('ไม่ถือการ์ดธรรมดาเลย = ไม่ถาม', () => {
+  const { A, B } = setup();
+  A.cards = [c(3)];
+  B.cards = [];
+  engine.setActor('A');
+  engine.attackTarget('A', 'B', 0);
+  assert.equal(match.parryAsk, null);
 });
 
 test('ทอยหลบก่อน: หลบพ้น = ไม่ถามปัด ไม่เสียการ์ด', () => {
@@ -166,14 +178,14 @@ test('สกิลที่ทิ้งการ์ด: ไม่ปัด = โ
   assert.deepEqual(B.cards, [c(10, 'blue')]);
 });
 
-test('state ฝั่ง client: parryAsk บอกแต้ม/สีการ์ดผู้ตี + ช่องของผู้ถือการ์ด', () => {
+test('state ฝั่ง client: parryAsk บอกแค่สีการ์ดผู้ตี (ไม่บอกแต้ม — ผู้ใช้ 2026-12-07) + ช่องของผู้ถือการ์ด', () => {
   const { A, B } = setup();
   A.cards = [c(4, 'yellow')];
   B.cards = [c(9)];
   engine.setActor('A');
   engine.attackTarget('A', 'B', 0);
   const pub = Parry.publicAsk();
-  assert.equal(pub.value, 4);
+  assert.equal(pub.value, undefined, 'ไม่ส่งแต้ม');
   assert.equal(pub.color, 'yellow');
   assert.equal(pub.attackerId, 'A');
   assert.deepEqual(pub.entries, [{ targetId: 'B', holderId: 'B', done: false }]);

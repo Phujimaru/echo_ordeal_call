@@ -1,7 +1,9 @@
 // ระบบปัดป้องด้วยแต้มการ์ด (parry) — ระบบกลางทุกตัวละคร (ผู้ใช้สั่ง 2026-12-07)
 //  ศัตรูโจมตีด้วยการ์ดใบ X (ตีปกติ / สกิลที่ทิ้งการ์ด — characters/_strikeSkills.js) → เป้าเลือกการ์ดในมือที่แต้ม "มากกว่า" X มาปัด
 //   · ปัดสำเร็จ = ไม่โดนผลใดๆ ของการกระทำนั้น (ดาเมจ/ผลัก/สถานะ · ทุกฮิต) · ผู้ปัดเสียการ์ดใบนั้น · ผู้ตีไม่เสียการ์ด (กลับเข้ามือ)
-//   · จังหวะ: ทอยหลบก่อน (หลบพ้น = ไม่ถาม) → หน้าต่างถามผู้ถือการ์ดของเป้า PARRY_SECONDS วิ (หมดเวลา = ไม่ปัด) · ไม่มีใบที่สูงกว่า = ไม่ถาม
+//   · จังหวะ: ทอยหลบก่อน (หลบพ้น = ไม่ถาม) → หน้าต่างถามผู้ถือการ์ดของเป้า PARRY_SECONDS วิ (หมดเวลา = ไม่ปัด)
+//   · เลือกได้ทุกใบ + ไม่เห็นแต้มการ์ดผู้ตี (เห็นแค่สี) — ผู้ใช้ 2026-12-07 "เพิ่มความยาก": ใบที่ไม่สูงกว่า (เท่ากันก็ไม่ได้) = ปัดพลาด เสียการ์ดใบนั้น + โดนตามเดิม
+//     · ถามทุกครั้งที่เป้าถือการ์ดธรรมดา (ไม่ใช่เฉพาะตอนมีใบสูงกว่า — ป้ายรอไม่บอกใบ้ผู้ตี) · แต้มผู้ตีเปิดในบันทึกตอนตัดสินผล
 //   · แม่นยำเจาะหลบได้แต่ยังปัดได้ · สกิลวงกว้าง = ถามทุกเป้าพร้อมกัน ลงผลหลังตอบครบ/หมดเวลา
 //  เรื่องที่ Claude ตั้ง (ผู้ใช้ยังไม่ได้ตัดสิน): 5 วิ · หลายเป้า = ผู้ตีเก็บการ์ดเมื่อทุกเป้าศัตรูที่โดนปัดได้หมด · ยูนิตไม่ถือการ์ดตี = การ์ดใบไหนก็ปัดได้ (X = 0)
 //   · ยูนิตไม่ถือการ์ด (ยูนิตที่ถูกเรียก) ปัดไม่ได้ · หลุดอยู่ = ไม่ถาม · ตีสวนไม่ถูกปัด · ปัดแล้วยังตีสวนได้ตามเดิม
@@ -49,7 +51,7 @@ function canParry(target, attacker, value) {
   if (!h || !cardDeck.holdsCards(h) || h.connected === false) return null;
   // takeCard === false = เทสต์/ไม่มีคนกด (แบบเดียวกับ askTakeCard — startMatch ตั้ง true ให้ผู้เล่นจริงเสมอ)
   if (h.takeCard === false) return null;
-  return (h.cards || []).some((c) => c && !c.special && (c.value || 0) > value) ? h : null;
+  return (h.cards || []).some((c) => c && !c.special) ? h : null; // ใบไหนก็เลือกได้ (ผู้ใช้ 2026-12-07) — value ใช้ตอนตัดสินผล
 }
 
 // ---------- ตีปกติ (phases/action.js strikeTarget → ก่อน attack.boardAttack) ----------
@@ -135,7 +137,7 @@ function open(ask) {
   match.parryAsk = ask;
   match.gameState = "ATTACKING";
   const a = match.players[ask.attackerId];
-  match.lastLog.push(`⚔️ ${a ? a.name : "?"} โจมตีด้วยการ์ด ${ask.value || "-"} ${COLOR_NAME[ask.card && ask.card.color] || ""} — รอการปัดป้อง`);
+  match.lastLog.push(`⚔️ ${a ? a.name : "?"} โจมตีด้วยการ์ด${COLOR_NAME[ask.card && ask.card.color] || ""} — รอการปัดป้อง`); // ไม่บอกแต้ม (เปิดตอนตัดสินผล)
   timers.startPhaseTimer(PARRY_SECONDS, () => resolve());
   view.broadcastState();
 }
@@ -150,7 +152,7 @@ function answer(playerId, targetId, cardIndex) {
   else {
     const h = match.players[playerId];
     const c = h && (h.cards || [])[cardIndex];
-    if (!c || c.special || (c.value || 0) <= ask.value) return false;
+    if (!c || c.special) return false; // ใบต่ำกว่า/เท่ากันก็เลือกได้ = ปัดพลาด (resolve)
     if (ask.entries.some((e) => e !== entry && e.pick === c)) return false; // ใบเดียวกันปัดสองเป้าไม่ได้ (ระบบคู่)
     entry.pick = c;
   }
@@ -173,8 +175,14 @@ function resolve() {
     const t = match.players[e.targetId];
     if (!e.pick || !h || !t || !t.alive) continue;
     const idx = (h.cards || []).indexOf(e.pick);
-    if (idx < 0 || (e.pick.value || 0) <= ask.value) continue;
-    cardDeck.spendCard(t, h, idx); // เงาสะท้อนไพ่: ใบแรกของเทิร์นไม่หาย (สีหาย)
+    if (idx < 0) continue;
+    const ok = (e.pick.value || 0) > ask.value;
+    cardDeck.spendCard(t, h, idx); // เสียการ์ดทั้งปัดได้และปัดพลาด · เงาสะท้อนไพ่: ใบแรกของเทิร์นไม่หาย (สีหาย)
+    if (!ok) {
+      match.lastLog.push(`💥 ${t.name} ปัดพลาด! การ์ด ${e.pick.value} ไม่สูงกว่าการ์ด ${ask.value || "-"} ของ ${attacker ? attacker.name : "?"}`);
+      if (t.pos) view.emitVisible("skillFlash", { name: "ปัดพลาด!", img: null, by: t.name, color: lobby.colorOf(t) }, t);
+      continue;
+    }
     parried.push(t.id);
     match.lastLog.push(`🛡️ ${t.name} ปัดป้อง! ใช้การ์ด ${e.pick.value} ปัดการ์ด ${ask.value || "-"} ของ ${attacker ? attacker.name : "?"}`);
   }
@@ -246,7 +254,7 @@ function publicAsk() {
   const ask = match.parryAsk;
   if (!ask) return null;
   return {
-    kind: ask.kind, attackerId: ask.attackerId, value: ask.value, color: ask.card ? ask.card.color : null, until: ask.until,
+    kind: ask.kind, attackerId: ask.attackerId, color: ask.card ? ask.card.color : null, until: ask.until, // ไม่ส่งแต้มการ์ดผู้ตี (ผู้ใช้ 2026-12-07)
     entries: ask.entries.map((e) => ({ targetId: e.targetId, holderId: e.holderId, done: e.pick !== undefined })),
   };
 }

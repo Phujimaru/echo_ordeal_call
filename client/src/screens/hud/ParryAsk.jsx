@@ -1,5 +1,6 @@
 // หน้าต่างปัดป้องด้วยแต้มการ์ด (server/parry.js · ผู้ใช้สั่ง 2026-12-07)
-//  ซ้าย = การ์ดที่ศัตรูใช้โจมตี · ขวา = มือเรา (ใบที่แต้มมากกว่า = กดปัดได้ · ที่เหลือจาง) · รับดาเมจ (N / Esc) · หมดเวลา = ไม่ปัด
+//  บน = การ์ดที่ศัตรูใช้โจมตี (เห็นแค่สี แต้มเป็น "?" — ผู้ใช้ 2026-12-07) · ล่าง = มือเรา (เลือกได้ทุกใบ · ไม่สูงกว่า = ปัดพลาด เสียการ์ด)
+//  รับดาเมจ (N / Esc) · หมดเวลา = ไม่ปัด
 //  ParryWait = คนอื่นเห็นว่ากำลังรอใครปัด (ป้ายเล็กกลางบน)
 import { useEffect, useState } from "react";
 import "./parryAsk.css";
@@ -22,8 +23,7 @@ function useLeft(until) {
 export function ParryAsk({ ask, attacker, target, isSelf = true, cards = [], onAnswer }) {
   const left = useLeft(ask.until);
   const [sent, setSent] = useState(false);
-  const value = Number(ask.value) || 0;
-  const can = (c) => c && !c.special && (Number(c.value) || 0) > value;
+  const can = (c) => c && !c.special; // ใบไหนก็เลือกได้ — server ตัดสินว่าสูงกว่าไหม
   const answer = (idx) => { if (sent) return; setSent(true); onAnswer && onAnswer(idx); };
   // ปุ่มลัด: N / Esc = รับดาเมจ · 1–9 = ใบที่ปัดได้ตามลำดับ
   useEffect(() => {
@@ -55,7 +55,7 @@ export function ParryAsk({ ask, attacker, target, isSelf = true, cards = [], onA
       </div>
       <div className="pra-body">
         <div className="pra-atk">
-          <span className="pra-card big" style={{ "--fill": FILL[ask.color] || "#10213f", "--ink": INK[ask.color] || "#fff" }}><b>{value || "–"}</b></span>
+          <span className="pra-card big" style={{ "--fill": FILL[ask.color] || "#10213f", "--ink": INK[ask.color] || "#fff" }}><b>?</b></span>
           <span className="pra-atk-face">{aImg ? <img src={aImg} alt="" draggable={false} /> : null}</span>
           <small>{attacker ? attacker.name : ""}</small>
         </div>
