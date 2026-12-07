@@ -1,63 +1,65 @@
-/* หน้าต่างปัดป้องด้วยแต้มการ์ด (ParryAsk.jsx · 2026-12-07) — ภาษาเดียวกับแผงตัวเรา P5: แผ่นเฉียง ขอบหมึก เงาทึบเยื้อง การ์ดขอบขาว */
+/* หน้าต่างปัดป้องด้วยแต้มการ์ด (ParryAsk.jsx) — ออกแบบใหม่ 2026-12-07 (ผู้ใช้: ไม่เอากล่อง · ไม่เอาหัวลูกศร)
+   ไม่มีแผ่นรอง: จอมืดลงรอบนอก (โฟกัส) · หัว = ตัวเอียงใหญ่ + โล่หกเหลี่ยม + วินาทีหกเหลี่ยม · การ์ดผู้ตีเอียง เงาแดง รูปผู้ตีหกเหลี่ยมมุมการ์ด
+   รอยฟันแดงเฉียงคั่น · พัดมือเรา: ใบที่ปัดได้ยกขึ้น ขอบ/เงาสีที่นั่ง (--me) · ใบอื่นจมลงจาง · รับดาเมจ = แถบเฉียงหมึก */
 .pra {
-  --ink: #10213f; --sky: var(--me, #3ec5ff); --red: #ff4d66; --slab: #fbfdff; --line: #e6eef7; --txt: #10213f; --sub: #1d8fd8;
-  position: fixed; left: 50%; top: 46%; z-index: 60; translate: -50% -50%; min-width: 460px; padding: 18px 26px 22px 24px;
-  font-family: Kanit, "Chakra Petch", sans-serif; color: var(--txt);
-  filter: drop-shadow(8px 8px 0 var(--red)) drop-shadow(0 16px 26px rgba(6,14,32,.35));
-  animation: praIn .26s cubic-bezier(.2,1.3,.4,1) both;
+  --ink: #10213f; --sky: var(--me, #3ec5ff); --red: #ff4d66;
+  position: fixed; left: 50%; top: 46%; z-index: 60; translate: -50% -50%; display: grid; justify-items: center; gap: 14px;
+  font-family: Kanit, "Chakra Petch", sans-serif; color: #fff;
 }
-@keyframes praIn { from { opacity: 0; transform: rotate(-6deg) scale(.86); } }
-.pra::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--ink);
-  clip-path: polygon(2% 4%, 100% 0, 98% 100%, 0 96%); }
-.pra::after { content: ""; position: absolute; inset: 5px; z-index: -1;
-  background: repeating-linear-gradient(-60deg, transparent 0 10px, var(--line) 10px 11px), var(--slab);
-  clip-path: polygon(2% 4%, 100% 0, 98% 100%, 0 96%); }
 .pra[data-sent="true"] { opacity: .6; pointer-events: none; }
+.pra > *:not(.pra-dim) { position: relative; z-index: 1; }
+.pra-dim { position: fixed; inset: -100vh -100vw; z-index: 0; pointer-events: none;
+  background: radial-gradient(ellipse 46vw 34vh at 50% 46%, rgba(16,33,63,.42), rgba(16,33,63,.72)); animation: praFade .2s ease both; }
+@keyframes praFade { from { opacity: 0; } }
 
-/* หัว: ป้ายหัวลูกศรหมึก "ปัดป้อง" + โล่ · ชื่อเป้า (ระบบคู่) · วินาที */
-.pra-head { display: flex; align-items: center; gap: 12px; margin: -4px 0 14px -8px; }
-.pra-title { display: inline-flex; align-items: center; gap: 8px; padding: 5px 34px 7px 16px; background: var(--ink); color: #fff;
-  clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 50%, calc(100% - 20px) 100%, 0 100%, 9px 50%); transform: rotate(-4deg); }
-.pra-title b { font: 800 22px/1.2 Kanit, sans-serif; }
-.pra-title i { width: 20px; height: 22px; display: grid; }
-.pra-title svg path { fill: var(--sky); stroke: #fff; stroke-width: 2; }
-.pra-for { padding: 2px 10px; background: var(--sky); color: var(--me-ink, var(--ink)); font: 700 14px/1.4 Kanit, sans-serif; transform: skewX(-12deg); }
-.pra-sec { margin-left: auto; width: 42px; height: 46px; display: grid; place-items: center; background: var(--ink); color: #fff;
+/* หัว */
+.pra-head { display: flex; align-items: center; gap: 12px; transform: rotate(-4deg); animation: praIn .26s cubic-bezier(.2,1.3,.4,1) both; }
+@keyframes praIn { from { opacity: 0; transform: rotate(-4deg) translateY(-12px) scale(.9); } }
+.pra-shield { width: 44px; height: 50px; display: grid; place-items: center; background: #fff; clip-path: polygon(50% 0, 100% 24%, 100% 76%, 50% 100%, 0 76%, 0 24%); }
+.pra-shield svg { width: 24px; height: 26px; }
+.pra-shield svg path { fill: var(--sky); stroke: var(--ink); stroke-width: 2; }
+.pra-title { font: italic 900 44px/1 Kanit, sans-serif; color: #fff; text-shadow: 4px 4px 0 var(--red), 0 0 1px var(--ink); letter-spacing: .02em; }
+.pra-for { padding: 3px 12px; background: var(--sky); color: var(--me-ink, var(--ink)); font: 700 15px/1.3 Kanit, sans-serif; transform: skewX(-12deg); }
+.pra-sec { width: 46px; height: 52px; display: grid; place-items: center; color: var(--ink); background: #fff; clip-path: polygon(50% 0, 100% 24%, 100% 76%, 50% 100%, 0 76%, 0 24%); }
+.pra-sec b { font: italic 800 24px/1 "Chakra Petch", sans-serif; }
+.pra[data-urgent="true"] .pra-sec { background: var(--red); color: #fff; animation: praPulse .5s ease-in-out infinite alternate; }
+@keyframes praPulse { to { scale: 1.12; } }
+
+/* ตัว */
+.pra-body { display: flex; align-items: center; gap: 26px; }
+.pra-atk { position: relative; display: grid; justify-items: center; gap: 10px; animation: praAtk .34s cubic-bezier(.2,1.3,.4,1) both; }
+@keyframes praAtk { from { opacity: 0; transform: translateX(-40px) rotate(-14deg); } }
+.pra-atk small { max-width: 120px; font: 700 15px/1.2 Kanit, sans-serif; color: #fff; text-shadow: 0 2px 4px rgba(6,14,32,.8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pra-atk-face { position: absolute; left: -22px; top: -18px; width: 46px; height: 52px; background: #fff; clip-path: polygon(50% 0, 100% 24%, 100% 76%, 50% 100%, 0 76%, 0 24%); }
+.pra-atk-face img { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); object-fit: cover; object-position: 50% 18%; background: #24406e;
   clip-path: polygon(50% 0, 100% 24%, 100% 76%, 50% 100%, 0 76%, 0 24%); }
-.pra-sec b { font: italic 700 22px/1 "Chakra Petch", sans-serif; }
-.pra[data-urgent="true"] .pra-sec { background: var(--red); animation: praPulse .5s ease-in-out infinite alternate; }
-@keyframes praPulse { to { scale: 1.1; } }
-
-/* ตัว: การ์ดผู้ตี | เส้นฟันเฉียง | มือเรา */
-.pra-body { display: flex; align-items: center; gap: 18px; }
-.pra-atk { display: grid; justify-items: center; gap: 6px; }
-.pra-atk small { max-width: 96px; font: 600 13px/1.2 Kanit, sans-serif; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pra-vs { width: 6px; height: 92px; background: var(--red); transform: skewX(-18deg); box-shadow: 3px 3px 0 var(--ink); }
-.pra-hand { display: flex; align-items: flex-end; gap: 10px; }
-.pra-card { position: relative; width: 56px; height: 80px; padding: 0; display: grid; place-items: center; border: 3px solid #fff; cursor: pointer;
-  background: var(--fill); color: var(--ink); box-shadow: 4px 4px 0 var(--ink); transform: skewX(-4deg);
+/* รอยฟัน */
+.pra-slash { position: relative; width: 40px; height: 140px; }
+.pra-slash i { position: absolute; left: 50%; top: 0; width: 7px; height: 100%; background: var(--red); transform: skewX(-24deg); box-shadow: 3px 3px 0 var(--ink); animation: praSlash .3s .1s cubic-bezier(.2,1.3,.4,1) both; }
+.pra-slash i:last-child { left: calc(50% + 12px); width: 3px; background: #fff; animation-delay: .16s; }
+@keyframes praSlash { from { transform: skewX(-24deg) scaleY(0); } }
+/* การ์ด */
+.pra-hand { display: flex; align-items: flex-end; gap: 6px; padding-top: 24px; }
+.pra-card { position: relative; width: 60px; height: 86px; padding: 0; display: grid; place-items: center; border: 3px solid #fff; cursor: pointer;
+  background: var(--fill); color: var(--ink); box-shadow: 4px 4px 0 var(--ink); transform: translateY(var(--y)) rotate(var(--r));
   animation: praCard .3s cubic-bezier(.2,1.4,.4,1) both; animation-delay: var(--d, 0ms);
   transition: transform .14s cubic-bezier(.2,1.3,.4,1), box-shadow .14s, opacity .2s; }
-@keyframes praCard { from { opacity: 0; transform: translateY(14px) skewX(-4deg); } }
-.pra-card b { font: italic 900 38px/1 "Chakra Petch", sans-serif; color: var(--ink); }
-.pra-card.big { width: 72px; height: 102px; cursor: default; box-shadow: 5px 5px 0 var(--red); transform: rotate(-6deg) skewX(-4deg); }
-.pra-card.big b { font-size: 50px; }
-.pra-card[data-ok="true"]:not(:disabled):hover { transform: translateY(-10px) skewX(-4deg); box-shadow: 6px 8px 0 var(--sky); }
-.pra-card[data-ok="true"] { box-shadow: 4px 4px 0 var(--ink), 0 0 0 3px var(--sky); }
-.pra-card[data-ok="false"] { opacity: .32; filter: grayscale(.6); cursor: not-allowed; }
-.pra-card .hk { position: absolute; right: -8px; top: -10px; }
-
-/* รับดาเมจ: ปุ่มหมึกเฉียงมุมขวาล่าง */
-.pra-no { position: absolute; right: 18px; bottom: -18px; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px 0 16px; border: 0; cursor: pointer;
-  background: var(--ink); color: #fff; transform: skewX(-12deg); box-shadow: 3px 3px 0 var(--sky); transition: transform .14s; }
-.pra-no > * { transform: skewX(12deg); }
-.pra-no b { font: 700 15px/1 Kanit, sans-serif; }
-.pra-no .hk { position: static; margin-left: 2px; }
-.pra-no:hover { transform: skewX(-12deg) translateY(-2px); }
-/* แถบเวลา */
-.pra-bar { position: absolute; left: 22px; right: 24px; bottom: 9px; height: 4px; background: rgba(16,33,63,.12); overflow: hidden; }
-.pra-bar i { display: block; height: 100%; background: var(--red); transform-origin: left; animation: praBar linear both; }
-@keyframes praBar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@keyframes praCard { from { opacity: 0; transform: translateY(30px) rotate(0); } }
+.pra-card b { font: italic 900 40px/1 "Chakra Petch", sans-serif; color: var(--ink); }
+.pra-card.big { width: 86px; height: 122px; cursor: default; box-shadow: 7px 7px 0 var(--red); transform: rotate(-8deg); animation: none; }
+.pra-card.big b { font-size: 60px; }
+/* ปัดได้: ยกขึ้น ขอบสีที่นั่ง · ชี้ = ยกสูงขึ้น */
+.pra-card[data-ok="true"] { transform: translateY(calc(var(--y) - 22px)) rotate(var(--r)); box-shadow: 4px 4px 0 var(--ink), 0 0 0 4px var(--sky); }
+.pra-card[data-ok="true"]:not(:disabled):hover { transform: translateY(calc(var(--y) - 34px)) rotate(0deg) scale(1.06); box-shadow: 6px 8px 0 var(--ink), 0 0 0 4px var(--sky); z-index: 2; }
+.pra-card[data-ok="false"] { opacity: .35; filter: grayscale(.7); cursor: not-allowed; transform: translateY(calc(var(--y) + 8px)) rotate(var(--r)) scale(.92); }
+.pra-card .hk { position: absolute; right: -9px; top: -11px; }
+/* รับดาเมจ: แถบเฉียงหมึก (ไม่ใช่หัวลูกศร) */
+.pra-no { justify-self: end; margin-right: 10px; display: inline-flex; align-items: center; gap: 10px; height: 40px; padding: 0 18px; border: 0; cursor: pointer;
+  background: var(--ink); color: #fff; transform: rotate(-4deg) skewX(-14deg); box-shadow: 4px 4px 0 var(--sky); transition: transform .14s; animation: praIn .3s .1s both; }
+.pra-no > * { transform: skewX(14deg); }
+.pra-no b { font: 700 17px/1 Kanit, sans-serif; }
+.pra-no .hk { position: static; }
+.pra-no:hover { transform: rotate(-4deg) skewX(-14deg) translateY(-2px); }
 
 /* คนอื่น: ป้ายรอ กลางบน (ParryWait · ออกแบบใหม่ 2026-12-07) — รูปเป้าในหกเหลี่ยมขอบขาว เงาแดงเยื้อง + ป้ายหัวลูกศรหมึก ชื่อ / กำลังเลือกการ์ด + การ์ดเล็กสลับ */
 .prw { position: fixed; left: 50%; top: 84px; z-index: 40; translate: -50% 0; display: flex; align-items: center; font-family: Kanit, sans-serif;
@@ -67,8 +69,8 @@
 .prw-face::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #fff; clip-path: polygon(50% 0, 100% 24%, 100% 76%, 50% 100%, 0 76%, 0 24%); }
 .prw-face img { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); object-fit: cover; object-position: 50% 18%; background: #24406e;
   clip-path: polygon(50% 0, 100% 24%, 100% 76%, 50% 100%, 0 76%, 0 24%); }
-.prw-tag { margin-left: -14px; padding: 7px 40px 8px 26px; display: grid; gap: 1px; background: #10213f; color: #fff; transform: rotate(-4deg);
-  clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 50%, calc(100% - 20px) 100%, 0 100%, 8px 50%); }
+.prw-tag { margin-left: -14px; padding: 7px 30px 8px 28px; display: grid; gap: 1px; background: #10213f; color: #fff; transform: rotate(-4deg);
+  clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%); } /* แถบเฉียง (ไม่ใช่หัวลูกศร — ผู้ใช้ 2026-12-07) */
 .prw-tag b { font: 800 19px/1.15 Kanit, sans-serif; white-space: nowrap; }
 .prw-sub { display: flex; align-items: center; gap: 8px; font: 500 14px/1.2 Kanit, sans-serif; color: #8fd0f0; white-space: nowrap; }
 /* การ์ดเล็ก 3 ใบสลับไปมา = กำลังเลือก */
@@ -88,10 +90,5 @@
 :root[data-ui="dark"] .prw-sub { color: #1d8fd8; }
 :root[data-ui="dark"] .prw-face { filter: drop-shadow(4px 4px 0 var(--me, #3ec5ff)); }
 
-/* โหมดมืด */
-:root[data-ui="dark"] .pra { --slab: #13284a; --line: #16294d; --txt: #fff; --sub: #8fd0f0; }
-:root[data-ui="dark"] .pra::before { background: #fff; }
-:root[data-ui="dark"] .pra-title, :root[data-ui="dark"] .pra-sec:not([data-x]) { background: #fff; color: var(--ink); }
-:root[data-ui="dark"] .pra[data-urgent="true"] .pra-sec { background: var(--red); color: #fff; }
+/* โหมดมืด: จอมืดอยู่แล้ว — ตัวขาวเหมือนเดิม · รับดาเมจ = แถบขาว */
 :root[data-ui="dark"] .pra-no { background: #fff; color: var(--ink); }
-:root[data-ui="dark"] .pra-bar { background: rgba(255,255,255,.14); }

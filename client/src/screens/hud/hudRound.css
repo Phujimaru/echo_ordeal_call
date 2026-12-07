@@ -64,26 +64,49 @@
 /* ---------- คอลัมน์คำสั่ง ---------- */
 :root[data-hud] .hc .hc-col { gap: 10px; width: 260px; }
 
-/* โจมตี: แคปซูลไล่ฟ้า→ม่วง · ตราวงกลมขาว · ไม่มีเป้า = แคปซูลขาวจาง */
-:root[data-hud] .hc .atkb { height: 80px; padding: 0 22px 0 10px; border-radius: 999px; transform: none; filter: none; color: #fff;
-  background: var(--hr-grad); box-shadow: 0 18px 30px -16px #5a62c8; transition: transform .2s cubic-bezier(.3,1.4,.5,1), box-shadow .2s; }
-:root[data-hud] .hc .atkb:hover:not(:disabled) { transform: translateY(-3px); filter: none; box-shadow: 0 22px 34px -16px #5a62c8; }
-:root[data-hud] .hc .atkb-bg, :root[data-hud] .hc .atkb-slash, :root[data-hud] .hc .atkb-chev { display: none; }
-:root[data-hud] .hc .atkb-emb { width: 60px; height: 60px; margin: 0; }
-:root[data-hud] .hc .atkb-hex { clip-path: none; border-radius: 50%; background: #fff; animation: none; }
-:root[data-hud] .hc .atkb-hex::after { display: none; }
-:root[data-hud] .hc .atkb-ico { width: 40px; height: 40px; }
-:root[data-hud] .hc .atkb-blade { fill: #fff; stroke: #1c3f6e; }
-:root[data-hud] .hc .atkb-guard { stroke: #7b4bb6; }
-:root[data-hud] .hc .atkb-grip { stroke: #1c3f6e; }
-:root[data-hud] .hc .atkb > b { color: #fff; font: 700 30px/1 "Chakra Petch", Kanit, sans-serif; font-style: normal; transform: none; }
-:root[data-hud] .hc .atkb-count { right: -4px; bottom: -2px; border-radius: 999px; background: #fff; color: #3d6fb0; box-shadow: 0 0 0 2px #7b9fe0; font-style: normal; }
-:root[data-hud] .hc .atkb .hk { background: rgba(255,255,255,.22); color: #fff; }
-:root[data-hud] .hc .atkb[data-off="true"] { background: var(--hr-bg); color: var(--hr-mute); box-shadow: var(--hr-shadow); }
-:root[data-hud] .hc .atkb[data-off="true"] > b { color: var(--hr-mute); opacity: .7; }
-:root[data-hud] .hc .atkb[data-off="true"] .atkb-hex { background: var(--hr-soft); filter: none; }
-:root[data-hud] .hc .atkb[data-off="true"] .atkb-ico { filter: grayscale(1) opacity(.5); }
-:root[data-hud] .hc .atkb[data-off="true"] .hk { background: var(--hr-soft); color: var(--hr-mute); }
+/* โจมตี (ออกแบบใหม่ 2026-12-07 — ผู้ใช้: เปลี่ยนสีตามที่นั่ง · ไม่เอาหัวลูกศร): แถบเฉียงสีที่นั่ง (--p5-sky = --me) ตัวอักษร --me-ink · ตราหกเหลี่ยมขอบขาว ไส้หมึก ดาบไขว้ ทับหัวป้าย
+   เงาทึบหมึกเยื้อง (มืด = ขาว) · เลขเป้าในระยะ = หกเหลี่ยมหมึกเล็กมุมตรา · ไม่มีเป้า = ป้ายเทาจาง */
+:root[data-hud] .hc .atkb { height: 84px; padding: 0 0 0 46px; border-radius: 0; background: none; box-shadow: none; color: var(--p5-sky-ink, #fff);
+  filter: drop-shadow(6px 6px 0 #10213f); transform: rotate(-4deg); transition: transform .16s cubic-bezier(.2,1.3,.4,1), filter .16s; }
+:root[data-hud] .hc .atkb-bg { display: block; position: absolute; inset: 10px 0 10px 40px; overflow: visible; border-radius: 0; box-shadow: none;
+  background: linear-gradient(100deg, color-mix(in srgb, var(--p5-sky, #3ec5ff) 78%, #10213f), var(--p5-sky, #3ec5ff) 60%);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 22px) 100%, 0 100%); } /* แถบเฉียงตัดปลายแบบรอยดาบ (ผู้ใช้: ไม่เอาหัวลูกศร ใช้บ่อยแล้ว) */
+:root[data-hud] .hc .atkb-bg::before { content: ""; display: block; position: absolute; inset: 0; border: 0; clip-path: none;
+  background: repeating-linear-gradient(-60deg, rgba(255,255,255,.14) 0 2px, transparent 2px 14px); }
+:root[data-hud] .hc .atkb-bg::after, :root[data-hud] .hc .atkb-slash, :root[data-hud] .hc .atkb-chev { display: none; }
+:root[data-hud] .hc .atkb:hover:not(:disabled) { transform: rotate(-4deg) translateX(-6px); filter: drop-shadow(9px 8px 0 #10213f); }
+:root[data-hud] .hc .atkb:active:not(:disabled) { transform: rotate(-4deg) translateX(-2px) translateY(1px); filter: drop-shadow(3px 3px 0 #10213f); }
+/* ตรา: หกเหลี่ยมขอบขาว ไส้หมึก (::after) */
+:root[data-hud] .hc .atkb-emb { position: absolute; left: 0; top: 50%; width: 76px; height: 86px; margin: -43px 0 0; z-index: 2; }
+:root[data-hud] .hc .atkb-hex { clip-path: polygon(50% 0, 100% 24%, 100% 76%, 50% 100%, 0 76%, 0 24%); border-radius: 0; background: #fff; animation: none; filter: none; }
+:root[data-hud] .hc .atkb-hex::after { content: ""; display: block; position: absolute; inset: 5px; background: #10213f;
+  clip-path: polygon(50% 0, 100% 24%, 100% 76%, 50% 100%, 0 76%, 0 24%); }
+:root[data-hud] .hc .atkb-ico { position: relative; z-index: 1; width: 46px; height: 46px; }
+:root[data-hud] .hc .atkb-blade { fill: #fff; stroke: #10213f; }
+:root[data-hud] .hc .atkb-guard { stroke: var(--p5-sky, #3ec5ff); }
+:root[data-hud] .hc .atkb-grip { stroke: #fff; }
+:root[data-hud] .hc .atkb-bottle { position: relative; z-index: 1; }
+:root[data-hud] .hc .atkb > b { position: relative; z-index: 1; margin-left: 46px; padding-right: 44px; color: var(--p5-sky-ink, #fff);
+  font: italic 800 32px/1 "Chakra Petch", Kanit, sans-serif; transform: none; letter-spacing: .01em; }
+/* เลขเป้าในระยะ: หกเหลี่ยมหมึกเล็กมุมขวาล่างของตรา */
+:root[data-hud] .hc .atkb-count { right: -8px; bottom: -4px; width: 28px; height: 31px; min-width: 0; padding: 0; display: grid; place-items: center; z-index: 3;
+  border-radius: 0; background: var(--p5-sky, #3ec5ff); color: var(--p5-sky-ink, #fff); box-shadow: none; font: italic 800 16px/1 "Chakra Petch", sans-serif;
+  clip-path: polygon(50% 0, 100% 24%, 100% 76%, 50% 100%, 0 76%, 0 24%); }
+:root[data-hud] .hc .atkb .hk { position: absolute; right: 30px; top: 4px; z-index: 2; background: rgba(16,33,63,.35); color: #fff; }
+/* ไม่มีเป้า: ป้ายเทาจาง ตราจาง */
+:root[data-hud] .hc .atkb[data-off="true"] { filter: drop-shadow(5px 5px 0 rgba(16,33,63,.35)); color: #5b7aa6; }
+:root[data-hud] .hc .atkb[data-off="true"] .atkb-bg { background: #d5e0ec; }
+:root[data-hud] .hc .atkb[data-off="true"] > b { color: #7d93b3; opacity: 1; }
+:root[data-hud] .hc .atkb[data-off="true"] .atkb-hex { background: #e6eef7; }
+:root[data-hud] .hc .atkb[data-off="true"] .atkb-hex::after { background: #8aa2c4; }
+:root[data-hud] .hc .atkb[data-off="true"] .atkb-ico { filter: none; opacity: .7; }
+:root[data-hud] .hc .atkb[data-off="true"] .atkb-guard { stroke: #e6eef7; }
+:root[data-hud] .hc .atkb[data-off="true"] .hk { background: rgba(16,33,63,.15); color: #5b7aa6; }
+:root[data-hud][data-ui="dark"] .hc .atkb { filter: drop-shadow(6px 6px 0 #fff); }
+:root[data-hud][data-ui="dark"] .hc .atkb:hover:not(:disabled) { filter: drop-shadow(9px 8px 0 #fff); }
+:root[data-hud][data-ui="dark"] .hc .atkb[data-off="true"] { filter: drop-shadow(5px 5px 0 rgba(255,255,255,.25)); }
+:root[data-hud][data-ui="dark"] .hc .atkb[data-off="true"] .atkb-bg { background: #24406e; }
+:root[data-hud][data-ui="dark"] .hc .atkb[data-off="true"] > b { color: #6f8bb4; }
 
 /* กระเป๋า: แคปซูลขาว · ตราวงกลมฟ้าอ่อน · ช่องเป็นจุดกลม */
 :root[data-hud] .hc .bb { height: 70px; padding: 0 20px 0 8px; border-radius: 999px; transform: none; filter: none; background: var(--hr-bg); box-shadow: var(--hr-shadow); color: var(--hr-ink);

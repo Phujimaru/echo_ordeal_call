@@ -22,7 +22,6 @@ function useLeft(until) {
 export function ParryAsk({ ask, attacker, target, isSelf = true, cards = [], onAnswer }) {
   const left = useLeft(ask.until);
   const [sent, setSent] = useState(false);
-  const [ms] = useState(() => Math.max(0, ask.until - Date.now()));
   const value = Number(ask.value) || 0;
   const can = (c) => c && !c.special && (Number(c.value) || 0) > value;
   const answer = (idx) => { if (sent) return; setSent(true); onAnswer && onAnswer(idx); };
@@ -42,26 +41,33 @@ export function ParryAsk({ ask, attacker, target, isSelf = true, cards = [], onA
     return () => window.removeEventListener("keydown", onKey);
   });
   let hot = 0;
+  const n = cards.length, mid = (n - 1) / 2;
+  const aImg = attacker ? attacker.img || (attacker.character && attacker.character.img) : null;
+  // ออกแบบใหม่ 2026-12-07 (ผู้ใช้: ไม่เอากล่อง ไม่เอาหัวลูกศร): จอมืดลงรอบนอก · การ์ดผู้ตี (รูปผู้ตีมุมการ์ด) | รอยฟันแดง | พัดมือเรา (ใบที่ปัดได้ยกขึ้น เรืองสีที่นั่ง)
   return (
     <div className="pra" role="dialog" aria-label="ปัดป้อง" data-sent={sent ? "true" : "false"} data-urgent={left <= 2 ? "true" : "false"}>
+      <span className="pra-dim" aria-hidden="true" />
       <div className="pra-head">
-        <span className="pra-title"><i aria-hidden="true">{SHIELD}</i><b>ปัดป้อง</b></span>
+        <span className="pra-shield" aria-hidden="true">{SHIELD}</span>
+        <b className="pra-title">ปัดป้อง</b>
         {!isSelf && target && <span className="pra-for">{target.name}</span>}
         <span className="pra-sec" aria-label={`${left} วินาที`}><b>{left}</b></span>
       </div>
       <div className="pra-body">
         <div className="pra-atk">
           <span className="pra-card big" style={{ "--fill": FILL[ask.color] || "#10213f", "--ink": INK[ask.color] || "#fff" }}><b>{value || "–"}</b></span>
+          <span className="pra-atk-face">{aImg ? <img src={aImg} alt="" draggable={false} /> : null}</span>
           <small>{attacker ? attacker.name : ""}</small>
         </div>
-        <span className="pra-vs" aria-hidden="true" />
+        <span className="pra-slash" aria-hidden="true"><i /><i /></span>
         <div className="pra-hand">
           {cards.map((c, i) => {
             const ok = can(c) && !sent;
             const key = ok ? ++hot : null;
+            const off = i - mid;
             return (
               <button key={i} type="button" className="pra-card" disabled={!ok} data-ok={can(c) ? "true" : "false"}
-                style={{ "--fill": c.special ? "#10213f" : FILL[c.color] || "#fff", "--ink": c.special ? "#ffc531" : INK[c.color] || "#10213f", "--d": `${i * 40}ms` }}
+                style={{ "--fill": c.special ? "#10213f" : FILL[c.color] || "#fff", "--ink": c.special ? "#ffc531" : INK[c.color] || "#10213f", "--d": `${i * 40}ms`, "--r": `${off * 6}deg`, "--y": `${Math.abs(off) * 6}px` }}
                 aria-label={`ปัดด้วย ${c.value}`} onClick={() => answer(i)}>
                 <b>{c.special ? ({ king: "K", queen: "Q", joker: "J" }[c.special] || "?") : c.value}</b>
                 {key && key <= 9 && <kbd className="hk" aria-hidden="true">{key}</kbd>}
@@ -71,7 +77,6 @@ export function ParryAsk({ ask, attacker, target, isSelf = true, cards = [], onA
         </div>
       </div>
       <button type="button" className="pra-no" disabled={sent} onClick={() => answer(null)}><b>รับดาเมจ</b><kbd className="hk" aria-hidden="true">N</kbd></button>
-      <span className="pra-bar" aria-hidden="true"><i style={{ animationDuration: `${ms}ms` }} /></span>
     </div>
   );
 }
