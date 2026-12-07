@@ -311,7 +311,9 @@ function playerPublic(r, o) {
   }
   const bust = false; // ไพ่แตกทันทีตอนเกิน 21 — มือที่ค้างเกินไม่มีแล้ว
   const sets = clone(CARD_SETS[r.id] || { red: 0, yellow: 0, b21: 0 });
-  const myCards = clone(r.cards);
+  // ?mycards=N = ตัดมือเราเหลือ N ใบ (เช็คพัดการ์ดบนแผงตอนการ์ดน้อย · 2026-12-07)
+  const nCut = typeof location !== "undefined" ? new URLSearchParams(location.search).get("mycards") : null;
+  const myCards = clone(mine && nCut != null ? r.cards.slice(0, Number(nCut)) : r.cards);
   for (const color of ["red", "yellow"]) {
     if (!mine || !(sets[color] > 0)) continue;
     let k = 0;

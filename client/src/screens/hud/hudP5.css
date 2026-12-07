@@ -225,8 +225,8 @@
 :root[data-hud="p5"] .p5 .hand-pop .hd-set:hover:not(:disabled), :root[data-hud="p5"] .p5 .hand-pop .hd-take:hover:not(:disabled) { transform: skewX(-12deg) translateY(-2px); }
 :root[data-hud="p5"] .p5 .hand-pop .hd-strip-div { width: 3px; height: 20px; background: var(--p5-ink); transform: skewX(-12deg); opacity: .5; }
 /* ไพ่ติดขอบบนแผงเสมอ (ผู้ใช้ 2026-12-04 "ดันการ์ดลงมาให้ติดกับแผงการ์ด") · แถบปุ่มใช้การ์ดกางขึ้นด้านบนไพ่ (เดิมอยู่ใต้ไพ่ทับป้ายชื่อ) */
-:root[data-hud="p5"] .p5 .p5-hand-live, :root[data-hud="p5"] .p5 .p5-hand-live[data-open="false"] { top: -8px; }
-:root[data-hud="p5"] .p5 .hand-pop { left: 210px; top: -26px; transform: translateY(8px); transform-origin: left bottom; }
+:root[data-hud="p5"] .p5 .p5-hand-live, :root[data-hud="p5"] .p5 .p5-hand-live[data-open="false"] { top: 10px; } /* ลดอีก 18px (ผู้ใช้ 2026-12-07 "การ์ดลอยๆ") — ก้นไพ่ซ้อนขอบแผง/ป้ายชื่อ */
+:root[data-hud="p5"] .p5 .hand-pop { left: 210px; top: -22px; transform: translateY(8px); transform-origin: left bottom; }
 :root[data-hud="p5"] .p5 .hand-pop[data-open="true"] { transform: none; }
 
 /* ---------- HUD เฉพาะตัวละคร ไม่ให้ทับ HUD P5 (ตรวจ 2026-12-03) ----------
