@@ -29,7 +29,6 @@
 .pra-body { display: flex; align-items: center; gap: 26px; }
 .pra-atk { position: relative; display: grid; justify-items: center; gap: 10px; animation: praAtk .34s cubic-bezier(.2,1.3,.4,1) both; }
 @keyframes praAtk { from { opacity: 0; transform: translateX(-40px) rotate(-14deg); } }
-.pra-atk small { max-width: 120px; font: 700 15px/1.2 Kanit, sans-serif; color: #fff; text-shadow: 0 2px 4px rgba(6,14,32,.8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pra-atk-face { position: absolute; left: -22px; top: -18px; width: 46px; height: 52px; background: #fff; clip-path: polygon(50% 0, 100% 24%, 100% 76%, 50% 100%, 0 76%, 0 24%); }
 .pra-atk-face img { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); object-fit: cover; object-position: 50% 18%; background: #24406e;
   clip-path: polygon(50% 0, 100% 24%, 100% 76%, 50% 100%, 0 76%, 0 24%); }

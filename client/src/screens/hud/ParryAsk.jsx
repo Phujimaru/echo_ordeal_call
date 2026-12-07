@@ -57,7 +57,6 @@ export function ParryAsk({ ask, attacker, target, isSelf = true, cards = [], onA
         <div className="pra-atk">
           <span className="pra-card big" style={{ "--fill": FILL[ask.color] || "#10213f", "--ink": INK[ask.color] || "#fff" }}><b>{value || "–"}</b></span>
           <span className="pra-atk-face">{aImg ? <img src={aImg} alt="" draggable={false} /> : null}</span>
-          <small>{attacker ? attacker.name : ""}</small>
         </div>
         <span className="pra-slash" aria-hidden="true"><i /><i /></span>
         <div className="pra-hand">
