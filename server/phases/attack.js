@@ -116,6 +116,7 @@ function computeAttackBase(engine, attacker, target) {
 //  ทอยเฉพาะตอนเป้ายืนบนช่องที่หลบได้ (ช่องอื่นไม่แตะ Math.random) · ผู้เรียกเช็ค "แม่นยำ" เอง
 function terrainCoverDodge(target) {
   if (!target || !target.pos || action.sizeOf(target) > 1) return null; // ตัวใหญ่หลบในพุ่มไม่ได้
+  if (require("../flora").hostileUnder(target)) return null; // พุ่มของเซลินไม่ให้หลบหลีกกับศัตรูของเธอ (ผู้ใช้ 2026-12-08)
   const cover = Board.terrainEvade(action.boardMap(), target.pos.x, target.pos.y);
   return cover && Math.random() * 100 < cover.pct ? cover : null;
 }
@@ -145,7 +146,7 @@ function estimateHitOn(attacker, target) {
     if (combat.firstHook("dodgeSure", engine, target)) return 0; // หลบได้แน่นอน (โจรุโน่: จงกำเนิดใหม่) — ไม่ใช้ผล
     const pct = (v) => Math.min(100, Math.max(0, Number(v) || 0));
     const evadePct = (target.statuses.evade || 0) > 0 ? pct(statusAmtOf(target, "evade") || 100) : 0;
-    const cover = target.pos && action.sizeOf(target) <= 1 ? Board.terrainEvade(action.boardMap(), target.pos.x, target.pos.y) : null;
+    const cover = target.pos && action.sizeOf(target) <= 1 && !require("../flora").hostileUnder(target) ? Board.terrainEvade(action.boardMap(), target.pos.x, target.pos.y) : null;
     const coverPct = cover ? pct(cover.pct) : 0;
     const missPct = pct(Journey.attackMissPct(engine));
     const ownPct = pct(ownEvadeOf(target));

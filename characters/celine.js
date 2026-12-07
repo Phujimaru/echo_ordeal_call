@@ -15,7 +15,7 @@
 //  ความแข็งกร้าว (รอง · 0 แต้ม · ไม่จำกัด · ไม่กินโควตา · ไม่ล็อกการเดิน): เลือกอาวุธที่ถือ (เริ่มเกม ดาบเล็ก)
 //    ดาบ (ประชิด): ดาบเล็ก หลบหลีกเฉพาะตัว 5% + ตี/รอแล้วเดินต่อได้อีกรอบ (canto — ทำได้แค่เดิน/รอ) · ดาบมังกรแดง คริ 50% ·
 //      ดาบใหญ่ พลังโจมตี +1 + ผลัก 1 ช่อง · ตีแล้วกลับเป็นดาบเล็ก + ดาบใหญ่คูลดาวน์ 5 (ผู้ใช้สั่ง 2026-10-24 · ตีที่ปลดเป็นดาบเล็กไม่ได้เดินต่อ)
-//    สื่อเวทย์ (ระยะ 1–3): ไฟ ลุกไหม้ 1 · ลม ผลัก 2 ช่อง ชนสิ่งกีดขวาง/ขอบ/คน = เสียหายเพิ่ม 1 · ไฟฟ้า ช็อต 2 เทิร์น
+//    สื่อเวทย์ (ระยะ 1–3): ไฟ ลุกไหม้ 1 · น้ำ ธาตุน้ำ (แทนลม 2026-12-08) · ไฟฟ้า ช็อต 2 เทิร์น
 //  สวนดอกไม้ของฉัน (ท่าไม้ตาย · 6 · กินโควตา · ใช้แล้วยังเดินได้): บัฟราชาดอกไม้ 5 เทิร์น (statuses.celineKing · บัฟ 2026-10-21 — เดิม 3)
 //    — เดินตามช่องดอกไม้ไม่เสียก้าว (Board opts.flowerWalk) · อัตราคริ +50% · คริของตีปกติ/ฟื้นฟู ×3 · ต้นเทิร์นแต้มสกิล +1
 //    · กดเทิร์น N → กดได้อีก N+8 (คูลดาวน์ 3 นับหลังบัฟหมด)
@@ -89,12 +89,13 @@ const WEAPONS = {
   great: { name: "ดาบใหญ่", cls: "sword", atk: 1, push: 1, cd: GREAT_CD,
     desc: `ประชิด · พลังโจมตี +1 · ผลักเป้า 1 ช่อง · ตีแล้วกลับเป็นดาบเล็ก (คูลดาวน์ ${GREAT_CD} เทิร์น)` },
   fire: { name: "เวทย์ไฟ", cls: "magic", burn: 1, desc: "ระยะ 3 · ลุกไหม้ 1" },
-  wind: { name: "เวทย์ลม", cls: "magic", push: 2, collide: 1, desc: "ระยะ 3 · ผลักเป้า 2 ช่อง · ชนสิ่งกีดขวางเสียหายเพิ่ม 1" },
+  // เวทย์น้ำ (ผู้ใช้ 2026-12-08 แทนเวทย์ลม): ธาตุน้ำ 💧 — ศัตรูบนพุ่มดอกไม้ของเซลิน (คราบพืช) = เบ่งบาน
+  water: { name: "เวทย์น้ำ", cls: "magic", desc: "ระยะ 3 · ธาตุน้ำ 💧 (ศัตรูบนพุ่มดอกไม้ = เบ่งบาน)" },
   thunder: { name: "เวทย์ไฟฟ้า", cls: "magic", shock: 2, desc: "ระยะ 3 · ช็อต 2 เทิร์น" },
 };
 const WEAPON_KEYS = Object.keys(WEAPONS);
 const RANGE = { sword: [1, 1], magic: [1, 3] };
-const STYLE = { dagger: "celineDagger", dragon: "celineDragon", great: "celineGreat", fire: "celineFire", wind: "celineWind", thunder: "celineThunder" };
+const STYLE = { dagger: "celineDagger", dragon: "celineDragon", great: "celineGreat", fire: "celineFire", water: "celineWater", thunder: "celineThunder" };
 
 const MOV_AREA = "mov";
 // คฑาแห่งการรังสรรค์ "ที่ไหนก็ได้บนแผนที่": ระยะต้องเกินระยะไกลสุดของทุกแผนที่ (นับแบบ Manhattan) — 14×14 = 26 · Nautilus 20×16 = 34 · Eos 32×32 = 62
@@ -341,8 +342,8 @@ module.exports = {
   },
 
   // ---------- ตีปกติ ----------
-  // ธาตุ (server/element.js · GRID_PLAN §8.7.1): เวทย์ไฟ 🔥 · เวทย์ลม 🌪️ · เวทย์ไฟฟ้า ⚡ · ดาบทุกเล่มปกติ (ผู้ใช้ตอบ)
-  attackElement(engine, p) { return isCeline(p) ? ({ fire: "fire", wind: "wind", thunder: "bolt" })[st(p).weapon] || null : null; },
+  // ธาตุ (server/element.js · GRID_PLAN §8.7.1): เวทย์ไฟ 🔥 · เวทย์น้ำ 💧 (แทนเวทย์ลม 2026-12-08) · เวทย์ไฟฟ้า ⚡ · ดาบทุกเล่มปกติ (ผู้ใช้ตอบ)
+  attackElement(engine, p) { return isCeline(p) ? ({ fire: "fire", water: "water", thunder: "bolt" })[st(p).weapon] || null : null; },
   range(p) { return isCeline(p) ? RANGE[weaponOf(p).cls] : null; },
   critPct(p) { return isCeline(p) ? ownCrit(eng(), p) : 0; },
   critMult(p) { return kingOn(p) ? 3 : 2; },
@@ -505,6 +506,11 @@ module.exports = {
       engine.sfx("celine_ult");
       engine.notifyTransform(p, CUT.ult);
       engine.log(`👑 ${p.name} สวนดอกไม้ของฉัน — ราชาดอกไม้ ${ULT_TURNS} เทิร์น`);
+      // ทุ่งดอกไม้เป็นสนามรบ (ผู้ใช้ 2026-12-08): ศัตรูบนพุ่มดอกไม้ของเซลิน (มีคราบพืชอยู่แล้ว) มีเมล็ดพืชงอกข้างตัวคนละ 1
+      const El = require("../server/element");
+      const foes = Object.values(engine.players).filter((u) => u.alive && u.pos && u.id !== p.id && !require("../server/combat").sameTeam(p, u) && Flora.hostileUnder(u));
+      for (const u of foes) { const sp = El.seedSpots(u, 1)[0]; El.addSeed(u, p, sp || null); }
+      if (foes.length) engine.log(`🌱 ทุ่งดอกไม้เบ่งบาน — เมล็ดพืชงอกข้าง ${foes.map((u) => u.name).join(", ")}`);
       return "";
     }
     return "";

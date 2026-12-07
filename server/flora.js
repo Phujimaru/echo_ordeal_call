@@ -6,7 +6,7 @@
 //   ช่องพิเศษของแผนที่ (ลาวา/หนามพิษ ฯลฯ) ถูกพุ่มบังไว้จนพุ่มหาย (Ice.overlayOf — พุ่มทับเป็นชั้นสุดท้ายของ special)
 //  เปลี่ยนภูมิภาค = หายหมด (placeOnBoard ตั้ง match.board ใหม่) · เลขรุ่นแผนที่ใช้ match.board.iceVer ร่วมกับชั้นน้ำแข็ง
 // ============================================================
-Object.assign(module.exports, { at, has, canBloom, lay, undo, clear, tick, overlay, publicInfo });
+Object.assign(module.exports, { at, has, canBloom, lay, undo, clear, tick, overlay, publicInfo, hostileUnder });
 
 const Board = require("./board");
 const match = require("./match");
@@ -16,6 +16,19 @@ const parseKey = (k) => { const [x, y] = k.split(",").map(Number); return { x, y
 const bumpVer = () => { match.board.iceVer = (match.board.iceVer || 0) + 1; };
 
 function at(x, y) { return (match.board && match.board.flora && match.board.flora[K(x, y)]) || null; }
+// p ยืนบนพุ่มของศัตรู (เจ้าของพุ่มไม่ใช่ตัวเอง/ทีมเดียวกัน) → true — ผู้ใช้ 2026-12-08:
+//  ศัตรูบนพุ่มของเซลิน = มีคราบพืชตลอดที่ยืนอยู่ (server/element.js floraAura) · ไม่ได้ซ่อนตัว/หลบหลีกจากพุ่ม (visibility.inBush · attack cover)
+function hostileUnder(p) {
+  if (!p || !p.alive || !p.pos || !match.board || !match.board.flora) return false;
+  const size = (p.boardSize | 0) > 1 ? p.boardSize | 0 : 1;
+  const sameTeam = require("./combat").sameTeam;
+  return Board.footprint(p.pos.x, p.pos.y, size).some((c) => {
+    const f = at(c.x, c.y);
+    if (!f || !f.owner || f.owner === p.id) return false;
+    const o = match.players[f.owner];
+    return !o || !sameTeam(o, p);
+  });
+}
 function has(b) { return !!(b && b.flora && Object.keys(b.flora).length); }
 // ปลูกพุ่มที่ช่องนี้ได้ไหม: ในกระดาน · ไม่ใช่สิ่งกีดขวาง (รวมหนาม/กำแพง) · ไม่ใช่ร้านค้า (มีคนยืนได้)
 function canBloom(map, x, y) {

@@ -325,7 +325,8 @@ const FILES = {
   celine_atk_dragon: "/characters/celine/sfx/celine_atk_dragon.mp3",     // ตีปกติ: ดาบมังกรแดง
   celine_atk_great: "/characters/celine/sfx/celine_atk_great.mp3",       // ตีปกติ: ดาบใหญ่ (กระแทก + คอร์ด)
   celine_atk_fire: "/characters/celine/sfx/celine_atk_fire.mp3",         // ตีปกติ: เวทย์ไฟ
-  celine_atk_wind: "/characters/celine/sfx/celine_atk_wind.mp3",         // ตีปกติ: เวทย์ลม
+  celine_atk_wind: "/characters/celine/sfx/celine_atk_wind.mp3",         // ตีปกติ: เวทย์ลม (เลิกใช้ — แทนด้วยเวทย์น้ำ 2026-12-08)
+  celine_atk_water: "/characters/celine/sfx/celine_atk_water.m4a",       // ตีปกติ: เวทย์น้ำ (Mixkit 863 Fairy water spell — ผู้ใช้สั่งโหลด 2026-12-08)
   celine_atk_thunder: "/characters/celine/sfx/celine_atk_thunder.mp3",   // ตีปกติ: เวทย์ไฟฟ้า
   celine_crit: "/characters/celine/sfx/celine_crit.mp3",                 // คริติคอล (ประกายซ้อนเสียงตี)
   celine_heal: "/characters/celine/sfx/celine_heal.mp3",                 // คฑาแห่งการเยียวยา

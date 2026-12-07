@@ -49,6 +49,7 @@ function inBush(p) {
   if (engine.sizeOf(p) > 1) return false; // ตัวใหญ่ (Echo ขยายร่าง) ซ่อนในพุ่มไม่ได้
   const hook = hookOf(p);
   if (hook && hook.bushExposed && hook.bushExposed(p)) return false; // ซ่อนในพุ่มไม่ได้เลย (เซลิน)
+  if (require("./flora").hostileUnder(p)) return false; // พุ่มของเซลินไม่ซ่อนศัตรูของเธอ (ผู้ใช้ 2026-12-08)
   // แผนที่รวมชั้น (พุ่มดอกไม้ของเซลิน = พุ่ม · น้ำแข็ง/พื้นเปียกที่ทับดอกไม้ = ไม่ใช่พุ่มแล้ว)
   return Board.bushPatchOf(engine.boardMap(), p.pos.x, p.pos.y) !== null;
 }

@@ -24,10 +24,10 @@
 // ============================================================
 // export ฟังก์ชันก่อน require (hoist) · ค่าคงที่ export ท้ายไฟล์
 Object.assign(module.exports, {
-  current, withElement, withChainBlock, capture, auraOf, terrainAura, terrainAt, clearAura, afterHit, apply, react, windBurst, tickFrost, pub,
+  current, withElement, withChainBlock, capture, auraOf, floraAura, terrainAura, terrainAt, clearAura, afterHit, apply, react, windBurst, tickFrost, pub,
   attackElementOf, skillElementOf, lastReaction, takeReaction,
   tickFields, resetFields, fieldsPub, typeOf, typeBlocks, typeAdjust, withReaction,
-  withRing, reactShift, auraTurnsFor, seedsPub, tickSeeds, addSeed, seedTileHit,
+  withRing, reactShift, auraTurnsFor, seedsPub, tickSeeds, addSeed, seedTileHit, seedSpots,
 });
 
 const CHAR_HOOKS = require("../characters/index");
@@ -180,7 +180,7 @@ function apply(t, el, source, opts = {}) {
     if (!CLASSIC.has(have)) { fx("elemTouch", { id: t.id, el }); return null; } // ลม + แสง/มืด = ไม่เกิดปฏิกิริยา
     return windBurst([t], source);
   }
-  if (el === "rock" && auraOf(t) === "plant") { fx("elemTouch", { id: t.id, el }); return null; } // หิน + พืช = ไม่ตกผลึก (แบบ Genshin)
+  if (el === "rock" && (auraOf(t) || floraAura(t)) === "plant") { fx("elemTouch", { id: t.id, el }); return null; } // หิน + พืช = ไม่ตกผลึก (แบบ Genshin)
   if (el === "rock") { // ตกผลึกก่อนเกิดปฏิกิริยาเสมอ (ไม่ติดคราบหิน · ไม่มีคราบ = ไม่มีผล)
     const have = auraOf(t);
     if (!have || opts.noSwirl) { if (!opts.noSwirl) fx("elemTouch", { id: t.id, el }); return null; }
@@ -190,7 +190,7 @@ function apply(t, el, source, opts = {}) {
   // ธาตุพืช: ไฟ/สายฟ้าลงข้างเมล็ดพืช = เบ่งบานเพลิง/สะพรั่ง · เป้าที่เร่งปฏิกิริยาอยู่โดนสายฟ้า/พืช = ทวีกระแส/แผ่ขยาย (ไม่ติดคราบ)
   if (el === "fire" || el === "bolt") seedHit(t, el, source);
   if ((el === "bolt" || el === "plant") && quickened(t)) return catalyze(t, el, source);
-  const have = auraOf(t);
+  const have = auraOf(t) || floraAura(t);
   const r = have ? REACTIONS[pairKey(have, el)] : null;
   if (!have || !r || (have === el && el !== "light") || locked(t, r)) {
     setAura(t, el);
@@ -464,7 +464,9 @@ function tickFrost(e, p) {
 }
 
 // ---------- ส่งให้ client ----------
-function pub(p) { return auraOf(p); }
+function pub(p) { return auraOf(p) || floraAura(p); }
+// ยืนบนพุ่มดอกไม้ของศัตรู (เซลิน) = มีคราบพืชตลอดที่ยืนอยู่ (ผู้ใช้ 2026-12-08) — ใช้เมื่อไม่มีคราบจริง · ปฏิกิริยาไม่ลบพุ่ม (เผาไหม้ไหม้พุ่มเอง)
+function floraAura(p) { return p && p.statuses && require("./flora").hostileUnder(p) ? "plant" : null; }
 function fx(event, payload) {
   try { engine().boardFx(event, payload); } catch (_) { /* เทสต์ไม่มีห้อง */ }
 }

@@ -38,11 +38,12 @@ const PINK = "245,154,184", PINK_D = "222,96,146", ORANGE = "243,154,75";
 const CRIMSON = "214,38,62", CRIMSON_D = "96,10,28", EMBER = "255,196,96";
 const ICE = "214,244,255", ICE_M = "150,208,242", ICE_D = "86,152,214", FROST_PINK = "255,214,232";
 const BOLT = "255,236,140";
+const WATER = "84,162,240", AQUA = "176,228,255";
 const FLOWER_COLS = [PINK, GOLD, CREAM, ORANGE];
 
 // ---------- จังหวะ ----------
-export const CELINE_MS = { celineDagger: 760, celineDragon: 1050, celineGreat: 1350, celineFire: 1150, celineWind: 1150, celineThunder: 1050 };
-export const CELINE_HIT_P = { celineDagger: 0.32, celineDragon: 0.45, celineGreat: 0.5, celineFire: 0.5, celineWind: 0.5, celineThunder: 0.45 };
+export const CELINE_MS = { celineDagger: 760, celineDragon: 1050, celineGreat: 1350, celineFire: 1150, celineWind: 1150, celineWater: 1150, celineThunder: 1050 };
+export const CELINE_HIT_P = { celineDagger: 0.32, celineDragon: 0.45, celineGreat: 0.5, celineFire: 0.5, celineWind: 0.5, celineWater: 0.5, celineThunder: 0.45 };
 export const CELINE_STEP_MS = 120; // พุ่มงอกใต้เท้า: เท่าจังหวะเดิน 1 ช่องของ BoardCanvas
 const SPROUT_MS = 420;
 export const CELINE_SWAP = { rise: 260, fly: 620, land: 300 };
@@ -59,10 +60,10 @@ export const CELINE_EVENT_SFX = {
   heal: "celine_heal", wall: "celine_wall", wallBreak: "celine_wall_break", swap: "celine_swap", bloom: "celine_bloom", trail: "celine_trail",
   ult: "celine_ult", tea: "celine_tea", burn: "celine_fire_hit", shock: "celine_thunder_hit", gust: "celine_wind_hit", collide: "celine_collide",
 };
-export const CELINE_WEAPONS = ["dagger", "dragon", "great", "fire", "wind", "thunder"];
+export const CELINE_WEAPONS = ["dagger", "dragon", "great", "fire", "water", "thunder"];
 export const CELINE_SWORD = { dagger: true, dragon: true, great: true };
 // สีประจำอาวุธ [หลัก, รอง]
-const WCOL = { dagger: [PINK, WHITE], dragon: [CRIMSON, GOLD], great: [GOLD, CREAM], fire: [ORANGE, PINK], wind: [LEAF, WHITE], thunder: [BOLT, GOLD] };
+const WCOL = { dagger: [PINK, WHITE], dragon: [CRIMSON, GOLD], great: [GOLD, CREAM], fire: [ORANGE, PINK], wind: [LEAF, WHITE], water: [WATER, AQUA], thunder: [BOLT, GOLD] };
 
 // ---------- คณิต ----------
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
@@ -575,6 +576,73 @@ function fireFx(g, e, now, lowQ) {
     g.globalCompositeOperation = "source-over";
     const pg = P(WB[0], WB[1], 0.01);
     flower(g, pg[0], pg[1], pg[2] * 0.42, 0.4, 6, "150,60,30", "90,30,10", 0.32 * (1 - age), 0.55, null);
+  }
+  g.restore();
+}
+// เวทย์น้ำ (2026-12-08 แทนเวทย์ลม): วงเวทใต้เท้า → ลูกน้ำใสหมุนลอยโค้งพร้อมหยดน้ำเป็นหาง → แตกเป็นมงกุฎน้ำ + หยดกระเซ็น + ระลอกบนพื้น
+function waterFx(g, e, now, lowQ) {
+  const t = styleT(e, now);
+  if (t <= 0 || t >= 1) return;
+  const { A, B, WA, WB, n0 } = ends(e), HIT = CELINE_HIT_P.celineWater, s = B.s, [hx, hy] = B.top, CAST = 0.15;
+  const rot = (REDUCED ? 0 : now / 300) + e.t0 * 0.001;
+  g.save();
+  if (t < HIT + 0.1) {
+    const k = t < CAST ? t / CAST : clamp01(1 - (t - CAST) / (HIT + 0.1 - CAST));
+    vineSigil(g, WA[0], WA[1], 0.02, 0.5 * n0, rot, k, lowQ);
+    g.globalCompositeOperation = "lighter";
+    glow(g, A.top[0], A.top[1], A.s * 0.5, WATER, 0.6 * k);
+  }
+  const u = clamp01((t - CAST) / (HIT - CAST));
+  const at = (q) => { const w = arcPoint(WA, WB, 0.85, 0.65, 0.7, easeIn2(q) * 0.4 + q * 0.6); return P(w[0], w[1], w[2]); };
+  if (t >= CAST && t < HIT) {
+    g.globalCompositeOperation = "lighter";
+    const TR = lowQ ? 6 : 12;
+    for (let k = TR; k >= 1; k--) {
+      const q = u - k * 0.04;
+      if (q <= 0) continue;
+      const p = at(q), f = 1 - k / (TR + 1);
+      g.fillStyle = rgba(k % 2 ? AQUA : WATER, 0.8 * f);
+      g.beginPath(); g.arc(p[0], p[1] + Math.sin(k * 1.7 + now / 70) * s * 0.03, s * 0.05 * f + 1, 0, TAU); g.fill();
+    }
+    const p = at(u);
+    glow(g, p[0], p[1], s * 0.9, WATER, 0.55);
+    g.globalCompositeOperation = "source-over";
+    const R = s * 0.2, wob = REDUCED ? 0 : Math.sin(now / 60) * 0.12;
+    const gr = g.createRadialGradient(p[0] - R * 0.35, p[1] - R * 0.4, R * 0.1, p[0], p[1], R * 1.1);
+    gr.addColorStop(0, "rgba(255,255,255,.95)"); gr.addColorStop(0.35, rgba(AQUA, 0.9)); gr.addColorStop(1, rgba(WATER, 0.85));
+    g.fillStyle = gr; g.beginPath(); g.ellipse(p[0], p[1], R * (1 + wob), R * (1 - wob), rot, 0, TAU); g.fill();
+    g.strokeStyle = rgba(WHITE, 0.8); g.lineWidth = Math.max(1, R * 0.12); g.stroke();
+    flower(g, p[0], p[1], R * 0.6, rot * 2, 5, AQUA, WHITE, 0.6, 1, null);
+  }
+  if (t >= HIT) {
+    const age = clamp01((t - HIT) / (1 - HIT)), q = easeOut3(clamp01(age * 1.6)), k = clamp01(1 - (age - 0.25) / 0.75);
+    g.globalCompositeOperation = "lighter";
+    glow(g, hx, hy, s * (0.9 + age * 0.7), WATER, 0.7 * (1 - age));
+    glow(g, hx, hy, s * 0.4, WHITE, 0.9 * clamp01(1 - age * 4));
+    g.globalCompositeOperation = "source-over";
+    // มงกุฎน้ำ: แท่งน้ำพุ่งขึ้นรอบวงแล้วยุบ
+    const NC = lowQ ? 8 : 14;
+    for (let i = 0; i < NC; i++) {
+      const a = i * TAU / NC + 0.2, rr = s * (0.25 + 0.35 * q), h = s * 0.55 * Math.sin(Math.min(1, age * 1.3) * Math.PI) * (0.7 + 0.3 * hash01(i));
+      const bx = hx + Math.cos(a) * rr, by = hy + Math.sin(a) * rr * 0.45;
+      g.strokeStyle = rgba(i % 2 ? AQUA : WATER, 0.85 * k); g.lineWidth = Math.max(1.5, s * 0.05); g.lineCap = "round";
+      g.beginPath(); g.moveTo(bx, by); g.lineTo(bx + Math.cos(a) * s * 0.06, by - h); g.stroke();
+      g.fillStyle = rgba(WHITE, 0.9 * k); g.beginPath(); g.arc(bx + Math.cos(a) * s * 0.06, by - h, Math.max(1.5, s * 0.03), 0, TAU); g.fill();
+    }
+    // หยดกระเซ็นตกลงมา
+    const ND = lowQ ? 6 : 14;
+    for (let i = 0; i < ND; i++) {
+      const a = hash01(i + 3) * TAU, sp = s * (0.3 + 0.7 * hash01(i * 5)) * age, up = s * (0.9 * age - 1.4 * age * age) * (0.6 + hash01(i * 7));
+      g.fillStyle = rgba(i % 3 ? AQUA : WHITE, 0.9 * (1 - age));
+      g.beginPath(); g.arc(hx + Math.cos(a) * sp, hy + Math.sin(a) * sp * 0.5 - up, Math.max(1.2, s * 0.03 * (1 - age)), 0, TAU); g.fill();
+    }
+    // ระลอกบนพื้น
+    for (let r = 0; r < 2; r++) {
+      const w = clamp01(age * 1.2 - r * 0.25);
+      if (w <= 0 || w >= 1) continue;
+      gEllipse(g, WB[0], WB[1], 0.25 + 0.9 * w, 0.02, 40);
+      g.strokeStyle = rgba(r ? AQUA : WATER, 0.8 * (1 - w)); g.lineWidth = Math.max(1, 4 * (1 - w)); g.stroke();
+    }
   }
   g.restore();
 }
@@ -1311,6 +1379,7 @@ export function celineFx(g, e, now, lowQ, view) {
     else if (e.kind === "celineGreat") greatFx(g, e, now, lowQ);
     else if (e.kind === "celineFire") fireFx(g, e, now, lowQ);
     else if (e.kind === "celineWind") windFx(g, e, now, lowQ);
+    else if (e.kind === "celineWater") waterFx(g, e, now, lowQ);
     else if (e.kind === "celineThunder") thunderFx(g, e, now, lowQ);
     return;
   }

@@ -138,6 +138,10 @@ function forecastFor(viewer) {
 // ============================================================
 // สถานะที่ผู้เล่นคนอื่นเห็นได้ระหว่างช่วงจั่วการ์ด (patch 1.7.1): โชว์ให้ดูของกันและกันได้
 //  ยกเว้นท่าไม้ตายหลังเปิดไพ่ที่เพิ่งกดรอไว้ในเทิร์นนี้ — เปิดเผยเมื่อทำงานแล้วเท่านั้น (กันสปอยล์)
+function withFloraAura(p, st) {
+  if (!st || require("./element").auraOf(p) || !require("./flora").hostileUnder(p)) return st;
+  return { ...st, elPlant: 1 };
+}
 function publicStatuses(p) {
   const out = {};
   for (const [k, v] of Object.entries(p.statuses || {})) {
@@ -369,7 +373,8 @@ function buildStateInner(viewerId) {
         connected: p.connected !== false,
         rematch: !!p.rematch,             // หน้าจบเกม: กด "อีกรอบ" แล้ว (lobby.rematchVote)
         alive: p.alive,
-        statuses: show ? { ...p.statuses } : publicStatuses(p),
+        // ยืนบนพุ่มดอกไม้ของศัตรู (เซลิน) = คราบพืช 🌿 ตลอดที่ยืน (server/element.js floraAura — ไม่มีในสถานะจริง)
+        statuses: withFloraAura(p, show ? { ...p.statuses } : publicStatuses(p)),
         statusAmt: p.statusAmt || {}, // จำนวน (amount) ของบัฟ/ดีบัฟพื้นฐาน (patch 2.0.8)
         character: {
           id: ch.id,

@@ -88,7 +88,7 @@ test('ข้อมูล: พิเศษ · พลังชีวิต 10 เ�
   assert.deepEqual(basic.choices.map((c) => c.key), ['heal', 'wall', 'swap', 'pair', 'bloom']);
   assert.ok(basic.choices.every((c) => c.desc), 'ทุกตัวเลือกมีคำอธิบายตอนชี้เมาส์ (กฎผู้ใช้ 2026-10-19)');
   assert.deepEqual(basic.choices.map((c) => c.cost), [2, 3, 3, 3, 1]);
-  assert.deepEqual(v.character.secondary.choices.map((c) => c.key), ['dagger', 'dragon', 'great', 'fire', 'wind', 'thunder']);
+  assert.deepEqual(v.character.secondary.choices.map((c) => c.key), ['dagger', 'dragon', 'great', 'fire', 'water', 'thunder']);
 });
 
 test('สวนดอกไม้: ทุกช่องที่เดินผ่าน (รวมช่องออก/ปลาย) เป็นพุ่ม 5 เทิร์น · ย้อนการเดิน = หาย · เหยียบพุ่มเดิมไม่นับเวลาใหม่', () => {
@@ -123,11 +123,11 @@ test('สวนดอกไม้: เดินด้วยคีย์บอร
   for (let x = 2; x <= 5; x++) assert.equal(special(x, 7), 'bloom');
 });
 
-test('จุดด้อย: ยืนในพุ่มศัตรูยังเห็นเซลิน · คนอื่นในพุ่มของเซลินซ่อนได้ตามกติกากลาง', () => {
+test('จุดด้อย: ยืนในพุ่มศัตรูยังเห็นเซลิน · ศัตรูของเซลินในพุ่มของเธอก็ซ่อนไม่ได้', () => {
   const P = setup([['C', 'celine', 2, 7], ['A', 'dummy', 3, 8], ['B', 'dummy', 12, 8]]);
   Flora.lay(engine.boardMap(), [{ x: 2, y: 7 }, { x: 3, y: 8 }], 'C', 3, { made: true });
   assert.equal(engine.hiddenFrom(P.B, P.C), false, 'เซลินซ่อนในพุ่มไม่ได้');
-  assert.equal(engine.hiddenFrom(P.B, P.A), true, 'คนอื่นยืนในพุ่มของเซลิน = ศัตรูนอกพุ่มมองไม่เห็น');
+  assert.equal(engine.hiddenFrom(P.B, P.A), false, 'ศัตรูของเซลินในพุ่มของเธอซ่อนไม่ได้ (ผู้ใช้ 2026-12-08)');
   assert.ok(view('C', 'C').celine.inBloom);
 });
 
@@ -253,7 +253,7 @@ test('ความแข็งกร้าว: เปลี่ยนอาวุ
   assert.equal(fxOf('weapon').length, 2);
 });
 
-test('อาวุธ: ดาบใหญ่ +1 ผลัก 1 · เวทย์ไฟ ลุกไหม้ 1 · เวทย์ไฟฟ้า ช็อต 2 · เวทย์ลม ผลัก 2 ชนขอบ +1', () => {
+test('อาวุธ: ดาบใหญ่ +1 ผลัก 1 · เวทย์ไฟ ลุกไหม้ 1 · เวทย์ไฟฟ้า ช็อต 2 · เวทย์น้ำ เบ่งบาน · (เดิม: เวทย์ลม ผลัก 2 ชนขอบ +1', () => {
   Math.random = () => 0.99; // ไม่หลบ ไม่คริ
   let P = setup([['C', 'celine', 2, 7], ['A', 'dummy', 3, 7], ['B', 'dummy', 12, 8]]);
   P.A.armor = 0; P.A.hp = 6;
@@ -276,14 +276,14 @@ test('อาวุธ: ดาบใหญ่ +1 ผลัก 1 · เวทย�
   assert.ok(P.A.statuses.shock > 0, 'ช็อต');
   assert.equal(fxOf('shock').length, 1);
 
-  P = setup([['C', 'celine', 10, 7], ['A', 'dummy', 12, 7], ['B', 'dummy', 1, 8]]);
-  P.A.armor = 0; P.A.hp = 6;
-  P.C.celine.weapon = 'wind';
+  // เวทย์น้ำ (แทนเวทย์ลม 2026-12-08): ธาตุน้ำ · ศัตรูบนพุ่มดอกไม้ของเซลิน (คราบพืช) = เบ่งบาน เมล็ด 2
+  P = setup([['C', 'celine', 2, 7], ['A', 'dummy', 5, 7], ['B', 'dummy', 12, 8]]);
+  P.C.celine.weapon = 'water';
+  Flora.lay(engine.boardMap(), [{ x: 5, y: 7 }], 'C', 5, { made: true });
   engine.setActor('C');
   assert.ok(strikeNow('C', 'A'));
-  assert.deepEqual(P.A.pos, { x: 13, y: 7 }, 'ผลักได้ 1 ช่องแล้วชนขอบ');
-  assert.equal(P.A.hp, 4, 'ตี 1 + ชน 1');
-  assert.equal(fxOf('collide').length, 1);
+  assert.equal(require('../../server/element').seedsPub().length, 2, 'เบ่งบาน');
+  assert.deepEqual(P.A.pos, { x: 5, y: 7 }, 'ไม่ผลักแล้ว');
 });
 
 test('ดาบใหญ่: ตีแล้วกลับเป็นดาบเล็ก · คูลดาวน์ 5 เทิร์น (เลือกไม่ได้) · ตานั้นไม่ได้เดินต่อของดาบเล็ก', () => {
@@ -445,7 +445,7 @@ test('คลิปคริก่อนฉากตี: สายดาบ / ส
   const P = setup([['C', 'celine', 2, 7], ['B', 'dummy', 12, 8]]);
   assert.equal(celine.preAttackClip(engine, P.C, { crit: false }), null);
   assert.equal(celine.preAttackClip(engine, P.C, { crit: true }), 'celineCritSword');
-  P.C.celine.weapon = 'wind';
+  P.C.celine.weapon = 'water';
   assert.equal(celine.preAttackClip(engine, P.C, { crit: true }), 'celineCritMage');
   assert.equal(celine.preAttackClip(engine, P.B, { crit: true }), null);
   // เสียงพากย์ตอนตี: ไม่ติดคริ = เล่น · ติดคริ = ไม่เล่น (ไม่ทับคลิป)
@@ -466,4 +466,30 @@ test('คฑาแห่งการรังสรรค์: ระยะคร
   tender('C', 'bloom', [], { tile: { x: 13, y: 13 } }); // มุมล่างขวา ห่าง 19 ช่อง ((13,0) เป็นสิ่งกีดขวางของภูมิภาค I)
   assert.equal(special(13, 13), 'bloom', 'มุมไกลของแผนที่ 14×14');
   assert.equal(P.C.skillPoints, 7);
+});
+
+test('ทุ่งดอกไม้ = ธาตุพืช: ศัตรูบนพุ่มเซลินมีคราบพืชตลอด (ไม่ซ่อน/ไม่หลบ) · เพื่อนร่วมทีมไม่ติด · ไฟ = เผาไหม้', () => {
+  const El = require('../../server/element');
+  const P = setup([['C', 'celine', 2, 7, 'X'], ['M', 'dummy', 3, 8, 'X'], ['A', 'dummy', 5, 7, 'Y'], ['B', 'dummy', 12, 8, 'Y']], 'duo');
+  Flora.lay(engine.boardMap(), [{ x: 3, y: 8 }, { x: 5, y: 7 }], 'C', 5, { made: true });
+  assert.equal(El.pub(P.A), 'plant', 'ศัตรู = คราบพืช');
+  assert.equal(El.pub(P.M), null, 'เพื่อน = ไม่ติด');
+  assert.equal(engine.hiddenFrom(P.B, P.M), true, 'เพื่อนในพุ่มยังซ่อนได้');
+  assert.equal(engine.hiddenFrom(P.M, P.A), false, 'ศัตรูในพุ่มซ่อนไม่ได้');
+  assert.equal(view('C', 'A').statuses.elPlant, 1, 'client เห็นคราบพืช');
+  const r = El.apply(P.A, 'fire', P.C);
+  assert.equal(r.key, 'burning');
+  assert.equal(Flora.at(5, 7), null, 'เผาไหม้พุ่มที่ยืน');
+});
+
+test('ท่าไม้ตาย: ศัตรูบนพุ่มดอกไม้มีเมล็ดพืชงอกข้างตัวคนละ 1 · ศัตรูนอกพุ่มไม่มี', () => {
+  const El = require('../../server/element');
+  const P = setup([['C', 'celine', 2, 7], ['A', 'dummy', 5, 7], ['D', 'dummy', 9, 8], ['B', 'dummy', 12, 8]]);
+  Flora.lay(engine.boardMap(), [{ x: 5, y: 7 }, { x: 9, y: 8 }], 'C', 5, { made: true });
+  engine.setActor('C');
+  P.C.skillPoints = 8;
+  engine.useSkill('C', 'ultimate', []);
+  const seeds = El.seedsPub();
+  assert.equal(seeds.length, 2);
+  for (const sd of seeds) assert.ok([[5, 7], [9, 8]].some(([x, y]) => Math.max(Math.abs(sd.x - x), Math.abs(sd.y - y)) === 1), 'ข้างตัวศัตรู');
 });
