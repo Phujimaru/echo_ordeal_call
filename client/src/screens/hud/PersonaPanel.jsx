@@ -3,6 +3,7 @@
 //  องค์ประกอบจากโครงของผู้ใช้: รูปตัวละคร · มือการ์ดโผล่หลังรูป · เกราะ · พลังชีวิต · แต้มสกิล · สถานะ · สถานะเฉพาะตัว · เหรียญ · ชื่อ
 import { CoinIcon, splitEntries, thLabel, toneOf } from "./SelfHud";
 import { SATCHEL } from "./HudPhases";
+import { shopInfoOf } from "../../data/shop";
 import "./personaPanel.css";
 
 const CARD_FILL = { red: "#e8344a", blue: "#2f8cf0", yellow: "#ffc531", green: "#22c07a" };
@@ -53,16 +54,36 @@ export default function PersonaPanel({ portrait, name, onName, hp = 0, maxHp = 0
       {/* เหรียญ (มุมซ้ายล่างของแผ่นพื้น ใต้รูป) */}
       <em className="p5-gold" title={`เหรียญ ${gold}`}><CoinIcon size={20} /><b>{gold}</b></em>
 
-      {/* กระเป๋า (ข้างเหรียญ · ย้ายจากคอลัมน์คำสั่งขวาล่าง ผู้ใช้ 2026-12-07 "ไม่ต้องยาว มันใหญ่และรก") — ปุ่มลัด B */}
+      {/* กระเป๋า — ตราหกเหลี่ยมลอยเหนือรูป (ผู้ใช้ 2026-12-07 ชี้ที่ว่างเหนือรูป · ไม่เอาเลข n/ช่อง "จืดและธรรมดา")
+          ช่องกระเป๋า = เพชรเรียงใต้ตรา (มีของ = ติด) · ชี้ = ฝาเปิด ของเด้งออกเป็นพัด · ของเข้าใหม่ = กระเป๋าเด้ง · ปุ่มลัด B */}
       {bag && (() => {
-        const bn = (bag.items || []).filter((it) => it.type !== "kebread").length;
+        const its = (bag.items || []).filter((it) => it.type !== "kebread"); // ขนมปังเอมิลิโกะไม่กินช่อง
+        const bn = its.length;
         const bs = bag.slots || 5;
+        const peek = its.slice(0, 5);
+        const mid = (peek.length - 1) / 2;
         return (
           <button type="button" className="p5-bag" data-sfx="open" data-hotkey="B" aria-keyshortcuts="B" aria-label={`กระเป๋า ${bn}/${bs}`} title="กระเป๋า"
-            data-hot={bag.hot ? "true" : "false"} data-full={bn >= bs ? "true" : "false"} onClick={bag.onClick}>
+            data-hot={bag.hot ? "true" : "false"} data-full={bn >= bs ? "true" : "false"} data-empty={bn === 0 ? "true" : "false"} onClick={bag.onClick}>
             <kbd className="hk" aria-hidden="true">B</kbd>
+            <span className="p5-bag-sh" aria-hidden="true" />
+            <span className="p5-bag-rim" aria-hidden="true" />
+            <span className="p5-bag-in" aria-hidden="true" />
+            <span className="p5-bag-peek" aria-hidden="true">
+              {peek.map((it, i) => {
+                const info = shopInfoOf(it);
+                const d = i - mid;
+                return (
+                  <span key={it.uid || i} style={{ "--d": i, "--x": `${d * 26}px`, "--y": `${-58 + Math.abs(d) * 8}px`, "--r": `${d * 13}deg` }}>
+                    {info.img ? <img src={info.img} alt="" draggable={false} /> : info.icon}
+                  </span>
+                );
+              })}
+            </span>
             <span key={bn} className="p5-bag-ico">{SATCHEL}</span>
-            <b>{bn}<small>/{bs}</small></b>
+            <span className="p5-bag-pips" aria-hidden="true">
+              {Array.from({ length: Math.min(bs, 10) }, (_, i) => <i key={i} data-on={i < bn ? "true" : "false"} />)}
+            </span>
           </button>
         );
       })()}
