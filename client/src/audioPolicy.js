@@ -1,6 +1,6 @@
 // Shared music priorities for every mode.
 // ECHO 5.1: main5 เล่นเฉพาะใน launcher ของโปรแกรม · เข้าห้องแล้ว (เลือกลำดับ/ตัวละคร/ห้องรอ/โหวตโหมด/จัดทีม + ฉากเปิดตัวแมตช์) = lobby5 จนเข้าด่าน
-export function musicForState(state, { lowQ = false, cycleSeq = 0, attackSeq = 0, intro = false, huntReady = false } = {}) {
+export function musicForState(state, { lowQ = false, cycleSeq = 0, attackSeq = 0, intro = false } = {}) {
   const phase = state?.gameState;
   if (!phase) return { name: "lobby5" };
   if (["LOBBY", "TEAM_MODE", "TEAM_SETUP"].includes(phase)) return { name: "lobby5" };
@@ -10,9 +10,6 @@ export function musicForState(state, { lowQ = false, cycleSeq = 0, attackSeq = 0
   if (phase === "GAMEOVER" && state?.world === "eos") return { name: "eos_end" }; // Eos: หน้าจบเกม = Omnis Lacrima
   const cs = phase === "CUTSCENE" ? state.cutscene : null;
   if (cs && (!lowQ || cs.announce)) return { name: null };
-  // HUNT OR BE HUNT (server/hunt.js · ผู้ใช้ 2026-12-07): หลังฉากแจ้งเตือนจบ (huntReady) = เพลง Hunt ทั้งสนาม
-  //  อีเวนต์สำคัญกว่า — ไม่มีเพลงไหนทับ (เพลงท่าไม้ตาย/ภูมิภาค/ด่าน) · วีดีโอคัตซีนยังหยุดเพลงตามเดิม (บรรทัดบน)
-  if (state?.hunt && huntReady && isMatchPhase(phase)) return { name: "hunt_music", seq: state.hunt.seq };
   // การเดินทาง: ฉากเปลี่ยนภูมิภาค (ลูกโลก) ไม่มีเพลงของตัวเอง — state.journey เป็นภูมิภาคปลายทางแล้ว
   //  เพลงประจำภูมิภาคใหม่จึงเริ่มตั้งแต่ฉากเริ่ม (App ขยับ cycleSeq เมื่อภูมิภาค/ช่วงเวลาเปลี่ยน)
   const journey = state?.journey;

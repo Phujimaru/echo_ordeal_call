@@ -5,4 +5,4 @@
 //  /fodlan (เพลงด่าน + เสียงบรรยากาศ/เอฟเฟกต์โหมด Fodlan — GRID_PLAN §8.5)
 //  /eos (ภาพหมาก/ปีศาจ + เสียงเอฟเฟกต์/บรรยากาศของสนาม Eos — GRID_PLAN §8.6) · /nautilus (โหมด Nautilus — GRID_PLAN §8.9)
 //  ใช้ร่วมกัน: server/app.js (redirect ไป R2) · desktop/ (แคชไฟล์สื่อในเครื่องผู้เล่น)
-module.exports = ["characters", "item", "overload_force", "theme_song", "effect_sound", "image", "journey", "fodlan", "eos", "nautilus", "hunt"]; // hunt = เพลง HUNT OR BE HUNT (server/hunt.js · 2026-12-07)
+module.exports = ["characters", "item", "overload_force", "theme_song", "effect_sound", "image", "journey", "fodlan", "eos", "nautilus"];

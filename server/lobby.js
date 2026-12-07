@@ -357,7 +357,6 @@ function startMatch() {
   match.journeyArea = startArea;
   match.journeyRoute = startArea === 1 ? [1] : [1, startArea];
   match.fodlan = null;
-  require("./hunt").reset(); // HUNT OR BE HUNT (server/hunt.js)
   match.originShip = null; // ปืนใหญ่บนเรือด่าน IV (server/originShip.js)
   if (Fodlan.inWorld()) Fodlan.start(); // Fodlan: ด่าน I เสมอ (สภาพอากาศเกิดเร็วสุดเทิร์น 3 — GRID_PLAN §8.5)
   else { action.placeOnBoard(startArea); Fodlan.enterRegion(startArea); } // กระดานภูมิภาคแรก (ปกติ I) · แจกจุดเกิด (GRID_PLAN §3) · dev เริ่มที่ด่าน Fodlan/Nautilus = เปิดกติกาของด่าน
@@ -445,7 +444,6 @@ function backToLobby() {
   match.journeyRoute = [1];
   match.fodlan = null;
   match.originShip = null;
-  require("./hunt").reset(); // HUNT OR BE HUNT (server/hunt.js)
   Board.setWrap(0);
   match.lastLog = [];
   match.cutsceneQueue = [];

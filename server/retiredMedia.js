@@ -3,7 +3,7 @@
 //  dirs = โฟลเดอร์ระดับบนที่ถอดทั้งโฟลเดอร์ (ไม่อยู่ใน server/mediaDirs.js แล้ว แต่ยังต้องไล่ลบบน R2)
 //  prefixes = โฟลเดอร์ย่อยใต้โฟลเดอร์สื่อที่ยังใช้อยู่ (เช่น characters/<id>)
 //  ยกเครื่องเกม 2026-12-04: ตัด Colony / Road Trip / Moon Cell + ตัวละคร 23 ตัว (ผู้ใช้สั่ง) · ตัวที่ถอดไปก่อนหน้า (Mark42/Ohger/Noctis/Takuto) รวมไว้ด้วย
-const dirs = ["colony", "mooncell", "roadtrip"];
+const dirs = ["colony", "mooncell", "roadtrip", "hunt"]; // hunt = เพลง HUNT OR BE HUNT (ระบบถอดออก 2026-12-07)
 
 const characters = [
   // 2026-12-04
@@ -21,6 +21,7 @@ const prefixes = [...dirs, ...characters.map((c) => `characters/${c}`)];
 const files = [
   "overload_force/overload_force_phase1.mp4", "overload_force/overload_force_phase2.mp4",
   "overload_force/overload_force_theme_phase1.mp3", "overload_force/overload_force_theme_phase2.mp3",
+  "effect_sound/scene/hunt.mp3", // เสียงฉาก HUNT OR BE HUNT (ระบบถอดออก 2026-12-07)
 ];
 
 // rel = "/characters/yuna/a.webp" หรือ "characters/yuna/a.webp"

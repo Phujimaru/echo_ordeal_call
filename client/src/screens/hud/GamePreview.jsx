@@ -13,8 +13,7 @@
 import { useEffect, useRef, useState } from "react";
 import Game from "../Game";
 import { socket } from "../../socket";
-import { playSfx, playMusic, stopMusic } from "../../audio";
-import { onHuntShown } from "../../hunt/huntBus";
+import { playSfx } from "../../audio";
 import { measureHud } from "./hudMeasure";
 import { SCENARIOS, buildMockState, simulateEmit, nextTurn } from "./mockBoardState";
 
@@ -135,15 +134,6 @@ export default function GamePreview() {
     return () => clearTimeout(t);
   }, [atkId, atkMs]);
 
-  // HUNT OR BE HUNT (server/hunt.js): ปุ่ม "HUNT" / ?hunt=1 = เริ่มช่วงใหม่ (ฟ้าใส × เรา) → ฉากแจ้งเตือน → ฉากจบ = เพลง Hunt (หน้านี้ไม่มี App จึงเล่นเพลงเอง)
-  const fireHunt = () => setState((s) => ({ ...s, hunt: { seq: ((s.hunt && s.hunt.seq) || 0) + 1, a: "p1", b: "p0", turnsLeft: 2 } }));
-  useEffect(() => onHuntShown(() => playMusic("hunt_music")), []);
-  useEffect(() => () => stopMusic(), []);
-  useEffect(() => {
-    if (NARU_Q.get("hunt") !== "1") return undefined;
-    const t = setTimeout(fireHunt, 1500);
-    return () => clearTimeout(t);
-  }, []);
   // ?cardfx=21|bust|red|blue|green|yellow|king|queen|joker (&fxwho=p1 = ของคนอื่น) = เล่นเอฟเฟกต์การ์ด (state.cardFx) ทุก 3 วิ
   useEffect(() => {
     const kind = NARU_Q.get("cardfx");
@@ -213,8 +203,6 @@ export default function GamePreview() {
               {ELEM_DEMO.map((d) => (
                 <button key={d.key} type="button" style={btn(false)} onClick={() => playElemDemo(d)}>{d.label}</button>
               ))}
-              <button type="button" style={btn(false)} onClick={fireHunt}>HUNT</button>
-              <button type="button" style={btn(false)} onClick={() => { stopMusic(); setState((s) => ({ ...s, hunt: null })); }}>จบ HUNT</button>
               <button type="button" style={btn(false)} onClick={() => { setSeq((n) => n + 1); setRemount((n) => n + 1); }}>
                 รีเซ็ตฉาก
               </button>
