@@ -29,6 +29,7 @@
 .pra-body { display: flex; align-items: center; gap: 26px; }
 .pra-atk { position: relative; display: grid; justify-items: center; gap: 10px; animation: praAtk .34s cubic-bezier(.2,1.3,.4,1) both; }
 @keyframes praAtk { from { opacity: 0; transform: translateX(-40px) rotate(-14deg); } }
+.pra-atk small { max-width: 160px; font: 700 16px/1.2 Kanit, sans-serif; color: #fff; text-shadow: 0 2px 4px rgba(6,14,32,.85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* ชื่อผู้ตี (ผู้ใช้ขอกลับมา 2026-12-07) */
 .pra-atk-face { position: absolute; left: -22px; top: -18px; width: 46px; height: 52px; background: #fff; clip-path: polygon(50% 0, 100% 24%, 100% 76%, 50% 100%, 0 76%, 0 24%); }
 .pra-atk-face img { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); object-fit: cover; object-position: 50% 18%; background: #24406e;
   clip-path: polygon(50% 0, 100% 24%, 100% 76%, 50% 100%, 0 76%, 0 24%); }
@@ -92,17 +93,11 @@
 /* โหมดมืด: จอมืดอยู่แล้ว — ตัวขาวเหมือนเดิม · รับดาเมจ = แถบขาว */
 :root[data-ui="dark"] .pra-no { background: #fff; color: var(--ink); }
 
-/* ===== แบบให้เลือก (?pv=b|c · ผู้ใช้ 2026-12-07) ===== */
-/* B ดวลแนวตั้ง: การ์ดผู้ตีบน ↓ รอยฟันแนวนอน ↓ พัดมือเราล่าง */
-.pra[data-pv="b"] .pra-body { flex-direction: column; gap: 8px; }
-.pra[data-pv="b"] .pra-card.big { transform: rotate(-4deg); }
-.pra[data-pv="b"] .pra-slash { width: 260px; height: 26px; }
-.pra[data-pv="b"] .pra-slash i { left: 0; top: 50%; width: 100%; height: 7px; transform: skewY(-6deg); }
-.pra[data-pv="b"] .pra-slash i:last-child { left: 0; top: calc(50% + 11px); height: 3px; width: 100%; }
-.pra[data-pv="b"] .pra-hand { padding-top: 18px; }
-.pra[data-pv="b"] .pra-no { justify-self: center; margin-right: 0; }
-/* C ติดแผงตัวเรา: มุมซ้ายล่างเหนือแผง ไม่มืดทั้งจอ · ขนาดกะทัดรัด */
-.pra[data-pv="c"] { left: 250px; top: auto; bottom: 238px; translate: 0 0; justify-items: start; scale: .9; transform-origin: left bottom; }
-.pra[data-pv="c"] .pra-dim { background: radial-gradient(ellipse 40vw 30vh at 26% 78%, rgba(16,33,63,.5), transparent 70%); }
-.pra[data-pv="c"] .pra-head { margin-left: 20px; }
-.pra[data-pv="c"] .pra-no { justify-self: start; margin-left: 120px; }
+/* ===== แบบที่ผู้ใช้เลือก (B ดวลแนวตั้ง · 2026-12-07): การ์ดผู้ตีบน ↓ รอยฟันแนวนอน ↓ พัดมือเราล่าง ↓ รับดาเมจกลาง ===== */
+.pra .pra-body { flex-direction: column; gap: 8px; }
+.pra .pra-card.big { transform: rotate(-4deg); }
+.pra .pra-slash { width: 260px; height: 26px; }
+.pra .pra-slash i { left: 0; top: 50%; width: 100%; height: 7px; transform: skewY(-6deg); }
+.pra .pra-slash i:last-child { left: 0; top: calc(50% + 11px); height: 3px; width: 100%; }
+.pra .pra-hand { padding-top: 18px; }
+.pra .pra-no { justify-self: center; margin-right: 0; }
