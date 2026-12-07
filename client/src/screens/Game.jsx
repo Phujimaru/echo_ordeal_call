@@ -31,7 +31,8 @@ import { ClockUpButton, ClockDuel } from "./hud/ClockUpHud";
 import ArmstrongMash from "./hud/ArmstrongMash";
 import { SelfHud, HudPanel, HudStatusDrawer, HudTopBar } from "./hud/SelfHud";
 import PersonaPanel from "./hud/PersonaPanel";
-import OverloadBadge from "./hud/OverloadBadge";
+import OverloadBadge, { OverloadAura } from "./hud/OverloadBadge";
+import OverloadScene, { OVERLOAD_SCENE_MS } from "./hud/OverloadScene";
 import DeckBook from "./hud/DeckBook";
 import { ParryAsk, ParryWait } from "./hud/ParryAsk"; // หน้าต่างปัดป้องด้วยแต้มการ์ด (ผู้ใช้ 2026-12-07) // สมุดการ์ดกองกลางแบบใหม่ (จอคอม · ผู้ใช้ 2026-12-07)
 import "./hud/hudP5.css";
@@ -74,7 +75,7 @@ import { QtePanel, BoardTimer, DeckPile, DeckLedgerModal, FlyingCardsLayer } fro
 
 // ระยะเวลาของแต่ละฉากประกาศ (มิลลิวินาที) — ต้องยาวพอให้อนิเมชันใน css เล่นจบ
 //  ไม่งั้นฉากจะถูกถอดออกกลางคัน แล้วฉากถัดไปในคิวจะเด้งมาทับตอนอันเก่ายังจางไม่หมด
-const SCENE_MS = { cycle: 3500, draw: 2000, atk: 2200, shop: 3700 };
+const SCENE_MS = { cycle: 3500, draw: 2000, atk: 2200, shop: 3700, overload: OVERLOAD_SCENE_MS[1], overload2: OVERLOAD_SCENE_MS[2] };
 // ระบบการ์ดใหม่: ทุกการใช้สกิลแนบใบที่เลือกทิ้งไว้ (cardPick.js) — สกิลที่ไม่ทำความเสียหาย server ไม่สนค่านี้
 const emitSkill = (payload) => socket.emit("useSkill", withCard(payload)); // ผูกการ์ดที่เลือกไว้ (ทิ้งตอนสกิลทำความเสียหาย)
 
@@ -183,6 +184,15 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
     const t = setTimeout(() => setSceneQ((q) => q.slice(1)), SCENE_MS[scene.kind] || 2000);
     return () => clearTimeout(t);
   }, [scene, sceneBlocked]);
+  // Overload Force (server/overload.js · ผู้ใช้ 2026-12-07): เกิด / เข้าเฟส 2 = คลิปในคิวฉาก (key ใหม่) · เปิดจอมาตอนมีผลอยู่แล้ว = ไม่เล่นย้อน
+  const ovfKey = state.overload ? state.overload.key : null;
+  const ovfSeen = useRef(undefined);
+  useEffect(() => {
+    if (ovfSeen.current === undefined) { ovfSeen.current = ovfKey; return; }
+    if (!ovfKey || ovfKey === ovfSeen.current) { ovfSeen.current = ovfKey; return; }
+    ovfSeen.current = ovfKey;
+    pushScene(state.overload.phase === 2 ? "overload2" : "overload");
+  }, [ovfKey, pushScene]); // eslint-disable-line react-hooks/exhaustive-deps
   // ระบบคู่ (เคท & เอมิลิโกะ): hand = ระเบียนผู้เล่น (ไพ่/แต้ม/จั่ว) · me = ตัวที่คุมอยู่ (controlId — แผงตัวเรา/สกิล/ระยะเดิน)
   //  ตัวละครทั่วไป controlId = youId → hand กับ me เป็นตัวเดียวกัน
   const hand = state.players.find((p) => p.id === state.youId);
@@ -974,7 +984,8 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
     <div className="game-root fixed inset-0 overflow-hidden" style={{ background: nightNow ? "#0b1830" : "#dfeaf6" }}>
       {state.board ? (
         <BoardStage state={state} me={me} lowQ={lowQ} vp={vp} pick={boardPick} onInspect={setStatusViewId} registerOther={registerOther}
-          atkSignal={atkSignal} onAttackables={setAttackables} onOverlay={setFcOpen} statusOf={forecastStatusItems} />
+          atkSignal={atkSignal} onAttackables={setAttackables} onOverlay={setFcOpen} statusOf={forecastStatusItems}
+          underlay={state.overload ? <OverloadAura /> : null} /* Overload Force: แผงวงจรไหลขึ้นตามขอบจอ ใต้ UI ทุกชิ้น (ผู้ใช้ 2026-12-07) */ />
       ) : (
         <GameBackground cycle={state.cycle} round={state.roundNumber} lowQ={lowQ} journey={arenaJourney} />
       )}
@@ -1164,7 +1175,8 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
       {/* จบตาแล้วถามรับการ์ด (server action.askTakeCard · ผู้ใช้สั่ง 2026-12-03) — เฉพาะเจ้าของฝ่ายที่ถูกถาม */}
       {/* ปัดป้องด้วยแต้มการ์ด (server/parry.js · ผู้ใช้สั่ง 2026-12-07): ผู้ถือการ์ดของเป้าเลือกใบที่แต้มมากกว่าการ์ดผู้ตี · คนอื่นเห็นป้ายรอ */}
       {/* Overload Force (server/overload.js · ผู้ใช้ 2026-12-07): ป้ายมุมซ้ายบนตอนมีผล */}
-      {state.overload && <OverloadBadge info={state.overload} />}
+      {(sceneOn?.kind === "overload" || sceneOn?.kind === "overload2") && <OverloadScene key={sceneOn.id} phase={sceneOn.kind === "overload2" ? 2 : 1} />}
+      {state.overload && !(sceneOn?.kind === "overload" || sceneOn?.kind === "overload2") && <OverloadBadge info={state.overload} />}
       {state.parryAsk && (() => {
         const pa = state.parryAsk;
         const mine = hand && pa.entries.find((e) => e.holderId === hand.id && !e.done);

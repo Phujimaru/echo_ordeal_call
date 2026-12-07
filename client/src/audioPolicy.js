@@ -20,6 +20,8 @@ export function musicForState(state, { lowQ = false, cycleSeq = 0, attackSeq = 0
   //  = nautilus_whale ทับเฉพาะชั้น 1–4 · ชั้น 5 = nautilus_abyss ตลอดจนจบเกม (ปลาวาฬโผล่ก็ไม่เปลี่ยน) · ปิดทาลัสซาในโหวต (whaleEnabled false) = ไม่มีเพลงปลาวาฬ
   //  ฉากเปลี่ยนชั้นไม่มีเพลงของตัวเอง (ใช้เพลงของชั้นปลายทาง) · เพลงท่าไม้ตายทับได้
   //  รวมเข้า Origin (2026-12-06): อยู่ภูมิภาคใต้ทะเล = state.fodlan.nautilus
+  // Overload Force (server/overload.js · ผู้ใช้ 2026-12-07): เพลงตามเฟสทับเพลงภูมิภาค/ด่าน · เพลงท่าไม้ตายยังทับได้ · ระหว่างคลิปเพลงพัก (OverloadScene suspendMusic)
+  if (state?.overload && isMatchPhase(phase) && !state?.skillMusic) return { name: state.overload.phase === 2 ? "overload_phase2" : "overload_phase1" };
   const ntOn = !!state?.fodlan && (state.fodlan.nautilus || (Number(state.fodlan.stage) >= 7 && Number(state.fodlan.stage) <= 12));
   if (ntOn && isMatchPhase(phase) && !state?.skillMusic) return { name: nautilusMusic(state.fodlan) };
   const fodlan = state?.world === "eos" || ntOn ? null : state?.fodlan;

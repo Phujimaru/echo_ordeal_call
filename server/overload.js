@@ -112,7 +112,8 @@ function reset() {
 function publicInfo() {
   if (!active()) return null;
   const n = turnNo();
-  return { cap: CAP_ON, turn: n, left: Math.max(0, match.overload.endsAfter - (match.roundNumber || 0) + 1), duration: DURATION, double: n >= DOUBLE_FROM, doubleFrom: DOUBLE_FROM };
+  const phase = n >= DOUBLE_FROM ? 2 : 1; // เฟส 2 = รับการ์ดทีละ 2 ใบ — client เล่นคลิป/เพลงตามเฟส (ไฟล์ผู้ใช้ /overload_force/)
+  return { cap: CAP_ON, turn: n, left: Math.max(0, match.overload.endsAfter - (match.roundNumber || 0) + 1), duration: DURATION, double: phase === 2, doubleFrom: DOUBLE_FROM, phase, key: `${match.overload.startRound}:${phase}` };
 }
 
 Object.assign(module.exports, { DURATION, COOLDOWN, CHANCE, CAP_ON, CAP_OFF, DOUBLE_FROM });

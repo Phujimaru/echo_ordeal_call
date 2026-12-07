@@ -86,6 +86,9 @@ const FILES = {
   divine_judgmentBolt: "/item/divine_whistle/sfx/judgmentBolt.mp3",
   buy_something: "/effect_sound/buy_something.mp3",
   change_cutscene: "/effect_sound/change_cutscene.mp3",
+  // Overload Force (server/overload.js · ไฟล์ผู้ใช้ 2026-12-07 · m4a → mp3): เฟส 1 = เทิร์น 1–2 · เฟส 2 = ตั้งแต่เทิร์นที่ 3 (รับการ์ดทีละ 2 ใบ)
+  overload_phase1: "/overload_force/overload_force_theme_phase1.mp3",
+  overload_phase2: "/overload_force/overload_force_theme_phase2.mp3",
   muimi: "/characters/muimi/muimi_theme.mp3", // เพลงประจำดาบสะบั้นที่แท้จริง (ไฟล์ผู้ใช้ 2026-12-06)
   muimi_voice_atk1: "/characters/muimi/muimi_voice_atk1.mp3", // เสียงพากย์ตอนตีปกติ (server/voice.js — ไฟล์ผู้ใช้)
   muimi_voice_atk2: "/characters/muimi/muimi_voice_atk2.mp3",
@@ -476,6 +479,9 @@ const LOUDNESS_GAIN = {
   "/characters/muimi/muimi_theme.mp3": 0.53,
   "/characters/muimi/muimi_skill3_new.mp4": 0.65,
   "/overload_force/overload_force_theme.mp3": 0.53,
+  "/overload_force/overload_force_theme_phase1.mp3": 0.53, // -8.3 LUFS (เท่าเพลงมุยมิ)
+  "/overload_force/overload_force_theme_phase2.mp3": 0.49, // -7.7 LUFS
+  "/overload_force/overload_force_phase2.mp4": 0.61, // คลิปเฟส 2 -9.7 LUFS (เฟส 1 -18.3 เบากว่าเป้าอยู่แล้ว)
   // การเดินทาง (วัดด้วย Web Audio: RMS บล็อก 0.4 วิ ตัดบล็อกที่เบากว่า -50 dBFS) — ไฟล์ที่เบากว่า -14 อยู่แล้วไม่อยู่ในตาราง
   //  ⚠️ map2 กลางคืน (Full Bloom in the Breeze.mp3) เบากว่าเป้า ~5 dB — ต้องเข้ารหัสใหม่ให้ดังขึ้นที่ตัวไฟล์ถ้าต้องการให้เท่ากัน
   "/journey/map1/Fire Emblem Engage Faraway Holy Land (Flare).mp3": 0.61,
