@@ -127,6 +127,8 @@
 :root[data-hud="p5"] .dl-close { border: 0; border-radius: 0; background: var(--p5-on); color: var(--p5-plate); padding: 6px 16px; transform: skewX(-12deg); box-shadow: 3px 3px 0 var(--p5-red); }
 :root[data-hud="p5"] .dl-close:hover { background: var(--p5-red); }
 :root[data-hud="p5"] .dl-grid { gap: 6px; }
+/* การ์ดเหลือง = เลขสีเข้ม: ไม่เอาเงาดำของ text-hard (เลขเลอะ · ใบที่จั่วแล้วเป็นก้อนเทาไม่มีเลข — ผู้ใช้แจ้ง 2026-12-07) */
+.dl-grid .from-yellow-300, .dl-grid .from-yellow-300 * { text-shadow: none; }
 
 
 /* ===== ป้ายข้อมูลช่อง (ชี้ช่องบนกระดาน · ใต้แถบซ้ายบน): แผ่นเฉียงแบบป้ายคนที่กำลังเดิน · เงาทึบฟ้า · สว่าง = แผ่นขาวตัวหมึก / มืด = แผ่นหมึกตัวขาว ===== */
