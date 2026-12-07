@@ -10,7 +10,7 @@
 // export ก่อน require: ไฟล์ใน server/ require วนกันเอง — function declaration ถูก hoist จึงพร้อมใช้ตั้งแต่บรรทัดแรก
 Object.assign(module.exports, {
   reset, askStrike, askSkill, askAction, answer, resolve, publicAsk,
-  takeDodge, takeSkillDodge, strikeParried, skillParried, attackCardOf, canParry,
+  takeDodge, takeSkillDodge, strikeParried, skillParried, shielded, attackCardOf, canParry,
 });
 
 const match = require("./match");
@@ -206,6 +206,8 @@ function takeSkillDodge(attacker, target) {
   delete d.map[target.id];
   return v;
 }
+// เป้านี้ปัดการกระทำนี้ของผู้ตีแล้วไหม (ตัวละครใช้แยก "ปัด" ออกจาก "หลบ" — Ice Spike: ถูกปัด = ไถลสะท้อนกลับ)
+function shielded(attacker, target) { return !!shieldOf(attacker, target); }
 function shieldOf(attacker, target) {
   const s = match.parryShield;
   return s && s.by === attacker.id && s.ids.includes(target.id) ? s : null;

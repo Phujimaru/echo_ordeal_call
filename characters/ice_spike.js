@@ -264,11 +264,14 @@ module.exports = {
   // ---------- ติดตัว 2: ไถลชนศัตรู ----------
   // ลบสกิลติดตัว = ไถลชนแบบคนทั่วไป (ศัตรูกระเด็น 1 ช่อง ไม่เสียเลือด · server/ice.js impact)
   slideStrikes(engine, p) { return PassiveSeal.on(p); },
+  // ไถลชนตอนเดินทิ้งการ์ด = ศัตรูที่จะโดนชนปัดป้องได้ก่อนไถล (server/parry.js · phases/action.js walkTo)
+  slideUsesCard(engine, p) { return isIceSpike(p) && PassiveSeal.on(p); },
   //  หลบได้ (ทุกสกิลหลบได้ — ผู้ใช้สั่ง 2026-11-15 · แม่นยำเจาะ) · หลบพ้น = ไม่โดนทั้งดาเมจ/กระเด็น/Shock Wave รอบเป้า
   //   (ยังนับเป็นการโจมตี จบตาตามเดิม · เหตุการณ์ "hit" ใน ctx ติด dodge: true — ใส่ใน afterSlideStrike)
   slideStrike(engine, p, u, n, ctx) {
     slideDodged = null;
     if (!isIceSpike(p)) return 0;
+    if (ctx && ctx.reflect === p.id) return { noHit: true }; // ไถลสะท้อนกลับหลังถูกปัด = แค่ไถล ไม่ชนซ้ำ ไม่ทิ้งการ์ด
     // ระบบการ์ดใหม่ (ผู้ใช้ 2026-12-03 · ข้อเสนอข้อ 1 ก): ไถลชนตอนเดินในตาตัวเอง = การโจมตี → ทิ้งการ์ด 1 ใบ (ใบที่เลือก · ไม่เลือก = แต้มน้อยสุด)
     //  มือว่าง = ไถลไปหยุดหน้าเป้า ไม่มีดาเมจ ไม่กระเด็น ไม่จบตา · ถูกผลักด้วยหนามตัวเอง / ไม่ใช่ตาตัวเอง = ไม่ต้องทิ้ง
     if (ctx && ctx.walkBy === p.id) {
@@ -276,13 +279,14 @@ module.exports = {
       if (Deck.needsCardToStrike(p)) {
         const h = Deck.holderOf(p);
         if (!(h && (h.cards || []).length)) { engine.log(`🧊 ${p.name} ไถลไปหยุดหน้า ${u.name} (ไม่มีการ์ด)`); return { noHit: true }; }
-        Deck.discardForAttack(p, Number.isInteger(ctx.cardIndex) ? ctx.cardIndex : undefined, "attack");
+        // ปัดป้อง: ศัตรูที่จะโดนชนปัดได้ครบ = ไม่ทิ้งการ์ด (server/parry.js · ctx.parryDone.keepCard)
+        if (!(ctx.parryDone && ctx.parryDone.keepCard)) Deck.discardForAttack(p, Number.isInteger(ctx.cardIndex) ? ctx.cardIndex : undefined, "attack");
       }
     }
     const lv = eosLv();
     const dmg = Math.min(lv ? EOS_STACK[lv] : STRIKE_MAX, n); // Eos: +1 ต่อช่องที่ไถล ซ้อนได้ถึง 6/12/18/24/30 ตาม LV
     u.wasAttacked = true;
-    if (engine.skillDodge(p, u, "ไถลชน")) { slideDodged = { by: p.id, target: u.id }; return { knock: false }; }
+    if (engine.skillDodge(p, u, "ไถลชน")) { slideDodged = { by: p.id, target: u.id, parry: require("../server/parry").shielded(p, u) }; return { knock: false }; }
     engine.dealMixed(u, dmg, false);
     engine.log(`🧊 ${p.name} ไถลชน ${u.name} -${dmg} (ลดเกราะก่อน)`);
     return dmg;
@@ -295,9 +299,17 @@ module.exports = {
   //  เป้าที่ถูกชนไม่โดน (กระเด็นถอย 1 ช่องตามกติกาเดิมของ server/ice.js impact)
   afterSlideStrike(engine, p, u, n, at, ctx) {
     if (slideDodged && slideDodged.by === p.id && slideDodged.target === u.id) {
+      const parried = slideDodged.parry;
       slideDodged = null;
       const ev = ctx && [...ctx.events].reverse().find((e) => e.kind === "hit" && e.id === u.id);
-      if (ev) ev.dodge = true;
+      if (ev) { ev.dodge = true; if (parried) ev.parry = true; }
+      // ถูกปัดป้อง (server/parry.js) = สะท้อน ไถลกลับทางเดิม (ผู้ใช้ 2026-12-07) — แค่ไถล ไม่ชนใครซ้ำ · การไถลขาไปหยุดตรงนี้ (ctx.haltBy)
+      if (parried && ctx && ctx.slideDir && p.alive && p.pos) {
+        ctx.reflect = p.id;
+        engine.log(`🛡️ ${u.name} ปัดป้อง — ${p.name} ไถลสะท้อนกลับ`);
+        engine.ice.resolveEntry(p, { x: -ctx.slideDir.x, y: -ctx.slideDir.y }, ctx);
+        ctx.haltBy = p.id;
+      }
       return;
     }
     const lv = isIceSpike(p) ? eosLv() : 0;

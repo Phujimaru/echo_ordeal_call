@@ -26,6 +26,7 @@ Object.assign(module.exports, {
   noteHurt, flushBursts, canLay, canSpike, raiseAllSpikes,
   movCutImmune, bumpSpike, dashBump, shockWave, ownIceAt, ownSpikeAt, ownIceTiles, ownSpikeTiles, meltIce, breakSpike,
   wetAt, layWet, dryWet, layFlame, flameAt, placeWall, removeWall, wallsOf, isWallKind,
+  predictSlideHits,
 });
 
 const CHAR_HOOKS = require("../characters/index");
@@ -339,11 +340,26 @@ function resolveEntry(p, dir, ctx) {
   ctx.events.push({ kind: "slide", id: p.id, path: s.tiles.map((t) => ({ x: t.x, y: t.y })), n, ...(pierce ? { pierce: true } : {}) });
   if (hook && hook.onSlide) combat.withEffectSource(p, () => hook.onSlide(engine, p, n, ctx));
   for (const q of s.passed || []) {
-    if (!p.alive) return;
+    if (!p.alive || ctx.haltBy === p.id) return; // ถูกปัดป้องแล้วไถลสะท้อนกลับ (Ice Spike) = ขาไปหยุด
     const u = match.players[q.id];
     if (u && u.alive && u.pos) impact(p, { kind: "unit", id: u.id, x: u.pos.x, y: u.pos.y }, dir, q.n, ctx, { pass: true });
   }
+  if (ctx.haltBy === p.id) return;
   impact(p, s.hit, dir, n, ctx);
+}
+// ทำนายศัตรูที่การไถลจาก p ไปทาง dir จะชน (ไม่แตะ state) → [id] — ระบบปัดป้อง (server/parry.js) ถามก่อนไถลจริง
+//  สูตรเดียวกับ resolveEntry (ไถลทะลุ = ทุกตัวที่ผ่าน + ตัวขวางปลายทาง · ปกติ = ตัวขวางปลายทาง) · ไม่นับการชนต่อทอด (ตัวที่กระเด็นไปชนคนอื่น)
+function predictSlideHits(p, dir) {
+  if (!p || !p.alive || !p.pos || action.sizeOf(p) > 1) return [];
+  const map = action.boardMap();
+  if (!Board.slickFor(map, p.pos.x, p.pos.y, { swim: action.swims(p) })) return [];
+  const hook = hookOf(p);
+  const pierce = !!(hook && hook.slidePierce && hook.slidePierce(engine, p));
+  const s = pierce ? pierceLine(map, p, dir, action.boardBlocked(p.id))
+    : Board.slideLine(map, p.pos.x, p.pos.y, dir.x, dir.y, units(), p.id, action.boardBlocked(p.id));
+  const ids = (s.passed || []).map((q) => q.id);
+  if (s.hit && s.hit.kind === "unit" && !ids.includes(s.hit.id)) ids.push(s.hit.id);
+  return ids.filter((id) => { const u = match.players[id]; return u && u.alive && !combat.sameTeam(p, u); });
 }
 // ไถลทะลุ (ฮุค slidePierce): ไปตามน้ำแข็งจนสุดแนว ผ่านช่องที่ศัตรูยืน (ไม่ผ่านเพื่อน/สิ่งกีดขวาง/blocked) → หยุดบนช่องว่างช่องสุดท้าย
 //  ศัตรูที่ยืนบนช่องปลายแนว (หยุดทับไม่ได้) = ตัวที่ "ขวางปลายทาง" (ชน + กระเด็น) · ไม่มี = ช่องถัดจากปลายแนวแบบ slideLine

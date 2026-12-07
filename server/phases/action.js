@@ -942,6 +942,7 @@ function moveTo(id, x, y, opts = {}) {
   return TimeStop.guard(() => walkTo(id, x, y, opts));
 }
 function walkTo(id, x, y, { step = false, cardIndex } = {}) {
+  if (match.parryAsk) return false; // กำลังรอเป้าปัดป้อง (server/parry.js — ไถลชนของ Ice Spike)
   const p = match.players[id];
   // ช่วง Clock Up (เรียลไทม์): เดินต่อจากช่องที่ยืนด้วยระยะเต็มเสมอ — ไม่ย้อนกลับไปเริ่มที่จุดเริ่มตา (ภาพไม่วาร์ปกลับ)
   if (canAct(p, { move: true })) clockFresh(p);
@@ -1033,12 +1034,30 @@ function walkTo(id, x, y, { step = false, cardIndex } = {}) {
     view.broadcastState();
     return true;
   }
+  // ระบบปัดป้องด้วยแต้มการ์ด (server/parry.js · ผู้ใช้ 2026-12-07): ไถลชนที่ทิ้งการ์ด (ฮุค slideUsesCard — Ice Spike) = ศัตรูที่จะโดนชนปัดได้
+  //  หยุดรอบนช่องน้ำแข็งแรก (เดินมาถึงแล้ว) → ตัดสินแล้วไถลต่อ (slideFrom)
+  const a = walk[walk.length - 2];
+  const dir = { x: end.x - a.x, y: end.y - a.y };
+  const sHook = CHAR_HOOKS[p.characterId];
+  if (sHook && sHook.slideUsesCard && sHook.slideUsesCard(engine, p) && cardDeck.needsCardToStrike(p) && (cardDeck.holderOf(p).cards || []).length) {
+    const Parry = require("../parry");
+    Parry.reset();
+    const ids = Ice.predictSlideHits(p, dir);
+    act.locked = true;
+    if (ids.length && Parry.askAction(p, ids, Parry.attackCardOf(p, Number.isInteger(cardIndex) ? cardIndex : null), "ไถลชน",
+      (res) => slideFrom(p, walk, dir, had, cardIndex, res))) return true;
+  }
+  return slideFrom(p, walk, dir, had, cardIndex, null);
+}
+// ไถลต่อจากช่องน้ำแข็งแรกของการเดิน (walkTo) — parryDone = ผลปัดป้อง { parried, keepCard } (ไม่ถาม = null)
+function slideFrom(p, walk, dir, had, cardIndex, parryDone) {
+  const act = match.action;
+  if (!act || !p.alive || !p.pos) { finishActor(); return true; }
   // ไถล → จบการเดิน (ย้อน/เดินต่อไม่ได้ · ยังใช้สกิล/โจมตีได้) · ไถลชนศัตรูด้วยฮุค slideStrike (Ice Spike) = นับเป็นการโจมตี จบตา
   //  walkBy = ไถลจากการเดินในตาตัวเอง (Ice Spike: ไถลชนแบบนี้ต้องทิ้งการ์ด · cardIndex = ใบที่เลือก — ผู้ใช้ 2026-12-03)
-  const ctx = Ice.begin({ walkBy: p.id, cardIndex });
+  const ctx = Ice.begin({ walkBy: p.id, cardIndex, parryDone, slideDir: dir });
   ctx.events.push({ kind: "walk", id: p.id, path: act.path.map((t) => ({ x: t.x, y: t.y })) });
-  const a = walk[walk.length - 2];
-  combat.withEffectSource(p, () => Ice.resolveEntry(p, { x: end.x - a.x, y: end.y - a.y }, ctx));
+  combat.withEffectSource(p, () => Ice.resolveEntry(p, dir, ctx));
   act.locked = true;
   act.slid = true;
   // เส้นทางของตานี้ = เดิน + ไถลของตัวเอง (ฉากบนกระดานเล่นตาม iceFx · path ไว้ให้ส่วนอื่นอ่าน)
