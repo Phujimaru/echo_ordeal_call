@@ -27,7 +27,7 @@ Object.assign(module.exports, {
   current, withElement, withChainBlock, capture, auraOf, terrainAura, terrainAt, clearAura, afterHit, apply, react, windBurst, tickFrost, pub,
   attackElementOf, skillElementOf, lastReaction, takeReaction,
   tickFields, resetFields, fieldsPub, typeOf, typeBlocks, typeAdjust, withReaction,
-  withRing, reactShift, auraTurnsFor,
+  withRing, reactShift, auraTurnsFor, seedsPub, tickSeeds, addSeed, seedTileHit,
 });
 
 const CHAR_HOOKS = require("../characters/index");
@@ -46,9 +46,11 @@ const ELEMENTS = {
   dark: { icon: "🌑", name: "มืด" },
   // ธาตุหินของไอเซ็น มาโคโตะ (เร็ดคิง · ผู้ใช้ 2026-11-24): แบบลม — ไม่ติดคราบ · เจอคราบใดก็ตาม = ตกผลึก (คราบหาย · ไม่มีดาเมจ · ถูกตรึง 1 เทิร์น)
   rock: { icon: "🪨", name: "หิน" },
+  // ธาตุพืช (ผู้ใช้ 2026-12-08 — ปฏิกิริยาแบบ Genshin · GRID_PLAN §8.7.2): ติดคราบ · ลมพัดไม่ได้ · หินตกผลึกไม่ได้ · กับน้ำแข็ง/พิษ/แสง/มืด = ไม่เกิดปฏิกิริยา
+  plant: { icon: "🌿", name: "พืช" },
 };
-const AURA_KEYS = { fire: "elFire", ice: "elIce", bolt: "elBolt", water: "elWater", poison: "elPoison", light: "elLight", dark: "elDark" };
-const ORDER = ["fire", "ice", "bolt", "water", "poison", "light", "dark"];
+const AURA_KEYS = { fire: "elFire", ice: "elIce", bolt: "elBolt", water: "elWater", poison: "elPoison", light: "elLight", dark: "elDark", plant: "elPlant" };
+const ORDER = ["fire", "ice", "bolt", "water", "plant", "poison", "light", "dark"];
 const CLASSIC = new Set(["fire", "ice", "bolt", "water"]); // พัดพาเดิม (ลม) ใช้กับ 4 ธาตุนี้เท่านั้น
 const REACT_LOCK = 5; // หลุมดำ / แสงจ้า: โดนแล้วโดนปฏิกิริยาเดิมไม่ได้อีก 5 เทิร์น
 const FOG_TURNS = 3, HOLE_TURNS = 3, STIR_TURNS = 3, GLARE_TURNS = 3;
@@ -76,6 +78,10 @@ const REACTIONS = {
   poisonWind: { key: "spread", name: "กระจายพิษ", special: true },
   [pairKey("light", "dark")]: { key: "hole", name: "หลุมดำ", special: true, lock: true },
   [pairKey("light", "light")]: { key: "glare", name: "แสงจ้า", special: true, lock: true },
+  // ---- ธาตุพืช 🌿 (แบบ Genshin · ผู้ใช้ 2026-12-08) ----
+  [pairKey("plant", "water")]: { key: "bloom", name: "เบ่งบาน", special: true },
+  [pairKey("plant", "bolt")]: { key: "quicken", name: "เร่งปฏิกิริยา", special: true },
+  [pairKey("plant", "fire")]: { key: "burning", name: "เผาไหม้", special: true },
 };
 
 const combat = () => require("./combat");
@@ -174,12 +180,16 @@ function apply(t, el, source, opts = {}) {
     if (!CLASSIC.has(have)) { fx("elemTouch", { id: t.id, el }); return null; } // ลม + แสง/มืด = ไม่เกิดปฏิกิริยา
     return windBurst([t], source);
   }
+  if (el === "rock" && auraOf(t) === "plant") { fx("elemTouch", { id: t.id, el }); return null; } // หิน + พืช = ไม่ตกผลึก (แบบ Genshin)
   if (el === "rock") { // ตกผลึกก่อนเกิดปฏิกิริยาเสมอ (ไม่ติดคราบหิน · ไม่มีคราบ = ไม่มีผล)
     const have = auraOf(t);
     if (!have || opts.noSwirl) { if (!opts.noSwirl) fx("elemTouch", { id: t.id, el }); return null; }
     clearAura(t);
     return crystallize(t, have, source);
   }
+  // ธาตุพืช: ไฟ/สายฟ้าลงข้างเมล็ดพืช = เบ่งบานเพลิง/สะพรั่ง · เป้าที่เร่งปฏิกิริยาอยู่โดนสายฟ้า/พืช = ทวีกระแส/แผ่ขยาย (ไม่ติดคราบ)
+  if (el === "fire" || el === "bolt") seedHit(t, el, source);
+  if ((el === "bolt" || el === "plant") && quickened(t)) return catalyze(t, el, source);
   const have = auraOf(t);
   const r = have ? REACTIONS[pairKey(have, el)] : null;
   if (!have || !r || (have === el && el !== "light") || locked(t, r)) {
@@ -522,6 +532,24 @@ function reactSpecial(t, a, b, r, source) {
     } else if (r.key === "hole" && at) {
       addField("hole", t, source, HOLE_TURNS, a, b);
       lines.push(`หลุมดำ ${HOLE_TURNS} เทิร์น`);
+    } else if (r.key === "bloom" && at) {
+      // เบ่งบาน 1 ครั้ง = 2 เมล็ด (ผู้ใช้ 2026-12-08): ช่องเป้า + ช่องว่างที่ติดกัน
+      const spots = seedSpots(t, SEED_PER_BLOOM);
+      const got = spots.length ? spots.map((sp) => addSeed(t, source, sp)) : [addSeed(t, source)];
+      lines.push(`เมล็ดพืช 🌱 ×${got.length} แตกต้นเทิร์นที่ ${(match.roundNumber || 0) + SEED_TURNS}`);
+      if (got.some((x) => x.evicted)) lines.push("เมล็ดเก่าสุดแตกทันที (เกิน 5)");
+    } else if (r.key === "quicken") {
+      const n = rTurns(t, QUICKEN_TURNS);
+      if (n > 0 && C.applyDebuff(t, "quicken", 1, n)) lines.push(`${t.name} เร่งปฏิกิริยา ${n} เทิร์น`);
+    } else if (r.key === "burning" && at) {
+      const Status = require("../characters/_universal_status");
+      if (Status.applyBurn(t, BURNING_BURN)) lines.push(`${t.name} ลุกไหม้ ${BURNING_BURN}`);
+      ring = unitsAround(boxOfUnit(t), 1, source).filter((u) => u !== t);
+      for (const u of ring) if (Status.applyBurn(u, BURNING_BURN)) lines.push(`${u.name} ลุกไหม้ ${BURNING_BURN}`);
+      const burnt = burnFlowers(t, source, new Set([t.id, ...ring.map((u) => u.id)]));
+      if (burnt.tiles.length) lines.push(`ไฟลามทุ่งดอกไม้ ${burnt.tiles.length} ช่อง${burnt.hit.length ? ` · ${burnt.hit.map((u) => u.name).join(", ")} ลุกไหม้ ${FLOWER_BURN}` : ""}`);
+      ring = [...ring, ...burnt.hit];
+      if (burnt.tiles.length) fx("elemField", { kind: "flowerFire", id: `ff${t.id}${match.roundNumber || 0}`, at, tiles: burnt.tiles, ids: burnt.hit.map((u) => u.id) });
     } else if (r.key === "glare") {
       const n = rTurns(t, GLARE_TURNS);
       if (n > 0 && blindTurns(t, n)) lines.push(`${t.name} ตาบอด ${n} เทิร์น`);
@@ -550,12 +578,13 @@ function addField(kind, t, source, turns, a, b) {
   match.elemFields.push(f);
   return f;
 }
-function resetFields() { match.elemFields = []; }
+function resetFields() { match.elemFields = []; match.elemSeeds = []; }
 function fieldsPub() {
   return (match.elemFields || []).map((f) => ({ id: f.id, kind: f.kind, x: f.box.x, y: f.box.y, turns: f.turns,
     r: f.kind === "fog" ? FOG_RADIUS : HOLE_RADIUS }));
 }
 function tickFields() {
+  tickSeeds(); // เมล็ดพืช (เบ่งบาน) นับลง/แตก
   const list = match.elemFields || [];
   if (!list.length) return;
   const keep = [];
@@ -640,6 +669,181 @@ function holeBlast(f, src) {
 }
 
 // ============================================================
+//  ธาตุพืช 🌿 — ปฏิกิริยาแบบ Genshin (ผู้ใช้ 2026-12-08 · ตัวเลขผู้ใช้อนุมัติ · GRID_PLAN §8.7.2)
+//   เบ่งบาน 🌿💧 เมล็ดพืช 🌱 ×2 ติดพื้น ข้างตัวเป้า (ช่องรอบตัว 8 ทิศ · ช่องว่างก่อน · รอบตัวเต็ม = ช่องเป้า — ผู้ใช้ 2026-12-08) → แตกต้นเทิร์นที่ +3 (ผู้ใช้ 2026-12-08 — +2 สั้นไป): เสียหาย 2 ทุกคนรอบตัว 1 ช่อง (รวมพวกเดียวกัน/คนสร้าง — แบบ Genshin)
+//     บนแผนที่ได้สูงสุด 5 เมล็ด (เกิน = เมล็ดเก่าสุดแตกทันที)
+//     จุดเมล็ด (ผู้ใช้ 2026-12-08): ไฟ/สายฟ้าลงคนที่อยู่ห่างเมล็ด ≤ 2 · หรือสกิล/ระเบิดธาตุไฟ/สายฟ้าที่พื้นที่คลุมช่องเมล็ด (seedTileHit)
+//     เบ่งบานเพลิง: ไฟจุดเมล็ด = ระเบิดทันที เสียหาย 3 ทุกคนรัศมี 2
+//     ตัวเอง/เพื่อนร่วมทีมของต้นตอ (คนสร้าง — แตกเอง · ผู้จุด — เบ่งบานเพลิง) เสียหายครึ่งเดียว ปัดลง (ผู้ใช้ 2026-12-08)
+//     เบ่งบานสะพรั่ง: สายฟ้าจุดเมล็ด = เมล็ดพุ่งใส่ศัตรูของผู้จุดที่ใกล้สุดในระยะ 5 เสียหาย 3 (ไม่มีเป้า = ฝ่อ)
+//   เร่งปฏิกิริยา 🌿⚡ สถานะ quicken 2 เทิร์น: โดนสายฟ้า = ทวีกระแส +2 · โดนพืช = แผ่ขยาย +2 (ไม่ติดคราบ · ใช้ได้จนหมดเวลา)
+//   เผาไหม้ 🌿🔥 เป้า + ศัตรูรอบตัว 1 ช่อง ลุกไหม้ 2 · เป้ายืนบนพุ่มดอกไม้ = ไฟลามพุ่มที่ต่อกัน (4 ทิศ) ศัตรูบนนั้นลุกไหม้ 1 พุ่มไหม้หาย
+//   ดาเมจของปฏิกิริยาไม่มีธาตุ (ไม่จุดเมล็ดต่อ) · ฝั่ง client: state.elemSeeds · fx elemSeed / elemField flowerFire
+// ============================================================
+const SEED_TURNS = 3, SEED_PER_BLOOM = 2, SEED_MAX = 5, SEED_DMG = 2, SEED_R = 1, SEED_TRIGGER = 2;
+const BURGEON_DMG = 3, BURGEON_R = 2, HYPER_DMG = 3, HYPER_RANGE = 5;
+const QUICKEN_TURNS = 2, CATALYZE_BONUS = 2;
+const BURNING_BURN = 2, FLOWER_BURN = 1;
+
+const quickened = (t) => !!(t && t.statuses && (t.statuses.quicken || 0) > 0);
+// ทวีกระแส (⚡) / แผ่ขยาย (🌿): ดาเมจเพิ่มบนเป้าที่เร่งปฏิกิริยาอยู่
+function catalyze(t, el, source) {
+  const key = el === "bolt" ? "aggravate" : "spread_plant";
+  const name = el === "bolt" ? "ทวีกระแส" : "แผ่ขยาย";
+  const before = hpArm(t);
+  withReaction(el, "plant", () => withElement(null, () => {
+    combat().dealMixed(t, CATALYZE_BONUS);
+    killCheck(t, t);
+  }));
+  const d = Math.max(0, before - hpArm(t));
+  match.lastLog.push(`${ELEMENTS[el].icon}🌿 ${name}! ${t.name} -${d}`);
+  const out = { key, name, a: "plant", b: el, id: t.id };
+  match.elemLast = out;
+  fx("elemReact", { key, name, a: "plant", b: el, id: t.id, at: t.pos ? { ...t.pos } : null, ring: [], size: action().sizeOf(t) });
+  sfx(key);
+  afterReaction(t, out, source);
+  return out;
+}
+// ---------- เมล็ดพืช ----------
+// ช่องเมล็ด: รอบกล่องตัวเป้า 8 ทิศ · ในกระดาน · ไม่ใช่สิ่งกีดขวาง · ยังไม่มีเมล็ด · ช่องว่าง (ไม่มีคนยืน) ก่อน แล้วสุ่ม
+function seedSpots(t, n) {
+  const map = action().boardMap(), sz = action().sizeOf(t);
+  const taken = new Set((match.elemSeeds || []).map((x) => Board.key(x.x, x.y)));
+  const occ = new Set();
+  for (const u of Object.values(match.players)) if (u.alive && u.pos) for (const q of Board.footprint(u.pos.x, u.pos.y, action().sizeOf(u))) occ.add(Board.key(q.x, q.y));
+  const free = [], busy = [];
+  for (let y = t.pos.y - 1; y <= t.pos.y + sz; y++) for (let x0 = t.pos.x - 1; x0 <= t.pos.x + sz; x0++) {
+    if (x0 >= t.pos.x && x0 < t.pos.x + sz && y >= t.pos.y && y < t.pos.y + sz) continue;
+    const x = Board.wx ? Board.wx(x0) : x0, k = Board.key(x, y);
+    if (!Board.inBounds(map, x, y) || map.terrain[k] || taken.has(k)) continue;
+    (occ.has(k) ? busy : free).push({ x, y });
+  }
+  const pick = (arr) => arr.splice(Math.floor(Math.random() * arr.length), 1)[0];
+  const out = [];
+  while (out.length < n && free.length) out.push(pick(free));
+  while (out.length < n && busy.length) out.push(pick(busy));
+  return out;
+}
+function addSeed(t, source, at = null) {
+  match.elemSeeds = match.elemSeeds || [];
+  const s = action().sizeOf(t), c = Math.floor((s - 1) / 2);
+  const seed = { id: `seed${match.elemSeedSeq = (match.elemSeedSeq || 0) + 1}`, x: at ? at.x : t.pos.x + c, y: at ? at.y : t.pos.y + c, srcId: source ? source.id : null, turns: SEED_TURNS };
+  match.elemSeeds.push(seed);
+  fx("elemSeed", { kind: "spawn", id: seed.id, at: { x: seed.x, y: seed.y } });
+  if (match.elemSeeds.length > SEED_MAX) {
+    const old = match.elemSeeds.shift();
+    seedBlast(old, "burst");
+    return { ...seed, evicted: true };
+  }
+  return seed;
+}
+const seedBox = (s) => ({ x: s.x, y: s.y, size: 1 });
+// ทุกคน (รวมพวกเดียวกัน/คนสร้าง) ในรัศมี r รอบเมล็ด
+const allAround = (s, r) => Object.values(match.players).filter((u) => u.alive && u.pos && !(u.summon && u.summon.noStatus) &&
+  cheb(seedBox(s), { x: u.pos.x, y: u.pos.y, size: action().sizeOf(u) }) <= r);
+// เมล็ดแตก/ระเบิด: kind "burst" (หมดเวลา · ดาเมจ 2 รัศมี 1) | "burgeon" (ไฟ · 3 รัศมี 2) — ต้นตอ = by (ผู้จุด) หรือคนสร้าง
+function seedBlast(s, kind, by = null) {
+  const src = by || (s.srcId && match.players[s.srcId]) || null;
+  const dmg = kind === "burgeon" ? BURGEON_DMG : SEED_DMG, r = kind === "burgeon" ? BURGEON_R : SEED_R;
+  const lines = [], hits = [];
+  const run = () => withReaction("plant", kind === "burgeon" ? "fire" : "water", () => withElement(null, () => {
+    for (const u of allAround(s, r)) {
+      // ตัวเอง/เพื่อนร่วมทีมของต้นตอ = ครึ่งเดียว ปัดลง (ผู้ใช้ 2026-12-08)
+      const own = !!src && (u.id === src.id || combat().sameTeam(src, u));
+      const n = own ? Math.floor(dmg / 2) : dmg;
+      if (n <= 0) continue;
+      const before = hpArm(u);
+      combat().dealMixed(u, n);
+      const d = Math.max(0, before - hpArm(u));
+      lines.push(`${u.name} -${d}`);
+      hits.push({ id: u.id, dmg: d, at: u.pos ? { ...u.pos } : null });
+      killCheck(u, null);
+    }
+  }));
+  if (src) combat().withEffectSource(src, run); else run();
+  match.lastLog.push(`${kind === "burgeon" ? "🔥🌱 เบ่งบานเพลิง!" : "🌱 เมล็ดพืชแตก"}${lines.length ? ` ${lines.join(" · ")}` : ""}`);
+  fx("elemSeed", { kind, id: s.id, at: { x: s.x, y: s.y }, r, hits });
+  sfx(kind === "burgeon" ? "burgeon" : "seed_burst");
+}
+// เบ่งบานสะพรั่ง: เมล็ดพุ่งใส่ศัตรูของผู้จุดที่ใกล้สุด (ระยะ ≤ 5 นับแบบ Manhattan)
+function hyperbloom(s, by) {
+  const dist = (u) => Math.abs(u.pos.x - s.x) + Math.abs(u.pos.y - s.y);
+  const foes = Object.values(match.players).filter((u) => u.alive && u.pos && canTake(u, by) && dist(u) <= HYPER_RANGE)
+    .sort((a, b) => dist(a) - dist(b));
+  const tgt = foes[0] || null;
+  let d = 0;
+  if (tgt) {
+    const run = () => withReaction("plant", "bolt", () => withElement(null, () => {
+      const before = hpArm(tgt);
+      combat().dealMixed(tgt, HYPER_DMG);
+      d = Math.max(0, before - hpArm(tgt));
+      killCheck(tgt, null);
+    }));
+    if (by) combat().withEffectSource(by, run); else run();
+  }
+  match.lastLog.push(`⚡🌱 เบ่งบานสะพรั่ง!${tgt ? ` ${tgt.name} -${d}` : " (ไม่มีศัตรูในระยะ)"}`);
+  fx("elemSeed", { kind: "hyperbloom", id: s.id, at: { x: s.x, y: s.y }, to: tgt && tgt.pos ? { ...tgt.pos } : null, targetId: tgt ? tgt.id : null, hits: tgt ? [{ id: tgt.id, dmg: d, at: tgt.pos ? { ...tgt.pos } : null }] : [] });
+  sfx("hyperbloom");
+}
+// ไฟ/สายฟ้าลงคน t → เมล็ดที่อยู่ห่าง t ≤ SEED_TRIGGER ช่องทำงาน (ดาเมจของปฏิกิริยาไม่มีธาตุ — ไม่จุดต่อ)
+function seedHit(t, el, source) {
+  const list = match.elemSeeds || [];
+  if (!list.length || !t || !t.pos) return;
+  const tb = { x: t.pos.x, y: t.pos.y, size: action().sizeOf(t) };
+  triggerSeeds(list.filter((s) => cheb(seedBox(s), tb) <= SEED_TRIGGER), el, source);
+}
+// สกิล/ระเบิดธาตุไฟ/สายฟ้าที่พื้นที่คลุมช่องเมล็ด = จุดเมล็ดแม้ไม่มีคนยืน (skills.useSkill · shop.throwElemBomb)
+function seedTileHit(tiles, el, source) {
+  if ((el !== "fire" && el !== "bolt") || !Array.isArray(tiles) || !tiles.length) return;
+  const ks = new Set(tiles.map((t) => Board.key(t.x, t.y)));
+  triggerSeeds((match.elemSeeds || []).filter((s) => ks.has(Board.key(s.x, s.y))), el, source);
+}
+function triggerSeeds(near, el, source) {
+  if (!near.length) return;
+  match.elemSeeds = (match.elemSeeds || []).filter((s) => !near.includes(s));
+  for (const s of near) {
+    if (el === "fire") seedBlast(s, "burgeon", source);
+    else hyperbloom(s, source);
+  }
+}
+function tickSeeds() {
+  const list = match.elemSeeds || [];
+  if (!list.length) return;
+  const keep = [], pop = [];
+  for (const s of list) { s.turns -= 1; (s.turns > 0 ? keep : pop).push(s); }
+  match.elemSeeds = keep;
+  for (const s of pop) seedBlast(s, "burst");
+}
+function seedsPub() { return (match.elemSeeds || []).map((s) => ({ id: s.id, x: s.x, y: s.y, turns: s.turns })); }
+// เผาไหม้บนพุ่มดอกไม้: ไฟลามพุ่มที่ต่อกัน 4 ทิศจากช่องที่เป้ายืน · ศัตรูบนพุ่มที่ไหม้ลุกไหม้ 1 · พุ่มหาย
+function burnFlowers(t, source, skip) {
+  const Flora = require("./flora");
+  const start = Board.footprint(t.pos.x, t.pos.y, action().sizeOf(t)).filter((c) => Flora.at(c.x, c.y));
+  const tiles = [], hit = [];
+  if (!start.length) return { tiles, hit };
+  const seen = new Set(start.map((c) => Board.key(c.x, c.y)));
+  const q = [...start];
+  while (q.length) {
+    const c = q.shift();
+    tiles.push({ x: c.x, y: c.y });
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const n = { x: c.x + dx, y: c.y + dy }, k = Board.key(n.x, n.y);
+      if (seen.has(k) || !Flora.at(n.x, n.y)) continue;
+      seen.add(k); q.push(n);
+    }
+  }
+  const Status = require("../characters/_universal_status");
+  const onTile = new Set(tiles.map((c) => Board.key(c.x, c.y)));
+  for (const u of Object.values(match.players)) {
+    if (!u.alive || !u.pos || skip.has(u.id) || !canTake(u, source)) continue;
+    if (!Board.footprint(u.pos.x, u.pos.y, action().sizeOf(u)).some((c) => onTile.has(Board.key(c.x, c.y)))) continue;
+    if (Status.applyBurn(u, FLOWER_BURN)) hit.push(u);
+  }
+  for (const c of tiles) Flora.clear(Board.key(c.x, c.y));
+  return { tiles, hit };
+}
+
+// ============================================================
 //  ประเภทตัวละคร (Master + ตัวอัญเชิญ — GRID_PLAN §7.34 · ผู้ใช้: ใส่เฉพาะ Master + ตัวอัญเชิญ)
 //   แพ้ทาง/ต้าน = ±1 ไม่ใช่ตัวคูณ (ผู้ใช้ 2026-12-06): แพ้ทาง +1 · ต้าน −1 (เหลืออย่างน้อย 1) · ดาเมจต่อเทิร์นจากสถานะไม่โดน
 //   Zombie: พิษ (ธาตุ + ปฏิกิริยา) −1 · ไม่ติดพิษร้าย · ไฟ (ธาตุ + ปฏิกิริยา) +1
@@ -702,4 +906,5 @@ function typeAdjust(p, n) {
 Object.assign(module.exports, {
   ELEMENTS, AURA_KEYS, REACTIONS, ORDER, AURA_TURNS, FROST_TURNS, ROOT_TURNS,
   REACT_LOCK, TYPE_RULES, TYPE_IMMUNE, TYPE_NAMES, CLASSIC,
+  SEED_TURNS, SEED_MAX, SEED_TRIGGER, SEED_DMG, BURGEON_DMG, BURGEON_R, HYPER_DMG, HYPER_RANGE, QUICKEN_TURNS, CATALYZE_BONUS, BURNING_BURN, FLOWER_BURN,
 });

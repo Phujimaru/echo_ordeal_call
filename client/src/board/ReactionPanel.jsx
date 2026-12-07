@@ -90,7 +90,7 @@ export default function ReactionPanel({ players = [], myId = null }) {
             </div>
             {REACTIONS.map((r) => (
               <div key={r.key} className="bs-rx-row">
-                <span className="bs-rx-pair">{ELEMENTS[r.a].icon}{r.b ? ELEMENTS[r.b].icon : "✦"}</span>
+                <span className="bs-rx-pair">{r.icons || <>{ELEMENTS[r.a].icon}{r.b ? ELEMENTS[r.b].icon : "✦"}</>}</span>
                 <span className="bs-rx-name">{r.name}</span>
                 <span className="bs-rx-eff">{r.eff.map((t, i) => (i % 2 ? <b key={i}>{t}</b> : <span key={i}>{t}</span>))}</span>
               </div>

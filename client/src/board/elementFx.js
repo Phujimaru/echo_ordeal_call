@@ -17,8 +17,8 @@ import { elBombFx } from "./elementBombFx"; // ระเบิดธาตุ �
 const REDUCED = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const TAU = Math.PI * 2;
 
-export const EL_RGB = { fire: "255,122,61", ice: "143,216,255", bolt: "255,216,74", water: "74,163,255", wind: "127,224,181", poison: "125,220,74", light: "255,236,160", dark: "138,92,255", rock: "214,170,98" };
-const EL_ICON = { fire: "🔥", ice: "❄️", bolt: "⚡", water: "💧", wind: "🌪️", poison: "☠️", light: "✨", dark: "🌑" };
+export const EL_RGB = { plant: "110,200,70", fire: "255,122,61", ice: "143,216,255", bolt: "255,216,74", water: "74,163,255", wind: "127,224,181", poison: "125,220,74", light: "255,236,160", dark: "138,92,255", rock: "214,170,98" };
+const EL_ICON = { plant: "🌿", fire: "🔥", ice: "❄️", bolt: "⚡", water: "💧", wind: "🌪️", poison: "☠️", light: "✨", dark: "🌑" };
 const WHITE = "255,255,255", STEAM = "235,240,245";
 
 export const ELEM_FX_DUR = { elReact: 1800, elName: 1800, elBomb: 2000, elAura: 800, elLink: 750, elTouch: 1100 };
@@ -66,6 +66,10 @@ export function elemUnitBack(g, u, now, wx, wy) {
         const q = ((t / 1500 + h) % 1), rr = 0.3 + h * 0.15;
         const [px, py, ps] = P(wx + Math.cos(an) * rr * K, wy + Math.sin(an) * rr * K, 1.0 - q * 0.9);
         drop(g, px, py, ps * 0.05, rgb, 0.8 * (1 - q * 0.6));
+      } else if (el === "plant") { // ใบไม้หมุนวนรอบตัวช้าๆ
+        const q = ((t / 2600 + h) % 1), an2 = an + q * TAU;
+        const [px, py, ps] = P(wx + Math.cos(an2) * 0.42 * K, wy + Math.sin(an2) * 0.42 * K, 0.15 + Math.sin(q * Math.PI) * 0.6);
+        g.save(); g.translate(px, py); g.rotate(an2 * 2); g.fillStyle = rgba(i % 2 ? "200,255,150" : rgb, 0.85); g.beginPath(); g.ellipse(0, 0, Math.max(2.5, ps * 0.06), Math.max(1.2, ps * 0.025), 0, 0, TAU); g.fill(); g.restore();
       }
     }
   }
@@ -218,5 +222,28 @@ function rockTouch(g, e, p, lowQ) {
   for (let i = 0; i < 6; i++) {
     const h = hash01(seed + i * 5 + 3), a = (i / 6) * TAU + h, [x, y, s] = P(wx + Math.cos(a) * (0.3 + p * 0.5) * K, wy + Math.sin(a) * (0.2 + p * 0.3) * K, 0.1 + p * 0.3);
     g.fillStyle = rgba("200,175,140", 0.35 * (1 - p)); g.beginPath(); g.arc(x, y, s * (0.1 + p * 0.15), 0, TAU); g.fill();
+  }
+}
+
+// ---------- เมล็ดพืช 🌱 ค้างบนกระดาน (state.board.elemSeeds — server/element.js seedsPub) ----------
+//  หัวเมล็ดเขียวทองลอยเหนือช่อง + เงาบนพื้น · เต้นถี่ขึ้นเมื่อใกล้แตก (turns = 1) · ตัวเลข = เทิร์นที่เหลือ
+export function drawSeeds(g, seeds, now, lowQ) {
+  const t = REDUCED ? 0 : now;
+  for (const sd of seeds) {
+    if (!okT(sd)) continue;
+    const wx = sd.x + 0.5, wy = sd.y + 0.5, last = (sd.turns | 0) <= 1;
+    const bob = REDUCED ? 0 : Math.sin(t / (last ? 160 : 420) + sd.x * 3 + sd.y) * 0.04;
+    g.save();
+    gEllipse(g, wx, wy, 0.3, 0.01, 24); g.fillStyle = "rgba(40,80,20,.35)"; g.fill();
+    gEllipse(g, wx, wy, 0.42, 0.012, 32); g.strokeStyle = rgba(EL_RGB.plant, last ? 0.95 : 0.6); g.lineWidth = last ? 3 : 2; g.stroke();
+    const [x, y, s] = P(wx, wy, 0.35 + bob);
+    if (!lowQ) additive(g, () => glow(g, x, y, s * (last ? 0.7 : 0.5), EL_RGB.plant, last ? 0.75 : 0.45));
+    const r = Math.max(5, s * 0.13);
+    g.fillStyle = "#4fae2e"; g.beginPath(); g.ellipse(x, y, r, r * 1.15, 0, 0, TAU); g.fill();
+    g.fillStyle = "#b9f27a"; g.beginPath(); g.ellipse(x - r * 0.3, y - r * 0.35, r * 0.35, r * 0.45, -0.5, 0, TAU); g.fill();
+    g.strokeStyle = "#ffe27a"; g.lineWidth = Math.max(1.5, r * 0.18); g.beginPath(); g.moveTo(x, y - r * 1.1); g.quadraticCurveTo(x + r * 0.5, y - r * 1.8, x + r * 0.9, y - r * 1.5); g.stroke();
+    g.font = `900 ${Math.round(Math.max(11, r * 1.2))}px sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+    g.lineWidth = 3; g.strokeStyle = "rgba(0,0,0,.6)"; g.strokeText(String(sd.turns | 0), x, y + r * 0.1); g.fillStyle = "#fff"; g.fillText(String(sd.turns | 0), x, y + r * 0.1);
+    g.restore();
   }
 }

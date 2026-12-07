@@ -161,6 +161,7 @@ const BASIC_DEBUFF_CLEAR = ["discord", "sleep", "stun", "nodraw", "noskill", "we
   "rooted",       // ถูกตรึง: เดินไม่ได้ (ทำอย่างอื่นได้ตามปกติ)
   "oilSoaked",    // ชุ่มน้ำมัน (ดิเอโก้): โดนไม้ขีด = ระเบิด 3×3 รอบตัว
   "diegoNet",     // ติดตาข่าย (ดิเอโก้): ป้ายคู่กับถูกตรึง — โดนไม้ขีด = ลุกไหม้ 3
+  "quicken",      // เร่งปฏิกิริยา (ปฏิกิริยาพืช+สายฟ้า — server/element.js): โดนสายฟ้า/พืช = ดาเมจ +2
   "stirred",      // กระตุ้น (ปฏิกิริยาพิษ+สายฟ้า — server/element.js): ดาเมจต่อเทิร์นทุกแบบ ×2
   "noPassive",    // ลบสกิลติดตัว (server/passiveSeal.js — Rule Breaker ของชิโร่ระหว่าง UBW)
   "chaikaBlind",  // มองไม่เห็นไจกะ (The Blinder — characters/chaika.js): ไจกะและทีมหายจากสายตา

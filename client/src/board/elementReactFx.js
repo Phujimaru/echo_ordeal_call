@@ -7,7 +7,8 @@
 import { P, gEllipse, glow } from "./boardGeo";
 
 const TAU = Math.PI * 2;
-const RGB = { rock: "214,170,98", fire: "255,122,61", ice: "143,216,255", bolt: "255,216,74", water: "74,163,255", wind: "127,224,181", poison: "125,220,74", light: "255,236,160", dark: "138,92,255" };
+const RGB = { plant: "110,200,70", rock: "214,170,98", fire: "255,122,61", ice: "143,216,255", bolt: "255,216,74", water: "74,163,255", wind: "127,224,181", poison: "125,220,74", light: "255,236,160", dark: "138,92,255" };
+const LEAF = "110,200,70", LEAF_HI = "200,255,150", SEED_GOLD = "255,230,120";
 const TOX = "150,235,80", MIASMA = "120,70,150", VOID = "30,10,45";
 const WHITE = "255,255,255", STEAM = "235,240,245", SMOKE = "70,55,50", HOT = "255,220,120";
 
@@ -445,6 +446,58 @@ export function elReact(g, e, p, lowQ) {
           gEllipse(g, ox, oy, 0.3 + hit * 0.45, 0.03, 32); g.strokeStyle = rgba(C, 0.95 * (1 - p)); g.lineWidth = 4; g.stroke();
         }
       });
+      break;
+    }
+    // ---- ธาตุพืช 🌿 (server/element.js · ผู้ใช้ 2026-12-08) ----
+    // เบ่งบาน 🌿💧: ฟองน้ำเขียวพองขึ้น → ดอกไม้บานกลางช่อง (เมล็ดวาดค้างบนกระดาน — drawSeeds)
+    // เมล็ดแตก (seedBurst) / เบ่งบานเพลิง (burgeon): ดอกระเบิดเป็นกลีบ + คลื่นกระแทกตามรัศมี (e.r)
+    // เร่งปฏิกิริยา / ทวีกระแส / แผ่ขยาย: วงใบไม้หมุน + ประกาย · เผาไหม้: ไฟเขียวส้มรอบตัว · ไฟลามทุ่ง (flowerFire): ไฟบนช่องพุ่ม (e.tiles)
+    case "bloom": case "seedBurst": case "burgeon": {
+      const k = env(p, 0, 0.05, 0.75, 1), R = e.rx === "burgeon" ? 2.2 : e.rx === "seedBurst" ? 1.5 : 0.7 * n;
+      const core = e.rx === "burgeon" ? RGB.fire : LEAF;
+      for (const t of own) quad(g, t.x, t.y, 1, 1, 0.01, rgba(LEAF, 0.35 * k));
+      additive(g, () => { glow(g, x, y, s * (1.2 + R) * n, core, 0.8 * env(p, 0.05, 0.15, 0.4, 0.8)); glow(g, x, y, s * 0.9, WHITE, 0.7 * env(p, 0.1, 0.18, 0.3, 0.5)); });
+      if (e.rx !== "bloom") shock(g, wx, wy, R, easeOut3(clamp01((p - 0.12) / 0.6)), core, 1, 10);
+      const petals = (e.rx === "bloom" ? 10 : 22) * many;
+      shards(g, wx, wy, clamp01(p / 0.9), petals, R, seed + 5, (px, py, ps, an, h) => {
+        g.save(); g.translate(px, py); g.rotate(an + p * 6); g.fillStyle = rgba(h > 0.6 ? LEAF_HI : h > 0.3 ? LEAF : SEED_GOLD, 0.95 * (1 - p));
+        g.beginPath(); g.ellipse(0, 0, Math.max(2, ps * 0.09), Math.max(1, ps * 0.04), 0, 0, TAU); g.fill(); g.restore();
+      });
+      break;
+    }
+    case "hyperbloom": {
+      const k = env(p, 0, 0.05, 0.7, 1);
+      additive(g, () => { glow(g, x, y, s * 1.6 * n, LEAF, 0.85 * k); glow(g, x, y, s * 0.8, RGB.bolt, 0.9 * env(p, 0, 0.08, 0.3, 0.6)); });
+      shock(g, wx, wy, 1, easeOut3(clamp01(p / 0.6)), LEAF, 1, 8);
+      shards(g, wx, wy, clamp01(p / 0.8), 16 * many, 1.2, seed + 9, (px, py, ps, an, h) => dot(g, px, py, ps * 0.05, h > 0.5 ? LEAF_HI : RGB.bolt, 0.95 * (1 - p)));
+      break;
+    }
+    case "quicken": case "aggravate": case "spread_plant": {
+      const k = env(p, 0, 0.05, 0.75, 1), hot = e.rx === "aggravate" ? RGB.bolt : e.rx === "spread_plant" ? LEAF_HI : LEAF;
+      for (const t of own) { quad(g, t.x, t.y, 1, 1, 0.01, rgba(LEAF, 0.3 * k)); quadStroke(g, t.x, t.y, 1, 1, 0.02, rgba(hot, 0.95 * k), 4); }
+      additive(g, () => {
+        glow(g, x, y, s * 1.4 * n, hot, 0.6 * k);
+        for (let i = 0; i < 12 * many; i++) {
+          const h = hash01(seed + i), an = h * TAU + p * 8, r = 0.35 * n + h * 0.25;
+          const [ax, ay] = P(wx + Math.cos(an) * r, wy + Math.sin(an) * r, 0.2 + h * 1.1);
+          g.fillStyle = rgba(i % 3 ? LEAF : RGB.bolt, 0.9 * k); g.beginPath(); g.ellipse(ax, ay, 5, 2.4, an, 0, TAU); g.fill();
+        }
+      });
+      if (e.rx !== "quicken") shards(g, wx, wy, clamp01(p / 0.7), 18 * many, 0.9 * n, seed + 3, (px, py, ps, an, h) => dot(g, px, py, ps * 0.05, h > 0.5 ? hot : WHITE, 0.95 * (1 - p)));
+      break;
+    }
+    case "burning": case "flowerFire": {
+      const k = env(p, 0, 0.06, 0.75, 1);
+      const tiles = e.rx === "flowerFire" && Array.isArray(e.tiles) ? e.tiles : [...own, ...ring];
+      for (const t of tiles) {
+        quad(g, t.x, t.y, 1, 1, 0.01, rgba(RGB.fire, 0.28 * k));
+        for (let i = 0; i < (lowQ ? 1 : 3); i++) {
+          const h = hash01(seed + t.x * 7 + t.y * 13 + i), q = (p * 2.2 + h) % 1;
+          const [fx0, fy0, fs] = P(t.x + 0.2 + h * 0.6, t.y + 0.2 + hash01(seed + i + t.x) * 0.6, 0.02);
+          flame(g, fx0, fy0, fs * 0.16, fs * (0.35 + 0.4 * (1 - q)), i % 2 ? RGB.fire : LEAF, 0.85 * k * (1 - q * 0.5));
+        }
+      }
+      additive(g, () => glow(g, x, y, s * 1.4 * n, RGB.fire, 0.6 * k));
       break;
     }
     default: break;

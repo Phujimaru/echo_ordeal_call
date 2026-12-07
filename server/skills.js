@@ -193,6 +193,8 @@ function runSkill(id, tier, targets, opts = {}) {
   if (hook && hook.applyInstantSkill) flashSuffix = (skillEl
     ? Element.withElement(skillEl, () => hook.applyInstantSkill(engine, p, tier, targets, opts))
     : hook.applyInstantSkill(engine, p, tier, targets, opts)) || "";
+  // ธาตุพืช: สกิลไฟ/สายฟ้าที่พื้นที่คลุมช่องเมล็ดพืช = จุดเมล็ด (server/element.js seedTileHit — ผู้ใช้ 2026-12-08)
+  if (skillEl === "fire" || skillEl === "bolt") Element.seedTileHit(action.areaTiles(p, area, opts.dir, opts.tile), skillEl, p);
   Voice.play(p, tier); // เสียงพากย์ตามช่องสกิล (server/voice.js — ไจโร: skill1/2 · ท่าไม้ตายสุ่ม 2 ไฟล์)
   // ฮุค endsTurnAfter = ผลที่ลงไปตัดสินว่าต้องจบตาเดิน (เวอจิล: คอมโบหลุด / Judgment Cut End) — ต่อจาก endsTurn ที่ถามก่อนหักแต้ม
   const endsNow = endsTurn || !!(hook && hook.endsTurnAfter && hook.endsTurnAfter(engine, p, tier, opts));

@@ -750,7 +750,7 @@ export default function BoardCanvas(props) {
         info, view: dView, dpr, bake, ice: p.ice || null, turn: st.turn, night, lowQ, units: list, hl, warpGround: st.warpGround,
         shops: p.shops || null, hover: hov, fx: st.fxActive,
         hitT: st.hitT, storms, ferns: p.ferns || null, gyroBalls: p.gyroBalls || null, ophyGround: p.ophyGround || null, coinBags: p.coinBags || null,
-        diego: p.diego || null, timeFreeze: p.timeFreeze || null, elemFields: p.elemFields || null,
+        diego: p.diego || null, timeFreeze: p.timeFreeze || null, elemFields: p.elemFields || null, elemSeeds: p.elemSeeds || null,
         celine: p.celine || null, naruSight: p.naruSight || null, law: p.law || null, fodlan: p.fodlan || null,
       }, now);
       st.boxes = frame(g);

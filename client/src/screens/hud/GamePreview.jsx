@@ -223,6 +223,16 @@ const ELEM_DEMO = [
   { key: "freeze", label: "❄️💧 เยือกแข็ง", a: "ice", b: "water", name: "เยือกแข็ง" },
   { key: "conduct", label: "⚡💧 นำไฟฟ้า", a: "bolt", b: "water", name: "นำไฟฟ้า" },
   { key: "swirl", label: "🌪️ พัดพา", a: "wind", b: "fire", name: "พัดพา" },
+  // ธาตุพืช 🌿 (server/element.js · ผู้ใช้ 2026-12-08)
+  { key: "bloom", label: "🌿💧 เบ่งบาน", a: "plant", b: "water", name: "เบ่งบาน", seeds: true },
+  { key: "seed_burst", label: "🌱 เมล็ดแตก", seed: "burst" },
+  { key: "burgeon", label: "🌱🔥 เบ่งบานเพลิง", seed: "burgeon" },
+  { key: "hyperbloom", label: "🌱⚡ เบ่งบานสะพรั่ง", seed: "hyperbloom" },
+  { key: "quicken", label: "🌿⚡ เร่งปฏิกิริยา", a: "plant", b: "bolt", name: "เร่งปฏิกิริยา" },
+  { key: "aggravate", label: "⚡ ทวีกระแส", a: "plant", b: "bolt", name: "ทวีกระแส" },
+  { key: "spread_plant", label: "🌿 แผ่ขยาย", a: "plant", b: "plant", name: "แผ่ขยาย" },
+  { key: "burning", label: "🌿🔥 เผาไหม้", a: "plant", b: "fire", name: "เผาไหม้", flowerFire: true },
+  { key: "aura_plant", label: "🌿 ติดคราบพืช", aura: "plant" },
   { key: "chain", label: "⛓️ ลูกโซ่ นำไฟฟ้า", chain: true },
   { key: "touch_wind", label: "🌪️ ลมโดน (ไม่มีคราบ)", touch: "wind" },
   { key: "touch_rock", label: "🪨 หินโดน (ไม่มีคราบ)", touch: "rock" },
@@ -237,6 +247,12 @@ function playElemDemo(d) {
     playSfx(`elem_bomb_${d.bomb}`);
     return;
   }
+  if (d.aura) { fire("elemAura", { id: "p1", el: d.aura }); return; }
+  if (d.seed) { // เมล็ดพืช: แตกเอง / เบ่งบานเพลิง / เบ่งบานสะพรั่ง (พุ่งไปมิวมิว)
+    fire("elemSeed", { kind: d.seed, id: "demoSeed", at, r: d.seed === "burgeon" ? 2 : 1, to: d.seed === "hyperbloom" ? { x: 12, y: 9 } : null, hits: [{ id: "p1", dmg: 2 }] });
+    playSfx(d.seed === "burst" ? "elem_seed_burst" : `elem_${d.seed}`);
+    return;
+  }
   if (d.touch) { fire("elemTouch", { id: "p1", el: d.touch }); return; } // ลม/หินโดนเป้าที่ไม่เกิดปฏิกิริยา (ผู้ใช้ 2026-12-07)
   if (d.chain) { // ลูกโซ่: ฟ้าใส → บอส → มิวมิว (เดโม — ตำแหน่งจริงไม่ต้องติดกัน)
     fire("elemReact", { key: "conduct", name: "นำไฟฟ้า", a: "water", b: "bolt", id: "p1", at, ring: [], size: 1 });
@@ -246,6 +262,8 @@ function playElemDemo(d) {
     return;
   }
   fire("elemReact", { key: d.key, name: d.name, a: d.a, b: d.b, id: "p1", at, ring: ["p4", "p3"], size: 1, ...(d.key === "swirl" ? { els: ["fire", "ice", "bolt", "water"] } : {}) }); // พัดพาหลายธาตุพร้อมกัน
+  if (d.seeds) { fire("elemSeed", { kind: "spawn", id: "s1", at: { x: 8, y: 7 } }); fire("elemSeed", { kind: "spawn", id: "s2", at: { x: 10, y: 8 } }); }
+  if (d.flowerFire) setTimeout(() => fire("elemField", { kind: "flowerFire", id: "ff", at, tiles: [7, 8, 9, 10, 11].map((x) => ({ x, y: 7 })), ids: [] }), 400);
   playSfx(`elem_${d.key}`);
 }
 

@@ -11,10 +11,11 @@ export const ELEMENTS = {
   light: { icon: "✨", name: "แสง", color: "#ffe9a0" },
   dark: { icon: "🌑", name: "มืด", color: "#8a5cff" },
   rock: { icon: "🪨", name: "หิน", color: "#d6aa62" }, // ไม่ติดคราบ · ไม่อยู่ในระเบิดธาตุ
+  plant: { icon: "🌿", name: "พืช", color: "#6ec846" }, // ธาตุพืช (ผู้ใช้ 2026-12-08 · แบบ Genshin) — ยังไม่อยู่ในระเบิดธาตุ
 };
 export const ELEMENT_KEYS = ["fire", "ice", "bolt", "water", "wind", "poison", "light", "dark"];
-export const PANEL_KEYS = [...ELEMENT_KEYS, "rock"]; // ตารางปฏิกิริยามุมขวาบน (หินไม่อยู่ในระเบิดธาตุ)
-export const AURA_STATUS = { elFire: "fire", elIce: "ice", elBolt: "bolt", elWater: "water", elPoison: "poison", elLight: "light", elDark: "dark" };
+export const PANEL_KEYS = [...ELEMENT_KEYS, "plant", "rock"]; // ตารางปฏิกิริยามุมขวาบน (หินไม่อยู่ในระเบิดธาตุ)
+export const AURA_STATUS = { elFire: "fire", elIce: "ice", elBolt: "bolt", elWater: "water", elPoison: "poison", elLight: "light", elDark: "dark", elPlant: "plant" };
 // คราบธาตุของผู้เล่นจาก statuses (ไม่มี = null)
 export function auraOf(p) {
   const st = p && p.statuses;
@@ -38,6 +39,12 @@ export const REACTIONS = [
   { key: "spread", a: "poison", b: "wind", name: "กระจายพิษ", eff: ["พิษร้ายติดศัตรูในกรอบ 5×5"] },
   { key: "hole", a: "light", b: "dark", name: "หลุมดำ", eff: ["ดูดเข้ากลาง ", "3", " เทิร์น · ระเบิด ", "3"] },
   { key: "glare", a: "light", b: "light", name: "แสงจ้า", eff: ["ตาบอด · ลบสกิลติดตัว ", "3", " เทิร์น"] },
+  // ธาตุพืช 🌿 (server/element.js · แบบ Genshin · ผู้ใช้ 2026-12-08)
+  { key: "bloom", a: "plant", b: "water", name: "เบ่งบาน", eff: ["เมล็ด 🌱 ", "2", " เมล็ด · แตกต้นเทิร์นที่ +", "3", " รอบตัวเสียหาย ", "2", " (ฝ่ายเราครึ่งเดียว)"] },
+  { key: "burgeon", a: "plant", b: "fire", icons: "🌱🔥", name: "เบ่งบานเพลิง", eff: ["ไฟจุดเมล็ด (ห่าง ≤ ", "2", ") · ระเบิด ", "3", " รัศมี ", "2"] },
+  { key: "hyperbloom", a: "plant", b: "bolt", icons: "🌱⚡", name: "เบ่งบานสะพรั่ง", eff: ["สายฟ้าจุดเมล็ด · พุ่งใส่ศัตรูใกล้สุด (ระยะ ", "5", ") ", "3"] },
+  { key: "quicken", a: "plant", b: "bolt", name: "เร่งปฏิกิริยา", eff: ["", "2", " เทิร์น · โดน ⚡/🌿 ดาเมจเพิ่ม ", "2"] },
+  { key: "burning", a: "plant", b: "fire", name: "เผาไหม้", eff: ["ลุกไหม้ ", "2", " รอบตัว · ไฟลามพุ่มดอกไม้ ", "1"] },
 ];
 export const REACTION_BY_KEY = Object.fromEntries(REACTIONS.map((r) => [r.key, r]));
 

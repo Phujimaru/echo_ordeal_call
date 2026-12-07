@@ -288,6 +288,10 @@ const FILES = {
   elem_vapor: "/effect_sound/element/elem_vapor.m4a", elem_erode: "/effect_sound/element/elem_erode.m4a",
   elem_freeze: "/effect_sound/element/elem_freeze.m4a", elem_conduct: "/effect_sound/element/elem_conduct.m4a",
   elem_swirl: "/effect_sound/element/elem_swirl.m4a",
+  // ธาตุพืช 🌿 (ผู้ใช้ 2026-12-08 สั่งโหลด): Mixkit ฟรี ตัดสั้น −16 LUFS — bloom 2999 Magic bubbles spell · seed_burst 3082 Magic sparkle poof hit ·
+  //  burgeon 1338 Fire spell with explosion · hyperbloom 2596 Electric whoosh · quicken 2600 Electricity static power up ·
+  //  aggravate 2599 Heavy electric shockwave impact · spread_plant 2343 Cinematic whoosh magic gust · burning 1328 Fire swoosh burning (ยังไม่มีคนฟัง)
+  ...Object.fromEntries(["bloom", "seed_burst", "burgeon", "hyperbloom", "quicken", "aggravate", "spread_plant", "burning"].map((k) => [`elem_${k}`, `/effect_sound/element/elem_${k}.m4a`])),
   // ปฏิกิริยาธาตุใหม่ของ Master (Mixkit — ผู้ใช้เลือก 2026-11-15 · ตัด + ปรับ −16 LUFS)
   ...Object.fromEntries(["fog", "stir", "spread", "hole", "hole_blast", "glare"].map((k) => [`elem_${k}`, `/effect_sound/element/elem_${k}.m4a`])),
   elem_bomb_fire: "/effect_sound/element/elem_bomb_fire.m4a", elem_bomb_ice: "/effect_sound/element/elem_bomb_ice.m4a",

@@ -1235,6 +1235,7 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
         ice={iceProp}
         storms={state.board ? state.board.storms : null}
         elemFields={state.board ? state.board.elemFields : null}
+        elemSeeds={state.board ? state.board.elemSeeds : null}
         fodlan={fodlanProp}
         rts={eosRts}
         camHome={camHome}

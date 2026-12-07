@@ -96,7 +96,7 @@ export default function useBoardEventFx(ctx) {
         { kind: "elName", name: e.name, a: e.a, b: e.b, at: e.at, x: e.at.x, y: e.at.y, size: e.size || 1 },
       ]);
       // จอสั่นตามความแรง (iceShake = เลื่อนกล้อง ไม่มีแฟลชเต็มจอ)
-      const SHAKE = { burst: [10, 900, 280], blast: [14, 1100, 40], erode: [8, 600, 650], conduct: [6, 500, 560], vapor: [4, 600, 100], freeze: [5, 500, 420], swirl: [7, 1100, 200] };
+      const SHAKE = { burst: [10, 900, 280], blast: [14, 1100, 40], erode: [8, 600, 650], conduct: [6, 500, 560], vapor: [4, 600, 100], freeze: [5, 500, 420], swirl: [7, 1100, 200], burning: [6, 700, 150], aggravate: [7, 500, 120], quicken: [3, 400, 100] };
       const sh = SHAKE[e.key];
       if (sh && !lowQ) timers.current.push(setTimeout(() => pushFx([{ kind: "iceShake", x: 0, y: 0, amp: sh[0], dur: sh[1] }]), sh[2]));
     };
@@ -108,9 +108,28 @@ export default function useBoardEventFx(ctx) {
     };
     // สนามธาตุค้าง (server/element.js tickFields ต้นเทิร์น): หลุมดำดูด/หมอกพิษ/หลุมดำระเบิด → วงพัลส์ที่กลางสนาม + ตัวเลขดาเมจของคนที่ถูกดูด
     //  เดิมไม่มีตัวรับ ผู้เล่นเลยเห็นว่าหลุมดำไม่ทำดาเมจ (2026-12-04) · end = สนามหมด → แค่แสงจางเล็กๆ
+    // เมล็ดพืช 🌱 (server/element.js): spawn = ดอกบาน · burst/burgeon = ระเบิดตามรัศมี · hyperbloom = พุ่งจากเมล็ดไปเป้า
+    const onSeed = (e) => {
+      if (!e || !e.at || !Number.isFinite(e.at.x)) return;
+      const at = { x: e.at.x, y: e.at.y };
+      if (e.kind === "spawn") { pushFx([{ kind: "elAura", at, x: at.x, y: at.y, size: 1, el: "plant" }]); return; }
+      look(at);
+      if (e.kind === "hyperbloom") {
+        const to = e.to && Number.isFinite(e.to.x) ? { x: e.to.x, y: e.to.y, size: 1 } : null;
+        pushFx([{ kind: "elReact", rx: "hyperbloom", a: "plant", b: "bolt", at, x: at.x, y: at.y, size: 1, ringAt: [] },
+          ...(to ? [{ kind: "elLink", a: "plant", b: "bolt", from: { ...at, size: 1 }, to, x: to.x, y: to.y, size: 1 }] : [])]);
+        if (to) timers.current.push(setTimeout(() => pushFx([{ kind: "elReact", rx: "hyperbloom", a: "plant", b: "bolt", at: to, x: to.x, y: to.y, size: 1, ringAt: [] }]), 500));
+        return;
+      }
+      const burgeon = e.kind === "burgeon";
+      pushFx([{ kind: "elReact", rx: burgeon ? "burgeon" : "seedBurst", a: "plant", b: burgeon ? "fire" : "water", at, x: at.x, y: at.y, size: 1, ringAt: (e.hits || []).map((h) => posOf(h.id)).filter(Boolean) },
+        { kind: "elName", name: burgeon ? "เบ่งบานเพลิง" : "เมล็ดแตก", a: "plant", b: burgeon ? "fire" : "water", at, x: at.x, y: at.y, size: 1 }]);
+      if (!lowQ) timers.current.push(setTimeout(() => pushFx([{ kind: "iceShake", x: 0, y: 0, amp: burgeon ? 11 : 5, dur: burgeon ? 900 : 500 }]), 150));
+    };
     const onField = (e) => {
       if (!e || !e.at || !Number.isFinite(e.at.x) || !Number.isFinite(e.at.y)) return;
       const at = { x: e.at.x, y: e.at.y };
+      if (e.kind === "flowerFire") { look(at); pushFx([{ kind: "elReact", rx: "flowerFire", a: "plant", b: "fire", tiles: e.tiles || [], at, x: at.x, y: at.y, size: 1, ringAt: (e.ids || []).map(posOf).filter(Boolean) }]); return; }
       if (e.end) { pushFx([{ kind: "elAura", at, x: at.x, y: at.y, size: 1, el: e.kind === "fog" ? "poison" : "dark" }]); return; }
       look(at);
       const fog = e.kind === "fog", big = e.kind === "holeBlast";
@@ -130,13 +149,14 @@ export default function useBoardEventFx(ctx) {
     socket.on("elemReact", onReact);
     socket.on("elemBomb", onBomb);
     socket.on("elemField", onField);
+    socket.on("elemSeed", onSeed);
     // เกิดระหว่างคิดผลตีปกติ = เล่นตรงจังหวะปะทะ (server engine.boardFx/sfx → card.hitFx) — ไม่ไปเล่นใต้คลิปก่อนฉากตี
     hitFx.current.elemAura = onAura;
     hitFx.current.elemTouch = onTouch;
     hitFx.current.elemReact = onReact;
     hitFx.current.elemBomb = onBomb;
     hitFx.current.sfx = (f) => { if (f && f.sound) playSfx(f.sound, f.voice ? { voice: true } : undefined); };
-    return () => { socket.off("elemAura", onAura); socket.off("elemTouch", onTouch); socket.off("elemReact", onReact); socket.off("elemBomb", onBomb); socket.off("elemField", onField); };
+    return () => { socket.off("elemAura", onAura); socket.off("elemTouch", onTouch); socket.off("elemReact", onReact); socket.off("elemBomb", onBomb); socket.off("elemField", onField); socket.off("elemSeed", onSeed); };
   }, [pushFx, look, lowQ]);
   // เฟิร์น: socket "fernFx" { kind: cast | boost | conceal | unveil | shield | empower | reset, at, id } → fernFx.js
   //  เสียงมาจาก server (engine.sfx ส่งพร้อมเหตุการณ์ — characters/fern.js) · conceal = เห็นเฉพาะเจ้าของ (กล้องไม่ตาม)

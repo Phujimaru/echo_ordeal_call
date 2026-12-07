@@ -1,0 +1,159 @@
+// ธาตุพืช 🌿 — ปฏิกิริยาแบบ Genshin (ผู้ใช้ 2026-12-08 · server/element.js · GRID_PLAN §8.7.2)
+process.env.JOURNEY_START_SECONDS = '0';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { engine } = require('../server.js');
+const match = require('../server/match');
+const El = require('../server/element');
+const Flora = require('../server/flora');
+const Board = require('../server/board');
+
+const blank = (id, position, teamId = null) => ({ id, name: id, position, characterId: 'dummy', alive: true, connected: true, cards: [], statuses: {}, statusAmt: {}, seen: {}, cutsceneShown: {}, inventory: [], teamId });
+// แถว y = 7..8 ของภูมิภาค I โล่ง
+function setup(list, mode = 'ffa') {
+  for (const id of Object.keys(engine.players)) delete engine.players[id];
+  list.forEach(([id, , , team], i) => { engine.players[id] = blank(id, i + 1, team || null); });
+  engine.setGameMode(mode); engine.startMatch(); engine.clearPhaseTimer();
+  engine.setJourneyArea(1); engine.setRoundNumber(4); match.shopPos = null;
+  El.resetFields();
+  for (const [id, x, y] of list) {
+    const p = engine.players[id];
+    p.pos = { x, y }; p.statuses = {}; p.statusAmt = {}; p.hp = 10; p.armor = 0; p.shield = 0;
+  }
+  return engine.players;
+}
+const saved = { boardFx: engine.boardFx, sfx: engine.sfx };
+const fx = [];
+test.before(() => { engine.boardFx = (e, p) => fx.push({ e, p }); engine.sfx = () => {}; });
+test.after(() => { Object.assign(engine, saved); engine.clearPhaseTimer(); });
+test.beforeEach(() => { fx.length = 0; });
+
+test('คราบพืช: ติดได้ · ลมพัดไม่ได้ · หินตกผลึกไม่ได้ · น้ำแข็ง/พิษ/แสง/มืด = ไม่มีปฏิกิริยา (แทนคราบ)', () => {
+  const P = setup([['A', 2, 7], ['B', 3, 7], ['C', 4, 7]]);
+  assert.equal(El.apply(P.B, 'plant', P.A), null);
+  assert.equal(El.auraOf(P.B), 'plant');
+  assert.equal(El.apply(P.B, 'wind', P.A), null, 'ลมไม่พัดพืช');
+  assert.equal(El.auraOf(P.B), 'plant');
+  assert.equal(El.auraOf(P.C), null, 'ไม่กระจายไปคนข้างๆ');
+  assert.equal(El.apply(P.B, 'rock', P.A), null, 'หินไม่ตกผลึกกับพืช');
+  assert.equal(El.auraOf(P.B), 'plant');
+  for (const el of ['ice', 'poison', 'light', 'dark']) {
+    El.clearAura(P.B); El.apply(P.B, 'plant', P.A);
+    assert.equal(El.apply(P.B, el, P.A), null, `${el} ไม่มีปฏิกิริยา`);
+    assert.equal(El.auraOf(P.B), el);
+  }
+});
+
+test('เบ่งบาน 🌿💧: เกิดเมล็ด (ไม่มีดาเมจทันที) → ต้นเทิร์นที่ +3 แตก เสียหาย 2 ทุกคนรอบตัว 1 ช่อง · คนสร้าง/ทีมเดียวกันครึ่งเดียว ปัดลง', () => {
+  const P = setup([['A', 3, 7], ['B', 4, 7], ['C', 5, 8], ['F', 9, 7]]);
+  El.apply(P.B, 'plant', P.A);
+  const r = El.apply(P.B, 'water', P.A);
+  assert.equal(r.key, 'bloom');
+  assert.equal(P.B.hp, 10, 'ไม่มีดาเมจทันที');
+  const seeds = El.seedsPub();
+  assert.equal(seeds.length, 2, 'เบ่งบาน 1 ครั้ง = 2 เมล็ด');
+  for (const sd of seeds) {
+    assert.equal(sd.turns, 3);
+    assert.equal(Math.max(Math.abs(sd.x - 4), Math.abs(sd.y - 7)), 1, 'ข้างตัวเป้า (ไม่ทับช่องเป้า)');
+    assert.ok(!(sd.x === 3 && sd.y === 7), 'ช่องว่างก่อน — ไม่ทับคนสร้างที่ยืนติด');
+  }
+  El.resetFields(); El.addSeed(P.B, P.A); // ตรวจดาเมจด้วยเมล็ดเดียว
+  El.tickFields(); El.tickFields();
+  assert.equal(P.B.hp, 10, 'ยังไม่แตก (+1 · +2)');
+  El.tickFields();
+  assert.equal(El.seedsPub().length, 0);
+  assert.equal(P.B.hp, 8, 'เป้า');
+  assert.equal(P.A.hp, 9, 'คนสร้างยืนติด = ครึ่งเดียว (2 → 1)');
+  assert.equal(P.C.hp, 8, 'ทแยงติดกันโดน');
+  assert.equal(P.F.hp, 10, 'ไกลไม่โดน');
+});
+
+test('เมล็ดเกิน 5 = เมล็ดเก่าสุดแตกทันที', () => {
+  const P = setup([['A', 0, 7], ['B', 6, 7]]);
+  for (let i = 0; i < 6; i++) {
+    P.B.pos = { x: 2 + i * 2 > 13 ? 13 : 2 + i * 2, y: i % 2 ? 8 : 7 };
+    El.addSeed(P.B, P.A);
+  }
+  assert.equal(El.seedsPub().length, 5);
+  assert.ok(fx.some((f) => f.e === 'elemSeed' && f.p.kind === 'burst'), 'เมล็ดแรกแตก');
+});
+
+test('เบ่งบานเพลิง: ไฟลงคนห่างเมล็ด ≤ 2 = ระเบิดทันที 3 รัศมี 2 (ผู้จุด/ทีมเดียวกันครึ่งเดียว)', () => {
+  const P = setup([['A', 2, 7], ['B', 5, 7], ['C', 7, 8], ['D', 9, 7]]);
+  El.addSeed(P.B, P.A); // เมล็ดเดียว (ตรวจตัวเลข)
+  El.apply(P.B, 'fire', P.A);
+  assert.equal(El.seedsPub().length, 0);
+  assert.equal(P.B.hp, 7);
+  assert.equal(P.C.hp, 7, 'ห่าง 2 ช่องโดน');
+  assert.equal(P.D.hp, 10, 'ห่าง 4 ไม่โดน');
+  assert.equal(P.A.hp, 10, 'ห่าง 3 ไม่โดน');
+  // ผู้จุดยืนในรัศมี = 3 → 1
+  El.clearAura(P.B); El.addSeed(P.B, P.A);
+  P.A.pos = { x: 4, y: 7 }; P.A.hp = 10;
+  El.apply(P.B, 'fire', P.A);
+  assert.equal(P.A.hp, 9, 'ผู้จุด 3 → 1');
+});
+
+test('เบ่งบานสะพรั่ง: สายฟ้าลงคนข้างเมล็ด = พุ่งใส่ศัตรูของผู้จุดที่ใกล้สุดในระยะ 5 เสียหาย 3 · ไม่โดนพวกเดียวกัน', () => {
+  const P = setup([['A', 2, 7, 'X'], ['M', 6, 8, 'X'], ['B', 5, 7, 'Y'], ['C', 9, 7, 'Y']], 'duo');
+  El.addSeed(P.B, P.A); // เมล็ดเดียว (ตรวจตัวเลข)
+  El.apply(P.B, 'bolt', P.A);
+  assert.equal(El.seedsPub().length, 0);
+  assert.equal(P.M.hp, 10, 'เพื่อนผู้จุดไม่โดน');
+  assert.equal(P.B.hp, 7, 'ศัตรูใกล้สุด (เป้าเอง ห่าง 0)');
+  assert.equal(P.C.hp, 10);
+});
+
+test('เร่งปฏิกิริยา 🌿⚡ → สายฟ้า = ทวีกระแส +2 · พืช = แผ่ขยาย +2 · ใช้ได้หลายครั้ง · ไม่ติดคราบ · หมดเวลา = ไม่มีผล', () => {
+  const P = setup([['A', 2, 7], ['B', 3, 7]]);
+  El.apply(P.B, 'plant', P.A);
+  const q = El.apply(P.B, 'bolt', P.A);
+  assert.equal(q.key, 'quicken');
+  assert.equal(P.B.hp, 10);
+  assert.equal(P.B.statuses.quicken, 2);
+  assert.equal(El.apply(P.B, 'bolt', P.A).key, 'aggravate');
+  assert.equal(P.B.hp, 8);
+  assert.equal(El.apply(P.B, 'plant', P.A).key, 'spread_plant');
+  assert.equal(P.B.hp, 6);
+  assert.equal(El.auraOf(P.B), null, 'ไม่ติดคราบ');
+  delete P.B.statuses.quicken;
+  assert.equal(El.apply(P.B, 'bolt', P.A), null);
+  assert.equal(P.B.hp, 6);
+});
+
+test('เผาไหม้ 🌿🔥: เป้า + ศัตรูรอบตัว ลุกไหม้ 2 · บนพุ่มดอกไม้ = ไฟลามพุ่มที่ต่อกัน ศัตรูบนนั้นลุกไหม้ 1 พุ่มหาย', () => {
+  const P = setup([['A', 0, 8], ['B', 4, 7], ['C', 5, 8], ['D', 8, 7]]);
+  Flora.lay(engine.boardMap(), [4, 5, 6, 7, 8].map((x) => ({ x, y: 7 })), 'A', 5, { made: true });
+  El.apply(P.B, 'plant', P.A);
+  const r = El.apply(P.B, 'fire', P.A);
+  assert.equal(r.key, 'burning');
+  assert.equal(P.B.statuses.hburn, 2);
+  assert.equal(P.C.statuses.hburn, 2, 'รอบตัว');
+  assert.equal(P.D.statuses.hburn, 1, 'ไฟลามตามพุ่มถึง');
+  for (let x = 4; x <= 8; x++) assert.equal(Flora.at(x, 7), null, `พุ่ม ${x} ไหม้`);
+  assert.ok(!P.A.statuses.hburn, 'ต้นตอไม่โดน');
+});
+
+test('state ฝั่ง client มี board.elemSeeds · เบ่งบาน 2 เมล็ด', () => {
+  const P = setup([['A', 2, 7], ['B', 3, 7]]);
+  El.apply(P.B, 'plant', P.A); El.apply(P.B, 'water', P.A);
+  const st = engine.buildStateFor('A');
+  assert.equal(st.board.elemSeeds.length, 2);
+  assert.ok(Board.key(3, 7));
+});
+
+test('จุดเมล็ดด้วยระยะ 2 · ห่าง 3 ไม่จุด · สกิล/ระเบิดคลุมช่องเมล็ดจุดได้แม้ไม่มีคน', () => {
+  const P = setup([['A', 0, 8], ['B', 4, 7], ['C', 7, 7], ['D', 6, 8]]);
+  El.addSeed(P.B, P.A); // เมล็ดที่ (4,7)
+  El.apply(P.C, 'fire', P.A); // ห่าง 3
+  assert.equal(El.seedsPub().length, 1, 'ห่าง 3 ไม่จุด');
+  El.clearAura(P.C);
+  El.apply(P.D, 'bolt', P.A); // ห่าง 2 (เชบีเชฟ)
+  assert.equal(El.seedsPub().length, 0, 'ห่าง 2 จุด');
+  El.addSeed(P.B, P.A);
+  P.B.pos = { x: 10, y: 7 };
+  El.seedTileHit([{ x: 4, y: 7 }], 'water', P.A);
+  assert.equal(El.seedsPub().length, 1, 'ธาตุอื่นไม่จุด');
+  El.seedTileHit([{ x: 3, y: 7 }, { x: 4, y: 7 }], 'fire', P.A);
+  assert.equal(El.seedsPub().length, 0, 'ไฟคลุมช่องเมล็ด = เบ่งบานเพลิง');
+});

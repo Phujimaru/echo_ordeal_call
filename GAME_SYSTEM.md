@@ -1259,6 +1259,12 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 - **ฮุคปฏิกิริยา (broadcast · 2026-11-23 โจชัว รอสฟิลด์)**: `onReactionHit(engine, เป้า, { a, b, key, source })` = หลังดาเมจของปฏิกิริยา ก่อนตัดสินตาย (ปฏิกิริยาทั่วไปเท่านั้น) · `afterReaction(engine, เป้า, { ...ผล, source })` = หลังปฏิกิริยาจบ (รวมลูกโซ่ทีละคน + ปฏิกิริยา special) คราบของเป้าถูกใช้ไปแล้ว → ติดคราบใหม่ได้ด้วย `engine.elementApply`
 - เทสต์ `tests/element.test.js`
 
+### ธาตุพืช 🌿 (GRID_PLAN §8.7.2 · 2026-12-08)
+- คราบ `elPlant` · สถานะ `quicken` · `match.elemSeeds` [{ id, x, y, srcId, turns }] → `state.board.elemSeeds` (`seedsPub`) · นับลงใน `tickFields` ต้นเทิร์น · ล้างใน `resetFields`
+- จุดเมล็ด: `apply()` ไฟ/สายฟ้า → `seedHit` (ห่าง ≤ `SEED_TRIGGER`) · `seedTileHit(tiles, el, source)` จาก `skills.useSkill` (areaTiles ของสกิลไฟ/สายฟ้า) และ `shop.throwElemBomb`
+- client: `elementFx.drawSeeds` (เมล็ดค้าง) · socket `elemSeed` { kind: spawn | burst | burgeon | hyperbloom } · `elemField` kind `flowerFire` · ฉาก `elementReactFx` rx bloom/seedBurst/burgeon/hyperbloom/quicken/aggravate/spread_plant/burning/flowerFire · เสียง `effect_sound/element/elem_<key>.m4a` (Mixkit)
+- พรีวิว `?hud=1&game=1` แถบ dev หมวดธาตุมีปุ่มธาตุพืชครบ
+
 ## 55. พลังงานที่สอง / เดินต่อหลังใช้สกิล-ไอเทม / พื้นที่สี่เหลี่ยมรอบตัว (คุซาคาเบะ ชินระ — `characters/kusakabe_shinra.js` · GRID_PLAN §7.32)
 
 > ตัวละครต้นแบบของหัวข้อนี้ถอดออกจากเกม 2026-12-04 (ผู้ใช้สั่ง) — ฮุค/ระบบกลางด้านล่างยังอยู่ให้ตัวละครใหม่ใช้ · ตัวอย่างที่อ้างถึงตัวละครนั้นเป็นประวัติ

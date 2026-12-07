@@ -90,6 +90,7 @@ function boardPublic() {
     special: m.special || {}, flow: m.flow || {}, healKind: m.healKind || "heal",
     ...Ice.publicInfo(), // ธารน้ำแข็ง / หนามน้ำแข็ง / คุกน้ำแข็งที่รอช่วงที่ 2 (Ice Spike) / พื้นเปียก (เอมิลิโกะ)
     storms: Soot.publicInfo(), // ม่านแดง (ระบำเขม่า — เคท)
+    elemSeeds: require("./element").seedsPub(), // เมล็ดพืช 🌱 (เบ่งบาน — ธาตุพืช)
     elemFields: require("./element").fieldsPub(), // หมอกพิษ / หลุมดำ (ปฏิกิริยาธาตุของ Master — server/element.js)
     spawns: m.spawns, shopSpots: m.shopSpots,
     // กระดานต่อวงรอบ (map.wrap — server/board.js) · กำแพงกั้นปล้อง + ประตู · แถวแรกที่ยังไม่ปิดผนึก · แถบกระจก
