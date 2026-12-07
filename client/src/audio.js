@@ -341,7 +341,7 @@ const FILES = {
   celine_collide: "/characters/celine/sfx/celine_collide.mp3",           // เวทย์ลม: ชนสิ่งกีดขวาง
   // เสียงพากย์เซลิน (server/voice.js) — คีย์ = ชื่อไฟล์
   ...Object.fromEntries([
-    "turn1", "turn2", "turn3", "turn4", "turn5", "strike1", "strike2", "strike3", "strike4", "strike5", "struck1", "struck2", "struck3",
+    "turn1", "turn3", "turn4", "turn5", "strike1", "strike2", "strike3", "strike4", "strike5", "struck1", "struck2", "struck3",
     "tender1", "tender2", "tender3", "weapon1", "weapon2", "ult1", "ult2",
   ].map((k) => [`celine_v_${k}`, `/characters/celine/voice/celine_v_${k}.m4a`])),
   // เคนซากิ คาซุมะ (GRID_PLAN §7.19) — ไฟล์จากผู้ใช้ ปรับ -14 LUFS (ffmpeg loudnorm)

@@ -49,9 +49,10 @@ const CUT = { critSword: "celineCritSword", critMage: "celineCritMage", ult: "ce
 const FX = "celineFx"; // socket event (client/src/board/celineFx.js)
 // เสียงพากย์ตามเหตุการณ์ (server/voice.js — client/public/characters/celine/voice/)
 const VOICE = {
-  turn: ["celine_v_turn1", "celine_v_turn2", "celine_v_turn3", "celine_v_turn4", "celine_v_turn5"],
+  turn: ["celine_v_turn1", "celine_v_turn3", "celine_v_turn4", "celine_v_turn5"],
   strike: [], // เล่นเองใน preAttackClip (ติดคริ = เงียบ ไม่ทับคลิป)
   struck: ["celine_v_struck1", "celine_v_struck2", "celine_v_struck3"],
+  // turn2 ตัดออก 2026-12-08 (ผู้ใช้: เป็นเสียงผู้ชาย) — ไฟล์ยังอยู่ในโฟลเดอร์ voice
   basic: ["celine_v_tender1", "celine_v_tender2", "celine_v_tender3"],
   secondary: ["celine_v_weapon1", "celine_v_weapon2"],
   ultimate: ["celine_v_ult1", "celine_v_ult2"],
