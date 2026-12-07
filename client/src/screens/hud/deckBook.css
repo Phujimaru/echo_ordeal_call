@@ -1,0 +1,80 @@
+/* สมุดการ์ดกองกลาง (DeckBook.jsx · ผู้ใช้ 2026-12-07 "ไม่เอากล่องเหลี่ยมๆธรรมดา")
+   ภาษาเดียวกับแผงตัวเรา: แผ่นเฉียงขาว/หมึก ลายเส้นเฉียง · แผ่นหลังฟ้าเยื้อง · ป้ายหัวลูกศร · การ์ดขอบขาว เงาทึบหมึก */
+.dkb-modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 24px;
+  background: color-mix(in srgb, #10213f 72%, transparent); animation: dkbFade .18s ease both; }
+@keyframes dkbFade { from { opacity: 0; } }
+.dkb {
+  --ink: #10213f; --sky: #3ec5ff; --vio: #b48cff;
+  --rim: #10213f; --slab: #fbfdff; --line: #e6eef7; --txt: #10213f; --sub: #1d8fd8; --well: #eef3f9;
+  position: relative; width: max-content; max-width: calc(100vw - 40px); padding: 34px 58px 40px 44px;
+  font-family: Kanit, "Chakra Petch", sans-serif; color: var(--txt);
+  transform: rotate(-1.5deg); animation: dkbIn .32s cubic-bezier(.2,1.2,.35,1) both;
+}
+@keyframes dkbIn { from { opacity: 0; transform: rotate(-6deg) translate(-40px, 26px) scale(.92); } }
+.dkb-back, .dkb-slab { position: absolute; inset: 0; clip-path: polygon(0 5%, 62% 0, 100% 3%, 98.4% 52%, 100% 100%, 1.6% 97%); }
+.dkb-back { background: var(--sky); translate: 16px 14px; }
+.dkb-slab { background: var(--rim); }
+.dkb-slab::before { content: ""; position: absolute; inset: 5px; clip-path: inherit;
+  background: repeating-linear-gradient(-60deg, transparent 0 11px, var(--line) 11px 12px), var(--slab); }
+.dkb > *:not(.dkb-back):not(.dkb-slab) { position: relative; }
+
+/* ---------- หัว: ป้ายชื่อหัวลูกศร · ตัวเลขกองกลาง/กองทิ้ง ---------- */
+.dkb-head { display: flex; align-items: flex-end; gap: 26px; margin: -6px 0 22px; }
+.dkb-title { margin: 0 6px 0 -10px; position: relative; transform: rotate(-4deg); filter: drop-shadow(6px 5px 0 var(--sky)); }
+.dkb-title span { display: block; padding: 6px 40px 8px 22px; background: var(--ink); color: #fff; font: 800 26px/1.2 Kanit, sans-serif;
+  clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 50%, calc(100% - 22px) 100%, 0 100%, 10px 50%); }
+.dkb-stat { display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; align-items: baseline; column-gap: 2px; transform: rotate(-3deg); }
+.dkb-stat small { grid-column: 1 / -1; justify-self: start; margin-bottom: 2px; padding: 1px 10px 2px; background: var(--sky); color: var(--ink); font: 700 13px/1.3 Kanit, sans-serif; transform: skewX(-12deg); }
+.dkb-stat b { font: italic 700 44px/.95 "Chakra Petch", sans-serif; color: var(--txt); text-shadow: 3px 3px 0 var(--sky); font-variant-numeric: tabular-nums; }
+.dkb-stat i { font: italic 700 18px/1 "Chakra Petch", sans-serif; color: var(--sub); }
+.dkb-stat-discard small { background: #ff4d66; color: #fff; }
+.dkb-stat-discard b { text-shadow: 3px 3px 0 #ff4d66; }
+
+/* ---------- ปุ่มปิด: หกเหลี่ยมหมึกที่มุมขวาบน ---------- */
+.dkb-close { position: absolute !important; right: -12px; top: -22px; z-index: 3; width: 58px; height: 64px; border: 0; padding: 0; cursor: pointer; background: none;
+  filter: drop-shadow(4px 4px 0 #ff4d66); transition: transform .15s cubic-bezier(.2,1.3,.4,1); }
+.dkb-close span { display: grid; place-items: center; width: 100%; height: 100%; background: var(--ink); color: #fff; font: 700 24px/1 "Chakra Petch", sans-serif;
+  clip-path: polygon(50% 0, 100% 24%, 100% 76%, 50% 100%, 0 76%, 0 24%); }
+.dkb-close:hover { transform: rotate(90deg) scale(1.06); }
+.dkb-close:focus-visible { outline: none; }
+.dkb-close:focus-visible span { background: #ff4d66; }
+
+/* ---------- แถวตามสี ---------- */
+.dkb-rows { display: flex; flex-direction: column; gap: 10px; }
+.dkb-row { display: flex; align-items: center; gap: 16px; }
+.dkb-row:nth-child(even) { margin-left: 14px; }
+/* ป้ายหน้าแถว: แผ่นเฉียงสีของแถว · ใบที่เหลือในกอง/ทั้งหมด */
+.dkb-tag { flex: none; width: 74px; height: 50px; display: flex; align-items: baseline; justify-content: center; gap: 1px; padding-top: 8px;
+  background: var(--suit); color: #fff; box-shadow: 4px 4px 0 var(--ink), inset 0 0 0 3px #fff; transform: rotate(-4deg) skewX(-12deg); }
+.dkb-tag > * { transform: skewX(12deg); }
+.dkb-tag b { font: italic 700 32px/1 "Chakra Petch", sans-serif; text-shadow: 2px 2px 0 var(--ink); }
+.dkb-tag i { font: italic 700 15px/1 "Chakra Petch", sans-serif; opacity: .9; }
+.dkb-tag[data-out="true"] { background: #b9c8da; }
+.dkb-tag-sp { align-items: center; padding: 0; font-size: 26px; color: #ffd65a; }
+.dkb-cards { display: flex; gap: 8px; }
+/* การ์ด: ขอบขาว เงาทึบหมึก เอียงสลับ · เด้งเข้าทีละใบ */
+.dkb-card { position: relative; width: 48px; height: 66px; display: grid; place-items: center; background: var(--suit); color: #fff;
+  border: 3px solid #fff; box-shadow: 4px 4px 0 var(--ink); transform: rotate(var(--t));
+  animation: dkbCard .3s cubic-bezier(.2,1.4,.4,1) both; animation-delay: calc(var(--d) * 9ms + 80ms);
+  transition: transform .16s cubic-bezier(.2,1.3,.4,1), opacity .2s, filter .2s; }
+@keyframes dkbCard { from { opacity: 0; transform: translateY(18px) rotate(calc(var(--t) * 4)) scale(.7); } }
+.dkb-card em { font: italic 700 30px/1 "Chakra Petch", sans-serif; text-shadow: 2px 2px 0 rgba(16,33,63,.55); }
+.dkb-card small { position: absolute; left: 4px; top: 2px; font: italic 700 11px/1 "Chakra Petch", sans-serif; opacity: .9; }
+.dkb-card:hover { transform: translateY(-6px) rotate(var(--t)) scale(1.06); z-index: 1; }
+/* จั่วไปแล้ว: จาง ยุบลง ขอบประ */
+.dkb-card[data-drawn="true"] { background: var(--well); color: #a9b9cc; border: 3px dashed #c4d2e2; box-shadow: none; transform: translateY(4px) rotate(var(--t)) scale(.92); }
+.dkb-card[data-drawn="true"] em { text-shadow: none; }
+.dkb-card[data-drawn="true"]:hover { transform: translateY(2px) rotate(var(--t)) scale(.95); }
+/* การ์ดพิเศษ: หมึก ขอบทอง */
+.dkb-card-sp { background: var(--ink); color: #ffd65a; box-shadow: 4px 4px 0 var(--vio); }
+.dkb-card-sp[data-k="queen"] { color: #ff9ad5; }
+.dkb-card-sp[data-k="joker"] em { font-size: 26px; font-style: normal; text-shadow: none; }
+
+/* ---------- โหมดมืด ---------- */
+:root[data-ui="dark"] .dkb { --slab: #10213f; --line: #16294d; --txt: #fff; --sub: var(--sky); --well: #1a3460; }
+:root[data-ui="dark"] .dkb { --rim: #fff; }
+:root[data-ui="dark"] .dkb-title span { background: #fff; color: var(--ink); }
+:root[data-ui="dark"] .dkb-close span { background: #fff; color: var(--ink); }
+:root[data-ui="dark"] .dkb-card[data-drawn="true"] { color: #4f6a94; border-color: #3b5788; }
+:root[data-ui="dark"] .dkb-card-sp { border-color: #ffd65a; }
+:root[data-ui="dark"] .dkb-tag[data-out="true"] { background: #3b5788; }

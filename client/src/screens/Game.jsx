@@ -32,6 +32,7 @@ import ArmstrongMash from "./hud/ArmstrongMash";
 import VergilCombo, { vergilQuickTarget } from "./hud/VergilCombo";
 import { SelfHud, HudPanel, HudStatusDrawer, HudTopBar } from "./hud/SelfHud";
 import PersonaPanel from "./hud/PersonaPanel";
+import DeckBook from "./hud/DeckBook"; // สมุดการ์ดกองกลางแบบใหม่ (จอคอม · ผู้ใช้ 2026-12-07)
 import "./hud/hudP5.css";
 import "./hud/hudRound.css"; // ปุ่มสกิล/คำสั่งแบบมน (ผู้ใช้ 2026-12-07) — หลังสกิน P5
 import "./hud/hudP5top.css";
@@ -998,7 +999,7 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
           <span className="deck-drawer-ico" aria-hidden="true" /><span className="deck-drawer-arrow" aria-hidden="true">{deckTab ? "◂" : "▸"}</span>
         </button>
       </div>}
-      {deckOpen && <DeckLedgerModal ledger={state.deckLedger || []} deckCount={state.deckCount} discardCount={state.discardCount} onClose={() => setDeckOpen(false)} />}
+      {deckOpen && <DeckBook ledger={state.deckLedger || []} deckCount={state.deckCount} discardCount={state.discardCount} onClose={() => setDeckOpen(false)} />}
       {eosMapOpen && state.world === "eos" && <EosMap state={state} onClose={() => setEosMapOpen(false)} />}
       {eosGuideOpen && state.world === "eos" && <EosGuide onClose={() => setEosGuideOpen(false)} />}
       {eosSitOpen && state.world === "eos" && <EosSituation state={state} onClose={() => setEosSitOpen(false)} />}
