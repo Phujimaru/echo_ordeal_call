@@ -76,12 +76,22 @@ export function ParryAsk({ ask, attacker, target, isSelf = true, cards = [], onA
   );
 }
 
-export function ParryWait({ ask, names = [] }) {
+// คนอื่น: ป้ายรอ กลางบน (ผู้ใช้ 2026-12-07 ขอหน้าตาใหม่ — ชื่อ + "กำลังเลือกการ์ด") · รูปเป้าในหกเหลี่ยม · การ์ดเล็กสลับไปมา · วินาที
+export function ParryWait({ ask, targets = [] }) {
   const left = useLeft(ask.until);
+  const t = targets[0] || {};
+  const img = t.img || (t.character && t.character.img) || null;
   return (
-    <div className="pra-wait" role="status">
-      <i aria-hidden="true">{SHIELD}</i>
-      <b>{names.join(" · ")}</b><span>เลือกปัดป้อง</span><em>{left}</em>
+    <div className="prw" role="status" data-urgent={left <= 2 ? "true" : "false"}>
+      <span className="prw-face" style={{ "--c": t.color || "#3ec5ff" }}>{img ? <img src={img} alt="" draggable={false} /> : null}</span>
+      <span className="prw-tag">
+        <b>{targets.map((q) => q.name).join(" · ")}</b>
+        <span className="prw-sub">
+          <span className="prw-shuffle" aria-hidden="true"><i /><i /><i /></span>
+          กำลังเลือกการ์ด
+        </span>
+      </span>
+      <span className="prw-sec"><b>{left}</b></span>
     </div>
   );
 }

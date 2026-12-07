@@ -59,15 +59,34 @@
 .pra-bar i { display: block; height: 100%; background: var(--red); transform-origin: left; animation: praBar linear both; }
 @keyframes praBar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 
-/* คนอื่น: ป้ายรอปัด กลางบน */
-.pra-wait { position: fixed; left: 50%; top: 92px; z-index: 40; translate: -50% 0; display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px 0 12px;
-  background: var(--ink, #10213f); color: #fff; font-family: Kanit, sans-serif; transform: skewX(-12deg); box-shadow: 4px 4px 0 #ff4d66; animation: praIn .2s ease both; }
-.pra-wait > * { transform: skewX(12deg); }
-.pra-wait i { width: 18px; height: 20px; display: grid; }
-.pra-wait svg path { fill: #3ec5ff; stroke: #fff; stroke-width: 2; }
-.pra-wait b { font: 700 15px/1 Kanit, sans-serif; }
-.pra-wait span { font: 500 14px/1 Kanit, sans-serif; opacity: .85; }
-.pra-wait em { font: italic 700 18px/1 "Chakra Petch", sans-serif; color: #ff9aaa; margin-left: 4px; }
+/* คนอื่น: ป้ายรอ กลางบน (ParryWait · ออกแบบใหม่ 2026-12-07) — รูปเป้าในหกเหลี่ยมขอบขาว เงาแดงเยื้อง + ป้ายหัวลูกศรหมึก ชื่อ / กำลังเลือกการ์ด + การ์ดเล็กสลับ */
+.prw { position: fixed; left: 50%; top: 84px; z-index: 40; translate: -50% 0; display: flex; align-items: center; font-family: Kanit, sans-serif;
+  animation: prwIn .28s cubic-bezier(.2,1.3,.4,1) both; filter: drop-shadow(0 10px 16px rgba(6,14,32,.3)); }
+@keyframes prwIn { from { opacity: 0; transform: translateY(-14px) scale(.9); } }
+.prw-face { position: relative; z-index: 2; width: 64px; height: 72px; flex: none; isolation: isolate; filter: drop-shadow(4px 4px 0 #ff4d66); transform: rotate(-4deg); }
+.prw-face::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #fff; clip-path: polygon(50% 0, 100% 24%, 100% 76%, 50% 100%, 0 76%, 0 24%); }
+.prw-face img { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); object-fit: cover; object-position: 50% 18%; background: #24406e;
+  clip-path: polygon(50% 0, 100% 24%, 100% 76%, 50% 100%, 0 76%, 0 24%); }
+.prw-tag { margin-left: -14px; padding: 7px 40px 8px 26px; display: grid; gap: 1px; background: #10213f; color: #fff; transform: rotate(-4deg);
+  clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 50%, calc(100% - 20px) 100%, 0 100%, 8px 50%); }
+.prw-tag b { font: 800 19px/1.15 Kanit, sans-serif; white-space: nowrap; }
+.prw-sub { display: flex; align-items: center; gap: 8px; font: 500 14px/1.2 Kanit, sans-serif; color: #8fd0f0; white-space: nowrap; }
+/* การ์ดเล็ก 3 ใบสลับไปมา = กำลังเลือก */
+.prw-shuffle { position: relative; width: 26px; height: 18px; }
+.prw-shuffle i { position: absolute; top: 1px; width: 11px; height: 16px; border: 1.5px solid #fff; border-radius: 2px; background: #3ec5ff; animation: prwShuf 1.2s ease-in-out infinite; }
+.prw-shuffle i:nth-child(1) { left: 0; animation-delay: 0s; }
+.prw-shuffle i:nth-child(2) { left: 7px; background: #ff4d66; animation-delay: .2s; }
+.prw-shuffle i:nth-child(3) { left: 14px; background: #ffc531; animation-delay: .4s; }
+@keyframes prwShuf { 0%, 60%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-5px) rotate(-10deg); } }
+.prw-sec { position: relative; width: 40px; height: 44px; margin-left: -10px; display: grid; place-items: center; color: #10213f; isolation: isolate; transform: rotate(-4deg);
+  filter: drop-shadow(3px 3px 0 #10213f); }
+.prw-sec::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #fff; clip-path: polygon(50% 0, 100% 24%, 100% 76%, 50% 100%, 0 76%, 0 24%); }
+.prw-sec b { font: italic 800 19px/1 "Chakra Petch", sans-serif; }
+.prw[data-urgent="true"] .prw-sec { color: #fff; }
+.prw[data-urgent="true"] .prw-sec::before { background: #ff4d66; }
+:root[data-ui="dark"] .prw-tag { background: #fff; color: #10213f; }
+:root[data-ui="dark"] .prw-sub { color: #1d8fd8; }
+:root[data-ui="dark"] .prw-face { filter: drop-shadow(4px 4px 0 #3ec5ff); }
 
 /* โหมดมืด */
 :root[data-ui="dark"] .pra { --slab: #13284a; --line: #16294d; --txt: #fff; --sub: #8fd0f0; }

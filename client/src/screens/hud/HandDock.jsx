@@ -10,6 +10,7 @@ import { createPortal } from "react-dom";
 import Card from "../../components/Card";
 import { setCardPick } from "../../cardPick";
 import "./handDock.css";
+import "./takeCard.css"; // หน้าต่างรับการ์ดตอนจบตา (ออกแบบใหม่ 2026-12-07)
 
 const CAP = 21;
 const SET_SIZE = 3;
@@ -324,34 +325,32 @@ export function TakeCardAsk({ until, speed = 0, cards = [], onAnswer, onAuto = n
     return () => window.removeEventListener("keydown", onKey);
   });
   const v = Number.isFinite(speed) ? speed : 0;
-  // แถบเวลา = แอนิเมชัน CSS ยาวเท่าเวลาที่เหลือตอนเปิด (ลื่นกว่ากระโดดทีละวิ)
   const [ms] = useState(() => Math.max(0, until - Date.now()));
   const hand = Array.isArray(cards) ? cards : [];
   const mid = (hand.length - 1) / 2;
+  // ออกแบบใหม่ 2026-12-07 (ผู้ใช้): ไม่มีกล่อง — ความเร็ว (หกเหลี่ยม + พัดมือ) | การ์ดคว่ำใบใหญ่ (นับเวลา) | ปุ่มป้ายหัวลูกศร รับ / ไม่รับ + ออโต้หกเหลี่ยม
   return (
-    <div className="tca" role="dialog" aria-label="รับการ์ด" data-sent={sent ? "true" : "false"} data-urgent={left <= 3 ? "true" : "false"}>
-      <div className="tca-in">
-        <div className="tca-deck" aria-hidden="true"><i /><i /><i className="tca-deck-top">{TAKE_ICO}</i></div>
-        <div className="tca-body">
-          <div className="tca-top">
-            <b className="tca-title">รับการ์ด?</b>
-            <span className="tca-speed" aria-label={`ความเร็ว ${v}`}><b>{v}</b><small>/{CAP}</small></span>
-          </div>
-          <div className="tca-hand" aria-hidden="true">
-            {hand.map((c, i) => (
-              <span key={i} className="tca-card" style={{ "--fill": c.special ? "#10213f" : P5_FILL[c.color] || "#fff", "--ink": c.special ? "#ffc531" : P5_INK[c.color] || "#10213f", "--r": `${(i - mid) * 5}deg`, "--d": `${i * 40}ms` }}>
-                <b>{c.special ? ({ king: "K", queen: "Q", joker: "J" }[c.special] || "?") : c.value}</b>
-              </span>
-            ))}
-          </div>
-          <div className="tca-btns">
-            <button type="button" className="tca-btn yes" disabled={sent} onClick={() => answer(true)}><b>รับ</b><kbd className="hk" aria-hidden="true">F</kbd></button>
-            <button type="button" className="tca-btn no" disabled={sent} onClick={() => answer(false)}><b>ไม่รับ</b><kbd className="hk" aria-hidden="true">N</kbd></button>
-            {onAuto && <button type="button" className="tca-btn auto" disabled={sent} title="รับการ์ดอัตโนมัติ" onClick={() => { if (sent) return; setSent(true); onAuto(); }}><b>ออโต้</b></button>}
-          </div>
-        </div>
-        <span className="tca-sec" aria-label={`${left} วินาที`}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" strokeWidth="2.6" /><path d="M12 9v4.5l3 2M9 2.5h6" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg><b>{left}</b></span>
-        <span className="tca-time" aria-hidden="true"><i style={{ animationDuration: `${ms}ms` }} /></span>
+    <div className="tk" role="dialog" aria-label="รับการ์ด" data-sent={sent ? "true" : "false"} data-urgent={left <= 3 ? "true" : "false"}>
+      <div className="tk-speed" aria-label={`ความเร็ว ${v}/${CAP}`}>
+        <span className="tk-hex"><b>{v}</b><small>/{CAP}</small></span>
+        <span className="tk-hand" aria-hidden="true">
+          {hand.map((c, i) => (
+            <i key={i} style={{ "--fill": c.special ? "#10213f" : P5_FILL[c.color] || "#fff", "--ink": c.special ? "#ffc531" : P5_INK[c.color] || "#10213f", "--r": `${(i - mid) * 7}deg`, "--x": `${(i - mid) * 13}px`, "--d": `${i * 40}ms` }}>
+              {c.special ? ({ king: "K", queen: "Q", joker: "J" }[c.special] || "?") : c.value}
+            </i>
+          ))}
+        </span>
+      </div>
+      <div className="tk-deck" aria-hidden="true">
+        <i className="tk-back b2" /><i className="tk-back b1" />
+        <i className="tk-back top"><span className="tk-q">?</span></i>
+        <span className="tk-sec"><b>{left}</b></span>
+        <svg className="tk-ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" style={{ animationDuration: `${ms}ms` }} /></svg>
+      </div>
+      <div className="tk-btns">
+        <button type="button" className="tk-btn yes" disabled={sent} onClick={() => answer(true)}><span><b>รับการ์ด</b><kbd className="hk" aria-hidden="true">F</kbd></span></button>
+        <button type="button" className="tk-btn no" disabled={sent} onClick={() => answer(false)}><span><b>ไม่รับ</b><kbd className="hk" aria-hidden="true">N</kbd></span></button>
+        {onAuto && <button type="button" className="tk-auto" disabled={sent} title="รับการ์ดอัตโนมัติ" aria-label="รับการ์ดอัตโนมัติ" onClick={() => { if (sent) return; setSent(true); onAuto(); }}><span className="tk-auto-ico">{TAKE_ICO}</span></button>}
       </div>
     </div>
   );

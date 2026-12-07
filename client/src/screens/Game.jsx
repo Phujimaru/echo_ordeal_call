@@ -1162,8 +1162,8 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
         const byId = (id) => state.players.find((q) => q.id === id) || null;
         if (mine) return <ParryAsk key={`${pa.until}${mine.targetId}`} ask={pa} attacker={byId(pa.attackerId)} target={byId(mine.targetId)} isSelf={mine.targetId === hand.id}
           cards={hand.cards || []} onAnswer={(idx) => { clickSound(); socket.emit("answerParry", { targetId: mine.targetId, cardIndex: Number.isInteger(idx) ? idx : null }); }} />;
-        const names = pa.entries.filter((e) => !e.done).map((e) => (byId(e.targetId) || {}).name).filter(Boolean);
-        return names.length ? <ParryWait ask={pa} names={names} /> : null;
+        const waiting = pa.entries.filter((e) => !e.done).map((e) => byId(e.targetId)).filter(Boolean);
+        return waiting.length ? <ParryWait ask={pa} targets={waiting} /> : null;
       })()}
       {state.cardAsk && hand && state.cardAsk.id === hand.id && (
         <TakeCardAsk key={state.cardAsk.until} until={state.cardAsk.until} speed={hand.speed} cards={hand.cards || []}
