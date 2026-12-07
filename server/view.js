@@ -41,12 +41,6 @@ const Fodlan = require("./fodlan");
 const Dim = require("./dimension");
 
 // รูปที่แสดงบนสนาม: ร่างของตัวละคร (hook displayImg) > ภาพประจำตัว
-// เน่าเปื่อย (สนธยายามค่ำคืนของโอเบรอน): ช่องที่สุ่มได้เทิร์นนี้ = ล็อก (ทับ skillLocks ของตัวละคร)
-function rotLocks(p, locks) {
-  const rot = require("./oberonField").rotTier(p);
-  if (rot) locks = { ...(locks || {}), [rot]: { ...((locks && locks[rot]) || {}), locked: true, rot: true } };
-  return locks;
-}
 function displayImg(p) {
   const morph = require("./morph").img(p); // ไก่ / นก (น้ำยาแปลงร่างของ Ophy) ทับทุกร่าง
   if (morph) return morph;
@@ -188,7 +182,6 @@ function buildStateInner(viewerId) {
     deckEmpty: (match.centralDeck || []).length === 0 && (match.discardPile || []).length === 0,
     cycle: nightNow ? "night" : "day", // กลางวัน/กลางคืน
     cycleFlip: match.gameState === "ORDER" && !!match.orderCycleFlip, // เทิร์นนี้กลางวัน/กลางคืนสลับ → ฉากลำดับเดินรอฉากกลางวัน/กลางคืน (board/BoardStage.jsx)
-    oberonField: require("./oberonField").publicInfo(), // สนธยายามค่ำคืน — สนามกลืนกิน 10×10 ของโอเบรอน (client board/oberonFx.js)
     // การเดินทาง (ffa/duo/trio): ภูมิภาค + กลางวัน/กลางคืน + คำอธิบายผลสนาม + ฉากแผนที่ที่กำลังพักเกมรอ
     journey: Journey.publicInfo(engine, match.journeyScene),
     // หยุดเวลา (server/timeStop.js): ใครหยุดอยู่ — กระดานโทนซีเปีย · เลือด/สถานะของคนอื่นค้างค่าตอนเริ่มหยุด
@@ -316,8 +309,8 @@ function buildStateInner(viewerId) {
         color: lobby.colorOf(p),
         teamId: p.teamId || null,
         teamConfirmed: !!p.teamConfirmed,
-        // คูลดาวน์/ล็อกรายช่องของตัวละคร (โอเบรอน) — client ใช้ทำปุ่มเทา + ตัวเลขคูลดาวน์
-        skillLocks: rotLocks(p, CHAR_HOOKS[p.characterId] && CHAR_HOOKS[p.characterId].skillLocks
+        // คูลดาวน์/ล็อกรายช่องของตัวละคร — client ใช้ทำปุ่มเทา + ตัวเลขคูลดาวน์
+        skillLocks: (CHAR_HOOKS[p.characterId] && CHAR_HOOKS[p.characterId].skillLocks
           ? CHAR_HOOKS[p.characterId].skillLocks(engine, p, viewer) : undefined), // viewer = ผู้ชม (ดิเอโก้: ซ่อนคูลดาวน์เดอะเวิลด์จากศัตรู)
         modeVote: p.modeVote || null,
         modeWorld: p.modeVote ? p.modeWorld || "earth" : null,
@@ -406,13 +399,10 @@ function buildStateInner(viewerId) {
         // หมากโปร่งแสง: ศัตรูบางคนมองไม่เห็นคนนี้อยู่ (ส่งเฉพาะผู้ชมที่ยังเห็น — ตัวเอง/เพื่อนร่วมทีม/คนในพุ่มเดียวกัน)
         veiled: !unseen && Visibility.concealed(p),
         dio: hook && hook.dioState ? hook.dioState(engine, p) : undefined, // ดิโอ: Time Meter / BloodStack / ร่างหยุดเวลา / ปุ่มแทรกตา
-        sora: hook && hook.soraState ? hook.soraState(engine, p) : undefined, // โซระ: ร่าง / อาวุธ / นับเทิร์นฟื้นฟู
         shadow: hook && hook.shadowState ? hook.shadowState(engine, p) : undefined, // เคท & เอมิลิโกะ: อาวุธ / ดาบเขม่า / อยู่ในม่านแดง
         giorno: CHAR_HOOKS.giorno_giovanna.unitMark(engine, p), // โจรุโน่: ต้นไม้ (ใครก็ได้) / ต้นตอแห่งชีวิต / Muda / นับชีวิตทดแทน + คูลดาวน์ (เจ้าตัว)
         allyStrike: hook && hook.strikesAllies ? !!hook.strikesAllies(p) : undefined, // ตีปกติใส่เพื่อนร่วมทีมได้ (โจรุโน่: ฟื้นพลังชีวิต — action.strikeAlly)
         freddy: hook && hook.freddyState ? hook.freddyState(engine, p) : undefined,
-        vgAir: p.vergilAir && p.statuses && p.statuses.rooted > 0 ? true : undefined, // ลอยจากฟันขึ้นของเวอจิล (vergilFx.js ยกหมาก)
-        vergil: hook && hook.vergilState ? hook.vergilState(engine, p) : undefined, // เวอจิล: คอมโบ HIT / เวลาต่อคอมโบ (ms) / Doppelganger
         foxy: hook && hook.foxyState ? hook.foxyState(engine, p) : undefined, // ฟ็อกซี่: ภาพตัวบนกระดาน · กลางคืน · แต้มสมอง
         master: hook && hook.masterState ? hook.masterState(engine, p) : undefined, // Master / ตัวอัญเชิญ: ภาพตัวเต็ม · เฟส (masterFx.js) // เฟรดดี้: ภาพตัวบนกระดาน · กลางคืน
         gyro: hook && hook.gyroState ? hook.gyroState(engine, p) : undefined, // ไจโร: ลูกเหล็ก (บนพื้น/ในมือ) / สัดส่วนทองคำ / ม้า / เสริมท่าไม้ตาย (GRID_PLAN §7.11 สัญญาข้อมูล)
@@ -429,7 +419,6 @@ function buildStateInner(viewerId) {
         muimi: hook && hook.muimiState ? hook.muimiState(engine, p) : undefined, // มุยมิ: ตัวเต็มบนกระดาน (ปกติ / ดาบสะบั้นที่แท้จริง) + ทักษะเหนือชั้น
         kim: hook && hook.kimState ? hook.kimState(engine, p) : undefined, // Bamboo-hatted Kim: Poise · เหรียญ · ตั้งท่าฟาดฟันลง · Mark · เหลือศัตรูคนเดียว · ภาพท่าทางบนกระดาน — GRID_PLAN §7.47
         roland: hook && hook.rolandState ? hook.rolandState(engine, p) : undefined, // โรลันด์: Emotion / Furioso charge / BS Page ที่เหลือ
-        obv: hook && hook.obvState ? hook.obvState(engine, p) : undefined, // โอเบรอน (วอร์ติเกิร์น): Vesper ใต้หมาก / เคียว / สนามของตัวเอง — GRID_PLAN §7.46
         inui: hook && hook.inuiState ? hook.inuiState(engine, p) : undefined, // อินุอิ: เปิดกระเป๋า / ร่าง / กระสุน / อุปกรณ์ / Exceed / Start Up — GRID_PLAN §7.27
         kazuma: hook && hook.kazumaState ? hook.kazumaState(engine, p) : undefined, // คาซุมะ: ร่าง / กองการ์ด / ท่าที่เซ็ต / เลือกได้อีก / ผล Rouze ที่รอตี / METAL — GRID_PLAN §7.19
         chaika: hook && hook.chaikaState ? hook.chaikaState(engine, p, mine) : undefined, // ไจกะ: ตั้งปืน/กระสุนที่บรรจุ (ทุกคน) · ลังเพลิง/นัดสำรอง/จ่ายด้วยเลือด (เจ้าตัว) — GRID_PLAN §7.48
@@ -489,7 +478,7 @@ function maskPub(o) {
   return {
     ...o, masked: true, name: "", img: null, color: "#ffffff", teamId: null, position: null,
     hp: null, maxHp: null, armor: null, maxArmor: null, shield: null, skillPoints: -1, score: null, statuses: {}, statusAmt: {},
-    character: { ...o.character, name: "", img: null }, duoOf: null, duoWith: null, sora: undefined, echo: undefined, shadow: undefined, gyro: undefined, diego: undefined, fern: undefined, celine: undefined, kazuma: undefined, inui: undefined, roland: undefined, law: undefined,
+    character: { ...o.character, name: "", img: null }, duoOf: null, duoWith: null, echo: undefined, shadow: undefined, gyro: undefined, diego: undefined, fern: undefined, celine: undefined, kazuma: undefined, inui: undefined, roland: undefined, law: undefined,
   };
 }
 
@@ -506,7 +495,7 @@ function unseenPub(o, p) {
     ...o, img: (look && look.img) || p.img, character, hp: null, maxHp: null, armor: null, maxArmor: null, shield: null, tempHp: 0, skillPoints: -1,
     statuses: {}, statusAmt: {}, skillLocks: undefined, iceHurt: undefined, iceLv: undefined,
     muimiEmergencyUses: undefined, muimiEmergencyUsed: undefined,
-    echo: undefined, sora: undefined, shadow: undefined,
+    echo: undefined, shadow: undefined,
     // ไจโร: ลูกเหล็กบนพื้นยังเห็น (ไม่บอกตำแหน่งเจ้าของ) · ค่าอื่นซ่อน
     gyro: o.gyro ? { balls: o.gyro.balls, hand: null, golden: null, mounted: null, horseHp: null, horseCd: null, empowered: false, ultCd: null } : undefined,
     diego: undefined, celine: undefined, kazuma: undefined, inui: undefined, law: undefined, giorno: undefined,

@@ -879,7 +879,6 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
       gyro: !mk && p.gyro ? { mounted: !!p.gyro.mounted, empowered: !!p.gyro.empowered, horseHp: p.gyro.horseHp } : null,
       // ดิเอโก้: ซิลเวอร์ บูลเล็ตใต้หมาก (mounted) · ม้าโดนตี = แวบ · ชุ่มน้ำมัน/ติดตาข่าย = หยดน้ำมัน/ลวดรัดตัว (ใครก็ติดได้) — diegoFx.js
       diego: !mk && p.diego ? { mounted: !!p.diego.mounted, horseHp: p.diego.horseHp } : null,
-      obv: !mk && p.obv ? { mounted: !!p.obv.mounted, vesperHp: p.obv.vesperHp } : null, // โอเบรอน (วอร์ติเกิร์น): Vesper ใต้หมาก (oberonFx.js)
       jbird: !mk && p.joshua && p.joshua.bird ? { down: !!p.joshua.down } : null, // (hatch = ระหว่างระเบิดเพลิง/คลิป ยังวาดหมากเดิม) // โจชัว ร่างนกฟีนิกซ์: นกเพลิงกระพือปีก 3×3 (joshuaFx.drawPhoenixBird)
       // ไก่ / นก (น้ำยาแปลงร่างของ Ophy — ใครก็ติดได้ · server/morph.js) ทับทุกภาพ · Ophy เอง = ภาพตัวเต็มแทนหมาก
       standee: !mk && p.morph === "chicken" ? "/characters/ophy/chicken.webp" : !mk && p.morph === "bird" ? "/characters/ophy/bird.webp"
@@ -903,7 +902,6 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
       possessed: !mk && !!p.possessedBy,
       master: !mk && p.master ? { phase: p.master.phase || 1, down: !!p.master.down, summon: p.master.summon || null } : null, // Master (masterFx.js): ออร่า/ท่าทาง
       // โจรุโน่: ลอยบนต้นไม้ (ใครก็ได้) · ต้นตอแห่งชีวิต · Muda · ร่าง Requiem (เปลวทอง) · รอผลธนู (แสงทอง) · วนตาย (ใครก็ติดได้) — giornoFx.js
-      vg: !mk && (p.vgAir || (p.vergil && (p.vergil.doppel || p.vergil.air))) ? { air: !!(p.vgAir || (p.vergil && p.vergil.air)), doppel: !!(p.vergil && p.vergil.doppel) } : null, // เวอจิล (vergilFx.js): ลอยจากฟันขึ้น (ใครก็ได้) · ออร่า Doppelganger
       dio: !mk && p.dio && (p.dio.stopping || p.dio.blood >= 6) ? { stop: !!p.dio.stopping, blood: p.dio.blood } : null, // ดิโอ: ออร่าใต้หมาก (dioFx.js)
       elem: !mk ? auraOf(p) : null, // คราบธาตุ (elementFx.js · GRID_PLAN §8.7)
       giorno: !mk && p.giorno && (p.giorno.tree || p.giorno.reflect || p.giorno.muda || p.giorno.requiem || p.giorno.arrowWait || p.giorno.loop) ? { tree: !!p.giorno.tree, reflect: !!p.giorno.reflect, muda: !!p.giorno.muda, requiem: !!p.giorno.requiem, arrowWait: !!p.giorno.arrowWait, loop: !!p.giorno.loop } : null,
@@ -1250,7 +1248,6 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
         ophyGround={ophyGround}
         coinBags={state.coinBags || null}
         diego={diegoGround}
-        soraShells={state.board && Array.isArray(state.board.soraShells) ? state.board.soraShells : null}
         timeFreeze={state.timeFreeze || null}
         celine={celineProp}
         onAnimDone={onAnimDone}

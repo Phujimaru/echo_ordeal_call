@@ -201,7 +201,7 @@ test('4 คลื่นวงวนน้ำ: กลางวันของร�
 });
 
 test('3 ป่าไม้ต้องสาป: สกิลแพงขึ้น +1 (ราคา 0 ยังฟรี) · กลางวันโจมตีพลาด 40% / โดนแรงขึ้น +1', () => {
-  const { p1 } = setup(['oberon_summer', 'dummy', 'dummy']); // ต้องมีตัวละครจริงที่สกิลมีราคา (ม่านแห่งราตรี 2 แต้ม)
+  const { p1 } = setup(['joshua_rosfield', 'dummy', 'dummy']); // ต้องมีตัวละครจริงที่สกิลมีราคา (เพื่อปกป้องทุกคนของโจชัว 2 แต้ม · ตีปกติพลังโจมตี 1)
   at(1);
   const baseCost = engine.buildStateFor('p0').players.find((x) => x.id === 'p0').character.basic.cost;
   at(13);

@@ -6,11 +6,9 @@ import { F_TH, F_UI, P, depthOf, gEllipse, hexA, hexPath, normColor, pitchOf, rg
 import { drawStandee, hasStandee } from "./freddyFx";
 import { drawMasterUnit } from "./masterFx";
 import { dioUnitBack } from "./dioFx";
-import { vergilUnitBack } from "./vergilFx";
 import { gioUnitBack, gioUnitFront } from "./giornoFx";
 import { GYRO_RIDE_Z, gyroHorse, gyroUnitBack, gyroUnitFront } from "./gyroFx";
 import { DIEGO_RIDE_Z, diegoHorse, diegoUnitBack, diegoUnitFront } from "./diegoFx";
-import { VESPER_RIDE_Z, oberonVesper } from "./oberonFx";
 import { faizGhosts, faizTrailClear } from "./faizFx";
 import { midoriyaAuraBack, midoriyaAuraFront } from "./midoriyaFx";
 import { muimiAuraBack, muimiAuraFront } from "./muimiFx";
@@ -279,7 +277,6 @@ function drawUnit(g, u, now, boxes) {
   if (u.giorno) gioUnitBack(g, u, now, wx, wy);
   if (u.elem) elemUnitBack(g, u, now, wx, wy); // คราบธาตุ (elementFx.js · GRID_PLAN §8.7): วงแสงใต้ฐาน + อนุภาคตามธาตุ
   if (u.dio) dioUnitBack(g, u, now, wx, wy); // ดิโอ (dioFx.js): ออร่าทองตอนหยุดเวลา · ออร่าแดงตอน BloodStack 6 ขึ้นไป
-  if (u.vg) vergilUnitBack(g, u, now, wx, wy); // เวอจิล (vergilFx.js): วงแสงใต้ตัวตอนลอย · ออร่าม่วง Doppelganger
   // อินุอิ Exceed Charge: วงแดง Photon Blood รอบฐาน · Start Up: ภาพค้างไล่ตามตอนเคลื่อนไหว
   if (u.aura === "faizExceed") {
     const p = (now / 700) % 1;
@@ -337,8 +334,6 @@ function drawUnit(g, u, now, boxes) {
   if (u.gyro) gyroHorse(g, u, now, wx, wy, (u.hz || 0) - (u.gyro.mounted ? GYRO_RIDE_Z : 0));
   // ดิเอโก้ขี่ซิลเวอร์ บูลเล็ต (หรือกำลังควบกลอุบาย — charge) · เพิ่งลง/ม้าตาย = ม้าถอยออก/สลาย
   if (u.diego) diegoHorse(g, u, now, wx, wy, (u.hz || 0) - (u.diego.mounted || u.diego.charge ? DIEGO_RIDE_Z : 0));
-  // โอเบรอน (วอร์ติเกิร์น) ขี่ Vesper (แมลง) · เพิ่งลง/ตาย = จาง
-  if (u.obv) oberonVesper(g, u, now, wx, wy, (u.hz || 0) - (u.obv.mounted ? VESPER_RIDE_Z : 0));
   if (tb) { /* ร่างรถ: วาดรถไปแล้วด้านบน — ไม่มีหกเหลี่ยม */ }
   else if (u.sq) { g.save(); g.translate(bx, hy + hexR); g.scale(1 + u.sq, 1 - u.sq); g.translate(-bx, -hy - hexR); unitHex(g, u, bx, hy, hexR); g.restore(); }
   else {

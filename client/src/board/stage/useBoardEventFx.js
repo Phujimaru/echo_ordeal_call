@@ -12,7 +12,6 @@ import { playSfx } from "../../audio";
 import { QUAKE_T } from "../boardDraw";
 import { FERN_EVENT_FX } from "../fernFx";
 import { GIO_EVENT_FX, GIO_FX_DUR, GIO_REWIND_HIT, GIO_SLAM_HIT } from "../giornoFx";
-import { OBV_EVENT_FX, OBV_FX_DUR } from "../oberonFx";
 import { sizeOfP } from "./stageRules";
 
 export default function useBoardEventFx(ctx) {
@@ -69,23 +68,6 @@ export default function useBoardEventFx(ctx) {
     socket.on("giornoFx", onGio);
     return () => socket.off("giornoFx", onGio);
   }, [pushFx, look, lowQ]);
-  // โอเบรอน (วอร์ติเกิร์น): socket "oberonFx" { kind, id, at, targets?, hits?, mode?, n?, reason? } → oberonFx.js
-  //  swallow/release/lie = ฉากใหญ่ทั้งกระดาน (จอสั่น) · เสียงมาจาก server (ผู้ใช้จะส่งเสียงจริงมาภายหลัง)
-  useEffect(() => {
-    const onObv = (e) => {
-      const kind = e && OBV_EVENT_FX[e.kind];
-      if (!kind || !e.at || !Number.isFinite(e.at.x) || !Number.isFinite(e.at.y)) return;
-      const f = { kind, x: e.at.x, y: e.at.y, size: e.size || 1, n: e.n | 0, mode: e.mode || null, dur: OBV_FX_DUR[kind] };
-      if (Array.isArray(e.targets)) f.targets = e.targets;
-      if (Array.isArray(e.hits)) f.hits = e.hits;
-      const out = [f];
-      if (kind === "obvSwallow" || kind === "obvLie") out.push({ kind: "iceShake", x: 0, y: 0, amp: kind === "obvLie" ? 9 : 7, dur: kind === "obvLie" ? 1400 : 1100 });
-      pushFx(out);
-    };
-    hitFx.current.oberonFx = onObv;
-    socket.on("oberonFx", onObv);
-    return () => socket.off("oberonFx", onObv);
-  }, [pushFx]);
   // ระบบธาตุ (server/element.js · elementFx.js): ติดคราบ · ปฏิกิริยา (ฉาก + ป้ายชื่อ) · ระเบิดธาตุ
   useEffect(() => {
     const posOf = (id) => { const q = playersRef.current.find((u) => u.id === id); return q && q.pos ? { x: q.pos.x, y: q.pos.y, size: sizeOfP(q) } : null; };

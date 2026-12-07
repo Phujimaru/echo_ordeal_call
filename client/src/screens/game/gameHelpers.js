@@ -36,17 +36,11 @@ export function useViewport() {
 // เช็คว่าการ์ดคู่ต่อสู้คนนี้กดโจมตี/เลือกเป็นเป้าหมายได้ไหม — ใช้ร่วมกันทั้ง layout มือถือและจอใหญ่
 export function isTargetable(p, iAmAttacker, c) {
   const friendly = c.teamModeActive && c.myTeamId && p.teamId === c.myTeamId;
-  const self = p.id === c.myId;
   const normalAttackTarget = iAmAttacker && !friendly;
-  // โอเบรอน (ฤดูร้อน): โหมดเลือกเป้าหมายกลาง — ตัวเองกดปุ่ม "เลือกตัวเอง" บนแบนเนอร์
-  //  anyone = เลือกศัตรูได้แม้โหมดทีม (โอเบรอนใช้ผลเสียของท่ากับศัตรูได้) · ไม่งั้นโหมดทีมเลือกได้เฉพาะเพื่อน (server กันซ้ำ)
-  //  onlyIds = จำกัดเฉพาะบางคน
-  const giftTarget = !!c.giftSel && (!c.giftSel.onlyIds || c.giftSel.onlyIds.includes(p.id)) && (c.giftSel.anyone || !c.teamModeActive || friendly);
-  return (normalAttackTarget || giftTarget) && p.alive;
+  return normalAttackTarget && p.alive;
 }
 // แตะ/คลิกการ์ดคู่ต่อสู้แล้วต้องทำอะไร — ไล่ตามโหมดเลือกเป้าหมายที่เปิดอยู่ ไม่มีเลยก็โจมตีปกติ
 export function resolveAttackPick(id, c) {
-  if (c.giftSel) return c.pickGift(id);
   return socket.emit("attack", withCard({ targetId: id }));
 }
 

@@ -46,7 +46,6 @@ export const REACTION_BY_KEY = Object.fromEntries(REACTIONS.map((r) => [r.key, r
 const ALL_ICE = ["ice"];
 export const SKILL_ELEMENTS = {
   ice_spike: { passive: ALL_ICE, passive2: ALL_ICE, passive3: ALL_ICE, basic: ALL_ICE, secondary: ALL_ICE, ultimate: ALL_ICE },
-  sora_otosumi: { basic: ["fire", "wind", "water"], ultimate: ["fire", "wind", "water"] }, // แปลงร่าง: Fire ไฟ / Eagle ลม / Orca น้ำ · Separade ตามร่าง
   emiliko: { secondary: ["water"] }, // ไม้ถูพื้น · แจกันใส่น้ำ
   celine: { basic: ["ice"], secondary: ["fire", "wind", "bolt"] }, // คฑาการกีดกัน · เวทย์ไฟ/ลม/ไฟฟ้า
   diego_alt: { basic: ["fire"] }, // ไม้ขีด · ระเบิดแอ่งน้ำมัน · กองไฟ

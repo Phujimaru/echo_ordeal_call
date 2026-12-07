@@ -138,10 +138,8 @@ function endTurnHoldThen(secs, onStart, next) {
 function gameOver() {
   // สนาม Eos (GRID_PLAN §8.6): ชนะด้วยแต้มยึดเสาเท่านั้น (ตายแล้วฟื้น — ไม่ใช้กติกาคนสุดท้ายที่รอด)
   //  PVE (ผู้ใช้สั่ง 2026-11-10): แต้มรวมครบ = ผู้เล่นทุกคนชนะ · ผู้เล่นล้มหมดพร้อมกัน = แพ้ทุกคน
-  const Field = require("../oberonField"); // สนธยายามค่ำคืน: ตัดสินตามโหมดของกระดานเดิม (ไม่ใช่สนาม 10×10)
-  const fieldArea = Field.savedArea();
-  if (Fodlan.isEos() && (Fodlan.active() || (fieldArea != null && Board.isEosArea(fieldArea))) && !match.forcedWinnerId) {
-    const res = Field.withSavedBoard(() => Fodlan.eosOutcome());
+  if (Fodlan.isEos() && Fodlan.active() && !match.forcedWinnerId) {
+    const res = Fodlan.eosOutcome();
     if (!res) return false;
     match.eosResult = res;
     match.winningTeamId = res === "win" ? TEAM_IDS[0] : null;
@@ -211,7 +209,6 @@ function recordCharStats(resultOf) {
 // การเดินทาง: เทิร์นหน้าเป็นภูมิภาคใหม่ (สุ่ม) -> พักเฟส CUTSCENE (ไม่มีคลิป) ให้ client เล่นฉากสุ่ม + เดินทางบนลูกโลก
 function maybeJourneyAdvance() {
   if (!Journey.active(engine) || !Journey.legEnds(match.roundNumber, match.legStart)) return false;
-  if (require("../oberonField").blocksWorld()) return false; // สนธยายามค่ำคืน: นาฬิกาโลกหยุด (ภูมิภาคไม่เปลี่ยน)
   const from = Journey.areaNow(engine);
   const to = Journey.pickNextArea(from);
   const route = [...match.journeyRoute]; // เส้นทางที่ผ่านมา (ถึงต้นทาง) — ฉากวาดค้างไว้บนโลก

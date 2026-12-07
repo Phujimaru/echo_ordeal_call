@@ -4,7 +4,6 @@
 //  hs = ความสูงของหัว (ผม–คาง) เทียบความสูงรูป — ใช้ปรับรูปใหญ่ทุกตัวให้หัวขนาดเท่ากันบนจอ (bigArtStyle)
 const FACE = {
   muimi: { fx: 0.665, fy: 0.135, ar: 523 / 376, zf: 2.2, zb: 1.3, hs: 0.17, src: "/characters/muimi/muimi.webp" }, // src = ใช้กับรูปนี้เท่านั้น (ภาพประจำตัวใหม่เป็นภาพหน้าอยู่แล้ว = ครอปกลาง)
-  oberon_summer: { fx: 0.64, fy: 0.26, ar: 875 / 512, zf: 1.5, zb: 1.15, hs: 0.23, bleed: true },
   echo: { fx: 0.49, fy: 0.25, ar: 1080 / 944, zf: 1.7, zb: 1.15, hs: 0.3, bleed: true }, // เจ้าหญิง Echo (ภาพปกใหม่ 2026-11-10)
   echoClone: { fx: 0.51, fy: 0.25, ar: 1080 / 944, zf: 1.7, zb: 1.15, hs: 0.3, bleed: true }, // Echo อีกคน (สวมร่างเคท & เอมิลิโกะ) — ภาพกลับด้าน echo_cover_shadow.webp
 };

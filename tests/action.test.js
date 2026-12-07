@@ -103,18 +103,18 @@ test('ตาเดิน: เดินทีละช่องด้วยคี
 });
 
 test('ตาเดิน: ใช้สกิลแล้วเดินไม่ได้อีก (ยังโจมตีได้) · ย้อนการเดินก็ไม่ได้', () => {
-  const P = setup(['A', 'B'], 'oberon_summer');
+  const P = setup(['A', 'B'], 'fern');
   P.A.pos = { x: 7, y: 9 }; P.B.pos = { x: 7, y: 7 };
   startActions(['A', 'B']);
   assert.equal(engine.moveTo('A', 7, 8), true);
-  engine.useSkill('A', 'basic'); // ม่านแห่งราตรี (ใช้กับตัวเอง/ทั้งทีม)
+  engine.useSkill('A', 'basic'); // ร่ายต่อเนื่อง (เฟิร์น — สกิลใส่ตัวเอง)
   assert.equal(engine.action.locked, true);
   assert.equal(engine.undoMove('A'), false);
   assert.equal(engine.attackTarget('A', 'B'), true, 'ยังตีปกติได้');
 });
 
 test('สกิล/ไอเทม/ร้านค้า ใช้ไม่ได้ช่วงจั่วไพ่ (ทำได้เฉพาะตาเดินของตัวเอง)', () => {
-  const P = setup(['A', 'B'], 'oberon_summer');
+  const P = setup(['A', 'B'], 'fern');
   engine.setGameState('PLAYING');
   const sp = P.A.skillPoints;
   engine.useSkill('A', 'basic');

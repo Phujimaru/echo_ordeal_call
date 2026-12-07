@@ -72,10 +72,6 @@ const STATUS_INFO = {
   spRegen:   { icon: "🔷", label: "ฟื้นพลัง", cls: "bg-echo-armor", desc: "ต้นเทิร์นแต้มสกิล +1 ต่อขั้น" },
   iceSurge:  { icon: "🌨️", label: "Ice Surge", cls: "bg-echo-ice text-gray-900", desc: "ธารน้ำแข็งและหนามน้ำแข็งระยะทั้งสนาม · หนามใช้แต้มลดลง 1 ไม่จำกัดครั้ง" },
   blind:     { icon: "🕶️", label: "ตาบอด", cls: "bg-echo-hp", desc: "มองไม่เห็นไพ่ แต้ม พลังชีวิต และเกราะของทุกคน รวมถึงของตัวเอง" },
-  // โอเบรอน (ฤดูร้อน)
-  obsVeil:     { icon: "🌙", label: "ม่านแห่งราตรี", cls: "bg-echo-ice text-gray-900", desc: "พลังโจมตีเพิ่ม 1" },
-  obsDream:    { icon: "💤", label: "จุดจบของความฝัน", cls: "bg-echo-ice text-gray-900", desc: "พลังโจมตีเพิ่ม 4 ในตาเดินถัดไป จบเทิร์นนั้นแล้วติดสตั้น 3 เทิร์น" },
-  obsLark:     { icon: "🐦", label: "นกจาบยามเช้า", cls: "bg-echo-magenta", desc: "ต้นเทิร์นหน้าเสียพลังชีวิต 2 ทะลุเกราะ กันด้วยต้านสถานะไม่ได้" },
   oblada:   { icon: "🎵", label: "สิ่งแปลกปลอม", cls: "bg-echo-hp", desc: "เสียพลังชีวิต 1 ทุก 2 เทิร์น เกราะรับก่อน" },
   // Ice Spike
   slow:          { icon: "❄️", label: "เชื่องช้า", cls: "bg-echo-ice text-gray-900", desc: "ระยะเดิน −1" },
@@ -84,9 +80,6 @@ const STATUS_INFO = {
   rooted:        { icon: "⛓️", label: "ถูกตรึง", cls: "bg-violet-900 text-white", desc: "เดินไม่ได้ แต่ใช้สกิลและโจมตีได้ตามปกติ" },
   // ดิเอโก้ แบรนโด (โลกคู่ขนาน)
   oilSoaked:     { icon: "🛢️", label: "ชุ่มน้ำมัน", cls: "bg-amber-800 text-white", desc: "ถูกโยนไม้ขีดไฟใส่จะระเบิดรอบตัว 3×3 ช่อง คนในพื้นที่เสียพลังชีวิต 2 เกราะรับก่อน ติดลุกไหม้ แล้วพื้นกลายเป็นกองไฟ" },
-  twilight:      { icon: "🌘", label: "สนธยา", cls: "bg-rose-950 text-white", desc: "สะสมต้นเทิร์นในสนธยายามค่ำคืน · 3 ขึ้นไป อ่อนแอ 1 · Lie Like Vortigern หลับไหลเท่าจำนวนนี้ (ต้านไม่ได้ · ล้างได้ทีละ 1)" },
-  obsHate:       { icon: "🖤", label: "ความเกลียดชัง", cls: "bg-zinc-900 text-white", desc: "ถูกศัตรูโจมตี +1 · ครบ 5 ลอกคราบเป็นวอร์ติเกิร์นได้" },
-  obvScythe:     { icon: "⚰️", label: "เคียวยมทูต", cls: "bg-red-950 text-white", desc: "ตีปกติดูดแต้มสกิล · ไร้ทางเยียวยา · ผนึกพลังงาน" },
   dinoVirus:     { icon: "🦠", label: "ไวรัสบรรพกาล", cls: "bg-lime-700 text-white", desc: "ครบ 3 = ถูกควบคุมร่างได้ · ไม่ได้รับเพิ่ม 3 เทิร์นจะลดลง 1" },
   diegoNet:      { icon: "🕸️", label: "ติดตาข่าย", cls: "bg-stone-500 text-white", desc: "โดนไม้ขีดไฟหรือแรงระเบิดน้ำมันจะติดลุกไหม้ 3 แทน 1" },
   // องค์หญิงดอกไม้ เซลิน
@@ -123,14 +116,6 @@ export function statusEntries(p, full) {
   if ((p.muimiUltCd || 0) > 0) {
     out.push({ key: "muimiUltCd", v: p.muimiUltCd, turns: true, icon: "⏳", label: "ดาบสะบั้นพักฟื้น", cls: "bg-white/20", desc: "รอให้ครบเทิร์นจึงใช้ท่าไม้ตายได้อีก" });
   }
-  // โซระ: ร่าง My-Th + อาวุธที่ถือ · ร่างโซระนับเทิร์นเพื่อคุณหนู
-  if (p.sora && p.sora.myth) {
-    out.push({ key: "soraMyth", v: 1, icon: "🐭", label: "Kamen Rider My-Th", cls: "bg-sky-500 text-gray-900", desc: "ตีปกติมีโอกาสคริติคอล 20% และใช้ My-Th Edge กับ Mouse Separade ได้" });
-    if (p.sora.fire) out.push({ key: "soraFire", v: 1, icon: "🔥", label: "Fire Frame", cls: "bg-orange-500 text-gray-900", desc: "ตีปกติและ Mouse Separade ติดลุกไหม้ 1 จบเทิร์นเสียแต้มสกิล 1 แต้มไม่พอจะกลับร่าง My-Th" });
-    out.push({ key: "soraWeapon", v: 1, icon: p.sora.gun ? "🔫" : "🗡️", label: p.sora.gun ? "ปืน" : "มีด", cls: "bg-sky-200 text-gray-900",
-      desc: p.sora.gun ? "ระยะตี 1 ถึง 3 ตีโดนแล้วถ้าเป้ารอดจะถูกดึงเข้ามาประชิด" : "ตีปกติแรงขึ้น 1" });
-  }
-  if (p.sora && !p.sora.myth && p.sora.calm > 0) out.push({ key: "soraCalm", v: 1, icon: "💚", label: `เพื่อคุณหนู ${p.sora.calm}/${p.sora.calmMax}`, cls: "bg-echo-ice text-gray-900", desc: "อยู่ร่างโซระต่อเนื่องครบแล้วฟื้นพลังชีวิต 2 แปลงร่างแล้วนับใหม่" });
   // โจรุโน่: ร่าง Requiem · ธนู (รอผล/คูลดาวน์) · วนตาย (ใครก็ติดได้) · ลอยบนต้นไม้ (ใครก็ได้) · ต้นตอแห่งชีวิต · Muda · คูลดาวน์ 2 แบบ · เศษเดนมนุษย์ยังไม่ใช้
   if (p.giorno) {
     const g = p.giorno;

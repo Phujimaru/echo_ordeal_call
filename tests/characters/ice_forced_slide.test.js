@@ -1,5 +1,5 @@
 // ถูกย้ายด้วยแรงอื่นลงน้ำแข็ง = ไถลต่อตามสเปก · ถูกดัน = เผยตัว (ผู้ใช้ตัดสิน 2026-10-14 · server/ice.js forcedSlides / revealPushed)
-//  แหล่ง: ขยายร่าง Echo/กิงกะดันออก (action.resizeUnit) · Strium Ray ผลัก · ปืนโซระดึง · น้ำวน · ถอยหลังตีสวน (tests/terrain.test.js)
+//  แหล่ง: ขยายร่าง Echo/กิงกะดันออก (action.resizeUnit) · Strium Ray ผลัก · น้ำวน · ถอยหลังตีสวน (tests/terrain.test.js)
 process.env.JOURNEY_START_SECONDS = '0';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -115,41 +115,6 @@ test('ถูกดันเผยตัว: ซ่อนในพุ่มหญ
   Ice.revealPushed(P.V);
   assert.equal(P.V.exposedRound, engine.roundNumber);
   assert.deepEqual(engine.buildStateFor('B').players.find((p) => p.id === 'V').pos, { x: 6, y: 1 });
-});
-
-test('ปืนโซระดึงลงน้ำแข็ง = ไถลต่อตามทิศที่ถูกดึง (ทแยง) · เลื่อนจากช่องเดิมก่อนแล้วไถล', (t) => {
-  t.mock.timers.enable({ apis: ['setInterval', 'setTimeout'] });
-  // S (1,5) ยิง B (3,6) ห่าง 3 → ดึงมา (2,5) ทิศ (−1, −1) → น้ำแข็ง (2,5) (1,4) (0,3) → ไถลถึง (0,3)
-  const P = setup([['S', 'sora_otosumi', 1, 5], ['B', 'dummy', 3, 6], ['Z', 'dummy', 12, 12]]);
-  P.S.sora.myth = true; P.S.sora.gun = true;
-  Math.random = () => 0.99;
-  lay([[2, 5], [1, 4], [0, 3]]);
-  engine.setActor('S');
-  engine.action.locked = true;
-  assert.equal(engine.attackTarget('S', 'B'), true);
-  assert.deepEqual(P.B.pos, { x: 3, y: 6 }, 'ระหว่างฉากตียังไม่ขยับ');
-  flush(t, 6000);
-  assert.deepEqual(P.B.pos, { x: 0, y: 3 });
-  const ev = iceEvents();
-  assert.deepEqual(ev[0], { kind: 'knock', id: 'B', from: { x: 3, y: 6 }, to: { x: 2, y: 5 } });
-  assert.equal(ev[1].kind, 'slide');
-});
-
-test('ปืนโซระดึงแนวตรงลงน้ำแข็ง = ไถลชนโซระเอง (ศัตรูชน = โซระกระเด็น 1 ช่อง ไม่เสียเลือด)', (t) => {
-  t.mock.timers.enable({ apis: ['setInterval', 'setTimeout'] });
-  const P = setup([['S', 'sora_otosumi', 2, 5], ['B', 'dummy', 5, 5], ['Z', 'dummy', 12, 12]]);
-  P.S.sora.myth = true; P.S.sora.gun = true;
-  Math.random = () => 0.99;
-  lay([[3, 5]]);
-  engine.setActor('S');
-  engine.action.locked = true;
-  const before = vit(P.S);
-  assert.equal(engine.attackTarget('S', 'B'), true);
-  flush(t, 6000);
-  assert.deepEqual(P.B.pos, { x: 3, y: 5 });
-  assert.deepEqual(P.S.pos, { x: 1, y: 5 });
-  assert.equal(vit(P.S), before);
-  assert.ok(iceEvents().some((e) => e.kind === 'bump' && e.id === 'S' && e.by === 'B'));
 });
 
 test('น้ำวนดันลงน้ำแข็ง = ไถลต่อตามกระแส', () => {

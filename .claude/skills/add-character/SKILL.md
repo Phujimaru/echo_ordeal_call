@@ -9,7 +9,7 @@ description: เพิ่มตัวละครใหม่หรือรื�
 `server/` เรียกผ่าน `CHAR_HOOKS` — เพิ่มตัวละครจึงไม่ต้องรื้อ engine แต่ต้องเสียบ
 ให้ครบทุกจุด ไม่งั้นสกิลจะ "เขียนแล้วไม่ทำงาน" แบบเงียบๆ
 
-> ตัวละครที่มีตอนนี้: `muimi` · `oberon_summer` · `giorno_giovanna` (โจรุโน่ — สะท้อนดาเมจ/ดีบัฟ `reflectsDamage` · หลบแน่นอนจากผลที่ให้คนอื่น `grantedDodge` · ตีเพื่อน = ฮีล `allyStrike` · ตัวเลือกจากไอเทมในกระเป๋า · GAME_SYSTEM §41) · `sora_otosumi` (สองร่าง · ตีปกติเปลี่ยนตามอาวุธ · ท่าพุ่งชนหลายจังหวะ) · `kate` + `emiliko` (ผู้เล่น 1 คนคุม 2 ตัว · ปุ่มหลายตัวเลือก · เดินต่อหลังจบตา · พื้นเปียก · พื้นที่ขัง/บังสายตา · ดาเมจตายตัว — GAME_SYSTEM §20) · `gyro_zeppeli` (ไจโร — เสียงพากย์ตามเหตุการณ์ `voiceLines` (`server/voice.js`) · ลูกเหล็กที่ตีปกติต้องใช้ (`range` → `[1, 0]` เมื่อหมด · `onStrikeResolved`/`onStrikeObject`) · ของบนกระดานที่เป็นของผู้เล่น (`p.gyro.balls`) · ชั้นเลือดม้ารับก่อนเกราะ `absorbDamage` · ตีสวนผลักแทนถอย `counterPush` · กระเด็นถึงขอบ/ข้ามสิ่งกีดขวาง/ดันคนออกข้าง `planFlight` · ปุ่มพิเศษบน HUD `hudActions`/`charAction` · นับเดินตรงจาก `afterWalk` ย้อนได้ `{ undo }` · `onActorEnd` · `onBoardPlaced` — GAME_SYSTEM §23 · เอฟเฟกต์ `client/src/board/gyroFx.js`) · `diego_alt` (ดิเอโก้ — หยุดเวลา: ตัดการโจมตีทั้งก้อนแล้วย้อนสถานะ `counterArmed`/`onCounterStop` · ตาเดินพิเศษ `engine.timeStop.queueExtra` + `onExtraTurn`/`extraTurnOutro` · ดาเมจลงตอนเวลาเดินต่อ `freeze`/`unfreeze` · ชั้นพื้นมีอายุ+ไฟลาม · กับดักล่องหนเห็นเฉพาะเจ้าของ `walkTrap`/`springTrap`/`onForcedMove` · โทษระยะเดิน `movPenalty` · ปุ่มหลายตัวเลือกไม่กินโควตา+ไม่ล็อกการเดิน · ม้ากลาง `characters/_horse.js` — GAME_SYSTEM §24) · `fern` (เฟิร์น — Energy เฉพาะตัว 10 `blocksSkillGain` · ตีแนวตรงใช้ Energy · นับการตีครบ 5 → ครั้งที่ 6 ฟรี + ทะลุเกราะ `strikePierces` + รีเซ็ทคูลดาวน์ใน `afterStrike` · ตีเพิ่มในตาเดิน `extraStrike` · ตีครั้งถัดไประยะไกลขึ้น (`range`) · กันการโจมตีทั้งก้อน `onAttacked`/`blocksAttack` · ท่าไม้ตายเปิด/ปิดฟรี (`skillFree` + ไม่กินโควตา + ไม่ล็อกเดิน) · ล่องหนที่คนใกล้เห็น `seenBy` · ลงมือแล้วหลุดยกเว้นไอเทม `onReveal(…, "act", how)` — GAME_SYSTEM §25 · เอฟเฟกต์ `client/src/board/fernFx.js`) · `celine` (เซลิน — ชั้นพุ่มดอกไม้มีอายุ `server/flora.js` (วางทับช่องเดิม · ปลูกตอนเดินด้วย `afterWalk` ย้อนได้) · ซ่อนในพุ่มไม่ได้ `bushExposed` · กำแพงตีแตกในชั้นหนาม `Ice.placeWall` · เดินตามดอกไม้ไม่เสียก้าว `flowerWalk` · คริ ×3 `critMult` · หลบเฉพาะตัว `ownEvade` · คลิปก่อนฉากตี `preAttackClip` · เลือก 2 เป้า `count` · กำแพงหมุนได้ `tile rect` + `orient` · ปุ่มหลายตัวเลือก 2 ช่อง (คฑา/อาวุธ) · เดินต่อหลังตี `cantoMov` — GAME_SYSTEM §27 · เอฟเฟกต์ `client/src/board/celineFx.js`) · `ice_spike` (ตีปกติไม่ได้ · สกิลเลือกช่อง `tile` · วางของบนกระดาน (น้ำแข็ง/หนาม) · ไถล/ผลัก/ชน · สถานะเชื่องช้า · ท่าออกผลต้นตาเดินถัดไป · ปุ่ม HUD "ทำลาย" เลือกช่องทั้งแผนที่ (`hudActions` tiles · เทิร์นละ 2 ครั้ง · ไม่ใช้แต้ม) · ระบบกลาง `server/ice.js` GAME_SYSTEM §19) · `kensaki_kazuma` (คาซุมะ — สองร่างสลับฟรีไม่กินโควตา (`skillRegen` ตามร่าง) · กองการ์ดค้างข้ามเทิร์น → Rouze เสริมตีปกติครั้งถัดไป (`range`/`mov`/`strikeRect`/`attackLane`/`fixedStrikeDamage`) · หักเวลาตาเดินของเป้า `turnSeconds` · เสียงต่อคิว `SFX_QUEUED` · ช่องสกิลรอง+แผงเฉพาะตัวบน HUD `BladeRouzer.jsx` · `preAttackClip` คริ/ท่าคอมโบ · กันทั้งก้อนแบบเฟิร์น — GAME_SYSTEM §33 · เอฟเฟกต์ `client/src/board/kazumaFx.js`) — ใช้เป็นต้นแบบ
+> ตัวละครที่มีตอนนี้: `muimi` · `giorno_giovanna` (โจรุโน่ — สะท้อนดาเมจ/ดีบัฟ `reflectsDamage` · หลบแน่นอนจากผลที่ให้คนอื่น `grantedDodge` · ตีเพื่อน = ฮีล `allyStrike` · ตัวเลือกจากไอเทมในกระเป๋า · GAME_SYSTEM §41) · `kate` + `emiliko` (ผู้เล่น 1 คนคุม 2 ตัว · ปุ่มหลายตัวเลือก · เดินต่อหลังจบตา · พื้นเปียก · พื้นที่ขัง/บังสายตา · ดาเมจตายตัว — GAME_SYSTEM §20) · `gyro_zeppeli` (ไจโร — เสียงพากย์ตามเหตุการณ์ `voiceLines` (`server/voice.js`) · ลูกเหล็กที่ตีปกติต้องใช้ (`range` → `[1, 0]` เมื่อหมด · `onStrikeResolved`/`onStrikeObject`) · ของบนกระดานที่เป็นของผู้เล่น (`p.gyro.balls`) · ชั้นเลือดม้ารับก่อนเกราะ `absorbDamage` · ตีสวนผลักแทนถอย `counterPush` · กระเด็นถึงขอบ/ข้ามสิ่งกีดขวาง/ดันคนออกข้าง `planFlight` · ปุ่มพิเศษบน HUD `hudActions`/`charAction` · นับเดินตรงจาก `afterWalk` ย้อนได้ `{ undo }` · `onActorEnd` · `onBoardPlaced` — GAME_SYSTEM §23 · เอฟเฟกต์ `client/src/board/gyroFx.js`) · `diego_alt` (ดิเอโก้ — หยุดเวลา: ตัดการโจมตีทั้งก้อนแล้วย้อนสถานะ `counterArmed`/`onCounterStop` · ตาเดินพิเศษ `engine.timeStop.queueExtra` + `onExtraTurn`/`extraTurnOutro` · ดาเมจลงตอนเวลาเดินต่อ `freeze`/`unfreeze` · ชั้นพื้นมีอายุ+ไฟลาม · กับดักล่องหนเห็นเฉพาะเจ้าของ `walkTrap`/`springTrap`/`onForcedMove` · โทษระยะเดิน `movPenalty` · ปุ่มหลายตัวเลือกไม่กินโควตา+ไม่ล็อกการเดิน · ม้ากลาง `characters/_horse.js` — GAME_SYSTEM §24) · `fern` (เฟิร์น — Energy เฉพาะตัว 10 `blocksSkillGain` · ตีแนวตรงใช้ Energy · นับการตีครบ 5 → ครั้งที่ 6 ฟรี + ทะลุเกราะ `strikePierces` + รีเซ็ทคูลดาวน์ใน `afterStrike` · ตีเพิ่มในตาเดิน `extraStrike` · ตีครั้งถัดไประยะไกลขึ้น (`range`) · กันการโจมตีทั้งก้อน `onAttacked`/`blocksAttack` · ท่าไม้ตายเปิด/ปิดฟรี (`skillFree` + ไม่กินโควตา + ไม่ล็อกเดิน) · ล่องหนที่คนใกล้เห็น `seenBy` · ลงมือแล้วหลุดยกเว้นไอเทม `onReveal(…, "act", how)` — GAME_SYSTEM §25 · เอฟเฟกต์ `client/src/board/fernFx.js`) · `celine` (เซลิน — ชั้นพุ่มดอกไม้มีอายุ `server/flora.js` (วางทับช่องเดิม · ปลูกตอนเดินด้วย `afterWalk` ย้อนได้) · ซ่อนในพุ่มไม่ได้ `bushExposed` · กำแพงตีแตกในชั้นหนาม `Ice.placeWall` · เดินตามดอกไม้ไม่เสียก้าว `flowerWalk` · คริ ×3 `critMult` · หลบเฉพาะตัว `ownEvade` · คลิปก่อนฉากตี `preAttackClip` · เลือก 2 เป้า `count` · กำแพงหมุนได้ `tile rect` + `orient` · ปุ่มหลายตัวเลือก 2 ช่อง (คฑา/อาวุธ) · เดินต่อหลังตี `cantoMov` — GAME_SYSTEM §27 · เอฟเฟกต์ `client/src/board/celineFx.js`) · `ice_spike` (ตีปกติไม่ได้ · สกิลเลือกช่อง `tile` · วางของบนกระดาน (น้ำแข็ง/หนาม) · ไถล/ผลัก/ชน · สถานะเชื่องช้า · ท่าออกผลต้นตาเดินถัดไป · ปุ่ม HUD "ทำลาย" เลือกช่องทั้งแผนที่ (`hudActions` tiles · เทิร์นละ 2 ครั้ง · ไม่ใช้แต้ม) · ระบบกลาง `server/ice.js` GAME_SYSTEM §19) · `kensaki_kazuma` (คาซุมะ — สองร่างสลับฟรีไม่กินโควตา (`skillRegen` ตามร่าง) · กองการ์ดค้างข้ามเทิร์น → Rouze เสริมตีปกติครั้งถัดไป (`range`/`mov`/`strikeRect`/`attackLane`/`fixedStrikeDamage`) · หักเวลาตาเดินของเป้า `turnSeconds` · เสียงต่อคิว `SFX_QUEUED` · ช่องสกิลรอง+แผงเฉพาะตัวบน HUD `BladeRouzer.jsx` · `preAttackClip` คริ/ท่าคอมโบ · กันทั้งก้อนแบบเฟิร์น — GAME_SYSTEM §33 · เอฟเฟกต์ `client/src/board/kazumaFx.js`) — ใช้เป็นต้นแบบ
 > **เกมเป็นกระดานเดินได้แบบ Fire Emblem แล้ว** — กติกาที่ผู้ใช้ตัดสินอยู่ใน [GRID_PLAN.md](../../../GRID_PLAN.md) (§4–§8, §10)
 > ระบบเดิมที่ยังใช้อยู่ดู [GAME_SYSTEM.md](../../../GAME_SYSTEM.md) · ถ้าสองไฟล์นั้นขัดกับไฟล์นี้ ให้เชื่อสองไฟล์นั้น
 > เรื่องที่สเปก/แผนไม่ได้ระบุ ให้ทำแบบ Fire Emblem และถามผู้ใช้ก่อนตัดสินเรื่องใหญ่
@@ -33,7 +33,7 @@ description: เพิ่มตัวละครใหม่หรือรื�
 - ไม่มีช่วงจั่วไพ่แล้ว — มือการ์ดสะสมข้ามเทิร์น · แต้มรวม = ความเร็ว (`server/deck.js`) · ตีปกติและสกิลที่ทำความเสียหายต้องทิ้งการ์ด 1 ใบ มือว่าง = ใช้ไม่ได้
 - **ตัวละครใหม่ต้องลงทะเบียนทุกช่องใน `characters/_strikeSkills.js`** (`true` / `false` / `(p, opts, targets) => boolean`) — `tests/card-system.test.js` เช็คว่าครบทุก id
   · ทำความเสียหายตรงจากผลของสกิลเอง = `true` · บัฟ/ฮีล/สถานะล้วน/วางของ/เรียกยูนิต/เสริมตีปกติครั้งถัดไป = `false`
-  · ขึ้นกับร่าง/ตัวเลือก/เพดานดาเมจ = ฟังก์ชัน (ตัวอย่าง: เวอจิล — เป้าทุกตัวครบเพดานแล้ว = ไม่กินการ์ด)
+  · ขึ้นกับร่าง/ตัวเลือก/เพดานดาเมจ = ฟังก์ชัน (ตัวอย่าง: โจชัว — ร่างนกเพลิง = ฟื้นฟู ไม่กินการ์ด)
 - ทำความเสียหายผ่านทางอื่นที่ไม่ใช่ `attackTarget`/`useSkill` (ปุ่ม HUD · ไถลชน ฯลฯ) ต้องเรียก `deck.discardForAttack(p, cardIndex, "attack")` เอง + มือว่างทำไม่ได้ (`deck.needsCardToStrike` / `holderOf`) — ต้นแบบ Ice Spike ไถลชน (`move { cardIndex }`) · Ophy ยิงยา (`charAction { cardIndex }` · client ห่อ `withCard`) · ถามผู้ใช้ก่อนว่าการกระทำนั้นนับเป็นการโจมตีไหม
 - การ์ดเข้ามือ = ฮุค `onCardReceived(engine, ผู้ถือ, card)` (Ophy: วัตถุดิบ) · จบตาหลังรับ/ไม่รับการ์ด = ฮุค `onCardTurnEnd(engine, p)` (แต้มในมือนิ่งแล้ว — Ophy: น้ำบริสุทธิ์) · "เมื่อได้รับดีบัฟ" = `Status.onDebuffLanded(fn)` (GAME_SYSTEM §67) · เผ่าต้านสถานะ = `unitType` + `server/element.js TYPE_IMMUNE` (Ice Spike `spirit` ต้านตรึง)
 
@@ -59,7 +59,7 @@ description: เพิ่มตัวละครใหม่หรือรื�
 ## ธาตุของการกระทำ (ระบบกลาง 2026-11-14 · GAME_SYSTEM §54 · GRID_PLAN §8.7)
 
 - ทุกตัวใหม่ต้องถามผู้ใช้ว่าแต่ละการกระทำ (ตีปกติ/ตีสวน · พื้นฐาน · รอง · ท่าไม้ตาย · ติดตัวที่มีดาเมจ · แต่ละร่าง/อาวุธ) เป็นธาตุอะไร — `fire` / `ice` / `bolt` / `water` / `wind` / ปกติ · ไม่ชัด = ปกติ แล้วจดลงตาราง GRID_PLAN §8.7.1
-- ฮุค: `attackElement(engine, p, { counter, target })` (ตีปกติ) · `skillElement(engine, p, tier, opts)` (สกิล) · `defaultElement(engine, p)` (ทุกดาเมจที่ตัวนี้เป็นต้นตอ — Ice Spike ❄️ · โซระ Fire Frame 🔥) → คืนชื่อธาตุหรือ `null`
+- ฮุค: `attackElement(engine, p, { counter, target })` (ตีปกติ) · `skillElement(engine, p, tier, opts)` (สกิล) · `defaultElement(engine, p)` (ทุกดาเมจที่ตัวนี้เป็นต้นตอ — Ice Spike ❄️) → คืนชื่อธาตุหรือ `null`
 - ดาเมจที่เกิดนอกสกิล/ตีปกติ (ตอนเดิน · จบเทิร์น · ของบนพื้น) ครอบเอง `engine.withElement(el, () => …)` · ผลที่ไม่มีดาเมจแต่เป็นธาตุ = `engine.elementApply(t, el, p)`
 
 ## เพศตัวละคร (ต้องใส่ทุกตัว)
@@ -137,7 +137,7 @@ description: เพิ่มตัวละครใหม่หรือรื�
 - `aoe` → ทุกคนในรัศมี (+ ตัวเองไว้หน้าสุดถ้า `self: true`) · `line` → ทุกคนในแนว (ไม่รวมตัวเอง)
 - **คัดเพื่อน/ศัตรูเป็นหน้าที่ของ hook** — `resolveArea` คืนทุกคนในพื้นที่ทั้งเพื่อนและศัตรู:
   - ศัตรู: `engine.sameTeam(p, t)` = เพื่อนร่วมทีม (ข้าม) — ดูคลื่นดาบใน `characters/muimi.js`
-  - ผลดี: `engine.teamModeActive()` + `engine.isAlly(p, o)` — ดู `veilRecipients()` ใน `characters/oberon_summer.js` (ffa = ทุกคนในวงได้)
+  - ผลดี: `engine.teamModeActive()` + `engine.isAlly(p, o)` — ต้นแบบม่านแห่งราตรีของโอเบรอนถอดแล้ว (ffa = ทุกคนในวงได้)
 - socket `useSkill` รับ `{ tier, targets, dir }` · เทสต์เรียก `engine.useSkill(id, tier, targets, { dir })`
 
 ## จุดเสียบใน server/
@@ -176,14 +176,14 @@ description: เพิ่มตัวละครใหม่หรือรื�
 | ราคาเปลี่ยนตามสถานะ | `skillCost(p, tier, base)` (useSkill + ป้ายราคาใช้ตัวเดียวกัน) | `server/skills.js` · `server/view.js` |
 | พื้นที่สกิลเปลี่ยนตามสถานะ | `skillArea(p, tier, area)` (useSkill + ปุ่ม/โหมดเลือกเป้าใช้ตัวเดียวกัน — มุยมิ: ดาบสนิมระหว่างดาบสะบั้น) | `server/skills.js` · `server/view.js` |
 | ตีปกติเป็นลำแสง (ฉากตี) | `attackBeam(p)` → ความยาวช่อง (การ์ดฉากตี `byBeam`) · สี `attackBeamTone(p)` → `"blue"` | `strikeCard()` — `server/phases/attack.js` |
-| เอฟเฟกต์ปะทะ/เสียงตีปกติเฉพาะตัว | `attackHitFx(p)` → `"mythSlash"` (โซระ) · `attackSound(p)` | `strikeCard()` / `attackSoundOf()` |
-| เสียงต่อท้ายเสียงตีปกติ (เล่นหลังเสียงหลักจบ) | `attackTailSound(p)` → `{ key, after }` (ms หลังจังหวะปะทะ · หลบพ้นไม่เล่น — โซระ Fire Frame: ไฟลุก) | `strikeCard()` → `byTailSound` |
-| ระยะตีตามสถานะ | `range(p)` → `[rmin, rmax]` (โซระ: ปืน `[1, 3]`) | `action.rangeOf` |
+| เอฟเฟกต์ปะทะ/เสียงตีปกติเฉพาะตัว | `attackHitFx(p)` → `"mythSlash"` (โจชัว: `"saberGold"` · ต้นแบบโซระถอดแล้ว) · `attackSound(p)` | `strikeCard()` / `attackSoundOf()` |
+| เสียงต่อท้ายเสียงตีปกติ (เล่นหลังเสียงหลักจบ) | `attackTailSound(p)` → `{ key, after }` (ms หลังจังหวะปะทะ · หลบพ้นไม่เล่น — ต้นแบบโซระถอดแล้ว) | `strikeCard()` → `byTailSound` |
+| ระยะตีตามสถานะ | `range(p)` → `[rmin, rmax]` (เฟิร์น: เพิ่มระยะ) | `action.rangeOf` |
 | อัตราคริเฉพาะตัว | `critPct(p)` → % (รวมคริสนาม ทอยครั้งเดียว · หน้าต่างคาดการณ์ด้วย) | `strike()` / `estimateCritOf()` |
 | ป้ายโบนัสใต้ฉากตี | `attackFxNames(attacker, atkCtx)` | `strike()` |
 | ผลหลังฉากตีปกติ (ก่อนจบตา) | `afterBoardAttack(engine, attacker, target, res)` → ฟังก์ชัน | `boardAttack()` |
 | ชื่อ/รูปปุ่มสกิลตามสถานะ | `skillPub(p, tier)` → ฟิลด์ที่ทับ | `server/view.js` |
-| ฉากสกิลหลายจังหวะ (พักให้กระดานเล่นเอฟเฟกต์ → คลิป → ผล) | `engine.skillBeat(sec, fn)` + `deferAfterCutscene` + `queueCutscene` (ต้นแบบ Mouse Separade ของโซระ) | `cutscene.runSkillFlow` |
+| ฉากสกิลหลายจังหวะ (พักให้กระดานเล่นเอฟเฟกต์ → คลิป → ผล) | `engine.skillBeat(sec, fn)` + `deferAfterCutscene` + `queueCutscene` (ต้นแบบ Mouse Separade ของโซระถอดแล้ว) | `cutscene.runSkillFlow` |
 | ไม่ขึ้นป้ายสกิลกลาง | `silentFlash(p, tier)` | `server/skills.js` |
 | ท่าที่เปลี่ยนภูมิภาคทันที + นับเวลาใหม่ (ฉากเฉพาะตัว) | `engine.journeyRebirth(p, impact)` → ฉาก CUTSCENE `journey.scene.mode: "rebirth"` 18 วิ แล้ว impact() → ภูมิภาคใหม่ + `legStart`/`cycleShift`/ร้านรีเซ็ต + จบตา (ต้นแบบ ก่อกำเนิดใหม่ของ Echo · ฉากโลกแตกห้ามใช้กับตัวอื่น) | `server/phases/endTurn.js` |
 | ตีปกติใส่ศพ (เก็บศพ) | `canReapCorpse(engine, p, dead)` + `reapCorpse(engine, p, dead)` → วินาทีของฉาก (client ส่ง `attack { targetId: "corpse:<id>" }` — ต้นแบบเกรย์ถอดแล้ว · ปุ่มฝั่ง client ถอดแล้ว ต้องต่อใหม่ · GAME_SYSTEM §22) | `action.attackTarget` |
@@ -235,8 +235,8 @@ description: เพิ่มตัวละครใหม่หรือรื�
 | ช่องสกิลที่ใช้ได้แม้ติดห้ามสกิล | `ignoresNoSkill(p, tier)` + `skillLocks[tier].ignoresNoSkill` (โรลันด์: BS Page — GAME_SYSTEM §43) | `server/skills.js` · `Game.jsx slotOff` |
 | ดาเมจสกิลตามค่าท่า + พลังโจมตี (รับเสริมพลัง/อ่อนแอ) | `engine.skillStrike(p, t, ชื่อ, { bonus, sure, critMult, pierce })` — `pierce` = ทะลุเกราะ (มิโดริยะ PVE) — `sure` = ทอยหลบมาแล้ว (โรลันด์: การ์ด/Furioso) · `critMult` = คริที่ผู้เรียกทอยเอง คูณหลัง bonus (กิมหมวกไผ่) | `attack.skillStrike` |
 | ใช้สกิลแล้วจบตาเดินทันที (หลังผล/คลิปจบ) | `endsTurn(engine, p, tier, opts)` → true (มุยมิ: ท่าไม้ตาย) | `server/skills.js` · `cutscene.pausePlayingForCutscene(after, { endTurn })` |
-| จบตาเดินตามผลที่เพิ่งลง (ทอยหลบ/ครบเงื่อนไขระหว่างผล) | `endsTurnAfter(engine, p, tier, opts)` → true (ถามหลัง `applyInstantSkill` — เวอจิล: คอมโบหลุด / JCE) | `server/skills.js` |
-| กดสกิลรัวในตาเดียว + หน้าต่างเวลาคอมโบ | `skipsTurnQuota` + `ignoresTurnQuota` + interval ระดับโมดูลนับเฉพาะ ACTION (เวอจิล — GAME_SYSTEM §64) | `characters/vergil.js` |
+| จบตาเดินตามผลที่เพิ่งลง (ทอยหลบ/ครบเงื่อนไขระหว่างผล) | `endsTurnAfter(engine, p, tier, opts)` → true (ถามหลัง `applyInstantSkill` — มุยมิ: ตีโดน = จบตา · ต้นแบบเวอจิลถอดแล้ว) | `server/skills.js` |
+| กดสกิลรัวในตาเดียว + หน้าต่างเวลาคอมโบ | `skipsTurnQuota` + `ignoresTurnQuota` + interval ระดับโมดูลนับเฉพาะ ACTION (ต้นแบบเวอจิลถอดแล้ว 2026-12-07) | `server/skills.js` |
 | เสียงพากย์ตามเหตุการณ์ (ต้นตาเดิน/ตี/โดนตี/สกิล · สุ่มจากหลายไฟล์) | `voiceLines(p)` → `{ turn, strike, struck, basic, secondary, ultimate: [คีย์] }` · client ตัดประโยคเก่าของคนเดียวกัน (ต้นแบบ ไจโร — GAME_SYSTEM §23) | `server/voice.js` (`nextActor` / `strike` / `useSkill`) |
 | ทรัพยากรที่ตีปกติต้องใช้ (หมด = ตีไม่ได้) | `range(p)` → `[1, 0]` เมื่อหมด · ใช้ใน `onStrikeResolved(engine, attacker, target, res, { counter })` (ตีคน + ตีสวน · เป้ายังอยู่ช่องเดิม) + `onStrikeObject(engine, p, at)` (ตีผนึก/หนาม) | `attack.boardAttack` / `counterAndPush` · `action.attackTarget` |
 | ตีสวนแล้วผลักผู้ตีแทนการถอยปกติ | `counterPush(engine, counterer, attacker, res)` → `{ push }` (ชน = ไม่ขยับ ไม่เสียเพิ่ม · ไม่ถอยซ้อน) · หลังผลักเสร็จ (ขยับหรือไม่) `afterCounterPush(engine, counterer, attacker, res)` | `attack.counterAndPush` |
@@ -267,8 +267,6 @@ description: เพิ่มตัวละครใหม่หรือรื�
 | มองไม่เห็นเฉพาะคน / เผยทุกคนที่ซ่อน | broadcast `blindsViewer(engine, viewer, target)` / `exposesAll(engine, viewer, target)` (ไจกะ Blinder / Locator) | `visibility.hiddenFromOne` |
 | ท่าตีปกติยาวกว่าฉากตีปกติ (ร่าย/ชาร์จก่อนปะทะ) | `attackFxExtra(p)` → วินาทีที่ยืดฉาก ATTACKING · client เล่นเสียงก่อนปะทะเอง (เฟิร์น: `FERN_SFX_LEAD` ใน fernFx.js + `fernZ` ใน BoardStage) | `attack.playAttackCard` |
 | ล็อก/คูลดาวน์รายช่องให้ client | `skillLocks(engine, p)` | `server/view.js` |
-| สนามเฉพาะตัว (กลืนทุกคนเข้ากระดานชั่วคราว แล้วคืนกระดานเดิม) · หยุดนาฬิกาโลก | `engine.oberonField.enter(p, until)` / `exit(reason)` / `extend(n)` — ตอนนี้ผูก area 90 ของโอเบรอน (ตัวใหม่ที่อยากได้สนามของตัวเองต้องเพิ่ม area + ธีม + ขยายโมดูล) · GAME_SYSTEM §69 | `server/oberonField.js` |
-| ล็อกช่องสกิลของคนอื่นเฉพาะเทิร์น (เน่าเปื่อย) | ตั้ง `t.skillRot = { tier, round, by }` — ด่าน `useSkill` + ป้ายล็อกบน HUD ให้เอง (ตอนนี้มีผลเฉพาะตอนสนามกลืนกินเปิด — `oberonField.rotTier`) | `server/skills.js` · `server/view.js` |
 | พิษร้ายกลับผลบนตัวเอง | ฮุค `poisonInverts(p)` → true (ฟื้นแทนเสีย · หักพลังโจมตีเป็น 0 — บวกเองใน `damageBonus`) | `_universal_status.tickPoison` |
 | เปลี่ยนรูปบนกระดาน | `displayImg(p)` | `server/view.js` |
 | โบนัส/หักพลังโจมตี | `damageBonus(engine, attacker, target, ctx)` · แทนฐานทั้งหมด `attackBaseOverride` · สกิลพื้นที่ `hostile` ทุบหนามน้ำแข็ง/ผนึกด้วยท่อนี้ **หลัง** ผลของสกิล (`useSkill` ต่อคิวไว้) — โบนัสเฉพาะสกิลต้องยังอยู่ตอนนั้น (ต้นแบบ `p.muimiWave` ของมุยมิ) | `computeAttackBase()` — `server/phases/attack.js` |
@@ -298,7 +296,7 @@ description: เพิ่มตัวละครใหม่หรือรื�
 | ไถลชนแบบมีเงื่อนไข | `slideStrikes(engine, p)` · `slideStrike` คืน `{ attack: false, knock: false }` | `Ice.impact` |
 | พื้นไฟ (จบตา = ลุกไหม้ · ทีมเจ้าของไม่โดน) / น้ำแข็งถาวร | `engine.ice.layFlame(tiles, ownerId)` · `engine.ice.layIce(x, y, owner, { perm: true })` | `server/ice.js` · `server/whistle.js` |
 | พื้นเปียก / พื้นที่ขัง+บังสายตา | `engine.ice.layWet / dryWet` · `engine.soot.cast / strikeInside / inStormOf / trapOf` | `server/ice.js` · `server/soot.js` |
-| สกิลพื้นที่ที่โดนจริงน้อยกว่าพื้นที่ที่ประกาศ (พุ่งแล้วชนหยุด) | `ownsAreaHit(p, tier, opts)` → true แล้วเรียก `skills.hitArea(p, tiles, ids)` เองกับช่องที่โดนจริง ในจังหวะที่ผลลง (ต้นแบบ ท่าไม้ตายโซระ) | `server/skills.js` |
+| สกิลพื้นที่ที่โดนจริงน้อยกว่าพื้นที่ที่ประกาศ (พุ่งแล้วชนหยุด) | `ownsAreaHit(p, tier, opts)` → true แล้วเรียก `skills.hitArea(p, tiles, ids)` เองกับช่องที่โดนจริง ในจังหวะที่ผลลง (ต้นแบบ ท่าพุ่งของดิเอโก้/ฟ็อกซี่) | `server/skills.js` |
 | ผลัก/ดึงคน (ตั้ง `pos` เอง) | หลังเอฟเฟกต์ผลัก เรียก `Ice.forcedSlides(moves, source)` (ลงน้ำแข็ง = ไถลต่อ) · ก่อนส่งพิกัดให้ client เรียก `Ice.revealPushed(u)` (ถูกดัน = เผยตัว) — GAME_SYSTEM §19 | `server/ice.js` |
 | ชั้นมิติ (มิติแยก/เดินทะลุ — คนต่างชั้นมองเห็นแต่ทำอะไรกันไม่ได้) | `engine.dim.enter(p, dim, { ghost })` / `leave(p)` (ช่องว่างใกล้สุดบนกระดานหลัก) / `same` / `ghost` / `membersOf` · `engine.boardUnits(ref)` แยกชั้น · state `players[].dim` — GAME_SYSTEM §26 | `server/dimension.js` |
 | ยูนิตที่ถูกเรียก (ร่างแยกคุมได้ / ตัวกลางที่ไม่มีตาเดิน) | `engine.summon.spawn(owner, { kind, controlled, hp, armor, mov, range, dim, characterId, name, img, look, targetId, until, data })` · `remove` · `ofOwner` · ตายแล้วฮุค `onSummonDeath(engine, owner, u)` ของโมดูลเจ้าของ · โมดูลที่ใช้ `characterId` ตัวเองกับยูนิตต้องแยก `p.summon` ในทุกฮุค · `data: { noStatus: true }` = ไม่ติดบัฟ/ดีบัฟใดๆ · `data: { trueSight: true }` = เห็นทะลุล่องหน/พุ่มหญ้า/ม่านแดง | `server/summon.js` |
@@ -371,9 +369,9 @@ description: เพิ่มตัวละครใหม่หรือรื�
 | ช่วง Clock Up แบบใหม่ (เงา/จอ/ปุ่มแทรกตาเฉพาะตัว) | `engine.clockUp.start/enter` ด้วย `kind` ใหม่ · client: `faizTrail` ตาม kind (BoardStage) · `.axel-world.<kind>` (Game.jsx + faizPhone.css) · ปุ่มใน `ClockUpHud ClockUpButton` (`charAction` ของตัวเอง) | `server/clockUp.js` |
 | ใช้สกิล/ไอเทมแล้วไม่หยุดเดิน (เดินต่อด้วยระยะที่เหลือ) | ฮุค `keepsWalking(engine, p, kind)` → true (`kind` "shop" = เปิดร้าน/ซื้อ) — `action.lockMove` เรียก `rebaseMove` แทนล็อก (ชินระ ฉันนี่แหละฮีโร่ — GAME_SYSTEM §55) | `action.lockMove` |
 | สกิลรอบตัวเป็นกรอบสี่เหลี่ยม (นับทแยง) | `area { kind: "aoe", range: 1, square: true }` = 8 ช่อง | `Board.aoeTiles` |
-| ผลที่กันการโจมตีของคนอื่นใส่เป้า (ครอบ/คุ้มกัน — ผู้ให้ผลตีได้คนเดียว) | ฮุค broadcast `shieldsFrom(engine, เป้า, ผู้โจมตี)` → `{ name, img }` (โซระ: กระดองเต่า) | `combat.attackBlocked` |
-| มองเห็นคนที่ซ่อนอยู่ชั่วคราว (เห็นคนเดียว) | ฮุคของผู้มอง `trueSight(engine, viewer)` → true (โซระ: Orca Echo) | `visibility.hiddenFromOne` |
-| ว่ายบนพื้นเปียก ไม่ไถล | ฮุค `swims(p)` → true (Board opts.swim · client `players[].swim` — โซระ Orca Frame) | `action.planWalk` / `moveTo` · `Ice.resolveEntry` |
+| ผลที่กันการโจมตีของคนอื่นใส่เป้า (ครอบ/คุ้มกัน — ผู้ให้ผลตีได้คนเดียว) | ฮุค broadcast `shieldsFrom(engine, เป้า, ผู้โจมตี)` → `{ name, img }` (ต้นแบบกระดองเต่าของโซระถอดแล้ว) | `combat.attackBlocked` |
+| มองเห็นคนที่ซ่อนอยู่ชั่วคราว (เห็นคนเดียว) | ฮุคของผู้มอง `trueSight(engine, viewer)` → true (ต้นแบบ Orca Echo ของโซระถอดแล้ว) | `visibility.hiddenFromOne` |
+| ว่ายบนพื้นเปียก ไม่ไถล | ฮุค `swims(p)` → true (Board opts.swim · client `players[].swim` — ต้นแบบโซระ Orca Frame ถอดแล้ว) | `action.planWalk` / `moveTo` · `Ice.resolveEntry` |
 | พักดาเมจที่ได้รับไว้ลงหลังฉาก (QTE ของผู้โจมตี) / สวนกลับแทนเพื่อน / กดรัวซ้อนบนคลิป | ฮุคเป้า `adjustIncomingDamage` คืน 0 + จดก้อนตาม `cmdSeq` → `deferAfterCutscene` + `wantFlow` → ลงด้วย `withEffectSource(ผู้ลงมือ)` ใต้ธงปล่อยผ่าน · `shieldsFrom` ยิงครั้งเดียวต่อ `cmdSeq` · state `armQte` + socket `armMash` + `hud/ArmstrongMash.jsx` (อาร์มสตรอง — GAME_SYSTEM §63) | `characters/armstrong.js` |
 | ตัวเลือกปุ่มหลายตัวเลือกที่คนอื่นห้ามเห็น (การ์ดบนมือ) | ฮุค `privateChoices(p)` → true = ไม่ส่ง `choices` ให้คนอื่น (GAME_SYSTEM §66) | `view.buildStateFor` |
 | เล็ง/ตีข้ามม่านแดง | ใช้ `Visibility.hiddenFromUnit(ตัวที่ลงมือ, เป้า)` ไม่ใช่ `hiddenFrom` (ฝ่ายคู่เห็นแผนที่รวมกัน แต่เล็งได้ตามตาตัวเอง) | `server/visibility.js` |
@@ -385,8 +383,6 @@ description: เพิ่มตัวละครใหม่หรือรื�
 | ล้างฟิลด์ / ผลต้นเทิร์น / ผลจบเทิร์น | ไม่ต้องเสียบแล้ว — ใช้ฮุค broadcast ด้านบน (`resetCombat` / `onRoundStartTick` / `onEndTurn`) |
 | สถานะหมดอายุแล้วมีผลตามมา | ในลูปลดเทิร์นของ `endTurn()` — `server/phases/endTurn.js` (`muimi.onUltExpire`) |
 | ผลเมื่อตีปกติลง (รวมตีสวน) | `strike()` — `server/phases/attack.js` (`muimi.onAttackLanded`) |
-| ป้ายผลในฉากตี | `strike()` — `server/phases/attack.js` (`oberon_summer.atkFx`) |
-| พลังโจมตีจากบัฟที่แจกคนอื่น | `computeAttackBase()` (`oberon_summer.atkBonus`) — ไม่ผูก id ผู้ตี ใครติดสถานะก็ได้ |
 | ผลตอนจบตาเดินของคนหนึ่ง | `finishActor()` — `server/phases/action.js` (ตอนนี้มีแค่จุดฟื้นฟู — ยังไม่มีฮุคตัวละคร) · ต้นตาเดินใช้ฮุค `onActorStart` (ไม่ต้องเสียบ) |
 | ผลตามลำดับเดิน (คนแรก/คนท้าย) | `beginOrder()` — `server/phases/action.js` (เหรียญคนแรก `GOLD_FIRST_BONUS`) |
 | ข้อมูลส่งให้ client | `buildStateFor()` — `server/view.js` (ฟิลด์ `muimiEmergencyUses` ฯลฯ) |
@@ -398,7 +394,7 @@ description: เพิ่มตัวละครใหม่หรือรื�
 ## จังหวะเวลาบนกระดาน — helper ที่มีอยู่
 
 - `engine.hasActed(id)` — คนนี้เดินไปแล้วในเทิร์นนี้ไหม (คนที่กำลังเดินอยู่ = `false`) · ใช้ตัดสิน "ได้ผลเทิร์นนี้หรือเทิร์นหน้า"
-  ต้นแบบ: ท่าไม้ตายโอเบรอน (GRID_PLAN §7.4) ตั้ง `t.obsDreamUseRound` = `round` หรือ `round + 1` ตาม `hasActed` แล้วล้างบัฟ + ติดสตั้นใน `onEndTurn`
+  ต้นแบบเดิม (ถอดแล้ว 2026-12-07): ท่าไม้ตายโอเบรอน ตั้ง `t.obsDreamUseRound` = `round` หรือ `round + 1` ตาม `hasActed` แล้วล้างบัฟ + ติดสตั้นใน `onEndTurn`
 - `engine.turnOrder` / `engine.actorId` / `engine.action` — ลำดับเดินของเทิร์น คนที่กำลังเดิน และสถานะตา (`{ from, moved, locked, path }`)
 - `finishActor()` — จบตา: ผลของช่องที่ยืน (จุดฟื้นฟู +1 · ช่องพิเศษภูมิภาคอื่นในอนาคต) แล้ว `nextActor()` · ผล "จบตาเดินของตัวเอง" เสียบที่นี่
 - **สกิลติดตัว "ชนะ/แพ้การจั่ว" ไม่มีแล้ว** → ความหมายใหม่คือ **เดินลำดับแรก / เดินท้ายสุด** (GRID_PLAN §10)
@@ -456,7 +452,7 @@ description: เพิ่มตัวละครใหม่หรือรื�
 และ `PERMANENT_STATUS_KEYS` (`client/src/data/permanentStatus.js`) — มีเทสต์คุมให้สองฝั่งตรงกัน
 
 **6. สถานะลดทีละเทิร์น ไม่ใช่ทีละตาเดิน** — บัฟ "ใช้ได้ในตาเดินถัดไปของเป้า" ต้องคิดด้วย `hasActed` ว่าเป้าเดินไปแล้วหรือยัง
-(ให้หลังเป้าเดินแล้ว = ต้องอยู่ถึงเทิร์นหน้า) — ดู GRID_PLAN §7.4 และ `applyInstantSkill` tier `ultimate` ของ `oberon_summer.js`
+(ให้หลังเป้าเดินแล้ว = ต้องอยู่ถึงเทิร์นหน้า) — ใช้ `engine.hasActed` ตัดสิน (ต้นแบบโอเบรอนถอดแล้ว)
 
 **7. สกิลที่เป็น "สวิตช์" ไม่ควรกินโควตาสกิลของเทิร์น** — ใช้ฮุค `skipsTurnQuota` (กดแล้วยังกดท่าอื่นได้)
 และ `ignoresTurnQuota` (กดได้แม้ใช้โควตาไปแล้ว) แทนการแก้ `useSkill()` · แต่ยังล็อกการเดินเหมือนสกิลอื่น (กฎพื้นฐาน)
@@ -499,7 +495,7 @@ description: เพิ่มตัวละครใหม่หรือรื�
 
 **ด่านกลางอัตโนมัติ:** `tests/character-rules.test.js` วนเช็กทุกตัวใน `CHARACTERS` เอง — ข้อมูลครบ (`gender` f/m/n · `mov` · `range` · `area.kind` ที่ engine รู้จัก) · มีฮุค `severables` · ปุ่มหลายตัวเลือกทุกตัวมี `desc` · ทุกสกิลไม่ทะลุหลบหลีก 100% · ไฟล์สื่อที่อ้างมีจริง ตัวใหม่ต้องผ่านโดยไม่เพิ่มข้อยกเว้นเอง · เพิ่มบรรทัดสรุปตัวละครใน [CHARACTERS.md](../../../CHARACTERS.md) ด้วย
 
-ลอกโครงจาก `tests/skill-area.test.js` (ระยะ/ตาเดิน — ต้นแบบที่ดีที่สุด) หรือ `tests/characters/muimi.test.js` / `oberon_summer.test.js`:
+ลอกโครงจาก `tests/skill-area.test.js` (ระยะ/ตาเดิน — ต้นแบบที่ดีที่สุด) หรือ `tests/characters/muimi.test.js`:
 
 - `const { engine, resolveRound } = require('../../server.js')` แล้วยัด `engine.players` เอง → `engine.startMatch()` → `engine.clearPhaseTimer()`
 - **ตั้งตำแหน่ง**: `p.pos = { x, y }` ตรงๆ (ใช้พิกัดที่เทสต์เดิมใช้ หรือเช็ค `engine.boardMap().terrain` ว่าไม่ใช่สิ่งกีดขวาง) · หรือ `engine.placeOnBoard(1)` ให้สุ่มจุดเกิด
@@ -530,5 +526,5 @@ description: เพิ่มตัวละครใหม่หรือรื�
 - สถานะอยู่กี่เทิร์น และ **ถูกล้างสถานะแล้วหายทั้งก้อนหรือลดทีละ 1**?
 - ท่า toggle — กดยกเลิกเสียแต้มอีกไหม ติดคูลดาวน์ไหม?
 - คูลดาวน์: กดเทิร์น N คูลดาวน์ 5 หมายถึงกดได้อีกทีเทิร์นไหน? (เก็บเป็น "เลขรอบ" ไม่ใช่ตัวนับ
-  จะได้เดินต่อเองแม้ตัวละครทำอะไรไม่ได้ — ดู `obsUltReady` ใน `oberon_summer.js` / `ultCooldownLeft` ใน `muimi.js`)
+  จะได้เดินต่อเองแม้ตัวละครทำอะไรไม่ได้ — ดู `ultCooldownLeft` ใน `muimi.js`)
 - ไฟล์สื่อมีครบไหม ชื่ออะไรบ้าง

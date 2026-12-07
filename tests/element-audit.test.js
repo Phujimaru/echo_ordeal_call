@@ -39,12 +39,10 @@ function strikeAura(P) {
 
 test('ตีปกติที่มีธาตุตามร่าง/อาวุธ/การ์ด ให้ธาตุถูกผ่านท่อ strike จริง', () => {
   const cases = [
-    ['sora_otosumi', (p) => { Object.assign(p.sora, { myth: true, fire: true }); }, 'fire'],
     ['celine', (p) => { p.celine.weapon = 'fire'; }, 'fire'],
     ['celine', (p) => { p.celine.weapon = 'thunder'; }, 'bolt'],
     ['kensaki_kazuma', (p) => { p.kazuma.blade = true; p.kazuma.armed = { kind: 'cards', cards: { blizzard: 1 }, round: engine.roundNumber, at: 1 }; }, 'ice'],
     ['kensaki_kazuma', (p) => { p.kazuma.blade = true; p.kazuma.armed = { kind: 'blast', cards: {}, round: engine.roundNumber, at: 1 }; }, 'bolt'],
-    ['oberon_vortigern', () => {}, 'poison'], // ตีปกติพิษ (GRID_PLAN §7.46)
     ['chaika', () => {}, null], // ไจกะ: ยิงธรรมดาไม่มีธาตุ (GRID_PLAN §7.48)
     ['chaika', (p) => { p.chaika.loaded = { k: 'ripper', at: 1 }; }, 'dark'], // กระสุนเวทย์ตามแบบ
     ['chaika', (p) => { p.chaika.loaded = { k: 'intruder', at: 1 }; }, 'poison'],
@@ -54,7 +52,6 @@ test('ตีปกติที่มีธาตุตามร่าง/อา�
     CHAR_HOOKS[ch].resetCombat && CHAR_HOOKS[ch].resetCombat(P.a);
     if (ch === 'kensaki_kazuma') P.a.kazuma = P.a.kazuma || {};
     if (ch === 'celine') P.a.celine = P.a.celine || {};
-    if (ch === 'sora_otosumi') P.a.sora = P.a.sora || {};
     prep(P.a);
     assert.equal(Element.attackElementOf(P.a), want, `${ch} ฮุคธาตุ`);
     assert.equal(strikeAura(P), want, `${ch} ตีจริงแล้วเป้าติดคราบ ${want}`);
@@ -86,7 +83,7 @@ test('เอมิลิโกะ: แจกันใส่น้ำ = น้ำ
 });
 
 test('ตัวละครที่ตารางบอกว่าปกติทั้งตัว: ตีปกติไม่มีธาตุ', () => {
-  const plain = ['muimi', 'oberon_summer', 'gyro_zeppeli', 'dio_brando', 'fern',
+  const plain = ['muimi', 'gyro_zeppeli', 'dio_brando', 'fern',
     'giorno_giovanna', 'freddy_fazbear',
     'inui_takumi', 'trafalgar_law', 'diego_alt',
     'foxy', 'naruhodo_ryuichi'];
@@ -98,20 +95,18 @@ test('ตัวละครที่ตารางบอกว่าปกต�
 });
 
 test('ทุกตัวละครที่เล่นได้อยู่ในตาราง (ไม่มีตัวที่ตกหล่น)', () => {
-  const covered = new Set(['ice_spike', 'sora_otosumi', 'kate', 'emiliko', 'celine', 'diego_alt', 'kensaki_kazuma', 'trafalgar_law',
-    'roland', 'echo', 'muimi', 'oberon_summer', 'gyro_zeppeli', 'dio_brando',
+  const covered = new Set(['ice_spike', 'kate', 'emiliko', 'celine', 'diego_alt', 'kensaki_kazuma', 'trafalgar_law',
+    'roland', 'echo', 'muimi', 'gyro_zeppeli', 'dio_brando',
     'fern', 'giorno_giovanna', 'freddy_fazbear',
     'inui_takumi',
     'master', // Master: ตี/สกิลเฟส 1 พิษ · เฟส 2 แสง · Knockdown ลม→แสง · Smite สายฟ้า→มืด — tests/characters/master.test.js
     'diego_dino', // ดิเอโก้ อสูรกายดึกดำบรรพ์: ตีปกติพิษ (ลบสกิลติดตัว = ปกติ) · ร่างไดโนเสาร์ทุกสกิล + ฉันจะฆ่าแก พิษ — tests/characters/diego_dino.test.js
     'foxy', // ฟ็อกซี่: ปกติทั้งตัว (สเปกไม่ระบุธาตุ)
     'armstrong', // อาร์มสตรอง: ปกติทั้งตัว (สเปกไม่ระบุธาตุ)
-    'vergil', // เวอจิล: ตีปกติ + ทุกสกิลลม · Judgment Cut End ไฟฟ้า — tests/characters/vergil.test.js
     'ophy', // Ophy: ธาตุมาจากน้ำยาที่ยิง/ดื่ม (💧❄️⚡☠️🔥 ตามขวด · Element.apply ตรง) · ระเบิดหม้อยา = ปกติ — tests/characters/ophy.test.js
     'joshua_rosfield', // โจชัว รอสฟิลด์: ตีปกติฟันดาบไม่มีธาตุ · เพื่อปกป้องทุกคน ไฟ · ร่างนกเพลิงติดคราบไฟต่อหลังปฏิกิริยา — tests/characters/joshua_rosfield.test.js
     'midoriya_izuku',
     'chaika', // ไจกะ ทราบัน: ยิงธรรมดาปกติ · กระสุน Ripper มืด / Blinder แสง / Boiler ไฟ→น้ำ / Slugger หิน / Commander ลม / Intruder พิษ / Locator ปกติ — tests/characters/chaika.test.js
-    'oberon_vortigern', // โอเบรอน (วอร์ติเกิร์น): ตีปกติ/เคียว/ขี่ชน พิษ · Lie Like Vortigern พิษ (ผู้ใช้สเปก 2026-11-27 · GRID_PLAN §7.46)
     'bamboo_kim', // Bamboo-hatted Kim: ปกติทั้งตัว (ผู้ใช้เลือก 2026-12-03 · GRID_PLAN §7.47)
     'naruhodo_ryuichi']); // นารุโฮโดะ: ปกติทุกการกระทำ (สัญญา naruhodo-contract.md) // มิโดริยะ: ลม→คราบไฟฟ้า ระหว่าง Full Cowl — tests/characters/midoriya_izuku.test.js
   const playable = Object.values(CHAR_BY_ID).filter((c) => !c.hidden && !c.summonOnly && !c.npc).map((c) => c.id);

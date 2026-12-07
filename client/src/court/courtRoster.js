@@ -1,7 +1,5 @@
 // เฉพาะหน้าทดสอบศาล (?court=1): รายชื่อตัวละคร + ภาพหมาก + ชื่อสกิล — สร้างจาก characters.js (node) 2026-11-20
 export const COURT_ROSTER = [{"id":"muimi","name":"มุยมิ","img":"/characters/muimi/muimi.webp","sk":["เสบียงฉุกเฉิน","ดาบสนิม","ดาบสะบั้นหอคอยสวรรค์"]},
-  {"id":"oberon_summer","name":"โอเบรอน (ฤดูร้อน)","img":"/characters/oberon(summer)/oberon_summer.webp","sk":["ม่านแห่งราตรี","นกจาบยามเช้า","จุดจบของความฝัน"]},
-  {"id":"sora_otosumi","name":"โซระ โอโตสุมิ","img":"/characters/sora_otosumi/sora.jpg","sk":["แปลงร่าง","My-Th Edge","Mouse Separade"]},
   {"id":"ice_spike","name":"Ice Spike","img":"/characters/ice_spike/ice_spike.webp","sk":["Glacial Path","หนามน้ำแข็ง","Ice Surge"]},
   {"id":"gyro_zeppeli","name":"ไจโร เซปเปลี่","img":"/characters/gyro_zeppeli/gyro.webp","sk":["กลับคืนเจ้าของ","วิชาลับไจโร","การหมุนที่สมบูรณ์แบบ"]},
   {"id":"diego_alt","name":"ดิเอโก้ แบรนโด","img":"/characters/diego_alt/diego.png","sk":["คลังเครื่องมือ","ปืนลูกโม่","เดอะเวิลด์"]},

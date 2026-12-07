@@ -22,19 +22,19 @@ const RACE_OF = {
   // ผู้ใช้กำหนด
   ophy: "human", ice_spike: "spirit", echo: "divine", bamboo_kim: "human", chaika: "human",
   // มนุษย์
-  muimi: "human", sora_otosumi: "human",
+  muimi: "human",
   gyro_zeppeli: "human", diego_alt: "human", kate: "human", emiliko: "human", fern: "human",
   trafalgar_law: "human",
   giorno_giovanna: "human", roland: "human",
   midoriya_izuku: "human", naruhodo_ryuichi: "human", armstrong: "human",
-  // ปีศาจ — ครึ่งปีศาจ / ร่างกลืนกินของโอเบรอน / บอส Master
-  vergil: "demon", oberon_vortigern: "demon", master: "demon",
+  // ปีศาจ — บอส Master
+  master: "demon",
   // อันเดด — แวมไพร์ / อันเดดแบบ Blade (คิงฟอร์ม) / ออร์ฟน็อค
   dio_brando: "undead", kensaki_kazuma: "undead", inui_takumi: "undead",
   // เครื่องจักร — แอนิมาโทรนิกส์
   freddy_fazbear: "machine", foxy: "machine",
-  // ภูต — ราชาภูตโอเบรอน / องค์หญิงดอกไม้ / ร่างเพลิงฟีนิกซ์
-  oberon_summer: "spirit", celine: "spirit", joshua_rosfield: "spirit",
+  // ภูต — องค์หญิงดอกไม้ / ร่างเพลิงฟีนิกซ์
+  celine: "spirit", joshua_rosfield: "spirit",
   // มังกร — อสูรกายดึกดำบรรพ์ (ไดโนเสาร์)
   diego_dino: "dragon",
 };

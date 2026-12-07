@@ -17,7 +17,7 @@ function setup() {
   for (const id of Object.keys(engine.players)) delete engine.players[id];
   engine.players.E = blank('E', 'echo', 1);
   engine.players.B = blank('B', 'muimi', 2);
-  engine.players.C = blank('C', 'oberon_summer', 3);
+  engine.players.C = blank('C', 'ice_spike', 3);
   engine.setGameMode('ffa');
   engine.startMatch(); require("./cardHelper").stockHands();
   engine.clearPhaseTimer();

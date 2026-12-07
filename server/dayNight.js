@@ -12,7 +12,6 @@ const cycleTurns = () => (match.world === "eos" ? EOS_CYCLE_TURNS : CYCLE_TURNS)
 // สลับทุก CYCLE_TURNS เทิร์น เริ่มเกมเป็นกลางวัน — cycleShift เลื่อนวงจรทั้งเกม (เทสต์ตั้งผ่าน engine.setCycleShift)
 function isNightRound(n) {
   if (forcedNightAt(n)) return true;
-  if (match.oberonField && match.oberonField.on) return true; // สนธยายามค่ำคืน (โอเบรอน วอร์ติเกิร์น): กลางคืนตลอดสนาม — ผลภูมิภาคไม่เกิด (Journey.current)
   const m = n - match.cycleShift;
   const block = m > 0 ? Math.floor((m - 1) / cycleTurns()) : 0;
   return m > 0 && block % 2 === 1;

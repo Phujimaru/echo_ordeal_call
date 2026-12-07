@@ -189,21 +189,14 @@ test('ติดลุกไหม้ = อุ่นเหมือนอยู�
   assert.equal(P.p0.hp, 7);
 });
 
-test('ไฟของตัวละครนับเป็นกองไฟ: โซระร่าง Fire Frame (ตัวเอง + ระยะ 3) · กองไฟของดิเอโก้', () => {
+test('ไฟของตัวละครนับเป็นกองไฟ: กองไฟของดิเอโก้ (ระยะ 3)', () => {
   const P = setup();
   setFires([]);
   park(P, ['p2']);
-  P.p0.characterId = 'sora_otosumi';
-  P.p0.sora = { myth: true, fire: true };
   place(P.p0, 12, 2); place(P.p1, 9, 2); // ห่าง 3 ก้าว
   st().warmth = { p0: 1, p1: 1, p2: 1 };
   Fodlan.onEndTurn(noWx);
-  assert.equal(warmth(P.p0), 2, 'โซระ Fire Frame อุ่นเอง');
-  assert.equal(warmth(P.p1), 2, 'ในระยะ 3 ช่องของโซระ');
   assert.equal(warmth(P.p2), 0, 'ไกล = หนาว');
-  P.p0.sora.fire = false; // กลับร่าง My-Th = ไม่มีไฟ
-  Fodlan.onEndTurn(noWx);
-  assert.equal(warmth(P.p1), 1);
   // กองไฟของดิเอโก้ (ชั้นพื้น match.board.diego.fire)
   match.board.diego = { oil: {}, fire: { [K(10, 13)]: { owner: 'x', left: 3 } }, ash: {} };
   Fodlan.onEndTurn(noWx);

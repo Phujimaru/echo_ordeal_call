@@ -7,7 +7,6 @@
 //  voice = เสียงพากย์เล่นต่อเมื่อวีดีโอจบ | music = เพลงสกิลที่ค้างหลัง cutscene
 // ============================================================
 const muimiImg = require("./muimi").IMG;   // มุยมิ: ใช้ path รูปจาก hook กลาง
-const sora = require("./sora_otosumi"); // โซระ: คลิปแปลงร่าง / Mouse Separade / ชน
 const dio = require("./dio_brando"); // ดิโอ: BloodStack 6 / Last Stand เริ่ม + แพ้ / Road Roller
 const diego = require("./diego_alt"); // ดิเอโก้: เป็นไปดั่งกลอุบาย intro (ทุกครั้งที่พุ่ง) / final (ทุกครั้งที่ชน)
 const celine = require("./celine"); // เซลิน: คลิปคริก่อนฉากตี (สายดาบ/สายเวท) · การ์ดท่าไม้ตาย
@@ -20,9 +19,7 @@ const gio = require("./giorno_giovanna"); // โจรุโน่: คลิป
 const arm = require("./armstrong"); // อาร์มสตรอง: ทุกคลิปเล่นทุกครั้ง ยกเว้นเปิดนาโน (ครั้งแรกของเกม — triggerCutscene) · ผู้ใช้ 2026-11-21
 const joshua = require("./joshua_rosfield"); // โจชัว รอสฟิลด์: สวมร่างนกเพลิง ทุกครั้งที่กด (ผู้ใช้ 2026-11-23)
 const midoriya = require("./midoriya_izuku"); // มิโดริยะ อิซึคุ: Smash 4 แบบทุกครั้ง · 1,000,000% ครั้งแรกของแมตช์
-const vergil = require("./vergil"); // เวอจิล: Judgment Cut End (ท่อนพุ่งพื้นใส → เต็มจอ) ทุกครั้ง · I am the storm ครั้งแรกของแมตช์
 const dino = require("./diego_dino"); // ดิเอโก้ อสูรกายดึกดำบรรพ์: ทุกคลิปทุกครั้ง (GRID_PLAN §7.36)
-const obv = require("./oberon_vortigern"); // โอเบรอน (วอร์ติเกิร์น): Lie Like Vortigern ทุกครั้ง (สุ่ม 2 เวอร์ชัน — ผู้ใช้ส่ง 2026-11-27)
 const inui = require("./inui_takumi"); // อินุอิ ทาคุมิ: แปลงร่างครั้งแรกต่อเกม · คลิปอื่นเล่นทุกครั้ง
 const chaika = require("./chaika"); // ไจกะ: ตั้งปืน + start ของกระสุน = ครั้งแรกของเกม · shoot ทุกครั้งที่ยิง · hit ทุกครั้งที่โดน (ผู้ใช้ 2026-12-03)
 
@@ -31,26 +28,6 @@ module.exports = function buildTransforms() {
     // มุยมิ: คลิปท่าไม้ตายใหม่ 17.67 วิ (ไฟล์ผู้ใช้ 2026-12-06) เล่นครั้งแรกของแมตช์ — ครั้งถัดไปเป็นการ์ดแจ้งเตือน (muimiUltimateShort ไม่มีวีดีโอ)
     muimiUltimateFull:  { img: muimiImg.skill3, video: "/characters/muimi/muimi_skill3_new.mp4", title: "ดาบสะบั้นหอคอยสวรรค์ที่แท้จริง", label: "ปล่อยท่าไม้ตาย", seconds: 18, music: "muimi", afterReveal: false },
     muimiUltimateShort: { img: muimiImg.skill3, title: "ดาบสะบั้นหอคอยสวรรค์ที่แท้จริง", label: "ปล่อยท่าไม้ตาย", seconds: 0, music: "muimi", afterReveal: false },
-    // โซระ โอโตสุมิ — แปลงร่าง/ท่าไม้ตายเล่นครั้งแรกต่อเกม · คลิปชนเล่นทุกครั้งที่ชนโดน (sora_otosumi.js คิวเอง)
-    //  ความยาวจริง 20.37 / 11.70 / 8.33 วิ ปัดขึ้น
-    soraTransform: { img: sora.IMG.myth,   video: sora.VIDEO.transform, title: "Kamen Rider My-Th", label: "แปลงร่าง", seconds: 21, music: null, afterReveal: false },
-    soraUlt:       { img: sora.IMG.skill3, video: sora.VIDEO.ult,       title: "Mouse Separade",    label: "ปล่อยท่าไม้ตาย", seconds: 13, music: null, afterReveal: false },
-    soraHit:       { img: sora.IMG.skill3, video: sora.VIDEO.hit,       title: "Mouse Separade",    label: "พุ่งชน", seconds: 9, music: null, afterReveal: false, noIntro: true },
-    // Fire Frame (seconds = ความยาวจริงปัดขึ้น) — แปลงร่าง/คลิปเปิดท่าไม้ตายครั้งแรกต่อเกม · คลิปชนทุกครั้ง
-    soraFire:      { img: sora.IMG.fire,   video: sora.VIDEO.fire,      title: "Fire Frame",        label: "แปลงร่าง", seconds: 18, music: null, afterReveal: false },
-    soraFireUlt:   { img: sora.IMG.fire,   video: sora.VIDEO.fireUlt,   title: "Mouse Separade",    label: "ปล่อยท่าไม้ตาย", seconds: 12, music: null, afterReveal: false },
-    soraFireHit:   { img: sora.IMG.fire,   video: sora.VIDEO.fireHit,   title: "Mouse Separade",    label: "พุ่งชน", seconds: 11, music: null, afterReveal: false, noIntro: true },
-    // Eagle / Tutle / Orca Frame (ผู้ใช้สั่ง 2026-11-15): แปลงร่าง/คลิปเปิดท่าไม้ตาย = ครั้งแรกต่อเกม · คลิปชน + Orca Echo = ทุกครั้ง
-    soraEagle:     { img: sora.IMG.eagle,    video: sora.VIDEO.eagle,    title: "Eagle Frame",    label: "แปลงร่าง", seconds: 21, music: null, afterReveal: false },
-    soraEagleUlt:  { img: sora.IMG.eagleUlt, video: sora.VIDEO.eagleUlt, title: "Eagle Separade", label: "ปล่อยท่าไม้ตาย", seconds: 5, music: null, afterReveal: false },
-    soraEagleHit:  { img: sora.IMG.eagleUlt, video: sora.VIDEO.eagleHit, title: "Eagle Separade", label: "พุ่งชน", seconds: 7, music: null, afterReveal: false, noIntro: true },
-    soraTutle:     { img: sora.IMG.tutle,    video: sora.VIDEO.tutle,    title: "Tutle Frame",    label: "แปลงร่าง", seconds: 20, music: null, afterReveal: false },
-    soraTutleUlt:  { img: sora.IMG.tutleUlt, video: sora.VIDEO.tutleUlt, title: "Tutle Separade", label: "ปล่อยท่าไม้ตาย", seconds: 12, music: null, afterReveal: false },
-    soraTutleHit:  { img: sora.IMG.tutleUlt, video: sora.VIDEO.tutleHit, title: "Tutle Separade", label: "โจมตี", seconds: 16, music: null, afterReveal: false, noIntro: true },
-    soraOrca:      { img: sora.IMG.orca,     video: sora.VIDEO.orca,     title: "Orca Frame",     label: "แปลงร่าง", seconds: 18, music: null, afterReveal: false },
-    soraOrcaUlt:   { img: sora.IMG.orcaUlt,  video: sora.VIDEO.orcaUlt,  title: "Orca Separade",  label: "ปล่อยท่าไม้ตาย", seconds: 3, music: null, afterReveal: false },
-    soraOrcaHit:   { img: sora.IMG.orcaUlt,  video: sora.VIDEO.orcaHit,  title: "Orca Separade",  label: "พุ่งชน", seconds: 15, music: null, afterReveal: false, noIntro: true },
-    soraOrcaEcho:  { img: sora.IMG.orcaEcho, video: sora.VIDEO.orcaEcho, title: "Orca Echo",      label: "สกิลรอง", seconds: 6, music: null, afterReveal: false, noIntro: true },
     // ดิเอโก้ แบรนโด (โลกคู่ขนาน) — เป็นไปดั่งกลอุบาย: intro ทุกครั้งก่อนพุ่ง · final ทุกครั้งที่ชน (ผู้ใช้สั่ง 2026-10-20) · ความยาวจริง 1.17 / 5.43 วิ
     dioBlood6: { img: dio.IMG.base, video: dio.VIDEO.blood6, title: "ดิโอ", label: "BloodStack 6", seconds: 8, music: null, afterReveal: false, noIntro: true },
     dioLastStand: { img: dio.IMG.base, video: dio.VIDEO.last, title: "Last Stand", label: "Last Stand", seconds: 7, music: null, afterReveal: false, noIntro: true },
@@ -149,15 +126,6 @@ module.exports = function buildTransforms() {
       ["guardBlock", arm.IMG.nano, "", "", true],
       ["counterRun", arm.IMG.basic, "", "", true],
     ].map(([k, img, title, label, noIntro]) => [arm.CUT[k], { img, video: arm.VIDEO[k], title, label, seconds: arm.CLIP_SEC[k], music: null, afterReveal: false, ...(noIntro ? { noIntro: true } : {}), ...(k === "counterRun" ? { clear: true } : {}) }])), // ท่อนวิ่งพื้นใส (webm alpha) ซ้อนบนกระดาน
-    [vergil.CUT.dash]: { img: vergil.IMG.card, video: vergil.VIDEO.dash, title: "", label: "", seconds: vergil.CLIP_SEC.dash, music: null, afterReveal: false, noIntro: true, clear: true },
-    [vergil.CUT.jce]: { img: vergil.IMG.card, video: vergil.VIDEO.jce, title: "", label: "", seconds: vergil.CLIP_SEC.jce, music: null, afterReveal: false, noIntro: true, noFlash: true },
-    [vergil.CUT.storm]: { img: vergil.IMG.card, video: vergil.VIDEO.storm, title: "", label: "", seconds: vergil.CLIP_SEC.storm, music: null, afterReveal: false, noIntro: true, noFlash: true },
-    [vergil.CUT.duel]: { img: vergil.IMG.card, video: vergil.VIDEO.duel, title: "", label: "", seconds: vergil.CLIP_SEC.duel, music: null, afterReveal: false, noIntro: true, noFlash: true }, // พายุไม่หยุด (ครั้งแรกของแมตช์ · ไม่มีชื่อ — ผู้ใช้สั่ง)
-    // โอเบรอน (วอร์ติเกิร์น) — ความยาวจริง (ffprobe) 19.9 วิ · ชื่อท่าอยู่ในคลิปแล้ว
-    [obv.CUT.lieViolent]: { img: obv.IMG.lie, video: obv.VIDEO.lieViolent, title: "", label: "", seconds: obv.CLIP_SEC, music: null, afterReveal: false, noIntro: true },
-    [obv.CUT.lieCold]: { img: obv.IMG.lie, video: obv.VIDEO.lieCold, title: "", label: "", seconds: obv.CLIP_SEC, music: null, afterReveal: false, noIntro: true },
-    [obv.CUT.field]: { img: obv.IMG.field, video: obv.VIDEO.field, title: "", label: "", seconds: obv.CLIP_SECS.field, music: null, afterReveal: false, noIntro: true },
-    [obv.CUT.molt]: { img: obv.IMG.base, video: obv.VIDEO.molt, title: "", label: "", seconds: obv.CLIP_SECS.molt, music: null, afterReveal: false, noIntro: true },
     // ไจกะ ทราบัน (GRID_PLAN §7.48) — ความยาวจริงปัดขึ้น (chaika.CLIP_SEC) · ไฟล์ผู้ใช้ ≤ 4.9 Mbps ไม่ต้องบีบ
     ...Object.fromEntries(Object.keys(chaika.CLIP_SEC).map((k) => {
       const [b, part] = k.split("_");

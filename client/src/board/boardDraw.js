@@ -28,7 +28,6 @@ import { TALL_KINDS, animHeal, animSpecial, drawObstacle } from "./boardProps";
 import { themeOf } from "./regionThemes";
 import { drawFodlanAir, drawFodlanGround, fodlanItems, isFodlanTall } from "./fodlan/index";
 import { DIO_FX_DUR, dioFx, isDioFx } from "./dioFx";
-import { VG_FX_DUR, vergilFx, isVergilFx } from "./vergilFx";
 import { GIO_FX_DUR, gioForeAlpha, gioRewindLayer, giornoFx, isGioFx } from "./giornoFx";
 import { ICE_FX_DUR, drawIceSpike, iceFx, iceSpikeLv, iceSpikeRise, isIceFx } from "./iceFx";
 import { SH_FX_DUR, drawIdleWings, idleWingsDepth, isShadowFx, shadowBackDepth, shadowFx } from "./shadowFx";
@@ -41,7 +40,6 @@ import { CLOCK_FX_DUR, isClockFx, clockFx } from "./clockFx";
 import { SHIP_FX_DUR, isShipFx, shipFx } from "./shipFx";
 import { MIDORIYA_FX_DUR, isMidoriyaFx, midoriyaFx } from "./midoriyaFx";
 import { JOSHUA_FX_DUR, isJoshuaFx, joshuaFx } from "./joshuaFx";
-import { OBV_FX_DUR, isObvFx, oberonFx } from "./oberonFx";
 import { OPHY_FX_DUR, isOphyFx, ophyFx, ophyGroundItems } from "./ophyFx";
 import { coinBagItems } from "./coinFx";
 import { CHAIKA_FX_DUR, chaikaFx, isChaikaFx } from "./chaikaFx";
@@ -57,11 +55,10 @@ import { DIVINE_FX_DUR, divineFx, isDivineFx } from "./divineFx";
 import { LAW_FX_DUR, drawLawAir, drawLawGround, drawLawRock, isLawFx, isLawRock, lawFx, lawItems, lawRockRise, lawSliced } from "./lawFx";
 import { behindDome, clipOutDomes, drawStormAir, drawStormGround, stormWallItems } from "./sootStorm";
 import { EOS_HEAL_AREA, drawBoardLayer, drawGroundWarp, drawShopLabel } from "./boardBake";
-import { REDUCED, setCamera } from "./boardCamera";
+import { setCamera } from "./boardCamera";
 import { DEATH_BOOM_MS, SMASH_MS, STYLE_MS, burstFx, parryFx, deathBoomFx, echoFx, floatText, hairFx, rockFx, slashFx, smashFx } from "./boardFxBasic";
 import { BEAM_T, beamFx, quakeFx } from "./boardFxBeam";
-import { SL_LIFE, SORA_T, boomFx, dashFx, mythSlashFx, wheelAt, wheelFx } from "./boardFxSora";
-import { SORA_FRAME_FX_DUR, drawSoraShell, isSoraFrameFx, soraFrameFx } from "./soraFrameFx";
+import { SL_LIFE, SORA_T, boomFx, mythSlashFx } from "./boardFxSora";
 import { drawHighlights } from "./boardHighlights";
 import { GROW_MS, UNIT_FRAME, drawAnyUnit, emoteFx, growFx, teamPingFx, unitHex } from "./boardUnits";
 
@@ -77,13 +74,13 @@ export { vitalBig, vitalHeight, drawVitalBar, GROW_MS, bigDrawSize } from "./boa
 export { smashDur, STYLE_HIT, DEATH_BOOM_MS, deathBoomFx } from "./boardFxBasic";
 export { prepareHighlights } from "./boardHighlights";
 export { BEAM_T, prepareBeam, beamColors, QUAKE_T, prepareQuake } from "./boardFxBeam";
-export { SORA_T, dashDur } from "./boardFxSora";
+export { SORA_T } from "./boardFxSora";
 
 export const FX_DUR = {
   emote: 2600, teamPing: 3200,
   slash: 420, float: 1300, burst: 560, parry: 900, beam: BEAM_T.charge + BEAM_T.extend + BEAM_T.hold + BEAM_T.fade + 40, quake: 2200, grow: GROW_MS, smash: SMASH_MS,
-  mythSlash: SORA_T.slash2 + SL_LIFE + 40, soraWheel: SORA_T.wheel, soraBoom: SORA_T.boom, soraDash: SORA_T.wheel + 2000, ...SORA_FRAME_FX_DUR, deathBoom: DEATH_BOOM_MS, ...STYLE_MS, ...ICE_FX_DUR, ...SH_FX_DUR,
-  ...FAIZ_FX_DUR, ...CLOCK_FX_DUR, ...SHIP_FX_DUR, ...ROLAND_FX_DUR, ...KIM_FX_DUR, ...MUIMI_FX_DUR, ...GYRO_FX_DUR, ...DIEGO_FX_DUR, ...FERN_FX_DUR, ...CELINE_FX_DUR, ...KAZUMA_FX_DUR, ...LAW_FX_DUR, ...DIVINE_FX_DUR, ...GIO_FX_DUR, ...DIO_FX_DUR, ...VG_FX_DUR, ...MIDORIYA_FX_DUR, ...JOSHUA_FX_DUR, ...OPHY_FX_DUR, ...NARU_FX_DUR, ...DINO_FX_DUR, ...MASTER_FX_DUR, ...ELEM_FX_DUR, ...OBV_FX_DUR,
+  mythSlash: SORA_T.slash2 + SL_LIFE + 40, soraBoom: SORA_T.boom, deathBoom: DEATH_BOOM_MS, ...STYLE_MS, ...ICE_FX_DUR, ...SH_FX_DUR,
+  ...FAIZ_FX_DUR, ...CLOCK_FX_DUR, ...SHIP_FX_DUR, ...ROLAND_FX_DUR, ...KIM_FX_DUR, ...MUIMI_FX_DUR, ...GYRO_FX_DUR, ...DIEGO_FX_DUR, ...FERN_FX_DUR, ...CELINE_FX_DUR, ...KAZUMA_FX_DUR, ...LAW_FX_DUR, ...DIVINE_FX_DUR, ...GIO_FX_DUR, ...DIO_FX_DUR, ...MIDORIYA_FX_DUR, ...JOSHUA_FX_DUR, ...OPHY_FX_DUR, ...NARU_FX_DUR, ...DINO_FX_DUR, ...MASTER_FX_DUR, ...ELEM_FX_DUR,
 };
 
 
@@ -262,19 +259,6 @@ export function drawFrame(g, st, now) {
   // ลอว์: ตัวที่ถูกมาร์ก = ร่างถูกตัดเป็นชิ้นลอยแยก (lawSliced อัปเดต/อบชิ้นส่วน · หมากวาดแบบ lawCut)
   const lCut = law || lFx ? lawSliced(law, units, fx, now, g, (c, uu) => drawAnyUnit(c, uu, now, null)) : null;
   units.forEach((u0, i) => { const u = lCut && lCut.has(u0.id) ? { ...u0, lawCut: true } : u0; items.push({ d: (u.jbird ? 1e6 : 0) + uv[i][1] + (u.isActor ? 0.001 : 0), f: unitDraw(u) }); }); // โจชัว ร่างนกฟีนิกซ์: บินสูง = วาดทับทุกอย่างบนกระดาน
-  // กรงจักรหนู (โซระ): ครึ่งหลังวาดก่อนตัวที่อยู่ข้างใน · ครึ่งหน้าวาดทับ
-  for (const e of fx) {
-    if (e.kind !== "soraWheel") continue;
-    const h = Math.max(1, e.size | 0) / 2, [wx, wy] = wheelAt(e, now - e.t0, lowQ || REDUCED), d = depthOf(wx + h, wy + h);
-    items.push({ d: d - 0.003, f: () => wheelFx(g, e, now, lowQ, false) }, { d: d + 0.003, f: () => wheelFx(g, e, now, lowQ, true) });
-  }
-  // กระดองเต่า (โซระ Tutle Frame): ครอบคน = โดมรอบตำแหน่งที่วาดของคนนั้น (ตามตอนถูกดัน) วาดทับหมาก · วางบนพื้น = กระดองที่ช่อง
-  if (Array.isArray(st.soraShells)) for (const sh of st.soraShells) {
-    const u = sh.on ? units.find((x) => x.id === sh.on) : null;
-    if (sh.on && !u) continue;
-    const n = u ? Math.max(1, u.size | 0) : 1, x = u ? u.rx + (u.ox || 0) : sh.x, y = u ? u.ry + (u.oy || 0) : sh.y;
-    items.push({ d: depthOf(x + n / 2, y + n / 2) + (u ? 0.004 : -0.002), f: () => drawSoraShell(g, { x, y, size: n, on: sh.on }, now, lowQ) });
-  }
   // เคท: ปีกเขม่า (ฉากบิน + ปีกค้างในม่านแดง u.wings) วาดหลังหมากของตัวเอง
   for (const e of fx) {
     const d = isShadowFx(e.kind) ? shadowBackDepth(e, now) : null;
@@ -393,9 +377,7 @@ export function drawFrame(g, st, now) {
     else if (e.kind === "beam") beamFx(g, e, now, lowQ);
     else if (e.kind === "quake") quakeFx(g, e, now, lowQ);
     else if (e.kind === "mythSlash") mythSlashFx(g, e, now, lowQ);
-    else if (e.kind === "soraDash") dashFx(g, e, now, lowQ);
     else if (e.kind === "soraBoom") boomFx(g, e, now, lowQ);
-    else if (isSoraFrameFx(e.kind)) soraFrameFx(g, e, now, lowQ);
     else if (e.kind === "grow") growFx(g, e, now);
     else if (e.kind === "smash") smashFx(g, e, now);
     else if (e.kind === "echo") echoFx(g, e, now);
@@ -405,12 +387,10 @@ export function drawFrame(g, st, now) {
     else if (isGyroFx(e.kind)) gyroFx(g, e, now, lowQ, view);
     else if (isDiegoFx(e.kind)) diegoFx(g, e, now, lowQ, view);
     else if (isDioFx(e.kind)) dioFx(g, e, now, lowQ, view);
-    else if (isVergilFx(e.kind)) vergilFx(g, e, now, lowQ, view); // เวอจิล (vergilFx.js)
     else if (isFaizFx(e.kind)) faizFx(g, e, now, lowQ);
     else if (isClockFx(e.kind)) clockFx(g, e, now); // ช่วง Clock Up ชนกัน (clockFx.js)
     else if (isShipFx(e.kind)) shipFx(g, e, now, lowQ); // ปืนใหญ่บนเรือด่าน IV (shipFx.js)
     else if (isJoshuaFx(e.kind)) joshuaFx(g, e, now, lowQ); // โจชัว รอสฟิลด์ (joshuaFx.js)
-    else if (isObvFx(e.kind)) oberonFx(g, e, now, lowQ); // โอเบรอน (วอร์ติเกิร์น) (oberonFx.js)
     else if (isOphyFx(e.kind)) ophyFx(g, e, now, lowQ, units); // Ophy นักเล่นแร่แปรธาตุ (ophyFx.js)
     else if (isMidoriyaFx(e.kind)) midoriyaFx(g, e, now, lowQ); // มิโดริยะ อิซึคุ (midoriyaFx.js)
     else if (isChaikaFx(e.kind)) chaikaFx(g, e, now, lowQ); // ไจกะ ทราบัน (chaikaFx.js)

@@ -20,7 +20,6 @@
 //   ?dino=1 = ดิเอโก้ อสูรกายดึกดำบรรพ์ · ปุ่มเล่นทุกท่า + คลิป + ร่างคน/ไดโนเสาร์/ม้า (DinoFxDev.jsx)
 //   ?joshua=1 = โจชัว รอสฟิลด์ · ปุ่มเล่นกรวยไฟ / พรของนกเพลิง / สวมร่างนกเพลิง / ออร่าหางนกเพลิง (JoshuaFxDev.jsx)
 //   ?midoriya=1 = มิโดริยะ อิซึคุ · ปุ่มเล่น Smash ทุกแบบ / Full Cowl / ออร่า (MidoriyaFxDev.jsx)
-//   ?sora=1 = โซระ · ปุ่มเล่นวงล้อ/ระเบิด Mouse Separade ร่างปกติและ Fire Frame (SoraFxDev.jsx)
 //   ?kazuma=1 = เคนซากิ คาซุมะ · ปุ่มเล่นตีปกติ (ดาบ/หมัด/Blast/Slash) + พุ่ง Lightning Sonic + ทุกเหตุการณ์ของ socket "kazumaFx" (KazumaFxDev.jsx)
 //   ?giorno=1 = โจรุโน่ โจวาน่า · ปุ่มเล่นทุกเหตุการณ์ของ socket "giornoFx" + ตีปกติ + สลับ Requiem/รอผลธนู/วนตาย/ต้นไม้/สะท้อน/Muda ที่ตัวหมาก (GiornoFxDev.jsx)
 //   ?divine=1 = นกหวีดอัญเชิญมนต์อสูรเทพ · ปุ่มเล่น 4 มนต์ (socket "divineFx" — DivineFxDev.jsx)
@@ -46,14 +45,12 @@ import DioFxDev from "./DioFxDev"; // ?dio=1 = ปุ่มเล่นเอฟ
 import GiornoFxDev from "./GiornoFxDev"; // ?giorno=1 = ปุ่มเล่นเอฟเฟกต์โจรุโน่
 import DivineFxDev from "./DivineFxDev"; // ?divine=1 = ปุ่มเล่นมนต์อสูรเทพของนกหวีดอัญเชิญ
 import MidoriyaFxDev from "./MidoriyaFxDev";
-import OberonFxDev from "./OberonFxDev";
 import JoshuaFxDev from "./JoshuaFxDev";
 import OphyFxDev from "./OphyFxDev";
 import NaruhodoFxDev from "./NaruhodoFxDev"; // ?naruhodo=1 = ปุ่มเล่นเอฟเฟกต์ของนารุโฮโดะ ริวอิจิ
 import ChaikaFxDev from "./ChaikaFxDev"; // ?chaika=1 = ไจกะ ทราบัน · กระสุน 7 แบบ + ตั้งปืน + แผงลังเพลิง + คลิป
 import DinoFxDev from "./DinoFxDev"; // ?dino=1 = ปุ่มเล่นเอฟเฟกต์ของดิเอโก้ อสูรกายดึกดำบรรพ์
 import MasterFxDev from "./MasterFxDev"; // ?master=1 = ปุ่มเล่นเอฟเฟกต์ของ Master // ?midoriya=1 = ปุ่มเล่นเอฟเฟกต์ของมิโดริยะ อิซึคุ
-import SoraFxDev from "./SoraFxDev"; // ?sora=1 = ปุ่มเล่นวงล้อ/ระเบิด Mouse Separade (ปกติ / Fire Frame)
 
 const AREA_NAMES = { 1: "อาณาจักรแห่งจุดเริ่มต้น", 2: "ทุ่งดอกไม้", 3: "ป่าไม้ต้องสาป", 4: "คลื่นวงวนน้ำ", 5: "ทะเลทราย", 6: "อาณาจักรน้ำแข็ง", 7: "จุดสิ้นสุดของโลก" };
 const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII"];
@@ -130,7 +127,7 @@ function mapFor(area, sq) {
   return sq ? squareMap(m) : m;
 }
 const MUIMI = "/characters/muimi/muimi.webp";
-const OBERON = "/characters/oberon(summer)/oberon_summer.webp";
+const OPHY = "/characters/ophy/ophy.webp";
 const MOV = 4;
 const Q = new URLSearchParams(location.search);
 const qInt = (name, lo, hi, def) => { const v = parseInt(Q.get(name), 10); return v >= lo && v <= hi ? v : def; };
@@ -145,25 +142,23 @@ const LAW_DEV = Q.get("law") === "1";
 const DIVINE_DEV = Q.get("divine") === "1";
 const GIORNO_DEV = Q.get("giorno") === "1";
 const DIO_DEV = Q.get("dio") === "1";
-const SORA_DEV = Q.get("sora") === "1";
 const MIDORIYA_DEV = Q.get("midoriya") === "1";
 const JOSHUA_DEV = Q.get("joshua") === "1";
-const OBERON_DEV = Q.get("oberon") === "1"; // ?oberon=1&area=90 = โอเบรอน (วอร์ติเกิร์น) · สนามกลืนกิน + เอฟเฟกต์ (OberonFxDev.jsx)
 const OPHY_DEV = Q.get("ophy") === "1"; // ?ophy=1 = Ophy · ปุ่มเล่นยิงขวด 11 ชนิด / สวนกลับ / หม้อระเบิด / ดื่ม / วาร์ป / ของตก / ไก่-นก (OphyFxDev.jsx)
 const CHAIKA_DEV = Q.get("chaika") === "1";
 const NARU_DEV = Q.get("naruhodo") === "1";
 const DINO_DEV = Q.get("dino") === "1";
 const MASTER_DEV = Q.get("master") === "1";
-const initialUnits = () => (OBERON_DEV ? OberonFxDev.units(baseUnits()) : KE_DEV ? ShadowFxDev.units(baseUnits()) : GYRO_DEV ? GyroFxDev.units(baseUnits()) : DIEGO_DEV ? DiegoFxDev.units(baseUnits())
+const initialUnits = () => (KE_DEV ? ShadowFxDev.units(baseUnits()) : GYRO_DEV ? GyroFxDev.units(baseUnits()) : DIEGO_DEV ? DiegoFxDev.units(baseUnits())
   : FERN_DEV ? FernFxDev.units(baseUnits()) : CELINE_DEV ? CelineFxDev.units(baseUnits())
   : NARU_DEV ? baseUnits().map((u) => (u.id === "me" ? { ...u, name: "นารุโฮโดะ ริวอิจิ", img: "/characters/naruhodo_ryuichi/naruhodo.webp", color: "#2c56b0" } : u)) : KAZUMA_DEV ? KazumaFxDev.units(baseUnits()) : LAW_DEV ? LawFxDev.units(baseUnits()) : baseUnits());
 const baseUnits = () => [
   { id: "me", name: "มุยมิ", img: MUIMI, color: "#3B82C4", x: 2, y: 9, hp: 5, maxHp: 7, armor: 2, maxArmor: 3, tag: "18" },
-  { id: "p2", name: "โอเบรอน", img: OBERON, color: "#C0392B", x: 6, y: 8, hp: 6, maxHp: 7, armor: 1, maxArmor: 3, tag: "พอ" },
+  { id: "p2", name: "Ophy", img: OPHY, color: "#C0392B", x: 6, y: 8, hp: 6, maxHp: 7, armor: 1, maxArmor: 3, tag: "พอ" },
   { id: "p3", name: "มุยมิ (บอท)", img: MUIMI, color: "#9B4F96", x: 11, y: 5, hp: 7, maxHp: 7, armor: 3, maxArmor: 3, tag: "แตก" },
-  { id: "p4", name: "โอเบรอน (บอท)", img: OBERON, color: "#2E9E4B", x: 9, y: 3, hp: 4, maxHp: 7, armor: 0, maxArmor: 3, tag: { backs: 2 } },
+  { id: "p4", name: "Ophy (บอท)", img: OPHY, color: "#2E9E4B", x: 9, y: 3, hp: 4, maxHp: 7, armor: 0, maxArmor: 3, tag: { backs: 2 } },
   { id: "p5", name: "ไม่มีรูป", img: "/characters/__missing__.webp", color: "#E5B33B", x: 12, y: 9, hp: 3, maxHp: 7, armor: 3, maxArmor: 3, tag: "20" },
-  { id: "p6", name: "โอเบรอน 2", img: OBERON, color: "#E86A2B", x: 3, y: 3, hp: 7, maxHp: 7, armor: 2, maxArmor: 3, tag: "15" },
+  { id: "p6", name: "Ophy 2", img: OPHY, color: "#E86A2B", x: 3, y: 3, hp: 7, maxHp: 7, armor: 2, maxArmor: 3, tag: "15" },
 ];
 // ย้ายตัวละครที่ยืนทับสิ่งกีดขวาง/ร้านของแผนที่ใหม่ไปจุดเกิดที่ว่าง
 function placeUnits(units, map, shop) {
@@ -264,7 +259,6 @@ const btn = (on) => ({
 export default function BoardPreview() {
   const [area, setAreaState] = useState(() => qInt("area", 1, 99, 1));
   const [rotation, setRotation] = useState(() => qInt("rot", 0, 3, 0));
-  const [soraShell, setSoraShell] = useState(false); // ?sora=1: กระดองเต่าค้าง (SoraFxDev)
   const [zoom, setZoom] = useState(() => qInt("zoom", 0, 2, 0)); // 2 = มองจากด้านบน (ส่งเป็น view="top")
   const [sq, setSq] = useState(() => Q.get("sq") === "1");
   const map = useMemo(() => mapFor(area, sq), [area, sq]);
@@ -516,14 +510,12 @@ export default function BoardPreview() {
     return () => { delete window.__kateStorm; delete window.__kateStormClear; };
   }, []);
 
-  // ?sora=1: กระดองเต่าค้างบนกระดาน (SoraFxDev ปุ่ม "กระดองค้าง") — "on" = ครอบ me · "ground" = วางพื้น 2 ช่องข้างหน้า
   return (
     <div style={{ position: "fixed", inset: 0, background: night ? "#0d1830" : "#dfeaf6", fontFamily: "Kanit, sans-serif" }}>
       <BoardCanvas
         map={lawMap}
         ice={iceMock}
         units={viewUnits}
-        soraShells={soraShell ? [soraShell === "on" ? { x: 0, y: 0, on: "me" } : (() => { const m = units.find((u) => u.id === "me"); return { x: m.x + 2, y: m.y, on: null }; })()] : null}
         highlights={highlights}
         shops={shops}
         rotation={rotation}
@@ -580,10 +572,8 @@ export default function BoardPreview() {
       {KAZUMA_DEV && <KazumaFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} setAnim={setAnim} cinema={cinema} setCinema={setCinema} />}
       {LAW_DEV && <LawFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} setAnim={setAnim} law={lawDev} setLaw={setLawDev} />}
       {DIVINE_DEV && <DivineFxDev units={units} map={map} pushFx={pushFx} setFocus={setFocus} />}
-      {SORA_DEV && <SoraFxDev units={units} pushFx={pushFx} setFocus={setFocus} setShell={setSoraShell} />}
       {OPHY_DEV && <OphyFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} setGround={setOphyGround} />}
       {JOSHUA_DEV && <JoshuaFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} map={map} />}
-      {OBERON_DEV && <OberonFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} />}
       {MIDORIYA_DEV && <MidoriyaFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} map={map} />}
       {NARU_DEV && <NaruhodoFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} />}
       {CHAIKA_DEV && <ChaikaFxDev units={units} setUnits={setUnits} pushFx={pushFx} setFocus={setFocus} />}

@@ -1,11 +1,10 @@
 // Regression net for doAttack()'s damage-bonus formula, extracted as computeAttackBase()
 // (server/phases/attack.js). ล็อกพฤติกรรมของทุกเทอมที่ยังเหลืออยู่: ฐาน 1 · ฮุคตัวละคร (attackBaseOverride/damageBonus)
-// · บัฟกลาง (empower / cardAtkBonus) · ผลสนามการเดินทาง · บัฟพลังโจมตีของโอเบรอน (ungated)
+// · บัฟกลาง (empower / cardAtkBonus) · ผลสนามการเดินทาง
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { computeAttackBase, engine } = require('../server.js');
 const muimi = require('../characters/muimi.js');
-const oberon = require('../characters/oberon_summer.js');
 
 test.beforeEach(() => {
   for (const k of Object.keys(engine.players)) delete engine.players[k];
@@ -53,13 +52,6 @@ test('journeyAtk: ป่าไม้ต้องสาปกลางวัน /
   assert.equal(computeAttackBase(at(3, false), attacker, target).journeyAtkFx.amount, 1);
 });
 
-// ---------- บัฟของโอเบรอน: ใครติดสถานะก็ได้พลังโจมตี ----------
-test('oberon giftAtk: ม่านแห่งราตรี +1 / จุดจบของความฝัน +4 ซ้อนกันได้ แม้ผู้โจมตีไม่ใช่โอเบรอน', () => {
-  assert.equal(base({ statuses: { obsVeil: 2 } }), 1 + oberon.VEIL_ATK);
-  assert.equal(base({ statuses: { obsDream: 1 } }), 1 + oberon.DREAM_ATK);
-  assert.equal(base({ statuses: { obsVeil: 2, obsDream: 1 } }), 1 + oberon.VEIL_ATK + oberon.DREAM_ATK);
-});
-
 // ---------- ฮุคตัวละคร (damageBonus) ----------
 test('muimi damageBonus: ดาบสะบั้น +TOWER_ATK_BONUS เฉพาะมุยมิ และส่งค่าใน ctx', () => {
   const attacker = mkPlayer({ characterId: 'muimi', statuses: { muimiTower: 2 } });
@@ -72,6 +64,6 @@ test('muimi damageBonus: ดาบสะบั้น +TOWER_ATK_BONUS เฉพ�
 });
 
 test('all terms stack additively', () => {
-  assert.equal(base({ characterId: 'muimi', statuses: { muimiTower: 2, empower: 1, obsVeil: 1 } }),
-    1 + muimi.TOWER_ATK_BONUS + 1 + oberon.VEIL_ATK);
+  assert.equal(base({ characterId: 'muimi', statuses: { muimiTower: 2, empower: 1 } }),
+    1 + muimi.TOWER_ATK_BONUS + 1);
 });

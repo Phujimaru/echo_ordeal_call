@@ -29,7 +29,6 @@ import NaruhodoHud, { TradePanel } from "./hud/NaruhodoHud";
 import { FreddyDoors } from "./hud/FreddyDoors";
 import { ClockUpButton, ClockDuel } from "./hud/ClockUpHud";
 import ArmstrongMash from "./hud/ArmstrongMash";
-import VergilCombo, { vergilQuickTarget } from "./hud/VergilCombo";
 import { SelfHud, HudPanel, HudStatusDrawer, HudTopBar } from "./hud/SelfHud";
 import PersonaPanel from "./hud/PersonaPanel";
 import DeckBook from "./hud/DeckBook";
@@ -91,7 +90,6 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
   const [showChar, setShowChar] = useState(false);
   const [flash, setFlash] = useState(null); // สกิลช่วงจั่วการ์ด เด้งทันทีบนกระดาน
   const [notice, setNotice] = useState(null); // แปลงร่างซ้ำ (ครั้งที่ 2 เป็นต้นไป) เด้งแจ้งเตือนทันที ไม่หยุดเกม
-  const [giftSel, setGiftSel] = useState(null);              // โอเบรอน (ฤดูร้อน): { tier, anyone } ที่กำลังรอจิ้มเป้าหมาย
   const [journeyInfoOpen, setJourneyInfoOpen] = useState(false);   // การเดินทาง: หน้าต่างอ่านผลของภูมิภาคปัจจุบัน
   // จอคอม (ระบบกระดาน): โหมดเลือกเป้า/ทิศบนกระดาน — { kind: "skill", tier }
   const [pickReq, setPickReq] = useState(null);
@@ -107,7 +105,6 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
   //  รวมมาเข้าคิวเดียว เล่นทีละอันตามลำดับที่เข้ามา — แบนเนอร์เปลี่ยนเทิร์นผูกกับเฟส TRANSITION
   //  จึงไม่เข้าคิว แต่ "กั้นคิว" ไว้แทน ไม่มีฉากไหนเล่นทับมันได้
   const prevCycle = useRef(null);
-  const prevObvField = useRef(false);
   const [statusViewId, setStatusViewId] = useState(null); // ดูสถานะผู้เล่นคนอื่น (แตะการ์ดตอนไม่ได้เลือกเป้า)
   const [bagOpen, setBagOpen] = useState(false);     // ร้านค้ามายา (patch 2.2 full): เปิดดูคลังของตัวเอง
   const [shopId, setShopId] = useState(null); // ร้านที่เปิดดูอยู่ (state.shops[i].id) — null = ปิด
@@ -457,8 +454,6 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
       emitSkill({ tier });
       return;
     }
-    // โอเบรอน (ฤดูร้อน) สกิลรอง/ท่าไม้ตาย: เข้าโหมดเลือกเป้าหมายกลาง (เลือกตัวเองได้)
-    if (ch?.id === "oberon_summer" && (tier === "secondary" || tier === "ultimate")) { setGiftSel({ tier, anyone: true, name: ch[tier]?.name }); return; }
     emitSkill({ tier });
   };
   // ป๊อปอัปยืนยันก่อนใช้สกิล (patch UX): กดช่องสกิล -> ถามยืนยันก่อนเสมอ ค่อยเรียก skill(tier) จริงตอนกด "ใช้งาน"
@@ -536,11 +531,6 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
     if (me?.kazuma && tier === "secondary" && vp.w >= 768) { playSfx("kazuma_open"); setKzOpen(true); return; }
     // ไจกะ: ร่ายเวทย์ / ลังเพลิง = เปิดแผงโลงศพบรรจุกระสุน (กดกระสุน = บรรจุ · กดช่องว่าง = สร้าง)
     if (me?.chaika && (tier === "secondary" || tier === "ultimate") && vp.w >= 768) { clickSound(); setCrateOpen(true); return; }
-    // เวอจิล: ฟันรัว — ฟันเป้าเดิม/ศัตรูคนเดียวที่ติดตัวทันที ไม่ยืนยัน ไม่เลือกเป้า (หน้าต่างเวลาคอมโบสั้น)
-    if (me?.vergil && (tier === "basic" || tier === "secondary") && vp.w >= 768) {
-      const tid = vergilQuickTarget(me, state.players);
-      if (tid) { clickSound(); emitSkill({ tier, targets: [tid] }); return; }
-    }
     // Ophy: ปรุงยา = เปิดกระเป๋าวิเศษ (ปรุง/เรียง/ดื่ม/ให้ ทำในกระเป๋า)
     if (me?.ophy?.call && tier === "basic" && vp.w >= 768) { setOphyOpen(true); return; }
     // ปุ่มหลายตัวเลือก: เปิดตัวเลือก (การเลือก = การยืนยัน)
@@ -640,21 +630,10 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
       }, onCancel: done };
     }
   }
-  const pickGift = (id) => {
-    emitSkill({ tier: giftSel.tier, targets: [id], item: giftSel.item });
-    setGiftSel(null);
-  };
-  useEffect(() => {
-    if (giftSel && (phase !== "PLAYING" || done)) setGiftSel(null);
-  }, [giftSel, phase, done]);
 
   // แบนเนอร์สลับกลางวัน/กลางคืน: เด้งเมื่อ cycle เปลี่ยนระหว่างแมตช์ แล้วหายเอง
-  //  สนธยายามค่ำคืน (โอเบรอน วอร์ติเกิร์น): เข้า/ออก/ระหว่างสนาม = ไม่ใช่วงจรวัน/คืนของภูมิภาค — ไม่เด้ง
-  const obvFieldOn = !!(state.oberonField && state.oberonField.on);
   useEffect(() => {
-    const fieldFlip = prevObvField.current !== obvFieldOn;
-    prevObvField.current = obvFieldOn;
-    if (prevCycle.current && state.cycle && prevCycle.current !== state.cycle && !obvFieldOn && !fieldFlip) {
+    if (prevCycle.current && state.cycle && prevCycle.current !== state.cycle) {
       const j = state.journey;
       pushScene("cycle", {
         cycle: state.cycle,
@@ -663,7 +642,7 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
       });
     }
     prevCycle.current = state.cycle;
-  }, [state.cycle, state.journey, pushScene, obvFieldOn]);
+  }, [state.cycle, state.journey, pushScene]);
 
   // เฟส CUTSCENE: วีดีโอแปลงร่าง (key=id -> remount กันจอดำ)
   //  โหมดประหยัด (patch 2.0.6): ข้ามวีดีโอ — แสดงกระดาน + แจ้งเตือนว่าใครเปิดท่าไม้ตาย รอเวลาเท่าวีดีโอจริง
@@ -676,7 +655,7 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
 
   // สถานะ+handler ของทุกโหมดเลือกเป้าหมาย มัดรวมไว้ที่เดียว ใช้ร่วมกันทั้ง layout มือถือและจอใหญ่ (ดู isTargetable/resolveAttackPick)
   const targetChain = {
-    giftSel, pickGift,
+
     myId: me?.id,
     myTeamId: me?.teamId,
     teamModeActive: state.gameMode === "duo" || state.gameMode === "trio" || state.gameMode === "eos",
@@ -1345,8 +1324,6 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
       {state.court && CourtOverlay && createPortal(<Suspense fallback={null}><CourtOverlay state={state} me={state.youId} emit={(e, p) => socket.emit(e, p)} /></Suspense>, document.body)}
       {/* คัตซีนวีดีโอ: ทับกระดานทั้งจอ (กระดานยัง mount อยู่ข้างใต้ — จบคัตซีนแล้วไม่ต้องสร้างฉากใหม่) */}
       {cutsceneEl && <div style={{ position: "fixed", inset: 0, zIndex: 150 }}>{cutsceneEl}</div>}
-      {/* เวอจิล: ตัวนับ HIT + แถบเวลาต่อคอมโบ (me.vergil — characters/vergil.js) */}
-      {vp.w >= 768 && <VergilCombo v={me?.vergil || null} live={myTurn && phase === "ACTION"} />}
       {/* อาร์มสตรอง: กดรัวซ้อนบนคลิป (state.armQte — characters/armstrong.js) */}
       <ArmstrongMash qte={state.armQte || null} players={state.players} myIds={[state.youId, state.controlId].filter(Boolean)} onMash={mashArm} />
     </div>

@@ -35,10 +35,9 @@ function captureErrors(fn) {
 test.after(() => { engine.clearPhaseTimer(); for (const id of Object.keys(engine.players)) delete engine.players[id]; });
 test.afterEach(() => { engine.clearPhaseTimer(); });
 
-test('CHAR_HOOKS.MODULES: ลำดับ broadcast เดิม (โอเบรอนก่อนมุยมิ · โซระก่อน Echo) และไม่โผล่ในแผนที่ id', () => {
+test('CHAR_HOOKS.MODULES: ลำดับ broadcast เดิม (มุยมิก่อน Echo · Echo ก่อนเฟิร์น) และไม่โผล่ในแผนที่ id', () => {
   const ids = CHAR_HOOKS.MODULES.map((m) => m.id);
-  assert.ok(ids.indexOf('oberon_summer') < ids.indexOf('muimi'));
-  assert.ok(ids.indexOf('sora_otosumi') < ids.indexOf('echo'));
+  assert.ok(ids.indexOf('muimi') < ids.indexOf('echo'));
   assert.ok(ids.indexOf('echo') < ids.indexOf('fern'));
   assert.ok(!Object.keys(CHAR_HOOKS).includes('MODULES'));
   for (const id of ids) assert.equal(CHAR_HOOKS[id].id, id);
@@ -46,7 +45,7 @@ test('CHAR_HOOKS.MODULES: ลำดับ broadcast เดิม (โอเบ�
 
 test('ฮุค onEndTurn ที่โยน error: ตัวถัดไปยังทำงาน · จบเทิร์นต่อจนตั้งตัวจับเวลา (แมตช์ไม่ค้าง)', () => {
   setup(3);
-  const ob = CHAR_HOOKS.oberon_summer;
+  const ob = CHAR_HOOKS.diego_alt;
   const hk = CHAR_HOOKS.fern;
   const saved = { ob: ob.onEndTurn, hk: hk.onEndTurn };
   let hkCalled = 0;
@@ -55,7 +54,7 @@ test('ฮุค onEndTurn ที่โยน error: ตัวถัดไปย�
   try {
     const errs = captureErrors(() => engine.endTurn());
     assert.equal(hkCalled, 1, 'ฮุคตัวถัดไปต้องถูกเรียก');
-    assert.ok(errs.some((l) => l.includes('oberon_summer.onEndTurn')), 'log ชื่อตัวละคร + ชื่อฮุค');
+    assert.ok(errs.some((l) => l.includes('diego_alt.onEndTurn')), 'log ชื่อตัวละคร + ชื่อฮุค');
     assert.equal(engine.gameState, 'TRANSITION');
     assert.ok(match.phaseTimerId, 'ต้องมีตัวจับเวลาไปเทิร์นถัดไป');
   } finally {
@@ -90,25 +89,26 @@ test('instantDeath ซ้ำกับคนที่ตายแล้ว = ไ�
   assert.equal(kills, 1);
 });
 
-test('คำสาปกินผู้ใช้จนตายกลางสกิล: ไม่ระเบิด · สกิลไม่ลงผล (โอเบรอน นกจาบยามเช้าใส่ตัวเอง)', () => {
-  const { p0 } = setup(3, ['oberon_summer']);
+test('คำสาปกินผู้ใช้จนตายกลางสกิล: ไม่ระเบิด · สกิลไม่ลงผล (คาซุมะ แปลงร่าง)', () => {
+  const { p0 } = setup(3, ['kensaki_kazuma']);
   engine.setActor('p0');
   p0.skillPoints = 8; p0.hp = 1; p0.armor = 0; p0.shield = 0; p0.tempHp = 0;
   p0.statuses.curse = 2;
-  assert.doesNotThrow(() => engine.useSkill('p0', 'secondary', ['p0']));
+  assert.doesNotThrow(() => engine.useSkill('p0', 'basic', []));
   assert.equal(p0.alive, false);
-  assert.equal(p0.obsLarkRound, 0, 'ฮุคสกิลต้องไม่ถูกเรียก');
-  assert.equal(p0.statuses.obsLark, undefined);
+  assert.equal(!!(p0.kazuma && p0.kazuma.blade), false, 'ฮุคสกิลต้องไม่ถูกเรียก (ไม่แปลงร่าง)');
 });
 
 test('ตายจากผลต้นเทิร์น (ฮุคตัวละคร): ไม่ได้ฟื้นเกราะ/ตื่นขึ้น · ไม่ได้ไพ่ · ล็อก · หายจากกระดาน', () => {
   const { p0, p1 } = setup(3);
   engine.setRoundNumber(1); // แจกรอบ = เทิร์น 2 (เกราะฟื้น)
-  // นกจาบยามเช้า (โอเบรอน) ลงผลต้นเทิร์นกับใครก็ได้ที่ติด obsLark
+  // ฮุคต้นเทิร์นของตัวละครที่ทำดาเมจทะลุเกราะ (จำลองด้วยฮุคของมุยมิ — แบบนกจาบยามเช้าของโอเบรอนที่ถอดไปแล้ว)
   p0.hp = 2; p0.armor = 0; p0.shield = 0; p0.tempHp = 0;
-  p0.statuses.obsLark = 1; p0.statuses.awaken = 2;
+  p0.statuses.awaken = 2;
   p1.armor = 0; // คนรอด: เกราะฟื้นตามปกติ (ยืนยันว่าเทิร์นนี้เป็นเทิร์นฟื้นเกราะจริง)
-  draw.dealRound();
+  const mu = CHAR_HOOKS.muimi, savedTick = mu.onRoundStartTick;
+  mu.onRoundStartTick = function (eng, p, ...rest) { if (p.id === 'p0') { eng.dealDirect(p, 2); if (p.alive && p.hp <= 0) eng.instantDeath(p); } return savedTick.call(this, eng, p, ...rest); };
+  try { draw.dealRound(); } finally { mu.onRoundStartTick = savedTick; }
   assert.equal(p0.alive, false);
   assert.equal(p0.hp, 0, 'ตื่นขึ้นต้องไม่ฟื้นพลังชีวิตให้คนตาย');
   assert.equal(p0.armor, 0, 'คนตายต้องไม่ฟื้นเกราะ');

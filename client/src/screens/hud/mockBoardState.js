@@ -7,12 +7,12 @@ import * as Rules from "../../board/boardRules.js";
 const KE = "/characters/kate_emiliko";
 const IMG = {
   muimi: "/characters/muimi/muimi.webp",
-  oberon_summer: "/characters/oberon(summer)/oberon_summer.webp",
+  ice_spike: "/characters/ice_spike/ice_spike.webp",
   kate: `${KE}/kate.webp`,
   emiliko: `${KE}/emiliko.webp`,
 };
 const SKILL_COST_MAX = 8;
-const BASE_MOV = 4; // มุยมิ/โอเบรอน เดิน 4 (GRID_PLAN §5)
+const BASE_MOV = 4; // มุยมิ เดิน 4 (GRID_PLAN §5)
 
 // รูปสาธารณะของตัวละคร (เหมือน pub() ใน view.js — range "mov" แปลงเป็นตัวเลขแล้ว)
 const CHARS = {
@@ -33,21 +33,21 @@ const CHARS = {
       desc: "เลือกทิศ: ได้ “ดาบสะบั้น” 2 เทิร์น (โจมตีพื้นฐาน +1 · ตีปกติฟื้นพลังชีวิต 2) แล้วปล่อยคลื่นดาบแนว 4×3 ใส่ศัตรูทุกคนในแนว เท่าพลังโจมตี +3 (เกราะรับก่อน · หลบได้ · ไม่โดนเพื่อน) · ได้ต้านสถานะผิดปกติ 3 เทิร์น · ใช้ไม่ได้ระหว่าง “ดาบเก่าๆ” · หมดแล้วรอ 3 เทิร์นถึงใช้ซ้ำได้",
     },
   },
-  oberon_summer: {
-    id: "oberon_summer", name: "โอเบรอน (ฤดูร้อน)", img: IMG.oberon_summer,
-    passive: { name: "หน้าไหว้หลังหลอก", desc: "จบเทิร์นที่ไม่ถูกโจมตีเลย (ถูกเลือกเป็นเป้าก็นับ แม้หลบได้) ได้แต้มสกิล +1 และเหรียญ +1" },
+  ice_spike: {
+    id: "ice_spike", name: "Ice Spike", img: IMG.ice_spike,
+    passive: { name: "ฝีก้าวของธารน้ำแข็ง", desc: "ทุกช่องที่เดินหรือไถลผ่านกลายเป็นธารน้ำแข็ง 6 เทิร์น (เหยียบซ้ำ = นับใหม่) · เดินเข้าน้ำแข็ง = ไถลไปทิศเดิมจนสุดแนวแล้วหยุดเดิน · ตีปกติไม่ได้" },
     passive2: null,
     basic: {
-      name: "ม่านแห่งราตรี", cost: 2, img: "/characters/oberon/oberon_skill1.jpg", area: { kind: "aoe", range: BASE_MOV, self: true },
-      desc: "ทุกคนในระยะรอบตัวเท่าระยะเดิน (รวมตัวเอง) โจมตี +1 นาน 3 เทิร์น และฟื้นพลังชีวิต 1 · โหมด duo/trio เฉพาะตัวเองและเพื่อนร่วมทีม · กดซ้ำไม่ได้ระหว่างผลยังอยู่",
+      name: "Glacial Path", cost: 1, img: "/characters/ice_spike/skill1.webp", area: { kind: "tile", range: 8, place: "ice" },
+      desc: "ไม่จำกัดครั้ง · ใช้ก่อนเดินแล้วยังเดินได้: ธารน้ำแข็ง 1 ช่องในระยะ 8 (6 เทิร์น)",
     },
     secondary: {
-      name: "นกจาบยามเช้า", cost: 4, img: "/characters/oberon/oberon_skill2.jpg", area: { kind: "target", range: BASE_MOV, self: true },
-      desc: "ยังใช้สกิลอื่นได้อีก 1 ครั้ง: 1 คนในระยะเดิน (รวมตัวเอง) ฟื้นพลังชีวิต 5 ได้ต้านสถานะผิดปกติ 2 เทิร์น และล้างสถานะผิดปกติล่าสุด 1 อย่าง · ต้นเทิร์นหน้าเป้าเสียพลังชีวิต 2 ไม่สนเกราะ (ต้านไม่ได้)",
+      name: "หนามน้ำแข็ง", cost: 2, img: "/characters/ice_spike/skill2.webp", area: { kind: "tile", range: 8, place: "spike", hostile: true },
+      desc: "เทิร์นละ 2 ครั้ง · ใช้ก่อนเดินแล้วยังเดินได้: หนามน้ำแข็ง Lv1 1 ช่องในระยะ 8 (3 เทิร์น · เดินผ่านไม่ได้ · เกราะ 1 ทุก Lv · ตีแตก = ลด 1 Lv) · วางบนน้ำแข็ง = Lv2 · วางทับคน: ผลักไปทิศที่เลือก 1 ช่อง + เชื่องช้า 3 เทิร์น · ไถล/ถูกผลัก/พุ่งชนเข้าหนาม: เสียหายเท่า Lv + เชื่องช้า 1 เทิร์น หนามลด 1 Lv (หนามตัวเอง: แต้มสกิล +2 แทน) · ตัวใหญ่ 2×2 ขึ้นไปเหยียบหนาม: หนามแตก เสียหาย Lv − 1 + เชื่องช้า 1 เทิร์น · เชื่องช้าได้ใหม่ = นับใหม่ ไม่สะสม",
     },
     ultimate: {
-      name: "จุดจบของความฝัน", cost: 4, img: "/characters/oberon/oberon_skill3_morning.webp", area: { kind: "target", range: BASE_MOV, self: true },
-      desc: "คูลดาวน์ 5 เทิร์น: 1 คนในระยะเดิน (รวมตัวเอง) โจมตี +4 จนจบตาเดินถัดไปของเป้า · จากนั้นขึ้นเทิร์นใหม่เป้าสตั้น 3 เทิร์น (ต้านได้)",
+      name: "Ice Surge", cost: 4, img: "/characters/ice_spike/skill3.webp", area: { kind: "self" },
+      desc: "ใช้ก่อนเดินแล้วยังเดินได้: หนามน้ำแข็งทุกอันบนสนาม +1 Lv · ได้ “Ice Surge” 3 เทิร์น (ธารน้ำแข็งและหนามน้ำแข็งระยะทั้งสนาม · หนามใช้แต้มลดลง 1 เทิร์นละ 6 ครั้ง) และ “ฟื้นพลัง” 3 ขั้น (ต้นเทิร์นแต้มสกิล +1) (คูลดาวน์ 6 เทิร์น)",
     },
   },
 };
@@ -104,11 +104,11 @@ const POSITION_COLORS = { 1: "#9B4F96", 2: "#9B2D3A", 3: "#3B82C4", 4: "#E5B33B"
 const ROSTER = [
   { id: "p0", name: "เรา", char: "muimi", position: 1, pos: { x: 5, y: 7 }, hp: 5, armor: 2, sp: 5, gold: 9, team: "A",
     cards: [{ value: 2, color: "red" }, { value: 1, color: "blue" }, { value: 3, color: "red" }, { value: 4, color: "blue" }, { value: 6, color: "red" }, { value: 3, color: "blue" }], score: 19, statuses: { atkUp: 2 }, statusAmt: { atkUp: 1 } },
-  { id: "p1", name: "ฟ้าใส", char: "oberon_summer", position: 2, pos: { x: 9, y: 7 }, hp: 6, armor: 1, sp: 3, gold: 6, team: "B",
+  { id: "p1", name: "ฟ้าใส", char: "ice_spike", position: 2, pos: { x: 9, y: 7 }, hp: 6, armor: 1, sp: 3, gold: 6, team: "B",
     cards: [{ value: 10, color: "green" }, { value: 9, color: "yellow" }], score: 19, statuses: { burn: 1, elWater: 2 }, statusAmt: {} }, // คราบน้ำ (ระบบธาตุ — ดูเอฟเฟกต์บนหมาก)
   { id: "p2", name: "ต้นกล้า", char: "muimi", position: 3, pos: { x: 3, y: 4 }, hp: 7, armor: 3, sp: 2, gold: 4, team: "A",
     cards: [{ value: 6, color: "yellow" }, { value: 8, color: "red" }], score: 14, statuses: { elIce: 2 }, statusAmt: {} }, // คราบน้ำแข็งบนตัวที่เป็นภาพตัวเต็ม (ป้ายคราบธาตุมุมขวาบนของภาพ)
-  { id: "p3", name: "มิวมิว", char: "oberon_summer", position: 4, pos: { x: 12, y: 9 }, hp: 3, armor: 0, sp: 7, gold: 12, team: "B",
+  { id: "p3", name: "มิวมิว", char: "ice_spike", position: 4, pos: { x: 12, y: 9 }, hp: 3, armor: 0, sp: 7, gold: 12, team: "B",
     cards: [{ value: 10, color: "blue" }, { value: 3, color: "green" }, { value: 8, color: "blue" }], score: 21, statuses: { poison: 2, elFire: 2 }, statusAmt: {} }, // คราบไฟ
   { id: "p4", name: "บอส", char: "muimi", position: 5, pos: { x: 10, y: 4 }, hp: 4, armor: 2, sp: 1, gold: 2, team: "C",
     cards: [{ value: 4, color: "red" }, { value: 8, color: "green" }], score: 12, statuses: {}, statusAmt: {} },

@@ -97,17 +97,10 @@ function SkillConfirmModal({ confirm, onConfirm, onCancel }) {
 //  แล้วโดนเวลาคัตซีนฝั่ง server ตัดจบก่อนวีดีโอเล่นจบ
 function CharVideoPreloader({ players }) {
   const preloadMuimi = (players || []).some((p) => p.character?.id === "muimi");
-  const preloadSora = (players || []).some((p) => p.character?.id === "sora_otosumi");
-  if (!preloadMuimi && !preloadSora) return null;
+  if (!preloadMuimi) return null;
   return (
     <div aria-hidden className="hidden">
       {preloadMuimi && <video src="/characters/muimi/muimi_skill3_new.mp4" preload="auto" muted playsInline />}
-      {preloadSora && <video src="/characters/sora_otosumi/sora_skill1.mp4" preload="auto" muted playsInline />}
-      {preloadSora && <video src="/characters/sora_otosumi/sora_skill3_normal.mp4" preload="auto" muted playsInline />}
-      {preloadSora && <video src="/characters/sora_otosumi/sora_skill3_hit.mp4" preload="auto" muted playsInline />}
-      {preloadSora && <video src="/characters/sora_otosumi/myth_fire.mp4" preload="auto" muted playsInline />}
-      {preloadSora && <video src="/characters/sora_otosumi/myth_fire_skill3_intro.mp4" preload="auto" muted playsInline />}
-      {preloadSora && <video src="/characters/sora_otosumi/myth_fire_skill3_hit.mp4" preload="auto" muted playsInline />}
     </div>
   );
 }

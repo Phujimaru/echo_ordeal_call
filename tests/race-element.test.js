@@ -6,8 +6,11 @@ const { engine } = require("../server.js");
 const combat = require("../server/combat");
 const Element = require("../server/element");
 const Race = require("../characters/_race");
+// ตัวละครทดสอบเผ่าปีศาจ (ไม่มีฮุค) — ตัวปีศาจที่เล่นได้เหลือแค่บอส Master ซึ่งมีธาตุ/ต้านของตัวเอง
+Race.RACE_OF.test_demon = "demon";
 
 test.after(() => {
+  delete Race.RACE_OF.test_demon;
   engine.clearPhaseTimer(); for (const id of Object.keys(engine.players)) delete engine.players[id];
 });
 
@@ -24,9 +27,9 @@ test("ตารางเผ่าครบ 8 เผ่า · ธาตุใน�
   }
 });
 
-test("ปีศาจ (เวอจิล): แสง +1 · ไฟ −1 · ต้านดาเมจ 1 เหลือ 1 · ธาตุอื่นปกติ", () => {
+test("ปีศาจ: แสง +1 · ไฟ −1 · ต้านดาเมจ 1 เหลือ 1 · ธาตุอื่นปกติ", () => {
   const src = mk("rs1", "muimi");
-  const v = mk("rv1", "vergil");
+  const v = mk("rv1", "test_demon");
   hit(src, v, "light", 2); assert.equal(v.hp, 17);
   hit(src, v, "fire", 3); assert.equal(v.hp, 15);
   hit(src, v, "fire", 1); assert.equal(v.hp, 14);
@@ -34,7 +37,7 @@ test("ปีศาจ (เวอจิล): แสง +1 · ไฟ −1 · ต�
 });
 
 test("มนุษย์ไม่มีแพ้/ต้าน", () => {
-  const src = mk("rs2", "vergil");
+  const src = mk("rs2", "test_demon");
   const h = mk("rh2", "muimi");
   for (const el of Object.keys(Element.ELEMENTS)) {
     h.hp = 20;
@@ -45,7 +48,7 @@ test("มนุษย์ไม่มีแพ้/ต้าน", () => {
 
 test("Echo สวมร่าง = เผ่าของร่างที่สวม (statId)", () => {
   const src = mk("rs3", "muimi");
-  const e = mk("re3", "vergil", { statId: "vergil", baseId: "echo" });
+  const e = mk("re3", "test_demon", { statId: "test_demon", baseId: "echo" });
   hit(src, e, "light", 1); assert.equal(e.hp, 18);
   const d = mk("rd3", "echo");
   hit(src, d, "dark", 1); assert.equal(d.hp, 18, "Echo ร่างจริง = เทพ แพ้มืด");

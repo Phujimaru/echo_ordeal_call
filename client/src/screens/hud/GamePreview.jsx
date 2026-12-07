@@ -84,7 +84,7 @@ function echoDemoPatch(state) {
   const players = state.players.map((p) => (p.id === meId ? { ...p, img, hp: 8, maxHp: 10, armor: 3, maxArmor: 5, skillPoints: 5, maxSkill: 8, gold: Number(NARU_Q.get("gold")) || 9,
     cards: [{ value: 7, color: "red" }, { value: 3, color: "blue" }, { value: 2, color: "yellow" }, { value: 1, color: "green" }], score: 13,
     statuses: { hburn: 2, elWater: 2, shock: 1, immHigh: 3 }, character: { ...(p.character || {}), name: "เจ้าหญิง Echo", img },
-    sora: { calm: 2, calmMax: 3 }, diego: { ammo: 2, ammoMax: 6, cunning: 3, cunningMax: 5 } } : p));
+    diego: { ammo: 2, ammoMax: 6, cunning: 3, cunningMax: 5 } } : p));
   return { ...state, players };
 }
 

@@ -2,7 +2,7 @@
 
 > เอกสารนี้อธิบาย **การทำงานจริงของ engine** ไม่ใช่วิธีติดตั้ง/รัน (ดู [README.md](README.md))
 > อ้างอิงด้วยชื่อไฟล์/ชื่อฟังก์ชัน ไม่ใช้เลขบรรทัด — ค้นด้วยชื่อฟังก์ชันได้เสมอ · ตรวจกับโค้ดล่าสุดหลังย้ายจากโปรเจกต์เดิม
-> (ตัวละครที่มี: รายการใน `characters/index.js` (`CHAR_HOOKS.MODULES`) — มุยมิ · โอเบรอน (ฤดูร้อน) · นักบินปริศนา · Echo · โซระ · ไรโด ฮิคารุ · Ice Spike · เคท & เอมิลิโกะ · โหมด: ffa / duo / trio)
+> (ตัวละครที่มี: รายการใน `characters/index.js` (`CHAR_HOOKS.MODULES`) — มุยมิ · Echo · Ice Spike · เคท & เอมิลิโกะ · โหมด: ffa / duo / trio)
 >
 > **ระบบกระดานเดินได้ (แบบ Fire Emblem)** — กติกาที่ผู้ใช้ตัดสินอยู่ที่ [GRID_PLAN.md](GRID_PLAN.md) · ลงครบแล้ว:
 > กระดาน + ช่องพิเศษ `server/board.js` · วงจรเทิร์น ORDER/ACTION `server/phases/action.js` (§2–§3) · ระยะสกิล (`area`) ·
@@ -185,7 +185,7 @@ endTurn()              phases/endTurn.js ลดเทิร์นสถานะ
 
 **พลังโจมตี**: `computeAttackBase(engine, attacker, target)` (`server/phases/attack.js`) — ฐาน 1 หน่วย (`hook.attackBaseOverride()` แทนที่ได้)
 \+ `hook.damageBonus()` + บัฟ ungated ที่ใครติดก็ได้: ผลสนามของการเดินทาง (`Journey.attackBonus`) ·
-บัฟจากท่าของโอเบรอน (`oberon_summer.atkBonus` — ม่านแห่งราตรี +1 / จุดจบของความฝัน +4) · `empower` +1 · การ์ดแดง `cardAtkBonus`
+`empower` +1 · การ์ดแดง `cardAtkBonus`
 → มีเทสต์แยกที่ [tests/computeAttackBase.test.js](tests/computeAttackBase.test.js)
 · `damageBonus` ต้องไม่แก้ state (เขียนลง `ctx` ได้ เช่น `ctx.muimiTowerAtk` ไว้ทำป้าย) — `estimateAttackOn` (`engine.attackPowerAgainst`) เรียกท่อเดียวกันเพื่อ "ประเมิน"
 
@@ -207,9 +207,9 @@ endTurn()              phases/endTurn.js ลดเทิร์นสถานะ
 | tier | cost (ตั้งใน `characters.js`) | หมายเหตุ |
 |---|---|---|
 | `passive` (+ `passive2`) | ฟรี | ทำงานเองตาม trigger (`firePassive`: `roundStart`/`win`/`lose`) หรือ engine/ฮุคเรียกตรง — ทั้งสองตัวตอนนี้เรียกจากฮุค |
-| `basic` | ปกติ 2 | มุยมิ 0 · โอเบรอน 2 |
-| `secondary` | ปกติ 4 | มุยมิ 4 · โอเบรอน 4 |
-| `ultimate` | ตามตัวละคร (หลอดจุ `MAX_SKILL` 8) | มุยมิ 8 · โอเบรอน 4 |
+| `basic` | ปกติ 2 | มุยมิ 0 |
+| `secondary` | ปกติ 4 | มุยมิ 4 |
+| `ultimate` | ตามตัวละคร (หลอดจุ `MAX_SKILL` 8) | มุยมิ 8 |
 
 **ลำดับใน `useSkill(id, tier, targets)`** (`server/skills.js`) — ห่อ `withEffectSource(p)` ให้เองถ้ายังไม่มีต้นตอ
 1. ด่านพื้นฐาน: ยังรอด · `gameState === "PLAYING"` · ยังไม่ `locked` (สตั้น/หลับ/เปิดไพ่แล้ว = ใช้ไม่ได้) · ไม่ติด `noskill`
@@ -274,37 +274,11 @@ cost = min(SKILL_COST_MAX /* 8 */,
 
 **นักบินปริศนา (`sliver_bullet` · ง่าย · unique)** — ถอดออกจากเกม 2026-12-04 (ผู้ใช้สั่ง)
 
-**โซระ โอโตสุมิ (`sora_otosumi` · ง่าย)** — `characters/sora_otosumi.js` · กติกาที่ผู้ใช้ตัดสิน GRID_PLAN §7.7 · เทสต์ [tests/characters/sora_otosumi.test.js](tests/characters/sora_otosumi.test.js) + [tests/characters/sora_frames.test.js](tests/characters/sora_frames.test.js)
-- Frame: `p.sora.frame` (`"eagle"`/`"tutle"`/`"orca"` · Fire ใช้ธง `fire` เป็นตัวจริง) · `shell` กระดองเต่า `{ x, y, until, on, at }` · `echoReady`/`sightUntil` Orca Echo (ปุ่ม HUD `orcaEcho` ผ่าน `hudActions`/`charAction` — ไม่ใช่ช่องสกิล) · `wetStart` ต้นตาเดินบนพื้นเปียก (`onActorStart`)
-- ระบบกลางที่เพิ่ม (ใช้ซ้ำได้): ฮุค broadcast `shieldsFrom(engine, p, attacker)` → `{ name, img }` = การโจมตีของ attacker ใส่ p ถูกกันทั้งก้อน (ผลที่คนอื่นให้ — ต่อจาก `blocksAttack` ใน `combat.attackBlocked`) · ฮุคของผู้มอง `trueSight(engine, viewer)` → เห็นทะลุล่องหน/พุ่ม/ม่านแดง (`visibility.hiddenFromOne`) · ฮุค `swims(p)` → พื้นเปียกไม่ไถล (`Board.slickFor(map, x, y, { swim })` ใน reachable/trailCost/stepPath · `action.moveTo` · `Ice.resolveEntry` · client `players[].swim`)
-- เอฟเฟกต์: socket `soraFx` { kind: eagleStorm / orcaStorm / shellThrow / encase / shellBreak / warp / sonar (เฉพาะโซระ — `boardFxTo`) } → `client/src/board/soraFrameFx.js` · `state.dash.frame` เปลี่ยนวงล้อเป็นพายุขนนก/น้ำวน · `dash.quiet` = จบท่าไม่มีระเบิด (`style: "soraWarp"` = วาร์ป)
-- สถานะอยู่ `p.sora` (`myth` · `fire` ร่าง Fire Frame + `fireAt` · `gun` · `formRound`/`weaponRound` เทิร์นที่กดล่าสุด · `calm` นับเทิร์นร่างโซระ · `ultReady` เลขรอบที่กด Mouse Separade ได้อีก) — ล้างใน `resetCombat` · ฟื้นฟูที่ `onEndTurn` (`endTurn` หลัง `oberon_summer.onEndTurn`)
-- ตีปกติผ่านฮุคกลางทั้งหมด (`range` · `damageBonus` · `critPct` · `attackBeam`/`attackBeamTone`/`attackHitFx`/`attackSound` · `afterBoardAttack`) ไม่มีจุดเรียกเจาะจง
-- Fire Frame (ร่างย่อยของ My-Th): ปุ่มแปลงร่างเป็น `choices` ทั้งร่าง My-Th (fire/sora) และร่างไฟ (myth/sora) · ลุกไหม้ 1 ผ่าน `onStrikeLanded` + `impact` · แต้ม -1 ที่ `onEndTurn` · เสียงไฟ `attackTailSound` · `setDash.fire` = วงล้อ/เงาพุ่ง/ระเบิดสีไฟ (`FIRE_PAL` ใน boardDraw.js · ดูภาพ `?board=1&sora=1`)
-- Mouse Separade = ฉากต่อเนื่องหลายจังหวะ: `deferAfterCutscene` (หลังคลิป) → `engine.setDash` + `engine.skillBeat` (พักตาเดินเฟส `ATTACKING` ให้กระดานเล่นวงล้อ/พุ่ง) → `queueCutscene("soraHit")` + `deferAfterCutscene` → ดาเมจ/สลับที่ + `setDash` (ระเบิด) + `skillBeat` → ชนตัวใหญ่ = `shove` ผลักถอย 2 ช่อง (เหตุการณ์ iceFx `knock` + `crash` { id, x, y, dmg, kill } — เลขดาเมจตอนกระแทก) · เป้าตกรอบ/หายไประหว่างคลิปชน = โซระหยุดที่ปลายทางพุ่ง (ช่องหน้าเป้า · ไม่ว่าง = ที่เดิม — `settleAtStop`)
-  · ตัวเดินฉาก `cutscene.runSkillFlow` (คลิปที่คิว → ผลหลังคลิป → จังหวะพัก วนจนหมด แล้วกลับตาเดินด้วยเวลาที่เหลือ) — เรียกจาก `pausePlayingForCutscene` และท้าย `useSkill`
-  · หลบได้ผ่าน `engine.skillDodge` (ตัวเดียวกับ `skillStrike`) · ช่องตามแนว `engine.chargeTiles` · พังของ `engine.breakObstacles` · ช่องว่าง `engine.tileFree`
-  · ผลของสกิลโจมตีพื้นที่เฉพาะช่องที่พุ่งผ่านจริง + ช่องที่ชน (ผู้ใช้ตัดสิน): ฮุค `ownsAreaHit` → `useSkill` ข้าม `exposeBush`/`onAreaHit`/`hitSpikesInArea` ของทั้งแนว · โซระเรียก `skills.hitArea(p, tiles, ids)` เองในจังหวะพุ่ง (ก่อนพังของ) · ระหว่างนั้น `attackBaseOverride` = `ULT_DMG` และ `damageBonus` = 0 → หนามโดน 3 (ไม่มีโบนัสมีด)
+**โซระ โอโตสุมิ (`sora_otosumi` · ง่าย)** — ถอดออกจากเกม 2026-12-07 (ผู้ใช้สั่ง) · ระบบกลางที่ยังอยู่: ฮุค `shieldsFrom` / `trueSight` / `swims` / `attackBeamTone` / `attackHitFx` / `attackTailSound` / `ownsAreaHit` + `skills.hitArea` / `engine.skillBeat` · ฉากฟันไขว้ `mythSlash` + ระเบิดปลายทางพุ่ง `soraBoom` (`client/src/board/boardFxSora.js` — โจชัว/อาร์มสตรอง/ท่าพุ่ง `engine.setDash` ที่ไม่มี style ใช้)
 
 **ไรโด ฮิคารุ (`raido_hikaru` · กลาง)** — ถอดออกจากเกม 2026-12-04 (ผู้ใช้สั่ง)
 
-**โอเบรอน (ฤดูร้อน) (`oberon_summer` · กลาง)** — `characters/oberon_summer.js` (กติกาเต็มอยู่หัวไฟล์) · เทสต์ [tests/characters/oberon_summer.test.js](tests/characters/oberon_summer.test.js)
-- **ม่านแห่งราตรี** (basic · 2): ทุกคนในรัศมี (`veilRecipients` — duo/trio = ตัวเอง + เพื่อนร่วมทีม · ไม่มีรายชื่อ = ตัวเองคนเดียว) ได้ `obsVeil` พลังโจมตี +1 3 เทิร์น + ฟื้นเลือด 1 · กดซ้ำไม่ได้จนผลหมด (`p.obsVeilUntil`)
-- **นกจาบยามเช้า** (secondary · 4): เลือก 1 คน **ใครก็ได้รวมศัตรู** ฟื้นเลือด 5 + ต้านสถานะ 2 เทิร์น + `cleanseLatestDebuff` 1 อย่าง ·
-  ไม่กินโควตาเทิร์น (`skipsTurnQuota`) แต่กดได้ 1 ครั้ง/เทิร์น (`p.obsLarkRound`)
-  - ผลเสีย: ตั้ง `t.statuses.obsLark = LARK_MARK_TURNS` (2 — ลูป `endTurn` ลดเหลือ 1) → ต้นเทิร์นถัดไป `onRoundStartTick` (ในลูปของ `dealRound`) เสียเลือด 2 ทะลุเกราะ
-    · **ไม่ห่อ `withEffectSource`** โดยตั้งใจ — มีต้นตอ = `friendlyEffectBlocked` จะกันไม่ให้ลงเพื่อนร่วมทีม · ตั้ง `_statusDamage` แทน
-- **จุดจบของความฝัน** (ultimate · 4 · คูลดาวน์ 5 — `p.obsUltReady`): เลือก 1 คน (รวมศัตรู/ตัวเอง) `obsDream` +4 จนจบตาเดินถัดไปของเป้า ·
-  ปัก `t.obsDreamUseRound` (เทิร์นที่ได้ใช้บัฟ — เป้าเดินไปแล้ว = เทิร์นหน้า) → `onEndTurn` ของเทิร์นนั้น (หลังลูปลดเทิร์นสถานะ) ล้าง `obsDream`
-  แล้วใส่สตั้น 3 เทิร์นผ่าน `applyDebuff` (ต้านได้) — อยู่หลังลูป สตั้นจึงเต็ม 3 เทิร์นถัดไป
-- **หน้าไหว้หลังหลอก** (passive): `onEndTurn` — โอเบรอนที่ `!p.wasAttacked` ทั้งเทิร์น ได้แต้มสกิล +1 และเหรียญ +1 (ถูกเลือกเป็นเป้าแม้หลบได้ก็นับว่าถูกโจมตี)
-- **ใส่ซ้ำคนเดิม = ทุกครั้งนับ** (โอเบรอนหลายคน/ท่าเดิมลงซ้ำ — ผลเกิดเท่าจำนวนครั้ง ไม่เขียนทับกัน) · เก็บรายครั้งที่ตัวเป้า ล้างใน `resetCombat`:
-  `t.obsVeilStack` (เทิร์นที่เหลือต่อครั้ง · ลดใน `onEndTurn` คู่กับลูปลดเทิร์น · +1 ต่อครั้ง) · `t.obsLarkStack` (จำนวนเครื่องหมาย · `onRoundStartTick` เรียก `dealDirect` 2 ทีละครั้ง) ·
-  `t.obsDreamQueue` (เทิร์นใช้บัฟต่อครั้ง · `t.obsDreamUseRound` = ค่าน้อยสุด · +4 ต่อครั้ง · ครั้งที่ถึงพร้อมกันสตั้นรวม 3 × จำนวน — สตั้นซ้อนบวกต่อจากเทิร์นที่ยังเหลือเสมอ ไม่รีเซ็ต)
-  · `statuses.*` ยังเป็นเทิร์นที่เหลือ (ป้าย client) · `statusAmt.obsVeil`/`obsDream` = ผลรวม · สถานะที่ตั้งตรงๆ ไม่มีรายการครั้ง = นับ 1 ครั้ง
-- `obsVeil`/`obsDream`/`obsLark` ไม่อยู่ใน `BUFF_KEYS`/`BASIC_DEBUFF_CLEAR` → ปาด/ล้าง/ต้านไม่ได้ · พลังโจมตีอ่านแบบ ungated ที่ `computeAttackBase` (`atkBonus`) + ป้าย `atkFx`
-- ล็อก/คูลดาวน์รายช่องส่งผ่าน `skillLocks` · เสียงกดสกิลรายช่อง `skillSound` (`oberon_summer_skill1-3`)
-- เลือกตัวละครซ้ำกันได้หลายคน — สถานะ/ตัวนับต้องแยกต่อคน: [tests/characters/duplicate-safety.test.js](tests/characters/duplicate-safety.test.js)
+**โอเบรอน (ฤดูร้อน) (`oberon_summer` · กลาง)** — ถอดออกจากเกม 2026-12-07 พร้อมโหมดวอร์ติเกิร์น (ผู้ใช้สั่ง) · ฮุคเฉพาะ `atkBonus`/`atkFx` ที่ server เคยเรียกตรงถอดแล้ว · `cleanseLatestDebuff` / `engine.isAlly` ยังเป็นของกลาง
 
 **QTE (Quick Time Event) — ระบบกลาง (patch 3.0)** `server/qte.js` · **ตอนนี้ยังไม่มีตัวละครที่ใช้** (โครงพร้อมใช้)
 ```
@@ -667,7 +641,6 @@ module.exports = {
 
 **จุดที่ server เรียกตัวละครแบบเจาะจงตอนนี้** (ตัวละครใหม่ที่ต้องการจังหวะเดียวกันต้องเพิ่มบรรทัดเรียกเองที่จุดนั้น):
 `muimi.onAttackLanded` / `towerActive` / `IMG` (`strike`, `activeSkillMusic`) · `muimi.onUltExpire` (ลูปลดเทิร์นของ `endTurn`) ·
-`oberon_summer.atkBonus`/`atkFx` (`computeAttackBase`/`doAttack`) ·
 `ice_spike.isIceSpike` (`buildStateFor` ฟิลด์ `iceHurt`) · `sliver_bullet.refresh` (`startMatch` + `dealRound`) / `attackSound` (`attackSoundOf`) · ฟิลด์ `muimi*` ใน `newPlayerRecord` (`server/socket.js`) และ `buildStateFor`
 
 **กฎเหล็ก**
@@ -705,7 +678,7 @@ npm test    # node --test "tests/**/*.test.js"
 ```
 - `server.integration.test.js` — spawn server จริงแล้วต่อด้วย socket.io-client (port 32000 + pid%1000)
 - `computeAttackBase.test.js` — `require("../server.js").computeAttackBase` ตรงๆ (server ไม่ listen เมื่อไม่ใช่ main module)
-- `tests/characters/*.test.js` — ทดสอบ hook รายตัวละคร (`muimi`, `oberon_summer`, `duplicate-safety`) ผ่าน `engine` จริงจาก `server.js` หรือ mock
+- `tests/characters/*.test.js` — ทดสอบ hook รายตัวละคร (`muimi`, `duplicate-safety`) ผ่าน `engine` จริงจาก `server.js` หรือ mock
 - อยากเทสต์ฟังก์ชันใหม่ใน server/ ต้องเพิ่มเข้า `module.exports` ท้าย `server.js` ก่อน (เช่น `resolveRound: summary.resolveRound`) หรือเปิดผ่าน `engine.*`
 - เทสต์ที่ค้นข้อความในโค้ดฝั่ง server ใช้ `serverSource()` จาก `tests/serverSource.js` (อ่าน server.js + server/ ทั้งหมด)
 - กระดาน: `board` · `action` · `turn-order` · `skill-area` · `terrain` · `board-rules-sync` (client = server)
@@ -1375,12 +1348,7 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 
 ## 64. สกิลกดรัวในตาเดียว / หน้าต่างเวลาคอมโบ / จบตาตามผล (เวอจิล `characters/vergil.js` · GRID_PLAN §7.40)
 
-- กดได้ไม่จำกัด = `skipsTurnQuota` + `ignoresTurnQuota` · แต้มคืนเมื่อโดน (`engine.addSkill(p, 1, "vergil")`)
-- หน้าต่างเวลา: `setInterval` ระดับโมดูล (ไม่เก็บใน `p` — สำเนาสถานะ/ย้อนเวลาไม่พัง) นับเฉพาะตอน `gameState === "ACTION"` และเป็นตาตัวเอง → หมด = `engine.finishActor()` · ส่ง `left`/`max` (ms) ให้ client นับเอง
-- จบตาตามผลที่เพิ่งลง: ฮุคใหม่ `endsTurnAfter` (server/skills.js) — `endsTurn` ถามก่อนหักแต้ม จึงรู้ผลทอยไม่ได้
-- เพดานดาเมจต่อเป้าต่อเทิร์น: ตั้ง `capNow` ชั่วคราวระหว่าง `skillStrike` แล้วคืนผ่านฮุค `damageCap`
-- ฉากบนกระดาน: socket `vergilFx` + `engine.skillBeat` พักสั้นๆ ต่อการฟัน (ระหว่างพักหน้าต่างเวลาหยุด) · เสียงเล่นที่ client ตามจังหวะปะทะ (`out.sfx`)
-- ยกหมากค้าง: state `players[].vgAir` → BoardStage `vg.air` → BoardCanvas `hz += VG_AIR_Z`
+ถอดออกจากเกม 2026-12-07 (ผู้ใช้สั่ง — เวอจิล) — ฮุคกลางที่ยังอยู่: `skipsTurnQuota` + `ignoresTurnQuota` · `endsTurnAfter` (มุยมิใช้) · `damageCap` (คาซุมะใช้) · `onSkillCard` (นับการ์ดที่ทิ้ง — ยังไม่มีตัวละครใช้)
 
 ## 65. ฮุคปฏิกิริยาธาตุ / ร่างที่ติดคราบต่อหลังปฏิกิริยา / ลูปเสียงพื้นหลังระหว่างร่าง (โจชัว รอสฟิลด์ `characters/joshua_rosfield.js` · GRID_PLAN §7.41)
 - ฮุค broadcast `onReactionHit` / `afterReaction` ใน `server/element.js` (ดู §54) — ร่างนกเพลิงติดคราบไฟต่อ · ลูกชายคนเล็กฟื้น 2 จากปฏิกิริยาไฟบนตัวเอง
@@ -1430,18 +1398,10 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 ถอดออกจากเกม 2026-12-04 (ผู้ใช้สั่ง) — ธาตุหิน + ปฏิกิริยาตกผลึก (server/element.js) ยังอยู่ (ไจกะ The Slugger ใช้) · ยูนิต AI `server/unitAi.js` ยังอยู่ (ตัวอัญเชิญของ Master) · ไคจู `aizen_kaiju` ถอดแล้ว
 
 ## 69. สนามกลืนกิน (กระดานชั่วคราว 10×10) / หยุดนาฬิกาโลก / หลับไหลตื่นเมื่อถูกตี / พิษกลับผล / สกิลเน่าเปื่อย (โอเบรอน วอร์ติเกิร์น `characters/oberon_vortigern.js` · `server/oberonField.js` · GRID_PLAN §7.46)
-- **สนามกลืนกิน** (`server/oberonField.js`): `enter(caster, until)` สลับ `match.board` เป็น `{ area: Board.OBERON_AREA }` (90 · 10×10 ไม่มีสิ่งกีดขวาง) **โดยไม่ผ่าน `placeOnBoard`** — กระดานเดิมทั้งก้อน (ทุกชั้น · ร้าน `match.shops` · `match.elemFields` · wrap) เก็บใน `match.oberonField.saved`
-  · ทุกยูนิตที่มีชีวิต (ผู้เล่น/ตัวอัญเชิญ/ไคจู/มอน) ลง: ผู้ร่ายกลาง · ที่เหลือช่องขอบตามทิศเดิมจากผู้ร่าย (ใกล้ลงก่อน · ตัวใหญ่ `placeBig` · ไม่ว่าง = `nearFreeTile`) · ชั้นมิติ `Dim.resetAll()`
-  · `exit(reason)` ("end" จบเทิร์นสุดท้าย / "death" ผู้ร่ายตาย) = คืนกระดาน + ทุกคนกลับช่องเดิม (ยูนิตที่เกิดในสนาม = ข้างเจ้าของ) · ล้างสถานะ `twilight` · `extend(n)` ยืด · `publicInfo()` → state `oberonField { on, by, until, left, seq }`
-  · `action.boardMap` คืนผังเปล่าเมื่ออยู่ area 90 (ไม่ซ้อนชั้น Fodlan) · `action.placeOnBoard` ระหว่างสนาม (ด่าน/ภูมิภาคใหม่) = ทิ้งสนามเงียบๆ (`reason "map"`)
-- **นาฬิกาโลกหยุด**: `blocksWorld()` → `endTurn.maybeJourneyAdvance` ไม่เปลี่ยนภูมิภาค · `shop.maybeMoveShop` ไม่ย้าย/นับร้าน · ออกจากสนาม = `legStart`/`cycleShift`/`shopCycleRound`/`merchantCycle` ตั้งจากค่าที่จดไว้ + จำนวนเทิร์นในสนาม (ตั้งตรง ไม่บวกสะสม)
-  · กลางคืน: `dayNight.isNightRound` = true ระหว่างสนาม (ตัวละครที่ผูกกลางคืนได้ผล) · **ผลภูมิภาคไม่เกิด** — `Journey.current()` = null · `Journey.nightTaxOn` = false (ผู้ใช้: ผลภูมิภาคเกิดแค่ในพื้นที่ของมัน)
+
+สนามกลืนกิน `server/oberonField.js` (area 90 · นาฬิกาโลกหยุด · สถานะ `twilight` · สกิลเน่าเปื่อย `skillRot` · ลอกคราบข้ามตัวละคร) **ถอดออกทั้งระบบ 2026-12-07** พร้อมโอเบรอนทั้งสองโหมด (ผู้ใช้สั่ง) — ที่ยังอยู่:
 - **หลับไหลตื่นเมื่อถูกตี — ทุกแหล่ง** (กฎผู้ใช้ 2026-11-27): `combat.tookDamage` ลบ `sleep` เมื่อเสียหาย ยกเว้นดาเมจจากสถานะ (`p._statusDamage`) · ปฏิกิริยาธาตุ (`match.reactEls`) ยังปลุก
-- **สถานะ `twilight` (สนธยา)**: สแตค (`NO_TICK_STATUS` + client `PERMANENT_STATUS_KEYS`) · อยู่ใน `SOFT_DEBUFF_STEP` = ล้างได้ทีละ 1 · ตั้งตรง (ต้านไม่ได้)
-- **พิษกลับผล**: ฮุค `poisonInverts(p)` → true = `tickPoison` ฟื้นแทนเสีย · `poisonAtkPenalty` 0 (ตัวละครบวก +1 เองใน `damageBonus`)
-- **สกิลเน่าเปื่อย** (ล็อกช่องสกิลของคนอื่นเฉพาะเทิร์น): `p.skillRot = { tier, round, by }` → `oberonField.rotBlocks(p, tier)` ด่านใน `skills.useSkill` · view `chainLocks` ใส่ `locked: true, rot: true` ให้ช่องนั้น (ทุกตัวละคร แม้ไม่มีฮุค `skillLocks`)
-- **แปลงร่างข้ามตัวละครกลางเกม** (ลอกคราบ ฤดูร้อน → วอร์ติเกิร์น): ตั้ง `p.characterId` ใหม่ + สถานะ/ฮุค `resetCombat` ใหม่ · Echo ที่สวมอยู่ = แก้ `p.echoQ.mimic` ตาม · ฮุค `resetCombat` ถูกเรียกกับทุกคน — **ห้ามสร้างอ็อบเจกต์ `{ mounted, horseHp }` ให้คนอื่น** (Eos `eosRide.onHorse` สแกนทุกฟิลด์ = ขี่โชโกโบะไม่ได้)
-- client: ธีม `board/oberonTheme.js` (area 90 — ภาพ `characters/oberon_vortigern/abyss_bg.webp` จาก `.claude/plans/oberon-abyss-bg.py` (อุโมงค์ชั้นหิน "คล้ายตัวเอง" รอบหลุม) · `animBack` วาด 2 ชั้นซูม 1/q + หมุน ROT_STEP ไขว้กัน = พุ่งเข้าหลุมไม่มีรอยต่อ · กระดานโปร่ง (`base` ว่าง · ช่องจาง) · ฝุ่นเกลียว `ambient` · แก้ q/ROT_STEP/ตำแหน่งหลุมต้องแก้ทั้งสคริปต์และ `BG` ในธีม) · เอฟเฟกต์ `board/oberonFx.js` (socket `oberonFx` → `useBoardEventFx` · ท่าตี `obvScythe`/`obvCharge` ใน STYLE_MS) · Vesper ใต้หมาก `oberonVesper` (`units[].obv`) · หน้าทดสอบ `?board=1&oberon=1&area=90` (`window.__obvFx(kind)` · `window.__obvSlow = N` เล่นช้า)
+- **พิษกลับผล**: ฮุค `poisonInverts(p)` → true = `tickPoison` ฟื้นแทนเสีย · `poisonAtkPenalty` 0 (ตัวละครบวก +1 เองใน `damageBonus`) — ยังไม่มีตัวละครใช้
 
 ## ปืนใหญ่บนเรือ ด่าน Origin IV (server/originShip.js · 2026-12-03)
 - เรือ = ช่อง `wreck` 2×2 กลางด่าน IV (ช่องกีดขวางเท่าเดิม · client วาดเป็นเรือใบลำเดียว `boardProps.drawBigShip`)

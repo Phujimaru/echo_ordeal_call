@@ -1054,22 +1054,6 @@ NAUTILUS_DEFS.forEach((def, i) => {
 });
 const isNautilusArea = (area) => Number(area) >= NAUTILUS_AREA && Number(area) < NAUTILUS_AREA + NAUTILUS_STAGES;
 
-// ---------- สนธยายามค่ำคืน — สนามเฉพาะของโอเบรอน (วอร์ติเกิร์น) (GRID_PLAN §7.46) ----------
-//  หลุมกลืนกิน 10×10 พื้นเดินได้ทุกช่อง (ผู้ใช้สั่ง: ภาพอุโมงค์หลุมหมุนวน · ไม่มีสิ่งกีดขวาง) · ไม่มีจุดฟื้นฟู/ร้าน
-//  จุดยืนแจกเองตอนกลืน (characters/_oberon_abyss.js — โอเบรอนกลาง · ที่เหลือรอบขอบ) · spawns = ขอบทั้งวง (กันพังถ้ามีใครเรียก placeOnBoard)
-const OBERON_AREA = 90;
-const OBERON_FIELD = { cols: 10, rows: 10 };
-MAPS[OBERON_AREA] = buildMap({
-  area: OBERON_AREA,
-  name: "สนธยายามค่ำคืน",
-  cols: OBERON_FIELD.cols, rows: OBERON_FIELD.rows,
-  terrain: {},
-  heal: [],
-  spawns: [[0, 0], [9, 0], [0, 9], [9, 9], [4, 0], [0, 5], [9, 4], [5, 9]],
-  shopSpots: [],
-});
-const isOberonArea = (area) => Number(area) === OBERON_AREA;
-
 // ภูมิภาคที่ไม่มีแผนที่ (ไม่ควรเกิด) ใช้ของภูมิภาค I
 function mapOf(area) {
   return MAPS[area] || MAPS[1];
@@ -1962,7 +1946,6 @@ function normalizeMap(pub) {
 export {
   COLS, ROWS, DIRS, LINE_DIRS, MAPS, TERRAIN_INFO, UNBREAKABLE,
   FODLAN_AREA, FODLAN_STAGES, isFodlanArea, EOS_AREA, isEosArea, NAUTILUS_AREA, NAUTILUS_STAGES, isNautilusArea,
-  OBERON_AREA, OBERON_FIELD, isOberonArea,
   key, mapOf, inBounds, isObstacle, isHeal, dist, inRange, unitAt,
   setWrap, wrapCols, wx, wdx, wallBlocks,
   sizeOf, boxOf, footprint, covers, bigFits, growPlan, pushOutTile, placeBig,

@@ -1,5 +1,5 @@
 // ลบสกิลติดตัว (noPassive — server/passiveSeal.js) กลุ่ม a:
-//  มุยมิ · โอเบรอน ฤดูร้อน · Echo · โซระ · เคท & เอมิลิโกะ
+//  มุยมิ · Echo · เคท & เอมิลิโกะ
 process.env.JOURNEY_START_SECONDS = '0';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -66,20 +66,6 @@ test('มุยมิ ใจที่ไม่ยอมแพ้: ติดล�
   assert.equal(m.muimiUltLock, engine.roundNumber + 5 - H.muimi.HEART_CD);
 });
 
-test('โอเบรอน หน้าไหว้หลังหลอก: ติดลบสกิลติดตัว = จบเทิร์นไม่ได้แต้ม/เหรียญ', () => {
-  const P = setup([['O', 'oberon_summer', 3, 5], ['B', 'dummy', 9, 5]]);
-  const o = P.O;
-  o.skillPoints = 3; o.gold = 0; o.wasAttacked = false;
-  seal(o);
-  H.oberon_summer.onEndTurn(engine);
-  assert.equal(o.skillPoints, 3);
-  assert.equal(o.gold, 0);
-  unseal(o);
-  H.oberon_summer.onEndTurn(engine);
-  assert.equal(o.skillPoints, 4);
-  assert.equal(o.gold, 1);
-});
-
 test('Echo ราชินีผู้อ่อนโยน: ติดลบสกิลติดตัว = ต้นเทิร์นไม่ได้อะไร', () => {
   const P = setup([['E', 'echo', 1, 5], ['B', 'muimi', 8, 5]]);
   const e = P.E;
@@ -91,23 +77,6 @@ test('Echo ราชินีผู้อ่อนโยน: ติดลบส�
   unseal(e);
   Math.random = () => 0.9; H.echo.onRoundStartTick(engine, e); Math.random = realRandom;
   assert.equal(e.hp, 4);
-});
-
-test('โซระ เพื่อคุณหนู: ติดลบสกิลติดตัว = ร่างโซระไม่นับ/ไม่ฟื้น · My-Th ไม่มีคริ 20%', () => {
-  const P = setup([['S', 'sora_otosumi', 3, 5], ['B', 'dummy', 9, 5]]);
-  const s = P.S, so = H.sora_otosumi;
-  s.hp = 2;
-  seal(s);
-  so.onEndTurn(engine); so.onEndTurn(engine);
-  assert.equal(s.sora.calm, 0);
-  assert.equal(s.hp, 2);
-  s.sora.myth = true;
-  assert.equal(so.critPct(s), 0);
-  unseal(s);
-  assert.equal(so.critPct(s), 20);
-  s.sora.myth = false;
-  so.onEndTurn(engine);
-  assert.equal(s.sora.calm, 1);
 });
 
 test('เคท & เอมิลิโกะ: ติดลบสกิลติดตัว = ไม่เดินเพิ่มในม่าน · ไม่มืดบอดจากม่าน · เอมิลิโกะไม่เดินต่อ · ฟื้นแต้ม 1', () => {

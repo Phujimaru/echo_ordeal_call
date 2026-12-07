@@ -91,34 +91,6 @@ const FILES = {
   muimi_voice_atk2: "/characters/muimi/muimi_voice_atk2.mp3",
   muimi_normal_hit: "/characters/muimi/mumi_normal_hit.mp3",
   muimi_ub_hit: "/characters/muimi/mumi_ub_hit.mp3",
-  // โอเบรอน (ฤดูร้อน): เสียงตอนกดสกิลแต่ละช่อง (ส่งชื่อมากับ skillFlash)
-  oberon_summer_skill1: "/characters/oberon(summer)/oberon_summer_skill1.m4a",
-  oberon_summer_skill2: "/characters/oberon(summer)/oberon_summer_skill2.m4a",
-  oberon_summer_skill3: "/characters/oberon(summer)/oberon_summer_skill3.m4a",
-  // โซระ โอโตสุมิ: ตีปกติมีด (ฟัน 2 ครั้ง — ครั้งแรก ~0.25 วิ ครั้งสอง ~1.0 วิ) / ปืน · สลับ My-Th Edge เป็นมีด / ปืน
-  sora_hit_knife: "/characters/sora_otosumi/sora_hit_knife.m4a",
-  sora_hit_gun: "/characters/sora_otosumi/sora_hit_gun.m4a",
-  sora_skill2_knife: "/characters/sora_otosumi/sora_skill2_knife.m4a",
-  sora_skill2_gun: "/characters/sora_otosumi/sora_skill2_gun.m4a",
-  // ท่าไม้ตาย Mouse Separade บนกระดาน (Mixkit — ผู้ใช้อนุญาต 2026-10-12): หนูร้อง + ปั่นจักร (SORA_T.wheel) · พุ่งออกตัว
-  sora_squeak: "/characters/sora_otosumi/sora_squeak.mp3",
-  sora_wheel: "/characters/sora_otosumi/sora_wheel.mp3",
-  sora_dash: "/characters/sora_otosumi/sora_dash.mp3",
-  // Fire Frame: ไฟลุกต่อท้ายเสียงตี + ตอนระเบิดท่าไม้ตาย (สำเนา celine_fire_hit ในเครื่อง — ไม่ได้ดาวน์โหลดใหม่)
-  sora_fire: "/characters/sora_otosumi/sora_fire.mp3",
-  // Eagle / Tutle / Orca Frame (สังเคราะห์ในเครื่อง 2026-11-15 — ไม่ได้ดาวน์โหลด)
-  sora_eagle_wind: "/characters/sora_otosumi/sora_eagle_wind.mp3",
-  sora_eagle_dash: "/characters/sora_otosumi/sora_eagle_dash.mp3",
-  sora_eagle_storm: "/characters/sora_otosumi/sora_eagle_storm.mp3",
-  sora_tutle_throw: "/characters/sora_otosumi/sora_tutle_throw.mp3",
-  sora_tutle_land: "/characters/sora_otosumi/sora_tutle_land.mp3",
-  sora_tutle_clamp: "/characters/sora_otosumi/sora_tutle_clamp.mp3",
-  sora_tutle_break: "/characters/sora_otosumi/sora_tutle_break.mp3",
-  sora_tutle_warp: "/characters/sora_otosumi/sora_tutle_warp.mp3",
-  sora_orca_spin: "/characters/sora_otosumi/sora_orca_spin.mp3",
-  sora_orca_dash: "/characters/sora_otosumi/sora_orca_dash.mp3",
-  sora_orca_storm: "/characters/sora_otosumi/sora_orca_storm.mp3",
-  sora_orca_sonar: "/characters/sora_otosumi/sora_orca_sonar.mp3",
   freddy_music: "/characters/freddy_fazbear/music.mp3", // เฟรดดี้: เพลงตอนเข้าใกล้ (กลางวัน) — ไฟล์จากผู้ใช้
   freddy_door: "/characters/freddy_fazbear/sfx/door.mp3", // เฟรดดี้: ประตูปิด (มินิเกมประตู — สังเคราะห์ด้วย ffmpeg)
   freddy_box: "/characters/freddy_fazbear/sfx/music_box.mp3", // เฟรดดี้: ปุ่มกล่องดนตรี (HUD)
@@ -251,9 +223,6 @@ const FILES = {
   //  แทงหมุด "Knife fast hit" #2184 ×3 · เฉือนเนื้อ "Sword gore slash hit" #2796 · ผ่าอัฐิ "Heavy sword hit" #2794 + "Gore video game blood splash" #263 ·
   //  เหรียญ "Fluttering coin" #3183 · ลูกเต๋า = "Wood hard hit" #2182 ซ้อน 5 ครั้งไล่ระดับ (loudnorm −15)
   ...Object.fromEntries(["dash", "draw", "pin", "flay", "bones", "coin", "dice"].map((k) => [`kim_${k}`, `/characters/bamboo_kim/sfx/${k}.mp3`])),
-  // เวอจิล: กล่องเพลง (ปุ่ม HUD เปิด/ปิด · ไฟล์ผู้ใช้ theme_music_box.m4a loudnorm -14 LUFS · state.skillMusic)
-  vergil_theme: "/characters/vergil/theme.m4a",
-  // เวอจิล (vergilFx.js VG_SFX): ผสมจากเสียง Mixkit (Free License — ผู้ใช้สั่งหาเสียงภายนอก 2026-11-21) ซ้อน 2–3 ชั้น + เสียงก้องสั้น · จุดปะทะอยู่ราว 50–110 ms (ต้นไฟล์)
   // โจชัว รอสฟิลด์ (GRID_PLAN §7.41): ฟันดาบ = สำเนา vergil slash2 (Mixkit) · เสียงไฟจริงจาก Mixkit (ผู้ใช้สั่งโหลด 2026-11-23 · Mixkit Free License):
   //  กรวยไฟ = "Fire swoosh burning" #1328 · พร = "Soft woosh fire" #1346 · สวมร่าง = "Big fire flame burning" #1331 (ตัด 4.5 วิ) · พื้นหลัง = "Campfire crackles" #1330 (ครอสเฟดเป็นลูป 22 วิ)
   // Ophy (characters/ophy.js · GRID_PLAN §7.43): เสียงพากย์/เสียงกระเป๋า/หม้อ/ขวด = ไฟล์เพื่อนผู้ใช้ (wav → mp3 · loudnorm −15)
@@ -274,15 +243,6 @@ const FILES = {
   joshua_hell_boom: "/characters/joshua_rosfield/sfx/joshua_hell_boom.mp3",
   joshua_bird_loop: "/characters/joshua_rosfield/sfx/joshua_bird_loop.mp3",
   joshua_phoenix_theme: "/characters/joshua_rosfield/joshua_phoenix_theme.m4a", // เพลงนกไฟ (ไฟล์ผู้ใช้ · ปรับเป็น -11 LUFS ตามที่ผู้ใช้ขอให้ดังขึ้น)
-  vergil_slash1: "/characters/vergil/sfx/slash1.mp3",   // Fast sword whoosh + Sword gore slash hit
-  vergil_slash2: "/characters/vergil/sfx/slash2.mp3",   // Sword blade swish + Heavy sword hit
-  vergil_slash3: "/characters/vergil/sfx/slash3.mp3",   // Quick magic sword slice + Samurai sword impact + Fast impact blow (ครั้งสุดท้ายของชุด)
-  vergil_slam: "/characters/vergil/sfx/slam.mp3",       // Fast impact blow + Big cinematic impact + Heavy sword hit (ดิ่งตบลงพื้น)
-  vergil_upper: "/characters/vergil/sfx/upper.mp3",     // Fast air sweep + Swift sword strike + Fantasy sword slide
-  vergil_shadow: "/characters/vergil/sfx/shadow.mp3",   // Magic spell mystery whoosh + Sword cutting flesh (เสียงต่ำลง — เงา)
-  vergil_whiff: "/characters/vergil/sfx/whiff.mp3",     // Dagger woosh
-  vergil_doppel: "/characters/vergil/sfx/doppel.mp3",   // Cinematic whoosh magic gust + Ghostly whoosh (เสียงต่ำลง)
-  vergil_sheathe: "/characters/vergil/sfx/sheathe.mp3", // Fantasy sword slide + คลิกปิดฝัก
   // เฟิร์น (GRID_PLAN §7.14) — สังเคราะห์ ffmpeg ล้วน (ไม่มีไฟล์ต้นฉบับ) · ~-14 LUFS (ซ่อนเร้น/เผยตัว -17 · cannon -11)
   fern_zoltraak: "/characters/fern/sfx/fern_zoltraak_full.mp3", // ตีปกติ Zoltraak — ไฟล์ผู้ใช้ "ZOLTRAAK FIre.mp3" ทั้งคลิป (ร่าย/ชาร์จ แล้วระเบิดที่ 1.50 วิ = FERN_SFX_LEAD)
   fern_zoltraak_max: "/characters/fern/sfx/fern_zoltraak_full_max.mp3", // Zoltraak ครั้งที่ 6 (ทะลุเกราะ) — คลิปเดียวกัน + ชั้นเสียงต่ำตอนระเบิด
@@ -410,12 +370,6 @@ const FILES = {
   // อินุอิ ทาคุมิ: เสียงจากผู้ใช้ · ปุ่ม 3 เสียงไล่ระดับ key1/2/3 + ENTER + 103/106/279/ยิง ตัดจาก Sound Effects Henshin And Finisher · standby จาก "เสียงปุ่มและ standby"
   ...Object.fromEntries(["key1", "key2", "key3", "enter", "standby", "henshin2", "exceed", "single", "burst", "charge", "shot", "shot_burst", "startup", "timeout"].map((k) => [`inui_${k}`, `/characters/inui_takumi/sfx/inui_${k}.m4a`])),
   inui_axel: "/characters/inui_takumi/inui_axel_theme.m4a", // เล่นตลอด Start Up
-  // โอเบรอน (วอร์ติเกิร์น): เสียงพากย์ 32 ประโยค (ตัดจากคลิปของผู้ใช้ — .claude/plans/oberon-voice-cut.py · -16 LUFS) · เสียงตีปกติ 4 แบบ (-14 LUFS) · เพลงสนาม
-  ...Object.fromEntries(Array.from({ length: 32 }, (_, i) => { const k = `obv_v${String(i + 1).padStart(2, "0")}`; return [k, `/characters/oberon_vortigern/voice/${k}.mp3`]; })),
-  ...Object.fromEntries(["buster", "quick", "arts", "extra"].map((k) => [`obv_hit_${k}`, `/characters/oberon_vortigern/sfx/obv_hit_${k}.mp3`])),
-  obv_theme: "/characters/oberon_vortigern/theme.mp3",
-  // Mixkit เน้นเบส (.claude/plans/oberon-sfx-sources.md · -14 LUFS)
-  ...Object.fromEntries(["scythe_on", "scrap", "vesper_on", "vesper_off", "vesper_die", "twilight", "rot", "release"].map((k) => [`obv_${k}`, `/characters/oberon_vortigern/sfx/obv_${k}.mp3`])),
   // ไจกะ ทราบัน: Mixkit (ใช้ฟรี ไม่ต้องให้เครดิต · -16 LUFS) — shot = "Gun explosion with long echo" (1700) · load = "Shotgun long pump" (1666) ·
   //  bipod = "Handgun movement" (1668) · bipod_off = "Handgun click" (1660) · craft = "Scary wooden door opening" (190) — เล่นเฉพาะตอนไม่มีคลิป · ยังไม่มีคนฟัง
   ...Object.fromEntries(["shot", "load", "bipod", "bipod_off", "craft"].map((k) => [`chaika_${k}`, `/characters/chaika/sfx/chaika_${k}.mp3`])),

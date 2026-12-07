@@ -26,14 +26,13 @@
 //   map.special { "x,y": "flowers"|"forest"|"thorns"|"shallow"|"whirl"|"quicksand"|"ice"|"lava"|"power" } · map.flow { "x,y": "up"|"down"|"left"|"right" }
 //   anim        { kind: "move", id, path, stepMs? (ms ต่อช่อง — ไม่ใส่ = STEP_MS) } | { kind: "push", id, from, to, collide }
 //               | { kind: "lunge", id, from, to, hitId } (ง้าง → พุ่งเข้าหาเป้า → กลับที่เดิม · จังหวะชน = เป้า hitId สั่น)
-//               | { kind: "wheel", id, at, ms, dir } (โซระวิ่งในกรงจักร: ยืนที่ at เด้งถี่ขึ้นเรื่อยๆ ms มิลลิวินาที)
 //               | { kind: "fling", id, from, to, ms? } (ถูกเหวี่ยงลอยโค้งไปตกที่ to — ไกลได้หลายช่อง · ลงพื้น = สั่น)
 //               — เปลี่ยนอ็อบเจกต์ = เล่นใหม่ · จบแล้วเรียก onAnimDone()
 //   glides      { [id]: { key, path, stepMs } } — เดินตามเส้นทางพร้อมกันได้หลายตัว (ช่วง Clock Up) · key ใหม่ = เล่นใหม่ · ไม่เรียก onAnimDone
 //   fx          [{ key, kind: "slash"|"burst"|"float", x, y, text?, color?, size? }] — เอฟเฟกต์ครั้งเดียว เล่นเมื่อเห็น key ใหม่
 //               | { key, kind: "beam", x, y (ช่องคนยิง), dir: "up"|"down"|"left"|"right", len, color } — ลำแสง Beam Magnum
-//                 เริ่มช่องติดคนยิงยาว len ช่อง (ตัดที่ขอบกระดาน) · ตัวที่ยืนในแนวสั่นตอนลำแสงถึง · tone: "blue" = ปืนโซระ
-//               | โซระ: "mythSlash" (ฟันมีด 2 ครั้ง — เป้าสั่น 2 จังหวะ) · "soraWheel" · "soraDash" · "soraBoom" (ดู boardDraw.js · dur = ระยะเล่นถ้าส่งมา)
+//                 เริ่มช่องติดคนยิงยาว len ช่อง (ตัดที่ขอบกระดาน) · ตัวที่ยืนในแนวสั่นตอนลำแสงถึง
+//               | "mythSlash" (ฟันไขว้ 2 ครั้ง — เป้าสั่น 2 จังหวะ · attackHitFx) · "soraBoom" (ระเบิดปลายทางพุ่ง) (ดู boardDraw.js · dur = ระยะเล่นถ้าส่งมา)
 //   cinema      { a: {x,y}, b: {x,y}, z } | null — กล้องฉากตี: ซูมเข้ากลางระหว่างสองช่อง (z เท่า) · กลับเป็น null = คืนกล้องเดิม
 //               ระหว่างนี้ไม่สนใจ focus/ซูม (จำค่าซูมล่าสุดไว้ใช้ตอนคืน)
 //   onTileClick(x, y) · onUnitClick(id) (ไม่ส่งมา = เรียก onTileClick ที่ช่องของตัวนั้นแทน) · onHoverTile(x|null, y|null)
@@ -47,7 +46,6 @@
 //   diego       { oil: [{x,y}], fire: [{x,y,left}], ash: [{x,y}], nets: [{x,y,color}] } | null — ชั้นพื้นของดิเอโก้ แบรนโด (diegoFx.js)
 //               units[].diego = { mounted, horseHp } — ซิลเวอร์ บูลเล็ตใต้หมาก · units[].dstat = { soaked, netted } — หยดน้ำมัน/ลวดรัดตัว
 //               fx diego* ย้ายหมากเองได้ (diegoPose — ถูกตาข่ายดึง · ควบกลอุบาย · กระเด็น)
-//   soraShells  [{ x, y, on, by, left }] | null — กระดองเต่าของโซระ Tutle Frame (soraFrameFx.js drawSoraShell · on = ครอบคนอยู่ วาดตามตำแหน่งที่วาดของคนนั้น)
 //   timeFreeze  { by } | null — หยุดเวลาอยู่ (state.timeFreeze): กระดานซีเปีย ยกเว้นหมากของ by + นาฬิกาเดินติ๊ก (diegoTimeLayer)
 //   celine      { flora: [{ x, y, left, made }], kings: [{ id, x, y, size }], hold: [{ x, y }], preview: { tiles, orient, ok } } | null
 //               — พุ่มดอกไม้ / ราชาดอกไม้ / กำแพงที่ค้างไว้ถึงจังหวะปะทะ / พรีวิวกำแพงตอนเลือกช่อง (celineFx.js) · fx celine* · celinePose ย้ายหมากตอนสลับตำแหน่ง
@@ -71,9 +69,7 @@ import { iceShakeOffset } from "./iceFx";
 import { shadowPose } from "./shadowFx";
 import { GYRO_RIDE_Z, gyroPose } from "./gyroFx";
 import { DIEGO_RIDE_Z, diegoPose } from "./diegoFx";
-import { VESPER_RIDE_Z } from "./oberonFx";
 import { dioPose } from "./dioFx";
-import { vergilPose, VG_AIR_Z } from "./vergilFx";
 import { GIO_TREE_Z, gioLifted, gioPose } from "./giornoFx";
 import { celinePose } from "./celineFx";
 import { stormShakeOffset, syncStorms } from "./sootStorm";
@@ -132,16 +128,6 @@ function animPose(a, t) {
     const sq = k < 0.15 ? 0.1 * Math.sin((k / 0.15) * Math.PI) : k > 0.85 ? 0.14 * Math.sin(((k - 0.85) / 0.15) * Math.PI) : -0.05 * Math.sin(air * Math.PI);
     return { x: A.x + (B.x - A.x) * m, y: A.y + (B.y - A.y) * m, ox: 0, oy: 0, hz: Math.sin(air * Math.PI) * HOP_Z(hop), sq, done: false };
   }
-  if (a.kind === "wheel") {
-    // วิ่งในกรงจักร: เด้งขึ้นลงถี่ขึ้นตามความเร็วล้อ (เร่งแบบเดียวกับ wheelFx) + เอนไปทางพุ่งนิดๆ · ลดการเคลื่อนไหว = ยืนนิ่ง
-    const T = a.ms > 0 ? a.ms : SORA_T.wheel, p = Math.min(1, t / T), at = a.at;
-    if (reducedMotion()) return { x: at.x, y: at.y, ox: 0, oy: 0, done: p >= 1 };
-    const tt = Math.min(t, T), ph = 0.012 * tt + 0.033 * tt * tt * tt / (3 * T * T), b = Math.abs(Math.sin(ph));
-    // lunge = เป้ายืนติดตัว (ไม่มีทางพุ่ง): ช่วงท้ายพุ่งเข้าหาเป้าครึ่งช่องไปพร้อมล้อ (ตรงกับ wheelAt ใน boardDraw.js)
-    const lunge = a.lunge ? 0.45 * Math.sin(Math.min(1, Math.max(0, (t - (T - 260)) / 260)) * Math.PI / 2) : 0;
-    const dl = Math.hypot(a.dir && a.dir.x, a.dir && a.dir.y) || 1, lean = 0.06 * p + lunge;
-    return { x: at.x, y: at.y, ox: a.dir ? (a.dir.x / dl) * lean : 0, oy: a.dir ? (a.dir.y / dl) * lean : 0, hz: b * 0.07, sq: 0.06 * (1 - b) - 0.02, done: p >= 1 };
-  }
   if (a.kind === "fling") {
     // ถูกเหวี่ยง: ลอยโค้ง (สูงตามระยะ) + ยืด/หดสลับเหมือนหมุนคว้าง · ลงพื้น = สั่น
     const { from, to } = a, D = Math.hypot(to.x - from.x, to.y - from.y), T = a.ms > 0 ? a.ms : 280 + D * 70;
@@ -172,7 +158,6 @@ function animPose(a, t) {
 }
 function animFinal(a) {
   if (a.kind === "move") return a.path[a.path.length - 1];
-  if (a.kind === "wheel") return a.at;
   if (a.kind === "fling") return a.to;
   if (a.kind === "lunge") return a.from;
   return a.collide ? a.from : a.to;
@@ -181,7 +166,6 @@ function validAnim(a) {
   if (!a || a.id == null) return false;
   if (a.kind === "move") return Array.isArray(a.path) && a.path.length > 0;
   if (a.kind === "push" || a.kind === "lunge" || a.kind === "fling") return !!(a.from && a.to);
-  if (a.kind === "wheel") return !!a.at;
   return false;
 }
 
@@ -638,7 +622,7 @@ export default function BoardCanvas(props) {
             if (hitU) st.hitT.set(hitU.id, now);
             if (!item.rgb) item.rgb = f.color ? rgbString(f.color) : "255,255,255";
           }
-          // ฟันมีดโซระ: เป้าสั่นตอนฟันแรก (ตอนนี้) + ฟันที่สอง (ดูด้านล่าง)
+          // ฟันไขว้ (mythSlash): เป้าสั่นตอนฟันแรก (ตอนนี้) + ฟันที่สอง (ดูด้านล่าง)
           if (f.kind === "mythSlash") {
             const hitU = units.find((u) => onBody(u, f.x, f.y) && u.alive !== false);
             if (hitU) { st.hitT.set(hitU.id, now); item.hitU = hitU.id; }
@@ -699,7 +683,6 @@ export default function BoardCanvas(props) {
         if (dip) { rx = dip.x; ry = dip.y; ox = 0; oy = 0; hz = dip.hz || 0; sq = 0; }
         const dgo = u.diego ? { ...u.diego, charge: !!(dp && dp.charge) } : null;
         if (dgo && (dgo.mounted || dgo.charge)) hz += DIEGO_RIDE_Z;
-        if (u.obv && u.obv.mounted) hz += VESPER_RIDE_Z; // โอเบรอน (วอร์ติเกิร์น): นั่งบน Vesper
         // ลอยบนต้นไม้ของโจรุโน่ (giornoFx.js gioUnitBack วาดต้นไม้ใต้หมาก)
         if (gioLifted(u)) hz += GIO_TREE_Z;
         // ฉากของเซลิน: คนที่ถูกสลับตำแหน่งลอยขึ้น บินโค้ง แล้วลงที่ใหม่ (celinePose)
@@ -708,10 +691,6 @@ export default function BoardCanvas(props) {
         // Return to Zero ของโจรุโน่: ผู้โจมตีถูกดึงถอยหลังจากจุดที่ยืนกลับช่องต้นตา
         const gio = sp || gp || dp || cpo || u.corpse ? null : gioPose(st.fxActive, u, now);
         if (gio) { rx = gio.x; ry = gio.y; ox = 0; oy = 0; hz = gio.hz; sq = 0; }
-        // เวอจิล: ลอยจากฟันขึ้น (ค้างกลางอากาศจนลง) · ฉากพุ่งฟัน/ฟันขึ้น/ตบลงพื้น ย้ายหมากเอง (vergilFx.js)
-        if (u.vg && u.vg.air && !u.corpse) hz += VG_AIR_Z + (reducedMotion() ? 0 : 0.06 * Math.sin(now / 300));
-        const vgp = sp || gp || dp || cpo || gio || u.corpse ? null : vergilPose(st.fxActive, { id: u.id, rx, ry }, now);
-        if (vgp) { rx = vgp.x; ry = vgp.y; ox = 0; oy = 0; hz = vgp.hz || 0; sq = 0; }
         const k = key(u.x, u.y), us = Math.max(1, u.size | 0);
         // ตัวใหญ่: ช่องไหนของตัวอยู่ในไฮไลต์ก็นับ
         const any = (set) => { if (us <= 1) return set.has(k); for (let dy = 0; dy < us; dy++) for (let dx = 0; dx < us; dx++) if (set.has(key(u.x + dx, u.y + dy))) return true; return false; };
@@ -727,7 +706,7 @@ export default function BoardCanvas(props) {
           ...(p.rts && us <= 1 ? { k: EOS_PIECE_K } : {}), // สนาม Eos: หมากใหญ่พอๆ กับโชโกโบะ (ผู้ใช้สั่ง 2026-11-09)
           id: u.id, rx, ry, ox, oy, hz, sq, inCar: !!u.inCar, color: normColor(u.color), img: u.img, name: u.name, // inCar = นั่งในรถ (สนาม Eos) — ไม่มีฐาน/เสา รูปอยู่ในรถ
           hp: u.hp, maxHp: u.maxHp, armor: u.armor, maxArmor: u.maxArmor,
-          isMe: !!u.isMe, ally: !!u.ally && !u.isMe, isActor: !!u.isActor, tag: u.masked ? null : u.tag, reticle, alpha, cloak: !!u.cloak && !lowQ, aura: u.aura || null, faizTrail: u.faizTrail || false, rider: u.rider || null, gyro: u.gyro || null, diego: dgo, obv: u.obv || null, standee: u.standee || null, standeeAnim: u.standeeAnim || null, dash: !!(u.standeeAnim && an && !an.invalid && !an.missing && !an.done && an.obj.id === u.id && an.obj.kind === "move" && an.obj.stepMs > 0 && an.obj.stepMs < STEP_MS), jbird: u.jbird || null, master: u.master || null, giorno: u.giorno || null, elem: u.elem || null, dio: u.dio || null, vg: u.vg || null, dstat: u.dstat || null, dino: u.dino || null, dvirus: u.dvirus || 0, possessed: !!u.possessed, naru: u.naru || null, ophy: u.ophy || null, lowQ,
+          isMe: !!u.isMe, ally: !!u.ally && !u.isMe, isActor: !!u.isActor, tag: u.masked ? null : u.tag, reticle, alpha, cloak: !!u.cloak && !lowQ, aura: u.aura || null, faizTrail: u.faizTrail || false, rider: u.rider || null, gyro: u.gyro || null, diego: dgo, standee: u.standee || null, standeeAnim: u.standeeAnim || null, dash: !!(u.standeeAnim && an && !an.invalid && !an.missing && !an.done && an.obj.id === u.id && an.obj.kind === "move" && an.obj.stepMs > 0 && an.obj.stepMs < STEP_MS), jbird: u.jbird || null, master: u.master || null, giorno: u.giorno || null, elem: u.elem || null, dio: u.dio || null,  dstat: u.dstat || null, dino: u.dino || null, dvirus: u.dvirus || 0, possessed: !!u.possessed, naru: u.naru || null, ophy: u.ophy || null, lowQ,
           masked: !!u.masked, corpse: !!u.corpse, // มืดบอด = ขาวล้วน · ร่างของตัวที่ล้ม (ระบบคู่)
           hitT: st.hitT.get(u.id) || 0,
           size: us, art: u.art || null, face: u.face || null,
@@ -771,7 +750,7 @@ export default function BoardCanvas(props) {
         info, view: dView, dpr, bake, ice: p.ice || null, turn: st.turn, night, lowQ, units: list, hl, warpGround: st.warpGround,
         shops: p.shops || null, hover: hov, fx: st.fxActive,
         hitT: st.hitT, storms, ferns: p.ferns || null, gyroBalls: p.gyroBalls || null, ophyGround: p.ophyGround || null, coinBags: p.coinBags || null,
-        diego: p.diego || null, timeFreeze: p.timeFreeze || null, elemFields: p.elemFields || null, soraShells: p.soraShells || null,
+        diego: p.diego || null, timeFreeze: p.timeFreeze || null, elemFields: p.elemFields || null,
         celine: p.celine || null, naruSight: p.naruSight || null, law: p.law || null, fodlan: p.fodlan || null,
       }, now);
       st.boxes = frame(g);

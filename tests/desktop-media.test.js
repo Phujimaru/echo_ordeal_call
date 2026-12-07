@@ -41,7 +41,7 @@ async function fakeR2(root, { throttleFirst = 0 } = {}) {
 
 const FILES = {
   '/characters/muimi/สกิลรอง/Card Art.webp': Buffer.from('muimi-card'),
-  '/characters/oberon(summer)/oberon_body.jpg': crypto.randomBytes(200_000),
+  '/characters/ophy/ophy_body.jpg': crypto.randomBytes(200_000),
   '/image/background.webp': Buffer.from('bg'),
 };
 
@@ -50,9 +50,9 @@ test('buildManifest lists media dirs with size + sha256 and skips notes', async 
   writeFiles(pub, { ...FILES, '/characters/muimi/README.txt': 'notes', '/other/x.png': 'not media' });
   const manifest = await buildManifest(pub, DIRS);
   assert.deepEqual(Object.keys(manifest.files).sort(), Object.keys(FILES).sort());
-  const big = manifest.files['/characters/oberon(summer)/oberon_body.jpg'];
+  const big = manifest.files['/characters/ophy/ophy_body.jpg'];
   assert.equal(big.size, 200_000);
-  assert.equal(big.sha256, sha(FILES['/characters/oberon(summer)/oberon_body.jpg']));
+  assert.equal(big.sha256, sha(FILES['/characters/ophy/ophy_body.jpg']));
 });
 
 test('sync downloads everything once, then only what changed, and drops removed files', { timeout: 15000 }, async () => {
@@ -78,14 +78,14 @@ test('sync downloads everything once, then only what changed, and drops removed 
 
     // อัปเดต: เปลี่ยน 1 ไฟล์ + ลบ 1 ไฟล์
     writeFiles(remote, { '/image/background.webp': 'bg-v2' });
-    fs.rmSync(path.join(remote, 'characters', 'oberon(summer)', 'oberon_body.jpg'));
+    fs.rmSync(path.join(remote, 'characters', 'ophy', 'ophy_body.jpg'));
     fs.writeFileSync(manifestFile, JSON.stringify(await buildManifest(remote, DIRS)));
     const cache3 = new MediaCache({ cacheDir, remoteBase: r2.base, dirs: DIRS });
     const update = await cache3.sync(manifestFile);
     assert.equal(update.totalFiles, 1);
     assert.equal(fs.readFileSync(cache3.localFile('/image/background.webp'), 'utf8'), 'bg-v2');
-    assert.equal(cache3.localFile('/characters/oberon(summer)/oberon_body.jpg'), null);
-    assert.equal(fs.existsSync(path.join(cacheDir, 'characters', 'oberon(summer)', 'oberon_body.jpg')), false);
+    assert.equal(cache3.localFile('/characters/ophy/ophy_body.jpg'), null);
+    assert.equal(fs.existsSync(path.join(cacheDir, 'characters', 'ophy', 'ophy_body.jpg')), false);
   } finally {
     await r2.close();
   }

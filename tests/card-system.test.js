@@ -144,20 +144,6 @@ test('สกิลที่ทำความเสียหาย: ทิ้ง
   assert.ok(B.alive);
 });
 
-test('เวอจิล: เป้าทุกตัวรับความเสียหายครบเพดานเทิร์นนี้แล้ว = สกิลไม่กินการ์ด (ผู้ใช้ยืนยัน 2026-12-03)', () => {
-  const { V, B } = setup([['V', 'vergil', 3, 7], ['B', 'dummy', 4, 7]]);
-  const CAP = require('../characters/vergil').CAP;
-  assert.equal(deck.isStrikeSkill(V, 'basic', {}, ['B']), true);
-  V.vergil = V.vergil || {};
-  V.vergil.dealtRound = match.roundNumber;
-  V.vergil.dealt = { B: CAP };
-  assert.equal(deck.isStrikeSkill(V, 'basic', {}, ['B']), false, 'ครบเพดาน = ไม่กินการ์ด');
-  V.vergil.dealt = { B: CAP - 1 };
-  assert.equal(deck.isStrikeSkill(V, 'basic', {}, ['B']), true);
-  assert.equal(deck.isStrikeSkill(V, 'basic', {}, []), true, 'ยังไม่รู้เป้า = ถือว่าทำความเสียหาย');
-  assert.ok(B);
-});
-
 test('ชุดฟ้า: ต้านสถานะ 2 เทิร์น · 3 ใบลงกองทิ้ง · ชุดเขียว: ฟื้นเลือด 1', () => {
   const { A } = setup();
   A.hp = 3;

@@ -12,7 +12,7 @@ const N = Math.max(1, Math.min(6, Number(process.argv[2]) || 3));
 const URL = process.argv[3] || "http://localhost:3000";
 const MODE = ["ffa", "duo", "trio"].includes(process.argv[4]) ? process.argv[4] : "ffa";
 const WORLD = ["fodlan", "nautilus"].includes(process.argv[5]) ? process.argv[5] : "earth";
-const CHARS = ["oberon_summer", "muimi", "sora_otosumi"];
+const CHARS = ["muimi", "ice_spike", "ophy"];
 const COLORS = ["#C0392B", "#2E9E4B", "#E5B33B", "#9B4F96", "#E86A2B", "#1C3F6E"];
 const TEAMS = ["A", "B", "C"];
 const chance = (pct) => Math.random() * 100 < pct;

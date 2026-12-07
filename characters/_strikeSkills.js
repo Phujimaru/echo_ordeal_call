@@ -6,41 +6,11 @@
 
 // ร่าง/โหมดที่เปลี่ยนผลของช่องสกิล — require ฝั่ง server แบบ lazy (กัน require วน)
 
-function vergilCanHurt(p, targets) {
-  const s = p.vergil;
-  const round = require("../server/match").roundNumber;
-  // ทิ้งการ์ดไม่เกิน 2 ใบต่อเทิร์น (ผู้ใช้ 2026-12-04: ฟันทุกครั้งกินการ์ด → คอมโบไม่ได้) · ครบแล้ว = ฟันต่อไม่ทิ้งการ์ด
-  if (s && s.cardRound === round && (s.cardsUsed || 0) >= require("./vergil").CARD_MAX) return false;
-  const ids = Array.isArray(targets) ? targets.filter((id) => id !== p.id) : [];
-  if (!ids.length) return true; // ยังไม่รู้เป้า (พุ่งตามทิศ / ปุ่มบน HUD) = ถือว่าทำความเสียหายได้
-  if (!s || s.dealtRound !== round || !s.dealt) return true;
-  const cap = require("./vergil").CAP;
-  return ids.some((id) => (s.dealt[id] || 0) < cap);
-}
-
 module.exports = {
   muimi: {
     basic: false, // เสบียงฉุกเฉิน — ฟื้นฟู
     secondary: true, // หายไปซะ — พุ่งผ่านศัตรู = ตี (พุ่งตามทิศ ยังไม่รู้เป้า = ถือว่าทำความเสียหายได้)
     ultimate: true, // คลื่นดาบสะบั้น 5×3
-  },
-  oberon_summer: {
-    basic: false, // ม่านแห่งราตรี — บัฟ + ฟื้นฟู
-    secondary: false, // นกจาบยามเช้า — ฟื้นฟู (เสียเลือดต้นเทิร์นหน้าเป็นราคาของเป้า)
-    ultimate: false, // จุดจบของความฝัน — บัฟแล้วสตั้น
-  },
-  oberon_vortigern: {
-    basic: false, // ทำลายไอเทม — ฟื้นตัวเอง
-    secondary: false, // เคียวยมทูต — เสริมตีปกติ
-    ultimate: (p) => { // สนามของตัวเองเปิดอยู่ = Lie Like Vortigern (ศัตรูทั้งสนามเสียหาย) · ยังไม่เปิด = เปิดสนาม
-      const F = require("../server/oberonField");
-      return F.active() && F.casterId() === p.id;
-    },
-  },
-  sora_otosumi: {
-    basic: false, // แปลงร่าง / เปลี่ยน Frame
-    secondary: false, // สลับอาวุธ My-Th Edge
-    ultimate: (p) => !(p.sora && p.sora.myth && p.sora.frame === "tutle"), // Mouse/Fire/Eagle/Orca = พุ่งชน · Tutle = โยนกระดองครอบ (ตีปกติทีหลัง)
   },
   ice_spike: {
     basic: false, // ธารน้ำแข็ง
@@ -149,12 +119,6 @@ module.exports = {
     basic: false, // ขอสักหมัดเถอะ — ตั้งท่าสวนกลับ
     secondary: false, // Nanomachines — บัฟ
     ultimate: true, // ไปคุยกับรากมะม่วง
-  },
-  // เวอจิล: ศัตรู 1 คนเสียจากเวอจิลได้ไม่เกิน 3 ต่อเทิร์น (characters/vergil.js CAP) — เป้าทุกตัวครบเพดานแล้ว = ทำความเสียหายไม่ได้ = ไม่กินการ์ด (ผู้ใช้ยืนยัน 2026-12-03)
-  vergil: {
-    basic: (p, opts, targets) => vergilCanHurt(p, targets), // ฟันโหมกระหน่ำ
-    secondary: (p, opts, targets) => vergilCanHurt(p, targets), // ฟันขึ้น
-    ultimate: (p, opts, targets) => vergilCanHurt(p, targets), // Doppelganger — พุ่งแล้วฟันโหมกระหน่ำ
   },
   joshua_rosfield: {
     basic: (p) => !(p.joshua && p.joshua.form === "bird"), // เพื่อปกป้องทุกคน (กรวย) · ร่างคืนชีพนกเพลิง (form bird) = เพลิงแห่งชีวิต (ฟื้นฟู)

@@ -1,5 +1,5 @@
 // ตัดผลสกิล (server/sever.js — ระบบกลาง) — ฮุค severables ชุด A:
-//  muimi · oberon_summer · sora_otosumi · ice_spike · kate/emiliko
+//  muimi · ice_spike · kate/emiliko
 //  เปิดผล → sever.latest คืนอันล่าสุด → sever.cut ปิดผล + สกิลนั้นอยู่ในสภาพหลังหมดเวลาตามปกติ · ไม่มีผล = null
 process.env.JOURNEY_START_SECONDS = '0';
 const test = require('node:test');
@@ -56,7 +56,7 @@ test.afterEach(() => {
 test('ทุกโมดูลชุด A: ฮุคถูกเรียกกับตัวละครอื่น = ไม่มีอะไรให้ตัด', () => {
   const P = setup([['A', 'muimi', 1, 5], ['B', 'dummy', 8, 5]]);
   P.A.statuses.muimiTower = 2;
-  for (const id of ['muimi', 'oberon_summer', 'sora_otosumi', 'ice_spike', 'kate', 'emiliko']) {
+  for (const id of ['muimi', 'ice_spike', 'kate', 'emiliko']) {
     assert.equal(typeof CHAR_HOOKS[id].severables, 'function', id);
     assert.deepEqual(CHAR_HOOKS[id].severables(engine, P.B), [], `${id} กับ dummy`);
   }
@@ -75,43 +75,6 @@ test('มุยมิ: ตัดดาบสะบั้นที่แท้จ
   assert.equal(hook.canUseSkill(engine, M, 'ultimate'), false);
   assert.ok(M.statuses.resist > 0, 'ต้านสถานะเป็นบัฟกลาง ไม่ถูกตัดพร้อมกัน');
   assert.equal(engine.sever.cut(engine, M), null, 'ไม่เหลืออะไรให้ตัด');
-});
-
-test('โอเบรอน: ม่าน/ความฝันที่ใส่ตัวเองตัดได้ · ความฝันที่ถูกตัด = ไม่สตั้น · ใส่คนอื่น = ไม่ใช่ผลของเป้า', () => {
-  const P = setup([['O', 'oberon_summer', 1, 5], ['B', 'dummy', 3, 5]]);
-  const O = P.O, hook = CHAR_HOOKS.oberon_summer;
-  assert.equal(engine.sever.latest(engine, O), null);
-  cast(O, 'basic', ['O', 'B']);
-  assert.equal(hook.atkBonus(O), hook.VEIL_ATK);
-  assert.equal(latestKey(O), 'obsVeil');
-  assert.equal(engine.sever.latest(engine, P.B), null, 'dummy ได้ม่านจากโอเบรอน ไม่ใช่ผลสกิลของตัวเอง');
-  cast(O, 'ultimate', ['O']);
-  assert.equal(latestKey(O), 'obsDream', 'ความฝันได้มาทีหลัง');
-  const ready = O.obsUltReady;
-  assert.equal(engine.sever.cut(engine, O).label, 'จุดจบของความฝัน');
-  assert.ok(!O.statuses.obsDream);
-  assert.equal(O.obsUltReady, ready, 'คูลดาวน์เดินต่อตามปกติ');
-  hook.onEndTurn(engine);
-  assert.ok(!O.statuses.stun, 'ความฝันถูกตัดก่อนจบ = สตั้นไม่ลง');
-  assert.equal(latestKey(O), 'obsVeil');
-  engine.sever.cut(engine, O);
-  assert.ok(!O.statuses.obsVeil);
-  assert.equal(hook.atkBonus(O), 0);
-  assert.equal(P.B.statuses.obsVeil > 0, true, 'ม่านของ dummy ยังอยู่');
-  assert.equal(engine.sever.latest(engine, O), null);
-});
-
-test('โซระ: ร่าง My-Th ตัด → กลับร่างโซระ เทิร์นนี้แปลงร่างอีกไม่ได้', () => {
-  const P = setup([['S', 'sora_otosumi', 1, 5], ['B', 'dummy', 8, 5]]);
-  const S = P.S, hook = CHAR_HOOKS.sora_otosumi;
-  assert.equal(engine.sever.latest(engine, S), null, 'ร่างโซระ = ไม่มีผล');
-  cast(S, 'basic');
-  assert.equal(S.sora.myth, true);
-  assert.equal(latestKey(S), 'soraMyth');
-  engine.sever.cut(engine, S);
-  assert.equal(S.sora.myth, false);
-  assert.equal(hook.canUseSkill(engine, S, 'basic'), false, 'แปลงร่างเทิร์นละ 1 ครั้ง');
-  assert.equal(engine.sever.latest(engine, S), null);
 });
 
 test('Ice Spike: Ice Surge ตัด → หมดทันที คูลดาวน์เดินต่อ (ฟื้นพลังไม่ถูกตัดพร้อมกัน)', () => {

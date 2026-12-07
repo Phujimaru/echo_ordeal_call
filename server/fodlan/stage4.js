@@ -145,12 +145,9 @@ function spread(map, B, sources) {
   }
   return new Set(best.keys());
 }
-// แหล่งไฟของตัวละคร: โซระร่าง Fire Frame (ตัว) · กองไฟของดิเอโก้ (ช่อง)
+// แหล่งไฟของตัวละคร: กองไฟของดิเอโก้ (ช่อง)
 function charFires(ctx) {
   const out = [];
-  for (const p of ctx.alive()) {
-    if (p.characterId === "sora_otosumi" && p.sora && p.sora.myth && p.sora.fire) out.push({ x: p.pos.x, y: p.pos.y, r: CHAR_FIRE_RANGE });
-  }
   const L = ctx.match.board && ctx.match.board.diego;
   if (L && L.fire) for (const k of Object.keys(L.fire)) { const [x, y] = parse(k); out.push({ x, y, r: CHAR_FIRE_RANGE }); }
   return out;

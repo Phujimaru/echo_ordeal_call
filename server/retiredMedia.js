@@ -10,6 +10,8 @@ const characters = [
   "sliver_bullet", "raido_hikaru", "yuna", "emiya_shirou", "emiya_kiritsugu", "magna", "kusakabe_shinra",
   "yugi_muto", "yuki_makoto", "funny_valentine", "gray", "ryougi", "daisuke", "yaguruma", "kagami", "tsurugi",
   "kenzo_suga", "arjuna", "gilgamesh_fake", "kurenai_otoya", "old_truck", "kira", "aizen_makoto",
+  // 2026-12-07 — โซระ โอโตสุมิ · โอเบรอน (ฤดูร้อน + วอร์ติเกิร์น · oberon = ภาพสกิลชุดเก่าของโอเบรอน) · เวอจิล
+  "sora_otosumi", "oberon", "oberon(summer)", "oberon_vortigern", "vergil",
   // ถอดไปก่อนหน้านี้ — ไม่มีโค้ดอ้างถึงแล้ว
   "Mark42", "ohger", "gira_ohger", "himeno_ohger", "kaguragi_ohger", "rita_ohger", "yanma_ohger", "noctis", "takuto",
 ];

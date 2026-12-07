@@ -4,12 +4,12 @@ import { useEffect } from "react";
 import VictoryScreen from "./VictoryScreen";
 
 const MUIMI = { id: "muimi", name: "มุยมิ", img: "/characters/muimi/muimi.webp" };
-const OBERON = { id: "oberon_summer", name: "โอเบรอน ฤดูร้อน", img: "/characters/oberon(summer)/oberon_summer.webp" };
+const OPHY = { id: "ophy", name: "Ophy", img: "/characters/ophy/ophy.webp" };
 const COLS = ["#9B4F96", "#9B2D3A", "#3B82C4", "#E5B33B", "#C0392B", "#2E9E4B", "#E86A2B"];
 const NAMES = ["Phujimaru", "ฟ้าใส", "Kaito", "มะปราง", "Rin", "ต้นกล้า", "Nova"];
 
 function mk(i, alive, teamId = null) {
-  const ch = i % 2 ? OBERON : MUIMI;
+  const ch = i % 2 ? OPHY : MUIMI;
   return { id: `p${i}`, name: NAMES[i % 7], position: i + 1, color: COLS[i % 7], alive, teamId, img: ch.img, character: ch };
 }
 

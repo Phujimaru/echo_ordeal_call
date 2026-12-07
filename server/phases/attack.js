@@ -91,8 +91,6 @@ function computeAttackBase(engine, attacker, target) {
   // การเดินทาง: ป่าไม้ต้องสาป กลางวัน (ตีโดนแรงขึ้น +1) / จุดสิ้นสุดของโลก กลางคืน (ทุกคน +1) — ผลสนาม ungated
   const journeyAtkFx = Journey.attackBonus(engine);
   const journeyAtk = journeyAtkFx ? journeyAtkFx.amount : 0;
-  // โอเบรอน (ฤดูร้อน): บัฟพลังโจมตีที่แจกให้คนอื่น — ungated ใครติดสถานะก็ได้
-  const giftAtk = CHAR_HOOKS.oberon_summer.atkBonus(attacker);
   // ช่องพิเศษ (GRID_PLAN §3.1): ยืนบนแท่นพลัง พลังโจมตี +1 — ungated ใครยืนก็ได้
   //  ตัวใหญ่ (Echo ขยายร่าง) ไม่ได้โบนัสจากช่องที่ยืน
   const terrainAtk = attacker.pos && action.sizeOf(attacker) <= 1 ? Board.terrainAtk(action.boardMap(), attacker.pos.x, attacker.pos.y) : 0;
@@ -106,7 +104,7 @@ function computeAttackBase(engine, attacker, target) {
   const auraAtk = auraAtkFx.reduce((n, r) => n + r.amount, 0);
   // Fodlan: ผลของด่าน (ถือศิลาตรา +1 — server/fodlan/stage5.js atkBonus) — ungated
   const fodlanAtk = require("../fodlan").atkBonus(attacker, target);
-  const base = baseHook + hookBonus + journeyAtk + giftAtk + terrainAtk + auraAtk + fodlanAtk + (empowerAtk ? 1 : 0) + cardAtkBonus;
+  const base = baseHook + hookBonus + journeyAtk + terrainAtk + auraAtk + fodlanAtk + (empowerAtk ? 1 : 0) + cardAtkBonus;
   return {
     base,
     empowerAtk, cardAtkBonus, journeyAtkFx, terrainAtk, auraAtkFx, fodlanAtk,
@@ -379,7 +377,6 @@ function strikeBody(attacker, target, counter) {
   if (journeyAtkFx) atkFx(journeyAtkFx.name, null);
   if (terrainAtk > 0) atkFx(`แท่นพลัง +${terrainAtk}`, null);
   for (const r of auraAtkFx || []) atkFx(r.name, r.img || null);
-  for (const name of CHAR_HOOKS.oberon_summer.atkFx(attacker)) atkFx(name, CHAR_HOOKS.oberon_summer.IMG.base);
   // ป้ายโบนัสเฉพาะตัวของผู้ตี (ฮุค attackFxNames — โซระ: มีด +1)
   {
     const hook = CHAR_HOOKS[attacker.characterId];

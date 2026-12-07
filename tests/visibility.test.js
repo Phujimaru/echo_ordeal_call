@@ -125,8 +125,8 @@ test('พุ่มหญ้า: สกิลโจมตีแบบพื้น
   engine.useSkill('M', 'ultimate', [], { dir: 'down' });
   assert.ok(P.B.hp + P.B.armor < engine.maxHpOf(P.B) + engine.maxArmorOf(P.B), 'โดนคลื่นดาบ');
   assert.equal(view('C', 'B').pos, null, 'พุ่มหญ้าไม่โผล่เพราะโดนตี');
-  // โอเบรอน (6,3) ม่านแห่งราตรี รอบตัว 4: B ในพุ่มมองไม่เห็น = ไม่ได้บัฟ
-  P = setup([['O', 'oberon_summer', 6, 3], ['B', 'dummy', 6, 4], ['C', 'dummy', 8, 3]]);
+  // บัฟพื้นที่รอบตัว 4 จาก (6,3): B ในพุ่มมองไม่เห็น = ไม่ได้บัฟ
+  P = setup([['O', 'muimi', 6, 3], ['B', 'dummy', 6, 4], ['C', 'dummy', 8, 3]]);
   engine.setActor('O');
   assert.deepEqual(action.resolveArea(P.O, { kind: 'aoe', range: 4, self: true }, [], null), ['O', 'C']);
   assert.equal(action.resolveArea(P.O, { kind: 'target', range: 4 }, ['B'], null), null, 'เล็งคนที่มองไม่เห็นไม่ได้');

@@ -91,15 +91,15 @@ test('คืนร่าง: ตัดผลค้าง · กลับ Echo ·
   const P = setup([['E', 'echo', 1, 5], ['B', 'muimi', 8, 5]]);
   const E = P.E;
   actAs(E);
-  engine.useSkill('E', 'basic', [], { form: 'sora_otosumi' });
-  assert.equal(E.characterId, 'sora_otosumi');
-  // แปลงร่าง My-Th (ผลค้าง) แล้วคืนร่าง = ร่างถูกตัด
+  engine.useSkill('E', 'basic', [], { form: 'kensaki_kazuma' });
+  assert.equal(E.characterId, 'kensaki_kazuma');
+  // แปลงร่าง Blade (ผลค้าง) แล้วคืนร่าง = ร่างถูกตัด
   engine.useSkill('E', 'basic', [], {});
-  assert.equal(E.sora.myth, true, 'แปลงร่าง My-Th ได้ตามสกิลของโซระ');
+  assert.equal(E.kazuma.blade, true, 'แปลงร่าง Blade ได้ตามสกิลของคาซุมะ');
   assert.ok(CHAR_HOOKS.echo.queenAction(engine, E, 'echo:diary'));
   assert.equal(E.characterId, 'echo');
   assert.equal(E.echoQ.mimic, null);
-  assert.equal(E.sora.myth, false, 'ร่าง My-Th ถูกตัดตอนคืนร่าง');
+  assert.equal(E.kazuma.blade, false, 'ร่าง Blade ถูกตัดตอนคืนร่าง');
   const cd = pub(E).skillLocks.basic.cd;
   assert.equal(cd, echo.REVERT_CD);
   engine.useSkill('E', 'basic', [], { form: 'muimi' });
@@ -144,12 +144,12 @@ test('ตัดผลสกิล (เรียวกิ): ตัดผลขอ
   const P = setup([['E', 'echo', 1, 5], ['B', 'muimi', 8, 5]]);
   const E = P.E;
   actAs(E);
-  engine.useSkill('E', 'basic', [], { form: 'sora_otosumi' });
+  engine.useSkill('E', 'basic', [], { form: 'kensaki_kazuma' });
   engine.useSkill('E', 'basic', [], {});
-  assert.equal(E.sora.myth, true);
+  assert.equal(E.kazuma.blade, true);
   const r1 = engine.sever.cut(engine, E);
-  assert.equal(r1.key, 'soraMyth');
-  assert.equal(E.characterId, 'sora_otosumi', 'ยังสวมร่างอยู่');
+  assert.equal(r1.key, 'blade');
+  assert.equal(E.characterId, 'kensaki_kazuma', 'ยังสวมร่างอยู่');
   const r2 = engine.sever.cut(engine, E);
   assert.equal(r2.key, 'echoDiary');
   assert.equal(E.characterId, 'echo');
@@ -161,14 +161,12 @@ test('ตัดผลสกิล (เรียวกิ): ตัดผลขอ
 const attackPhase = require('../../server/phases/attack.js');
 const combat = require('../../server/combat.js');
 
-test('ติดตัวติดมา: โซระ ร่าง My-Th คริติคอล 20% · ทราฟาก้า ลอว์ พลังโจมตี 0', () => {
+test('ติดตัวติดมา: คาซุมะ ช่างหัวมันสิ คริติคอล 50% · ทราฟาก้า ลอว์ พลังโจมตี 0', () => {
   const P = setup([['E', 'echo', 1, 5], ['B', 'muimi', 2, 5]]);
   const E = P.E;
   actAs(E);
-  engine.useSkill('E', 'basic', [], { form: 'sora_otosumi' });
-  engine.useSkill('E', 'basic', [], {}); // แปลงร่าง My-Th
-  assert.equal(E.sora.myth, true);
-  assert.ok(attackPhase.estimateCritOf(E, P.B) >= 20, 'คริ 20% ของร่าง My-Th');
+  engine.useSkill('E', 'basic', [], { form: 'kensaki_kazuma' });
+  assert.ok(attackPhase.estimateCritOf(E, P.B) >= 50, 'คริ 50% ของคาซุมะ');
   echo.revert(engine, E);
   E.echoQ.readyAt = 0; E.skillUsedRound = false;
   engine.useSkill('E', 'basic', [], { form: 'trafalgar_law' });
@@ -195,15 +193,11 @@ test('สวมร่างไม่ได้ของฟรี: เฟิร์
   assert.equal(E.skillPoints, 1, 'Energy เต็มของเฟิร์นไม่ติดมา');
 });
 
-test('สวมร่างไม่ล้างผลจากคนอื่น: นกจาบ/ความฝันของโอเบรอน · TIME ของคาซุมะ · สถานะ', () => {
+test('สวมร่างไม่ล้างผลจากคนอื่น: TIME ของคาซุมะ · สถานะ', () => {
   const P = setup([['E', 'echo', 1, 5], ['B', 'muimi', 8, 5]]);
   const E = P.E;
   actAs(E);
-  E.obsLarkStack = 2; E.obsDreamQueue = [5]; E.kazumaTimeCut = 10; E.statuses.poison = 2;
-  engine.useSkill('E', 'basic', [], { form: 'oberon_summer' });
-  assert.equal(E.obsLarkStack, 2);
-  assert.deepEqual(E.obsDreamQueue, [5]);
-  echo.revert(engine, E); E.echoQ.readyAt = 0; E.skillUsedRound = false;
+  E.kazumaTimeCut = 10; E.statuses.poison = 2;
   engine.useSkill('E', 'basic', [], { form: 'kensaki_kazuma' });
   assert.equal(E.kazumaTimeCut, 10);
   assert.equal(E.statuses.poison, 2);
@@ -232,7 +226,7 @@ test('คลิปสกิลจากร่างที่สวม = Recollec
   const P = setup([['E', 'echo', 1, 5], ['B', 'muimi', 8, 5]]);
   const E = P.E;
   actAs(E);
-  engine.useSkill('E', 'basic', [], { form: 'sora_otosumi' });
+  engine.useSkill('E', 'basic', [], { form: 'fern' });
   match.cutsceneQueue = [];
   cutscene.queueCutscene(E, key);
   cutscene.queueCutscene(P.B, key);

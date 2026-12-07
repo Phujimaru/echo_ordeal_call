@@ -14,7 +14,6 @@
 // ============================================================
 import { LW, OX, P, PS, depthOf, gPoly, glow, rng, sceneSize, unprojectScene, viewAxes } from "./boardGeo";
 import { cactusShape, deadTreeShape, drawTree, pineShape, prism, SNOW_PINE, windmillSails } from "./boardProps";
-import { OBERON_THEMES } from "./oberonTheme";
 import { fodlanThemes } from "./fodlan/index";
 import { ambient3, ambient5, ambient6, ambient7, butterflies, deco1, deco2, deco3, deco4, deco5, deco6, deco7 } from "./regionDeco";
 
@@ -1031,8 +1030,6 @@ for (const a of Object.keys(THEMES)) THEMES[a].pal = PAL[a];
 for (const [area, th] of Object.entries(fodlanThemes())) { if (th.pal) THEMES[area] = th; }
 
 // ธีมของภูมิภาค (ไม่รู้จัก = ภูมิภาค I)
-// สนธยายามค่ำคืน — สนามกลืนกิน 10×10 ของโอเบรอน (วอร์ติเกิร์น) (area 90 · oberonTheme.js)
-Object.assign(THEMES, OBERON_THEMES);
 export function themeOf(area) { return THEMES[area] || THEMES[1]; }
 // ช่วงพื้นโลกที่มองเห็น (หน่วยช่อง) — ใช้กระจายลายพื้น
 export function worldRange(view) {

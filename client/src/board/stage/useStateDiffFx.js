@@ -8,7 +8,7 @@
 import { useEffect } from "react";
 import * as Rules from "../boardRules";
 import { playSfx } from "../../audio";
-import { BEAM_T, dashDur, SORA_T, STYLE_HIT } from "../boardDraw";
+import { BEAM_T, SORA_T, STYLE_HIT } from "../boardDraw";
 import { iceSpikeLv } from "../iceFx";
 import { FERN_SFX_LEAD } from "../fernFx";
 import { GIO_MS as STYLE_MS_GIO } from "../giornoFx";
@@ -96,31 +96,8 @@ export default function useStateDiffFx(ctx) {
           anims.push({ kind: "move", id, path: pts, stepMs: ROLAND_FX.dashStep, seq: ++fxSeq.current });
         }
         look(end);
-      } else if (s0 && d.wheel) {
-        // เฟสวิ่ง: กรงจักรหนูที่ช่องเริ่ม (WHEEL_MS) → พุ่งตามเส้นทาง (DASH_STEP_MS ต่อช่อง) → ค้างที่ปลายทางจน server ย้ายตัวจริง
-        // ทิศจาก server (ทิศที่เลือก) — เป้ายืนติดตัว = เส้นทางยาว 0 ช่อง ใช้เส้นทางเดาทิศไม่ได้
-        const dir = d.dir && Number.isFinite(d.dir.x) && Number.isFinite(d.dir.y) ? { x: d.dir.x, y: d.dir.y } : { x: end.x - s0.x, y: end.y - s0.y };
-        dashSkip.current[id] = end;
-        dashHold.current = { seq: d.seq, id, from: s0, done: false };
-        anims.push({ kind: "wheel", id, at: s0, ms: SORA_T.wheel, dir, lunge: pts.length <= 1, seq: ++fxSeq.current });
-        if (pts.length > 1) anims.push({ kind: "move", id, path: pts, stepMs: SORA_T.step, holdEnd: end, dashSeq: d.seq, seq: ++fxSeq.current });
-        pushFx([
-          { kind: "soraWheel", x: s0.x, y: s0.y, size, dir, spin: SORA_T.wheel, path: pts, step: SORA_T.step, dur: SORA_T.wheel + Math.max(0, pts.length - 1) * SORA_T.step + 160, fire: !!d.fire, frame: d.frame || null },
-          ...(pts.length > 1 ? [{ kind: "soraDash", path: pts, step: SORA_T.step, delay: SORA_T.wheel, size, dur: SORA_T.wheel + dashDur(pts, SORA_T.step), fire: !!d.fire, frame: d.frame || null }] : []),
-        ]);
-        if (dir.x || dir.y) setFaces((f) => ({ ...f, [id]: { x: Math.sign(dir.x), y: Math.sign(dir.y) } }));
-        look(s0);
-        // เสียงชาร์จ/พุ่งตามร่าง: Eagle = ลมหมุน + เหยี่ยวร้อง · Orca = น้ำวน + สาดน้ำ · อื่นๆ = หนูร้อง + ปั่นจักร
-        const sfx = d.frame === "eagle" ? ["sora_eagle_wind", "sora_eagle_dash"] : d.frame === "orca" ? ["sora_orca_spin", "sora_orca_dash"] : null;
-        if (sfx) playSfx(sfx[0]);
-        else { playSfx("sora_squeak"); playSfx("sora_wheel"); } // ยาวเท่าช่วงปั่นจักร (SORA_T.wheel)
-        later(SORA_T.wheel, () => { look(end); playSfx(sfx ? sfx[1] : "sora_dash"); if (!lowQ) setShake((n) => n + 1); });
-      } else if (s0 && d.quiet) {
-        // จบท่าโดยไม่มีระเบิด (Eagle/Orca หยุดหน้าเป้า · เป้าหายระหว่างคลิป · วาร์ปไปกระดอง): ปล่อยตัวที่ค้างไว้ · วาร์ป = ข้ามแอนิเมชันเลื่อน
-        dashSkip.current[id] = end;
-        if (d.style !== "soraWarp" && pts.length > 1) anims.push({ kind: "move", id, path: pts, stepMs: SORA_T.step, seq: ++fxSeq.current });
       } else if (s0) {
-        // เฟสชน (หลังวิดีโอ): โซระเข้าช่องเป้า · เป้าถูกเหวี่ยงไปช่องเริ่ม (swap) · ระเบิดฟ้าที่ช่องเป้า
+        // พุ่งทั่วไป (engine.setDash ไม่มี style): ตัวพุ่งเข้าช่องปลายทาง · เป้าถูกเหวี่ยง (swap) · ระเบิดที่ช่องเป้า
         const moveMs = pts.length > 1 ? (pts.length - 1) * SORA_T.step : 0;
         dashSkip.current[id] = end;
         if (pts.length > 1) anims.push({ kind: "move", id, path: pts, stepMs: SORA_T.step, seq: ++fxSeq.current });
@@ -150,7 +127,6 @@ export default function useStateDiffFx(ctx) {
             ...(dead ? [{ kind: "float", x: boom.x, y: boom.y - 0.6, text: "ตกรอบ", color: "#ff8f8f", size: 24, z: lowQ ? 2.4 : 1.5 }] : []),
           ]);
           if (!lowQ) setShake((n) => n + 1);
-          if (d.fire) playSfx("sora_fire"); // Fire Frame: ไฟลุกตอนระเบิด
           if (dead) deathBoom(dead, dead.pos);
         });
       }

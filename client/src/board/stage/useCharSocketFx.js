@@ -14,14 +14,12 @@ import { shadowEventFx } from "../shadowFx";
 import { gyroEventFx } from "../gyroFx";
 import { diegoEventFx } from "../diegoFx";
 import { dioEventFx } from "../dioFx";
-import { vergilEventFx } from "../vergilFx";
 import { CLOCK_FX_DUR } from "../clockFx";
 import { SHIP_FX_DUR, shipFxSound } from "../shipFx";
 import { MIDORIYA_T, smashDur } from "../midoriyaFx";
 import { HELL_T, JOSHUA_FX_DUR, JOSHUA_T } from "../joshuaFx";
 import { ophyEventFx } from "../ophyFx";
 import { chaikaEventFx } from "../chaikaFx";
-import { SORA_FRAME_T, shellThrowDur } from "../soraFrameFx";
 import { MASTER_T, masterPose } from "../masterFx";
 import { DINO_T } from "../dinoFx";
 import { P as projectTile, LW, LH } from "../boardGeo";
@@ -113,12 +111,6 @@ export default function useCharSocketFx(ctx) {
     };
     const onDiego = (ev) => playOut(diegoEventFx(ev, { posOf, sizeOf, idAt }));
     const onDio = (ev) => playOut(dioEventFx(ev, { posOf, sizeOf, idAt })); // ดิโอ บรันโด (dioFx.js) — ใช้ตัวรับเดียวกัน
-    // เวอจิล (vergilFx.js): พุ่งฟัน/ฟันขึ้น/เงา Doppelganger — เสียงฟันเล่นตรงจังหวะปะทะของแต่ละครั้ง (ทุกคนได้ยิน)
-    const onVergil = (ev) => {
-      const out = vergilEventFx(ev, { posOf, sizeOf, idAt });
-      playOut(out);
-      for (const [ms, name] of out.sfx) { if (ms > 0) timers.current.push(setTimeout(() => playSfx(name), ms)); else playSfx(name); }
-    };
     // ช่วง Clock Up ชนกัน (server/clockUp.js startDuel — clockFx.js): จอสั่นทันทีพร้อมเสียงกระแทก แล้วสั่นซ้ำ
     const onClock = (ev) => {
       if (!ev || !ev.from || !ev.to || !(ev.kind in CLOCK_FX_DUR)) return;
@@ -149,7 +141,6 @@ export default function useCharSocketFx(ctx) {
     socket.on("clockWalk", onClockWalk);
     socket.on("diegoFx", onDiego);
     socket.on("dioFx", onDio);
-    socket.on("vergilFx", onVergil);
     socket.on("clockFx", onClock);
     // ด่าน Origin IV: ปืนใหญ่บนเรือ (server/originShip.js · shipFx.js) — กล้องหันไปปลายแนว + จอสั่นตอนระเบิด
     const onShip = (ev) => {
@@ -250,56 +241,7 @@ export default function useCharSocketFx(ctx) {
       }
     };
     socket.on("dinoFx", onDino);
-    // โซระ Eagle / Tutle / Orca Frame (soraFrameFx.js): พายุขนนก · พายุน้ำ · โยน/ครอบ/แตกกระดอง · วาร์ป · โซนาร์ (Orca Echo — เฉพาะโซระ)
-    //  ทุกเหตุการณ์มาหลังคลิปจบแล้ว (เสียงไม่ซ้อนวีดีโอ)
-    const pt = (o) => (o && Number.isFinite(o.x) && Number.isFinite(o.y) ? { x: o.x, y: o.y } : null);
-    const onSora = (ev) => {
-      if (!ev) return;
-      const at = pt(ev.at);
-      if (ev.kind === "eagleStorm" && at) {
-        const pulled = Array.isArray(ev.pulled) ? ev.pulled.map((m) => ({ from: pt(m.from), to: pt(m.to) })).filter((m) => m.from) : [];
-        pushFx([{ kind: "soraEagleStorm", x: at.x, y: at.y, size: Math.max(1, ev.size | 0), r: ev.r || 2, pulled }]);
-        look(at);
-        playSfx("sora_eagle_storm");
-        if (!lowQ) for (const d of [0, 120, 280]) timers.current.push(setTimeout(() => setShake((n) => n + 1), SORA_FRAME_T.stormHit + d));
-      } else if (ev.kind === "orcaStorm" && Array.isArray(ev.tiles)) {
-        const tiles = ev.tiles.map(pt).filter(Boolean);
-        if (!tiles.length) return;
-        pushFx([{ kind: "soraOrcaStorm", x: tiles[0].x, y: tiles[0].y, tiles }]);
-        look(tiles[0]);
-        playSfx("sora_orca_storm");
-        if (!lowQ) for (const d of [0, 160, 360]) timers.current.push(setTimeout(() => setShake((n) => n + 1), SORA_FRAME_T.stormHit + d));
-      } else if (ev.kind === "shellThrow") {
-        const from = pt(ev.from), to = pt(ev.to), hit = pt(ev.hit);
-        if (!from || !to) return;
-        const dest = hit || to, flight = Math.max(1, Math.abs(dest.x - from.x) + Math.abs(dest.y - from.y));
-        const e = { kind: "soraShellThrow", x: from.x, y: from.y, from, to, hit, arc: !!ev.arc, flight };
-        pushFx([{ ...e, dur: shellThrowDur(e) }]);
-        look(from);
-        playSfx("sora_tutle_throw");
-        timers.current.push(setTimeout(() => { look(dest); if (!hit) playSfx("sora_tutle_land"); }, SORA_FRAME_T.shellLead + flight * SORA_FRAME_T.shellStep));
-      } else if (ev.kind === "encase" && at) {
-        pushFx([{ kind: "soraEncase", x: at.x, y: at.y, at }]);
-        playSfx("sora_tutle_clamp");
-        if (!lowQ) setShake((n) => n + 1);
-      } else if (ev.kind === "shellBreak" && at) {
-        pushFx([{ kind: "soraShellBreak", x: at.x, y: at.y, at }]);
-        look(at);
-        playSfx("sora_tutle_break");
-        if (!lowQ) { setShake((n) => n + 1); timers.current.push(setTimeout(() => setShake((n) => n + 1), 180)); }
-      } else if (ev.kind === "warp") {
-        const from = pt(ev.from), to = pt(ev.to);
-        if (!from || !to) return;
-        pushFx([{ kind: "soraWarp", x: to.x, y: to.y, from, to }]);
-        look(to);
-        playSfx("sora_tutle_warp");
-      } else if (ev.kind === "sonar" && at) {
-        pushFx([{ kind: "soraSonar", x: at.x, y: at.y, at }]);
-        playSfx("sora_orca_sonar");
-      }
-    };
-    socket.on("soraFx", onSora);
-    return () => { socket.off("diegoFx", onDiego); socket.off("dioFx", onDio); socket.off("vergilFx", onVergil); socket.off("clockFx", onClock); socket.off("shipFx", onShip); socket.off("midoriyaFx", onMidoriya); socket.off("joshuaFx", onJoshua); socket.off("ophyFx", onOphy); socket.off("chaikaFx", onChaika); socket.off("armFx", onArm); socket.off("dinoFx", onDino); socket.off("soraFx", onSora); socket.off("clockWalk", onClockWalk); };
+    return () => { socket.off("diegoFx", onDiego); socket.off("dioFx", onDio); socket.off("clockFx", onClock); socket.off("shipFx", onShip); socket.off("midoriyaFx", onMidoriya); socket.off("joshuaFx", onJoshua); socket.off("ophyFx", onOphy); socket.off("chaikaFx", onChaika); socket.off("armFx", onArm); socket.off("dinoFx", onDino); socket.off("clockWalk", onClockWalk); };
   }, [pushFx, look, lowQ]);
 
   // องค์หญิงดอกไม้ เซลิน: socket "celineFx" { kind, id, color, ... } → celineFx.js (GRID_PLAN §7.15 · contract §5) · เสียงมาจาก server (ผลติดหลังตี = ev.sound เล่นที่นี่)
