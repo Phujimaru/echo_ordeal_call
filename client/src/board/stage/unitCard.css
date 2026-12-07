@@ -49,3 +49,5 @@
 /* ไพ่ลับในแขนเสื้อ: แต้มการ์ดสีเหลือง (ผู้ใช้ 2026-12-07) */
 .uc-chips > span[data-bonus="true"] { color: #c98a00; }
 :root[data-ui="dark"] .uc-chips > span[data-bonus="true"] { color: #ffd23f; }
+/* ลอยข้างเมาส์ (UnitCard.jsx ตั้ง left/top แบบ fixed — ผู้ใช้เลือก 2026-12-07) */
+.uc { z-index: 40; width: 280px; transition: left .06s linear, top .06s linear; }

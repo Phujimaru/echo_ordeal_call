@@ -3,8 +3,22 @@
 //  คนที่มองไม่เห็น (server ส่ง hp: null — view.unseenPub) = ไม่ขึ้นการ์ด
 import { statusEntries } from "../../screens/game/statusData";
 import { shopInfoOf } from "../../data/shop";
-import CardBonusTag from "../../components/CardBonusTag";
+import { useEffect, useRef, useState } from "react";
 import "./unitCard.css";
+
+// ตำแหน่งการ์ด = ลอยข้างเมาส์ (ผู้ใช้เลือก 2026-12-07 จาก 3 แบบ — มุมซ้ายบนเดิมทับป้ายภูมิภาค/ปุ่มกอง/กระเป๋า)
+//  ขวาล่างของเคอร์เซอร์ · ชิดขอบขวา/ล่าง = พลิกไปซ้าย/ขึ้น · จำตำแหน่งเมาส์ล่าสุดไว้ทั้งหน้า (เปิดการ์ดเฟรมแรกก็อยู่ถูกที่)
+let lastPointer = null;
+if (typeof window !== "undefined") window.addEventListener("pointermove", (e) => { lastPointer = { x: e.clientX, y: e.clientY }; }, { passive: true });
+function useMouse() {
+  const [m, setM] = useState(lastPointer);
+  useEffect(() => {
+    const f = (e) => setM({ x: e.clientX, y: e.clientY });
+    window.addEventListener("pointermove", f, { passive: true });
+    return () => window.removeEventListener("pointermove", f);
+  }, []);
+  return m;
+}
 
 const RACE = { human: "มนุษย์", demon: "ปีศาจ", undead: "อันเดด", divine: "เทพ", machine: "เครื่องจักร", beast: "สัตว์อสูร", spirit: "ภูต", dragon: "มังกร" };
 
@@ -14,7 +28,17 @@ function Bar({ v, max, kind }) {
 }
 
 export default function UnitCard({ p, me, style, cardRef }) {
+  const mouse = useMouse();
+  const box = useRef(null);
   if (!p || p.hp == null) return null;
+  let pos = null;
+  if (mouse) {
+    const w = (box.current && box.current.offsetWidth) || 300, h = (box.current && box.current.offsetHeight) || 260;
+    const vw = window.innerWidth, vh = window.innerHeight, gap = 26;
+    const left = mouse.x + gap + w > vw - 8 ? mouse.x - gap - w : mouse.x + gap;
+    const top = Math.max(8, Math.min(vh - h - 8, mouse.y + gap + h > vh - 8 ? mouse.y - gap - h : mouse.y + gap));
+    pos = { position: "fixed", left, top };
+  }
   const ch = p.character || {};
   const sts = statusEntries(p).slice(0, 10);
   const charms = p.charms || [];
@@ -22,7 +46,7 @@ export default function UnitCard({ p, me, style, cardRef }) {
   const isMe = me && p.id === me.id;
   const img = p.img || ch.img || null;
   return (
-    <div className="uc" ref={cardRef} style={{ ...style, "--uc-c": p.color || "#7fb8e6" }}>
+    <div className="uc" ref={(el) => { box.current = el; if (typeof cardRef === "function") cardRef(el); else if (cardRef) cardRef.current = el; }} style={{ ...style, ...(pos || {}), "--uc-c": p.color || "#7fb8e6" }}>
       <div className="uc-head">
         <span className="uc-face">{img ? <img src={img} alt="" draggable={false} /> : null}</span>
         <span className="uc-ttl">
@@ -38,7 +62,7 @@ export default function UnitCard({ p, me, style, cardRef }) {
         <span title="แต้มสกิล"><i className="sp" />{p.skillPoints < 0 ? "?" : p.skillPoints}{p.maxSkill ? <small>/{p.maxSkill}</small> : null}</span>
         <span title="เหรียญ"><i className="gold" />{p.gold ?? 0}</span>
         {p.cardCount != null && <span title="การ์ดในมือ"><i className="card" />{p.cardCount}</span>}
-        {p.speed != null && <span title="แต้มการ์ด" data-bonus={p.cardBonus > 0 ? "true" : undefined}><i className="spd" />{p.speed}{p.cardBonus > 0 && <CardBonusTag bonus={p.cardBonus} size="sm" />}</span>}
+        {/* แต้มการ์ดของคนอื่นไม่แสดง — ให้เดาว่าเป้าหมายปัดป้องได้ไหม (ผู้ใช้ 2026-12-07) */}
       </div>
       {sts.length > 0 && (
         <div className="uc-sts">
