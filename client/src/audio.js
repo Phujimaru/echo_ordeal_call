@@ -481,6 +481,7 @@ const FILES = {
   attack: "/effect_sound/attack.wav",
   death_boom: "/effect_sound/death_boom.mp3", // (เลิกใช้ 2026-12-03 — แทนด้วย death_pipe) ตกรอบบนกระดาน: ระเบิด (Mixkit ฟรี — Fire spell with explosion)
   death_pipe: "/effect_sound/death_pipe.mp3", // ตกรอบบนกระดาน: เสียงท่อเหล็กตก (ไฟล์จากผู้ใช้ 2026-12-03 — "ให้ดังๆ") · 2026-12-04 ผู้ใช้ขอดังขึ้นอีก: compressor + limiter → -7.1 LUFS (เดิม -9.5 · ต้นฉบับ C:\Echo-media-backup\effect_sound) + เด่นคนเดียวใน FOCUS_SFX
+  parry_success: "/effect_sound/parry_success.mp3", // ปัดป้องสำเร็จ (ระบบ parry ด้วยแต้มการ์ด · ไฟล์จากผู้ใช้ 2026-12-07 "ให้ดังหน่อย เป็นสัญญาณเตือน") — compressor+limiter → -9 LUFS (ต้นฉบับ C:Echo-media-backupeffect_soundparry_success_original.mp3) + เด่นคนเดียวใน FOCUS_SFX
   notificate: "/effect_sound/notificate.mp3", // ฉากตาเดินของคนอื่น (ระบบกระดาน)
   notificate_mine: "/effect_sound/notificate_mine.mp3", // ฉากตาเดินของเรา (ระบบกระดาน)
 };
@@ -927,7 +928,7 @@ export function playSfx(name, opts) {
   return playSfxNow(name, opts);
 }
 // เสียงที่ต้องเด่นคนเดียว (ผู้ใช้สั่ง 2026-11-09): ระหว่างเล่น เพลงหยุด · เสียงอื่นเบาลงเหลือ FOCUS_OTHER · ลูปเสียงพัก
-const FOCUS_SFX = { foxy_board: 9800, joshua_hell_boom: 3500, death_pipe: 1400 }; // เสียงตกรอบมาตรฐาน: เสียงอื่น/เพลงเบาลง 1.4 วิ (ผู้ใช้ขอให้ดังกว่านี้ 2026-12-04) // โจชัว เพลิงนรก: ระเบิดเบสหนักเด่น // ฟ็อกซี่ กล่องเพลง: เด่นคนเดียว (ผู้ใช้: อย่าให้เบา)
+const FOCUS_SFX = { foxy_board: 9800, joshua_hell_boom: 3500, death_pipe: 1400, parry_success: 1500 }; // ปัดป้องสำเร็จ: สัญญาณเตือน เสียงอื่น/เพลงเบาลง 1.5 วิ (ผู้ใช้ 2026-12-07) // เสียงตกรอบมาตรฐาน: เสียงอื่น/เพลงเบาลง 1.4 วิ (ผู้ใช้ขอให้ดังกว่านี้ 2026-12-04) // โจชัว เพลิงนรก: ระเบิดเบสหนักเด่น // ฟ็อกซี่ กล่องเพลง: เด่นคนเดียว (ผู้ใช้: อย่าให้เบา)
 const FOCUS_OTHER = 0.12;
 let focusUntil = 0, focusName = null;
 function beginFocus(name, ms) {

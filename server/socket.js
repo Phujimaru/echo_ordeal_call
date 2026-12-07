@@ -398,6 +398,7 @@ io.on('connection', (socket) => {
   onPlayerEvent(socket, 'setTakeCard', (id, { on } = {}) => action.setTakeCard(id, on === true), 8);
   onPlayerEvent(socket, 'setAutoTakeCard', (id, { on } = {}) => action.setAutoTakeCard(id, on === true), 8); // ปุ่มรับการ์ดอัตโนมัติ
   onPlayerEvent(socket, 'answerTakeCard', (id, { take } = {}) => action.answerTakeCard(id, take === true), 6); // หน้าต่างถามรับการ์ดตอนจบตา
+  onPlayerEvent(socket, 'answerParry', (id, { targetId, cardIndex } = {}) => require("./parry").answer(id, typeof targetId === "string" ? targetId : null, Number.isInteger(cardIndex) ? cardIndex : null), 6); // หน้าต่างปัดป้องด้วยการ์ด (server/parry.js)
   onUnitEvent(socket, 'endAction', (id) => action.waitAction(id), 4);
   // ขี่ผู้เล่นอื่น (server/ride.js — ยูนะ): ขอขี่คนที่อยู่ติดกัน · เจ้าของตัวที่ถูกขอกดตอบ
   onUnitEvent(socket, 'rideAsk', (id, { targetId } = {}) => Ride.ask(id, targetId), 6);

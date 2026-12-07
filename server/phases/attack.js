@@ -4,6 +4,7 @@
 Object.assign(module.exports, {
   attackableTargets, attackSoundOf, computeAttackBase, strikeCard,
   estimateAttackOn, estimateHitOn, estimateCritOf, strike, skillStrike, skillDodge, doAttack, boardAttack,
+  strikeDodgeRoll, skillDodgeRoll, accurateOf: (a) => accurateActive(a), // ระบบ parry (server/parry.js) ทอยหลบล่วงหน้า
 });
 
 const Element = require("../element");
@@ -194,20 +195,12 @@ function strike(attacker, target, { counter = false } = {}) {
   try { return strikeBody(attacker, target, counter); }
   finally { match.strikeDepth--; }
 }
-function strikeBody(attacker, target, counter) {
-  const verb = counter ? "ตีสวน" : "โจมตี";
-  attacker.didAttackRound = true;
-  voiceAt(attacker, "strike"); // เสียงพากย์ตอนตี (server/voice.js — ไจโร: hit_1–3)
-  Ride.onAttacked(target, attacker); // ถูกตีปกติ (รวมหลบพ้น) = คนที่ขี่อยู่บนหลังร่วง (server/ride.js)
-  combat.notifyAttacked(target, attacker, "strike"); // ฮุคของเป้า onAttacked (เฟิร์น: กันการโจมตี / หลุดซ่อนเร้นมานา) — ก่อนทอยหลบ
-  // "แม่นยำ" (บัฟ Universal): เจาะการหลบหลีกทุกแบบของเป้าหมาย (โล่กันครั้งยังกันได้ตามปกติ)
-  //  match.strikeSure = ผู้ตีที่ผ่านด่านหลบมาแล้ว (เฟรดดี้: ชนะมินิเกมประตู) — ข้ามทุกด่านหลบเหมือนแม่นยำ
-  const accurate = accurateActive(attacker) || (!counter && match.strikeSure === attacker.id);
-
+// ทอยด่านหลบของตีปกติ (หลบแน่นอนจากผลคนอื่น → หลบหลีก → หลบเฉพาะตัว → ช่องพิเศษ) → ผลฉากหลบ หรือ null = หลบไม่พ้น
+//  แยกออกมาให้ระบบ parry (server/parry.js) ทอยก่อนถามปัด — ผลเก็บไว้ใช้ตอนตีจริง (Parry.takeDodge) ไม่ทอยซ้ำ
+function strikeDodgeRoll(attacker, target, verb, accurate) {
   // หลบได้แน่นอนจากผลของคนอื่น (broadcast grantedDodge(engine, เป้า, ผู้ตี) → { name, img } — โจรุโน่: จงกำเนิดใหม่ 1 ครั้ง) · แม่นยำเจาะได้
   const granted = !accurate && combat.firstHook("grantedDodge", engine, target, attacker);
   if (granted) {
-    target.wasAttacked = true;
     match.lastLog.push(`💨 ${target.name} ${granted.name} — หลบการ${verb}ของ ${attacker.name}`);
     return { dmg: 0, dodge: true, kill: false, skills: [{ name: granted.name, img: granted.img || null, by: target.name, color: lobby.colorOf(target), side: "def" }] };
   }
@@ -216,8 +209,6 @@ function strikeBody(attacker, target, counter) {
   if (!accurate && (target.statuses.evade || 0) > 0) {
     const evadePct = statusAmtOf(target, "evade") || 100;
     if (Math.random() * 100 < evadePct) {
-      // patch 2.1.3.5: ถูกโจมตีไม่ได้แต้มสกิลอีกต่อไป (แม้หลบพ้น)
-      target.wasAttacked = true;
       match.lastLog.push(`💨 หลบหลีก! ${target.name} หลบการ${verb}ของ ${attacker.name} ได้ (${evadePct}%)`);
       return {
         dmg: 0, dodge: true, kill: false,
@@ -229,7 +220,6 @@ function strikeBody(attacker, target, counter) {
   // หลบหลีกเฉพาะตัว (ฮุค ownEvade — เซลิน: ดาบเล็ก 5%) · ทอยเฉพาะตัวที่มี (ไม่แตะ Math.random ของคนอื่น)
   const ownEvade = accurate ? 0 : ownEvadeOf(target);
   if (ownEvade > 0 && Math.random() * 100 < ownEvade) {
-    target.wasAttacked = true;
     match.lastLog.push(`💨 ${target.name} หลบการ${verb}ของ ${attacker.name} ได้ (${ownEvade}%)`);
     return {
       dmg: 0, dodge: true, kill: false,
@@ -239,13 +229,32 @@ function strikeBody(attacker, target, counter) {
   // ช่องพิเศษ (GRID_PLAN §3.1): เป้ายืนในพุ่มดอกไม้สูง/ป่าทึบ หลบได้อีก 20% (ทอยแยกหลังสถานะหลบหลีก · แม่นยำเจาะได้)
   const cover = !accurate && terrainCoverDodge(target);
   if (cover) {
-    target.wasAttacked = true;
     match.lastLog.push(`${cover.icon} ${target.name} หลบการ${verb}ของ ${attacker.name} ใน${cover.name}ได้ (${cover.pct}%)`);
     return {
       dmg: 0, dodge: true, kill: false,
       skills: [{ name: `${cover.name} — หลบหลีก ${cover.pct}%`, img: null, by: target.name, color: lobby.colorOf(target), side: "def" }],
     };
   }
+
+  return null;
+}
+function strikeBody(attacker, target, counter) {
+  const verb = counter ? "ตีสวน" : "โจมตี";
+  attacker.didAttackRound = true;
+  voiceAt(attacker, "strike"); // เสียงพากย์ตอนตี (server/voice.js — ไจโร: hit_1–3)
+  Ride.onAttacked(target, attacker); // ถูกตีปกติ (รวมหลบพ้น) = คนที่ขี่อยู่บนหลังร่วง (server/ride.js)
+  combat.notifyAttacked(target, attacker, "strike"); // ฮุคของเป้า onAttacked (เฟิร์น: กันการโจมตี / หลุดซ่อนเร้นมานา) — ก่อนทอยหลบ
+  // "แม่นยำ" (บัฟ Universal): เจาะการหลบหลีกทุกแบบของเป้าหมาย (โล่กันครั้งยังกันได้ตามปกติ)
+  //  match.strikeSure = ผู้ตีที่ผ่านด่านหลบมาแล้ว (เฟรดดี้: ชนะมินิเกมประตู) — ข้ามทุกด่านหลบเหมือนแม่นยำ
+  const accurate = accurateActive(attacker) || (!counter && match.strikeSure === attacker.id);
+
+  // ทอยหลบ — ระบบ parry ทอยไว้ก่อนถามปัดแล้ว = ใช้ผลนั้น (server/parry.js) · ไม่งั้นทอยตอนนี้
+  const preDodge = counter ? undefined : require("../parry").takeDodge(attacker, target);
+  const dodged = preDodge !== undefined ? preDodge : strikeDodgeRoll(attacker, target, verb, accurate);
+  if (dodged) { target.wasAttacked = true; return dodged; } // patch 2.1.3.5: ถูกโจมตีไม่ได้แต้มสกิลอีกต่อไป (แม้หลบพ้น)
+  // ปัดป้องด้วยการ์ด (server/parry.js): เป้าปัดการกระทำนี้แล้ว = ไม่โดนผลใดๆ ของการตี (ทุกฮิตของการกระทำนี้) · ตีสวนไม่ถูกปัด
+  const parried = counter ? null : require("../parry").strikeParried(attacker, target);
+  if (parried) { target.wasAttacked = true; return parried; }
 
   // ผลก่อนการตีลง (ฮุค beforeStrikeHit ของผู้ตี — เรียวกิ: รากฐานจิตลบบัฟ/ตัดผลสกิลของเป้าก่อนดาเมจ/สังหาร) → ชื่อป้ายฉากตี
   const preHook = CHAR_HOOKS[attacker.characterId];
@@ -440,6 +449,16 @@ function skillStrike(attacker, target, reason, opts = {}) {
 //  skillStrike ใช้ · ดาเมจสกิลตายตัวที่สเปกบอกว่า "หลบได้" เรียกตรง (engine.skillDodge — โซระ: Mouse Separade)
 function skillDodge(attacker, target, reason) {
   combat.notifyAttacked(target, attacker, "skill"); // ถูกสกิลโจมตี (รวมหลบพ้น) — ฮุคของเป้า onAttacked ก่อนทอยหลบ
+  // ระบบ parry (server/parry.js): ทอยหลบไว้ก่อนถามปัดแล้ว = ใช้ผลนั้น · ปัดสกิลนี้แล้ว = ไม่โดน (นับเหมือนหลบพ้น — ไม่โดนดาเมจ/ผลัก/สถานะ)
+  const Parry = require("../parry");
+  const pre = Parry.takeSkillDodge(attacker, target);
+  if (pre === true) return true;
+  if (Parry.skillParried(attacker, target, reason)) return true;
+  if (pre === false) return false;
+  return skillDodgeRoll(attacker, target, reason);
+}
+// ทอยด่านหลบของสกิล (ไม่รวม notifyAttacked) — skillDodge ใช้ · ระบบ parry ทอยล่วงหน้าก่อนถามปัด
+function skillDodgeRoll(attacker, target, reason) {
   if (accurateActive(attacker)) return false;
   const granted = combat.firstHook("grantedDodge", engine, target, attacker); // จงกำเนิดใหม่ (โจรุโน่)
   if (granted) {

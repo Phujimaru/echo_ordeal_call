@@ -1180,6 +1180,8 @@ function undoMove(id) {
 //  ทิ้งตอนการตีเริ่มจริง (strikeTarget คืน true) — ถ้าฉากตีจบตาไปก่อน (finishActor) ทิ้งให้ที่นั่นก่อนรับการ์ด (flushStrikeCard)
 function attackTarget(id, targetId, cardIndex) {
   const p = match.players[id];
+  if (match.parryAsk) return false; // กำลังรอเป้าปัดป้อง (server/parry.js)
+  require("../parry").reset();
   if (p && cardDeck.needsCardToStrike(p) && !((cardDeck.holderOf(p).cards || []).length)) return false;
   match.strikeCard = p && cardDeck.needsCardToStrike(p) ? { id: p.id, index: Number.isInteger(cardIndex) ? cardIndex : null } : null;
   let ok = false;
@@ -1330,6 +1332,12 @@ function strikeTarget(id, targetId) {
     });
     return true;
   }
+  // ระบบปัดป้องด้วยแต้มการ์ด (server/parry.js): เป้ามีการ์ดแต้มสูงกว่า + หลบไม่พ้น = หน้าต่างถามปัด → ตีลงหลังตัดสิน
+  if (require("../parry").askStrike(p, target, () => {
+    if (!p.alive || !p.pos || !target.alive || !target.pos) { finishActor(); return; }
+    TimeStop.guard(() => attack.boardAttack(p, target, done));
+    view.broadcastState();
+  })) return true;
   attack.boardAttack(p, target, done);
   return true;
 }
@@ -1446,6 +1454,7 @@ function finishActor() {
   const resume = match.action && match.action.resume;
   match.action = null;
   flushStrikeCard(); // การตีที่จบตาก่อน attackTarget คืนค่า — ทิ้งการ์ดก่อนรับใบใหม่
+  require("../parry").reset(); // ผลปัดป้องของตานี้หมดไป
   if (resume) { resumeFrom(resume); return; } // ตาพิเศษที่แทรกกลางตาคนอื่น = กลับไปตานั้นต่อ
   // ระบบการ์ดใหม่: จบตาของฝ่ายนี้ = ถามรับการ์ด (askTakeCard — ครั้งเดียวต่อเทิร์น · ตาพิเศษที่แทรกไม่นับ)
   const sideOwner = match.players[match.turnOrder[match.actorIndex]];

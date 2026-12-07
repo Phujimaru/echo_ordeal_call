@@ -1,0 +1,204 @@
+// ระบบปัดป้องด้วยแต้มการ์ด (server/parry.js · ผู้ใช้สั่ง 2026-12-07)
+//  โดนตีด้วยการ์ด X → เลือกการ์ดแต้มมากกว่า X ปัด = ไม่โดน · ผู้ปัดเสียการ์ด · ผู้ตีไม่เสีย · ทอยหลบก่อน · ใช้กับตีปกติและสกิลที่ทิ้งการ์ด
+process.env.JOURNEY_START_SECONDS = '0';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { engine } = require('../server.js');
+const match = require('../server/match');
+const deck = require('../server/deck');
+const Parry = require('../server/parry');
+const combat = require('../server/combat');
+const cut = require('../server/cutscene');
+
+const blank = (id, characterId, position) => ({
+  id, name: id, position, characterId, alive: true, connected: true, cards: [], statuses: {}, statusAmt: {},
+  seen: {}, cutsceneShown: {}, inventory: [], teamId: null,
+});
+function setup(list = [['A', 'dummy', 3, 7], ['B', 'dummy', 4, 7]]) {
+  for (const id of Object.keys(engine.players)) delete engine.players[id];
+  list.forEach(([id, ch], i) => { engine.players[id] = blank(id, ch, i + 1); });
+  engine.setGameMode('ffa');
+  engine.startMatch();
+  engine.clearPhaseTimer();
+  match.turnOrder = []; match.actorIndex = -1;
+  match.parryAsk = null; Parry.reset(); match.skillBeats = []; match.cutsceneQueue.length = 0;
+  for (const [id, , x, y] of list) {
+    const p = engine.players[id];
+    p.pos = { x, y }; p.skillPoints = 8; p.skillUsedRound = false; p.shield = 0; p.statuses = {}; p.statusAmt = {};
+    p.hp = engine.maxHpOf(p); p.armor = 0; p.takeCard = true; p.autoTakeCard = false;
+    p.cardSets = { red: 0, yellow: 0, b21: 0 };
+  }
+  match.discardPile = [];
+  return engine.players;
+}
+const c = (value, color = 'red') => ({ value, color });
+const idxOf = (p, v) => p.cards.findIndex((x) => x.value === v);
+
+const saved = { triggerCutscene: engine.triggerCutscene, queueCutscene: engine.queueCutscene, skillFlash: engine.skillFlash };
+const savedPause = cut.pausePlayingForCutscene;
+// จังหวะพักของสกิล (skillBeat) ค้างใน match.skillBeats ให้เทสต์รันเอง (แบบ tests/characters/midoriya_izuku.test.js)
+const runBeats = (by) => { for (const b of match.skillBeats.splice(0)) combat.withEffectSource(by, b.fn); };
+test.before(() => { engine.triggerCutscene = () => {}; engine.queueCutscene = () => {}; engine.skillFlash = () => {}; cut.pausePlayingForCutscene = () => {}; });
+test.after(() => { Object.assign(engine, saved); cut.pausePlayingForCutscene = savedPause; engine.clearPhaseTimer(); match.parryAsk = null; for (const id of Object.keys(engine.players)) delete engine.players[id]; });
+test.afterEach(() => { engine.clearPhaseTimer(); match.parryAsk = null; });
+
+test('ตีปกติ: เป้ามีการ์ดแต้มสูงกว่า = หน้าต่างถามปัด · ปัดแล้วไม่โดน · ผู้ปัดเสียการ์ดใบนั้น · ผู้ตีไม่เสียการ์ด', () => {
+  const { A, B } = setup();
+  A.cards = [c(3), c(9, 'blue')];
+  B.cards = [c(5, 'green'), c(2)];
+  engine.setActor('A');
+  const hp = B.hp;
+  assert.equal(engine.attackTarget('A', 'B', 0), true);
+  assert.ok(match.parryAsk, 'เปิดหน้าต่างปัด');
+  assert.equal(match.parryAsk.value, 3);
+  assert.deepEqual(match.parryAsk.entries.map((e) => e.holderId), ['B']);
+  assert.equal(B.hp, hp, 'ยังไม่โดนระหว่างรอ');
+  assert.equal(A.cards.length, 2, 'ยังไม่ทิ้งการ์ดผู้ตี');
+  assert.equal(Parry.answer('B', 'B', idxOf(B, 5)), true);
+  assert.equal(match.parryAsk, null);
+  assert.equal(B.hp, hp, 'ปัดแล้วไม่โดน');
+  assert.deepEqual(B.cards, [c(2)], 'ผู้ปัดเสียการ์ด 5');
+  assert.deepEqual(A.cards, [c(3), c(9, 'blue')], 'ผู้ตีไม่เสียการ์ด');
+});
+
+test('ตีปกติ: ไม่ปัด (กดรับดาเมจ / หมดเวลา) = โดนตามปกติ · ผู้ตีทิ้งการ์ด', () => {
+  const { A, B } = setup();
+  A.cards = [c(3)];
+  B.cards = [c(5, 'green')];
+  engine.setActor('A');
+  const hp = B.hp;
+  engine.attackTarget('A', 'B', 0);
+  assert.ok(match.parryAsk);
+  Parry.answer('B', 'B', null);
+  assert.ok(B.hp < hp, 'โดนดาเมจ');
+  assert.deepEqual(B.cards, [c(5, 'green')], 'ไม่ปัด = การ์ดอยู่ครบ');
+  assert.deepEqual(A.cards, [], 'ผู้ตีทิ้งการ์ด');
+  // หมดเวลา
+  const s = setup();
+  s.A.cards = [c(3)]; s.B.cards = [c(5)];
+  engine.setActor('A');
+  const hp2 = s.B.hp;
+  engine.attackTarget('A', 'B', 0);
+  Parry.resolve(); // ตัวจับเวลาหมด
+  assert.ok(s.B.hp < hp2);
+});
+
+test('ต้องแต้มมากกว่า: เท่ากันหรือน้อยกว่า = ไม่ถาม ตีลงเลย · ตอบด้วยใบที่ไม่สูงกว่าถูกปฏิเสธ', () => {
+  const { A, B } = setup();
+  A.cards = [c(6)];
+  B.cards = [c(6, 'blue'), c(4)];
+  engine.setActor('A');
+  const hp = B.hp;
+  engine.attackTarget('A', 'B', 0);
+  assert.equal(match.parryAsk, null, 'ไม่มีใบที่สูงกว่า = ไม่ถาม');
+  assert.ok(B.hp < hp);
+  const s = setup();
+  s.A.cards = [c(6)]; s.B.cards = [c(4), c(8)];
+  engine.setActor('A');
+  engine.attackTarget('A', 'B', 0);
+  assert.ok(match.parryAsk);
+  assert.equal(Parry.answer('B', 'B', idxOf(s.B, 4)), false, 'ใบ 4 ปัด 6 ไม่ได้');
+  assert.ok(match.parryAsk, 'ยังรออยู่');
+  Parry.answer('B', 'B', idxOf(s.B, 8));
+  assert.deepEqual(s.B.cards, [c(4)]);
+});
+
+test('ทอยหลบก่อน: หลบพ้น = ไม่ถามปัด ไม่เสียการ์ด', () => {
+  const { A, B } = setup();
+  A.cards = [c(2)];
+  B.cards = [c(9)];
+  B.statuses.evade = 1; B.statusAmt.evade = 100;
+  engine.setActor('A');
+  const hp = B.hp;
+  engine.attackTarget('A', 'B', 0);
+  assert.equal(match.parryAsk, null);
+  assert.equal(B.hp, hp, 'หลบพ้น');
+  assert.deepEqual(B.cards, [c(9)]);
+});
+
+test('ระหว่างรอปัด: ผู้ตีกดตี/ใช้สกิลซ้ำไม่ได้ · ผู้ที่ไม่ใช่เจ้าของการ์ดตอบไม่ได้', () => {
+  const { A, B } = setup([['A', 'dummy', 3, 7], ['B', 'dummy', 4, 7], ['C', 'dummy', 2, 7]]);
+  A.cards = [c(3), c(3, 'blue')];
+  B.cards = [c(7)];
+  engine.setActor('A');
+  engine.attackTarget('A', 'B', 0);
+  assert.ok(match.parryAsk);
+  assert.equal(engine.attackTarget('A', 'B', 1), false);
+  assert.equal(Parry.answer('C', 'B', 0), false, 'คนอื่นตอบแทนไม่ได้');
+  assert.equal(Parry.answer('A', 'B', 0), false, 'ผู้ตีตอบแทนไม่ได้');
+  Parry.answer('B', 'B', 0);
+  assert.equal(match.parryAsk, null);
+});
+
+test('สกิลที่ทิ้งการ์ด: ถามปัดก่อนลงผล · ปัดแล้วไม่โดน · ผู้ใช้ไม่เสียการ์ด', () => {
+  const { M, B } = setup([['M', 'midoriya_izuku', 3, 7], ['B', 'dummy', 4, 7]]);
+  const tier = ['basic', 'secondary', 'ultimate'].find((t) => deck.isStrikeSkill(M, t));
+  M.cards = [c(2)];
+  B.cards = [c(10, 'blue')];
+  engine.setActor('M');
+  const hp = B.hp;
+  const sp = M.skillPoints;
+  engine.useSkill('M', tier, ['B'], { dir: 'right', form: 'smash', cardIndex: 0 });
+  assert.ok(match.parryAsk, 'เปิดหน้าต่างปัด');
+  assert.equal(match.parryAsk.kind, 'skill');
+  assert.equal(M.skillPoints, sp, 'ยังไม่หักแต้มระหว่างรอ');
+  Parry.answer('B', 'B', 0);
+  assert.equal(match.parryAsk, null);
+  runBeats(M);
+  assert.equal(B.hp, hp, 'ปัดแล้วไม่โดน');
+  assert.deepEqual(B.cards, [], 'ผู้ปัดเสียการ์ด');
+  assert.deepEqual(M.cards, [c(2)], 'ผู้ใช้สกิลไม่เสียการ์ด');
+});
+
+test('สกิลที่ทิ้งการ์ด: ไม่ปัด = โดนตามปกติ + ผู้ใช้ทิ้งการ์ด', () => {
+  const { M, B } = setup([['M', 'midoriya_izuku', 3, 7], ['B', 'dummy', 4, 7]]);
+  const tier = ['basic', 'secondary', 'ultimate'].find((t) => deck.isStrikeSkill(M, t));
+  M.cards = [c(2)];
+  B.cards = [c(10, 'blue')];
+  engine.setActor('M');
+  const hp = B.hp;
+  engine.useSkill('M', tier, ['B'], { dir: 'right', form: 'smash', cardIndex: 0 });
+  assert.ok(match.parryAsk);
+  Parry.answer('B', 'B', null);
+  runBeats(M);
+  assert.ok(B.hp < hp, 'โดน');
+  assert.deepEqual(M.cards, [], 'ทิ้งการ์ด');
+  assert.deepEqual(B.cards, [c(10, 'blue')]);
+});
+
+test('state ฝั่ง client: parryAsk บอกแต้ม/สีการ์ดผู้ตี + ช่องของผู้ถือการ์ด', () => {
+  const { A, B } = setup();
+  A.cards = [c(4, 'yellow')];
+  B.cards = [c(9)];
+  engine.setActor('A');
+  engine.attackTarget('A', 'B', 0);
+  const pub = Parry.publicAsk();
+  assert.equal(pub.value, 4);
+  assert.equal(pub.color, 'yellow');
+  assert.equal(pub.attackerId, 'A');
+  assert.deepEqual(pub.entries, [{ targetId: 'B', holderId: 'B', done: false }]);
+  Parry.answer('B', 'B', null);
+});
+
+test('ท่าหมู่โดนหลายคน: ปัดได้เฉพาะคนที่สละการ์ด · คนที่ไม่ปัดโดนตามเดิม · ผู้ใช้ยังเสียการ์ด (ไม่ได้ปัดครบทุกเป้า) (ผู้ใช้ 2026-12-07)', () => {
+  const { M, B, C } = setup([['M', 'midoriya_izuku', 3, 7], ['B', 'dummy', 4, 7], ['C', 'dummy', 5, 7]]);
+  const tier = ['basic', 'secondary', 'ultimate'].find((t) => deck.isStrikeSkill(M, t));
+  M.cards = [c(2)];
+  B.cards = [c(9)];
+  C.cards = [c(8, 'blue')];
+  engine.setActor('M');
+  const hpB = B.hp, hpC = C.hp;
+  engine.useSkill('M', tier, ['B', 'C'], { dir: 'right', form: 'smash', cardIndex: 0 });
+  assert.ok(match.parryAsk);
+  assert.deepEqual(match.parryAsk.entries.map((e) => e.targetId).sort(), ['B', 'C'], 'ถามทุกเป้าพร้อมกัน');
+  Parry.answer('B', 'B', 0); // B ปัด
+  assert.ok(match.parryAsk, 'ยังรอ C');
+  Parry.answer('C', 'C', null); // C ไม่ปัด
+  assert.equal(match.parryAsk, null);
+  runBeats(M);
+  assert.equal(B.hp, hpB, 'B ปัดได้ = ไม่โดน');
+  assert.deepEqual(B.cards, [], 'B เสียการ์ด');
+  assert.ok(C.hp < hpC, 'C ไม่ปัด = โดน');
+  assert.deepEqual(C.cards, [c(8, 'blue')], 'C การ์ดอยู่ครบ');
+  assert.deepEqual(M.cards, [], 'ผู้ใช้ทิ้งการ์ด (ไม่ได้ปัดครบทุกเป้า)');
+});

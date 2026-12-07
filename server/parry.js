@@ -1,0 +1,218 @@
+// ระบบปัดป้องด้วยแต้มการ์ด (parry) — ระบบกลางทุกตัวละคร (ผู้ใช้สั่ง 2026-12-07)
+//  ศัตรูโจมตีด้วยการ์ดใบ X (ตีปกติ / สกิลที่ทิ้งการ์ด — characters/_strikeSkills.js) → เป้าเลือกการ์ดในมือที่แต้ม "มากกว่า" X มาปัด
+//   · ปัดสำเร็จ = ไม่โดนผลใดๆ ของการกระทำนั้น (ดาเมจ/ผลัก/สถานะ · ทุกฮิต) · ผู้ปัดเสียการ์ดใบนั้น · ผู้ตีไม่เสียการ์ด (กลับเข้ามือ)
+//   · จังหวะ: ทอยหลบก่อน (หลบพ้น = ไม่ถาม) → หน้าต่างถามผู้ถือการ์ดของเป้า PARRY_SECONDS วิ (หมดเวลา = ไม่ปัด) · ไม่มีใบที่สูงกว่า = ไม่ถาม
+//   · แม่นยำเจาะหลบได้แต่ยังปัดได้ · สกิลวงกว้าง = ถามทุกเป้าพร้อมกัน ลงผลหลังตอบครบ/หมดเวลา
+//  เรื่องที่ Claude ตั้ง (ผู้ใช้ยังไม่ได้ตัดสิน): 5 วิ · หลายเป้า = ผู้ตีเก็บการ์ดเมื่อทุกเป้าศัตรูที่โดนปัดได้หมด · ยูนิตไม่ถือการ์ดตี = การ์ดใบไหนก็ปัดได้ (X = 0)
+//   · ยูนิตไม่ถือการ์ด (ยูนิตที่ถูกเรียก) ปัดไม่ได้ · หลุดอยู่ = ไม่ถาม · ตีสวนไม่ถูกปัด · ปัดแล้วยังตีสวนได้ตามเดิม
+//   · takeCard === false (เทสต์เดิม) = ไม่ถาม — เทสต์ของระบบนี้: tests/parry.test.js
+//  state: match.parryAsk (หน้าต่างที่เปิดอยู่) · match.parryShield (ผลปัดของการกระทำนี้) · match.parryDodge / match.parrySkillDodge (ผลทอยหลบล่วงหน้า)
+// export ก่อน require: ไฟล์ใน server/ require วนกันเอง — function declaration ถูก hoist จึงพร้อมใช้ตั้งแต่บรรทัดแรก
+Object.assign(module.exports, {
+  reset, askStrike, askSkill, answer, resolve, publicAsk,
+  takeDodge, takeSkillDodge, strikeParried, skillParried, attackCardOf, canParry,
+});
+
+const match = require("./match");
+const combat = require("./combat");
+const lobby = require("./lobby");
+const timers = require("./timers");
+const view = require("./view");
+const cardDeck = require("./deck");
+
+const PARRY_SECONDS = 5;
+const COLOR_NAME = { red: "แดง", blue: "ฟ้า", green: "เขียว", yellow: "เหลือง" };
+
+// เริ่มการกระทำใหม่ / จบตา = ล้างผลปัดและผลทอยหลบล่วงหน้าของการกระทำก่อน (หน้าต่างที่เปิดอยู่ไม่ล้าง)
+function reset() {
+  match.parryShield = null;
+  match.parryDodge = null;
+  match.parrySkillDodge = null;
+}
+
+// การ์ดที่ผู้ตีใช้ (ใบที่เลือก · ไม่ส่ง/ผิด = ใบแต้มน้อยสุดแบบเดียวกับ deck.discardCard) → { value, color } · ไม่ถือการ์ด = null
+function attackCardOf(attacker, index) {
+  if (!cardDeck.needsCardToStrike(attacker)) return null;
+  const cards = (cardDeck.holderOf(attacker).cards || []).filter(Boolean);
+  if (!cards.length) return null;
+  let i = Number.isInteger(index) && index >= 0 && index < cards.length ? index : 0;
+  if (!(Number.isInteger(index) && index >= 0 && index < cards.length)) {
+    for (let k = 1; k < cards.length; k++) if ((cards[k].value || 0) < (cards[i].value || 0)) i = k;
+  }
+  return { value: cards[i].value || 0, color: cards[i].color || null };
+}
+// ผู้ถือการ์ดของเป้า (ระบบคู่ = เจ้าของ) ปัดการ์ดแต้ม value ได้ไหม → ผู้ถือ หรือ null
+function canParry(target, attacker, value) {
+  if (!target || !target.alive || !target.pos || !attacker || target.id === attacker.id) return null;
+  if (combat.sameTeam(target, attacker)) return null;
+  const h = cardDeck.holderOf(target);
+  if (!h || !cardDeck.holdsCards(h) || h.connected === false) return null;
+  // takeCard === false = เทสต์/ไม่มีคนกด (แบบเดียวกับ askTakeCard — startMatch ตั้ง true ให้ผู้เล่นจริงเสมอ)
+  if (h.takeCard === false) return null;
+  return (h.cards || []).some((c) => c && !c.special && (c.value || 0) > value) ? h : null;
+}
+
+// ---------- ตีปกติ (phases/action.js strikeTarget → ก่อน attack.boardAttack) ----------
+//  คืน true = เปิดหน้าต่างถามแล้ว (การตีลงทีหลังใน resolve) · false = ตีต่อได้เลย
+function askStrike(p, target, cont) {
+  if (match.parryAsk) return false;
+  const sc = match.strikeCard && match.strikeCard.id === p.id ? match.strikeCard : null;
+  const card = attackCardOf(p, sc ? sc.index : null);
+  const value = card ? card.value : 0;
+  const holder = canParry(target, p, value);
+  if (!holder) return false;
+  // ทอยหลบก่อน (ผู้ใช้ตัดสิน) — เก็บผลไว้ให้ strike ใช้ ไม่ทอยซ้ำ · หลบพ้น = ไม่ต้องเสียการ์ดปัด
+  const attack = require("./phases/attack");
+  const accurate = attack.accurateOf(p) || match.strikeSure === p.id;
+  const dres = attack.strikeDodgeRoll(p, target, "โจมตี", accurate);
+  match.parryDodge = { a: p.id, t: target.id, res: dres || null };
+  if (dres) return false;
+  match.strikeCard = null; // ทิ้งการ์ดของผู้ตีตอนตัดสินผล (ปัดสำเร็จ = ไม่ทิ้ง)
+  open({ kind: "strike", attackerId: p.id, card, value, sc, entries: [{ targetId: target.id, holderId: holder.id }], enemyIds: [target.id], cont });
+  return true;
+}
+
+// ---------- สกิลที่ทิ้งการ์ด (skills.runSkill ก่อนหักแต้ม) ----------
+//  targets = รายชื่อผู้โดนจริงจาก resolveArea · คืน true = เปิดหน้าต่างแล้ว (สกิลรันใหม่ใน resolve พร้อม opts.parryDone)
+function askSkill(p, tier, targets, opts, skillName, cont) {
+  if (match.parryAsk) return false;
+  const card = attackCardOf(p, opts && opts.cardIndex);
+  const value = card ? card.value : 0;
+  const attack = require("./phases/attack");
+  const enemyIds = [];
+  const entries = [];
+  const dodge = {};
+  for (const tid of targets || []) {
+    const t = match.players[tid];
+    if (!t || !t.alive || t.id === p.id || combat.sameTeam(t, p)) continue;
+    enemyIds.push(t.id);
+    const holder = canParry(t, p, value);
+    if (!holder) continue;
+    const d = !!attack.skillDodgeRoll(p, t, skillName || "สกิล");
+    dodge[t.id] = d;
+    if (!d) entries.push({ targetId: t.id, holderId: holder.id });
+  }
+  if (Object.keys(dodge).length) match.parrySkillDodge = { a: p.id, map: dodge };
+  if (!entries.length) return false;
+  open({ kind: "skill", attackerId: p.id, card, value, tier, entries, enemyIds, cont });
+  return true;
+}
+
+function open(ask) {
+  timers.clearPhaseTimer(); // ตาเดินของผู้ตี: เวลาที่เหลือเก็บใน match.actionLeft (timers.clearPhaseTimer)
+  ask.until = Date.now() + PARRY_SECONDS * 1000;
+  ask.prevState = match.gameState;
+  match.parryAsk = ask;
+  match.gameState = "ATTACKING";
+  const a = match.players[ask.attackerId];
+  match.lastLog.push(`⚔️ ${a ? a.name : "?"} โจมตีด้วยการ์ด ${ask.value || "-"} ${COLOR_NAME[ask.card && ask.card.color] || ""} — รอการปัดป้อง`);
+  timers.startPhaseTimer(PARRY_SECONDS, () => resolve());
+  view.broadcastState();
+}
+
+// socket answerParry { targetId, cardIndex } — cardIndex ไม่ใช่ตัวเลข / -1 = ไม่ปัด (รับดาเมจ)
+function answer(playerId, targetId, cardIndex) {
+  const ask = match.parryAsk;
+  if (!ask) return false;
+  const entry = ask.entries.find((e) => e.holderId === playerId && e.pick === undefined && (targetId == null || e.targetId === targetId));
+  if (!entry) return false;
+  if (!Number.isInteger(cardIndex) || cardIndex < 0) entry.pick = null;
+  else {
+    const h = match.players[playerId];
+    const c = h && (h.cards || [])[cardIndex];
+    if (!c || c.special || (c.value || 0) <= ask.value) return false;
+    if (ask.entries.some((e) => e !== entry && e.pick === c)) return false; // ใบเดียวกันปัดสองเป้าไม่ได้ (ระบบคู่)
+    entry.pick = c;
+  }
+  if (ask.entries.every((e) => e.pick !== undefined)) return resolve();
+  view.broadcastState();
+  return true;
+}
+
+// ตัดสินผล (ตอบครบ / หมดเวลา): ทิ้งการ์ดที่ใช้ปัด → ตั้งผลปัด → ทำการโจมตีต่อ
+function resolve() {
+  const ask = match.parryAsk;
+  if (!ask) return false;
+  match.parryAsk = null;
+  timers.clearPhaseTimer();
+  if (match.gameState === "GAMEOVER") return true;
+  const attacker = match.players[ask.attackerId];
+  const parried = [];
+  for (const e of ask.entries) {
+    const h = match.players[e.holderId];
+    const t = match.players[e.targetId];
+    if (!e.pick || !h || !t || !t.alive) continue;
+    const idx = (h.cards || []).indexOf(e.pick);
+    if (idx < 0 || (e.pick.value || 0) <= ask.value) continue;
+    cardDeck.discardCard(h, idx);
+    parried.push(t.id);
+    match.lastLog.push(`🛡️ ${t.name} ปัดป้อง! ใช้การ์ด ${e.pick.value} ปัดการ์ด ${ask.value || "-"} ของ ${attacker ? attacker.name : "?"}`);
+  }
+  // ผู้ตีเก็บการ์ดเมื่อเป้าศัตรูทุกคนที่โดนปัดได้ (ผู้ใช้: "ฝั่งศัตรูจะไม่เสียการ์ด")
+  const keepCard = parried.length > 0 && ask.enemyIds.every((id) => parried.includes(id));
+  match.parryShield = parried.length ? { by: ask.attackerId, ids: parried, value: ask.value, shown: {} } : null;
+  if (!attacker || !attacker.alive || !attacker.pos) { require("./phases/action").finishActor(); return true; }
+  // ตีปกติ: ผู้ตีทิ้งการ์ดตอนนี้ (ปัดสำเร็จ = ไม่ทิ้ง — การ์ดยังอยู่ในมือ)
+  if (ask.kind === "strike" && !keepCard && ask.sc) cardDeck.discardForAttack(attacker, ask.sc.index);
+  match.gameState = "ACTION";
+  match.timeLeft = match.actionLeft || match.timeLeft;
+  ask.cont({ parried, keepCard });
+  return true;
+}
+
+// ---------- ผลที่ท่อการโจมตีถาม ----------
+// ผลทอยหลบล่วงหน้าของตีปกติ: undefined = ไม่มี (ทอยเอง) · null = หลบไม่พ้น · object = ผลฉากหลบ — ใช้ได้ครั้งเดียว
+function takeDodge(attacker, target) {
+  const d = match.parryDodge;
+  if (!d || d.a !== attacker.id || d.t !== target.id) return undefined;
+  match.parryDodge = null;
+  return d.res;
+}
+// ผลทอยหลบล่วงหน้าของสกิล: undefined = ไม่มี · true/false — ใช้ได้ครั้งเดียวต่อเป้า
+function takeSkillDodge(attacker, target) {
+  const d = match.parrySkillDodge;
+  if (!d || d.a !== attacker.id || !(target.id in d.map)) return undefined;
+  const v = d.map[target.id];
+  delete d.map[target.id];
+  return v;
+}
+function shieldOf(attacker, target) {
+  const s = match.parryShield;
+  return s && s.by === attacker.id && s.ids.includes(target.id) ? s : null;
+}
+// เสียง + ป้ายครั้งแรกต่อเป้า (ฮิตต่อๆ ไปของการกระทำเดียวกันปัดเงียบ)
+function announce(s, target) {
+  if (s.shown[target.id]) return false;
+  s.shown[target.id] = true;
+  require("./engine").engine.sfx("parry_success"); // ไฟล์จากผู้ใช้ (ดัง — สัญญาณเตือน) · ตีปกติ = ดังตรงจังหวะปะทะ (hitFxHold)
+  return true;
+}
+// ตีปกติที่ถูกปัด → ผลฉากตี (นับเหมือนหลบพ้น: ไม่มีดาเมจ/ผลตีโดน) · ป้าย "ปัดป้อง!" ฝั่งเป้า
+function strikeParried(attacker, target) {
+  const s = shieldOf(attacker, target);
+  if (!s) return null;
+  announce(s, target);
+  return {
+    dmg: 0, dodge: true, parry: true, kill: false,
+    skills: [{ name: "ปัดป้อง!", img: null, by: target.name, color: lobby.colorOf(target), side: "def" }],
+  };
+}
+// สกิลที่ถูกปัด (attack.skillDodge) → true = ไม่โดน
+function skillParried(attacker, target, reason) {
+  const s = shieldOf(attacker, target);
+  if (!s) return false;
+  if (announce(s, target)) view.emitVisible("skillFlash", { name: "ปัดป้อง!", img: null, by: target.name, color: lobby.colorOf(target) }, target);
+  return true;
+}
+
+// state ฝั่ง client (view.js) — ทุกคนเห็นว่ากำลังรอปัด · ผู้ถือการ์ดเห็นช่องของตัวเอง
+function publicAsk() {
+  const ask = match.parryAsk;
+  if (!ask) return null;
+  return {
+    kind: ask.kind, attackerId: ask.attackerId, value: ask.value, color: ask.card ? ask.card.color : null, until: ask.until,
+    entries: ask.entries.map((e) => ({ targetId: e.targetId, holderId: e.holderId, done: e.pick !== undefined })),
+  };
+}
+
+module.exports.PARRY_SECONDS = PARRY_SECONDS;

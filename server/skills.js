@@ -47,10 +47,13 @@ function skillCostOf(p, tier, base, opts) {
 
 // หยุดเวลา (server/timeStop.js): คำสั่งของผู้เล่นในตาเดิน — จดจุดย้อนไว้ ถูกตัด = ย้อนทั้งก้อน
 function useSkill(id, tier, targets, opts = {}) {
+  if (match.parryAsk) return; // กำลังรอเป้าปัดป้อง (server/parry.js)
+  if (!(opts && opts.parryDone)) require("./parry").reset();
   return TimeStop.guard(() => runSkill(id, tier, targets, opts));
 }
 function runSkill(id, tier, targets, opts = {}) {
   const p = match.players[id];
+  const rawTargets = targets; // ระบบปัดป้อง: รันสกิลใหม่ด้วยค่าที่ client ส่งมาเดิม
   if (!match.effectSourceId && p) return combat.withEffectSource(p, () => runSkill(id, tier, targets, opts));
   if (!p || !p.alive) return;
   if (p.summon) return; // ยูนิตที่ถูกเรียก (ร่างแยก — server/summon.js) ใช้สกิลไม่ได้
@@ -109,10 +112,17 @@ function runSkill(id, tier, targets, opts = {}) {
   const cardDeck = require("./deck");
   const strikeCard = cardDeck.skillNeedsCard(p, tier, opts, targets);
   if (strikeCard && !((cardDeck.holderOf(p).cards || []).length)) return;
+  // ระบบปัดป้องด้วยแต้มการ์ด (server/parry.js): เป้าศัตรูที่มีการ์ดแต้มสูงกว่า + หลบไม่พ้น = หน้าต่างถามปัดก่อนหักแต้ม
+  //  ตัดสินแล้วรันสกิลนี้ใหม่ (opts.parryDone { parried, keepCard }) — เป้าที่ปัดได้ไม่โดนผล (attack.skillDodge) · ทุกเป้าปัดได้ = ไม่ทิ้งการ์ด
+  if (strikeCard && !opts.parryDone && require("./parry").askSkill(p, tier, targets, opts, skill.name, (res) => {
+    useSkill(id, tier, rawTargets, { ...opts, parryDone: res });
+    if (match.gameState === "ACTION" && !match.phaseTimerId) action.resumeAction(); // เวลาตาเดินที่เหลือ (ไม่มีฉากต่อ)
+    else view.broadcastState();
+  })) return;
 
   p.skillPoints -= cost - blood;
   if (blood > 0) combat.withEffectSource(null, () => hook.payBlood(engine, p, blood, tier));
-  if (strikeCard) {
+  if (strikeCard && !(opts.parryDone && opts.parryDone.keepCard)) {
     cardDeck.discardForAttack(p, Number.isInteger(opts.cardIndex) ? opts.cardIndex : undefined, "skill");
     if (hook && hook.onSkillCard) combat.withEffectSource(p, () => combat.runHook(hook, "onSkillCard", engine, p, tier)); // นับการ์ดที่ทิ้ง (เวอจิล: ไม่เกิน 2 ใบต่อเทิร์น)
   }

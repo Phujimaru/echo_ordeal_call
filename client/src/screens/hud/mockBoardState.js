@@ -555,6 +555,13 @@ export function buildMockState(opts) {
     deckEmpty: false,
     deckCount: 43 - ROSTER.reduce((n, r) => n + r.cards.length, 0) - 6,
     discardCount: 6,
+    // ?ask=1 = หน้าต่างถามรับการ์ดตอนจบตาของเรา (server action.askTakeCard)
+    cardAsk: typeof location !== "undefined" && new URLSearchParams(location.search).get("ask") === "1" ? { id: ME, until: Date.now() + 60000 } : null,
+    // ?parry=1 = หน้าต่างปัดป้องของเรา (ฟ้าใสตีด้วยการ์ด 4) · ?parry=2 = ป้ายรอคนอื่นปัด (server/parry.js publicAsk)
+    parryAsk: (() => { const pv = typeof location !== "undefined" ? new URLSearchParams(location.search).get("parry") : null;
+      if (!pv) return null;
+      return { kind: "strike", attackerId: "p1", value: 4, color: "blue", until: Date.now() + 60000,
+        entries: [{ targetId: pv === "2" ? "p2" : ME, holderId: pv === "2" ? "p2" : ME, done: false }] }; })(),
     cardFx: null,
     cycle: night ? "night" : "day",
     journey: {
@@ -627,6 +634,8 @@ export function buildMockState(opts) {
 // จำลองผลของ socket.emit — คืน state ใหม่ ({ state, after }) หรือ null ถ้าไม่รู้จักเหตุการณ์นี้
 //  after = "attack" เมื่อเกิดฉากตีจากการกด (หน้า preview ใช้นับเวลาแล้วไปตาถัดไป)
 export function simulateEmit(prev, ev, payload = {}) {
+  if (ev === "answerParry") { const s0 = clone(prev); s0.parryAsk = null; return s0; }
+  if (ev === "answerTakeCard" || ev === "setAutoTakeCard") { const s0 = clone(prev); s0.cardAsk = null; return s0; }
   const ctl = prev.controlId || prev.youId; // ระบบคู่: ตัวที่คุมอยู่ (ไพ่ยังอยู่กับ youId)
   const myTurn = prev.gameState === "ACTION" && prev.actorId === ctl && !!prev.action;
   const s = clone(prev);
