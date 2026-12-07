@@ -10,6 +10,8 @@ const SHIELD = (
   <svg viewBox="0 0 24 26" aria-hidden="true"><path d="M12 1 L22 5 V12 C22 19 12 25 12 25 C12 25 2 19 2 12 V5 Z" /></svg>
 );
 
+// แบบให้เลือก (พรีวิว ?pv=a|b|c · ผู้ใช้ 2026-12-07 "มีแบบอื่นให้เลือกไหม") — ยังไม่ตัดสิน
+const PV = (typeof location !== "undefined" && new URLSearchParams(location.search).get("pv")) || "a";
 function useLeft(until) {
   const [left, setLeft] = useState(() => Math.max(0, Math.ceil((until - Date.now()) / 1000)));
   useEffect(() => {
@@ -45,7 +47,7 @@ export function ParryAsk({ ask, attacker, target, isSelf = true, cards = [], onA
   const aImg = attacker ? attacker.img || (attacker.character && attacker.character.img) : null;
   // ออกแบบใหม่ 2026-12-07 (ผู้ใช้: ไม่เอากล่อง ไม่เอาหัวลูกศร): จอมืดลงรอบนอก · การ์ดผู้ตี (รูปผู้ตีมุมการ์ด) | รอยฟันแดง | พัดมือเรา (ใบที่ปัดได้ยกขึ้น เรืองสีที่นั่ง)
   return (
-    <div className="pra" role="dialog" aria-label="ปัดป้อง" data-sent={sent ? "true" : "false"} data-urgent={left <= 2 ? "true" : "false"}>
+    <div className="pra" role="dialog" aria-label="ปัดป้อง" data-pv={PV} data-sent={sent ? "true" : "false"} data-urgent={left <= 2 ? "true" : "false"}>
       <span className="pra-dim" aria-hidden="true" />
       <div className="pra-head">
         <span className="pra-shield" aria-hidden="true">{SHIELD}</span>
