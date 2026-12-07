@@ -2,7 +2,7 @@
    ภาษาเดียวกับแผงตัวเรา P5 + ปุ่มหกเหลี่ยม: ไม่มีแผ่นรอง · 3 ชิ้นลอยเรียงกัน
    ซ้าย = แต้มการ์ดในมือ (หกเหลี่ยมหมึก — ผู้ใช้เอาพัดไพ่และ /21 ออก) · กลาง = การ์ดคว่ำใบใหญ่ (วงเวลารอบการ์ด · เลขวินาทีหกเหลี่ยมมุม) · ขวา = ป้ายหัวลูกศร รับการ์ด / ไม่รับ + ออโต้หกเหลี่ยม */
 .tk {
-  --ink: #10213f; --sky: #3ec5ff; --vio: #b48cff; --red: #ff4d66; --rim: #fff;
+  --ink: #10213f; --sky: var(--me, #3ec5ff); --sky-ink: var(--me-ink, #fff); /* สีเน้น = สีที่นั่ง (ผู้ใช้ 2026-12-07) */ --vio: #b48cff; --red: #ff4d66; --rim: #fff;
   position: fixed; left: 50%; top: 50%; z-index: 55; translate: -50% -50%;
   display: flex; align-items: center; gap: 52px; font-family: Kanit, "Chakra Petch", sans-serif;
   filter: drop-shadow(0 18px 26px rgba(6,14,32,.32));
@@ -53,7 +53,7 @@
 .tk-btn b { font: 800 24px/1.15 Kanit, sans-serif; white-space: nowrap; }
 .tk-btn .hk { position: static; }
 .tk-btn.yes { filter: drop-shadow(6px 6px 0 var(--ink)); }
-.tk-btn.yes > span { background: linear-gradient(100deg, #1f8fd0, var(--sky)); padding-right: 52px; }
+.tk-btn.yes > span { background: linear-gradient(100deg, color-mix(in srgb, var(--sky) 80%, #10213f), var(--sky)); color: var(--sky-ink); padding-right: 52px; }
 .tk-btn.yes b { font-size: 30px; }
 .tk-btn.no { margin-left: 18px; filter: drop-shadow(5px 5px 0 var(--sky)); }
 .tk-btn.no > span { background: var(--ink); }
@@ -70,7 +70,8 @@
 .tk-auto-ico, .tk-auto-ico svg { width: 24px; height: 24px; display: block; }
 .tk-auto svg :is(rect, path) { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .tk-auto:hover:not(:disabled) { transform: rotate(-4deg) translateY(-3px); }
-.tk-auto:hover:not(:disabled)::after { background: #1f8fd0; }
+.tk-auto:hover:not(:disabled)::after { background: var(--sky); }
+.tk-auto:hover:not(:disabled) { color: var(--sky-ink); }
 
 /* โหมดมืด: ขอบขาวเหมือนเดิม · หกเหลี่ยมเงาฟ้า */
 :root[data-ui="dark"] .tk-btn.yes { filter: drop-shadow(6px 6px 0 #fff); }

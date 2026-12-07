@@ -1,6 +1,6 @@
 /* หน้าต่างปัดป้องด้วยแต้มการ์ด (ParryAsk.jsx · 2026-12-07) — ภาษาเดียวกับแผงตัวเรา P5: แผ่นเฉียง ขอบหมึก เงาทึบเยื้อง การ์ดขอบขาว */
 .pra {
-  --ink: #10213f; --sky: #3ec5ff; --red: #ff4d66; --slab: #fbfdff; --line: #e6eef7; --txt: #10213f; --sub: #1d8fd8;
+  --ink: #10213f; --sky: var(--me, #3ec5ff); --red: #ff4d66; --slab: #fbfdff; --line: #e6eef7; --txt: #10213f; --sub: #1d8fd8;
   position: fixed; left: 50%; top: 46%; z-index: 60; translate: -50% -50%; min-width: 460px; padding: 18px 26px 22px 24px;
   font-family: Kanit, "Chakra Petch", sans-serif; color: var(--txt);
   filter: drop-shadow(8px 8px 0 var(--red)) drop-shadow(0 16px 26px rgba(6,14,32,.35));
@@ -21,7 +21,7 @@
 .pra-title b { font: 800 22px/1.2 Kanit, sans-serif; }
 .pra-title i { width: 20px; height: 22px; display: grid; }
 .pra-title svg path { fill: var(--sky); stroke: #fff; stroke-width: 2; }
-.pra-for { padding: 2px 10px; background: var(--sky); color: var(--ink); font: 700 14px/1.4 Kanit, sans-serif; transform: skewX(-12deg); }
+.pra-for { padding: 2px 10px; background: var(--sky); color: var(--me-ink, var(--ink)); font: 700 14px/1.4 Kanit, sans-serif; transform: skewX(-12deg); }
 .pra-sec { margin-left: auto; width: 42px; height: 46px; display: grid; place-items: center; background: var(--ink); color: #fff;
   clip-path: polygon(50% 0, 100% 24%, 100% 76%, 50% 100%, 0 76%, 0 24%); }
 .pra-sec b { font: italic 700 22px/1 "Chakra Petch", sans-serif; }
@@ -73,7 +73,7 @@
 .prw-sub { display: flex; align-items: center; gap: 8px; font: 500 14px/1.2 Kanit, sans-serif; color: #8fd0f0; white-space: nowrap; }
 /* การ์ดเล็ก 3 ใบสลับไปมา = กำลังเลือก */
 .prw-shuffle { position: relative; width: 26px; height: 18px; }
-.prw-shuffle i { position: absolute; top: 1px; width: 11px; height: 16px; border: 1.5px solid #fff; border-radius: 2px; background: #3ec5ff; animation: prwShuf 1.2s ease-in-out infinite; }
+.prw-shuffle i { position: absolute; top: 1px; width: 11px; height: 16px; border: 1.5px solid #fff; border-radius: 2px; background: var(--me, #3ec5ff); animation: prwShuf 1.2s ease-in-out infinite; }
 .prw-shuffle i:nth-child(1) { left: 0; animation-delay: 0s; }
 .prw-shuffle i:nth-child(2) { left: 7px; background: #ff4d66; animation-delay: .2s; }
 .prw-shuffle i:nth-child(3) { left: 14px; background: #ffc531; animation-delay: .4s; }
@@ -86,7 +86,7 @@
 .prw[data-urgent="true"] .prw-sec::before { background: #ff4d66; }
 :root[data-ui="dark"] .prw-tag { background: #fff; color: #10213f; }
 :root[data-ui="dark"] .prw-sub { color: #1d8fd8; }
-:root[data-ui="dark"] .prw-face { filter: drop-shadow(4px 4px 0 #3ec5ff); }
+:root[data-ui="dark"] .prw-face { filter: drop-shadow(4px 4px 0 var(--me, #3ec5ff)); }
 
 /* โหมดมืด */
 :root[data-ui="dark"] .pra { --slab: #13284a; --line: #16294d; --txt: #fff; --sub: #8fd0f0; }

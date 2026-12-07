@@ -20,26 +20,26 @@
 :root[data-hud] .hc .hud-skill { padding: 0; background: none; box-shadow: none; border-radius: 0; color: inherit; }
 :root[data-hud] .hc .hud-skill[data-state="ready"]:hover, :root[data-hud] .hc .hud-skill[data-state="active"]:hover { transform: translateY(-6px); filter: none; }
 /* ตราหกเหลี่ยม (ตามสกิน P5) — ขยับเงาตอนชี้ */
-:root[data-hud] .hc .hud-skill[data-state="ready"]:hover .hud-skill-hex { filter: drop-shadow(9px 9px 0 #3ec5ff); }
+:root[data-hud] .hc .hud-skill[data-state="ready"]:hover .hud-skill-hex { filter: drop-shadow(9px 9px 0 var(--p5-sky, #3ec5ff)); }
 :root[data-hud] .hc .hud-skill[data-tier="ultimate"][data-state="ready"]:hover .hud-skill-hex { filter: drop-shadow(9px 9px 0 #b48cff); }
 :root[data-hud] .hc .hud-skill[data-state="nosp"] .hud-skill-hex, :root[data-hud] .hc .hud-skill[data-state="off"] .hud-skill-hex { filter: drop-shadow(6px 6px 0 #b9c8dc); opacity: .6; }
 /* วงแสงท่าไม้ตายพร้อมใช้: ขอบไล่ฟ้า→ม่วง */
-:root[data-hud] .hc .hud-skill[data-tier="ultimate"][data-state="ready"] .hud-skill-hex { background: linear-gradient(160deg, #3ec5ff, #7b4bb6 70%); }
+:root[data-hud] .hc .hud-skill[data-tier="ultimate"][data-state="ready"] .hud-skill-hex { background: linear-gradient(160deg, var(--p5-sky, #3ec5ff), #7b4bb6 70%); }
 :root[data-hud] .hc .hud-skill-cd { font-style: italic; }
 /* ป้ายชื่อ: แคปซูลมน เอียงตามตรา + เงาทึบเยื้อง */
 :root[data-hud] .hc .hud-skill-label,
 :root[data-hud] .hc .hud-skill[data-tier="ultimate"] .hud-skill-label { margin-top: -12px; padding: 5px 16px 6px; border: 0; border-radius: 999px; clip-path: none; gap: 1px;
-  background: #fbfdff; color: #10213f; box-shadow: 4px 4px 0 #3ec5ff; transform: rotate(-4deg); }
+  background: #fbfdff; color: #10213f; box-shadow: 4px 4px 0 var(--p5-sky, #3ec5ff); transform: rotate(-4deg); }
 :root[data-hud] .hc .hud-skill[data-tier="ultimate"] .hud-skill-label { box-shadow: 4px 4px 0 #b48cff; }
 :root[data-hud] .hc .hud-skill-label > * { transform: none; }
 :root[data-hud] .hc .hud-skill-tier { display: flex; align-items: center; gap: 5px; justify-content: center; font: italic 700 16px/1.25 "Chakra Petch", Kanit, sans-serif; color: #10213f; }
-:root[data-hud] .hc .hud-skill-tier::before { content: ""; flex: none; width: 10px; height: 10px; background: #3ec5ff; -webkit-mask: var(--oc-star) center / contain no-repeat; mask: var(--oc-star) center / contain no-repeat; }
+:root[data-hud] .hc .hud-skill-tier::before { content: ""; flex: none; width: 10px; height: 10px; background: var(--p5-sky, #3ec5ff); -webkit-mask: var(--oc-star) center / contain no-repeat; mask: var(--oc-star) center / contain no-repeat; }
 :root[data-hud] .hc .hud-skill[data-tier="ultimate"] .hud-skill-tier { color: #7b4bb6; }
 :root[data-hud] .hc .hud-skill[data-tier="ultimate"] .hud-skill-tier::before { background: #b48cff; }
 :root[data-hud] .hc .hud-skill-name { font: 500 13px/1.3 Kanit, sans-serif; color: #4f6e95; }
 /* ราคา (ขวาบน): แคปซูลหมึกเข้ม ตัวเลขเอียง · ถูกลง = ทอง */
 :root[data-hud] .hc .hud-skill-cost { top: -6px; right: -2px; padding: 3px 11px; border: 0; border-radius: 999px; clip-path: none; transform: rotate(-4deg);
-  background: #10213f; color: #fff; font: italic 700 13px/1.2 "Chakra Petch", Kanit, sans-serif; box-shadow: 3px 3px 0 #3ec5ff; }
+  background: #10213f; color: #fff; font: italic 700 13px/1.2 "Chakra Petch", Kanit, sans-serif; box-shadow: 3px 3px 0 var(--p5-sky, #3ec5ff); }
 :root[data-hud] .hc .hud-skill[data-tier="ultimate"] .hud-skill-cost { box-shadow: 3px 3px 0 #b48cff; }
 :root[data-hud] .hc .hud-skill-cost[data-cheap="true"] { background: #ffd65a; color: #10213f; }
 /* ระยะ (ซ้ายบน) */
@@ -48,7 +48,7 @@
 /* กระสุน: เม็ดกลมบนแคปซูลหมึก */
 :root[data-hud] .hc .hud-skill-ammo { margin-top: -16px; border-radius: 999px; background: #10213f; padding: 3px 7px; gap: 3px; box-shadow: none; transform: rotate(-4deg); }
 :root[data-hud] .hc .hud-skill-ammo > span { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.25); }
-:root[data-hud] .hc .hud-skill-ammo > span[data-on="true"] { background: #3ec5ff; }
+:root[data-hud] .hc .hud-skill-ammo > span[data-on="true"] { background: var(--p5-sky, #3ec5ff); }
 :root[data-hud] .hc .hud-skill > kbd.hk-skill { top: auto; bottom: 46px; left: -6px; right: auto; }
 /* โหมดมืด: ป้ายเป็นหมึก ตัวขาว */
 :root[data-ui="dark"][data-hud] .hc .hud-skill-label, :root[data-ui="dark"][data-hud] .hc .hud-skill[data-tier="ultimate"] .hud-skill-label { background: #10213f; color: #fff; }

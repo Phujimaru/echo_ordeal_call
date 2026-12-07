@@ -3,7 +3,7 @@
 .p5 {
   --ink: #10213f;
   --ink2: #24406e;
-  --sky: #3ec5ff;
+  --sky: var(--me, #3ec5ff); /* สีที่นั่งของเรา (ผู้ใช้ 2026-12-07) */
   --skyd: #1d8fd8;
   --vio: #b48cff;
   --hp: #ff4d66;
@@ -241,7 +241,7 @@
 .p5 .p5-deck { position: absolute; left: 43px; top: -192px; z-index: 5; width: 68px; height: 76px; transform: rotate(-4deg); transition: transform .18s cubic-bezier(.2,1.3,.4,1); }
 .p5-deck-ico { left: 50%; top: 50%; width: 0; height: 0; }
 .p5-deck-ico > i { position: absolute; left: -12px; top: -17px; width: 24px; height: 34px; border-radius: 3px; background: #fff; border: 2.5px solid var(--ink); transition: transform .2s cubic-bezier(.2,1.4,.4,1); }
-.p5-deck-ico > i:nth-child(1) { transform: translate(-6px, 2px) rotate(-14deg); background: #3ec5ff; }
+.p5-deck-ico > i:nth-child(1) { transform: translate(-6px, 2px) rotate(-14deg); background: var(--sky); }
 .p5-deck-ico > i:nth-child(2) { transform: translate(5px, 1px) rotate(10deg); background: #b48cff; }
 .p5-deck-ico > i:nth-child(3) { transform: translate(0, -3px) rotate(-2deg); background: #fff linear-gradient(135deg, transparent 0 40%, #e8344a 40% 60%, transparent 60%) center / 60% 60% no-repeat; }
 .p5 .p5-deck:hover { transform: rotate(-4deg) translateY(-3px); }

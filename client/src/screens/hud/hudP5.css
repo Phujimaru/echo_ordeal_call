@@ -4,7 +4,8 @@
 :root[data-hud="p5"] {
   --p5-ink: #10213f;
   --p5-ink2: #24406e;
-  --p5-sky: #3ec5ff;
+  --p5-sky: var(--me, #3ec5ff); /* สีเน้น = สีที่นั่งของเรา (data/meColor.js --me · ผู้ใช้ 2026-12-07 "ไฮไลต์ฟ้าเปลี่ยนตามสีที่นั่ง") · ยังไม่นั่ง = ฟ้าธีม */
+  --p5-sky-ink: var(--me-ink, #10213f); /* ตัวอักษร/ไอคอนบนพื้นสีที่นั่ง (มืด/ขาวตามความสว่างของสี) */
   --p5-vio: #b48cff;
   --p5-red: #ff4d66;
   --p5-plate: #fbfdff;
@@ -210,7 +211,7 @@
 :root[data-hud="p5"] .p5 .hand-pop :is(.hd-take, .hd-auto, .hd-buff, .hd-set, .hd-act, .hd-setpick) > * { transform: skewX(12deg); }
 /* ปุ่มรับการ์ดอัตโนมัติ (ผู้ใช้ 2026-12-04): ปิด = แผ่นขาวตัวกรมท่า · เปิด = ส้ม */
 :root[data-hud="p5"] .p5 .hand-pop .hd-auto { display: inline-flex; align-items: center; cursor: pointer; background: var(--p5-plate); color: var(--p5-on); box-shadow: inset 0 0 0 2px var(--p5-on), 3px 3px 0 var(--p5-ink); }
-:root[data-hud="p5"] .p5 .hand-pop .hd-auto[data-on="true"] { background: #1f8fd0; color: #fff; box-shadow: 3px 3px 0 var(--p5-ink); }
+:root[data-hud="p5"] .p5 .hand-pop .hd-auto[data-on="true"] { background: var(--p5-sky); color: var(--me-ink, #fff); box-shadow: 3px 3px 0 var(--p5-ink); }
 :root[data-hud="p5"] .p5 .hand-pop .hd-auto b { font: italic 800 13px/1 Kanit, sans-serif; }
 :root[data-hud="p5"] .p5 .hand-pop .hd-auto-ico, :root[data-hud="p5"] .p5 .hand-pop .hd-auto-ico svg { width: 18px; height: 18px; display: block; }
 :root[data-hud="p5"] .p5 .hand-pop .hd-auto svg :is(rect, path) { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -305,7 +306,7 @@
 /* ออโต้: ไอคอนอย่างเดียว · ปิด = หมึก · เปิด = ฟ้า */
 :root[data-hud="p5"] .p5 .hand-pop .hd-auto b { display: none; }
 :root[data-hud="p5"] .p5 .hand-pop .hd-auto-ico, :root[data-hud="p5"] .p5 .hand-pop .hd-auto-ico svg { width: 26px; height: 26px; }
-:root[data-hud="p5"] .p5 .hand-pop .hd-strip > .hd-auto[data-on="true"] { --c: #1f8fd0; }
+:root[data-hud="p5"] .p5 .hand-pop .hd-strip > .hd-auto[data-on="true"] { --c: var(--p5-sky, #1f8fd0); --ink: var(--me-ink, #fff); }
 /* บัฟชุดสี: สัญลักษณ์ใหญ่กลางตรา · จำนวนเทิร์น = ป้ายหมึกเล็กมุมล่างขวา */
 :root[data-hud="p5"] .p5 .hand-pop .hd-strip > .hd-buff[data-c="red"] { --c: #e8344a; }
 :root[data-hud="p5"] .p5 .hand-pop .hd-strip > .hd-buff[data-c="yellow"] { --c: #f0a81c; }
