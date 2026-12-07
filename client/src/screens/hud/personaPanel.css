@@ -191,7 +191,7 @@
    ตราหกเหลี่ยมตั้งแบบกรอบรูป · ขอบหมึก + เงาทึบฟ้าเยื้อง · ช่อง = เพชรใต้ตรา · ชี้ = ฝาเปิด ของเด้งเป็นพัด */
 .p5 .p5-bag { position: absolute; left: 34px; top: -108px; z-index: 5; width: 86px; height: 96px; transform: rotate(-4deg);
   transition: transform .18s cubic-bezier(.2,1.3,.4,1); }
-.p5-bag > span { position: absolute; }
+.p5-bag > span, .p5-deck > span { position: absolute; }
 .p5-bag-sh, .p5-bag-rim, .p5-bag-in { inset: 0; clip-path: polygon(50% 0, 100% 24%, 100% 76%, 50% 100%, 0 76%, 0 24%); }
 .p5-bag-sh { background: var(--sky); translate: 7px 6px; transition: translate .18s, background .2s; }
 .p5-bag-rim { background: var(--ink); }
@@ -237,3 +237,21 @@
 :root[data-ui="dark"] .p5-bag-in::after { background: repeating-linear-gradient(-60deg, transparent 0 7px, #16294d 7px 8px); }
 :root[data-ui="dark"] .p5-bag-pips { box-shadow: 3px 3px 0 var(--sky), inset 0 0 0 1.5px #fff; }
 :root[data-ui="dark"] .p5-bag-ico .bb-strap { stroke: #e0a868; }
+/* ---------- กองการ์ดกลาง: ตราหกเหลี่ยมเล็กกว่า ตั้งเหนือปุ่มกระเป๋า กึ่งกลางแนวเดียวกัน (ผู้ใช้ 2026-12-07) ---------- */
+.p5 .p5-deck { position: absolute; left: 43px; top: -192px; z-index: 5; width: 68px; height: 76px; transform: rotate(-4deg); transition: transform .18s cubic-bezier(.2,1.3,.4,1); }
+.p5-deck-ico { left: 50%; top: 50%; width: 0; height: 0; }
+.p5-deck-ico > i { position: absolute; left: -12px; top: -17px; width: 24px; height: 34px; border-radius: 3px; background: #fff; border: 2.5px solid var(--ink); transition: transform .2s cubic-bezier(.2,1.4,.4,1); }
+.p5-deck-ico > i:nth-child(1) { transform: translate(-6px, 2px) rotate(-14deg); background: #3ec5ff; }
+.p5-deck-ico > i:nth-child(2) { transform: translate(5px, 1px) rotate(10deg); background: #b48cff; }
+.p5-deck-ico > i:nth-child(3) { transform: translate(0, -3px) rotate(-2deg); background: #fff linear-gradient(135deg, transparent 0 40%, #e8344a 40% 60%, transparent 60%) center / 60% 60% no-repeat; }
+.p5 .p5-deck:hover { transform: rotate(-4deg) translateY(-3px); }
+.p5 .p5-deck:hover .p5-bag-sh { translate: 10px 9px; }
+.p5 .p5-deck:hover .p5-deck-ico > i:nth-child(1) { transform: translate(-13px, 3px) rotate(-22deg); }
+.p5 .p5-deck:hover .p5-deck-ico > i:nth-child(2) { transform: translate(12px, 2px) rotate(18deg); }
+.p5 .p5-deck:hover .p5-deck-ico > i:nth-child(3) { transform: translate(0, -8px) rotate(-2deg); }
+.p5 .p5-deck:active { transform: rotate(-4deg) translateY(1px); }
+.p5 .p5-deck:active .p5-bag-sh { translate: 3px 3px; }
+.p5 .p5-deck:focus-visible { outline: none; }
+.p5 .p5-deck:focus-visible .p5-bag-rim { background: var(--sky); }
+:root[data-ui="dark"] .p5-deck-ico > i { border-color: #fff; }
+:root[data-ui="dark"] .p5-deck-ico > i:nth-child(3) { background-color: #10213f; }

@@ -9,7 +9,7 @@ import "./personaPanel.css";
 const CARD_FILL = { red: "#e8344a", blue: "#2f8cf0", yellow: "#ffc531", green: "#22c07a" };
 const CARD_INK = { red: "#fff", blue: "#fff", yellow: "#10213f", green: "#fff" };
 
-export default function PersonaPanel({ portrait, name, onName, hp = 0, maxHp = 0, tempHp = 0, armor = 0, maxArmor = 0, sp = 0, spMax = 0, gold = 0, cards = [], handOpen = false, onCards, handPop = null, cardSlot = null, statuses = [], rawStatuses, onStatus, bag = null }) {
+export default function PersonaPanel({ portrait, name, onName, hp = 0, maxHp = 0, tempHp = 0, armor = 0, maxArmor = 0, sp = 0, spMax = 0, gold = 0, cards = [], handOpen = false, onCards, handPop = null, cardSlot = null, statuses = [], rawStatuses, onStatus, bag = null, deck = null }) {
   const { res, list } = splitEntries(statuses, rawStatuses);
   const n = cards.length;
   const total = cards.reduce((s, c) => s + (c.special ? 0 : Number(c.value) || 0), 0);
@@ -56,6 +56,16 @@ export default function PersonaPanel({ portrait, name, onName, hp = 0, maxHp = 0
 
       {/* กระเป๋า — ตราหกเหลี่ยมลอยเหนือรูป (ผู้ใช้ 2026-12-07 ชี้ที่ว่างเหนือรูป · ไม่เอาเลข n/ช่อง "จืดและธรรมดา")
           ช่องกระเป๋า = เพชรเรียงใต้ตรา (มีของ = ติด) · ชี้ = ฝาเปิด ของเด้งออกเป็นพัด · ของเข้าใหม่ = กระเป๋าเด้ง · ปุ่มลัด B */}
+      {/* กองการ์ดกลาง — ตราหกเหลี่ยมเหนือปุ่มกระเป๋า แนวเดียวกัน (ผู้ใช้ 2026-12-07) · กด = สมุดการ์ดกองกลาง · การ์ดที่จั่วบินออกจากปุ่มนี้ (ref) */}
+      {deck && (
+        <button type="button" ref={deck.ref} className="p5-deck" aria-label="กองการ์ดกลาง" title="กองการ์ดกลาง" onClick={deck.onClick}>
+          <span className="p5-bag-sh" aria-hidden="true" />
+          <span className="p5-bag-rim" aria-hidden="true" />
+          <span className="p5-bag-in" aria-hidden="true" />
+          <span className="p5-deck-ico" aria-hidden="true"><i /><i /><i /></span>
+        </button>
+      )}
+
       {bag && (() => {
         const its = (bag.items || []).filter((it) => it.type !== "kebread"); // ขนมปังเอมิลิโกะไม่กินช่อง
         const bn = its.length;

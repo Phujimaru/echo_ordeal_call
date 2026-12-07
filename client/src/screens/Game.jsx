@@ -978,7 +978,8 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
       {/* กองการ์ดกลาง: แถบสไลด์ขอบซ้ายกลางจอ — ค่าเริ่ม = หุบ (ผู้ใช้สั่ง 2026-10-09 · เกะกะจอ) · การ์ดยังบินออกจากตรงนี้ไปมือเรา */}
       {/*  สนาม Eos (ผู้ใช้สั่ง 2026-11-10 "รวมทั้ง 3 อันในอันเดียว สไลด์ออกมาแล้วกดได้"): ปุ่มแผนที่ + คู่มืออยู่ในถาดเดียวกับกองการ์ด */}
       {/* สกิน P5 (?newhud=1): เหลือปุ่มหกเหลี่ยมอันเดียว — กด = เปิดสมุดการ์ดกองกลางทันที ไม่มีถาด · การ์ดบินออกจากปุ่มนี้ (ผู้ใช้ 2026-12-03) · Eos ยังใช้ถาด (มีปุ่มแผนที่/คู่มือ) */}
-      {NEW_HUD && !(state.world === "eos" && state.board) && <div className="deck-drawer" data-solo="true" data-away={fcOpen || (!!state.board && phase === "ATTACKING") ? "true" : "false"}>
+      {/* มีแผงตัวเรา (PersonaPanel) = ปุ่มกองกลางย้ายไปอยู่เหนือปุ่มกระเป๋าบนแผง (ผู้ใช้ 2026-12-07 "จะได้ตรงกัน") · ที่นี่เหลือเฉพาะคนดู */}
+      {NEW_HUD && !me && !(state.world === "eos" && state.board) && <div className="deck-drawer" data-solo="true" data-away={fcOpen || (!!state.board && phase === "ATTACKING") ? "true" : "false"}>
         <button type="button" ref={deckRef} className="deck-drawer-tab" aria-label="กองการ์ดกลาง" onClick={() => { clickSound(); setDeckOpen(true); }}>
           <span className="deck-drawer-ico" aria-hidden="true" />
         </button>
@@ -1056,6 +1057,7 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
               rawStatuses={me.statuses || {}}
               onStatus={() => { clickSound(); setStatusViewId(me.id); }}
               bag={bagBtn}
+              deck={state.world === "eos" && state.board ? null : { ref: deckRef, onClick: () => { clickSound(); setDeckOpen(true); } }}
             />
           ) : (
             <HudPanel
