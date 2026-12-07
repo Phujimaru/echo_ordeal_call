@@ -157,14 +157,12 @@ export function HandDock({
   // ความกว้างพัด
   const W = compact ? 196 : 244;
   const step = n > 1 ? Math.min(52, (W - 64) / (n - 1)) : 0;
-  // บนแผงตัวเรา: ช่องพัดกว้างตามจำนวนใบ — การ์ดน้อยไม่ลอยกลางช่องว่าง ป้ายผลรวมต่อท้ายใบสุดท้าย (ผู้ใช้ 2026-12-07)
-  const Wfit = n > 0 ? Math.min(W, 64 + step * (n - 1)) : 64;
   const mode = pickLive ? "set" : paint ? "paint" : "sel";
   const paintCard = paint && Number.isInteger(paint.card) ? paint.card : null;
 
   // ไพ่ในมือ — สกิน P5 ส่งเข้าแผงตัวเรา (cardsPortal = ช่องพัดบน PersonaPanel · ผู้ใช้ 2026-12-03 "การ์ดมารวมกับการ์ดบนแผง")
   const cardsEl = (
-  <div ref={handRef} className="hd-cards" style={{ width: cardsPortal ? Wfit : W }} data-n={n}>
+  <div ref={handRef} className="hd-cards" style={{ width: W }} data-n={n}>
     {blind ? <span className="hd-blind" aria-hidden="true">🌑</span>
       : n === 0 ? <span className="hd-ghost" aria-hidden="true" />
         : list.map((c, i) => {

@@ -26,7 +26,6 @@ export default function PersonaPanel({ portrait, name, onName, hp = 0, maxHp = 0
         <div className="p5-hand p5-hand-live" data-open={handOpen ? "true" : "false"}>
           <div ref={cardSlot} className="p5-slot" />
           {/* แสดงเสมอแม้มือว่าง — มือว่างยังต้องกางเมนูไปสลับ รับ/ไม่รับ ได้ (ผู้ใช้แจ้ง 2026-12-03: ตีจนการ์ดหมดแล้วปุ่มหาย รับการ์ดไม่ได้อีก) */}
-          {onCards && <button type="button" className="p5-total" data-empty={n === 0 ? "true" : "false"} aria-label={`การ์ด ${n} ใบ รวม ${total}`} aria-expanded={handOpen} onClick={onCards}><b>{total}</b></button>}
         </div>
       ) : (
         <button type="button" className="p5-hand" aria-label={`การ์ด ${n} ใบ รวม ${total}`} aria-expanded={onCards ? handOpen : undefined} disabled={!onCards} onClick={onCards}>
@@ -39,6 +38,14 @@ export default function PersonaPanel({ portrait, name, onName, hp = 0, maxHp = 0
             );
           })}
           {n > 0 && <span className="p5-total"><b>{total}</b></span>}
+        </button>
+      )}
+      {/* ผลรวมการ์ด (= ความเร็ว) — ตรึงที่มุมขวาบนของแผ่นพื้น ไม่ลอยตามพัด (ผู้ใช้ 2026-12-07 "ดูลอยๆ") · กด = กาง/หุบเมนูมือการ์ด
+          แสดงเสมอแม้มือว่าง — มือว่างยังต้องกางเมนูได้ (ผู้ใช้แจ้ง 2026-12-03) */}
+      {cardSlot && onCards && (
+        <button type="button" className="p5-total p5-total-pin" data-empty={n === 0 ? "true" : "false"} data-open={handOpen ? "true" : "false"} aria-label={`การ์ด ${n} ใบ รวม ${total}`} aria-expanded={handOpen} onClick={onCards}>
+          <span className="p5-tp-cards" aria-hidden="true"><i /><i /></span>
+          <b>{total}</b>
         </button>
       )}
       {/* เมนูมือการ์ด (HandDock) — กางเมื่อกดพัด · ซ่อนไว้แต่ยังอยู่ในหน้า (การ์ดบินเข้ามือได้) */}
