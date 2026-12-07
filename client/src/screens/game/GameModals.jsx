@@ -1,5 +1,6 @@
 // หน้าต่างของหน้าเกม — ข้อมูลการเดินทาง ยืนยันสกิล ร้านค้า กระเป๋า + ตัวโหลดวีดีโอล่วงหน้า
 //  แยกออกจาก screens/Game.jsx
+import { useEffect } from "react";
 import { shopInfoOf } from "../../data/shop";
 import Button from "../../components/Button";
 import { journeyArea } from "../../journey/areas";
@@ -122,6 +123,7 @@ function ItemIcon({ info, className = "" }) {
 //  ป้ายร้านแขวนโซ่หย่อนลงจากขอบบน แกว่งแล้วนิ่ง · กระดิ่งร้านสั่น · ตราประทับ "ปรากฏ" กดลงบนป้าย · ฝุ่นทองร่วงตอนประทับ
 //  จบ = ดึงกลับขึ้นไป (ยาว SCENE_MS.shop) · ไม่มีข้อความอื่นนอกจากชื่อร้าน + "ปรากฏ"
 export function ShopHerald({ name }) {
+  useEffect(() => { playSfx("scene_shop"); }, []); // เสียงร้านค้าปรากฏ (ผู้ใช้ 2026-12-07)
   const dust = Array.from({ length: 12 }, (_, i) => ({ x: (i * 37) % 100, d: (i % 4) * 0.07, s: 3 + (i % 3) * 2 }));
   return (
     <div className="shh" aria-hidden="true">

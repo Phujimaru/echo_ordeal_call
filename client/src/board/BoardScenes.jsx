@@ -7,6 +7,7 @@
 // ============================================================
 import { useEffect, useRef, useState } from "react";
 import { bigArtStyle, faceStyle, isBleed } from "./charFace";
+import { playSfx } from "../audio";
 import "./boardScenes.css";
 
 const hideBroken = (e) => { e.currentTarget.style.visibility = "hidden"; };
@@ -52,6 +53,7 @@ const ocPos = (i, n) => {
 };
 export function OrderCall({ k, round, seat, order, byId, myId, lowQ }) {
   const n = order.length;
+  useEffect(() => { playSfx("scene_order"); }, []); // เสียงฉากบอกลำดับ (ผู้ใช้ 2026-12-07) · ครั้งเดียวต่อเทิร์น (key = order-รอบ)
   const [stage, setStage] = useState(lowQ ? 3 : 0); // 0 ลง · 1 เปิดแต้ม · 2 สลับที่ · 3 ลำดับ+รางวัล · 4 ออก
   useEffect(() => {
     if (lowQ) { const t = setTimeout(() => setStage(4), 4800); return () => clearTimeout(t); }

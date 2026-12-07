@@ -481,6 +481,11 @@ const FILES = {
   attack: "/effect_sound/attack.wav",
   death_boom: "/effect_sound/death_boom.mp3", // (เลิกใช้ 2026-12-03 — แทนด้วย death_pipe) ตกรอบบนกระดาน: ระเบิด (Mixkit ฟรี — Fire spell with explosion)
   death_pipe: "/effect_sound/death_pipe.mp3", // ตกรอบบนกระดาน: เสียงท่อเหล็กตก (ไฟล์จากผู้ใช้ 2026-12-03 — "ให้ดังๆ") · 2026-12-04 ผู้ใช้ขอดังขึ้นอีก: compressor + limiter → -7.1 LUFS (เดิม -9.5 · ต้นฉบับ C:\Echo-media-backup\effect_sound) + เด่นคนเดียวใน FOCUS_SFX
+  // เสียงฉากเปลี่ยน (ผู้ใช้ขอ 2026-12-07 "หลายฉากไม่มีเสียง") — Mixkit ฟรี (ผู้ใช้เลือก) · ตัดเท่าความยาวฉาก + fade · -14 LUFS · ต้นฉบับ C:Echo-media-backupeffect_soundscene_*_mixkit_original.mp3
+  scene_day: "/effect_sound/scene/day.mp3",     // ฉากเปลี่ยนเป็นกลางวัน (CycleShift) — Magical light transition
+  scene_night: "/effect_sound/scene/night.mp3", // ฉากเปลี่ยนเป็นกลางคืน (CycleShift) — Magic astral sweep effect
+  scene_order: "/effect_sound/scene/order.mp3", // ฉากบอกลำดับเดินต้นเทิร์น (OrderCall) — Movie trailer whoosh hit
+  scene_shop: "/effect_sound/scene/shop.mp3",   // ฉากร้านค้าปรากฏ (ShopHerald) — Christmas magic bell hit
   parry_success: "/effect_sound/parry_success.mp3", // ปัดป้องสำเร็จ (ระบบ parry ด้วยแต้มการ์ด · ไฟล์จากผู้ใช้ 2026-12-07 "ให้ดังหน่อย เป็นสัญญาณเตือน") — compressor+limiter → -9 LUFS (ต้นฉบับ C:Echo-media-backupeffect_soundparry_success_original.mp3) + เด่นคนเดียวใน FOCUS_SFX
   notificate: "/effect_sound/notificate.mp3", // ฉากตาเดินของคนอื่น (ระบบกระดาน)
   notificate_mine: "/effect_sound/notificate_mine.mp3", // ฉากตาเดินของเรา (ระบบกระดาน)

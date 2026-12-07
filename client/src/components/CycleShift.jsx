@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import { playSfx } from "../audio";
 import "./cycleShift.css";
 
 // ---------- ฉากสลับกลางวัน/กลางคืน (RISING RESONANCE · 2026-12-04) ----------
@@ -29,6 +31,7 @@ function MoonIcon() {
 
 export function CycleShift({ c }) {
   const night = c.cycle === "night";
+  useEffect(() => { playSfx(night ? "scene_night" : "scene_day"); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- เสียงฉาก (ผู้ใช้ 2026-12-07) · เล่นครั้งเดียวต่อฉาก (key = id)
   const region = c.journey?.name || null;
   return (
     <div className={`cs ${night ? "cs-night" : "cs-day"}`} aria-hidden="true">
