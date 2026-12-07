@@ -6,6 +6,7 @@
 //     · ถามเสมอ ยกเว้นไม่มีไพ่ในมือ / แต้มในมือรวม 1 (ผู้ใช้ 2026-12-07) — ไม่ขึ้นกับว่ามีใบสูงกว่าไหม (ป้ายรอไม่บอกใบ้ผู้ตี) · แต้มผู้ตีเปิดในบันทึกตอนตัดสินผล
 //   · แม่นยำเจาะหลบได้แต่ยังปัดได้ · สกิลวงกว้าง = ถามทุกเป้าพร้อมกัน ลงผลหลังตอบครบ/หมดเวลา
 //  เรื่องที่ Claude ตั้ง (ผู้ใช้ยังไม่ได้ตัดสิน): 5 วิ · หลายเป้า = ผู้ตีเก็บการ์ดเมื่อทุกเป้าศัตรูที่โดนปัดได้หมด · ยูนิตไม่ถือการ์ดตี = การ์ดใบไหนก็ปัดได้ (X = 0)
+//   · ผู้ตีไม่ถือการ์ด (Master/ยูนิตที่ถูกเรียก) = สุ่มแต้มลับ 1–10 ต่อการโจมตี (ผู้ใช้ 2026-12-07 · เดิม X = 0) · สกิลที่ทำดาเมจของผู้ไม่ถือการ์ดก็ถาม
 //   · ยูนิตไม่ถือการ์ด (ยูนิตที่ถูกเรียก) ปัดไม่ได้ · หลุดอยู่ = ไม่ถาม · ตีสวนไม่ถูกปัด · ปัดแล้วยังตีสวนได้ตามเดิม
 //   · takeCard === false (เทสต์เดิม) = ไม่ถาม — เทสต์ของระบบนี้: tests/parry.test.js
 //  state: match.parryAsk (หน้าต่างที่เปิดอยู่) · match.parryShield (ผลปัดของการกระทำนี้) · match.parryDodge / match.parrySkillDodge (ผลทอยหลบล่วงหน้า)
@@ -32,9 +33,10 @@ function reset() {
   match.parrySkillDodge = null;
 }
 
-// การ์ดที่ผู้ตีใช้ (ใบที่เลือก · ไม่ส่ง/ผิด = ใบแต้มน้อยสุดแบบเดียวกับ deck.discardCard) → { value, color } · ไม่ถือการ์ด = null
+// การ์ดที่ผู้ตีใช้ (ใบที่เลือก · ไม่ส่ง/ผิด = ใบแต้มน้อยสุดแบบเดียวกับ deck.discardCard) → { value, color }
+//  ผู้ตีไม่ถือการ์ด (บอส Master · ยูนิตที่ถูกเรียก) = สุ่มแต้มลับ 1–10 + สีทุกครั้ง เหมือนจั่วการ์ด (ผู้ใช้เลือก 2026-12-07) · มือว่าง = null
 function attackCardOf(attacker, index) {
-  if (!cardDeck.needsCardToStrike(attacker)) return null;
+  if (!cardDeck.needsCardToStrike(attacker)) return randomCard();
   const cards = (cardDeck.holderOf(attacker).cards || []).filter(Boolean);
   if (!cards.length) return null;
   let i = Number.isInteger(index) && index >= 0 && index < cards.length ? index : 0;
@@ -42,6 +44,10 @@ function attackCardOf(attacker, index) {
     for (let k = 1; k < cards.length; k++) if ((cards[k].value || 0) < (cards[i].value || 0)) i = k;
   }
   return { value: cards[i].value || 0, color: cards[i].color || null };
+}
+function randomCard(rng = Math.random) {
+  const colors = cardDeck.CARD_COLORS;
+  return { value: 1 + Math.floor(rng() * 10), color: colors[Math.floor(rng() * colors.length)], random: true };
 }
 // ผู้ถือการ์ดของเป้า (ระบบคู่ = เจ้าของ) ปัดการ์ดแต้ม value ได้ไหม → ผู้ถือ หรือ null
 function canParry(target, attacker, value) {
@@ -65,8 +71,7 @@ function canParry(target, attacker, value) {
 function askStrike(p, target, cont) {
   if (match.parryAsk) return false;
   const sc = match.strikeCard && match.strikeCard.id === p.id ? match.strikeCard : null;
-  const card = attackCardOf(p, sc ? sc.index : null);
-  const value = card ? card.value : 0;
+  const value = 0; // ดู askSkill — การ์ดหยิบหลังรู้ว่ามีคนให้ถาม
   const lane = require("./phases/action").laneVictims(p, target);
   const ids = [target.id, ...((lane && lane.ids) || [])];
   // ทอยหลบก่อน (ผู้ใช้ตัดสิน) — เก็บผลไว้ให้ strike ใช้ ไม่ทอยซ้ำ · หลบพ้น = ไม่ต้องเสียการ์ดปัด
@@ -88,7 +93,8 @@ function askStrike(p, target, cont) {
   match.parryDodge = Object.keys(map).length ? { a: p.id, map } : null;
   if (!entries.length) return false;
   match.strikeCard = null; // ทิ้งการ์ดของผู้ตีตอนตัดสินผล (ปัดสำเร็จทุกเป้า = ไม่ทิ้ง)
-  open({ kind: "strike", attackerId: p.id, card, value, sc, entries, enemyIds, cont });
+  const card = attackCardOf(p, sc ? sc.index : null);
+  open({ kind: "strike", attackerId: p.id, card, value: card ? card.value : 0, sc, entries, enemyIds, cont });
   return true;
 }
 
@@ -96,8 +102,7 @@ function askStrike(p, target, cont) {
 //  targets = รายชื่อผู้โดนจริงจาก resolveArea · คืน true = เปิดหน้าต่างแล้ว (สกิลรันใหม่ใน resolve พร้อม opts.parryDone)
 function askSkill(p, tier, targets, opts, skillName, cont) {
   if (match.parryAsk) return false;
-  const card = attackCardOf(p, opts && opts.cardIndex);
-  const value = card ? card.value : 0;
+  const value = 0; // canParry ไม่ใช้แต้มแล้ว — การ์ดผู้ตีหยิบหลังรู้ว่ามีคนให้ถาม (สุ่มแต้มลับไม่กินลำดับสุ่มของทอยหลบ)
   const attack = require("./phases/attack");
   const enemyIds = [];
   const entries = [];
@@ -114,7 +119,8 @@ function askSkill(p, tier, targets, opts, skillName, cont) {
   }
   if (Object.keys(dodge).length) match.parrySkillDodge = { a: p.id, map: dodge };
   if (!entries.length) return false;
-  open({ kind: "skill", attackerId: p.id, card, value, tier, entries, enemyIds, cont });
+  const card = attackCardOf(p, opts && opts.cardIndex);
+  open({ kind: "skill", attackerId: p.id, card, value: card ? card.value : 0, tier, entries, enemyIds, cont });
   return true;
 }
 

@@ -230,6 +230,32 @@ test('ตีปกติโดนหลายคน (แนวยิงไจก
   assert.deepEqual(K.cards, [], 'ผู้ตีทิ้งการ์ด (ไม่ได้ปัดครบทุกเป้า)');
 });
 
+test('บอส Master (ไม่ถือการ์ด): สุ่มแต้มลับ 1–10 ต่อการโจมตี · ท่าหมู่ถามทุกเป้า · ใบที่สูงกว่าปัดได้ (ผู้ใช้ 2026-12-07)', () => {
+  const rnd = Math.random;
+  try {
+    Math.random = () => 0.45; // แต้มสุ่ม = 1 + floor(0.45*10) = 5 · ไม่หลบ (ทอยหลบใช้ค่าเดียวกัน — เป้า dummy หลบต่ำ)
+    const { M, B, C } = setup([['M', 'master', 3, 7], ['B', 'dummy', 4, 7], ['C', 'dummy', 5, 7]]);
+    B.cards = [c(9)];
+    C.cards = [c(3, 'blue')];
+    engine.setActor('M');
+    const hpB = B.hp, hpC = C.hp;
+    engine.useSkill('M', 'basic', ['B'], { dir: 'right' });
+    assert.ok(match.parryAsk, 'Master ใช้สกิลก็ถามปัด');
+    assert.equal(match.parryAsk.value, 5, 'แต้มลับสุ่ม');
+    assert.equal(Parry.publicAsk().value, undefined, 'ไม่ส่งแต้มให้ client');
+    assert.deepEqual(match.parryAsk.entries.map((e) => e.targetId).sort(), ['B', 'C']);
+    Parry.answer('B', 'B', 0); // 9 > 5 = ปัดได้
+    Parry.answer('C', 'C', 0); // 3 < 5 = ปัดพลาด
+    runBeats(M);
+    for (const f of (match.afterCutscene || []).splice(0)) f();
+    runBeats(M);
+    assert.equal(B.hp, hpB, 'B ปัดได้');
+    assert.deepEqual(B.cards, []);
+    assert.ok(C.hp < hpC, 'C ปัดพลาด = โดน');
+    assert.deepEqual(C.cards, [], 'C เสียการ์ด');
+  } finally { Math.random = rnd; }
+});
+
 test('ท่าหมู่โดนหลายคน: ปัดได้เฉพาะคนที่สละการ์ด · คนที่ไม่ปัดโดนตามเดิม · ผู้ใช้ยังเสียการ์ด (ไม่ได้ปัดครบทุกเป้า) (ผู้ใช้ 2026-12-07)', () => {
   const { M, B, C } = setup([['M', 'midoriya_izuku', 3, 7], ['B', 'dummy', 4, 7], ['C', 'dummy', 5, 7]]);
   const tier = ['basic', 'secondary', 'ultimate'].find((t) => deck.isStrikeSkill(M, t));
