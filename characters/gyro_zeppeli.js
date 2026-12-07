@@ -475,6 +475,9 @@ module.exports = {
   RECALL_HEAL_MAX, SECRET_GOLD, SECRET_PULL, SECRET_AREA, ULT_GOLD, ULT_CD, BREAKER_MAX, ROOT_TURNS, SHOVE_DMG, GOLDEN_MAX, GYRO_FX,
   isGyro, hand, touchLine, dir8, longestRun, planFlight,
 
+  // ธาตุ (ผู้ใช้อนุมัติร่าง 2026-12-07 "ใส่ธาตุให้ครบ"): วิชาลับไจโร + การหมุนที่สมบูรณ์แบบ (ตีปกติที่เสริมแล้ว) = ลม 🌪️
+  attackElement(engine, p) { return isGyro(p) && st(p).empowered ? "wind" : null; },
+  skillElement(engine, p, tier) { return isGyro(p) && (tier === "secondary" || tier === "ultimate") ? "wind" : null; },
   resetCombat(p) { p.gyro = isGyro(p) ? fresh() : null; },
   maxHp() { return HP; },
   maxArmor() { return ARMOR; },

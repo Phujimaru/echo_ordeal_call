@@ -383,6 +383,9 @@ module.exports = {
   isDio, handScore,
   duelResolveForTest: resolveDuel,
 
+  // ธาตุ (ผู้ใช้อนุมัติร่าง 2026-12-07 "ใส่ธาตุให้ครบ"): Stand (SHINEI / MUDA) + ตีปกติระหว่างหยุดเวลา = มืด 🌑 (แวมไพร์) · Throwing knife ปกติ
+  attackElement(engine, p) { return stopping(p) ? "dark" : null; },
+  skillElement(engine, p, tier) { return isDio(p) && tier === "secondary" ? "dark" : null; },
   resetCombat(p) { p.dio = isDio(p) ? fresh() : null; },
   maxHp() { return HP; },
   maxArmor() { return ARMOR; },

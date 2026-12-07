@@ -1329,12 +1329,12 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
           <button type="button" className="bs-tool bs-view bs-danger" title="ระยะอันตราย" data-on={danger ? "true" : "false"} onClick={() => { clickSound(); setDanger((v) => !v); }}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 L21 19 H3 Z" /><path d="M12 9 V13 M12 16 V16.5" /></svg>
           </button>
-          <button type="button" className="bs-tool bs-elem" title="ปฏิกิริยาธาตุ" data-on={rxOpen ? "true" : "false"} onClick={() => { clickSound(); setRxOpen((v) => !v); }}>
+          <button type="button" className="bs-tool bs-elem" title="ปฏิกิริยาธาตุ · เผ่า" data-on={rxOpen ? "true" : "false"} onClick={() => { clickSound(); setRxOpen((v) => !v); }}>
             <span className="bs-elem-dots" aria-hidden="true">{["fire", "ice", "bolt", "water"].map((k) => <i key={k} style={{ background: ELEMENTS[k].color }} />)}</span>
           </button>
         </div>
       </div>
-      {rxOpen && <ReactionPanel />}
+      {rxOpen && <ReactionPanel players={state.players || []} myId={me ? me.id : null} />}
 
       {/* ป้ายข้อมูลช่อง */}
       {cardUnit && <UnitCard p={cardUnit} me={me} />}

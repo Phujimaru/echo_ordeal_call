@@ -379,6 +379,8 @@ module.exports = {
   IMG, SFX, MUSIC, DICE, POISE, LAST, DRAIN, YIELD, COIN, FORMS, OVER, ULT, CELLS_5X5,
   isMe, clash, poiseGain, lastStand,
 
+  // ธาตุ (ผู้ใช้อนุมัติร่าง 2026-12-07 "ใส่ธาตุให้ครบ"): ชักดาบ = ลม 🌪️ (Kim แรงอยู่แล้ว — ท่าเดียว)
+  skillElement(engine, p, tier, opts = {}) { return isMe(p) && tier === "basic" && (FORMS[opts && opts.form] || FORMS.draw).key === "draw" ? "wind" : null; },
   resetCombat(p) { p.kim = isMe(p) ? fresh() : null; },
   maxHp(p) { return isMe(p) ? HP : undefined; },
   maxArmor(p, base) { return isMe(p) ? ARMOR : base; },

@@ -315,6 +315,8 @@ module.exports = {
   },
 
   // ---------- ฮุคตามปกติ (characterId === "echo") ----------
+  // ธาตุ (ผู้ใช้อนุมัติร่าง 2026-12-07 "ใส่ธาตุให้ครบ"): ตีปกติร่างตัวเอง = แสง ✨ (สวมร่างแล้วใช้ธาตุของร่างนั้น — ฮุคนี้ไม่ทำงานตอนสวมร่าง)
+  attackElement(engine, p) { return isEchoId(p) && !mimicking(p) ? "light" : null; },
   resetCombat(p) {
     if (isEchoId(p)) p.echoQ = fresh();
     else if (!mimicking(p)) p.echoQ = null;

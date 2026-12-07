@@ -356,7 +356,7 @@ function playerPublic(r, o) {
     atCap: r.score >= 21,
     skillUsed: false, ready: false, connected: true, alive: true,
     statuses: { ...r.statuses, ...(STUNNED.has(r.id) ? { stun: 1 } : {}) }, statusAmt: { ...r.statusAmt },
-    character: ch,
+    character: ch && !ch.race ? { ...ch, race: ({ ice_spike: "spirit" })[r.char] || "human" } : ch, // เผ่า (แท็บเผ่าในตารางปฏิกิริยา — server ใส่ character.race)
     dmgHp: 0, dmgArmor: 0, gainedSkill: 0, wasAttacked: false,
     pos: { ...r.pos }, mov: BASE_MOV, baseMov: BASE_MOV, range: [1, 1],
   };

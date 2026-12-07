@@ -201,7 +201,7 @@ function punch(engine, p, t) {
   const block = engine.attackBlocked(t, p);
   if (block) { engine.log(`🛡️ ${t.name} ${block.name} — กัน${NAME.basic}ของ ${p.name}`); return; }
   engine.sfx(SFX.heavy);
-  engine.dealMixed(t, COUNTER.dmg, false);
+  engine.withElement("rock", () => engine.dealMixed(t, COUNTER.dmg, false)); // หิน 🪨 (ผู้ใช้ 2026-12-07)
   engine.log(`👊 ${p.name} ${NAME.basic} → ${t.name} -${COUNTER.dmg} (ลดเกราะก่อน)`);
   if (t.alive && t.hp <= 0) engine.instantDeath(t);
   if (!t.alive) { t.pos = null; return; }
@@ -248,7 +248,7 @@ function landUlt(engine, p, t, dmg, count) {
   const block = engine.attackBlocked(t, p);
   if (block) { engine.log(`🛡️ ${t.name} ${block.name} — กัน${NAME.ult}ของ ${p.name}`); return; }
   engine.boardFx("armFx", { kind: "boom", at: { ...t.pos }, size: engine.sizeOf(t) }); // ระเบิดปิดจบ (ผู้ใช้ 2026-11-21 — เหมือนในคลิป)
-  if (dmg > 0) engine.dealMixed(t, dmg, false);
+  if (dmg > 0) engine.withElement("rock", () => engine.dealMixed(t, dmg, false)); // หิน 🪨 (ผู้ใช้ 2026-12-07)
   engine.log(`👊 ${p.name} ${NAME.ult} → ${t.name} กด ${count} ครั้ง -${dmg} (ลดเกราะก่อน)`);
   if (t.alive && t.hp <= 0) engine.instantDeath(t);
   if (!t.alive) { t.pos = null; return; }
@@ -282,6 +282,8 @@ module.exports = {
   IMG, VIDEO, CUT, CLIP_SEC, NAME, MUSIC, SFX, COUNTER, NANO, GUARD, ULT, SMOKE,
   isMe, nanoOn,
 
+  // ธาตุ (ผู้ใช้อนุมัติร่าง 2026-12-07 "ใส่ธาตุให้ครบ"): ตีปกติตอนเปิด Nanomachines = หิน 🪨 (หมัดสวน/รากมะม่วง ใส่ธาตุตรงที่ลงดาเมจ — punch / landUlt)
+  attackElement(engine, p) { return nanoOn(p) ? "rock" : null; },
   resetCombat(p) {
     p.armstrong = isMe(p) ? fresh() : null;
   },

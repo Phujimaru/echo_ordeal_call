@@ -113,6 +113,8 @@ module.exports = {
   IMG, VIDEO, CUT, SFX, MOV, ATK, DOOR, NEAR, CANTO, KILL_HEAL, PVE_CRIT,
   isFreddy, nightNow, warpSpot,
 
+  // ธาตุ (ผู้ใช้อนุมัติร่าง 2026-12-07 "ใส่ธาตุให้ครบ"): ตีปกติตอนกลางคืน = มืด 🌑
+  attackElement(engine, p) { return isFreddy(p) && nightNow(engine) ? "dark" : null; },
   resetCombat(p) { p.freddy = isFreddy(p) ? fresh() : null; },
 
   // ลบสกิลติดตัว (server/passiveSeal.js): ระยะเดิน/พลังโจมตีกลางวัน-กลางคืนถือเป็นค่าพื้นฐานของตัว — คงไว้

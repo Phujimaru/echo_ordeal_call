@@ -83,8 +83,9 @@ test('เอมิลิโกะ: แจกันใส่น้ำ = น้ำ
 });
 
 test('ตัวละครที่ตารางบอกว่าปกติทั้งตัว: ตีปกติไม่มีธาตุ', () => {
-  const plain = ['muimi', 'gyro_zeppeli', 'dio_brando', 'fern',
-    'giorno_giovanna', 'freddy_fazbear',
+  // เฟิร์น (แสง) · เฟรดดี้ (มืดตอนกลางคืน) ได้ธาตุตีปกติแล้ว (ผู้ใช้ 2026-12-07) — ไจโร/ดิโอ/โจรุโน่/อินุอิ มีธาตุเฉพาะตอนเสริม · tests/element-roster.test.js
+  const plain = ['muimi', 'gyro_zeppeli', 'dio_brando',
+    'giorno_giovanna',
     'inui_takumi', 'trafalgar_law', 'diego_alt',
     'foxy', 'naruhodo_ryuichi'];
   for (const ch of plain) {

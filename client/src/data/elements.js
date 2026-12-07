@@ -54,3 +54,16 @@ export const SKILL_ELEMENTS = {
   roland: { secondary: ["ice"] }, // Emotion A Kiss
   master: { passive3: ["poison", "light"], basic: ["poison", "light"], secondary: ["wind", "light"], ultimate: ["bolt", "dark"] }, // เฟส 1 → เฟส 2
 };
+
+// แพ้ทาง/ต้านธาตุของแต่ละเผ่า — สำเนาของ characters/_race.js RACES + RACE_ELEMENTS (เทสต์ tests/race-table-client.test.js เทียบให้ตรง)
+//  แพ้ทาง = โดนธาตุนั้นแรงขึ้น +1 · ต้าน = −1 (เหลืออย่างน้อย 1) · แท็บ "เผ่า" ในตารางปฏิกิริยาธาตุ (ผู้ใช้ 2026-12-07)
+export const RACE_TABLE = [
+  { key: "human", label: "มนุษย์", weak: [], resist: [] },
+  { key: "demon", label: "ปีศาจ", weak: ["light", "ice"], resist: ["dark", "fire"] },
+  { key: "undead", label: "อันเดด", weak: ["fire", "light"], resist: ["dark", "poison"] },
+  { key: "divine", label: "เทพ", weak: ["dark", "poison"], resist: ["light", "wind"] },
+  { key: "machine", label: "เครื่องจักร", weak: ["bolt", "water"], resist: ["ice", "poison"] },
+  { key: "beast", label: "สัตว์อสูร", weak: ["fire", "poison"], resist: ["wind", "rock"] },
+  { key: "spirit", label: "ภูต", weak: ["wind", "rock"], resist: ["water", "ice"] },
+  { key: "dragon", label: "มังกร", weak: ["ice", "rock"], resist: ["fire", "bolt"] },
+];

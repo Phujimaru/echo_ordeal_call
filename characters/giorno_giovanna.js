@@ -330,6 +330,9 @@ module.exports = {
   REQ_PCT, REQ_TURNS, REQ_CD, REQ_MOV, REQ_CRIT, REWIND_PCT, RE_ULT_DMG, RE_ULT_CD, RE_ULT_LEN, SHOT_LEN,
   isGio, treeOn, reflectOn, reqOn, inLoop,
 
+  // ธาตุ (ผู้ใช้อนุมัติร่าง 2026-12-07 "ใส่ธาตุให้ครบ"): Muda!!!!!!! (ตีปกติที่เสริมแล้ว) = แสง ✨
+  attackElement(engine, p) { return isGio(p) && st(p).muda ? "light" : null; },
+  skillElement(engine, p, tier) { return isGio(p) && tier === "ultimate" ? "light" : null; },
   resetCombat(p) {
     p.giorno = isGio(p) ? fresh() : null;
     p.giornoTree = null;

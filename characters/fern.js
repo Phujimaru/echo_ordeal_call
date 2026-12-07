@@ -203,6 +203,8 @@ module.exports = {
   EOS_CONCEAL_GAIN, EOS_CONCEAL_HEAL_EVERY, eosOn,
   isFern, concealOn, empowered,
 
+  // ธาตุ (ผู้ใช้อนุมัติร่าง 2026-12-07 "ใส่ธาตุให้ครบ"): Zoltraak (ตีปกติทุกแบบ รวมลำแสงจากเพิ่มระยะ) = แสง ✨
+  attackElement(engine, p) { return isFern(p) ? "light" : null; },
   resetCombat(p) {
     p.fern = isFern(p) ? fresh() : null;
     if (isFern(p)) p.skillPoints = ENERGY_MAX; // Energy เริ่มเกมเต็ม

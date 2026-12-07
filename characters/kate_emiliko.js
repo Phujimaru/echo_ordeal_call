@@ -165,6 +165,8 @@ const shared = {
   maxSkill(p) { return isPair(p) ? MAX_SKILL : undefined; },
   // ฟื้นเทิร์นละ 2 = สกิลติดตัว เคท & เอมิลิโกะ — ลบสกิลติดตัว (server/passiveSeal.js) = ฟื้นปกติ 1 (ระบบคู่ที่เหลือคงไว้ ไม่งั้นทั้งคู่พัง)
   skillRegen(p) { return isPair(p) ? (PassiveSeal.on(p) ? SKILL_REGEN : 1) : 1; },
+  // ธาตุ (ผู้ใช้อนุมัติร่าง 2026-12-07 "ใส่ธาตุให้ครบ"): ระบำเขม่าของเคท = มืด 🌑 (เอมิลิโกะมีน้ำอยู่แล้ว)
+  skillElement(engine, p, tier) { return isKate(p) && tier === "ultimate" ? "dark" : null; },
   resetCombat(p) {
     if (!isPair(p)) return;
     p.shadow = isKate(p) ? fresh() : undefined;

@@ -1093,7 +1093,7 @@ function applyVerdict(c) {
     for (const u of units) {
       if (!u.alive) continue;
       combat.withEffectSource(L, () => {
-        combat.dealMixed(u, RULES.guiltyDmg, false);
+        require("./element").withElement("bolt", () => combat.dealMixed(u, RULES.guiltyDmg, false)); // สายฟ้า ⚡ ตอนตัดสิน "คัดค้าน!" (ผู้ใช้ 2026-12-07)
         if (u.alive && u.hp <= 0) combat.instantDeath(u);
       });
       engine.log(`⚖️ ${u.name} มีความผิด — −${RULES.guiltyDmg}`);

@@ -199,6 +199,8 @@ function wear(engine, p, form) {
 
 module.exports = {
   id: ID, IMG, VIDEO, CUT, STARTUP_SECONDS,
+  // ธาตุ (ผู้ใช้อนุมัติร่าง 2026-12-07 "ใส่ธาตุให้ครบ"): ยิง Faiz Phone (103 / 106 ENTER) = สายฟ้า ⚡ (Photon Blood) · Start Up ไม่มีธาตุตามเดิม
+  attackElement(engine, p) { return isInui(p) && gunOn(p) ? "bolt" : null; },
   resetCombat(p) { if (isInui(p)) p.inui = fresh(); },
 
   // ---------- ปุ่มตามสถานะ ----------

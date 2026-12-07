@@ -165,6 +165,8 @@ module.exports = {
   IMG, VIDEO, CUT, SFX, MOV, ATK, DASH, BRAIN,
   isFoxy, nightNow, planDash,
 
+  // ธาตุ (ผู้ใช้อนุมัติร่าง 2026-12-07 "ใส่ธาตุให้ครบ"): ขอสักทีนะ ที่หน้า (พุ่งชน) = สายฟ้า ⚡
+  skillElement(engine, p, tier) { return isFoxy(p) && tier === "basic" ? "bolt" : null; },
   resetCombat(p) { p.foxy = isFoxy(p) ? fresh() : null; },
 
   mov(p) { return isFoxy(p) ? (nightNow(eng()) ? MOV.night : MOV.day) : null; },
