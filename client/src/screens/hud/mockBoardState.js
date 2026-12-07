@@ -314,6 +314,8 @@ function playerPublic(r, o) {
   // ?mycards=N = ตัดมือเราเหลือ N ใบ (เช็คพัดการ์ดบนแผงตอนการ์ดน้อย · 2026-12-07)
   const nCut = typeof location !== "undefined" ? new URLSearchParams(location.search).get("mycards") : null;
   const myCards = clone(mine && nCut != null ? r.cards.slice(0, Number(nCut)) : r.cards);
+  // ?ovf=1 = Overload Force มีผล: การ์ดไร้สีในมือเรา 2 ใบ (server/overload.js)
+  if (mine && typeof location !== "undefined" && new URLSearchParams(location.search).get("ovf")) myCards.push({ value: 7, color: null, ink: true }, { value: 9, color: null, ink: true });
   for (const color of ["red", "yellow"]) {
     if (!mine || !(sets[color] > 0)) continue;
     let k = 0;
@@ -561,6 +563,7 @@ export function buildMockState(opts) {
     // ?ask=1 = หน้าต่างถามรับการ์ดตอนจบตาของเรา (server action.askTakeCard)
     cardAsk: typeof location !== "undefined" && new URLSearchParams(location.search).get("ask") === "1" ? { id: ME, until: Date.now() + 60000 } : null,
     // ?parry=1 = หน้าต่างปัดป้องของเรา (ฟ้าใสตีด้วยการ์ด 4) · ?parry=2 = ป้ายรอคนอื่นปัด (server/parry.js publicAsk)
+    overload: typeof location !== "undefined" && new URLSearchParams(location.search).get("ovf") ? { cap: 42, turn: 3, left: 3, duration: 5, double: true, doubleFrom: 3 } : null,
     parryAsk: (() => { const pv = typeof location !== "undefined" ? new URLSearchParams(location.search).get("parry") : null;
       if (!pv) return null;
       return { kind: "strike", attackerId: "p1", value: 4, color: "blue", until: Date.now() + 60000,

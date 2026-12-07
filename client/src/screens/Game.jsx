@@ -31,6 +31,7 @@ import { ClockUpButton, ClockDuel } from "./hud/ClockUpHud";
 import ArmstrongMash from "./hud/ArmstrongMash";
 import { SelfHud, HudPanel, HudStatusDrawer, HudTopBar } from "./hud/SelfHud";
 import PersonaPanel from "./hud/PersonaPanel";
+import OverloadBadge from "./hud/OverloadBadge";
 import DeckBook from "./hud/DeckBook";
 import { ParryAsk, ParryWait } from "./hud/ParryAsk"; // หน้าต่างปัดป้องด้วยแต้มการ์ด (ผู้ใช้ 2026-12-07) // สมุดการ์ดกองกลางแบบใหม่ (จอคอม · ผู้ใช้ 2026-12-07)
 import "./hud/hudP5.css";
@@ -1162,6 +1163,8 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
       {/* ---------- ระบบการ์ดใหม่: เอฟเฟกต์การ์ด (ไพ่แตก · 21 · ชุดสี · K/Q/Joker) ---------- */}
       {/* จบตาแล้วถามรับการ์ด (server action.askTakeCard · ผู้ใช้สั่ง 2026-12-03) — เฉพาะเจ้าของฝ่ายที่ถูกถาม */}
       {/* ปัดป้องด้วยแต้มการ์ด (server/parry.js · ผู้ใช้สั่ง 2026-12-07): ผู้ถือการ์ดของเป้าเลือกใบที่แต้มมากกว่าการ์ดผู้ตี · คนอื่นเห็นป้ายรอ */}
+      {/* Overload Force (server/overload.js · ผู้ใช้ 2026-12-07): ป้ายมุมซ้ายบนตอนมีผล */}
+      {state.overload && <OverloadBadge info={state.overload} />}
       {state.parryAsk && (() => {
         const pa = state.parryAsk;
         const mine = hand && pa.entries.find((e) => e.holderId === hand.id && !e.done);
