@@ -20,7 +20,7 @@
   user-select: none;
 }
 .p5 button { font: inherit; color: inherit; border: 0; padding: 0; background: none; cursor: pointer; }
-.p5 .num, .p5-hp-n, .p5-hp-max, .p5-ar-n, .p5-ar-max, .p5-sp-n, .p5-card b, .p5-total b, .p5-res-tag b, .p5-res-tag small, .p5-gold b {
+.p5 .num, .p5-hp-n, .p5-hp-max, .p5-ar-n, .p5-ar-max, .p5-o2-n, .p5-o2-max, .p5-sp-n, .p5-card b, .p5-total b, .p5-res-tag b, .p5-res-tag small, .p5-gold b {
   font-family: "Chakra Petch", Kanit, sans-serif; font-style: italic; font-weight: 700; font-variant-numeric: tabular-nums;
 }
 
@@ -125,6 +125,16 @@
 .p5-ar svg path { fill: var(--sky); stroke: var(--txt); stroke-width: 2.5; stroke-linejoin: round; }
 .p5-ar-n { font-size: 34px; line-height: 1; color: var(--txt); }
 .p5-ar-max { font-size: 16px; color: var(--sub); margin-left: 1px; }
+
+/* ---------- ออกซิเจน (ใต้ทะเล) — ถัดจากเกราะ ---------- */
+.p5-o2 { position: absolute; left: 432px; top: 172px; display: flex; align-items: center; transform: rotate(-4deg); }
+.p5-o2 svg { width: 24px; height: 28px; margin-right: 3px; }
+.p5-o2 svg path { fill: #3ec5ff; stroke: var(--txt); stroke-width: 2.2; stroke-linejoin: round; }
+.p5-o2 svg circle { fill: #fff; opacity: 0.85; }
+.p5-o2-n { font-size: 28px; line-height: 1; color: var(--txt); }
+.p5-o2-max { font-size: 14px; color: var(--sub); margin-left: 1px; }
+.p5-o2[data-low="true"] svg path { fill: var(--hp); }
+.p5-o2[data-low="true"] .p5-o2-n { color: var(--hp); animation: p5Shake .5s ease-in-out infinite; }
 
 /* ---------- แต้มสกิล ---------- */
 .p5-sp { position: absolute; left: 226px; top: 226px; display: flex; align-items: center; gap: 7px; transform: rotate(-4deg); }

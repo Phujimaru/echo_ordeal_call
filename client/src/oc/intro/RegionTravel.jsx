@@ -117,33 +117,7 @@ export default function RegionTravel({ from, to, route, durationMs, lowQ = false
     add(glow, tube);
     disposables.push(coreGeo, glowGeo, coreMat, glowMat);
 
-    // ---------- เส้นทางที่เดินมาแล้ว (route: ภูมิภาค I → … → ต้นทาง ตามที่สุ่มได้จริง) ค้างไว้บนโลก ไม่หายไป ----------
-    //  วาดเต็มเส้นตั้งแต่เปิดฉาก สีไล่ตามภูมิภาคแต่ละช่วงเหมือนเส้นใหม่ · จุดเล็กตรงภูมิภาคที่ผ่านมา
-    const trailMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.9, depthWrite: false });
-    const trailGlowMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.16, depthWrite: false });
-    const dotGeo = new THREE.CircleGeometry(0.014, 20);
-    disposables.push(trailMat, trailGlowMat, dotGeo);
-    const past = Array.isArray(route) ? route.map(clampJourneyArea) : [];
-    for (let k = 1; k < past.length && !same; k++) {
-      if (past[k - 1] === past[k]) continue;
-      const s0 = geoDir(areaGeo(past[k - 1])), s1 = geoDir(areaGeo(past[k]));
-      const sAng = Math.acos(Math.max(-1, Math.min(1, s0.dot(s1))));
-      const sLift = 0.03 + 0.07 * (sAng / Math.PI);
-      const sp = [];
-      for (let i = 0; i <= N; i++) sp.push(slerpDir(THREE, s0, s1, i / N).multiplyScalar(1.006 + sLift * Math.sin(Math.PI * (i / N))));
-      const sCurve = new THREE.CatmullRomCurve3(sp);
-      const c0 = vivid(journeyArea(past[k - 1]).color), c1 = vivid(journeyArea(past[k]).color);
-      const tGeo = paintTube(new THREE.TubeGeometry(sCurve, N, 0.0058, RAD, false), N, c0, c1);
-      const gGeo = paintTube(new THREE.TubeGeometry(sCurve, N, 0.016, RAD, false), N, c0, c1);
-      add(new THREE.Mesh(gGeo, trailGlowMat), new THREE.Mesh(tGeo, trailMat));
-      disposables.push(tGeo, gGeo);
-      const dotMat = new THREE.MeshBasicMaterial({ color: c0, transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide });
-      const dot = new THREE.Mesh(dotGeo, dotMat);
-      dot.position.copy(s0).multiplyScalar(1.008);
-      dot.quaternion.setFromUnitVectors(Z, s0);
-      add(dot);
-      disposables.push(dotMat);
-    }
+    // เส้นทางที่เดินมาแล้วไม่วาดค้างบนโลก (ผู้ใช้ 2026-12-07 "ไม่ต้องเหลือเส้นเก่า") — เห็นแค่ทางดาวของรอบนี้
 
     const tex = glowTexture(THREE);
 

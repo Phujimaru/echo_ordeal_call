@@ -10,7 +10,7 @@ import "./personaPanel.css";
 const CARD_FILL = { red: "#e8344a", blue: "#2f8cf0", yellow: "#ffc531", green: "#22c07a" };
 const CARD_INK = { red: "#fff", blue: "#fff", yellow: "#10213f", green: "#fff" };
 
-export default function PersonaPanel({ portrait, name, onName, hp = 0, maxHp = 0, tempHp = 0, armor = 0, maxArmor = 0, sp = 0, spMax = 0, gold = 0, cards = [], handOpen = false, onCards, handPop = null, cardSlot = null, statuses = [], rawStatuses, onStatus, bag = null, deck = null, cardBonus = 0 }) {
+export default function PersonaPanel({ portrait, name, onName, hp = 0, maxHp = 0, tempHp = 0, armor = 0, maxArmor = 0, sp = 0, spMax = 0, o2 = null, o2Max = 10, gold = 0, cards = [], handOpen = false, onCards, handPop = null, cardSlot = null, statuses = [], rawStatuses, onStatus, bag = null, deck = null, cardBonus = 0 }) {
   const { res, list } = splitEntries(statuses, rawStatuses);
   const bonusImg = cardBonus > 0 ? shopInfoOf({ type: "charmSwift" }).img : null; // ภาพเครื่องรางไพ่ลับในแขนเสื้อ
   const n = cards.length;
@@ -135,6 +135,15 @@ export default function PersonaPanel({ portrait, name, onName, hp = 0, maxHp = 0
           <svg viewBox="0 0 24 26" aria-hidden="true"><path d="M12 1 L22 5 V12 C22 19 12 25 12 25 C12 25 2 19 2 12 V5 Z" /></svg>
           <span className="p5-ar-n">{armor}</span>
           <span className="p5-ar-max">/{maxArmor}</span>
+        </div>
+      )}
+
+      {/* ออกซิเจน (ภูมิภาคใต้ทะเล — me.fodlan.o2): หยดน้ำ + ตัวเลข ถัดจากเกราะ · เหลือน้อย = แดงกะพริบ */}
+      {o2 != null && (
+        <div className="p5-o2" data-low={o2 <= 3 ? "true" : undefined} title={`ออกซิเจน ${o2}/${o2Max}`}>
+          <svg viewBox="0 0 24 26" aria-hidden="true"><path d="M12 2 C12 2 4 11.5 4 17 a8 8 0 0 0 16 0 C20 11.5 12 2 12 2 Z" /><circle cx="9" cy="17" r="1.8" /></svg>
+          <span className="p5-o2-n">{o2}</span>
+          <span className="p5-o2-max">/{o2Max}</span>
         </div>
       )}
 

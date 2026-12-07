@@ -13,7 +13,7 @@ import EosScoreboard from "../eos/EosScoreboard";
 import EosPerks from "../eos/EosPerks";
 import { beginNotice, endNotice, noticeBusy, onNotice } from "../ui/noticeBus";
 import { TickSeconds } from "../tickStore";
-import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Card from "../components/Card";
 import VictoryScreen from "../components/VictoryScreen";
 import { journeyArea } from "../journey/areas";
@@ -142,19 +142,42 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
   //  TRANSITION = ช่วงของแบนเนอร์เปลี่ยนเทิร์น · CUTSCENE = วีดีโอเต็มจอ — ทั้งคู่กั้นคิวไว้ก่อน
   const scene = sceneQ[0] || null;
   // ป้ายอื่นนอกคิว (ป้ายเข้าพื้นที่ Eos) ขึ้นอยู่ = ป้ายร้านค้ารอก่อน ไม่ขึ้นซ้อน (ui/noticeBus.js)
-  const [otherNotice, setOtherNotice] = useState(() => noticeBusy("shop"));
-  useEffect(() => onNotice(() => setOtherNotice(noticeBusy("shop"))), []);
+  //  "cycle" = กลางวัน/กลางคืนของคิวนี้เอง (ลงชื่อไว้ให้ฉากลำดับเดินรอ) ไม่นับ
+  const [otherNotice, setOtherNotice] = useState(() => noticeBusy(["shop", "cycle"]));
+  // ฉากเต็มจอของกระดาน (ลำดับเดิน/ขึ้นตา) หรือป้ายอื่นขึ้นอยู่ = เก็บเมนูผู้เล่น (ผู้ใช้ 2026-12-07)
+  const [boardNotice, setBoardNotice] = useState(() => noticeBusy(["shop", "cycle"]));
+  useEffect(() => onNotice(() => { const b = noticeBusy(["shop", "cycle"]); setOtherNotice(b); setBoardNotice(b); }), []);
   // ฉากลำดับเดิน/ขึ้นตา (BoardStage ลงชื่อ "order"/"turncall" ใน noticeBus) ขึ้นอยู่ = ทุกฉากในคิวรอ — เดิมร้านค้า/กลางวัน-กลางคืนเล่นทับฉากลำดับเดินต้นรอบ (ผู้ใช้แจ้ง 2026-12-04)
-  const sceneBlocked = phase === "TRANSITION" || phase === "CUTSCENE" || (!!scene && otherNotice);
+  // เทิร์นที่กลางวัน/กลางคืนสลับ (state.cycleFlip ช่วง ORDER): ฉากอื่น (ร้านปรากฏ) รอจนฉากกลางวัน/กลางคืนของเทิร์นนี้ขึ้นก่อน
+  const cycleShownRound = useRef(0);
+  const waitCycle = phase === "ORDER" && !!state.cycleFlip && cycleShownRound.current !== state.roundNumber && !!scene && scene.kind !== "cycle";
+  const sceneBlocked = phase === "TRANSITION" || phase === "CUTSCENE" || (!!scene && otherNotice) || waitCycle;
   // ฉากที่ขึ้นจอจริง: ถูกกั้น = ไม่วาดด้วย (เดิมแค่หยุดนับเวลา แต่ยังวาดอยู่ → กลางวัน/กลางคืนซ้อนฉากเปลี่ยนเทิร์น/ลำดับเดิน/ขึ้นตา — ผู้ใช้แจ้ง 2026-12-04)
   const sceneOn = scene && !sceneBlocked ? scene : null;
   const shopShowing = sceneOn?.kind === "shop";
+  const showingIdRef = useRef(null);
+  useLayoutEffect(() => {
+    showingIdRef.current = sceneOn ? sceneOn.id : null;
+    if (sceneOn?.kind === "cycle") cycleShownRound.current = state.roundNumber;
+  });
   useEffect(() => { if (shopShowing) { beginNotice("shop"); return () => endNotice("shop"); } return undefined; }, [shopShowing]);
+  // กลางวัน/กลางคืนค้างคิวหรือขึ้นจออยู่ → ฉากลำดับเดิน (BoardStage) รอให้จบก่อน
+  //  ลำดับต้นเทิร์น (ผู้ใช้ 2026-12-07): เทิร์น → กลางวัน/กลางคืน → ลำดับเดิน → ตาใคร
+  const cyclePending = sceneQ.some((x) => x.kind === "cycle");
+  useEffect(() => { if (cyclePending) { beginNotice("cycle"); return () => endNotice("cycle"); } return undefined; }, [cyclePending]);
   const pushScene = useCallback((kind, data) => {
     sceneSeq.current += 1;
     const entry = { kind, data, id: sceneSeq.current };
     // ฉากจั่วการ์ดกับฉากโจมตีเป็นประกาศของคนละช่วงในเทิร์นเดียวกัน ประกาศใหม่มาแล้วอันเก่าหมดความหมาย
     const drops = kind === "draw" ? "atk" : kind === "atk" ? "draw" : null;
+    // กลางวัน/กลางคืน = ฉากต้นเทิร์น: แซงฉากที่ยังไม่ขึ้นจอ (ร้านปรากฏ) — ลำดับ เทิร์น → กลางวัน/กลางคืน → ตาใคร (ผู้ใช้ 2026-12-07)
+    if (kind === "cycle") {
+      setSceneQ((q) => {
+        const at = q.length && q[0].id === showingIdRef.current ? 1 : 0;
+        return [...q.slice(0, at), entry, ...q.slice(at)];
+      });
+      return;
+    }
     setSceneQ((q) => [...(drops ? q.filter((x, i) => i === 0 || x.kind !== drops) : q), entry]);
   }, []);
   useEffect(() => {
@@ -899,7 +922,9 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
   //  กระดาน/ตัวละคร/แถบลำดับเดิน/คาดการณ์ อยู่ใน board/BoardStage.jsx · ไฟล์นี้คุม HUD ล่าง + เงื่อนไขกดได้/ไม่ได้
   //  กำลังเลือกเป้าบนกระดาน → แผงตัวเราเลื่อนลงพ้นจอ ไม่บังกระดาน
   // ฉากตีบนกระดาน (กล้องซูมเข้าคู่) = HUD หลบทั้งหมด
-  const hudAway = !!me && (!!boardPick || fcOpen || (!!state.board && phase === "ATTACKING"));
+  // ฉากแจ้งเตือนขึ้นจอ (เปลี่ยนเทิร์น · กลางวัน/กลางคืน · ร้านปรากฏ · ลำดับเดิน · ตาใคร) = เก็บเมนูผู้เล่นไว้ก่อน (ผู้ใช้ 2026-12-07)
+  const announcing = phase === "TRANSITION" || !!sceneOn || boardNotice;
+  const hudAway = !!me && (!!boardPick || fcOpen || (!!state.board && phase === "ATTACKING") || announcing);
   // ขนาด UI แผงตัวเรา: ออกแบบที่หน่วยฐาน 1440×810 แล้วขยายตามจอ (1080p = ×1.333)
   //  ความกว้างฐานขั้นต่ำ 1376 = ซ้าย+กลาง+ขวาเรียงได้ไม่ชนกัน (จอแคบ/4:3 จึงย่อตามความกว้าง)
   const hudZ = Math.min(1.6, Math.max(0.6, Math.min(vp.h / 810, vp.w / 1376)));
@@ -1049,6 +1074,7 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
               hp={me.hp} maxHp={me.maxHp} tempHp={me.tempHp || 0}
               armor={me.armor} maxArmor={me.maxArmor}
               sp={me.skillPoints} spMax={me.maxSkill}
+              o2={me.fodlan?.o2 ?? null} o2Max={me.fodlan?.o2Max || 10} // ออกซิเจน (ภูมิภาคใต้ทะเล) — แผงใหม่เคยไม่มี (ผู้ใช้แจ้ง 2026-12-07)
               gold={me.gold || 0}
               cardBonus={hand?.cardBonus || 0} // ไพ่ลับในแขนเสื้อ: แต้มการ์ด +3 (server view cardBonus)
               cards={dockEl ? hand.cards || [] : []} // พัดการ์ดบนแผง = ที่อยู่ของมือ · กดพัด = กางเมนูมือการ์ด (HandDock) เหนือแผง (ผู้ใช้ 2026-12-03)

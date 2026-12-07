@@ -135,12 +135,19 @@ export default function ModeVote({ state, core, interceptRef, focus, onFocus, wo
 
   // ความยากของ Eos (ผู้ใช้สั่ง 2026-11-10 — เลือกในหน้าโหวต): ส่งไปพร้อมโหวต · โหวตแล้วเปลี่ยนความยาก = ส่งโหวตซ้ำ
   const [eosDiff, setEosDiff] = useState("normal");
-  const vote = (mode, diff = eosDiff) => {
+  // ปลาวาฬทาลัสซาในภูมิภาค Nautilus ของ Origin (ผู้ใช้ 2026-12-07 — โหวตเปิด/ปิด · เสียงข้างมาก เสมอ = เปิด)
+  const [whale, setWhale] = useState(true);
+  const vote = (mode, diff = eosDiff, wh = whale) => {
     const opt = optsRef.current.find((o) => o.mode === mode);
     if (!opt || !opt.enabled || opt.suspended) return;
     uiSound("confirm");
     const w = serverWorld(world);
-    socket.emit("selectGameMode", { mode, world: w, ...(mode === "eos" ? { diff } : null) });
+    socket.emit("selectGameMode", { mode, world: w, ...(mode === "eos" ? { diff } : { whale: wh }) });
+  };
+  const pickWhale = (on) => {
+    setWhale(on);
+    const me = state.players.find((p) => p.id === state.youId);
+    if (me && me.modeVote && me.modeVote !== "eos") vote(me.modeVote, eosDiff, on); else clickSound();
   };
   const pickDiff = (d) => {
     setEosDiff(d);
@@ -498,10 +505,26 @@ export default function ModeVote({ state, core, interceptRef, focus, onFocus, wo
               </section>
               </>
             ) : world === "origin" ? (
+              <>
               <section className="ocl-sec">
                 {/* ภูมิภาค I เสมอ → จากนั้นสุ่มจากทุกภูมิภาค (รวมด่าน Fodlan/Nautilus — 2026-12-06) ทุก T เทิร์น (ผู้ใช้สั่งเปลี่ยนจากรายการ 2026-11-09) */}
                 <RegionPool />
               </section>
+              <section className="ocl-sec">
+                <div className="ocl-seclabel">ปลาวาฬทาลัสซา</div>
+                <div className="ocl-diff ocl-whale" role="radiogroup" aria-label="ปลาวาฬทาลัสซา">
+                  {[[true, "เปิด"], [false, "ปิด"]].map(([on, label]) => {
+                    const voters = state.players.filter((p) => p.modeVote && p.modeVote !== "eos" && p.ntWhale === on);
+                    return (
+                      <button key={label} type="button" role="radio" aria-checked={whale === on} data-on={whale === on ? "true" : undefined} onClick={() => pickWhale(on)}>
+                        <b>{label}</b>
+                        {voters.length > 0 && <span className="ocl-dots">{voters.map((p) => <i key={p.id} style={{ background: p.color }} />)}</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+              </>
             ) : null}
 
             <section className="ocl-sec">

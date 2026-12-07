@@ -125,7 +125,7 @@ function eosDiffOf(list) {
   const win = EOS_DIFFS.filter((d) => n[d] === top);
   return win.length === 1 ? win[0] : "normal";
 }
-// Nautilus (GRID_PLAN §8.9 · ผู้ใช้สั่ง 2026-11-19): เปิด/ปิดปลาวาฬทาลัสซา — เสียงข้างมากของคนที่โหวต Nautilus (เสมอ/ไม่มีข้อมูล = เปิด)
+// Nautilus (GRID_PLAN §8.9 · ผู้ใช้สั่ง 2026-11-19 · ย้ายมาโหวตใน Origin 2026-12-07): เปิด/ปิดปลาวาฬทาลัสซา — เสียงข้างมากของคนที่โหวต Origin (เสมอ/ไม่มีข้อมูล = เปิด)
 //  prev = ค่าของแมตช์ก่อน (เล่นอีกรอบโดยไม่มีโหวตใหม่ = ค่าเดิม)
 function ntWhaleOf(list, prev = null) {
   let on = 0, off = 0;
@@ -141,7 +141,7 @@ function voteGameMode(playerId, mode, world = "earth", diff = null, whale = null
   if (!worldHasMode(w, mode)) return;
   match.modeVotes[playerId] = voteKey(w, mode);
   p.eosDiff = w === "eos" && EOS_DIFFS.includes(diff) ? diff : w === "eos" ? "normal" : null;
-  p.ntWhale = w === "nautilus" ? whale !== false : null; // ค่าเริ่ม = เปิด
+  p.ntWhale = w === "earth" ? whale !== false : null; // ปลาวาฬทาลัสซาในภูมิภาค Nautilus ของ Origin (ผู้ใช้ 2026-12-07) · ค่าเริ่ม = เปิด
   p.modeVote = mode;
   p.modeWorld = w;
   const list = Object.values(match.players);
@@ -182,7 +182,7 @@ function startTeamSetup(mode, world = "earth") {
   if (!worldHasMode(match.world, mode)) { match.world = "earth"; return; }
   if (match.world === "eos") mode = "eos"; // Eos (ผู้ใช้สั่ง 2026-11-10): PVE เสมอ — ผู้เล่นทุกคนทีมเดียวสู้มอนเตอร์
   match.eosDiff = mode === "eos" ? eosDiff : null;
-  match.nautilusWhale = match.world === "nautilus" ? ntWhale : null; // Nautilus: ทาลัสซาเปิด/ปิด (ขั้น 2 อ่านค่านี้ — state.fodlan.whaleEnabled)
+  match.nautilusWhale = match.world === "earth" ? ntWhale : null; // Origin (ภูมิภาค Nautilus รวมเข้าแล้ว 2026-12-06): // Nautilus: ทาลัสซาเปิด/ปิด (ขั้น 2 อ่านค่านี้ — state.fodlan.whaleEnabled)
   if (mode === "eos") {
     // Eos PVE: ทุกคนทีม A ยืนยันแล้ว → เข้าแมตช์ทันที (ไม่มีหน้าเลือกทีม)
     match.gameMode = mode;

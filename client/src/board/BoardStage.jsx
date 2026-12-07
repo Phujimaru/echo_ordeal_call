@@ -24,7 +24,7 @@ import { clickSound, playSfx } from "../audio";
 import { requestAttention } from "../attention";
 import { ForecastScreen, OrderCall, TurnCall } from "./BoardScenes";
 import CardBonusTag from "../components/CardBonusTag";
-import { beginNotice, endNotice } from "../ui/noticeBus";
+import { beginNotice, endNotice, noticeOn, onNotice } from "../ui/noticeBus";
 import { faceStyle } from "./charFace";
 import { preloadIceArt } from "./iceFx";
 import { preloadGyroArt } from "./gyroFx";
@@ -183,7 +183,10 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
   const autoCamOn = state.world !== "eos";
   const autoCam = useRef(autoCamOn);
   useEffect(() => { autoCam.current = autoCamOn; }, [autoCamOn]);
-  const look = useCallback((pos) => { if (autoCam.current) lookTo(pos); }, [lookTo]);
+  // ตอนนี้ไม่ใช่ตาเรา = ไม่เลื่อนกล้องตามเหตุการณ์ของคนอื่น (ผู้ใช้แจ้ง 2026-12-07 "กล้องชอบลากไปหาผู้เล่นในเทิร์นนั้น")
+  //  ตาเรา (รวมตัวคู่/ยูนิตที่เราคุม) ยังตามผลของการกระทำเราเอง · คนดู (ไม่มีตัว) ตามได้ตามเดิม
+  const camMineRef = useRef(true);
+  const look = useCallback((pos) => { if (autoCam.current && camMineRef.current) lookTo(pos); }, [lookTo]);
   // Tab / Shift+Tab = เลื่อนกล้องไปดูหมากตัวถัดไป/ก่อนหน้า (วนตามลำดับในรายชื่อ — รวมตัวเรา · ผู้ใช้สั่ง 2026-11-09)
   const tabIdx = useRef(-1);
   const unitsRef = useRef([]);
@@ -261,6 +264,10 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
   const naruSight = useMemo(() => { if (!naruSightKey) return null; const [x, y] = naruSightKey.split(",").map(Number); return { x, y, r: 6 }; }, [naruSightKey]); // ระยะเห็นกับตา 6 (ผู้ใช้ 2026-11-21)
   // เริ่มตาเรา → กล้องมาที่ตัวเรา (ปรับ state ระหว่าง render ตามตาที่เปลี่ยน — ไม่ต้องรอ effect)
   //  ตาคนอื่นไม่ดึงกล้องไปหา (ผู้ใช้สั่ง 2026-11-10) · ตัวคู่/ยูนิตที่เราคุม = ตาเรา · คนดู (ไม่มีตัว) = ตามทุกตาเหมือนเดิม
+  {
+    const a = state.actorId ? byId[state.actorId] : null;
+    camMineRef.current = !me || !!(a && (a.id === me.id || a.duoOf === me.id || (a.summon && a.summon.ownerId === me.id)));
+  }
   const [lookedTurn, setLookedTurn] = useState("");
   const turnKey = phase === "ACTION" && state.actorId ? `${state.roundNumber}|${state.actorId}` : lookedTurn;
   if (turnKey !== lookedTurn) {
@@ -1102,9 +1109,27 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
   }
   const endCall = useCallback(() => setCall(null), []);
   // ลงชื่อฉากเต็มจอใน noticeBus → คิวฉากของ Game.jsx (ร้านค้าปรากฏ · กลางวัน/กลางคืน) รอจนฉากพวกนี้จบ ไม่เล่นซ้อน (2026-12-04)
-  const orderShowing = phase === "ORDER" && !masked;
+  // เทิร์นที่กลางวัน/กลางคืนสลับ (server ยืดเฟส ORDER ไว้ให้ — state.cycleFlip): ฉากกลางวัน/กลางคืนของ Game.jsx ขึ้นก่อน
+  //  แล้วค่อยฉากลำดับเดิน (ผู้ใช้ 2026-12-07: เทิร์น → กลางวัน/กลางคืน → ตาใคร) · ฉากไม่มาภายใน 1.2 วิ / ค้างเกิน 8 วิ = ไปต่อ
+  const [cycleOn, setCycleOn] = useState(() => noticeOn("cycle"));
+  useEffect(() => onNotice(() => setCycleOn(noticeOn("cycle"))), []);
+  const holdKey = phase === "ORDER" && state.cycleFlip ? `${state.roundNumber}` : "";
+  const [cycleHold, setCycleHold] = useState({ key: "", seen: false, done: false });
+  if (cycleHold.key !== holdKey) setCycleHold({ key: holdKey, seen: false, done: !holdKey });
+  else if (holdKey && !cycleHold.done && cycleOn && !cycleHold.seen) setCycleHold({ ...cycleHold, seen: true });
+  else if (holdKey && !cycleHold.done && cycleHold.seen && !cycleOn) setCycleHold({ ...cycleHold, done: true });
+  useEffect(() => {
+    if (!holdKey) return undefined;
+    const t1 = setTimeout(() => setCycleHold((v) => (v.key === holdKey && !v.seen && !v.done ? { ...v, done: true } : v)), 1200);
+    const t2 = setTimeout(() => setCycleHold((v) => (v.key === holdKey ? { ...v, done: true } : v)), 8000);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
+  }, [holdKey]);
+  const orderShowing = phase === "ORDER" && !masked && (!holdKey || cycleHold.done);
   useEffect(() => { if (!orderShowing) return undefined; beginNotice("order"); return () => endNotice("order"); }, [orderShowing]);
-  const callShowing = !!call;
+  // ขึ้นจอจริงเฉพาะช่วง ACTION (เงื่อนไขเดียวกับตอนวาด) — ตาเดินจบก่อนฉากเล่นจบ (กดจบตาเร็ว) ฉากถูกถอดโดยไม่เรียก onDone
+  //  เดิมลงชื่อ "turncall" ค้างตลอด → คิวฉากของ Game.jsx (ร้านค้า · กลางวัน/กลางคืน) ถูกกั้นยาวจนตาถัดไป
+  const callShowing = !!call && phase === "ACTION";
+  if (call && phase !== "ACTION" && phase !== "ORDER") setCall(null);
   useEffect(() => { if (!callShowing) return undefined; beginNotice("turncall"); return () => endNotice("turncall"); }, [callShowing]);
   // เสียงฉากตาเดิน (ผู้ใช้ให้ไฟล์มา 2026-10-09): ตาเรา = notificate_mine · ตาคนอื่น = notificate
   useEffect(() => {
@@ -1264,7 +1289,7 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
 
       {/* ฉากลำดับเดินเต็มจอ (ORDER ~6.5 วิ) */}
       {/* ฉากเต็มจอทั้งหมดไปอยู่ที่ <body> (ทับ HUD ทุกชั้น) */}
-      {phase === "ORDER" && !masked && createPortal(
+      {orderShowing && createPortal(
         <OrderCall key={`order-${state.roundNumber}`} k={sk} round={state.roundNumber} seat={seat.filter((id) => order.includes(id))} order={order} byId={byId} myId={me && me.id} lowQ={lowQ} />,
         document.body,
       )}
