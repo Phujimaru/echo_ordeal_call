@@ -233,7 +233,11 @@ function strikeParried(attacker, target) {
 function skillParried(attacker, target, reason) {
   const s = shieldOf(attacker, target);
   if (!s) return false;
-  if (announce(s, target)) view.emitVisible("skillFlash", { name: "ปัดป้อง!", img: null, by: target.name, color: lobby.colorOf(target) }, target);
+  if (announce(s, target)) {
+    view.emitVisible("skillFlash", { name: "ปัดป้อง!", img: null, by: target.name, color: lobby.colorOf(target) }, target);
+    // เอฟเฟกต์ปัดบนกระดาน (client board/stage/useBoardEventFx parryFx) — ตีปกติใช้ธง parry ในการ์ดฉากตีแทน
+    if (target.pos) require("./engine").engine.boardFxAtHit("parryFx", { x: target.pos.x, y: target.pos.y, size: require("./phases/action").sizeOf(target), color: lobby.colorOf(target) });
+  }
   return true;
 }
 

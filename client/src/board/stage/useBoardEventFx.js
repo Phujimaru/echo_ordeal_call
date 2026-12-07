@@ -38,6 +38,17 @@ export default function useBoardEventFx(ctx) {
     socket.on("quakeFx", onQuake);
     return () => socket.off("quakeFx", onQuake);
   }, [pushFx, look, lowQ]);
+  // ปัดป้องสำเร็จจากสกิล (server/parry.js skillParried → boardFxAtHit "parryFx" { x, y, size, color }) — ตีปกติใช้ธง parry ในการ์ดฉากตี (useStateDiffFx)
+  useEffect(() => {
+    const onParry = (b) => {
+      if (!b || !Number.isFinite(b.x) || !Number.isFinite(b.y)) return;
+      pushFx([{ kind: "parry", x: b.x, y: b.y, size: b.size || 1, color: b.color },
+        { kind: "float", x: b.x, y: b.y, text: "ปัดป้อง!", color: "#ffd84a", size: 42, z: lowQ ? 2.4 : 1.5 }]);
+      if (!lowQ) { setShake((n) => n + 1); timers.current.push(setTimeout(() => setShake((n) => n + 1), 120)); }
+    };
+    socket.on("parryFx", onParry);
+    return () => socket.off("parryFx", onParry);
+  }, [pushFx, lowQ]);
 
 
 

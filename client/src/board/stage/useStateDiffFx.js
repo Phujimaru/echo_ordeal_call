@@ -295,16 +295,18 @@ export default function useStateDiffFx(ctx) {
           }
           setShake((n) => n + 1);
           if (myth && !a.dodge && !lowQ) later(SORA_T.slash2, () => setShake((n) => n + 1));
-          const first = a.dodge ? "หลบ" : a.byDeferDmg ? null : `-${a.dmg}`;
+          // ปัดป้องสำเร็จ (server/parry.js): ฉากปัดแทนฉากหลบ — แสงวาบ/โล่/ประกาย สีผู้ปัด + จอสั่นซ้ำ + ตัวใหญ่ "ปัดป้อง!"
+          if (a.parry && !lowQ) later(120, () => setShake((n) => n + 1));
+          const first = a.parry ? "ปัดป้อง!" : a.dodge ? "หลบ" : a.byDeferDmg ? null : `-${a.dmg}`;
           pushFx([
             // คาซุมะ: ฉากปะทะอยู่ใน kazumaFx แล้ว (รอยฟัน/หมัด/สายฟ้า) — ไม่ซ้อนแสงแตกเดิม
-            ...(kz && !a.dodge ? [] : [{ kind: a.dodge ? "slash" : myth ? "mythSlash" : "burst", x: tPos.x, y: tPos.y, color: a.byColor, size: sizeOfP(byId[a.targetId]), tone: saber ? (a.byHitFx === "saberGold" ? "gold" : "red") : null }]),
+            ...(a.parry ? [{ kind: "parry", x: tPos.x, y: tPos.y, color: a.targetColor, size: sizeOfP(byId[a.targetId]) }] : kz && !a.dodge ? [] : [{ kind: a.dodge ? "slash" : myth ? "mythSlash" : "burst", x: tPos.x, y: tPos.y, color: a.byColor, size: sizeOfP(byId[a.targetId]), tone: saber ? (a.byHitFx === "saberGold" ? "gold" : "red") : null }]),
             ...extras.flatMap((e) => [
               ...(e.dodge ? [{ kind: "slash", x: e.at.x, y: e.at.y, color: a.byColor }] : kz ? [] : [{ kind: "burst", x: e.at.x, y: e.at.y, color: a.byColor }]),
               { kind: "float", x: e.at.x, y: e.at.y, text: e.dodge ? "หลบ" : `-${e.dmg}`, color: e.crit && !e.dodge ? "#ffd84a" : undefined, size: 28, z: lowQ ? 2.4 : 1.5 },
               ...(e.kill && !sideStays(e.targetId) ? [{ kind: "float", x: e.at.x, y: e.at.y - 0.6, text: "ตกรอบ", color: "#ff8f8f", size: 22, z: lowQ ? 2.4 : 1.5 }] : []),
             ]),
-            ...(first == null ? [] : [{ kind: "float", x: tPos.x, y: tPos.y, text: first, color: a.crit && !a.dodge ? "#ffd84a" : undefined, size: a.crit && !a.dodge ? 38 : 30, z: lowQ ? 2.4 : 1.5 }]),
+            ...(first == null ? [] : [{ kind: "float", x: tPos.x, y: tPos.y, text: first, color: a.parry ? "#ffd84a" : a.crit && !a.dodge ? "#ffd84a" : undefined, size: a.parry ? 42 : a.crit && !a.dodge ? 38 : 30, z: lowQ ? 2.4 : 1.5 }]),
             // คริติคอลติด = ป้ายเหนือเลขดาเมจ (เดิมฉากบนกระดานไม่บอก — ดาเมจ ×2 แล้วผู้เล่นไม่รู้ตัว)
             ...(a.crit && !a.dodge ? [{ kind: "float", x: tPos.x, y: tPos.y - (a.kill ? 1.2 : 0.6), text: "คริติคอล", color: "#ffd84a", size: 24, z: lowQ ? 2.4 : 1.5 }] : []),
             ...(a.kill && !spikeT && !sideStays(a.targetId) ? [{ kind: "float", x: tPos.x, y: tPos.y - 0.6, text: "ตกรอบ", color: "#ff8f8f", size: 24, z: lowQ ? 2.4 : 1.5 }] : []),
@@ -320,8 +322,8 @@ export default function useStateDiffFx(ctx) {
         setShake((n) => n + 1);
         const zz = lowQ ? 2.4 : 1.5, crit = r.crit && !r.dodge;
         pushFx([
-          { kind: r.dodge ? "slash" : "burst", x: tPos.x, y: tPos.y, color: a.byColor, size: sizeOfP(byId[a.targetId]) },
-          { kind: "float", x: tPos.x, y: tPos.y - 0.35, text: r.dodge ? "หลบ" : `-${r.dmg}`, color: crit ? "#ffd84a" : undefined, size: crit ? 38 : 30, z: zz },
+          r.parry ? { kind: "parry", x: tPos.x, y: tPos.y, color: a.targetColor, size: sizeOfP(byId[a.targetId]) } : { kind: r.dodge ? "slash" : "burst", x: tPos.x, y: tPos.y, color: a.byColor, size: sizeOfP(byId[a.targetId]) },
+          { kind: "float", x: tPos.x, y: tPos.y - 0.35, text: r.parry ? "ปัดป้อง!" : r.dodge ? "หลบ" : `-${r.dmg}`, color: crit ? "#ffd84a" : undefined, size: crit ? 38 : 30, z: zz },
           ...(crit ? [{ kind: "float", x: tPos.x, y: tPos.y - (r.kill ? 1.5 : 0.95), text: "คริติคอล", color: "#ffd84a", size: 24, z: zz }] : []),
           ...(r.kill && !sideStays(a.targetId) ? [{ kind: "float", x: tPos.x, y: tPos.y - 0.95, text: "ตกรอบ", color: "#ff8f8f", size: 24, z: zz }] : []),
         ]);

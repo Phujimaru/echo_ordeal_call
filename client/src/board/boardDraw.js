@@ -58,7 +58,7 @@ import { LAW_FX_DUR, drawLawAir, drawLawGround, drawLawRock, isLawFx, isLawRock,
 import { behindDome, clipOutDomes, drawStormAir, drawStormGround, stormWallItems } from "./sootStorm";
 import { EOS_HEAL_AREA, drawBoardLayer, drawGroundWarp, drawShopLabel } from "./boardBake";
 import { REDUCED, setCamera } from "./boardCamera";
-import { DEATH_BOOM_MS, SMASH_MS, STYLE_MS, burstFx, deathBoomFx, echoFx, floatText, hairFx, rockFx, slashFx, smashFx } from "./boardFxBasic";
+import { DEATH_BOOM_MS, SMASH_MS, STYLE_MS, burstFx, parryFx, deathBoomFx, echoFx, floatText, hairFx, rockFx, slashFx, smashFx } from "./boardFxBasic";
 import { BEAM_T, beamFx, quakeFx } from "./boardFxBeam";
 import { SL_LIFE, SORA_T, boomFx, dashFx, mythSlashFx, wheelAt, wheelFx } from "./boardFxSora";
 import { SORA_FRAME_FX_DUR, drawSoraShell, isSoraFrameFx, soraFrameFx } from "./soraFrameFx";
@@ -81,7 +81,7 @@ export { SORA_T, dashDur } from "./boardFxSora";
 
 export const FX_DUR = {
   emote: 2600, teamPing: 3200,
-  slash: 420, float: 1300, burst: 560, beam: BEAM_T.charge + BEAM_T.extend + BEAM_T.hold + BEAM_T.fade + 40, quake: 2200, grow: GROW_MS, smash: SMASH_MS,
+  slash: 420, float: 1300, burst: 560, parry: 900, beam: BEAM_T.charge + BEAM_T.extend + BEAM_T.hold + BEAM_T.fade + 40, quake: 2200, grow: GROW_MS, smash: SMASH_MS,
   mythSlash: SORA_T.slash2 + SL_LIFE + 40, soraWheel: SORA_T.wheel, soraBoom: SORA_T.boom, soraDash: SORA_T.wheel + 2000, ...SORA_FRAME_FX_DUR, deathBoom: DEATH_BOOM_MS, ...STYLE_MS, ...ICE_FX_DUR, ...SH_FX_DUR,
   ...FAIZ_FX_DUR, ...CLOCK_FX_DUR, ...SHIP_FX_DUR, ...ROLAND_FX_DUR, ...KIM_FX_DUR, ...MUIMI_FX_DUR, ...GYRO_FX_DUR, ...DIEGO_FX_DUR, ...FERN_FX_DUR, ...CELINE_FX_DUR, ...KAZUMA_FX_DUR, ...LAW_FX_DUR, ...DIVINE_FX_DUR, ...GIO_FX_DUR, ...DIO_FX_DUR, ...VG_FX_DUR, ...MIDORIYA_FX_DUR, ...JOSHUA_FX_DUR, ...OPHY_FX_DUR, ...NARU_FX_DUR, ...DINO_FX_DUR, ...MASTER_FX_DUR, ...ELEM_FX_DUR, ...OBV_FX_DUR,
 };
@@ -389,6 +389,7 @@ export function drawFrame(g, st, now) {
     else if (e.kind === "teamPing") teamPingFx(g, e, p, now);
     else if (e.kind === "slash") slashFx(g, e.x, e.y, p, e.rgb || "255,255,255");
     else if (e.kind === "burst") burstFx(g, e.x, e.y, p, e.rgb || "255,211,106");
+    else if (e.kind === "parry") parryFx(g, e.x, e.y, p, e.rgb || hexRgb(e.color) || "62,197,255", e.size || 1); // ปัดป้องสำเร็จ (server/parry.js)
     else if (e.kind === "beam") beamFx(g, e, now, lowQ);
     else if (e.kind === "quake") quakeFx(g, e, now, lowQ);
     else if (e.kind === "mythSlash") mythSlashFx(g, e, now, lowQ);
@@ -440,3 +441,6 @@ export function drawFrame(g, st, now) {
 // สีประจำตัว → "r,g,b" (ใช้กับเอฟเฟกต์ฟัน)
 export function rgbString(c) { return rgbOf(normColor(c)).join(","); }
 export { normColor };
+
+// "#rrggbb" → "r,g,b" (เอฟเฟกต์ที่ส่งสีผู้เล่นมาเป็น hex)
+function hexRgb(h) { const m = /^#?([0-9a-f]{6})$/i.exec(h || ""); if (!m) return null; const n = parseInt(m[1], 16); return `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}`; }

@@ -499,7 +499,7 @@ function strikeCard(attacker, target, res) {
     byDeferDmg: !!hookOf(attacker, "deferStrikeDamage"), // ดาเมจไม่ลงตอนปะทะ (ไจโรตีเสริม: ลงตอนชนขอบ) — ไม่ขึ้นเลขที่ปะทะ
     bySize: action.sizeOf(attacker), // ขนาดตัวผู้ตี (ตัวใหญ่ — เอฟเฟกต์เริ่มจากตัวทั้งก้อน)
     targetName: target.name, targetImg: view.displayImg(target), targetColor: lobby.colorOf(target),
-    dmg: res.dmg, dodge: !!res.dodge, kill: !!res.kill, crit: !!res.crit, skills: res.skills || [], // crit = คริติคอลติด (ฉากบนกระดานขึ้นป้าย)
+    dmg: res.dmg, dodge: !!res.dodge, parry: !!res.parry, kill: !!res.kill, crit: !!res.crit, skills: res.skills || [], // parry = ถูกปัดป้อง (server/parry.js — ฉากปัดแทนฉากหลบ) // crit = คริติคอลติด (ฉากบนกระดานขึ้นป้าย)
   };
 }
 
@@ -537,7 +537,7 @@ function boardAttack(attacker, target, done) {
     card.repeat = [];
     for (let i = 0; i < repeat && target.alive && attacker.alive; i++) {
       const r = strike(attacker, target);
-      card.repeat.push({ dmg: r.dmg, dodge: !!r.dodge, kill: !!r.kill, crit: !!r.crit, skills: r.skills || [] });
+      card.repeat.push({ dmg: r.dmg, dodge: !!r.dodge, parry: !!r.parry, kill: !!r.kill, crit: !!r.crit, skills: r.skills || [] });
       strikeResolved(attacker, target, r, false);
     }
   }

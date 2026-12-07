@@ -364,3 +364,52 @@ export function burstFx(g, x, y, p, rgb) {
   g.closePath(); g.fill();
   g.restore();
 }
+// ปัดป้องสำเร็จ (server/parry.js · ผู้ใช้ 2026-12-07 "เอฟเฟกต์รุนแรงที่บ่งบอก"): แสงวาบขาว → โล่หกเหลี่ยมสีผู้ปัดขยาย + คลื่นกระแทก 2 วง
+//  + ประกายทอง/ขาวกระเด็นตกตามแรงโน้มถ่วง + รอยฟันกากบาท — rgb = สีผู้ปัด · ~900ms (FX_DUR.parry)
+export function parryFx(g, x, y, p, rgb, size = 1) {
+  if (p <= 0 || p >= 1) return;
+  const [cx, cy, s0] = P(x + size / 2, y + size / 2, 1.1);
+  const s = s0 * Math.max(1, size * 0.85);
+  const e = 1 - Math.pow(1 - p, 3);
+  g.save(); g.lineCap = "round"; g.lineJoin = "round";
+  // แสงวาบ (ช่วงแรก)
+  if (p < 0.22) {
+    const a = 1 - p / 0.22;
+    const grd = g.createRadialGradient(cx, cy, 0, cx, cy, s * 1.9);
+    grd.addColorStop(0, `rgba(255,255,255,${a})`); grd.addColorStop(0.4, `rgba(${rgb},${a * 0.55})`); grd.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = grd; g.beginPath(); g.arc(cx, cy, s * 1.9, 0, 7); g.fill();
+  }
+  // คลื่นกระแทก 2 วง
+  for (const [k, w, c] of [[0, 9, "255,255,255"], [0.12, 5, rgb]]) {
+    const q = Math.max(0, (p - k) / (1 - k)); if (q <= 0) continue;
+    const r = s * (0.3 + (1 - Math.pow(1 - q, 2)) * 2.1);
+    g.globalAlpha = (1 - q) * 0.95; g.strokeStyle = `rgb(${c})`; g.lineWidth = w * (1 - q) + 1;
+    g.beginPath(); g.ellipse(cx, cy, r, r * 0.72, 0, 0, 7); g.stroke();
+  }
+  // โล่หกเหลี่ยม (สีผู้ปัด) ขยาย + จาง
+  {
+    const r = s * (0.45 + e * 0.75), a = p < 0.5 ? 1 : 1 - (p - 0.5) / 0.5;
+    g.globalAlpha = a;
+    const hex = (rr) => { g.beginPath(); for (let i = 0; i < 6; i++) { const t = -Math.PI / 2 + i * Math.PI / 3; g.lineTo(cx + Math.cos(t) * rr, cy + Math.sin(t) * rr * 0.86); } g.closePath(); };
+    hex(r); g.fillStyle = `rgba(${rgb},0.22)`; g.fill();
+    g.strokeStyle = "#ffffff"; g.lineWidth = 6 * (1 - p) + 2; g.stroke();
+    hex(r * 0.82); g.strokeStyle = `rgba(${rgb},1)`; g.lineWidth = 3; g.stroke();
+  }
+  // รอยฟันกากบาท (ปะทะ)
+  if (p < 0.55) {
+    const a = 1 - p / 0.55, L = s * (0.7 + e * 0.5);
+    g.globalAlpha = a; g.strokeStyle = "#ffffff"; g.lineWidth = 7 * a + 1;
+    g.beginPath(); g.moveTo(cx - L, cy - L * 0.6); g.lineTo(cx + L, cy + L * 0.6); g.moveTo(cx + L, cy - L * 0.6); g.lineTo(cx - L, cy + L * 0.6); g.stroke();
+  }
+  // ประกายกระเด็น (สุ่มคงที่ตามตำแหน่ง)
+  let sd = (Math.abs(x * 73856093 ^ y * 19349663) % 2147483646) || 7;
+  const rnd = () => ((sd = (sd * 16807) % 2147483647) - 1) / 2147483646;
+  for (let i = 0; i < 22; i++) {
+    const ang = rnd() * Math.PI * 2, sp = s * (1.2 + rnd() * 1.9), len = s * (0.12 + rnd() * 0.22);
+    const px = cx + Math.cos(ang) * sp * e, py = cy + Math.sin(ang) * sp * e * 0.75 + s * 1.4 * p * p;
+    g.globalAlpha = Math.max(0, 1 - p * 1.1);
+    g.strokeStyle = i % 3 === 0 ? `rgb(${rgb})` : i % 2 ? "#ffd84a" : "#ffffff"; g.lineWidth = i % 2 ? 3 : 2;
+    g.beginPath(); g.moveTo(px, py); g.lineTo(px - Math.cos(ang) * len, py - Math.sin(ang) * len * 0.75); g.stroke();
+  }
+  g.restore();
+}

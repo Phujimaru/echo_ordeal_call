@@ -439,6 +439,8 @@ function strikeCard(by, target, dmg) {
     byAttackSound: by.character.id === "muimi" ? "muimi_normal_hit" : undefined,
     targetName: target.name, targetImg: target.img, targetColor: target.color,
     dmg, dodge: false, kill: !target.alive, skills: [],
+    // ?parryhit=1 = ฉากตีถูกปัดป้อง (เอฟเฟกต์ปัด — server/parry.js)
+    ...(typeof location !== "undefined" && new URLSearchParams(location.search).get("parryhit") ? { dmg: 0, dodge: true, parry: true } : {}),
   };
 }
 
