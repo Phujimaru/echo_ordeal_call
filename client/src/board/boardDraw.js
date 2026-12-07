@@ -35,7 +35,6 @@ import { GYRO_FX_DUR, gyroBallItems, gyroFx, isGyroFx } from "./gyroFx";
 import { DIEGO_FX_DUR, diegoAmbientNow, diegoFireItems, diegoFx, diegoTimeLayer, drawDiegoGround, isDiegoFx } from "./diegoFx";
 import { FERN_FX_DUR, drawFernAir, fernFx, isFernFx } from "./fernFx";
 import { CELINE_FX_DUR, celineFx, celineItems, celineWallRise, drawCelineAir, drawCelineGround, drawCelineWall, isCelineFx } from "./celineFx";
-import { FAIZ_FX_DUR, faizFx, isFaizFx } from "./faizFx";
 import { CLOCK_FX_DUR, isClockFx, clockFx } from "./clockFx";
 import { SHIP_FX_DUR, isShipFx, shipFx } from "./shipFx";
 import { MIDORIYA_FX_DUR, isMidoriyaFx, midoriyaFx } from "./midoriyaFx";
@@ -80,7 +79,7 @@ export const FX_DUR = {
   emote: 2600, teamPing: 3200,
   slash: 420, float: 1300, burst: 560, parry: 900, beam: BEAM_T.charge + BEAM_T.extend + BEAM_T.hold + BEAM_T.fade + 40, quake: 2200, grow: GROW_MS, smash: SMASH_MS,
   mythSlash: SORA_T.slash2 + SL_LIFE + 40, soraBoom: SORA_T.boom, deathBoom: DEATH_BOOM_MS, ...STYLE_MS, ...ICE_FX_DUR, ...SH_FX_DUR,
-  ...FAIZ_FX_DUR, ...CLOCK_FX_DUR, ...SHIP_FX_DUR, ...ROLAND_FX_DUR, ...KIM_FX_DUR, ...MUIMI_FX_DUR, ...GYRO_FX_DUR, ...DIEGO_FX_DUR, ...FERN_FX_DUR, ...CELINE_FX_DUR, ...KAZUMA_FX_DUR, ...LAW_FX_DUR, ...DIVINE_FX_DUR, ...GIO_FX_DUR, ...DIO_FX_DUR, ...MIDORIYA_FX_DUR, ...JOSHUA_FX_DUR, ...OPHY_FX_DUR, ...NARU_FX_DUR, ...DINO_FX_DUR, ...MASTER_FX_DUR, ...ELEM_FX_DUR,
+  ...CLOCK_FX_DUR, ...SHIP_FX_DUR, ...ROLAND_FX_DUR, ...KIM_FX_DUR, ...MUIMI_FX_DUR, ...GYRO_FX_DUR, ...DIEGO_FX_DUR, ...FERN_FX_DUR, ...CELINE_FX_DUR, ...KAZUMA_FX_DUR, ...LAW_FX_DUR, ...DIVINE_FX_DUR, ...GIO_FX_DUR, ...DIO_FX_DUR, ...MIDORIYA_FX_DUR, ...JOSHUA_FX_DUR, ...OPHY_FX_DUR, ...NARU_FX_DUR, ...DINO_FX_DUR, ...MASTER_FX_DUR, ...ELEM_FX_DUR,
 };
 
 
@@ -387,7 +386,6 @@ export function drawFrame(g, st, now) {
     else if (isGyroFx(e.kind)) gyroFx(g, e, now, lowQ, view);
     else if (isDiegoFx(e.kind)) diegoFx(g, e, now, lowQ, view);
     else if (isDioFx(e.kind)) dioFx(g, e, now, lowQ, view);
-    else if (isFaizFx(e.kind)) faizFx(g, e, now, lowQ);
     else if (isClockFx(e.kind)) clockFx(g, e, now); // ช่วง Clock Up ชนกัน (clockFx.js)
     else if (isShipFx(e.kind)) shipFx(g, e, now, lowQ); // ปืนใหญ่บนเรือด่าน IV (shipFx.js)
     else if (isJoshuaFx(e.kind)) joshuaFx(g, e, now, lowQ); // โจชัว รอสฟิลด์ (joshuaFx.js)

@@ -80,3 +80,17 @@ export function clockFx(g, e, now) {
   if (e.kind === "clockClash") clash(g, e, p, seed);
   g.restore();
 }
+
+// ภาพค้างตามตัวของสมาชิกช่วง Clock Up (เดิมอยู่ใน faizFx.js ของอินุอิ — ถอดตัวละครออก 2026-12-08 · ระบบกลางเก็บไว้)
+//  ค้าง 1.3 วิ · ทึบ 0.62 · ห่างกัน 55 ms (ผู้ใช้สั่ง 2026-11-07)
+const TRAIL_LIFE = 1300, TRAIL_ALPHA = 0.62, TRAIL_GAP = 55;
+const trails = new Map(); // id → [{ x, y, t }]
+export function clockGhosts(id, now, x, y) {
+  let list = trails.get(id);
+  if (!list) { list = []; trails.set(id, list); }
+  const head = list[list.length - 1];
+  if (!head || (now - head.t >= TRAIL_GAP && (head.x !== x || head.y !== y))) list.push({ x, y, t: now });
+  while (list.length && now - list[0].t > TRAIL_LIFE) list.shift();
+  return list.slice(0, -1).map((p) => ({ x: p.x, y: p.y, a: TRAIL_ALPHA * (1 - (now - p.t) / TRAIL_LIFE) }));
+}
+export function clockTrailClear(id) { trails.delete(id); }

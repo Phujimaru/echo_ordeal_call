@@ -1,15 +1,4 @@
-/* ช่วง Clock Up (ClockUpHud.jsx) — ปุ่มแทรก/เข้าร่วม + ฉากหมากชนกัน · transform/opacity เท่านั้น */
-.clockup-btn { position: fixed; right: 26px; bottom: 170px; z-index: 40; width: 196px; height: 92px; padding: 0; overflow: hidden; border-radius: 12px;
-  border: 2px solid #7fe3ff; cursor: pointer; background: #06121b; box-shadow: 0 0 22px rgba(80, 210, 255, .7);
-  animation: clockPulse 1.1s ease-in-out infinite; transition: transform .12s ease; }
-.clockup-btn.faiz { border-color: #ff4a57; box-shadow: 0 0 22px rgba(255, 60, 80, .7); animation-name: clockPulseRed; }
-.clockup-btn:hover { transform: scale(1.05); }
-.clockup-btn img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .82; }
-.clockup-btn-name { position: absolute; left: 8px; bottom: 6px; font-size: 18px; font-weight: 900; color: #fff; letter-spacing: .04em; text-shadow: 0 2px 4px #000, 0 0 8px #3fc6ff; }
-.clockup-btn.faiz .clockup-btn-name { text-shadow: 0 2px 4px #000, 0 0 8px #ff3344; }
-.clockup-btn-num { position: absolute; right: 8px; top: 4px; font-size: 24px; font-weight: 900; color: #dff7ff; text-shadow: 0 2px 4px #000; }
-@keyframes clockPulse { 50% { box-shadow: 0 0 36px rgba(80, 210, 255, 1); } }
-@keyframes clockPulseRed { 50% { box-shadow: 0 0 36px rgba(255, 60, 80, 1); } }
+/* ช่วง Clock Up (ClockUpHud.jsx) — ฉากหมากชนกัน · transform/opacity เท่านั้น */
 
 /* ---------- หมากชนกัน: สองฝั่งพุ่งเข้าหากัน ---------- */
 .zd-root { position: fixed; inset: 0; z-index: 72; overflow: hidden; pointer-events: none; background: rgba(2, 8, 14, .62); animation: zdIn .18s ease-out both; }
@@ -60,3 +49,13 @@
 .full-force-speed::after { animation: fullForceRush 1.35s linear infinite reverse; opacity: 0.45; }
 @keyframes fullForceRush { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-34px, 73px, 0); } }
 @media (prefers-reduced-motion: reduce) { .full-force-speed::before, .full-force-speed::after { animation: none; } }
+
+/* ช่วง Clock Up: โลกสีซีด ขอบเบลอ (Game.jsx clockWorld) · ไม่บังการกด — เดิม .axel-world.clock ใน faizPhone.css ของอินุอิ */
+.clock-world { position: fixed; inset: 0; pointer-events: none; z-index: 3; -webkit-backdrop-filter: grayscale(0.7) brightness(0.92) contrast(0.95); backdrop-filter: grayscale(0.7) brightness(0.92) contrast(0.95); animation: clock-world-in 0.25s ease-out; }
+.clock-world::after { content: ""; position: absolute; inset: 0; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  -webkit-mask-image: radial-gradient(ellipse 58% 62% at 50% 50%, transparent 55%, #000 100%); mask-image: radial-gradient(ellipse 58% 62% at 50% 50%, transparent 55%, #000 100%);
+  background: radial-gradient(ellipse 58% 62% at 50% 50%, transparent 60%, rgba(150, 200, 235, 0.22) 100%); }
+.clock-world[data-low="true"] { -webkit-backdrop-filter: grayscale(0.85); backdrop-filter: grayscale(0.85); }
+.clock-world[data-low="true"]::after { display: none; }
+@keyframes clock-world-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .clock-world { animation: none; } }

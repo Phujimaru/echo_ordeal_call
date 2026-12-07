@@ -20,7 +20,6 @@ const arm = require("./armstrong"); // อาร์มสตรอง: ทุก
 const joshua = require("./joshua_rosfield"); // โจชัว รอสฟิลด์: สวมร่างนกเพลิง ทุกครั้งที่กด (ผู้ใช้ 2026-11-23)
 const midoriya = require("./midoriya_izuku"); // มิโดริยะ อิซึคุ: Smash 4 แบบทุกครั้ง · 1,000,000% ครั้งแรกของแมตช์
 const dino = require("./diego_dino"); // ดิเอโก้ อสูรกายดึกดำบรรพ์: ทุกคลิปทุกครั้ง (GRID_PLAN §7.36)
-const inui = require("./inui_takumi"); // อินุอิ ทาคุมิ: แปลงร่างครั้งแรกต่อเกม · คลิปอื่นเล่นทุกครั้ง
 const chaika = require("./chaika"); // ไจกะ: ตั้งปืน + start ของกระสุน = ครั้งแรกของเกม · shoot ทุกครั้งที่ยิง · hit ทุกครั้งที่โดน (ผู้ใช้ 2026-12-03)
 
 module.exports = function buildTransforms() {
@@ -74,23 +73,6 @@ module.exports = function buildTransforms() {
     gioReUlt: { img: gio.IMG.re.skill3, video: gio.VIDEO.reUlt, title: "ขอให้ไปสู่ภพภูมิที่ดี", label: "Gold Experience Requiem", seconds: 11, music: null, afterReveal: false },
     gioReCrit: { img: gio.IMG.re.cover, video: gio.VIDEO.reCrit, title: "GOLD EXPERIENCE REQUIEM", label: "คริติคอล", seconds: 5.5, music: null, afterReveal: false },
     gioMuda: { img: gio.IMG.skill3, video: gio.VIDEO.muda, title: "Muda!!!!!!!", label: "โจรุโน่ โจวาน่า", seconds: 9.6, music: null, afterReveal: false },
-    // อินุอิ ทาคุมิ — ความยาวจริง (ffprobe) +0.4 วิ
-    ...Object.fromEntries([
-      ["open", "inui_start", inui.IMG.case, "กระเป๋า SmartBrain", "อินุอิ ทาคุมิ", 10.2],
-      ["henshin", "henshin", inui.IMG.faiz, "Kamen Rider Faiz", "แปลงร่าง", 10.9],
-      ["knuckle", "knuckle_mode", inui.IMG.knuckle, "Faiz_nuckle", "Kamen Rider Faiz", 7],
-      ["pointer", "pointer_mode", inui.IMG.pointer, "Faiz_pointer", "Kamen Rider Faiz", 5.4],
-      ["knuckleEx", "knuckle_ex_start", inui.IMG.knuckle, "Exceed Charge", "Faiz_nuckle", 8.3],
-      ["pointerEx", "pointer_ex_start", inui.IMG.pointer, "Exceed Charge", "Faiz_pointer", 6.7],
-      ["knuckleHit", "knuckle_ex_hit", inui.IMG.knuckle, "Exceed Charge", "Faiz_nuckle", 9.6],
-      ["pointerHit", "pointer_ex_hit", inui.IMG.pointer, "Exceed Charge", "Faiz_pointer", 22.7],
-      ["axel", "axel_watch", inui.IMG.axel, "Faiz Axel", "axel_watch", 12.9],
-      ["startUp", "axel_start_up", inui.IMG.axel, "Start Up", "Faiz Axel", 8.8],
-      ["axelCrit", "axel_crit", inui.IMG.axel, "Faiz Axel", "คริติคอล", 4.4],
-      ["axelPointer", "axel_pointer_hit", inui.IMG.axel, "Faiz Axel", "คริติคอล", 13.6],
-      ["timeOut", "axel_time_out", inui.IMG.faiz, "Time Out", "Faiz Axel", 6.9],
-      ["timeOutIdle", "axel_time_out_no_use", inui.IMG.faiz, "Time Out", "Faiz Axel", 5.4],
-    ].map(([k, v, img, title, label, seconds]) => [inui.CUT[k], { img, video: inui.VIDEO[v], title, label, seconds, music: null, afterReveal: false }])),
     // เฟรดดี้ — ความยาวจริง 1.5 วิ · ไม่มีการ์ดเปิด/ชื่อบนคลิป (ผู้ใช้สั่ง "ไม่ต้องใส่ชื่ออะไร")
     [freddy.CUT.scare]: { img: freddy.IMG.card, video: freddy.VIDEO.scare, title: "", label: "", seconds: 1.9, music: null, afterReveal: false, noIntro: true },
     // ฟ็อกซี่ — ไม่มีการ์ดเปิด/ชื่อบนคลิป (ผู้ใช้สั่ง "ไม่ต้องใส่ชื่ออะไร") · hit = คลิปพื้นใสซ้อนบนกระดาน (clear — webm VP9 alpha)

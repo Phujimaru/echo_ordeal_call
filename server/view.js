@@ -419,7 +419,6 @@ function buildStateInner(viewerId) {
         muimi: hook && hook.muimiState ? hook.muimiState(engine, p) : undefined, // มุยมิ: ตัวเต็มบนกระดาน (ปกติ / ดาบสะบั้นที่แท้จริง) + ทักษะเหนือชั้น
         kim: hook && hook.kimState ? hook.kimState(engine, p) : undefined, // Bamboo-hatted Kim: Poise · เหรียญ · ตั้งท่าฟาดฟันลง · Mark · เหลือศัตรูคนเดียว · ภาพท่าทางบนกระดาน — GRID_PLAN §7.47
         roland: hook && hook.rolandState ? hook.rolandState(engine, p) : undefined, // โรลันด์: Emotion / Furioso charge / BS Page ที่เหลือ
-        inui: hook && hook.inuiState ? hook.inuiState(engine, p) : undefined, // อินุอิ: เปิดกระเป๋า / ร่าง / กระสุน / อุปกรณ์ / Exceed / Start Up — GRID_PLAN §7.27
         kazuma: hook && hook.kazumaState ? hook.kazumaState(engine, p) : undefined, // คาซุมะ: ร่าง / กองการ์ด / ท่าที่เซ็ต / เลือกได้อีก / ผล Rouze ที่รอตี / METAL — GRID_PLAN §7.19
         chaika: hook && hook.chaikaState ? hook.chaikaState(engine, p, mine) : undefined, // ไจกะ: ตั้งปืน/กระสุนที่บรรจุ (ทุกคน) · ลังเพลิง/นัดสำรอง/จ่ายด้วยเลือด (เจ้าตัว) — GRID_PLAN §7.48
         ophy: hook && hook.ophyState ? hook.ophyState(engine, p, mine) : undefined, // Ophy: ยา 4 ขวดถัดไป/วัตถุดิบที่ตก/ช่องพลังงาน (ทุกคน) · กระเป๋าวิเศษทั้งใบ (เจ้าตัว) — GRID_PLAN §7.43
@@ -478,7 +477,7 @@ function maskPub(o) {
   return {
     ...o, masked: true, name: "", img: null, color: "#ffffff", teamId: null, position: null,
     hp: null, maxHp: null, armor: null, maxArmor: null, shield: null, skillPoints: -1, score: null, statuses: {}, statusAmt: {},
-    character: { ...o.character, name: "", img: null }, duoOf: null, duoWith: null, echo: undefined, shadow: undefined, gyro: undefined, diego: undefined, fern: undefined, celine: undefined, kazuma: undefined, inui: undefined, roland: undefined, law: undefined,
+    character: { ...o.character, name: "", img: null }, duoOf: null, duoWith: null, echo: undefined, shadow: undefined, gyro: undefined, diego: undefined, fern: undefined, celine: undefined, kazuma: undefined, roland: undefined, law: undefined,
   };
 }
 
@@ -498,7 +497,7 @@ function unseenPub(o, p) {
     echo: undefined, shadow: undefined,
     // ไจโร: ลูกเหล็กบนพื้นยังเห็น (ไม่บอกตำแหน่งเจ้าของ) · ค่าอื่นซ่อน
     gyro: o.gyro ? { balls: o.gyro.balls, hand: null, golden: null, mounted: null, horseHp: null, horseCd: null, empowered: false, ultCd: null } : undefined,
-    diego: undefined, celine: undefined, kazuma: undefined, inui: undefined, law: undefined, giorno: undefined,
+    diego: undefined, celine: undefined, kazuma: undefined, law: undefined, giorno: undefined,
     // Ophy: วัตถุดิบที่ตก/ช่องพลังงานยังเห็น (อยู่บนพื้น) · ลำดับยาบนหัว/สถานะซ่อน
     ophy: o.ophy ? { queue: [], drops: o.ophy.drops, nodes: o.ophy.nodes } : undefined, morph: undefined, chaika: undefined,
     // เฟิร์น: คนที่มองไม่เห็นไม่รู้อะไรเลย (ไม่บอกว่าซ่อนเร้นอยู่ · ตัวนับ/คูลดาวน์ว่าง)

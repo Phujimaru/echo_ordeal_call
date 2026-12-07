@@ -70,11 +70,6 @@ module.exports = {
       return c === "sonic" || c === "four" || c === "royal";
     },
   },
-  inui_takumi: {
-    basic: false, // Faiz Phone — แปลงร่าง/โหมดปืน/เติมกระสุน/Exceed Charge (เสริมตีปกติ)
-    secondary: false, // สวมอุปกรณ์
-    ultimate: false, // Start Up — ช่วงตีปกติ
-  },
   trafalgar_law: {
     basic: false, // Room
     secondary: (p, opts) => !!opts && (opts.form === "takt" || opts.form === "throw"), // Takt / โยนสิ่งของ = ดาเมจ · Shambles/Shamble = สลับ

@@ -5,7 +5,6 @@ const assert = require('node:assert/strict');
 const { engine } = require('../server.js');
 const roland = require('../characters/roland.js');
 const dio = require('../characters/dio_brando.js');
-const inui = require('../characters/inui_takumi.js');
 const fz = require('../characters/freddy_fazbear.js');
 
 const realRandom = Math.random;
@@ -117,24 +116,6 @@ test('ดิโอ: ติดลบสกิลติดตัว = ไม่ม
   P.O.hp = 0;
   assert.equal(by(P.D, () => dio.preventDeath(engine, P.O)), false);
   assert.equal(P.O.dio.lastUsed, false);
-});
-
-// ---------- อินุอิ — ฉันก็เป็นมนุษย์ ----------
-test('อินุอิ: ติดลบสกิลติดตัว = ตีโดนไม่ได้แต้มสกิล · ไม่นับเทิร์นร่างมนุษย์', () => {
-  const P = setup([['I', 'inui_takumi', 4, 7], ['D', 'dummy', 5, 7]]);
-  P.I.hp = 3;
-  seal(P.I);
-  inui.onStrikeResolved(engine, P.I, P.D, { dmg: 1, dodge: false }, {});
-  assert.equal(P.I.skillPoints, 0);
-  inui.onEndTurn(engine); inui.onEndTurn(engine);
-  assert.equal(P.I.hp, 3);
-  assert.equal(P.I.inui.humanTurns, 0);
-
-  unseal(P.I);
-  inui.onStrikeResolved(engine, P.I, P.D, { dmg: 1, dodge: false }, {});
-  assert.equal(P.I.skillPoints, 1);
-  inui.onEndTurn(engine); inui.onEndTurn(engine);
-  assert.equal(P.I.hp, 5);
 });
 
 // ---------- เฟรดดี้ — ปี 1987 / ร้านพิซซ่ายามค่ำคืน ----------

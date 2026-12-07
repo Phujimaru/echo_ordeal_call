@@ -12,6 +12,8 @@ const characters = [
   "kenzo_suga", "arjuna", "gilgamesh_fake", "kurenai_otoya", "old_truck", "kira", "aizen_makoto",
   // 2026-12-07 — โซระ โอโตสุมิ · โอเบรอน (ฤดูร้อน + วอร์ติเกิร์น · oberon = ภาพสกิลชุดเก่าของโอเบรอน) · เวอจิล
   "sora_otosumi", "oberon", "oberon(summer)", "oberon_vortigern", "vergil",
+  // 2026-12-08 — อินุอิ ทาคุมิ (ระบบ Clock Up เก็บไว้)
+  "inui_takumi",
   // ถอดไปก่อนหน้านี้ — ไม่มีโค้ดอ้างถึงแล้ว
   "Mark42", "ohger", "gira_ohger", "himeno_ohger", "kaguragi_ohger", "rita_ohger", "yanma_ohger", "noctis", "takuto",
 ];

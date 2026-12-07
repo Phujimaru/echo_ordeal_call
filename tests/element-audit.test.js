@@ -83,10 +83,10 @@ test('เอมิลิโกะ: แจกันใส่น้ำ = น้ำ
 });
 
 test('ตัวละครที่ตารางบอกว่าปกติทั้งตัว: ตีปกติไม่มีธาตุ', () => {
-  // เฟิร์น (แสง) · เฟรดดี้ (มืดตอนกลางคืน) ได้ธาตุตีปกติแล้ว (ผู้ใช้ 2026-12-07) — ไจโร/ดิโอ/โจรุโน่/อินุอิ มีธาตุเฉพาะตอนเสริม · tests/element-roster.test.js
+  // เฟิร์น (แสง) · เฟรดดี้ (มืดตอนกลางคืน) ได้ธาตุตีปกติแล้ว (ผู้ใช้ 2026-12-07) — ไจโร/ดิโอ/โจรุโน่ มีธาตุเฉพาะตอนเสริม · tests/element-roster.test.js
   const plain = ['muimi', 'gyro_zeppeli', 'dio_brando',
     'giorno_giovanna',
-    'inui_takumi', 'trafalgar_law', 'diego_alt',
+    'trafalgar_law', 'diego_alt',
     'foxy', 'naruhodo_ryuichi'];
   for (const ch of plain) {
     if (!CHAR_BY_ID[ch]) continue;
@@ -99,7 +99,6 @@ test('ทุกตัวละครที่เล่นได้อยู่�
   const covered = new Set(['ice_spike', 'kate', 'emiliko', 'celine', 'diego_alt', 'kensaki_kazuma', 'trafalgar_law',
     'roland', 'echo', 'muimi', 'gyro_zeppeli', 'dio_brando',
     'fern', 'giorno_giovanna', 'freddy_fazbear',
-    'inui_takumi',
     'master', // Master: ตี/สกิลเฟส 1 พิษ · เฟส 2 แสง · Knockdown ลม→แสง · Smite สายฟ้า→มืด — tests/characters/master.test.js
     'diego_dino', // ดิเอโก้ อสูรกายดึกดำบรรพ์: ตีปกติพิษ (ลบสกิลติดตัว = ปกติ) · ร่างไดโนเสาร์ทุกสกิล + ฉันจะฆ่าแก พิษ — tests/characters/diego_dino.test.js
     'foxy', // ฟ็อกซี่: ปกติทั้งตัว (สเปกไม่ระบุธาตุ)

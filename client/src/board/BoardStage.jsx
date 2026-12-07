@@ -872,9 +872,9 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
       offline: !mk && (() => { const ow = p.duoOf ? state.players.find((o) => o.id === p.duoOf) : p.summon ? state.players.find((o) => o.id === p.summon.ownerId) : p; return !!ow && ow.connected === false && !ow.summon; })(),
       // เคทยืนในม่านแดงของตัวเอง = ปีกเขม่ากางค้าง (มืดบอด = ไม่เห็น)
       wings: !mk && !!p.shadow && !!p.shadow.inStorm && (p.characterId || (p.character && p.character.id)) === "kate",
-      // อินุอิ Start Up / ช่วง Clock Up (state.clockUp): ภาพค้างตามตัว (faizFx.js)
-      faizTrail: state.clockUp && state.clockUp.members.some((m) => m.id === p.id && !m.over) ? "clock" : !!(p.inui && p.inui.startUp && p.inui.startUp.running),
-      aura: !mk && p.muimi && p.muimi.tower ? "muimiTower" : !mk && p.joshua && p.joshua.phoenix > 0 ? "joshuaPhoenix" : p.midoriya && p.midoriya.cowl > 0 ? "midoriyaCowl" : p.kazuma && p.kazuma.king ? "kazumaKing" : p.inui && p.inui.exceed ? "faizExceed" : null, // คาซุมะ King Form: ตราโพทอง
+      // ช่วง Clock Up (state.clockUp): ภาพค้างตามตัว (clockFx.js)
+      clockTrail: !!(state.clockUp && state.clockUp.members.some((m) => m.id === p.id && !m.over)),
+      aura: !mk && p.muimi && p.muimi.tower ? "muimiTower" : !mk && p.joshua && p.joshua.phoenix > 0 ? "joshuaPhoenix" : p.midoriya && p.midoriya.cowl > 0 ? "midoriyaCowl" : p.kazuma && p.kazuma.king ? "kazumaKing" : null, // คาซุมะ King Form: ตราโพทอง
       // ไจโร: ม้าใต้หมาก (mounted) · ออร่าทอง/เกลียวทองคำ (empowered) · ม้าโดนตี = แวบ (horseHp ลด) — gyroFx.js (มืดบอด = ไม่เห็น)
       gyro: !mk && p.gyro ? { mounted: !!p.gyro.mounted, empowered: !!p.gyro.empowered, horseHp: p.gyro.horseHp } : null,
       // ดิเอโก้: ซิลเวอร์ บูลเล็ตใต้หมาก (mounted) · ม้าโดนตี = แวบ · ชุ่มน้ำมัน/ติดตาข่าย = หยดน้ำมัน/ลวดรัดตัว (ใครก็ติดได้) — diegoFx.js

@@ -10,7 +10,6 @@ export const COURT_ROSTER = [{"id":"muimi","name":"มุยมิ","img":"/char
   {"id":"fern","name":"เฟิร์น","img":"/characters/fern/fern.webp","sk":["ร่ายต่อเนื่อง","เพิ่มระยะ","ซ่อนเร้นมานา"]},
   {"id":"celine","name":"องค์หญิงดอกไม้ เซลิน","img":"/characters/celine/celine.webp","sk":["ความอ่อนโยน","ความแข็งกร้าว","สวนดอกไม้ของฉัน"]},
   {"id":"kensaki_kazuma","name":"เคนซากิ คาซุมะ","img":"/characters/kensaki_kazuma/kazuma.webp","sk":["แปลงร่าง","Blay Rouzer","Rouze"]},
-  {"id":"inui_takumi","name":"อินุอิ ทาคุมิ","img":"/characters/inui_takumi/inui.webp","sk":["Faiz Phone","กระเป๋า SmartBrain","Start Up"]},
   {"id":"trafalgar_law","name":"ทราฟาก้า ลอว์","img":"/characters/trafalgar_law/law.webp","sk":["Room","ศัลแพทย์","Gamma Knife · Mess"]},
   {"id":"freddy_fazbear","name":"เฟรดดี้ ฟาซแบร์","img":"/characters/freddy_fazbear/freddy.webp","sk":[null,null,null]},
   {"id":"giorno_giovanna","name":"โจรุโน่ โจวาน่า","img":"/characters/giorno_giovanna/giorno.webp","sk":["ชีวิตทดแทน","จงกำเนิดชีวิตใหม่","Muda!!!!!!!"]},

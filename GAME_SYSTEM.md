@@ -1096,7 +1096,7 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 - **เสียงที่ต้องหยุดกลางคัน** `startLoopSfx` + `pauseLoopSfx` / `resumeLoopSfx` (`client/src/audio.js`) — หลบคลิปโดยเล่นต่อจากจุดเดิม
 - ตัวเลือกใน `SkillChoices` ฟิลด์ `worn` = กรอบทองแต่ยังกดซ้ำได้ (ถอด)
 
-## 46. ช่วง Clock Up — หลายคนขยับพร้อมกันแบบเรียลไทม์ (Faiz Start Up ของอินุอิ — `server/clockUp.js` · ระบบกลาง · ไรเดอร์ ZECT / คริซุงุที่เคยใช้ถอดออกจากเกม 2026-12-04)
+## 46. ช่วง Clock Up — หลายคนขยับพร้อมกันแบบเรียลไทม์ (`server/clockUp.js` · อินุอิ ทาคุมิผู้ใช้ระบบนี้ถูกถอดออก 2026-12-08 — ผู้ใช้สั่งเก็บระบบไว้ ตอนนี้ไม่มีตัวละครเรียก · เทสต์ `tests/clock-up.test.js` · ระบบกลาง · ไรเดอร์ ZECT / คริซุงุที่เคยใช้ถอดออกจากเกม 2026-12-04)
 
 - **ช่วง = ตาเดินเดียวที่มีสมาชิกหลายคน** (`match.clockUp`): `engine.clockUp.start(p, { kind, secs, max, music })` ในตาที่ p ถือ · `engine.clockUp.enter(p, opts)` นอกตา = เข้าร่วม (`join`) หรือแทรกเป็นตาพิเศษ kind `"clockUp"` (`TimeStop.interrupt` → `startExtra` → `beginExtra`) · `canEnter(p)` ปิดเมื่อเวลาหยุด/ตาพิเศษอื่น (ดิโอ/ดิเอโก้) และบอส AI
 - **ถือตา**: socket `onUnitEvent` เรียก `ClockUp.claim(id)` ก่อนทุกคำสั่ง → สลับ `match.actorId/match.action` ไปหาสมาชิกคนนั้น (ตาของคนอื่นเก็บที่ `members[id].act` · เดินแล้วสลับออก = `rebaseMove`) · เทสต์เรียก `ClockUp.claim` เอง
@@ -1105,7 +1105,7 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 - **นับการตี**: `strikeTarget` done → `afterStrike` (ยังไม่ครบ = `freshMove` + `resumeAction`) · ท่าไม้ตายที่ตีเป้า = `engine.clockUp.countHit(p)` + ฮุค `endsTurn` เมื่อครบ · ครบ/รอ/หมดเวลา = Clock Over (ฮุค `onClockDone(engine, p, why)`) → `memberFinish` ส่งตาให้คนต่อไป · ทุกคนจบ = ตาคืนเจ้าของแล้ว `finishActor` ตามปกติ (ตาพิเศษ → `resume`)
 - **เสียตาเดิน**: แทรก/เข้าร่วมก่อนถึงคิว → `p.clockSkipRound` → `nextActor` ข้าม (เดินไปแล้ว/กดในตาตัวเอง = ไม่เสีย)
 - **ชนกัน**: เดินไปติดสมาชิกฝั่งตรงข้ามที่ยังไม่จบ (หรือตีกันเอง) → `startDuel(p, t, done, leadMs)`: ATTACKING ทันที → รอหมากเดินถึง → เสียง `zect_parry` (ไฟล์เดิมใต้ `/characters/zect`) + boardFx `clockFx` `clockClash` (`board/clockFx.js`) → 0.65 วิ → `duel.open` หน้าต่างกดรัว 3 วิ (publicInfo เห็นเฉพาะตอนเปิด · mash นับเฉพาะตอนเปิด) · socket `clockMash` → `mash` · ผู้ชนะ `attack.boardAttack` 1 ครั้ง (นับเป็นการตีของผู้ชนะ) · เสมอไม่มีใครตี · `pushApart` แยกฝั่งละ 2 ช่อง · client `ClockDuel` (`hud/ClockUpHud.jsx`)
-- **client**: `state.clockUp` (`publicInfo`) → ภาพค้าง `faizTrail: "clock"` (นานกว่า Start Up) · `.axel-world.clock` สีซีด ขอบเบลอ + `.full-force-speed` เส้นความเร็ว · เพลงประจำช่วงจาก `opts.music` (`musicOf` ชนะทุกเพลงสกิล — Start Up ไม่มี) · ปุ่มนอกตา `ClockUpButton` (`charAction` `inui:startup`)
+- **client**: `state.clockUp` (`publicInfo`) → ภาพค้าง `clockTrail` (`clockFx.js clockGhosts`) · `.clock-world` สีซีด ขอบเบลอ + `.full-force-speed` เส้นความเร็ว · เพลงประจำช่วงจาก `opts.music` (`musicOf` ชนะทุกเพลงสกิล — Start Up ไม่มี) · ปุ่มนอกตา `ClockUpButton` (`charAction` `inui:startup`)
 
 - **ระยะเดิน (2026-11-07):** สมาชิกเดินได้ระยะเต็ม (`baseMovOf`) จากช่องที่ยืนทุกครั้ง ไม่หักโทษ/ไม่สะสม · สกิล/ไอเทม/ไถล/กับดักไม่ล็อกการเดิน (`action.clockFresh`, `lockMove` ข้าม)
 - **คนดู:** ผู้เล่นที่ไม่ได้อยู่ในช่วง (หรือ Clock Over แล้ว) เห็นเจ้าของตาถือตาตลอดช่วง (`asViewer`) — ไม่เห็นการสลับคนถือตา ป้าย "ตาของ…" ไม่เด้งซ้ำ

@@ -1,25 +1,10 @@
 // ============================================================
-//  HUD ของช่วง Clock Up (server/clockUp.js — Faiz Start Up ของอินุอิ · GAME_SYSTEM §46)
-//   ClockUpButton  ปุ่มแทรก/เข้าร่วมนอกตาตัวเอง (Start Up ของอินุอิ)
+//  HUD ของช่วง Clock Up (server/clockUp.js — ระบบกลาง · GAME_SYSTEM §46)
 //   ClockDuel      หมากชนกัน: สองฝั่งพุ่งเข้าหากัน · คนที่ชนกดรัว (คลิก/คีย์ใดก็ได้) · คนอื่นดู
 //  จอคอม/แท็บเล็ตเท่านั้น · ไม่มีข้อความอธิบาย (ชื่อ ตัวเลข ไอคอน)
 // ============================================================
 import { useEffect, useRef, useState } from "react";
 import "./clockUpHud.css";
-
-export function ClockUpButton({ me, onPress }) {
-  const f = me && me.inui;
-  if (f && f.canStartUp) {
-    return (
-      <button type="button" className="clockup-btn faiz" onClick={onPress("inui:startup")}>
-        <img src="/characters/inui_takumi/start_up.webp" alt="" draggable={false} />
-        <span className="clockup-btn-name">Start Up</span>
-        <span className="clockup-btn-num">{f.startUpCost}</span>
-      </button>
-    );
-  }
-  return null;
-}
 
 const RESULT_MS = 1300;
 

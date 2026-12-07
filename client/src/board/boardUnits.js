@@ -9,7 +9,7 @@ import { dioUnitBack } from "./dioFx";
 import { gioUnitBack, gioUnitFront } from "./giornoFx";
 import { GYRO_RIDE_Z, gyroHorse, gyroUnitBack, gyroUnitFront } from "./gyroFx";
 import { DIEGO_RIDE_Z, diegoHorse, diegoUnitBack, diegoUnitFront } from "./diegoFx";
-import { faizGhosts, faizTrailClear } from "./faizFx";
+import { clockGhosts, clockTrailClear } from "./clockFx";
 import { midoriyaAuraBack, midoriyaAuraFront } from "./midoriyaFx";
 import { muimiAuraBack, muimiAuraFront } from "./muimiFx";
 import { joshuaAuraBack, joshuaAuraFront, drawPhoenixBird } from "./joshuaFx";
@@ -277,21 +277,15 @@ function drawUnit(g, u, now, boxes) {
   if (u.giorno) gioUnitBack(g, u, now, wx, wy);
   if (u.elem) elemUnitBack(g, u, now, wx, wy); // คราบธาตุ (elementFx.js · GRID_PLAN §8.7): วงแสงใต้ฐาน + อนุภาคตามธาตุ
   if (u.dio) dioUnitBack(g, u, now, wx, wy); // ดิโอ (dioFx.js): ออร่าทองตอนหยุดเวลา · ออร่าแดงตอน BloodStack 6 ขึ้นไป
-  // อินุอิ Exceed Charge: วงแดง Photon Blood รอบฐาน · Start Up: ภาพค้างไล่ตามตอนเคลื่อนไหว
-  if (u.aura === "faizExceed") {
-    const p = (now / 700) % 1;
-    g.strokeStyle = "#ff2433"; g.lineWidth = 3; g.globalAlpha = a * (1 - p); gEllipse(g, wx, wy, (0.42 + p * 0.3) * K, 0.04, 30); g.stroke(); g.globalAlpha = a;
-  }
-  if (u.faizTrail) {
-    // ช่วง Clock Up: เงาค้างนานขึ้น · ห่างกันขึ้น (ภาพค้างน้อยลง = วาดเบาลง)
-    const clock = u.faizTrail === "clock";
-    for (const t of faizGhosts(u.id, now, wx, wy, clock ? 1300 : undefined, clock ? 0.62 : undefined, clock ? 55 : undefined)) {
+  // ช่วง Clock Up: ภาพค้างไล่ตามตอนเคลื่อนไหว (clockFx.js)
+  if (u.clockTrail) {
+    for (const t of clockGhosts(u.id, now, wx, wy)) {
       const [gx, gy, gs] = P(t.x, t.y);
       g.globalAlpha = a * t.a;
       unitHex(g, u, gx, gy - gs * 0.86 * K, gs * 0.4 * K);
     }
     g.globalAlpha = a;
-  } else faizTrailClear(u.id);
+  } else clockTrailClear(u.id);
   // ฐานแบบที่นั่ง (ทรงกระบอก)
   if (u.inCar) { /* สนาม Eos: นั่งในรถ — ไม่มีฐานบนพื้น (รถวาดแทน · board/fodlan/stage6.js) */ }
   else {

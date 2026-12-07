@@ -1,5 +1,5 @@
 // ธาตุของตัวละครที่เดิมไม่มีธาตุเลย (ผู้ใช้อนุมัติร่าง 2026-12-07 "ใส่ธาตุให้ครบ")
-//  ไจโร ลม · ดิโอ มืด · Echo แสง · เฟิร์น แสง · อินุอิ สายฟ้า · โจรุโน่ แสง · อาร์มสตรอง หิน · Kim ลม · นารุโฮโดะ สายฟ้า · เฟรดดี้ มืด · ฟ็อกซี่ สายฟ้า · เคท มืด
+//  ไจโร ลม · ดิโอ มืด · Echo แสง · เฟิร์น แสง · โจรุโน่ แสง · อาร์มสตรอง หิน · Kim ลม · นารุโฮโดะ สายฟ้า · เฟรดดี้ มืด · ฟ็อกซี่ สายฟ้า · เคท มืด
 process.env.JOURNEY_START_SECONDS = '0';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -40,12 +40,6 @@ test('เฟิร์น: ตีปกติ (Zoltraak) = แสง', () => {
   assert.equal(atk(unit('fern')), 'light');
 });
 
-test('อินุอิ: ยิง Faiz Phone (มีรหัส 103/106 + กระสุนพอ) = สายฟ้า · ไม่ได้ยิง = ไม่มีธาตุ', () => {
-  const p = unit('inui_takumi');
-  assert.equal(atk(p), null);
-  p.inui.gun = '103'; p.inui.ammo = 4;
-  assert.equal(atk(p), 'bolt');
-});
 
 test('โจรุโน่: Muda!!!!!!! = แสง (ท่าไม้ตาย + ตีปกติที่เสริมแล้ว)', () => {
   const p = unit('giorno_giovanna');

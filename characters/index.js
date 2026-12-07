@@ -23,7 +23,6 @@ const Status = require("./_universal_status");
 
 // ลำดับในรายการนี้ = ลำดับที่ engine กระจายฮุคแบบ broadcast (resetCombat / onRoundStartTick / onEndTurn / onDeath — combat.broadcastHook)
 //  มุยมิมาก่อน Echo ตามลำดับที่ server/ เคยเรียกตรงๆ — ตัวใหม่ต่อท้ายได้เลย
-const inui_takumi = require("./inui_takumi"); // อินุอิ ทาคุมิ — ปานกลาง (Faiz Phone · Start Up)
 const foxy = require("./foxy"); // ฟ็อกซี่ — เอาฮา (กลางวันเดิน 3 ตี 5 / กลางคืนเดิน 9 ตี 3 · ท่าพุ่ง 7×1 · แต้มสมอง — GRID_PLAN §7.37)
 const naruhodo_ryuichi = require("./naruhodo_ryuichi"); // นารุโฮโดะ ริวอิจิ — พิเศษ (หลักฐาน/ข้อแก้ตัว · ศาล server/court.js · รอเดี๋ยว!!! แทรกตา)
 const diego_dino = require("./diego_dino"); // ดิเอโก้ แบรนโด (อสูรกายดึกดำบรรพ์) — ยาก · โหมดของ diego_alt ในหน้าเลือกตัว (ไวรัสบรรพกาล / ร่างไดโนเสาร์ / ควบคุมร่าง server/possess.js)
@@ -47,7 +46,6 @@ const CHARACTER_MODULES = [
   trafalgar_law,
   giorno_giovanna,
   roland,
-  inui_takumi,
   dio_brando,
   freddy_fazbear,
   midoriya_izuku,

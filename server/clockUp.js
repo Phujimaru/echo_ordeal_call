@@ -1,5 +1,5 @@
 // ============================================================
-//  Clock Up — หลายคนขยับพร้อมกันแบบเรียลไทม์ (Faiz Start Up ของอินุอิ — GAME_SYSTEM §46)
+//  Clock Up — หลายคนขยับพร้อมกันแบบเรียลไทม์ (ระบบกลาง — GAME_SYSTEM §46 · อินุอิ ทาคุมิผู้ใช้คนแรกถูกถอดออก 2026-12-08 · ผู้ใช้สั่งเก็บระบบไว้)
 //
 //  "ช่วง Clock Up" = ตาเดินหนึ่งตาที่มีสมาชิกหลายคน (คล้ายระบบคู่ server/duo.js แต่ทุกคนกดได้พร้อมกัน)
 //   · match.clockUp = { owner, seq, music, members: { id: { kind, left, hits, max, done, over, act } }, duel }
@@ -60,9 +60,9 @@ function owns() {
 function reset() { match.clockUp = null; }
 
 // ---------- เริ่ม / เข้าร่วม ----------
-//  opts = { kind: "faiz", secs, max, music }
+//  opts = { kind: "clock", secs, max, music }
 function newMember(p, opts) {
-  return { kind: opts.kind || "faiz", left: Math.max(1, Math.ceil(opts.secs || 1)), hits: 0, max: opts.max || 2, done: false, over: false, act: null, at: engine.severStamp() };
+  return { kind: opts.kind || "clock", left: Math.max(1, Math.ceil(opts.secs || 1)), hits: 0, max: opts.max || 2, done: false, over: false, act: null, at: engine.severStamp() };
 }
 // เริ่มช่วงใหม่ในตาเดินที่ p ถือตาอยู่ (ตาตัวเอง หรือตาพิเศษที่แทรกมา) — ระยะเดินนับใหม่จากช่องที่ยืน
 function start(p, opts) {

@@ -30,7 +30,7 @@ const RACE_OF = {
   // ปีศาจ — บอส Master
   master: "demon",
   // อันเดด — แวมไพร์ / อันเดดแบบ Blade (คิงฟอร์ม) / ออร์ฟน็อค
-  dio_brando: "undead", kensaki_kazuma: "undead", inui_takumi: "undead",
+  dio_brando: "undead", kensaki_kazuma: "undead",
   // เครื่องจักร — แอนิมาโทรนิกส์
   freddy_fazbear: "machine", foxy: "machine",
   // ภูต — องค์หญิงดอกไม้ / ร่างเพลิงฟีนิกซ์

@@ -27,7 +27,7 @@ import { RolandEgo } from "./hud/RolandHud";
 import OphyPocket from "./hud/OphyPocket";
 import NaruhodoHud, { TradePanel } from "./hud/NaruhodoHud";
 import { FreddyDoors } from "./hud/FreddyDoors";
-import { ClockUpButton, ClockDuel } from "./hud/ClockUpHud";
+import { ClockDuel } from "./hud/ClockUpHud";
 import ArmstrongMash from "./hud/ArmstrongMash";
 import { SelfHud, HudPanel, HudStatusDrawer, HudTopBar } from "./hud/SelfHud";
 import PersonaPanel from "./hud/PersonaPanel";
@@ -55,7 +55,6 @@ import SkillChoices from "./hud/SkillChoices";
 import DiaryBook, { DiaryCenter } from "./hud/DiaryBook";
 import { BladeRouzerSlot, EvolutionScene, BladeRouzerPanel } from "./hud/BladeRouzer";
 import ChaikaCrate, { ChaikaCoffinSlot } from "./hud/ChaikaCrate";
-import FaizPhone, { AxelClock } from "./hud/FaizPhone";
 import { rosterOf, rosterAlive, sameSide, sideAlive, unitsOfSide } from "../duo";
 import { requestAttention } from "../attention";
 import { clickSound, uiSound, playSfx, stopSfx, sfxPlayId, suspendMusic, startLoopSfx, stopLoopSfx, pauseLoopSfx, resumeLoopSfx } from "../audio";
@@ -467,12 +466,10 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
   if (kzOpen && (!myTurn || canto || !me?.kazuma?.blade)) setKzOpen(false);
   // ฉากใส่การ์ด Evolution (Rouze Absorber) · หมดตา/เข้าร่างแล้ว = ปิด
   const [kzEvolve, setKzEvolve] = useState(false);
-  const [phoneOpen, setPhoneOpen] = useState(false); // อินุอิ: Faiz Phone กางอยู่
   const [ophyOpen, setOphyOpen] = useState(false); // Ophy: กระเป๋าวิเศษกางอยู่ (hud/OphyPocket.jsx) · เปิดดูได้ทุกช่วง (ปรุง/เรียงเฉพาะตาตัวเอง)
   if (ophyOpen && (!me?.ophy?.call || !me.alive)) setOphyOpen(false);
   // Ophy calculated: โหมดยิงต่อเนื่อง — กดยิงยาครั้งเดียว แล้วเลือกช่องต่อได้เรื่อยๆ จนกดอีกที (พัก) / ยิงไม่ได้ / หมดตา
   const [ophyAuto, setOphyAuto] = useState(false);
-  if (phoneOpen && (!myTurn || canto || !me?.inui?.opened)) setPhoneOpen(false);
   if (kzEvolve && (!myTurn || canto || !me?.kazuma?.canEvolve)) setKzEvolve(false);
   if (choiceOpen && (!myTurn || (canto && !cantoTier(choiceOpen.tier)) || choiceOpen.unit !== me?.id || !ch?.[choiceOpen.tier]?.choices)) setChoiceOpen(null);
   // ตัวเลือกที่ไม่กินโควตา 1 สกิล/เทิร์น (server: ราคา 0 = สลับอาวุธ/ดาบเขม่า) — choice.free ทับได้ถ้า server ส่งมา
@@ -486,20 +483,10 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
     emitSkill({ tier, form: c.key });
   };
   //  ถ้าผู้เล่นปิด "ยืนยันสกิล" จากหน้าโต๊ะรวมผู้เล่น -> ข้ามป๊อปอัป ใช้สกิลทันทีที่กดช่อง
-  // อินุอิ Start Up: เสียง axel_startUp_soundeffect เริ่มพร้อมเพลงตอนนับ 10 วิ (ทุกคนได้ยิน) · พักพร้อมนาฬิกา (ฉากตี/คลิป)
-  const inuiUp = (state.players || []).some((p) => p.inui?.startUp?.running);
   const clockWorld = !!state.clockUp && !state.clockUp.paused; // ช่วง Clock Up (server/clockUp.js) — ตัวหยุดเวลาแทรก = ปิด
-  const faizClock = state.clockUp ? state.clockUp.members.find((m) => m.kind === "faiz" && !m.over) : null;
-  const inuiUpRef = useRef(false);
-  useEffect(() => {
-    if (inuiUp && !inuiUpRef.current) { inuiUpRef.current = true; startLoopSfx("inui_startup"); }
-    else if (!inuiUp && inuiUpRef.current) { inuiUpRef.current = false; stopLoopSfx(); return; }
-    if (inuiUp) { if (phase === "ACTION") resumeLoopSfx(); else pauseLoopSfx(); } // เดินตามนาฬิกา 10 วิ: ฉากตี/คลิปพักทั้งคู่
-  }, [inuiUp, phase]);
   // โจชัว รอสฟิลด์ ร่างนกเพลิง: เสียงไฟลุกวนเป็นพื้นหลัง (ทุกคนได้ยิน · ผู้ใช้ 2026-11-23) · คลิปเล่น = พัก (ห้ามซ้อนวีดีโอ) · ลูปของอินุอิมาก่อน
   //  ร่างนกฟีนิกซ์ (นกเพลิงอมตะ): ไฟลุก + ปีกกระพือ (joshua_bird_loop — ผู้ใช้สั่งให้ปีกซ้อนกับไฟ) มาก่อนเสียงไฟของท่าไม้ตาย
-  const joshuaLoop = inuiUp ? null
-    : (state.players || []).some((p) => p.alive !== false && p.joshua?.bird) ? "joshua_bird_loop"
+  const joshuaLoop = (state.players || []).some((p) => p.alive !== false && p.joshua?.bird) ? "joshua_bird_loop"
       : (state.players || []).some((p) => p.alive !== false && p.joshua?.phoenix > 0) ? "joshua_fire_loop" : null;
   const joshuaFire = !!joshuaLoop;
   const joshuaFireRef = useRef(null);
@@ -515,7 +502,7 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
   useEffect(() => () => { if (joshuaFireRef.current) stopLoopSfx(); }, []);
   // เฟรดดี้ (กลางวัน): ผู้ชมอยู่ใกล้ = เพลงวนจนออกห่าง (state.freddyNear — per-viewer) · ไม่ทับลูปของคนอื่น
   //  มินิเกมประตู / คลิป = ไม่มีเพลงนี้
-  const freddyLoop = inuiUp || joshuaFire || phase === "CUTSCENE" || state.freddyDoor ? null : state.freddyNear ? "freddy_music" : null;
+  const freddyLoop = joshuaFire || phase === "CUTSCENE" || state.freddyDoor ? null : state.freddyNear ? "freddy_music" : null;
   const freddyLoopRef = useRef(null);
   useEffect(() => {
     if (freddyLoopRef.current === freddyLoop) return;
@@ -525,8 +512,6 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
   }, [freddyLoop]);
   useEffect(() => () => { if (freddyLoopRef.current) stopLoopSfx(); }, []);
   const requestSkillUse = (tier, skillData, label, useCost) => {
-    // อินุอิ ทาคุมิ: Faiz Phone แผงกดรหัส (เปิดกระเป๋าแล้ว)
-    if (me?.inui?.opened && tier === "basic" && vp.w >= 768) { clickSound(); setPhoneOpen(true); return; }
     // เคนซากิ คาซุมะ: เปิดแผงการ์ด Blay Rouzer — เสียงเปิดแผงทุกครั้ง (เฉพาะคนกด · ผู้ใช้สั่ง 2026-10-25)
     if (me?.kazuma && tier === "secondary" && vp.w >= 768) { playSfx("kazuma_open"); setKzOpen(true); return; }
     // ไจกะ: ร่ายเวทย์ / ลังเพลิง = เปิดแผงโลงศพบรรจุกระสุน (กดกระสุน = บรรจุ · กดช่องว่าง = สร้าง)
@@ -930,7 +915,6 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
     const s = ch?.[tier];
     if (!myTurn || (noSkill && !me?.skillLocks?.[tier]?.ignoresNoSkill) || giftLocked(tier)) return true;
     if (canto && !cantoTier(tier)) return true; // เดินต่อหลังจบตา: เหลือแค่ปุ่มพื้นฐาน (เซลิน ดาบเล็ก: เดินกับรออย่างเดียว · เอมิลิโกะ: สลับอาวุธได้)
-    if (me?.inui?.opened && tier === "basic") return false; // Faiz Phone: เปิดเครื่องได้เสมอในตาตัวเอง · รหัสตรวจในเครื่อง
     if (s?.active) return false; // ทำงานอยู่ (กด = ออก · ไม่กินโควตา)
     if (strikeTier(tier) && handEmpty) return true; // ระบบการ์ดใหม่: สกิลที่ทิ้งการ์ด + มือว่าง = กดไม่ได้
     if (s?.choices) return s.browse ? !s.choices.length : !s.choices.some(choiceOk); // browse = เปิดดูตัวเลือกได้เสมอ (โรลันด์: มือการ์ด) · ตัวที่ใช้ไม่ได้จางอยู่ในแผง
@@ -977,9 +961,8 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
       ) : (
         <GameBackground cycle={state.cycle} round={state.roundNumber} lowQ={lowQ} journey={arenaJourney} />
       )}
-      {/* Start Up / ช่วง Clock Up: โลกสีซีด ขอบเบลอ · Start Up ในช่วง Clock Up ใช้เวลาของสมาชิก Faiz */}
-      {(inuiUp || clockWorld) && <div className={`axel-world ${clockWorld && !inuiUp ? "clock" : ""}`} data-low={lowQ ? "true" : "false"} />}
-      {inuiUp && <AxelClock phase={phase} value={faizClock && faizClock.id !== me?.id ? faizClock.left : undefined} />}
+      {/* ช่วง Clock Up (server/clockUp.js): โลกสีซีด ขอบเบลอ */}
+      {clockWorld && <div className="clock-world" data-low={lowQ ? "true" : "false"} />}
       {clockWorld && !lowQ && <div className="full-force-speed" />}
       {/* กองการ์ดกลาง: แถบสไลด์ขอบซ้ายกลางจอ — ค่าเริ่ม = หุบ (ผู้ใช้สั่ง 2026-10-09 · เกะกะจอ) · การ์ดยังบินออกจากตรงนี้ไปมือเรา */}
       {/*  สนาม Eos (ผู้ใช้สั่ง 2026-11-10 "รวมทั้ง 3 อันในอันเดียว สไลด์ออกมาแล้วกดได้"): ปุ่มแผนที่ + คู่มืออยู่ในถาดเดียวกับกองการ์ด */}
@@ -1268,9 +1251,6 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
           onNote={(tokens) => socket.emit("charAction", { key: `ophy:note:${tokens}` })}
         />
       )}
-      {phoneOpen && me?.inui && (
-        <FaizPhone inui={me.inui} points={me.skillPoints || 0} skillUsed={!!me.skillUsed} onClose={() => setPhoneOpen(false)} onDial={(form) => emitSkill({ tier: "basic", form })} />
-      )}
       {kzEvolve && me?.kazuma && (
         <EvolutionScene onClose={() => setKzEvolve(false)} onDone={() => emitSkill({ tier: "basic", form: "evolution" })} />
       )}
@@ -1314,8 +1294,7 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
           movePicking={pickReq?.kind === "naruMove"} onPickMove={() => { clickSound(); setPickReq((r) => (r && r.kind === "naruMove" ? null : { kind: "naruMove" })); }} />
       )}
       {me?.dio && <DioInterrupt dio={me.dio} onPress={() => { clickSound(); socket.emit("charAction", { key: "dio:world" }); }} />}
-      {/* ช่วง Clock Up (Faiz Start Up — server/clockUp.js): ปุ่มแทรก/เข้าร่วมนอกตา · หมากชนกันกดรัว */}
-      <ClockUpButton me={me} onPress={(key) => () => { clickSound(); socket.emit("charAction", { key }); }} />
+      {/* ช่วง Clock Up (server/clockUp.js): หมากชนกันกดรัว */}
       <ClockDuel clock={state.clockUp || null} players={state.players} myId={me?.id} onMash={mashClock} />
       {/* เฟรดดี้ ฟาซแบร์: มินิเกมประตู 10 วิ (state.freddyDoor — characters/freddy_fazbear.js) */}
       <FreddyDoors door={state.freddyDoor || null} onPick={(d) => { clickSound(); socket.emit("freddyDoor", { door: d }); }} />
