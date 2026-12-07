@@ -109,6 +109,7 @@ function runSkill(id, tier, targets, opts = {}) {
 
   // ระบบการ์ดใหม่ (ผู้ใช้สั่ง 2026-12-03): สกิลที่ทำความเสียหาย (characters/_strikeSkills.js) = ทิ้งการ์ด 1 ใบ · มือว่าง = ใช้ไม่ได้
   //  opts.cardIndex = ใบที่เลือก (ไม่ส่ง = ใบแต้มน้อยสุด) · ยูนิตที่ไม่ถือการ์ดไม่ต้องทิ้ง
+  if (!opts.parryDone) require("./charms").aimStart(p); // เนตรเหยี่ยว: สกิลนี้ = การกระทำของเทิร์น (รันซ้ำหลังปัดไม่นับใหม่)
   const cardDeck = require("./deck");
   const strikeCard = cardDeck.skillNeedsCard(p, tier, opts, targets);
   if (strikeCard && !((cardDeck.holderOf(p).cards || []).length)) return;
