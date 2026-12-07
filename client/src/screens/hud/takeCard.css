@@ -33,7 +33,7 @@
 .tk-q { width: 58px; height: 64px; display: grid; place-items: center; color: var(--ink); background: #fff;
   clip-path: polygon(50% 0, 100% 24%, 100% 76%, 50% 100%, 0 76%, 0 24%); font: italic 900 38px/1 "Chakra Petch", sans-serif; }
 /* วงเวลารอบการ์ด (หมดลงตามเวลา) */
-.tk-ring { position: absolute; left: 50%; top: 50%; width: 214px; height: 214px; translate: -50% -50%; rotate: -90deg; pointer-events: none; overflow: visible; z-index: -1; } /* วงอยู่หลังการ์ด/เลขวินาที (ผู้ใช้ 2026-12-07 "อย่าให้วงบัง") */
+.tk-ring { position: absolute; left: 50%; top: 50%; width: 214px; height: 214px; translate: -50% -50%; rotate: -90deg; pointer-events: none; overflow: visible; z-index: 2; } /* วงอยู่หน้าการ์ด แต่ใต้ป้ายเลขวินาที (z 3) — ผู้ใช้ 2026-12-07 */
 .tk-ring circle { fill: none; stroke: var(--sky); stroke-width: 3.5; stroke-dasharray: 289; stroke-dashoffset: 0; stroke-linecap: round; animation: tkRing linear both; opacity: .85; }
 @keyframes tkRing { to { stroke-dashoffset: 289; } }
 .tk[data-urgent="true"] .tk-ring circle { stroke: var(--red); }
