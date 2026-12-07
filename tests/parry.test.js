@@ -106,6 +106,21 @@ test('เลือกได้ทุกใบ (ผู้ใช้ 2026-12-07): �
   assert.deepEqual(s.B.cards, [c(8)]);
 });
 
+test('แต้มในมือรวม 1 (ใบ 1 ใบเดียว) = ไม่ถาม · ใบ 1 สองใบ (แต้ม 2) = ถาม (ผู้ใช้ 2026-12-07)', () => {
+  const { A, B } = setup();
+  A.cards = [c(3)];
+  B.cards = [c(1)];
+  engine.setActor('A');
+  engine.attackTarget('A', 'B', 0);
+  assert.equal(match.parryAsk, null);
+  const s = setup();
+  s.A.cards = [c(3)]; s.B.cards = [c(1), c(1, 'blue')];
+  engine.setActor('A');
+  engine.attackTarget('A', 'B', 0);
+  assert.ok(match.parryAsk);
+  Parry.answer('B', 'B', null);
+});
+
 test('ไม่ถือการ์ดธรรมดาเลย = ไม่ถาม', () => {
   const { A, B } = setup();
   A.cards = [c(3)];
