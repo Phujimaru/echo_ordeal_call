@@ -384,7 +384,9 @@ function landPotion(engine, p, k, tile, { counter = false } = {}) {
   engine.log(`🧪 ${p.name}${counter ? " สวนกลับด้วย" : " ยิง"}${POTIONS[k].name}${hits.length ? ` — โดน ${hits.map((id) => engine.players[id].name).join(", ")}` : ""}`);
   return { tiles, hits, dodged };
 }
-function doThrow(engine, p, tile, cardIndex) {
+// ระบบปัดป้องด้วยแต้มการ์ด (server/parry.js · ผู้ใช้ 2026-12-07): ศัตรูในวง 3×3 ปัดได้ด้วยใบที่แต้มมากกว่าการ์ดที่ใช้ยิง
+//  calculated: นัดต่อๆ ไป (ไม่ทิ้งการ์ด) เทียบกับแต้มการ์ดนัดแรกของชุด (s.calc.card) · ทุกศัตรูในวงปัดได้ = ไม่ทิ้งการ์ด (กติกากลาง — ผู้ใช้เลือก)
+function doThrow(engine, p, tile, cardIndex, parryDone = null) {
   if (!engine.canAct(p) || !tile) return false;
   const s = st(p);
   const ts = throwState(engine, p);
@@ -392,9 +394,19 @@ function doThrow(engine, p, tile, cardIndex) {
   if (!throwTiles(engine, p).some((t) => t.x === tile.x && t.y === tile.y)) return false;
   const shot = nextShot(s);
   if (!shot) return false;
+  const Parry = require("../server/parry");
+  const calc = calcOn(engine, p);
+  const card = ts.card ? Parry.attackCardOf(p, Number.isInteger(cardIndex) ? cardIndex : null) : calc && s.calc.card ? s.calc.card : null;
+  if (!parryDone) {
+    Parry.reset();
+    const foes = unitsOn(engine, boxTiles(engine, tile.x, tile.y, THROW_SIZE))
+      .filter((u) => u.alive && foe(engine, p, u) && !(engine.dim && engine.dim.same && !engine.dim.same(p, u))).map((u) => u.id);
+    if (foes.length && Parry.askAction(p, foes, card, ` ${POTIONS[shot.k].name}`, (res) => doThrow(engine, p, tile, cardIndex, res))) return true;
+  }
   consumeShot(s, shot);
-  if (ts.card) Deck().discardForAttack(p, Number.isInteger(cardIndex) ? cardIndex : undefined, "attack");
-  if (calcOn(engine, p)) {
+  if (calc && ts.card && card) s.calc.card = card; // นัดแรกของชุด calculated: นัดต่อไปเทียบแต้มใบนี้
+  if (ts.card && !(parryDone && parryDone.keepCard)) Deck().discardForAttack(p, Number.isInteger(cardIndex) ? cardIndex : undefined, "attack");
+  if (calc) {
     if (ts.cost > 0) p.skillPoints = Math.max(0, (p.skillPoints || 0) - ts.cost); // calculated: 2 ตายตัว (ไม่ผ่านตัวปรับราคา)
     s.calc.n++;
   }

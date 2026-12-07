@@ -9,7 +9,7 @@
 //  state: match.parryAsk (หน้าต่างที่เปิดอยู่) · match.parryShield (ผลปัดของการกระทำนี้) · match.parryDodge / match.parrySkillDodge (ผลทอยหลบล่วงหน้า)
 // export ก่อน require: ไฟล์ใน server/ require วนกันเอง — function declaration ถูก hoist จึงพร้อมใช้ตั้งแต่บรรทัดแรก
 Object.assign(module.exports, {
-  reset, askStrike, askSkill, answer, resolve, publicAsk,
+  reset, askStrike, askSkill, askAction, answer, resolve, publicAsk,
   takeDodge, takeSkillDodge, strikeParried, skillParried, attackCardOf, canParry,
 });
 
@@ -95,6 +95,36 @@ function askSkill(p, tier, targets, opts, skillName, cont) {
   if (Object.keys(dodge).length) match.parrySkillDodge = { a: p.id, map: dodge };
   if (!entries.length) return false;
   open({ kind: "skill", attackerId: p.id, card, value, tier, entries, enemyIds, cont });
+  return true;
+}
+
+// ---------- การโจมตีทางอื่นของตัวละคร (ไม่ใช่ปุ่มตี/ช่องสกิล — Ophy ยิงยา: charAction) ----------
+//  ids = ผู้ที่จะโดน · card = { value, color } ที่ใช้เทียบ (null = ไม่ถือการ์ด → ใบไหนก็ปัดได้) · reason = ชื่อที่ใช้ทอยหลบ
+//  cont({ parried, keepCard }) = ทำการโจมตีนั้นใหม่ (ตัวละครเช็ค keepCard เองว่าจะทิ้งการ์ดไหม) · เวลาตาเดินที่เหลือคืนให้อัตโนมัติ
+function askAction(p, ids, card, reason, cont) {
+  if (match.parryAsk) return false;
+  const value = card ? Number(card.value) || 0 : 0;
+  const attack = require("./phases/attack");
+  const enemyIds = [];
+  const entries = [];
+  const dodge = {};
+  for (const tid of ids || []) {
+    const t = match.players[tid];
+    if (!t || !t.alive || t.id === p.id || combat.sameTeam(t, p) || enemyIds.includes(t.id)) continue;
+    enemyIds.push(t.id);
+    const holder = canParry(t, p, value);
+    if (!holder) continue;
+    const d = !!attack.skillDodgeRoll(p, t, reason || "การโจมตี");
+    dodge[t.id] = d;
+    if (!d) entries.push({ targetId: t.id, holderId: holder.id });
+  }
+  if (Object.keys(dodge).length) match.parrySkillDodge = { a: p.id, map: dodge };
+  if (!entries.length) return false;
+  open({ kind: "skill", attackerId: p.id, card, value, entries, enemyIds, cont: (res) => {
+    cont(res);
+    if (match.gameState === "ACTION" && !match.phaseTimerId) require("./phases/action").resumeAction();
+    else view.broadcastState();
+  } });
   return true;
 }
 
