@@ -117,7 +117,7 @@ test('ระเบิด 🔥⚡: เป้า +2 · รอบตัว 2 + ผ�
   assert.deepEqual(P.c.pos, { x: 7, y: 7 });
 });
 
-test('พัดพา: คราบบนเป้ากระจายไปศัตรูรอบตัว (ติดอย่างเดียว) · หลายธาตุลงตามลำดับ 🔥→❄️→⚡→💧', () => {
+test('พัดพา (รัศมี 2 · ดาเมจ 1): คราบบนเป้ากระจายไปศัตรูรอบตัว (ติดอย่างเดียว) · หลายธาตุลงตามลำดับ 🔥→❄️→⚡→💧', () => {
   const P = setup([['a', 'muimi', 1, 7], ['g', 'muimi', 4, 7], ['h', 'muimi', 5, 7], ['i', 'muimi', 6, 7]]);
   Element.apply(P.g, 'fire', P.a);
   Element.apply(P.h, 'water', P.a);
@@ -125,19 +125,20 @@ test('พัดพา: คราบบนเป้ากระจายไปศ
   const hp = (u) => u.armor + u.hp;
   // ระเบิดลมโดนทั้งสามคน (ตัวอย่างที่ผู้ใช้เลือก)
   Element.windBurst([P.g, P.h, P.i], P.a);
-  assert.equal(hp(P.h), 10 - 3, 'h 💧 โดน 🔥 = ระเหย');
-  assert.equal(Element.auraOf(P.h), 'ice', 'แล้ว ❄️ จาก i ติดคราบ');
-  assert.equal(hp(P.g), 10 - 3, 'g 🔥 โดน 💧 = ระเหย');
-  assert.equal(P.i.statuses.frostbite, Element.FROST_TURNS, 'i ❄️ โดน 💧 = เยือกแข็ง');
+  // รัศมี 2 (ผู้ใช้ 2026-12-07): 🔥 ของ g ถึง i ด้วย · ลงตามลำดับ 🔥→❄️→⚡→💧 · ทุกคนที่เกี่ยวโดนพัดพา −1
+  assert.equal(hp(P.g), 10 - 3 - 1, 'g 🔥 โดน ❄️ = ปะทุ · พัดพา −1');
+  assert.equal(hp(P.i), 10 - 3 - 1, 'i ❄️ โดน 🔥 = ปะทุ · พัดพา −1');
+  assert.equal(hp(P.h), 10 - 3 - 1 - 1 - 1, 'h 💧 โดน 🔥 = ระเหย · วงปะทุ 2 ครั้ง · พัดพา −1');
+  assert.equal(Element.auraOf(P.h), 'ice', 'แล้ว ❄️ ติดคราบ');
 });
 
-test('ลมตีเป้าที่มีคราบ = พัดพาไปคนข้างๆ · คนที่ไม่มีคราบได้คราบ ไม่มีดาเมจ', () => {
+test('ลมตีเป้าที่มีคราบ = พัดพาไปคนข้างๆ · คนที่ไม่มีคราบได้คราบ · พัดพาทำดาเมจ 1 (ผู้ใช้ 2026-12-07)', () => {
   const P = setup([['a', 'muimi', 1, 7], ['b', 'muimi', 4, 7], ['c', 'muimi', 5, 7]]);
   Element.apply(P.b, 'bolt', P.a);
   hit(P.a, P.b, 'wind');
   assert.equal(Element.auraOf(P.b), null);
   assert.equal(Element.auraOf(P.c), 'bolt');
-  assert.equal(P.c.armor + P.c.hp, 10);
+  assert.equal(P.c.armor + P.c.hp, 10 - 1, 'โดนพัด −1');
 });
 
 test('ตีปกติใช้ฮุค attackElement · ดาเมจของปฏิกิริยาไม่ต่อลูกโซ่', () => {

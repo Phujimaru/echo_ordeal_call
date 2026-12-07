@@ -369,38 +369,82 @@ export function elReact(g, e, p, lowQ) {
       break;
     }
     case "swirl": {
-      const W = RGB.wind, k = env(p, 0, 0.05, 0.78, 1), grow = easeOut3(clamp01(p / 0.28)), spin = p * TAU * 3.2;
-      for (const t of [...own, ...ring]) quad(g, t.x, t.y, 1, 1, 0.01, rgba(W, 0.25 * k));
-      quadStroke(g, e.at.x - 1, e.at.y - 1, n + 2, n + 2, 0.02, rgba(W, 0.9 * k), 4);
-      for (let i = 0; i < 3; i++) { // เส้นลมกวาดบนพื้น 3×3
-        g.strokeStyle = rgba(WHITE, 0.6 * k); g.lineWidth = 2; g.beginPath();
-        for (let j = 0; j <= 24; j++) {
-          const q = j / 24, an = spin + i * (TAU / 3) + q * 3.5, r = (0.3 + q * (n / 2 + 0.9));
-          const [px, py] = P(wx + Math.cos(an) * r, wy + Math.sin(an) * r, 0.03);
+      // พัดพา (ปรับ 2026-12-07 — ผู้ใช้: "ไม่เคยเห็นเอฟเฟกต์ตอนลมทำปฏิกิริยากับหลายธาตุพร้อมกัน")
+      //  ทอร์นาโดสูง เกลียวสีแยกตามธาตุที่ถูกพัด (els) · ไอคอนธาตุโคจรรอบเสา · ลำธาตุโค้งพุ่งไปหาทุกคนที่โดนพัด สีตามธาตุ · วงกระแทกตอนถึง
+      const W = RGB.wind, k = env(p, 0, 0.05, 0.8, 1), grow = easeOut3(clamp01(p / 0.25)), spin = p * TAU * 3.6;
+      const els = (Array.isArray(e.els) && e.els.length ? e.els : [e.b]).filter((x) => RGB[x]);
+      const COLS = els.length ? els.map((x) => RGB[x]) : [B];
+      const R = 2; // รัศมีพัดพา (server SWIRL_RING)
+      quadStroke(g, e.at.x - R, e.at.y - R, n + R * 2, n + R * 2, 0.02, rgba(W, 0.55 * k), 3);
+      for (const t of [...own, ...ring]) quad(g, t.x, t.y, 1, 1, 0.01, rgba(W, 0.22 * k));
+      // วงลมกวาดพื้น — แต่ละธาตุหนึ่งเกลียว
+      COLS.forEach((C, ci) => {
+        for (let i = 0; i < 2; i++) {
+          g.strokeStyle = rgba(i ? WHITE : C, (i ? 0.5 : 0.85) * k); g.lineWidth = i ? 2 : 3.5; g.beginPath();
+          for (let j = 0; j <= 30; j++) {
+            const q = j / 30, an = spin + ci * (TAU / COLS.length) + i * 0.6 + q * 4, r = 0.3 + q * (n / 2 + R + 0.4);
+            const [px, py] = P(wx + Math.cos(an) * r, wy + Math.sin(an) * r, 0.03);
+            if (j) g.lineTo(px, py); else g.moveTo(px, py);
+          }
+          g.stroke();
+        }
+      });
+      // เสาทอร์นาโด: วงซ้อนสลับสีธาตุ
+      for (let j = 0; j < 14; j++) {
+        const z = (j / 13) * 4.6 * grow, r = (0.18 + (j / 13) * 1.25) * n, off = Math.sin(spin + j * 0.7) * 0.18;
+        gEllipse(g, wx + off, wy, r, z, 40);
+        g.strokeStyle = rgba(j % 3 === 2 ? WHITE : COLS[j % COLS.length], (0.9 - j * 0.035) * k); g.lineWidth = 4; g.stroke();
+      }
+      // ริบบิ้นธาตุไต่ขึ้นตามเสา (เรืองแสง)
+      additive(g, () => COLS.forEach((C, ci) => {
+        g.beginPath();
+        for (let j = 0; j <= 40; j++) {
+          const q = j / 40, z = q * 4.4 * grow, an = spin * 1.3 + ci * (TAU / COLS.length) + q * 9, r = (0.2 + q * 1.15) * n;
+          const [px, py] = P(wx + Math.cos(an) * r, wy + Math.sin(an) * r, z);
           if (j) g.lineTo(px, py); else g.moveTo(px, py);
         }
-        g.stroke();
-      }
-      for (let j = 0; j < 11; j++) {
-        const z = (j / 10) * 3.8 * grow, r = (0.16 + (j / 10) * 1.0) * n, off = Math.sin(spin + j * 0.7) * 0.15;
-        gEllipse(g, wx + off, wy, r, z, 40); g.strokeStyle = rgba(j % 2 ? W : WHITE, (0.85 - j * 0.04) * k); g.lineWidth = 3.5; g.stroke();
-      }
-      for (let i = 0; i < 34 * many; i++) {
-        const h = hash01(seed + i), z = ((p * 1.6 + h) % 1) * 3.6 * grow, an = spin * 1.5 + h * TAU, r = (0.16 + z / 3.8) * n;
+        g.strokeStyle = rgba(C, 0.9 * k); g.lineWidth = 5; g.shadowColor = rgba(C, 1); g.shadowBlur = s * 0.35; g.stroke(); g.shadowBlur = 0;
+      }));
+      // อนุภาคสีธาตุหมุนขึ้น
+      for (let i = 0; i < 46 * many; i++) {
+        const h = hash01(seed + i), z = ((p * 1.6 + h) % 1) * 4.4 * grow, an = spin * 1.5 + h * TAU, r = (0.18 + z / 4) * n;
         const [px, py, ps] = P(wx + Math.cos(an) * r, wy + Math.sin(an) * r, z);
-        dot(g, px, py, ps * 0.06, i % 3 ? B : W, 0.95 * k);
+        dot(g, px, py, ps * 0.07, i % 4 === 3 ? W : COLS[i % COLS.length], 0.95 * k);
       }
-      const travel = clamp01((p - 0.35) / 0.48);
+      // ไอคอนธาตุโคจรรอบเสา
+      if (!lowQ) {
+        const ICON = { fire: "🔥", ice: "❄️", bolt: "⚡", water: "💧", poison: "☠️", light: "✨", dark: "🌑" };
+        els.forEach((el, ci) => {
+          const an = spin * 0.7 + ci * (TAU / els.length), [px, py, ps] = P(wx + Math.cos(an) * 1.2 * n, wy + Math.sin(an) * 0.8 * n, 1.6 + Math.sin(spin + ci) * 0.4);
+          g.globalAlpha = k; g.font = `${Math.max(14, ps * 0.42)}px sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+          g.fillText(ICON[el] || "", px, py); g.globalAlpha = 1;
+        });
+      }
+      // ลำธาตุพุ่งไปหาทุกคนที่โดนพัด (สีวนตามธาตุ) + วงกระแทกตอนถึง
+      const travel = clamp01((p - 0.3) / 0.45);
       const dests = others.length ? others : ring.filter((_, i) => i % 2 === 1).map((t) => [t.x + 0.5, t.y + 0.5]);
-      for (const [ox, oy] of dests) {
-        if (travel <= 0) break;
+      dests.forEach(([ox, oy], di) => {
+        if (travel <= 0) return;
+        const C = COLS[di % COLS.length];
+        additive(g, () => {
+          g.beginPath();
+          for (let j = 0; j <= 20; j++) {
+            const c = (j / 20) * travel, [px, py] = P(wx + (ox - wx) * c, wy + (oy - wy) * c, 3.2 * (1 - c) + Math.sin(c * Math.PI) * 1.2);
+            if (j) g.lineTo(px, py); else g.moveTo(px, py);
+          }
+          g.strokeStyle = rgba(C, 0.85 * (1 - clamp01((p - 0.8) / 0.2))); g.lineWidth = 4; g.shadowColor = rgba(C, 1); g.shadowBlur = s * 0.3; g.stroke(); g.shadowBlur = 0;
+        });
         for (let i = 0; i < 8 * many; i++) {
           const h = hash01(seed + i + ox * 3 + oy), c = clamp01(travel - h * 0.2);
-          const [px, py, ps] = P(wx + (ox - wx) * c, wy + (oy - wy) * c, 2.6 * (1 - c) + Math.sin(c * Math.PI) * 0.9);
-          dot(g, px, py, ps * 0.08, B, 0.95);
+          const [px, py, ps] = P(wx + (ox - wx) * c, wy + (oy - wy) * c, 3.2 * (1 - c) + Math.sin(c * Math.PI) * 1.2);
+          dot(g, px, py, ps * 0.09, COLS[(i + di) % COLS.length], 0.95);
         }
-        if (travel > 0.85) { const [qx, qy, qs] = P(ox, oy, 0.4); additive(g, () => glow(g, qx, qy, qs * 1.2, B, 0.9 * (1 - p))); gEllipse(g, ox, oy, 0.46, 0.03, 32); g.strokeStyle = rgba(B, 0.9 * (1 - p)); g.lineWidth = 4; g.stroke(); }
-      }
+        if (travel > 0.85) {
+          const hit = clamp01((travel - 0.85) / 0.15), [qx, qy, qs] = P(ox, oy, 0.4);
+          additive(g, () => glow(g, qx, qy, qs * (1 + hit * 0.6), C, 0.95 * (1 - p)));
+          gEllipse(g, ox, oy, 0.3 + hit * 0.45, 0.03, 32); g.strokeStyle = rgba(C, 0.95 * (1 - p)); g.lineWidth = 4; g.stroke();
+        }
+      });
       break;
     }
     default: break;

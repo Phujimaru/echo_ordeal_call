@@ -17,11 +17,11 @@ import { elBombFx } from "./elementBombFx"; // ระเบิดธาตุ �
 const REDUCED = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const TAU = Math.PI * 2;
 
-export const EL_RGB = { fire: "255,122,61", ice: "143,216,255", bolt: "255,216,74", water: "74,163,255", wind: "127,224,181", poison: "125,220,74", light: "255,236,160", dark: "138,92,255" };
+export const EL_RGB = { fire: "255,122,61", ice: "143,216,255", bolt: "255,216,74", water: "74,163,255", wind: "127,224,181", poison: "125,220,74", light: "255,236,160", dark: "138,92,255", rock: "214,170,98" };
 const EL_ICON = { fire: "🔥", ice: "❄️", bolt: "⚡", water: "💧", wind: "🌪️", poison: "☠️", light: "✨", dark: "🌑" };
 const WHITE = "255,255,255", STEAM = "235,240,245";
 
-export const ELEM_FX_DUR = { elReact: 1800, elName: 1800, elBomb: 2000, elAura: 800, elLink: 750 };
+export const ELEM_FX_DUR = { elReact: 1800, elName: 1800, elBomb: 2000, elAura: 800, elLink: 750, elTouch: 1100 };
 export const isElemFx = (kind) => typeof kind === "string" && (kind in ELEM_FX_DUR);
 
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
@@ -118,6 +118,8 @@ export function elemFx(g, e, now, lowQ) {
     const gr = g.createLinearGradient(x - fs * 1.6, y, x + fs * 1.6, y); gr.addColorStop(0, rgba(a, 1)); gr.addColorStop(1, rgba(b, 1));
     g.lineWidth = Math.max(3, fs * 0.16); g.strokeStyle = "rgba(10,14,28,.92)"; g.strokeText(e.name || "", x, y);
     g.shadowColor = rgba(a, 0.9); g.shadowBlur = fs * 0.5; g.fillStyle = gr; g.fillText(e.name || "", x, y);
+  } else if (e.kind === "elTouch" && okT(e.at)) {
+    if (e.el === "rock") rockTouch(g, e, p, lowQ); else windTouch(g, e, p, lowQ);
   } else if (e.kind === "elLink" && okT(e.from) && okT(e.to)) {
     elLink(g, e, p);
   } else if (e.kind === "elBomb" && okT(e.from) && okT(e.to)) {
@@ -147,4 +149,74 @@ function elLink(g, e, p) {
     glow(g, x1, y1, s * 0.7, A, 0.9 * k); glow(g, x1, y1, s * 0.35, WHITE, 0.9 * k);
   });
   g.restore();
+}
+
+// ---------- ลม/หินโดนเป้า (ไม่เกิดปฏิกิริยา — ผู้ใช้ 2026-12-07 "ลมไม่ค่อยโชว์เอฟเฟกต์เท่ๆ") ----------
+// ลม: วงลมหมุน 3 ชั้นไต่ขึ้นรอบตัว + เส้นลมกวาดผ่าน + ใบไม้ปลิว
+function windTouch(g, e, p, lowQ) {
+  const n = Math.max(1, e.size | 0), [wx, wy] = mid(e.at, n), K = 1 + (n - 1) * 0.6, rgb = EL_RGB.wind;
+  const fade = env(p, 0, 0.12, 0.6, 1), spin = (REDUCED ? 0.3 : p) * TAU * 2.2;
+  additive(g, () => {
+    for (let k = 0; k < 3; k++) {
+      const z = 0.15 + k * 0.42 + p * 0.35, r = (0.42 - k * 0.07 + p * 0.12) * K;
+      g.beginPath();
+      for (let i = 0; i <= 26; i++) {
+        const a = spin + k * 2.1 + (i / 26) * TAU * 0.72, [x, y] = P(wx + Math.cos(a) * r, wy + Math.sin(a) * r * 0.55, z + (i / 26) * 0.18);
+        if (i) g.lineTo(x, y); else g.moveTo(x, y);
+      }
+      const [, , s] = P(wx, wy, z);
+      g.strokeStyle = rgba(rgb, 0.85 * fade); g.lineWidth = Math.max(2, s * 0.06 * (1 - k * 0.2)); g.lineCap = "round";
+      g.shadowColor = rgba(rgb, 0.9); g.shadowBlur = s * 0.25; g.stroke();
+    }
+    g.shadowBlur = 0;
+    // เส้นลมกวาดผ่านแนวนอน
+    for (let i = 0; i < 4; i++) {
+      const lane = (i - 1.5) * 0.18 * K, run = clamp01(p * 1.6 - i * 0.12), [x0, y0, s] = P(wx - 0.9 * K + run * 1.8 * K, wy + lane, 0.5 + i * 0.12);
+      const len = s * 0.9 * (1 - run * 0.4);
+      g.strokeStyle = rgba(WHITE, 0.55 * env(run, 0, 0.2, 0.7, 1)); g.lineWidth = Math.max(1.2, s * 0.03);
+      g.beginPath(); g.moveTo(x0 - len, y0); g.quadraticCurveTo(x0 - len * 0.4, y0 - s * 0.08, x0, y0); g.stroke();
+    }
+  });
+  if (lowQ) return;
+  // ใบไม้ปลิววนขึ้น
+  for (let i = 0; i < 7; i++) {
+    const h = hash01((e.t0 | 0) % 997 + i * 13), a = spin * (0.8 + h * 0.5) + i, r = (0.3 + h * 0.35) * K;
+    const [x, y, s] = P(wx + Math.cos(a) * r, wy + Math.sin(a) * r * 0.5, 0.2 + p * (0.9 + h * 0.6));
+    const sz = s * (0.05 + h * 0.03);
+    g.save(); g.translate(x, y); g.rotate(a * 1.7);
+    g.fillStyle = rgba(i % 2 ? rgb : "180,240,200", 0.9 * fade);
+    g.beginPath(); g.ellipse(0, 0, sz, sz * 0.45, 0, 0, TAU); g.fill();
+    g.restore();
+  }
+}
+// หิน: พื้นแตกร้าวใต้ฐาน + เศษหินพุ่งขึ้นแล้วตก + ฝุ่นฟุ้ง
+function rockTouch(g, e, p, lowQ) {
+  const n = Math.max(1, e.size | 0), [wx, wy] = mid(e.at, n), K = 1 + (n - 1) * 0.6, rgb = EL_RGB.rock, seed = (e.t0 | 0) % 991;
+  const fade = env(p, 0, 0.05, 0.6, 1);
+  // รอยแตก
+  g.strokeStyle = rgba("70,48,24", 0.85 * fade); g.lineWidth = 2.2; g.lineCap = "round";
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * TAU + hash01(seed + i) * 0.6, L = (0.35 + hash01(seed + i * 7) * 0.3) * K * easeOut3(clamp01(p * 4));
+    g.beginPath();
+    let [x, y] = P(wx, wy, 0.01); g.moveTo(x, y);
+    for (let k = 1; k <= 3; k++) { const j = (hash01(seed + i * 31 + k) - 0.5) * 0.25; [x, y] = P(wx + Math.cos(a + j) * L * k / 3, wy + Math.sin(a + j) * L * k / 3 * 0.6, 0.01); g.lineTo(x, y); }
+    g.stroke();
+  }
+  ring(g, wx, wy, (0.3 + easeOut3(p) * 0.55) * K, 0.02, rgb, 0.8 * (1 - p), 3);
+  // เศษหินพุ่ง
+  const pieces = lowQ ? 5 : 10;
+  for (let i = 0; i < pieces; i++) {
+    const h = hash01(seed + i * 17), a = (i / pieces) * TAU + h, v = 0.35 + h * 0.4, t = REDUCED ? 0.4 : p;
+    const z = Math.max(0, 0.15 + t * (2.4 + h) - t * t * 3.2), [x, y, s] = P(wx + Math.cos(a) * v * t * 1.4 * K, wy + Math.sin(a) * v * t * 0.8 * K, z);
+    const sz = s * (0.06 + h * 0.05);
+    g.save(); g.translate(x, y); g.rotate(t * 8 + i);
+    g.fillStyle = rgba(i % 3 ? rgb : "150,110,60", 0.95 * fade); g.strokeStyle = rgba("60,40,20", 0.8 * fade); g.lineWidth = 1;
+    g.beginPath(); g.moveTo(-sz, -sz * 0.4); g.lineTo(sz * 0.2, -sz); g.lineTo(sz, sz * 0.1); g.lineTo(-sz * 0.3, sz * 0.8); g.closePath(); g.fill(); g.stroke();
+    g.restore();
+  }
+  if (lowQ) return;
+  for (let i = 0; i < 6; i++) {
+    const h = hash01(seed + i * 5 + 3), a = (i / 6) * TAU + h, [x, y, s] = P(wx + Math.cos(a) * (0.3 + p * 0.5) * K, wy + Math.sin(a) * (0.2 + p * 0.3) * K, 0.1 + p * 0.3);
+    g.fillStyle = rgba("200,175,140", 0.35 * (1 - p)); g.beginPath(); g.arc(x, y, s * (0.1 + p * 0.15), 0, TAU); g.fill();
+  }
 }

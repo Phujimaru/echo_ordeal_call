@@ -56,6 +56,9 @@ const AURA_TURNS = 2; // ลูป endTurn ลดทุกจบเทิร์�
 const FROST_TURNS = 2; // เยือกแข็ง: น้ำแข็งกัด 2 เทิร์น
 const ROOT_TURNS = 1; // เยือกแข็ง: เดินไม่ได้ 1 เทิร์น
 const CRYSTAL_ROOT = 1; // ตกผลึก (หิน): ถูกตรึง 1 เทิร์น
+// ลม/หินแรงขึ้น (ผู้ใช้ 2026-12-07 "ดูไร้ประโยชน์"): พัดพา = เป้า + ทุกคนที่โดนพัดไป เสียหาย 1 · กระจายรัศมี 2 (5×5)
+//  ตกผลึก = ผู้โจมตีได้โล่ 2 (หายตอนต้นเทิร์นถัดไป — draw.js) — ตรึงเหมือนเดิม
+const SWIRL_DMG = 1, SWIRL_RING = 2, CRYSTAL_SHIELD = 2;
 
 const pairKey = (a, b) => [a, b].sort().join("+");
 const REACTIONS = {
@@ -165,14 +168,15 @@ function apply(t, el, source, opts = {}) {
   if (!ELEMENTS[el] || !canTake(t, source, opts.force)) return null;
   if (el === "wind") {
     const have = auraOf(t);
-    if (!have || opts.noSwirl) return null;
+    // ลม/หินไม่ติดคราบ — ไม่เกิดปฏิกิริยาก็ยังเห็นว่าโดนธาตุ (ผู้ใช้ 2026-12-07 "ลมไม่ค่อยโชว์เอฟเฟกต์เท่ๆ") → client elTouch
+    if (!have || opts.noSwirl) { if (!opts.noSwirl) fx("elemTouch", { id: t.id, el }); return null; }
     if (have === "poison") { clearAura(t); return react(t, "poison", "wind", source); } // กระจายพิษ
-    if (!CLASSIC.has(have)) return null; // ลม + แสง/มืด = ไม่เกิดปฏิกิริยา
+    if (!CLASSIC.has(have)) { fx("elemTouch", { id: t.id, el }); return null; } // ลม + แสง/มืด = ไม่เกิดปฏิกิริยา
     return windBurst([t], source);
   }
   if (el === "rock") { // ตกผลึกก่อนเกิดปฏิกิริยาเสมอ (ไม่ติดคราบหิน · ไม่มีคราบ = ไม่มีผล)
     const have = auraOf(t);
-    if (!have || opts.noSwirl) return null;
+    if (!have || opts.noSwirl) { if (!opts.noSwirl) fx("elemTouch", { id: t.id, el }); return null; }
     clearAura(t);
     return crystallize(t, have, source);
   }
@@ -271,6 +275,11 @@ function crystallize(t, a, source) {
   const lines = [];
   const rt = rTurns(t, CRYSTAL_ROOT);
   if (rt > 0 && t.alive && combat().applyDebuff(t, "rooted", 1, rt + (e.hasActed(t.id) || e.actorId === t.id ? 1 : 0))) lines.push(`${t.name} ถูกตรึง ${rt} เทิร์น`);
+  // ผลึกหินคุ้มกันผู้โจมตี: โล่ CRYSTAL_SHIELD (ผู้ใช้ 2026-12-07) — ไม่มีต้นตอ/ต้นตอตายแล้ว = ไม่มีโล่
+  if (source && source.alive && source.id !== t.id) {
+    source.shield = (source.shield || 0) + CRYSTAL_SHIELD;
+    lines.push(`${source.name} ได้โล่ +${CRYSTAL_SHIELD}`);
+  }
   match.lastLog.push(`${ELEMENTS[a].icon}🪨 ${r.name}! ${lines.join(" · ")}`.trim());
   const out = { key: r.key, name: r.name, a, b: "rock", id: t.id };
   match.elemLast = out;
@@ -356,7 +365,7 @@ function windBurst(sources, source) {
   const incoming = new Map(); // ผู้รับ → Set ธาตุ
   for (const { from, el } of snap) {
     if (!CLASSIC.has(el)) continue;
-    for (const u of ringOf(from, source)) {
+    for (const u of withRing(SWIRL_RING, () => ringOf(from, source))) {
       if (!incoming.has(u)) incoming.set(u, new Set());
       incoming.get(u).add(el);
     }
@@ -372,12 +381,25 @@ function windBurst(sources, source) {
     }
   });
   for (const { from } of snap) if (!incoming.has(from)) clearAura(from);
+  // ดาเมจของพัดพา: เป้า + ทุกคนที่โดนพัดไป คนละ SWIRL_DMG (เกราะรับก่อน · ไม่มีธาตุ · นับเป็นดาเมจปฏิกิริยา)
+  const hurt = [...new Set([...snap.map((x) => x.from), ...incoming.keys()])];
+  const dmgLines = [];
+  withReaction("wind", snap[0].el, () => withElement(null, () => {
+    const C = combat();
+    for (const u of hurt) {
+      if (!u.alive) continue;
+      const before = hpArm(u);
+      C.dealMixed(u, SWIRL_DMG);
+      dmgLines.push(`${u.name} -${Math.max(0, before - hpArm(u))}`);
+    }
+    for (const u of hurt) killCheck(u, sources[0]);
+  }));
   const main = sources[0];
-  match.lastLog.push(`🌪️ พัดพา! ${snap.map((s) => `${ELEMENTS[s.el].icon} ${s.from.name}`).join(" · ")}${got.length ? ` → ${[...new Set(got)].map((u) => u.name).join(", ")}` : ""}`);
+  match.lastLog.push(`🌪️ พัดพา! ${snap.map((s) => `${ELEMENTS[s.el].icon} ${s.from.name}`).join(" · ")}${got.length ? ` → ${[...new Set(got)].map((u) => u.name).join(", ")}` : ""}${dmgLines.length ? ` · ${dmgLines.join(" · ")}` : ""}`);
   const out = { key: "swirl", name: REACTIONS.wind.name, a: "wind", b: snap[0].el, id: main.id };
   match.elemLast = out;
   fx("elemReact", { key: "swirl", name: out.name, a: "wind", b: snap[0].el, id: main.id, at: main.pos ? { ...main.pos } : null,
-    from: snap.map((s) => ({ id: s.from.id, el: s.el })), ring: [...incoming.keys()].map((u) => u.id), size: action().sizeOf(main) });
+    from: snap.map((s) => ({ id: s.from.id, el: s.el })), els: [...new Set(snap.map((s) => s.el))], ring: [...incoming.keys()].map((u) => u.id), size: action().sizeOf(main) });
   sfx("swirl");
   return out;
 }

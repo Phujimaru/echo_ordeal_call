@@ -72,6 +72,8 @@ export default function useBoardEventFx(ctx) {
   useEffect(() => {
     const posOf = (id) => { const q = playersRef.current.find((u) => u.id === id); return q && q.pos ? { x: q.pos.x, y: q.pos.y, size: sizeOfP(q) } : null; };
     const onAura = (e) => { const t = e && posOf(e.id); if (t) pushFx([{ kind: "elAura", at: t, x: t.x, y: t.y, size: t.size, el: e.el }]); };
+    // ลม/หินโดนเป้าที่ไม่เกิดปฏิกิริยา (ไม่ติดคราบ) — ลมหมุนวน / หินแตกกระจาย (ผู้ใช้ 2026-12-07)
+    const onTouch = (e) => { const t = e && posOf(e.id); if (t) pushFx([{ kind: "elTouch", at: t, x: t.x, y: t.y, size: t.size, el: e.el }]); };
     const onReact = (e) => {
       if (!e || !e.at || !Number.isFinite(e.at.x)) return;
       const ringAt = (e.ring || []).map(posOf).filter(Boolean);
@@ -89,11 +91,12 @@ export default function useBoardEventFx(ctx) {
       }
       look(e.at);
       pushFx([
-        { kind: "elReact", rx: e.key, a: e.a, b: e.b, at: e.at, x: e.at.x, y: e.at.y, size: e.size || 1, ringAt },
+        // พัดพา: els = ทุกธาตุที่ถูกพัด (หลายธาตุพร้อมกัน — ผู้ใช้ 2026-12-07 "ไม่เคยเห็นเอฟเฟกต์")
+        { kind: "elReact", rx: e.key, a: e.a, b: e.b, els: Array.isArray(e.els) && e.els.length ? e.els : [e.b], at: e.at, x: e.at.x, y: e.at.y, size: e.size || 1, ringAt },
         { kind: "elName", name: e.name, a: e.a, b: e.b, at: e.at, x: e.at.x, y: e.at.y, size: e.size || 1 },
       ]);
       // จอสั่นตามความแรง (iceShake = เลื่อนกล้อง ไม่มีแฟลชเต็มจอ)
-      const SHAKE = { burst: [10, 900, 280], blast: [14, 1100, 40], erode: [8, 600, 650], conduct: [6, 500, 560], vapor: [4, 600, 100], freeze: [5, 500, 420], swirl: [4, 900, 200] };
+      const SHAKE = { burst: [10, 900, 280], blast: [14, 1100, 40], erode: [8, 600, 650], conduct: [6, 500, 560], vapor: [4, 600, 100], freeze: [5, 500, 420], swirl: [7, 1100, 200] };
       const sh = SHAKE[e.key];
       if (sh && !lowQ) timers.current.push(setTimeout(() => pushFx([{ kind: "iceShake", x: 0, y: 0, amp: sh[0], dur: sh[1] }]), sh[2]));
     };
@@ -123,15 +126,17 @@ export default function useBoardEventFx(ctx) {
       if (fl.length) timers.current.push(setTimeout(() => pushFx(fl), big ? 450 : 350));
     };
     socket.on("elemAura", onAura);
+    socket.on("elemTouch", onTouch);
     socket.on("elemReact", onReact);
     socket.on("elemBomb", onBomb);
     socket.on("elemField", onField);
     // เกิดระหว่างคิดผลตีปกติ = เล่นตรงจังหวะปะทะ (server engine.boardFx/sfx → card.hitFx) — ไม่ไปเล่นใต้คลิปก่อนฉากตี
     hitFx.current.elemAura = onAura;
+    hitFx.current.elemTouch = onTouch;
     hitFx.current.elemReact = onReact;
     hitFx.current.elemBomb = onBomb;
     hitFx.current.sfx = (f) => { if (f && f.sound) playSfx(f.sound, f.voice ? { voice: true } : undefined); };
-    return () => { socket.off("elemAura", onAura); socket.off("elemReact", onReact); socket.off("elemBomb", onBomb); socket.off("elemField", onField); };
+    return () => { socket.off("elemAura", onAura); socket.off("elemTouch", onTouch); socket.off("elemReact", onReact); socket.off("elemBomb", onBomb); socket.off("elemField", onField); };
   }, [pushFx, look, lowQ]);
   // เฟิร์น: socket "fernFx" { kind: cast | boost | conceal | unveil | shield | empower | reset, at, id } → fernFx.js
   //  เสียงมาจาก server (engine.sfx ส่งพร้อมเหตุการณ์ — characters/fern.js) · conceal = เห็นเฉพาะเจ้าของ (กล้องไม่ตาม)
