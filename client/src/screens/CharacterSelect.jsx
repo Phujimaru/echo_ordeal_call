@@ -27,7 +27,7 @@ const RACE_GROUPS = [
   { key: "spirit", label: "ภูต", color: "#2fb5a0", order: ["ice_spike", "celine", "joshua_rosfield"] },
   { key: "demon", label: "ปีศาจ", color: "#9b4f96", order: ["master"] },
   { key: "undead", label: "อันเดด", color: "#5b6b86", order: ["dio_brando", "kensaki_kazuma"] },
-  { key: "machine", label: "เครื่องจักร", color: "#8a6a3c", order: ["freddy_fazbear", "foxy"] },
+  { key: "machine", label: "เครื่องจักร", color: "#8a6a3c", order: ["foxy"] },
   { key: "beast", label: "สัตว์อสูร", color: "#c0392b", order: [] },
   { key: "dragon", label: "มังกร", color: "#2e7d4b", order: ["diego_dino"] },
 ];

@@ -91,13 +91,7 @@ const FILES = {
   muimi_voice_atk2: "/characters/muimi/muimi_voice_atk2.mp3",
   muimi_normal_hit: "/characters/muimi/mumi_normal_hit.mp3",
   muimi_ub_hit: "/characters/muimi/mumi_ub_hit.mp3",
-  freddy_music: "/characters/freddy_fazbear/music.mp3", // เฟรดดี้: เพลงตอนเข้าใกล้ (กลางวัน) — ไฟล์จากผู้ใช้
-  freddy_door: "/characters/freddy_fazbear/sfx/door.mp3", // เฟรดดี้: ประตูปิด (มินิเกมประตู — สังเคราะห์ด้วย ffmpeg)
-  freddy_box: "/characters/freddy_fazbear/sfx/music_box.mp3", // เฟรดดี้: ปุ่มกล่องดนตรี (HUD)
-  freddy_growl_1: "/characters/freddy_fazbear/sfx/growl_1.mp3", // เฟรดดี้: ปุ่มขู่ (HUD · สุ่ม 2 แบบ)
-  freddy_growl_2: "/characters/freddy_fazbear/sfx/growl_2.mp3",
-  freddy_steps: "/characters/freddy_fazbear/sfx/night_steps.mp3", // เฟรดดี้: เดินกลางคืน — บีบ+ดันที่ไฟล์ −9.4 LUFS 2026-11-20 (ผู้ใช้: เบาไป · ต้นฉบับ C:\Echo-media-backup\freddy_fazbear)
-  foxy_steps: "/characters/foxy/sfx/steps.mp3", // ฟ็อกซี่: เดิน (กลางวัน+กลางคืน) — ไฟล์เดียวกับ freddy_steps (ดันแล้ว)
+  foxy_steps: "/characters/foxy/sfx/steps.mp3", // ฟ็อกซี่: เดิน (กลางวัน+กลางคืน) — เสียงฝีเท้าเดิมของเฟรดดี้ (ถอดเฟรดดี้ 2026-12-08) (ดันแล้ว)
   foxy_board: "/characters/foxy/sfx/sound_board.mp3", // ฟ็อกซี่: ปุ่มกล่องเพลง (HUD) — ไฟล์ผู้ใช้ ดันที่ไฟล์ −9.7 LUFS (ผู้ใช้: ต้องดัง ข่มขวัญ)
   // โจรุโน่ โจวาน่า (characters/giorno_giovanna.js) — ตัดจากไฟล์ Gold Experience SFX ของผู้ใช้ (−14 LUFS)
   gio_life: "/characters/giorno_giovanna/sfx/gio_life.mp3",

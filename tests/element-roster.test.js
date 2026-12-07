@@ -1,5 +1,5 @@
 // ธาตุของตัวละครที่เดิมไม่มีธาตุเลย (ผู้ใช้อนุมัติร่าง 2026-12-07 "ใส่ธาตุให้ครบ")
-//  ไจโร ลม · ดิโอ มืด · Echo แสง · เฟิร์น แสง · โจรุโน่ แสง · อาร์มสตรอง หิน · Kim ลม · นารุโฮโดะ สายฟ้า · เฟรดดี้ มืด · ฟ็อกซี่ สายฟ้า · เคท มืด
+//  ไจโร ลม · ดิโอ มืด · Echo แสง · เฟิร์น แสง · โจรุโน่ แสง · อาร์มสตรอง หิน · Kim ลม · นารุโฮโดะ สายฟ้า · ฟ็อกซี่ สายฟ้า · เคท มืด
 process.env.JOURNEY_START_SECONDS = '0';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -64,11 +64,6 @@ test('Kim: ชักดาบ (ค่าเริ่มของสกิลพ�
   assert.equal(atk(p), null);
 });
 
-test('เฟรดดี้: ตีปกติกลางคืน = มืด · กลางวันไม่มีธาตุ', () => {
-  const p = unit('freddy_fazbear');
-  const night = engine.isNightRound(engine.roundNumber);
-  assert.equal(atk(p), night ? 'dark' : null);
-});
 
 test('ฟ็อกซี่: ขอสักทีนะ ที่หน้า = สายฟ้า', () => {
   assert.equal(skill(unit('foxy'), 'basic'), 'bolt');

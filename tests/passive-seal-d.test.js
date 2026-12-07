@@ -5,7 +5,6 @@ const assert = require('node:assert/strict');
 const { engine } = require('../server.js');
 const roland = require('../characters/roland.js');
 const dio = require('../characters/dio_brando.js');
-const fz = require('../characters/freddy_fazbear.js');
 
 const realRandom = Math.random;
 const blank = (id, characterId, position) => ({
@@ -118,40 +117,3 @@ test('ดิโอ: ติดลบสกิลติดตัว = ไม่ม
   assert.equal(P.O.dio.lastUsed, false);
 });
 
-// ---------- เฟรดดี้ — ปี 1987 / ร้านพิซซ่ายามค่ำคืน ----------
-test('เฟรดดี้: ติดลบสกิลติดตัว = กลางวันไม่ล่องหน/แตะได้ · ไม่มีประตู · ไม่วาป/เดินต่อ · ฆ่าไม่ฟื้น · ไม่มีเพลง', () => {
-  const P = setup([['F', 'freddy_fazbear', 4, 7], ['D', 'dummy', 5, 7]]);
-  seal(P.F);
-  assert.equal(fz.stealthed(P.F), false);
-  assert.equal(fz.untouchable(engine, P.F), false);
-  assert.equal(fz.interceptStrike(engine, P.F, P.D), null);
-  assert.equal(fz.nearView(engine, ['D']), false);
-  const from = { ...P.F.pos };
-  fz.afterStrike(engine, P.F);
-  assert.deepEqual(P.F.pos, from, 'ไม่วาป');
-  P.F.hp = 3;
-  fz.onKill(engine, P.F, P.D);
-  assert.equal(P.F.hp, 3);
-  assert.equal(engine.movOf(P.F), 4, 'ระยะเดิน = ค่าพื้นฐาน คงไว้');
-  engine.setRoundNumber(4);
-  fz.afterStrike(engine, P.F);
-  assert.equal(fz.cantoMov(engine, P.F), 0);
-
-  unseal(P.F);
-  engine.setRoundNumber(1);
-  assert.equal(fz.stealthed(P.F), true);
-  assert.equal(fz.untouchable(engine, P.F), true);
-  fz.onKill(engine, P.F, P.D);
-  assert.equal(P.F.hp, 5);
-});
-
-test('เฟรดดี้: ติดลบสกิลติดตัวใน PVE = พลังโจมตี 3 (ไม่ใช่ 6) · คริ 0', () => {
-  const P = setup([['F', 'freddy_fazbear', 4, 7], ['D', 'dummy', 5, 7]]);
-  engine.setGameMode('eos');
-  seal(P.F);
-  assert.equal(fz.attackBaseOverride(engine, P.F, P.D), fz.ATK.night);
-  assert.equal(fz.critPct(P.F), 0);
-  unseal(P.F);
-  assert.equal(fz.attackBaseOverride(engine, P.F, P.D), fz.ATK.pve);
-  assert.equal(fz.critPct(P.F), fz.PVE_CRIT);
-});

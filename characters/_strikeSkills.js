@@ -75,11 +75,6 @@ module.exports = {
     secondary: (p, opts) => !!opts && (opts.form === "takt" || opts.form === "throw"), // Takt / โยนสิ่งของ = ดาเมจ · Shambles/Shamble = สลับ
     ultimate: false, // Gamma Knife / Mess — เสริมตีปกติครั้งถัดไป
   },
-  freddy_fazbear: {
-    basic: false, // ไม่มีสกิล (มีแต่สกิลติดตัว)
-    secondary: false,
-    ultimate: false,
-  },
   giorno_giovanna: {
     basic: (p, opts) => !!opts && opts.form === "shot", // กระสุนแห่งชีวิต (ร่าง Requiem) · สละไอเทม = ฟื้นฟู
     secondary: false, // ต้นตอแห่งชีวิต (สะท้อน) / จงกำเนิดใหม่ (ต้นไม้ · ตรึง)

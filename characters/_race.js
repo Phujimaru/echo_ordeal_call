@@ -32,7 +32,7 @@ const RACE_OF = {
   // อันเดด — แวมไพร์ / อันเดดแบบ Blade (คิงฟอร์ม) / ออร์ฟน็อค
   dio_brando: "undead", kensaki_kazuma: "undead",
   // เครื่องจักร — แอนิมาโทรนิกส์
-  freddy_fazbear: "machine", foxy: "machine",
+  foxy: "machine",
   // ภูต — องค์หญิงดอกไม้ / ร่างเพลิงฟีนิกซ์
   celine: "spirit", joshua_rosfield: "spirit",
   // มังกร — อสูรกายดึกดำบรรพ์ (ไดโนเสาร์)

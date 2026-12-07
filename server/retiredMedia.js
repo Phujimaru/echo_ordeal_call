@@ -14,6 +14,8 @@ const characters = [
   "sora_otosumi", "oberon", "oberon(summer)", "oberon_vortigern", "vergil",
   // 2026-12-08 — อินุอิ ทาคุมิ (ระบบ Clock Up เก็บไว้)
   "inui_takumi",
+  // 2026-12-08 — เฟรดดี้ ฟาซแบร์ (ภาพยืน standeeFx.js ฟ็อกซี่ยังใช้)
+  "freddy_fazbear",
   // ถอดไปก่อนหน้านี้ — ไม่มีโค้ดอ้างถึงแล้ว
   "Mark42", "ohger", "gira_ohger", "himeno_ohger", "kaguragi_ohger", "rita_ohger", "yanma_ohger", "noctis", "takuto",
 ];

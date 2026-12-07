@@ -1219,6 +1219,8 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 
 ## 52. รับช่วงการตีปกติ (มินิเกมก่อนตีลง) / ภาพตัวเต็มแทนหมาก (เฟรดดี้ ฟาซแบร์ — `characters/freddy_fazbear.js` · ผู้ใช้สั่ง 2026-11-11)
 
+> **เฟรดดี้ ฟาซแบร์ถูกถอดออกจากเกม 2026-12-08** (ผู้ใช้สั่ง) — มินิเกมประตู/เพลงเข้าใกล้หายไปด้วย · ภาพยืนบนกระดาน (`client/src/board/standeeFx.js` เดิม freddyFx.js) ฟ็อกซี่ยังใช้ · ด้านล่างเป็นบันทึกเดิม
+
 - **ฮุค `interceptStrike(engine, p, target)`** (`action.strikeTarget` หลังด่านระยะ/มองเห็น ก่อน `attack.boardAttack`) → `{ after }` = ฮุครับช่วงการตีครั้งนี้
   - ฮุคคิวฉากเอง (`engine.skillBeat(sec, fn, { open: true })` — ฉากรอผู้เล่นเลือก · ครบแล้ว `engine.releaseBeat()`) → server เล่น `runSkillFlow` จนจบแล้วเรียก `after()`
   - `after()` คืน `"strike"` = ตีลงต่อด้วยท่อปกติ (`boardAttack` เต็ม) โดย **ข้ามทุกด่านหลบ** (`match.strikeSure = ผู้ตี` → `attack.strikeBody` นับเหมือนแม่นยำ · ไม่ใช้กับตีสวน) · ตัวเลข = วินาทีพักฉาก ATTACKING แล้วจบตา

@@ -26,7 +26,6 @@ import { DioGauge, DioInterrupt, LastStandDuel } from "./hud/DioHud";
 import { RolandEgo } from "./hud/RolandHud";
 import OphyPocket from "./hud/OphyPocket";
 import NaruhodoHud, { TradePanel } from "./hud/NaruhodoHud";
-import { FreddyDoors } from "./hud/FreddyDoors";
 import { ClockDuel } from "./hud/ClockUpHud";
 import ArmstrongMash from "./hud/ArmstrongMash";
 import { SelfHud, HudPanel, HudStatusDrawer, HudTopBar } from "./hud/SelfHud";
@@ -500,17 +499,6 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
     if (joshuaLoop) { if (phase === "CUTSCENE") pauseLoopSfx(); else resumeLoopSfx(); }
   }, [joshuaLoop, phase]);
   useEffect(() => () => { if (joshuaFireRef.current) stopLoopSfx(); }, []);
-  // เฟรดดี้ (กลางวัน): ผู้ชมอยู่ใกล้ = เพลงวนจนออกห่าง (state.freddyNear — per-viewer) · ไม่ทับลูปของคนอื่น
-  //  มินิเกมประตู / คลิป = ไม่มีเพลงนี้
-  const freddyLoop = joshuaFire || phase === "CUTSCENE" || state.freddyDoor ? null : state.freddyNear ? "freddy_music" : null;
-  const freddyLoopRef = useRef(null);
-  useEffect(() => {
-    if (freddyLoopRef.current === freddyLoop) return;
-    if (freddyLoopRef.current) stopLoopSfx();
-    freddyLoopRef.current = freddyLoop;
-    if (freddyLoop) startLoopSfx(freddyLoop);
-  }, [freddyLoop]);
-  useEffect(() => () => { if (freddyLoopRef.current) stopLoopSfx(); }, []);
   const requestSkillUse = (tier, skillData, label, useCost) => {
     // เคนซากิ คาซุมะ: เปิดแผงการ์ด Blay Rouzer — เสียงเปิดแผงทุกครั้ง (เฉพาะคนกด · ผู้ใช้สั่ง 2026-10-25)
     if (me?.kazuma && tier === "secondary" && vp.w >= 768) { playSfx("kazuma_open"); setKzOpen(true); return; }
@@ -1296,8 +1284,6 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
       {me?.dio && <DioInterrupt dio={me.dio} onPress={() => { clickSound(); socket.emit("charAction", { key: "dio:world" }); }} />}
       {/* ช่วง Clock Up (server/clockUp.js): หมากชนกันกดรัว */}
       <ClockDuel clock={state.clockUp || null} players={state.players} myId={me?.id} onMash={mashClock} />
-      {/* เฟรดดี้ ฟาซแบร์: มินิเกมประตู 10 วิ (state.freddyDoor — characters/freddy_fazbear.js) */}
-      <FreddyDoors door={state.freddyDoor || null} onPick={(d) => { clickSound(); socket.emit("freddyDoor", { door: d }); }} />
       <LastStandDuel duel={state.dioDuel || null} players={state.players} onDraw={() => { clickSound(); socket.emit("dioDuel", { action: "draw" }); }} onStand={() => { clickSound(); socket.emit("dioDuel", { action: "stand" }); }} />
       {/* ฉากศาลของนารุโฮโดะ (state.court): ทุกคนในแมตช์เห็นพร้อมกัน — ทับกระดาน/HUD (portal ไป body: ปุ่มมุมขวาบน .ocv อยู่คนละ stacking context เคยลอยทับ) */}
       {state.court && CourtOverlay && createPortal(<Suspense fallback={null}><CourtOverlay state={state} me={state.youId} emit={(e, p) => socket.emit(e, p)} /></Suspense>, document.body)}

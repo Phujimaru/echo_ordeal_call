@@ -257,7 +257,7 @@ function burstFx(g, e, p, lowQ) {
 }
 
 // ---------- ท่าทางของภาพตัวเต็มระหว่างฟัน (ผู้ใช้สั่ง 2026-12-06: ภาพต้องหมุน/เหวี่ยงไปพร้อมเอฟเฟกต์) ----------
-//  เอฟเฟกต์ที่มีเจ้าของ (e.by / e.id) จดท่าไว้ที่นี่ทุกเฟรม → freddyFx.drawStandee ถาม standeeSwing(id, now)
+//  เอฟเฟกต์ที่มีเจ้าของ (e.by / e.id) จดท่าไว้ที่นี่ทุกเฟรม → standeeFx.drawStandee ถาม standeeSwing(id, now)
 //  คืน { rot (เรเดียน · บวก = เอนไปข้างหน้า), dx (ช่อง · ไปข้างหน้า), hop (ช่อง · ลอยขึ้น), sx (สเกลแนวนอน — หมุนรอบแกนตั้ง) }
 const SWING = new Map();
 const SWING_KIND = { muimiSlash: "slash", muimiCut: "slash", muimiArc: "arc", muimiSpin: "spin" };

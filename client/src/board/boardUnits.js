@@ -3,7 +3,7 @@
 //  ตัวใหญ่ (ขยายร่าง) · ศพ · drawAnyUnit · เอฟเฟกต์ขยายร่าง · สถานะวาดหมากของเฟรม UNIT_FRAME (drawFrame ตั้ง)
 // ============================================================
 import { F_TH, F_UI, P, depthOf, gEllipse, hexA, hexPath, normColor, pitchOf, rgbOf, shadeHex, viewAxes } from "./boardGeo";
-import { drawStandee, hasStandee } from "./freddyFx";
+import { drawStandee, hasStandee } from "./standeeFx";
 import { drawMasterUnit } from "./masterFx";
 import { dioUnitBack } from "./dioFx";
 import { gioUnitBack, gioUnitFront } from "./giornoFx";
@@ -315,7 +315,7 @@ function drawUnit(g, u, now, boxes) {
   // สนาม Eos มองจากด้านบน: หกเหลี่ยมวางตรงกลางช่องของตัวเอง (ไม่ลอยขึ้นไปทับช่องข้างบน — ผู้ใช้แจ้ง 2026-11-09)
   // นั่งในรถ (สนาม Eos — ผู้ใช้สั่ง 2026-11-09 "ให้เป็น 1 เดียวกับรถ ไม่ต้องมีขาหมาก"): รูปอยู่ระดับห้องโดยสาร ไม่ลอย
   let hy = (UNIT_FRAME.uiPiece && pitchOf() >= 80 ? by : u.inCar ? by - s * 0.5 * K : by - s * 0.66 * K) + (u.isActor ? Math.sin(now / 280) * s * 0.04 : 0) - (u.hz || 0) * s * 0.85;
-  //  ภาพตัวเต็มแทนหมาก (เฟรดดี้ ฟาซแบร์ freddyFx.js ฯลฯ) — ไม่มีเสา/หกเหลี่ยม เหลือหลอดพลังเหนือรูป
+  //  ภาพตัวเต็มแทนหมาก (ฟ็อกซี่ ฯลฯ — standeeFx.js) — ไม่มีเสา/หกเหลี่ยม เหลือหลอดพลังเหนือรูป
   const tb = hasStandee(u) ? (u.jbird ? drawPhoenixBird(g, u, now, wx, wy, u.hz || 0) : u.master ? drawMasterUnit(g, u, now, wx, wy, u.hz || 0) : isDinoStandee(u) ? drawDinoStandee(g, u, now, wx, wy, u.hz || 0) : drawStandee(g, u, now, wx, wy, u.hz || 0)) : null;
   if (tb) hy = tb.top - vitalHeight(u, UNIT_FRAME.uiK) - 4 * UNIT_FRAME.uiK - hexR * 0.87 - 4 * UNIT_FRAME.uiK;
   // ไม่มีเสา/ลำแสงต่อลงฐาน (ผู้ใช้ 2026-12-03) — รูปลอยเหนือฐานหิน

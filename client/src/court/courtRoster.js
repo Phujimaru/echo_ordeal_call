@@ -11,7 +11,6 @@ export const COURT_ROSTER = [{"id":"muimi","name":"มุยมิ","img":"/char
   {"id":"celine","name":"องค์หญิงดอกไม้ เซลิน","img":"/characters/celine/celine.webp","sk":["ความอ่อนโยน","ความแข็งกร้าว","สวนดอกไม้ของฉัน"]},
   {"id":"kensaki_kazuma","name":"เคนซากิ คาซุมะ","img":"/characters/kensaki_kazuma/kazuma.webp","sk":["แปลงร่าง","Blay Rouzer","Rouze"]},
   {"id":"trafalgar_law","name":"ทราฟาก้า ลอว์","img":"/characters/trafalgar_law/law.webp","sk":["Room","ศัลแพทย์","Gamma Knife · Mess"]},
-  {"id":"freddy_fazbear","name":"เฟรดดี้ ฟาซแบร์","img":"/characters/freddy_fazbear/freddy.webp","sk":[null,null,null]},
   {"id":"giorno_giovanna","name":"โจรุโน่ โจวาน่า","img":"/characters/giorno_giovanna/giorno.webp","sk":["ชีวิตทดแทน","จงกำเนิดชีวิตใหม่","Muda!!!!!!!"]},
   {"id":"roland","name":"โรลันด์","img":"/characters/roland/roland.webp","sk":["BS Page","Emotion skill","Furioso"]},
   {"id":"midoriya_izuku","name":"มิโดริยะ อิซึคุ","img":"/characters/midoriya_izuku/midoriya.webp","sk":["Smash","Full Cowl",null]},

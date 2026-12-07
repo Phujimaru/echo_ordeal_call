@@ -17,7 +17,6 @@ const trafalgar_law = require("./trafalgar_law"); // ทราฟาก้า �
 const roland = require("./roland"); // โรลันด์ Black Silence — ยาก · unique (การ์ดอาวุธ 9 แบบ · Emotion · Furioso)
 const giorno_giovanna = require("./giorno_giovanna"); // โจรุโน่ โจวาน่า — ปานกลาง (สะท้อน · ต้นไม้หลบ/ตรึง · Muda ฮีลแล้วสตั้น · ตีเพื่อน = ฮีล)
 const midoriya_izuku = require("./midoriya_izuku"); // มิโดริยะ อิซึคุ — กลาง (Smash 5 แบบ ไม่ใช้แต้ม ดาเมจเข้าตัวเอง · กรวย/แนว · ผลักสุดระยะ · Full Cowl · One for All เยียวยา ×2 ลม→ไฟฟ้า)
-const freddy_fazbear = require("./freddy_fazbear"); // เฟรดดี้ ฟาซแบร์ — เอาฮา (ไม่มีสกิล · กลางวันล่องหน + มินิเกมประตู · กลางคืนเดิน 9)
 const master = require("./master"); // Master — Boss (2 เฟส Zombie/Holy · ลงจากฟ้า · อัญเชิญ · Twin Sword Slam / Knockdown Slash / Smite)
 const Status = require("./_universal_status");
 
@@ -47,7 +46,6 @@ const CHARACTER_MODULES = [
   giorno_giovanna,
   roland,
   dio_brando,
-  freddy_fazbear,
   midoriya_izuku,
   master,
   diego_dino,
