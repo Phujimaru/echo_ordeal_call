@@ -61,7 +61,7 @@ export function HudCommand({ skills, attack, shops, drop, extra, bag, undo, end 
           : extraRows(extra).map((g) => (g.length > 1
             ? <div key={g[0].key} className="hc-row">{g.map(extraBtn)}</div>
             : extraBtn(g[0])))}
-        <BagButton {...bag} />
+        {bag && <BagButton {...bag} />}
         <div className="hc-row">
           <button type="button" className="hc-btn" data-hotkey="Z" aria-keyshortcuts="Z" disabled={undo.disabled} onClick={undo.onClick}><kbd className="hk" aria-hidden="true">Z</kbd><b>↶ ย้อน</b></button>
           <button type="button" className="hc-btn end" data-hotkey="Enter" aria-keyshortcuts="Enter" disabled={end.disabled} onClick={end.onClick}><kbd className="hk" aria-hidden="true">↵</kbd><b>จบตา</b></button>
@@ -119,7 +119,7 @@ export function AttackButton({ disabled = false, onClick, targets = 0, potion = 
 //  หกเหลี่ยมใส่กระเป๋าหนัง — ชี้ = ฝากระเป๋าเปิด ของในกระเป๋าเด้งออกมาเป็นพัด · ช่อง 5 เม็ดบอกจำนวนของ
 //  ของเพิ่ม = กระเป๋าเด้ง (key = จำนวน) · hot = มีของที่กดใช้ได้ตอนนี้ (ช่วงจั่ว: ไอเทมช่วงจั่ว · ตาเดิน: วงจรพลังงานที่ถอนได้) → วงแสงเต้น
 //  solo = ใช้เดี่ยว (ช่วงจั่ว / ตาคนอื่น) ขนาดใหญ่ขึ้น
-const SATCHEL = (
+export const SATCHEL = (
   <svg viewBox="0 0 64 64" aria-hidden="true">
     <path className="bb-body" d="M10 24 H54 L50 56 H14 Z" />
     <path className="bb-strap" d="M22 24 V17 a10 10 0 0 1 20 0 V24" />

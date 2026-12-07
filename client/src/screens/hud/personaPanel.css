@@ -187,3 +187,30 @@
 .p5 .p5-hand-live { top: -70px; }
 .p5 .hand-pop { left: 204px; top: 64px; transform: translateY(-6px); transform-origin: left top; }
 .p5 .hand-pop[data-open="true"] { transform: none; }
+/* ---------- กระเป๋า (ข้างเหรียญ · ผู้ใช้ 2026-12-07 ย้ายจากคอลัมน์คำสั่ง — ปุ่มสั้น ไม่ยาวรก) ---------- */
+.p5 .p5-bag { position: absolute; left: 112px; bottom: 14px; z-index: 3; height: 38px; padding: 0 12px 0 8px; display: flex; align-items: center; gap: 6px;
+  background: #fff; color: var(--ink); box-shadow: 4px 4px 0 var(--sky), inset 0 0 0 2.5px var(--ink); transform: rotate(-4deg) skewX(-12deg);
+  transition: transform .15s cubic-bezier(.2,1.3,.4,1), box-shadow .15s; }
+.p5 .p5-bag > * { transform: skewX(12deg); }
+.p5 .p5-bag:hover { transform: rotate(-4deg) skewX(-12deg) translateY(-3px); box-shadow: 6px 6px 0 var(--sky), inset 0 0 0 2.5px var(--ink); }
+.p5 .p5-bag:active { transform: rotate(-4deg) skewX(-12deg) translateY(1px); box-shadow: 2px 2px 0 var(--sky), inset 0 0 0 2.5px var(--ink); }
+.p5 .p5-bag:focus-visible { outline: 3px solid var(--sky); outline-offset: 3px; }
+.p5-bag-ico { width: 28px; height: 28px; display: grid; animation: p5BagPop .3s cubic-bezier(.2,1.4,.4,1); }
+.p5-bag-ico svg { width: 100%; height: 100%; overflow: visible; }
+.p5-bag-ico .bb-body { fill: #c98a4a; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.p5-bag-ico .bb-strap { fill: none; stroke: var(--ink); stroke-width: 3.5; stroke-linecap: round; }
+.p5-bag-ico .bb-seam { stroke: #8a5a2a; stroke-width: 2.5; }
+.p5-bag-ico .bb-flap path { fill: #e0a868; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.p5-bag-ico .bb-clasp { fill: #ffd65a; stroke: var(--ink); stroke-width: 2; }
+.p5-bag-ico .bb-flap { transform-origin: 32px 22px; transition: transform .2s; }
+.p5 .p5-bag:hover .bb-flap { transform: rotate(-14deg) translateY(-2px); }
+@keyframes p5BagPop { 0% { transform: skewX(12deg) scale(.6); } 60% { transform: skewX(12deg) scale(1.15); } }
+.p5-bag b { font: italic 700 20px/1 "Chakra Petch", Kanit, sans-serif; font-variant-numeric: tabular-nums; }
+.p5-bag b small { font-size: 13px; color: var(--skyd); margin-left: 1px; }
+.p5 .p5-bag[data-full="true"] b { color: #e0435a; }
+.p5 .p5-bag[data-hot="true"] { animation: p5BagHot 1.1s ease-in-out infinite; }
+@keyframes p5BagHot { 50% { box-shadow: 4px 4px 0 var(--vio), inset 0 0 0 2.5px var(--ink), 0 0 0 4px rgba(180,140,255,.45); } }
+.p5 .p5-bag .hk { position: absolute; right: -8px; top: -10px; transform: skewX(12deg); }
+:root[data-ui="dark"] .p5 .p5-bag { background: #10213f; color: #fff; box-shadow: 4px 4px 0 var(--sky), inset 0 0 0 2.5px #fff; }
+:root[data-ui="dark"] .p5 .p5-bag:hover { box-shadow: 6px 6px 0 var(--sky), inset 0 0 0 2.5px #fff; }
+:root[data-ui="dark"] .p5-bag b small { color: var(--sky); }

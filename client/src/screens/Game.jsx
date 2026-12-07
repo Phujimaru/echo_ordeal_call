@@ -229,6 +229,12 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
   const drawHot = !!drawBag && (hand?.inventory || []).some((it) => DRAW_ITEM_TYPES.includes(it.type)
     && (it.type === "fortune" ? !drawBag.fortuneFull : it.type === "cardColor" ? drawBag.hasNumber : drawBag.cardCount > 0));
   useEffect(() => { if (colorPick && !pickLive) setColorPick(null); }, [colorPick, pickLive]);
+  // ปุ่มกระเป๋า (แผงตัวเราแบบใหม่ = ข้างเหรียญ · แผงเดิม = คอลัมน์คำสั่ง) — ผู้ใช้ 2026-12-07 ย้ายไปแผงตัวเรา
+  const bagBtn = me ? {
+    onClick: () => { clickSound(); setBagOpen(true); },
+    items: me.inventory || [], slots: me.bagSlots || state.bagSlots || 5,
+    hot: drawHot || (!canto && (me.inventory || []).some((it) => it.type === "battery" && (it.charge || 0) > 0) && (me.skillPoints || 0) < (me.maxSkill || 0)),
+  } : null;
   useEffect(() => {
     if (!colorPick) return undefined;
     const on = (e) => { if (e.key === "Escape") setColorPick(null); };
@@ -1049,6 +1055,7 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
               statuses={meStatuses}
               rawStatuses={me.statuses || {}}
               onStatus={() => { clickSound(); setStatusViewId(me.id); }}
+              bag={bagBtn}
             />
           ) : (
             <HudPanel
@@ -1134,15 +1141,11 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
                   },
                 };
               })]}
-              bag={{
-                onClick: () => { clickSound(); setBagOpen(true); },
-                items: me?.inventory || [], slots: me?.bagSlots || state.bagSlots || 5,
-                hot: drawHot || (!canto && (me?.inventory || []).some((it) => it.type === "battery" && (it.charge || 0) > 0) && (me?.skillPoints || 0) < (me?.maxSkill || 0)),
-              }}
+              bag={NEW_HUD ? null : bagBtn}
               undo={{ disabled: !(state.action && state.action.moved && !state.action.locked), onClick: () => { clickSound(); socket.emit("undoMove"); } }}
               end={{ disabled: false, onClick: () => { clickSound(); setPickReq(null); socket.emit("endAction"); } }}
             />
-          ) : hudMode === "watch" || (hudMode === "turn" && state.holdIt) ? <BagButton solo items={me?.inventory || []} slots={me?.bagSlots || state.bagSlots || 5} onClick={() => { clickSound(); setBagOpen(true); }} /> : <span />}
+          ) : !NEW_HUD && (hudMode === "watch" || (hudMode === "turn" && state.holdIt)) ? <BagButton solo items={me?.inventory || []} slots={me?.bagSlots || state.bagSlots || 5} onClick={() => { clickSound(); setBagOpen(true); }} /> : <span />}
         />
       )}
 

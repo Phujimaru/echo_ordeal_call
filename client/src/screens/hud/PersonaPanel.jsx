@@ -2,12 +2,13 @@
 //  กราฟิกจัดจ้าน รูปทรงตัดเฉียงซ้อนชั้นด้วยสีทึบ (ไม่มีแสงเรือง/โปร่งใส) · สี ECHO: น้ำเงินหมึก · ขาว · ฟ้าไฟฟ้า · ม่วงแต้มสกิล
 //  องค์ประกอบจากโครงของผู้ใช้: รูปตัวละคร · มือการ์ดโผล่หลังรูป · เกราะ · พลังชีวิต · แต้มสกิล · สถานะ · สถานะเฉพาะตัว · เหรียญ · ชื่อ
 import { CoinIcon, splitEntries, thLabel, toneOf } from "./SelfHud";
+import { SATCHEL } from "./HudPhases";
 import "./personaPanel.css";
 
 const CARD_FILL = { red: "#e8344a", blue: "#2f8cf0", yellow: "#ffc531", green: "#22c07a" };
 const CARD_INK = { red: "#fff", blue: "#fff", yellow: "#10213f", green: "#fff" };
 
-export default function PersonaPanel({ portrait, name, onName, hp = 0, maxHp = 0, tempHp = 0, armor = 0, maxArmor = 0, sp = 0, spMax = 0, gold = 0, cards = [], handOpen = false, onCards, handPop = null, cardSlot = null, statuses = [], rawStatuses, onStatus }) {
+export default function PersonaPanel({ portrait, name, onName, hp = 0, maxHp = 0, tempHp = 0, armor = 0, maxArmor = 0, sp = 0, spMax = 0, gold = 0, cards = [], handOpen = false, onCards, handPop = null, cardSlot = null, statuses = [], rawStatuses, onStatus, bag = null }) {
   const { res, list } = splitEntries(statuses, rawStatuses);
   const n = cards.length;
   const total = cards.reduce((s, c) => s + (c.special ? 0 : Number(c.value) || 0), 0);
@@ -51,6 +52,20 @@ export default function PersonaPanel({ portrait, name, onName, hp = 0, maxHp = 0
 
       {/* เหรียญ (มุมซ้ายล่างของแผ่นพื้น ใต้รูป) */}
       <em className="p5-gold" title={`เหรียญ ${gold}`}><CoinIcon size={20} /><b>{gold}</b></em>
+
+      {/* กระเป๋า (ข้างเหรียญ · ย้ายจากคอลัมน์คำสั่งขวาล่าง ผู้ใช้ 2026-12-07 "ไม่ต้องยาว มันใหญ่และรก") — ปุ่มลัด B */}
+      {bag && (() => {
+        const bn = (bag.items || []).filter((it) => it.type !== "kebread").length;
+        const bs = bag.slots || 5;
+        return (
+          <button type="button" className="p5-bag" data-sfx="open" data-hotkey="B" aria-keyshortcuts="B" aria-label={`กระเป๋า ${bn}/${bs}`} title="กระเป๋า"
+            data-hot={bag.hot ? "true" : "false"} data-full={bn >= bs ? "true" : "false"} onClick={bag.onClick}>
+            <kbd className="hk" aria-hidden="true">B</kbd>
+            <span key={bn} className="p5-bag-ico">{SATCHEL}</span>
+            <b>{bn}<small>/{bs}</small></b>
+          </button>
+        );
+      })()}
 
       {/* สถานะ (ฟองตัดเฉียงซ้ายบนของรูป) */}
       <button type="button" className="p5-status" onClick={onStatus} aria-label={`สถานะ ${list.length}`}>
