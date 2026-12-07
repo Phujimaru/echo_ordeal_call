@@ -1,17 +1,18 @@
-/* ป้าย Overload Force (OverloadBadge.jsx) — แถบเฉียงม่วงเรือง · สายฟ้าในหกเหลี่ยม */
-.ovf { position: fixed; top: 98px; left: 12px; z-index: 22; display: flex; align-items: center; gap: 0; pointer-events: none;
-  font-family: Kanit, "Chakra Petch", sans-serif; animation: ovfIn .35s cubic-bezier(.2,1.3,.4,1) both; }
-@keyframes ovfIn { from { opacity: 0; transform: translateX(-16px); } }
-.ovf-bolt { position: relative; z-index: 1; width: 44px; height: 50px; display: grid; place-items: center; isolation: isolate; filter: drop-shadow(0 0 10px rgba(180,140,255,.8)); }
-.ovf-bolt::before, .ovf-bolt::after { content: ""; position: absolute; clip-path: polygon(50% 0, 100% 24%, 100% 76%, 50% 100%, 0 76%, 0 24%); z-index: -1; }
-.ovf-bolt::before { inset: 0; background: #fff; }
-.ovf-bolt::after { inset: 3px; background: linear-gradient(160deg, #7a52ff, #2a145e); }
-.ovf-bolt svg { width: 24px; height: 24px; fill: #ffe066; animation: ovfZap 1.2s ease-in-out infinite; }
-@keyframes ovfZap { 50% { fill: #fff; filter: drop-shadow(0 0 6px #ffe066); } }
-.ovf-strip { margin-left: -10px; display: grid; gap: 1px; padding: 5px 26px 6px 20px; color: #fff;
-  background: linear-gradient(100deg, #2a145e 0%, #5b34d6 70%, rgba(91,52,214,.0) 100%);
-  clip-path: polygon(10px 0, 100% 0, calc(100% - 12px) 100%, 0 100%); }
-.ovf-title { font: italic 800 15px/1 "Chakra Petch", sans-serif; letter-spacing: 1.5px; color: #ffe066; text-shadow: 0 0 10px rgba(255,224,102,.6); }
-.ovf-sub { font: 500 12px/1.25 Kanit, sans-serif; white-space: nowrap; }
-.ovf-sub em { font-style: normal; font-weight: 800; color: #ffe066; }
-@media (prefers-reduced-motion: reduce) { .ovf, .ovf-bolt svg { animation: none; } }
+/* ป้าย Overload Force (OverloadBadge.jsx) — ตำแหน่งเดียวกับป้าย HUNT OR BE HUNT (กลางบน ใต้ป้ายตาเดิน — client/src/hunt/hunt.css .hn-badge)
+   ผู้ใช้ 2026-12-07 "ต้องอยู่ที่เดียวกับ hunt be hunt" · มีป้าย Hunt พร้อมกัน = ต่อแถวลงล่าง · แถบเฉียง + หกเหลี่ยมแบบเดียวกัน โทนม่วง/ทอง */
+.ovf { position: fixed; top: 110px; left: 50%; transform: translateX(-50%); z-index: 30; pointer-events: none;
+  display: flex; align-items: center; gap: 8px; padding: 5px 16px 5px 10px; white-space: nowrap; color: #fff;
+  font-family: Kanit, "Chakra Petch", sans-serif;
+  background: linear-gradient(100deg, rgba(42, 20, 94, 0.96), rgba(122, 82, 255, 0.96));
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  animation: ovfIn .45s cubic-bezier(.2, 1.4, .4, 1) both, ovfPulse 2.4s ease-in-out .5s infinite; }
+body:has(.hn-badge) .ovf { top: 146px; } /* มี Hunt อยู่ด้วย = ใต้ป้าย Hunt */
+@keyframes ovfIn { 0% { transform: translateX(-50%) scale(.6); opacity: 0; } 100% { transform: translateX(-50%) scale(1); opacity: 1; } }
+@keyframes ovfPulse { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.2); } }
+.ovf-bolt { width: 16px; height: 18px; display: grid; place-items: center; background: #ffe066;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.ovf-bolt svg { width: 11px; height: 11px; fill: #2a145e; }
+.ovf-title { font: italic 900 14px/1 "Chakra Petch", Kanit, sans-serif; letter-spacing: .05em; color: #ffe066; }
+.ovf-sub { font: 700 12px/1 Kanit, sans-serif; padding-left: 8px; border-left: 1px solid rgba(255, 255, 255, .6); }
+.ovf-sub em { font-style: normal; font-weight: 900; color: #ffe066; }
+@media (prefers-reduced-motion: reduce) { .ovf { animation: none; } }
