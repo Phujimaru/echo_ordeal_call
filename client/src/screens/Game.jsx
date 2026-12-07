@@ -1050,6 +1050,7 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
               armor={me.armor} maxArmor={me.maxArmor}
               sp={me.skillPoints} spMax={me.maxSkill}
               gold={me.gold || 0}
+              cardBonus={hand?.cardBonus || 0} // ไพ่ลับในแขนเสื้อ: แต้มการ์ด +3 (server view cardBonus)
               cards={dockEl ? hand.cards || [] : []} // พัดการ์ดบนแผง = ที่อยู่ของมือ · กดพัด = กางเมนูมือการ์ด (HandDock) เหนือแผง (ผู้ใช้ 2026-12-03)
               handOpen={handOpen || pickLive}
               onCards={dockEl ? () => { clickSound(); setHandOpen((v) => !v); } : undefined}
@@ -1166,7 +1167,7 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
         return waiting.length ? <ParryWait ask={pa} targets={waiting} /> : null;
       })()}
       {state.cardAsk && hand && state.cardAsk.id === hand.id && (
-        <TakeCardAsk key={state.cardAsk.until} until={state.cardAsk.until} speed={hand.speed} cards={hand.cards || []}
+        <TakeCardAsk key={state.cardAsk.until} until={state.cardAsk.until} speed={hand.speed} cardBonus={hand.cardBonus || 0} cards={hand.cards || []}
           onAnswer={(take) => { clickSound(); socket.emit("answerTakeCard", { take }); }}
           onAuto={() => { clickSound(); socket.emit("setAutoTakeCard", { on: true }); }} />
       )}

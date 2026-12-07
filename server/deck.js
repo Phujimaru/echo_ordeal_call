@@ -5,6 +5,7 @@
 //  กองกลาง 43 ใบ + กองทิ้ง ใช้ร่วมกันทั้งแมตช์ (กองกลางหมด = สับกองทิ้งกลับ) · K/Q/Joker ทำงานแล้วสอดกลับกองกลาง
 // export ก่อน require: ไฟล์ใน server/ require วนกันเอง — function declaration ถูก hoist จึงพร้อมใช้ตั้งแต่บรรทัดแรก
 Object.assign(module.exports, {
+  cardPointsOf,
   canonicalDeckCards, cardKey, buildCentralDeck, resetMatchDeck, drawFromCentralDeck, drawCardFor, drawInitialCard,
   drawToScore, calculateScore, checkBlueTrigger, onCardDrawn, applyLockColorTriggers,
   fortuneTargetList, scoreCap, scoreOf, bustedOf, speedOf,
@@ -120,12 +121,21 @@ function scoreCap() { return CAP; }
 function scoreOf(p) { return calculateScore(p && p.cards); }
 // มือที่ค้างเกิน 21 ไม่มีแล้ว (แตกทันที) — เหลือไว้ให้โค้ด/ตัวละครเดิมเรียกได้
 function bustedOf(p) { return scoreOf(p) > CAP; }
-// ความเร็วที่ใช้จัดลำดับ: Joker = 21 เฉพาะเทิร์นที่จองไว้
+// แต้มการ์ด (ที่โชว์บนกระดาน): การ์ดจริง (Joker = 21 เฉพาะเทิร์นที่จอง) + ไพ่ลับในแขนเสื้อ +3 เกิน 21 ได้ถึง CARD_BONUS_CAP
+//  ไพ่แตก/โบนัส 21/รับการ์ดได้ไหม ยังนับเฉพาะการ์ดจริง (scoreOf) — ผู้ใช้ 2026-12-07
+const CARD_BONUS_CAP = 24;
+function cardPointsOf(p) {
+  if (!p) return 0;
+  const base = p.jokerRound === match.roundNumber ? CAP : scoreOf(p);
+  const bonus = require("./charms").cardBonus(p);
+  return bonus > 0 ? Math.min(CARD_BONUS_CAP, base + bonus) : base;
+}
+// ความเร็วที่ใช้จัดลำดับ = แต้มการ์ด + ยาเร่ง
 function speedOf(p) {
   if (!p) return 0;
-  // + ยาเร่ง (ร้านยา: เทิร์นถัดจากที่ดื่ม +HASTE_SPEED) + เครื่องรางสายฟ้า (server/charms.js)
+  // + ยาเร่ง (ร้านยา: เทิร์นถัดจากที่ดื่ม +HASTE_SPEED)สายฟ้า (server/charms.js)
   const haste = p.hasteRound === match.roundNumber ? HASTE_SPEED : 0;
-  return (p.jokerRound === match.roundNumber ? CAP : scoreOf(p)) + haste + require("./charms").speedBonus(p);
+  return cardPointsOf(p) + haste;
 }
 
 // ============================================================

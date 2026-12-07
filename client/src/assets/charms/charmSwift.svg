@@ -6,7 +6,11 @@
 <g fill="url(#bd)" stroke="url(#gd)" stroke-width="6" stroke-linejoin="round"><polygon points="64,30 100,51 100,93 64,114 28,93 28,51"/></g>
 <g fill="none" stroke="#fff6d0" stroke-width="1.5" opacity=".6" transform="translate(64 72) scale(.86) translate(-64 -72)"><polygon points="64,30 100,51 100,93 64,114 28,93 28,51"/></g>
 <g>
-    <polygon points="70,42 46,78 62,78 56,104 84,64 67,64" fill="#ffd84a" stroke="#fff3b0" stroke-width="2" stroke-linejoin="round"/>
-    <path d="M38 60 L30 60 M40 70 L28 70 M38 80 L32 80" stroke="#fff8e6" stroke-width="2.5" stroke-linecap="round" opacity=".7"/></g>
+    <!-- ไพ่ลับในแขนเสื้อ (2026-12-07): ไพ่ใบหลังคว่ำเฉียง + ไพ่หน้า "+3" ทองโผล่ออกมา -->
+    <rect x="41" y="50" width="30" height="42" rx="4" fill="#2a3c8f" stroke="#fff3b0" stroke-width="2" transform="rotate(-16 56 71)"/>
+    <path d="M47 60 l14 -4 M48 66 l14 -4 M49 72 l14 -4 M50 78 l14 -4" stroke="#7f95ff" stroke-width="1.6" opacity=".7" transform="rotate(-16 56 71)"/>
+    <rect x="55" y="46" width="32" height="46" rx="4" fill="#fff8e6" stroke="#e8b34a" stroke-width="2.5" transform="rotate(10 71 69)"/>
+    <text x="71" y="77" text-anchor="middle" font-family="Chakra Petch, Kanit, sans-serif" font-weight="800" font-style="italic" font-size="21" fill="#c0392b" transform="rotate(10 71 69)">+3</text>
+    <path d="M62 52 l3 -3 M80 55 l3 -2" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/></g>
 <ellipse cx="50" cy="48" rx="16" ry="8" fill="url(#gl)" transform="rotate(-25 50 48)"/>
 </svg>

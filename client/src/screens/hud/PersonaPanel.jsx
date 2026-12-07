@@ -3,13 +3,14 @@
 //  องค์ประกอบจากโครงของผู้ใช้: รูปตัวละคร · มือการ์ดโผล่หลังรูป · เกราะ · พลังชีวิต · แต้มสกิล · สถานะ · สถานะเฉพาะตัว · เหรียญ · ชื่อ
 import { CoinIcon, splitEntries, thLabel, toneOf } from "./SelfHud";
 import { SATCHEL } from "./HudPhases";
+import CardBonusTag, { withCardBonus } from "../../components/CardBonusTag";
 import { shopInfoOf } from "../../data/shop";
 import "./personaPanel.css";
 
 const CARD_FILL = { red: "#e8344a", blue: "#2f8cf0", yellow: "#ffc531", green: "#22c07a" };
 const CARD_INK = { red: "#fff", blue: "#fff", yellow: "#10213f", green: "#fff" };
 
-export default function PersonaPanel({ portrait, name, onName, hp = 0, maxHp = 0, tempHp = 0, armor = 0, maxArmor = 0, sp = 0, spMax = 0, gold = 0, cards = [], handOpen = false, onCards, handPop = null, cardSlot = null, statuses = [], rawStatuses, onStatus, bag = null, deck = null }) {
+export default function PersonaPanel({ portrait, name, onName, hp = 0, maxHp = 0, tempHp = 0, armor = 0, maxArmor = 0, sp = 0, spMax = 0, gold = 0, cards = [], handOpen = false, onCards, handPop = null, cardSlot = null, statuses = [], rawStatuses, onStatus, bag = null, deck = null, cardBonus = 0 }) {
   const { res, list } = splitEntries(statuses, rawStatuses);
   const n = cards.length;
   const total = cards.reduce((s, c) => s + (c.special ? 0 : Number(c.value) || 0), 0);
@@ -45,7 +46,9 @@ export default function PersonaPanel({ portrait, name, onName, hp = 0, maxHp = 0
       {cardSlot && onCards && (
         <button type="button" className="p5-total p5-total-pin" data-empty={n === 0 ? "true" : "false"} data-open={handOpen ? "true" : "false"} aria-label={`การ์ด ${n} ใบ รวม ${total}`} aria-expanded={handOpen} onClick={onCards}>
           <span className="p5-tp-cards" aria-hidden="true"><i /><i /></span>
-          <b>{total}</b>
+          {/* ไพ่ลับในแขนเสื้อ: แต้ม +3 (เพดาน 24) ตัวเลขสีเหลือง + ป้าย +3 ภาพเครื่องราง (ผู้ใช้ 2026-12-07) */}
+          <b data-bonus={cardBonus > 0 ? "true" : undefined}>{withCardBonus(total, cardBonus)}</b>
+          {cardBonus > 0 && <span className="p5-tp-bonus"><CardBonusTag bonus={cardBonus} /></span>}
         </button>
       )}
       {/* เมนูมือการ์ด (HandDock) — กางเมื่อกดพัด · ซ่อนไว้แต่ยังอยู่ในหน้า (การ์ดบินเข้ามือได้) */}

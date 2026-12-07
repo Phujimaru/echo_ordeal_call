@@ -332,6 +332,7 @@ function buildStateInner(viewerId) {
         cards: blackout ? null : (mine ? p.cards : null),
         // ระบบการ์ดใหม่ (server/deck.js): ความเร็ว = แต้มรวม (Joker = 21 เทิร์นที่จอง) · ไพ่แตกรอสตัน · ปุ่มสลับรับการ์ด · ชุดสี
         speed: blackout ? null : cardDeck.speedOf(p),
+        cardBonus: blackout ? undefined : (require("./charms").cardBonus(p) || undefined), // ไพ่ลับในแขนเสื้อ: แต้มการ์ด +3 (client ตัวเลขสีเหลือง + ป้าย +3)
         bustNext: !!p.bustPending,
         jokerNext: p.jokerRound != null && p.jokerRound > match.roundNumber,
         cardSets: p.cardSets ? { red: p.cardSets.red | 0, yellow: p.cardSets.yellow | 0, b21: p.cardSets.b21 | 0 } : null,

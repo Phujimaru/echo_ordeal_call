@@ -23,6 +23,7 @@ import { socket } from "../socket";
 import { clickSound, playSfx } from "../audio";
 import { requestAttention } from "../attention";
 import { ForecastScreen, OrderCall, TurnCall } from "./BoardScenes";
+import CardBonusTag from "../components/CardBonusTag";
 import { beginNotice, endNotice } from "../ui/noticeBus";
 import { faceStyle } from "./charFace";
 import { preloadIceArt } from "./iceFx";
@@ -1251,7 +1252,9 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
             // ระบบการ์ดใหม่: ความเร็ว (มือของเจ้าของฝ่าย — ระบบคู่) · สตัน = 💫
             const own = byId[sideOf(actor)] || actor;
             const stun = (actor.statuses && actor.statuses.stun > 0) || !!own.bustNext;
-            return <span className="bs-actor-pts" data-bust={stun ? "true" : "false"}>{stun ? "💫" : own.speed ?? own.score ?? "?"}</span>;
+            // ไพ่ลับในแขนเสื้อ (ผู้ใช้ 2026-12-07): แต้มสีเหลือง + ป้าย +3 ภาพเครื่องราง
+            const bonus = !stun && own.cardBonus > 0 ? own.cardBonus : 0;
+            return <span className="bs-actor-pts" data-bust={stun ? "true" : "false"} data-bonus={bonus ? "true" : undefined}>{stun ? "💫" : own.speed ?? own.score ?? "?"}{bonus ? <CardBonusTag bonus={bonus} size="sm" /> : null}</span>;
           })()}
         </div>
       )}

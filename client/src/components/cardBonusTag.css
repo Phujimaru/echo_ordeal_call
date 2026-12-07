@@ -1,0 +1,13 @@
+/* ป้าย +3 ของไพ่ลับในแขนเสื้อ (CardBonusTag.jsx) — แถบเฉียงหมึกเล็ก ภาพเครื่องราง + ตัวเลขเหลือง */
+.cbt { display: inline-flex; align-items: center; gap: 2px; padding: 1px 6px 1px 2px; background: #10213f; color: #ffd23f; transform: skewX(-10deg);
+  box-shadow: 2px 2px 0 rgba(16,33,63,.35); white-space: nowrap; vertical-align: middle; }
+.cbt > * { transform: skewX(10deg); }
+.cbt img { width: 20px; height: 20px; object-fit: contain; }
+.cbt b { font: italic 800 13px/1 "Chakra Petch", sans-serif; }
+.cbt-lg img { width: 28px; height: 28px; }
+.cbt-lg b { font-size: 17px; }
+.cbt-sm img { width: 16px; height: 16px; }
+.cbt-sm b { font-size: 11px; }
+/* ป้ายคนที่กำลังเดิน (BoardStage .bs-actor-pts) */
+.bs-actor-pts[data-bonus="true"] { color: #ffd23f !important; }
+.bs-actor-pts .cbt { margin-left: 4px; }

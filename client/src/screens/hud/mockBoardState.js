@@ -329,6 +329,7 @@ function playerPublic(r, o) {
     result: null,
     cardCount: r.cards.length,
     cards: mine ? myCards : null,
+    cardBonus: mine && typeof location !== "undefined" && new URLSearchParams(location.search).get("bonus") ? 3 : undefined, // ?bonus=1 = ไพ่ลับในแขนเสื้อ (+3)
     score: show ? r.score : null,
     // ระบบการ์ดใหม่ (view.js): ความเร็ว · ไพ่แตกรอสตัน · Joker · ชุดสี · ปุ่มรับการ์ด (ของเราเท่านั้น)
     speed: r.score,

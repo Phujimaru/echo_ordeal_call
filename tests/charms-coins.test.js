@@ -90,13 +90,18 @@ test('ร้านยา: ยาเปลี่ยนสีการ์ดเล
   assert.equal(deck.speedOf(p), base);
 });
 
-test('เครื่องราง: นักเดินทาง เดิน +1 · ขนนก หลบ +10% · สายฟ้า ความเร็ว +3', () => {
+test('เครื่องราง: รอยเท้าพเนจร เดิน +1 · ขนนกวายุ หลบ +10% · ไพ่ลับในแขนเสื้อ แต้มการ์ด +3 (เกิน 21 ได้ถึง 24 · ไพ่แตกนับการ์ดจริง)', () => {
   const p = mk({ x: 3, y: 3 });
   const mov = action.movOf(p), speed = deck.speedOf(p);
   Charms.equip(p, 'charmTravel');
   Charms.equip(p, 'charmSwift');
   assert.equal(action.movOf(p), mov + 1);
   assert.equal(deck.speedOf(p), speed + 3);
+  p.cards = [{ value: 10, color: 'red' }, { value: 10, color: 'blue' }];
+  assert.equal(deck.cardPointsOf(p), 23, '20 + 3');
+  p.cards = [{ value: 10, color: 'red' }, { value: 10, color: 'blue' }, { value: 1, color: 'green' }];
+  assert.equal(deck.cardPointsOf(p), 24, '21 + 3 = 24 เพดาน');
+  assert.equal(deck.bustedOf(p), false, 'การ์ดจริง 21 ไม่แตก');
   p.charms = [];
   Charms.equip(p, 'charmFeather');
   assert.equal(Charms.evadeBonus(p), 10);

@@ -46,3 +46,6 @@
 :root[data-ui="dark"] .uc-bar { background: #0e1f3d; }
 :root[data-ui="dark"] .uc-st b { background: #12264a; color: #a9d0f5; }
 :root[data-ui="dark"] :is(.uc-sts, .uc-charms) { border-top-color: rgba(143,208,240,.14); }
+/* ไพ่ลับในแขนเสื้อ: แต้มการ์ดสีเหลือง (ผู้ใช้ 2026-12-07) */
+.uc-chips > span[data-bonus="true"] { color: #c98a00; }
+:root[data-ui="dark"] .uc-chips > span[data-bonus="true"] { color: #ffd23f; }

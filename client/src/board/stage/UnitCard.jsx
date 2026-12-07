@@ -3,6 +3,7 @@
 //  คนที่มองไม่เห็น (server ส่ง hp: null — view.unseenPub) = ไม่ขึ้นการ์ด
 import { statusEntries } from "../../screens/game/statusData";
 import { shopInfoOf } from "../../data/shop";
+import CardBonusTag from "../../components/CardBonusTag";
 import "./unitCard.css";
 
 const RACE = { human: "มนุษย์", demon: "ปีศาจ", undead: "อันเดด", divine: "เทพ", machine: "เครื่องจักร", beast: "สัตว์อสูร", spirit: "ภูต", dragon: "มังกร" };
@@ -37,7 +38,7 @@ export default function UnitCard({ p, me, style, cardRef }) {
         <span title="แต้มสกิล"><i className="sp" />{p.skillPoints < 0 ? "?" : p.skillPoints}{p.maxSkill ? <small>/{p.maxSkill}</small> : null}</span>
         <span title="เหรียญ"><i className="gold" />{p.gold ?? 0}</span>
         {p.cardCount != null && <span title="การ์ดในมือ"><i className="card" />{p.cardCount}</span>}
-        {p.speed != null && <span title="ความเร็ว"><i className="spd" />{p.speed}</span>}
+        {p.speed != null && <span title="แต้มการ์ด" data-bonus={p.cardBonus > 0 ? "true" : undefined}><i className="spd" />{p.speed}{p.cardBonus > 0 && <CardBonusTag bonus={p.cardBonus} size="sm" />}</span>}
       </div>
       {sts.length > 0 && (
         <div className="uc-sts">

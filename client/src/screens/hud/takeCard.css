@@ -78,3 +78,7 @@
 :root[data-ui="dark"] .tk-btn.no > span { background: #fff; color: var(--ink); }
 :root[data-ui="dark"] .tk-auto { filter: drop-shadow(4px 4px 0 var(--sky)); }
 @media (prefers-reduced-motion: reduce) { .tk *, .tk { animation: none !important; } }
+
+/* ไพ่ลับในแขนเสื้อ (ผู้ใช้ 2026-12-07): แต้มสีเหลือง + ป้าย +3 ภาพเครื่องรางใต้หกเหลี่ยม */
+.tk-hex[data-bonus="true"] b { color: #ffd23f; text-shadow: 3px 3px 0 #10213f; }
+.tk-bonus { margin-top: -10px; position: relative; z-index: 1; }

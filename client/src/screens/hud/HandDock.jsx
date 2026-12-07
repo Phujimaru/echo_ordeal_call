@@ -10,7 +10,8 @@ import { createPortal } from "react-dom";
 import Card from "../../components/Card";
 import { setCardPick } from "../../cardPick";
 import "./handDock.css";
-import "./takeCard.css"; // หน้าต่างรับการ์ดตอนจบตา (ออกแบบใหม่ 2026-12-07)
+import "./takeCard.css";
+import CardBonusTag from "../../components/CardBonusTag"; // ไพ่ลับในแขนเสื้อ +3 // หน้าต่างรับการ์ดตอนจบตา (ออกแบบใหม่ 2026-12-07)
 
 const CAP = 21;
 const SET_SIZE = 3;
@@ -306,7 +307,7 @@ export function CardFxLayer({ fx, mine, who, lowQ = false }) {
 // ---------- หน้าต่างถามรับการ์ดตอนจบตา (server action.askTakeCard · state.cardAsk { id, until } · ผู้ใช้สั่ง 2026-12-03) ----------
 //  รอ 8 วิ · หมดเวลา = ไม่รับ (server ตัดสินเอง) · Enter/F = รับ · Esc/N = ไม่รับ
 //  speed = ความเร็วตอนนี้ · cards = มือตอนนี้ (ดูก่อนตัดสิน)
-export function TakeCardAsk({ until, speed = 0, cards = [], onAnswer, onAuto = null }) {
+export function TakeCardAsk({ until, speed = 0, cards = [], onAnswer, onAuto = null, cardBonus = 0 }) {
   const [left, setLeft] = useState(() => Math.max(0, Math.ceil((until - Date.now()) / 1000)));
   const [sent, setSent] = useState(false);
   useEffect(() => {
@@ -330,7 +331,8 @@ export function TakeCardAsk({ until, speed = 0, cards = [], onAnswer, onAuto = n
   return (
     <div className="tk" role="dialog" aria-label="รับการ์ด" data-sent={sent ? "true" : "false"} data-urgent={left <= 3 ? "true" : "false"}>
       <div className="tk-speed" aria-label={`แต้มการ์ด ${v}`}>
-        <span className="tk-hex"><b>{v}</b></span>
+        <span className="tk-hex" data-bonus={cardBonus > 0 ? "true" : undefined}><b>{v}</b></span>
+        {cardBonus > 0 && <span className="tk-bonus"><CardBonusTag bonus={cardBonus} size="lg" /></span>}
       </div>
       <div className="tk-deck" aria-hidden="true">
         <i className="tk-back b2" /><i className="tk-back b1" />

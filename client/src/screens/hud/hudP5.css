@@ -326,3 +326,7 @@
 /* ป้ายไพ่แตก (ถ้ามี) อยู่ใต้โค้ง ไม่ต้องย้าย */
 /* โหมดมืด: ขอบขาวเหมือนเดิม เงาฟ้า */
 :root[data-hud="p5"][data-ui="dark"] .p5 .hand-pop .hd-strip > :not(.hd-strip-div) { --sh: var(--p5-sky, #3ec5ff); }
+
+/* ไพ่ลับในแขนเสื้อ (server/charms.js cardBonus · ผู้ใช้ 2026-12-07): แต้มการ์ดบนป้ายผลรวมเป็นสีเหลือง + ป้าย +3 ภาพเครื่องรางใต้ป้าย */
+:root[data-hud="p5"] .p5 .p5-total-pin b[data-bonus="true"] { color: #ffd23f; text-shadow: 2px 2px 0 #10213f; }
+:root[data-hud="p5"] .p5 .p5-total-pin .p5-tp-bonus { position: absolute; right: -8px; bottom: -16px; transform: skewX(12deg) rotate(4deg); }

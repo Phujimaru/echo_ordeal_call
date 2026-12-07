@@ -102,7 +102,7 @@ export function OrderCall({ k, round, seat, order, byId, myId, lowQ }) {
             <div className="toc-plate">
               <div className="toc-name">{id === myId ? "คุณ" : p.name}</div>
               <div className="toc-ch">{p.character?.name || ""}</div>
-              <div className="toc-pts"><span className="toc-pv"><RevealScore p={p} si={si} run={stage >= 1} /></span><small>ความเร็ว</small></div>
+              <div className="toc-pts"><span className="toc-pv"><RevealScore p={p} si={si} run={stage >= 1} /></span><small>แต้ม</small></div>
             </div>
           </div>
         );
@@ -172,7 +172,7 @@ export function TurnCall({ k, p, hand, rank, isMe, onDone }) {
               </span>
             )}
             {cards && cards.length > 0 && <span className="tc-eq">=</span>}
-            <span className="tc-pts"><b>{stun ? "💫" : speed}</b><small>ความเร็ว</small></span>
+            <span className="tc-pts"><b>{stun ? "💫" : speed}</b><small>แต้ม</small></span>
           </div>
         )}
       </div>
