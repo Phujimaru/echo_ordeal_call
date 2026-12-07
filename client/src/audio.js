@@ -443,6 +443,10 @@ const FILES = {
   scene_night: "/effect_sound/scene/night.mp3", // ฉากเปลี่ยนเป็นกลางคืน (CycleShift) — Magic astral sweep effect
   scene_order: "/effect_sound/scene/order.mp3", // ฉากบอกลำดับเดินต้นเทิร์น (OrderCall) — Movie trailer whoosh hit
   scene_shop: "/effect_sound/scene/shop.mp3",   // ฉากร้านค้าปรากฏ (ShopHerald) — Christmas magic bell hit
+  // HUNT OR BE HUNT (server/hunt.js · ผู้ใช้ 2026-12-07): เสียงฉากแจ้งเตือน = Mixkit ฟรี (ผู้ใช้อนุญาตโหลด) Cinematic trailer riser 790 + Cinematic whoosh fast transition 1492 + Movie trailer epic impact 2908 มิกซ์ตามจังหวะฉาก (กระแทกที่ 1.3 วิ) -13 LUFS · ต้นฉบับ C:\Echo-media-backup\effect_sound\scene_hunt_mixkit_*.wav
+  scene_hunt: "/effect_sound/scene/hunt.mp3",
+  // เพลงช่วง Hunt (ไฟล์จากผู้ใช้ — FFXV OST "Hunt or Be Hunted") เล่นหลังฉากจบ · ไม่มีเพลงไหนทับ (audioPolicy)
+  hunt_music: "/hunt/hunt_or_be_hunted.mp3",
   parry_success: "/effect_sound/parry_success.mp3", // ปัดป้องสำเร็จ (ระบบ parry ด้วยแต้มการ์ด · ไฟล์จากผู้ใช้ 2026-12-07 "ให้ดังหน่อย เป็นสัญญาณเตือน") — compressor+limiter → -9 LUFS (ต้นฉบับ C:Echo-media-backupeffect_soundparry_success_original.mp3) + เด่นคนเดียวใน FOCUS_SFX
   notificate: "/effect_sound/notificate.mp3", // ฉากตาเดินของคนอื่น (ระบบกระดาน)
   notificate_mine: "/effect_sound/notificate_mine.mp3", // ฉากตาเดินของเรา (ระบบกระดาน)
@@ -496,6 +500,7 @@ const LOUDNESS_GAIN = {
   "/theme_song/main_home_4.0.mp3": 0.69,
   "/theme_song/main5.0.mp3": 0.59, // Marble Phantasm Moon Castle (ผู้ใช้เปลี่ยน 2026-12-06) -9.4 LUFS → -14
   "/theme_song/lobby5.0.mp3": 1, // Board Games (ผู้ใช้เปลี่ยน 2026-11-14) ต้นฉบับ -17.2 → ดันที่ไฟล์ loudnorm -14 LUFS
+  "/hunt/hunt_or_be_hunted.mp3": 0.6, // HUNT OR BE HUNT -9.6 LUFS (ebur128 90 วิแรก) → -14
   "/characters/echo/echo_queen_theme.mp3": 0.65, // -10.2 LUFS (ffmpeg ebur128 ช่วง 20 วิแรก)
   // Fodlan (ffmpeg ebur128 ทั้งไฟล์) — ผู้ใช้ขอให้ดังกว่าเพลงอื่น (2026-10-27): เป้า -11.3 LUFS (เพลงอื่น -14)
   //  เพลงปกติ 5 เพลงดันที่ตัวไฟล์ + limiter แล้ว (-11.3) · เพลงสภาพอากาศดังเกินเป้า ลดด้วยตารางนี้

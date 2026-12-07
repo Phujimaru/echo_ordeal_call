@@ -72,10 +72,12 @@ import { SummaryTiers } from "./game/SummaryTiers";
 import { TeamBadge, Portrait, LifeBar, MobileOpponent } from "./game/PlayerBits";
 import { ModalMounts, JourneyInfoModal, ShopHerald } from "./game/GameModals";
 import { QtePanel, BoardTimer, DeckPile, DeckLedgerModal, FlyingCardsLayer } from "./game/BoardBits";
+import { HuntScene, HuntBadge, HuntAura } from "../hunt/HuntScene";
+import { markHuntShown, HUNT_SCENE_MS } from "../hunt/huntBus";
 
 // ระยะเวลาของแต่ละฉากประกาศ (มิลลิวินาที) — ต้องยาวพอให้อนิเมชันใน css เล่นจบ
 //  ไม่งั้นฉากจะถูกถอดออกกลางคัน แล้วฉากถัดไปในคิวจะเด้งมาทับตอนอันเก่ายังจางไม่หมด
-const SCENE_MS = { cycle: 3500, draw: 2000, atk: 2200, shop: 3700, overload: OVERLOAD_SCENE_MS[1], overload2: OVERLOAD_SCENE_MS[2] };
+const SCENE_MS = { cycle: 3500, draw: 2000, atk: 2200, shop: 3700, overload: OVERLOAD_SCENE_MS[1], overload2: OVERLOAD_SCENE_MS[2], hunt: HUNT_SCENE_MS };
 // ระบบการ์ดใหม่: ทุกการใช้สกิลแนบใบที่เลือกทิ้งไว้ (cardPick.js) — สกิลที่ไม่ทำความเสียหาย server ไม่สนค่านี้
 const emitSkill = (payload) => socket.emit("useSkill", withCard(payload)); // ผูกการ์ดที่เลือกไว้ (ทิ้งตอนสกิลทำความเสียหาย)
 
@@ -170,7 +172,8 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
     // ฉากจั่วการ์ดกับฉากโจมตีเป็นประกาศของคนละช่วงในเทิร์นเดียวกัน ประกาศใหม่มาแล้วอันเก่าหมดความหมาย
     const drops = kind === "draw" ? "atk" : kind === "atk" ? "draw" : null;
     // กลางวัน/กลางคืน = ฉากต้นเทิร์น: แซงฉากที่ยังไม่ขึ้นจอ (ร้านปรากฏ) — ลำดับ เทิร์น → กลางวัน/กลางคืน → ตาใคร (ผู้ใช้ 2026-12-07)
-    if (kind === "cycle") {
+    // HUNT OR BE HUNT = อีเวนต์สำคัญ: แซงเหมือนกัน (ไม่รอฉากร้านที่ยังไม่ขึ้นจอ)
+    if (kind === "cycle" || kind === "hunt") {
       setSceneQ((q) => {
         const at = q.length && q[0].id === showingIdRef.current ? 1 : 0;
         return [...q.slice(0, at), entry, ...q.slice(at)];
@@ -346,6 +349,28 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
     }
     if (fresh.length) pushScene("shop", { name: [...new Set(fresh)].join(" · ") }); // คิวจัดลำดับให้ต่อท้ายฉากต้นเทิร์นเอง
   }, [shopIdsSig, pushScene]);
+  // HUNT OR BE HUNT (server/hunt.js): ช่วงใหม่ (seq) = ฉากแจ้งเตือนเข้าคิว · ฉากจบ = บอก App ให้เริ่มเพลง (hunt/huntBus.js)
+  //  เปิดหน้าจอมาตอนช่วงเกิดอยู่แล้ว (เข้าใหม่/ต่อสาย) = ไม่เล่นฉาก เพลงเริ่มเลย
+  const huntSeqNow = state.hunt ? state.hunt.seq : 0;
+  const huntSeen = useRef(null);
+  const huntStateRef = useRef(state);
+  useLayoutEffect(() => { huntStateRef.current = state; });
+  useEffect(() => {
+    if (huntSeen.current === null) { huntSeen.current = huntSeqNow; if (huntSeqNow) markHuntShown(huntSeqNow); return; }
+    if (!huntSeqNow || huntSeqNow === huntSeen.current) return;
+    huntSeen.current = huntSeqNow;
+    const st = huntStateRef.current; // ชื่อ/รูปของสองคนอ่านตอนช่วงเริ่ม
+    const byId = (id) => st.players.find((x) => x.id === id) || null;
+    pushScene("hunt", { seq: huntSeqNow, a: byId(st.hunt.a), b: byId(st.hunt.b) });
+  }, [huntSeqNow, pushScene]);
+  const huntShowing = sceneOn?.kind === "hunt" ? sceneOn : null;
+  const huntQueued = sceneQ.some((x) => x.kind === "hunt"); // ฉากยังไม่เล่น/กำลังเล่น = ยังไม่โชว์ป้ายค้าง
+  const huntShowRef = useRef(null);
+  useEffect(() => {
+    const was = huntShowRef.current;
+    huntShowRef.current = huntShowing ? huntShowing.data.seq : null;
+    if (was && was !== huntShowRef.current) markHuntShown(was);
+  }, [huntShowing]);
   // ผู้เล่นที่กำลังเปิดดูสถานะ (ข้อมูลสดจาก state ทุกครั้งที่ re-render)
   const statusView = statusViewId ? state.players.find((x) => x.id === statusViewId) : null;
   // กลางวัน/กลางคืน (patch 1.7): สลับทุก 3 เทิร์น — โอเบรอนสลับร่าง/ท่าไม้ตายตามช่วงเวลา
@@ -989,6 +1014,8 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
       ) : (
         <GameBackground cycle={state.cycle} round={state.roundNumber} lowQ={lowQ} journey={arenaJourney} />
       )}
+      {/* HUNT OR BE HUNT: ออร่าขอบจอ — วิ่งอยู่หลัง UI ทั้งหมด (ผู้ใช้ 2026-12-07) จึงวางต่อจากกระดานทันที */}
+      {state.hunt && !huntQueued && <HuntAura />}
       {/* Start Up / ช่วง Clock Up: โลกสีซีด ขอบเบลอ · Start Up ในช่วง Clock Up ใช้เวลาของสมาชิก Faiz */}
       {(inuiUp || clockWorld) && <div className={`axel-world ${clockWorld && !inuiUp ? "clock" : ""}`} data-low={lowQ ? "true" : "false"} />}
       {inuiUp && <AxelClock phase={phase} value={faizClock && faizClock.id !== me?.id ? faizClock.left : undefined} />}
@@ -1203,6 +1230,8 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
       {phase === "TRANSITION" && <RoundBanner round={state.roundNumber + 1} />}
 
       {shopShowing && <ShopHerald key={scene.id} name={scene.data?.name} />}
+      {huntShowing && <HuntScene key={huntShowing.id} a={huntShowing.data.a} b={huntShowing.data.b} />}
+      {state.hunt && !huntQueued && <HuntBadge hunt={state.hunt} />}
 
       {phase === "GAMEOVER" && (
         <VictoryScreen state={state} onBackToLobby={() => socket.emit("backToLobby")} onRematch={() => socket.emit("rematch")} />
