@@ -96,6 +96,9 @@ const RANGE = { sword: [1, 1], magic: [1, 3] };
 const STYLE = { dagger: "celineDagger", dragon: "celineDragon", great: "celineGreat", fire: "celineFire", wind: "celineWind", thunder: "celineThunder" };
 
 const MOV_AREA = "mov";
+// คฑาแห่งการรังสรรค์ "ที่ไหนก็ได้บนแผนที่": ระยะต้องเกินระยะไกลสุดของทุกแผนที่ (นับแบบ Manhattan) — 14×14 = 26 · Nautilus 20×16 = 34 · Eos 32×32 = 62
+//  เดิม 26 ไปไม่ถึงมุมไกลของแผนที่ใหญ่ (แก้ 2026-12-08) · client ป้าย "ทั้งสนาม" เมื่อ ≥ 26
+const WHOLE_MAP = 99;
 const TENDER = {
   heal: { name: "คฑาแห่งการเยียวยา", short: "เยียวยา", cost: 2, area: { kind: "target", range: MOV_AREA, self: true },
     desc: `1 คนในระยะเดิน (รวมตัวเอง · ศัตรูได้): ฟื้นพลังชีวิต ${HEAL_AMT} + ล้างดีบัฟ 1 อย่าง · เซลินได้ด้วย (เลือกตัวเอง = ครั้งเดียว) · ติดคริได้ (ใช้ครบ ${HEAL_LIMIT} ครั้ง คูลดาวน์ ${HEAL_CD} เทิร์น)` },
@@ -105,7 +108,7 @@ const TENDER = {
     desc: `สลับตำแหน่งกับ 1 คนในระยะ ${SWAP_RANGE} (ตัว 2×2 ขึ้นไปไม่ได้) (คูลดาวน์ ${SWAP_CD} เทิร์น)` },
   pair: { name: "คฑาแห่งการเคลื่อนย้าย — จับคู่", short: "จับคู่", cost: 3, area: { kind: "target", range: SWAP_RANGE, count: 2 },
     desc: `เลือก 2 คนในระยะ ${SWAP_RANGE} สลับตำแหน่งกัน (ตัว 2×2 ขึ้นไปไม่ได้) (คูลดาวน์ ${SWAP_CD} เทิร์น ร่วมกับสลับตัวเอง)` },
-  bloom: { name: "คฑาแห่งการรังสรรค์", short: "รังสรรค์", cost: 1, area: { kind: "tile", range: 26, place: "bloom" },
+  bloom: { name: "คฑาแห่งการรังสรรค์", short: "รังสรรค์", cost: 1, area: { kind: "tile", range: WHOLE_MAP, place: "bloom" },
     desc: `พุ่มดอกไม้ 1 ช่องที่ไหนก็ได้บนแผนที่ อยู่ ${BLOOM_TURNS} เทิร์น` },
 };
 const TENDER_KEYS = Object.keys(TENDER);

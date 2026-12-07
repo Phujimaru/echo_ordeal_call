@@ -456,3 +456,14 @@ test('คลิปคริก่อนฉากตี: สายดาบ / ส
   assert.ok(calls.sfx.some((k) => String(k).startsWith('celine_v_strike')));
   assert.deepEqual(celine.voiceLines(P.C).strike, [], 'Voice.play ตอนตีไม่เล่นเอง');
 });
+
+test('คฑาแห่งการรังสรรค์: ระยะครอบทุกแผนที่ (Nautilus 20×16 · Eos 32×32 — เดิม 26 ไปไม่ถึงมุมไกล)', () => {
+  const r = celine.TENDER.bloom.area.range;
+  assert.ok(r >= (20 - 1) + (16 - 1), 'Nautilus 20×16');
+  assert.ok(r >= (32 - 1) + (32 - 1), 'Eos 32×32');
+  const P = setup([['C', 'celine', 0, 7], ['B', 'dummy', 12, 8]]);
+  engine.setActor('C');
+  tender('C', 'bloom', [], { tile: { x: 13, y: 13 } }); // มุมล่างขวา ห่าง 19 ช่อง ((13,0) เป็นสิ่งกีดขวางของภูมิภาค I)
+  assert.equal(special(13, 13), 'bloom', 'มุมไกลของแผนที่ 14×14');
+  assert.equal(P.C.skillPoints, 7);
+});
