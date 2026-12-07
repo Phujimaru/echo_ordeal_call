@@ -3,6 +3,7 @@ import { publishTick, getTickSeconds } from "./tickStore";
 import { socket, connectData } from "./socket";
 import { playMusic, playSfx, stopMusic, resetMusicPositions, prewarmSfx, installClickSound, installHoverSound, setAmbient } from "./audio";
 import { musicForState, createPhaseSoundTracker, isMatchPhase } from "./audioPolicy";
+import { huntShownSeq, onHuntShown } from "./hunt/huntBus";
 import Setup from "./screens/Setup";
 import CharacterSelect from "./screens/CharacterSelect";
 import Lobby from "./screens/Lobby";
@@ -301,6 +302,11 @@ export default function App() {
     : null;
   const skillMusic = stage === "connected" && state ? state.skillMusic : null;
   const skillMusicSeq = stage === "connected" && state ? state.skillMusicSeq : 0;
+  // HUNT OR BE HUNT: เพลงเริ่มหลังฉากแจ้งเตือนของช่วงนี้จบ (Game.jsx → hunt/huntBus.js)
+  const huntSeq = stage === "connected" && state?.hunt ? state.hunt.seq : 0;
+  const [huntShown, setHuntShown] = useState(() => huntShownSeq());
+  useEffect(() => onHuntShown(setHuntShown), []);
+  const huntReady = !!huntSeq && huntShown === huntSeq;
   const introOn = !!intro; // ฉากเปิดแมตช์ (รวมช่วงดิ่ง) ยังเป็นเพลงห้องรอ
   // Fodlan: ฉากเปิดแมตช์มาถึงแผนที่ทวีปแล้ว → เพลงฉากแผนที่ (ล้างเมื่อฉากเปิดแมตช์จบ)
   // Fodlan: เสียงบรรยากาศของด่าน (ป่า ฝน ชายหาด ลม …) ดังต่อเนื่องตลอดที่อยู่บนกระดาน · ออกจากแมตช์ = จางหาย
@@ -371,7 +377,7 @@ export default function App() {
     // 5.1: เข้าห้องแล้ว (ตั้งแต่หน้าเลือกลำดับ) เปลี่ยนเป็นเพลงห้องรอ lobby5 ทันที — main5 อยู่แค่ใน launcher · ฉากเปิดตัว + ซูมเข้าโลก ยังเป็น lobby5 (intro)
     {
       const track = musicForState(stage === "connected" ? state : null, {
-        lowQ, cycleSeq: cycleSeq.current, attackSeq: attackSeq.current, intro: introOn,
+        lowQ, cycleSeq: cycleSeq.current, attackSeq: attackSeq.current, intro: introOn, huntReady,
       });
       if (track.name) playMusic(track.name, track.seq);
       else stopMusic();
@@ -390,7 +396,7 @@ export default function App() {
     if (sounds.attack && !(state?.board && window.innerWidth >= 768)) {
       playSfx(state?.attack?.byAttackSound || "attack");
     }
-  }, [stage, phase, cycle, skillMusic, skillMusicSeq, lowQ, state?.cutscene?.id, state?.attack?.id, state?.roundNumber, journeyNow?.scene?.active, journeyNow?.scene?.seq, fodlanNow?.scene?.active, introOn]);
+  }, [stage, phase, cycle, skillMusic, skillMusicSeq, lowQ, state?.cutscene?.id, state?.attack?.id, state?.roundNumber, journeyNow?.scene?.active, journeyNow?.scene?.seq, fodlanNow?.scene?.active, introOn, huntReady, huntSeq]);
 
   const goCharacter = (n, pos, col) => {
     setName(n);

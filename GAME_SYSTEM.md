@@ -1477,3 +1477,16 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 - เดิมเสียงปฏิกิริยา (เช่น `elem_crystal` = ไฟล์ของไอเซ็น) ดังทันทีตอนคิดผล ก่อนคลิปก่อนฉากตี (ไจกะ shoot · เซลินคริ · ฯลฯ) และเอฟเฟกต์ไปเล่นใต้วีดีโอ
 - ฮุค `attackFxTotal(engine, p, card)` → วินาทีของฉากตีทั้งก้อน (แทนสูตร 3 วิ + ป้าย 2 วิ · ไม่ใช้เมื่อมีตีสวน)
 
+
+## 72. HUNT OR BE HUNT — ช่วงปัดป้องทั้งสนามของ Origin (`server/hunt.js` · `client/src/hunt/` · ผู้ใช้ตัดสิน 2026-12-07)
+
+- **เริ่ม**: คู่ศัตรู A กับ B ปัดกันคนละครั้ง (A ปัดการโจมตีของ B ได้ → ทีหลัง B ปัดการโจมตีของ A ได้) → ทั้งสนามเข้าช่วง Hunt · `Hunt.onParry(t, attacker, ok)` เรียกใน `parry.resolve` ก่อน `cardDeck.spendCard` · จำการปัดต่อคู่ใน `match.huntPairs` ("id1|id2" → คนที่ปัดได้ล่าสุด)
+- **ระหว่างช่วง**: ทุกคนปัดสำเร็จ = ไม่เสียการ์ด (`onParry` คืน true) · ปัดพลาด = เสียการ์ด + โดนตามเดิม · **ไม่มีการสวนกลับเพิ่ม** (ผู้ใช้: สวนกลับได้เฉพาะผลของตัวละครเอง)
+- **จบ**: 2 เทิร์นติดกันไม่มีใครปัดสำเร็จ (ไม่มีใครปัด / ปัดพลาดหมด) — `Hunt.onEndTurn()` ใน `phases/endTurn.js` · `match.hunt.lastOk` = เทิร์นล่าสุดที่มีคนปัดสำเร็จ · จบแล้วล้าง `huntPairs` (ต้องปัดกันคนละครั้งใหม่)
+- เฉพาะ Origin: `Journey.active` และ `match.world !== "eos"` · รีเซ็ตใน `lobby.startMatch` / `backToLobby`
+- state `hunt` = `{ seq, a, b, turnsLeft }` (`Hunt.publicInfo`) · `turnsLeft` = เทิร์นที่เหลือถ้าไม่มีใครปัดสำเร็จ (2 → 1)
+- **client**: `Game.jsx` เห็น `seq` ใหม่ → คิวฉาก `hunt` (แซงฉากที่ยังไม่ขึ้นจอแบบกลางวัน/กลางคืน · `HUNT_SCENE_MS` 3.6 วิ) → `hunt/HuntScene.jsx` (ไม่หยุดเกม · เสียง `scene_hunt`) → ฉากจบ `markHuntShown(seq)` (`hunt/huntBus.js`) → `App.jsx` `huntReady` → `audioPolicy` เพลง `hunt_music` **ไม่มีเพลงไหนทับ** (รวมเพลงท่าไม้ตาย · วีดีโอคัตซีนยังหยุดเพลงตามเดิม) · ระหว่างช่วง ป้ายค้าง `HuntBadge` กลางบนใต้ป้ายตาเดิน · เปิดจอมาตอนช่วงเกิดอยู่แล้ว = ไม่เล่นฉาก เพลงเริ่มเลย
+- ไฟล์: เพลง `client/public/hunt/hunt_or_be_hunted.mp3` (ผู้ใช้ส่ง · gain 0.6) · เสียงฉาก `effect_sound/scene/hunt.mp3` (Mixkit 790 + 1492 + 2908 มิกซ์ · ต้นฉบับ `C:\Echo-media-backup\effect_sound\scene_hunt_mixkit_*.wav`)
+- โทนฉาก: ขาว + ฟ้า/ม่วงโลโก้ (ผู้ใช้: ไม่เอาแดงดำเป็นหลัก) · พรีวิว `?hud=1&game=1&hunt=1` (แถบ dev มีปุ่ม HUNT / จบ HUNT)
+- เรื่องที่ Claude ตั้ง: การปัดที่จุดชนวนก็ไม่เสียการ์ด · การปัดของแต่ละคู่จำข้ามภูมิภาคจนช่วงเกิด · ฉากไม่หยุดเกม
+- เทสต์ `tests/hunt.test.js`

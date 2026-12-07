@@ -101,6 +101,8 @@ function endTurn() {
   match.endTurnHoldStart = null;
   // Fodlan: สภาพอากาศนับเวลาลง
   Fodlan.onEndTurn();
+  // HUNT OR BE HUNT: 2 เทิร์นติดกันไม่มีใครปัดสำเร็จ = จบช่วง (server/hunt.js)
+  require("../hunt").onEndTurn();
 
   for (const p of Object.values(match.players)) {
     if (p.alive && p.hp <= 0) {

@@ -182,14 +182,17 @@ function resolve() {
     const idx = (h.cards || []).indexOf(e.pick);
     if (idx < 0) continue;
     const ok = (e.pick.value || 0) > ask.value;
-    cardDeck.spendCard(t, h, idx); // เสียการ์ดทั้งปัดได้และปัดพลาด · เงาสะท้อนไพ่: ใบแรกของเทิร์นไม่หาย (สีหาย)
+    // เสียการ์ดทั้งปัดได้และปัดพลาด · เงาสะท้อนไพ่: ใบแรกของเทิร์นไม่หาย (สีหาย)
+    //  ช่วง HUNT OR BE HUNT (server/hunt.js): ปัดสำเร็จ = ไม่เสียการ์ด
+    const free = attacker ? require("./hunt").onParry(t, attacker, ok) : false;
+    if (!free) cardDeck.spendCard(t, h, idx);
     if (!ok) {
       match.lastLog.push(`💥 ${t.name} ปัดพลาด! การ์ด ${e.pick.value} ไม่สูงกว่าการ์ด ${ask.value || "-"} ของ ${attacker ? attacker.name : "?"}`);
       if (t.pos) view.emitVisible("skillFlash", { name: "ปัดพลาด!", img: null, by: t.name, color: lobby.colorOf(t) }, t);
       continue;
     }
     parried.push(t.id);
-    match.lastLog.push(`🛡️ ${t.name} ปัดป้อง! ใช้การ์ด ${e.pick.value} ปัดการ์ด ${ask.value || "-"} ของ ${attacker ? attacker.name : "?"}`);
+    match.lastLog.push(`🛡️ ${t.name} ปัดป้อง! ใช้การ์ด ${e.pick.value} ปัดการ์ด ${ask.value || "-"} ของ ${attacker ? attacker.name : "?"}${free ? " (HUNT — การ์ดไม่หาย)" : ""}`);
   }
   // ผู้ตีเก็บการ์ดเมื่อเป้าศัตรูทุกคนที่โดนปัดได้ (ผู้ใช้: "ฝั่งศัตรูจะไม่เสียการ์ด")
   const keepCard = parried.length > 0 && ask.enemyIds.every((id) => parried.includes(id));

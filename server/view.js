@@ -239,6 +239,7 @@ function buildStateInner(viewerId) {
     deckCount: (match.centralDeck || []).length, // ระบบการ์ดใหม่: ใบที่เหลือในกองกลาง · กองทิ้ง
     discardCount: (match.discardPile || []).length,
     cardAsk: match.cardAsk && match.gameState === "ATTACKING" ? { id: match.cardAsk.id, until: match.cardAsk.until } : null, // หน้าต่างถามรับการ์ดตอนจบตา (เจ้าของฝ่ายนั้นตอบ)
+    hunt: require("./hunt").publicInfo(), // HUNT OR BE HUNT (server/hunt.js) — ช่วงปัดทั้งสนาม: ฉากแจ้งเตือน + ป้ายค้าง + เพลง
     parryAsk: require("./parry").publicAsk(), // หน้าต่างปัดป้องด้วยการ์ด (server/parry.js) — ผู้ถือการ์ดของเป้าตอบ
     cardFx: match.cardFx || null, // เหตุการณ์การ์ดล่าสุด { seq, id, kind: bust | 21 | king | queen | joker | red | blue | green | yellow }
     deckLedger, // สมุดการ์ด 43 ใบ + สถานะจั่วแล้ว/ยัง (ของรอบปัจจุบัน) — กดที่กองการ์ดกลางเพื่อดู

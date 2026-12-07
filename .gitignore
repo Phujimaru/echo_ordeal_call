@@ -12,6 +12,7 @@ npm-debug.log*
 client/public/characters/
 # ไฟล์สนาม Overload Force เก็บบน R2 เช่นเดียวกับสื่อตัวละคร
 client/public/overload_force/
+client/public/hunt/
 # ไฟล์ไอเทม (ปืนหน่วย GUTS Select + คีย์/วีดีโอกระสุน) — เก็บบน R2 เหมือนกัน
 client/public/item/
 
