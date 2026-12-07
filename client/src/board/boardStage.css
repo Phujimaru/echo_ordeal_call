@@ -173,8 +173,19 @@
 .bs-tags-col[data-side="def"] .bs-tag[data-kind="parry"] { box-shadow: -4px 4px 0 #ff4d66, 0 0 0 2px #fff; }
 .bs-tag[data-kind="parry"] > span { font-weight: 900; font-style: italic; }
 @keyframes bsTagIn { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
+/* ขัดเกลา (ผู้ใช้ 2026-12-07 "ปรับให้สวยกว่านี้"): หัวใหญ่ขึ้น · จุดเพชรสีผู้เล่นนำหน้า · ตัวเลขผลเป็นเม็ดสีผู้เล่น · รอยเฉียงคั่นกลางสองฝั่ง */
+.bs-tags-face { width: 56px; height: 64px; filter: drop-shadow(4px 4px 0 var(--bs-c)); }
+.bs-tags-name { font-size: 26px; padding-bottom: 6px; }
+.bs-tags-name::after { height: 6px; }
+.bs-tag { padding: 7px 14px 8px 12px; }
+.bs-tag > span { display: inline-flex; align-items: center; gap: 8px; }
+.bs-tag-dot { width: 10px; height: 10px; flex: none; background: var(--bs-c); transform: rotate(45deg); box-shadow: 1px 1px 0 #10213f; }
+.bs-tag-mod { font: italic 800 16px/1 "Chakra Petch", sans-serif; padding: 3px 7px 4px; background: var(--bs-c); color: #fff; text-shadow: 1px 1px 0 rgba(16,33,63,.6);
+  box-shadow: 2px 2px 0 #10213f; transform: skewX(-10deg); }
+.bs-tag[data-kind] .bs-tag-dot { background: #ff4d66; }
+.bs-tag[data-kind] .bs-tag-mod { background: #10213f; }
 :root[data-ui="dark"] .bs-tag { background: #13284a; color: #fff; }
-:root[data-ui="dark"] .bs-tag[data-kind] { color: #10213f; }
+:root[data-ui="dark"] .bs-tag[data-kind] { color: #10213f; background: linear-gradient(100deg, #ffe680, #ffc531); }
 @media (prefers-reduced-motion: reduce) { .bs-tag, .bs-tags-head { animation: none; opacity: 1; } }
 .bs-tile-desc { white-space: pre-line; max-width: 320px; }
 .bs-tile:has(.bs-tile-desc) { max-width: 340px; }

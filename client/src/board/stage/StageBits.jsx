@@ -54,6 +54,15 @@ export function UpNext({ ids, byId, me, show }) {
 //  หัว = รูปในหกเหลี่ยมขอบขาว + ชื่อตัวเอียงใหญ่ ขีดเฉียงสีผู้เล่น · ป้าย = แถบเฉียงขาวเรียงขั้นบันได เงาสีผู้เล่น (ผู้ตีเอียงขวา / เป้ากลับด้าน)
 //  คริติคอล = แถบทอง · ปัดป้อง = แถบทองเงาแดง
 const tagKind = (n) => (/ปัดป้อง/.test(n) ? "parry" : /คริติคอล/.test(n) ? "crit" : null);
+// แยกตัวเลขผลออกจากชื่อ (+1 · ×2 · −1 · 20%) → ป้ายเม็ดสีผู้เล่นท้ายแถบ (อ่านตัวเลขได้ทันที — ผู้ใช้ 2026-12-07 "ปรับให้สวยกว่านี้")
+//  เฉพาะตัวเลขที่ลงท้ายชื่อ: "+1" "−2" "×2" "(20%)" — เลขกลางประโยค (เช่น "ความเสียหายลด 1") คงไว้ในข้อความ
+const MOD_RE = /\s*(?:[+\-−]\d+(?:\.\d+)?%?|×\d+(?:\.\d+)?|\(\d+%\))(?=\s|$)/g;
+function tagParts(name) {
+  const src = String(name || "");
+  const mods = (src.match(MOD_RE) || []).map((m) => m.trim().replace(/[()]/g, ""));
+  const text = src.replace(MOD_RE, "").replace(/\s{2,}/g, " ").trim();
+  return { text: text || src, mods };
+}
 export function AttackTags({ a, byId }) {
   const all = a.skills || [];
   const atk = all.filter((s) => (s.side ? s.side === "atk" : s.by === a.byName));
@@ -65,7 +74,11 @@ export function AttackTags({ a, byId }) {
         <span className="bs-tags-face">{img ? <img src={img} alt="" draggable={false} /> : null}</span>
         <b className="bs-tags-name">{name}</b>
       </div>
-      {list.map((s, i) => <span key={i} className="bs-tag" data-kind={tagKind(s.name) || undefined} style={{ "--i": i }}><span>{s.name}</span></span>)}
+      {list.map((s, i) => { const t = tagParts(s.name); return (
+        <span key={i} className="bs-tag" data-kind={tagKind(s.name) || undefined} style={{ "--i": i }}>
+          <span><i className="bs-tag-dot" aria-hidden="true" />{t.text}{t.mods.map((m, k) => <em key={k} className="bs-tag-mod">{m}</em>)}</span>
+        </span>
+      ); })}
     </div>
   );
   const by = byId[a.byId], tg = byId[a.targetId];
