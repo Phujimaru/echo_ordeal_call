@@ -38,7 +38,7 @@ function actor(p) {
   match.action = { locked: false, canto: false, from: { ...p.pos } };
 }
 
-test('โรงช่าง: สุ่มเครื่องราง 3 แบบ แบบละ 1 ชิ้น · ซื้อ = สวมทันที ไม่เข้ากระเป๋า · แบบซ้ำไม่ได้ · เต็ม 2 ช่องต้องเลือกอันที่ทิ้ง', () => {
+test('โรงช่าง: สุ่มเครื่องราง 3 แบบ แบบละ 1 ชิ้น · ซื้อ = สวมทันที ไม่เข้ากระเป๋า · เต็ม 2 ช่องต้องเลือกอันที่ทิ้ง', () => {
   Math.random = () => 0.99;
   engine.maybeMoveShop();
   const forge = Shop.shopById('forge');
@@ -55,7 +55,7 @@ test('โรงช่าง: สุ่มเครื่องราง 3 แบ
   // ใส่ตรงๆ อีก 1 ให้เต็ม แล้วลองซื้อชิ้นที่ 3
   const other = Object.keys(Charms.CHARMS).find((t) => !offer.some((o) => o.type === t));
   assert.ok(Charms.equip(p, other));
-  assert.equal(Charms.equip(p, other), null, 'แบบซ้ำไม่ได้');
+  assert.equal(Charms.equip(p, other), null, 'เต็ม 2 ช่องแล้ว ไม่เลือกอันที่ทิ้ง = สวมไม่ได้');
   const gold = p.gold;
   Shop.buyShopItem(p.id, forge.id, offer[1].id);
   assert.equal(p.charms.length, 2, 'เต็มแล้วไม่เลือกอันที่ทิ้ง = ซื้อไม่ได้');
@@ -235,4 +235,20 @@ test('เงาสะท้อนไพ่: การ์ดใบแรกขอ
   assert.ok(!r3.kept, 'ใบที่สีหายแล้วใช้อีก = หาย (แม้เทิร์นใหม่)');
   assert.equal(p.cards.length, 0);
   assert.deepEqual(match.discardPile[pile], { value: 7, color: 'red' }, 'กลับลงกองด้วยสีเดิม');
+});
+
+test('แบบเดียวกันสวมซ้อนได้: ผลบวกกัน · ไพ่ลับในแขนเสื้อ / เงาสะท้อนไพ่ ใส่ 2 อันผลเท่าเดิม (ผู้ใช้ 2026-12-07)', () => {
+  const p = mk({ x: 3, y: 3 });
+  const mov = action.movOf(p);
+  assert.ok(Charms.equip(p, 'charmTravel'));
+  assert.ok(Charms.equip(p, 'charmTravel'), 'แบบซ้ำสวมได้');
+  assert.equal(action.movOf(p), mov + 2, 'รอยเท้าพเนจร 2 อัน = เดิน +2');
+  p.charms = [];
+  Charms.equip(p, 'charmSwift'); Charms.equip(p, 'charmSwift');
+  assert.equal(Charms.cardBonus(p), 3, 'ไพ่ลับในแขนเสื้อ 2 อัน = +3 เท่าเดิม');
+  p.charms = [];
+  Charms.equip(p, 'charmTwin'); Charms.equip(p, 'charmTwin');
+  p.cards = [{ value: 5, color: 'red' }, { value: 6, color: 'blue' }];
+  assert.equal(deck.spendCard(p, p, 0).kept, true);
+  assert.ok(!deck.spendCard(p, p, 1).kept, 'เงาสะท้อนไพ่ 2 อัน = เทิร์นละ 1 ใบเท่าเดิม');
 });

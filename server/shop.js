@@ -505,7 +505,7 @@ function buyShopItem(id, shopId, itemId, opts = {}) {
     tg.paid = true;
     match.lastLog.push(`📨 ${p.name} ใช้โทรเลข 1 ใบ`);
   };
-  // เครื่องราง: สวมทันที · แบบซ้ำ = ไม่ได้ · ช่องเต็ม = ต้องเลือกอันที่จะทิ้ง (opts.replaceUid)
+  // เครื่องราง: สวมทันที · แบบซ้ำสวมได้ (server/charms.js — noStack ผลเท่าเดิม) · ช่องเต็ม = ต้องเลือกอันที่จะทิ้ง (opts.replaceUid)
   if (charm) {
     if (p.summon) return;
     const got = Charms.equip(p, item.type, opts.replaceUid);

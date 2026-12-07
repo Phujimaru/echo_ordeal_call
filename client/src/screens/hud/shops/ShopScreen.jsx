@@ -25,7 +25,6 @@ const SHELF_LABEL = { draw: "ช่วงจั่ว", turn: "ตาเดิ�
 const SHELF_ORDER = ["draw", "turn"];
 const HANG_POS = [[110, 110], [520, 230]]; // ตำแหน่งป้ายแขวน 2 ชิ้นตามต้นแบบ (ผนังรูพรุน 980 × 720)
 const BUY = "ซื้อ";
-const OWNED = "มีแล้ว";
 
 function useStageK() {
   const calc = () => Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
@@ -127,7 +126,6 @@ export default function ShopScreen({ shop, me, block = null, bagSlots = 5, onClo
     if (it.closed) return "ปิดขาย";
     if (isOut(it)) return "หมด";
     if (block) return block;
-    if (isCharmType(it.type) && myCharms.some((c) => c.type === it.type)) return OWNED;
     if (gold < it.price) return "เหรียญไม่พอ";
     return BUY;
   };

@@ -1,10 +1,10 @@
 // เครื่องราง — ของติดตัวถาวร 2 ช่องแยกจากกระเป๋า (ผู้ใช้สั่ง 2026-12-06 · ตัวเลข Claude ตั้ง)
 //  ขายที่โรงช่างลุงเริง: สุ่มมา CHARM_OFFER แบบจาก CHARMS ทุกรอบที่ร้านปรากฏ (server/shop.js stockShop)
-//  p.charms = [{ uid, type }] · ซื้อแล้วสวมทันที (ไม่เข้ากระเป๋า) · ช่องเต็ม = ต้องเลือกอันที่จะทิ้ง (opts.replaceUid) · แบบซ้ำกันสวมไม่ได้
+//  p.charms = [{ uid, type }] · ซื้อแล้วสวมทันที (ไม่เข้ากระเป๋า) · ช่องเต็ม = ต้องเลือกอันที่จะทิ้ง (opts.replaceUid) · แบบซ้ำสวมได้ (ผลบวก · noStack = ผลเท่าเดิม)
 //  ต่อยูนิต (ระบบคู่: ตัวที่ซื้อ) · Echo สวมร่างยังใส่อยู่ (อยู่ที่ตัวผู้เล่น) · ล้างตอนเริ่มแมตช์ (combat.resetCombat) · ฟื้นแบบเกิดใหม่ = คงไว้
 // export ก่อน require (ไฟล์ใน server/ require วนกัน)
 Object.assign(module.exports, {
-  charmsOf, has, equip, rollOffer,
+  charmsOf, has, equip, rollOffer, noStack,
   movBonus, evadeBonus, cardBonus, twinReady, useTwin, adjustDamage, onKill, onStrikeHit, onEndTurn, publicOf,
 });
 
@@ -17,7 +17,7 @@ const CHARM_OFFER = 3; // จำนวนแบบที่โรงช่าง
 const CHARMS = {
   charmTravel: { name: "รอยเท้าพเนจร", price: 8, mov: 1 },
   charmFeather: { name: "ขนนกวายุ", price: 6, evade: 10 },
-  charmSwift: { name: "ไพ่ลับในแขนเสื้อ", price: 6, cards: 3 }, // แต้มการ์ด +3 (เกิน 21 ได้ถึง CARD_BONUS_CAP · ไพ่แตก/21 นับเฉพาะการ์ดจริง — ผู้ใช้ 2026-12-07)
+  charmSwift: { name: "ไพ่ลับในแขนเสื้อ", price: 6, cards: 3, noStack: true }, // แต้มการ์ด +3 (เกิน 21 ได้ถึง CARD_BONUS_CAP · ไพ่แตก/21 นับเฉพาะการ์ดจริง — ผู้ใช้ 2026-12-07)
   charmThorn: { name: "หนามกุหลาบทมิฬ", price: 7, thorn: 1 },
   charmSoul: { name: "ถ้วยโลหิต", price: 7, killHeal: 3 },
   charmGuard: { name: "ตราผู้พิทักษ์", price: 8, guard: 1 },
@@ -25,19 +25,30 @@ const CHARMS = {
   charmLuck: { name: "เหรียญแห่งโชคชะตา", price: 6, gold: 1 },
   charmMend: { name: "น้ำตานางไม้", price: 7, mend: 1 },
   // การ์ดใบแรกที่ใช้ในแต่ละเทิร์น (ตี/สกิล/ปัด) ไม่หาย แต่สีหาย (เข้าชุดสีไม่ได้ · ยังนับแต้ม/ปัดได้) · ใช้ใบนั้นอีกครั้ง = หาย (ผู้ใช้ 2026-12-07 · ราคา Claude ตั้ง)
-  charmTwin: { name: "เงาสะท้อนไพ่", price: 9, twin: 1 },
+  charmTwin: { name: "เงาสะท้อนไพ่", price: 9, twin: 1, noStack: true },
 };
 const isCharm = (type) => Object.prototype.hasOwnProperty.call(CHARMS, type);
+function noStack(type) { return !!(CHARMS[type] && CHARMS[type].noStack); }
 function charmsOf(p) { return (p && Array.isArray(p.charms)) ? p.charms : []; }
 function has(p, type) { return charmsOf(p).some((c) => c.type === type); }
-const sum = (p, key) => charmsOf(p).reduce((n, c) => n + ((CHARMS[c.type] && CHARMS[c.type][key]) || 0), 0);
+// แบบเดียวกันสวมซ้อนได้ (ผู้ใช้ 2026-12-07) — ผลบวกกัน ยกเว้นแบบ noStack (ไพ่ลับในแขนเสื้อ · เงาสะท้อนไพ่) ใส่ 2 อันผลเท่าเดิม
+const sum = (p, key) => {
+  const seen = new Set();
+  let n = 0;
+  for (const c of charmsOf(p)) {
+    const d = CHARMS[c.type];
+    if (!d || !d[key]) continue;
+    if (d.noStack) { if (seen.has(c.type)) continue; seen.add(c.type); }
+    n += d[key];
+  }
+  return n;
+};
 const combat = () => require("./combat");
 
 // สวม: คืนข้อความ log หรือ null (สวมไม่ได้) · ช่องเต็ม = replaceUid ต้องชี้เครื่องรางที่สวมอยู่
 function equip(p, type, replaceUid) {
   if (!p || !isCharm(type)) return null;
   const list = (p.charms = charmsOf(p).slice());
-  if (list.some((c) => c.type === type)) return null; // แบบเดียวกันซ้อนไม่ได้
   let dropped = null;
   if (list.length >= CHARM_SLOTS) {
     const i = list.findIndex((c) => c.uid === replaceUid);
