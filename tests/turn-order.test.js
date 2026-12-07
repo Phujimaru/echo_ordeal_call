@@ -1,13 +1,13 @@
 // เปิดไพ่ (ระบบกระดาน GRID_PLAN §4/§10) — resolveRound() ผ่าน engine จริง
 //  ไม่มีผู้ชนะ/ผู้แพ้การจั่วแล้ว: แต้มต่ำสุดไม่เสียเลือด/ไม่ได้แต้มสกิล · แต้มใช้จัดลำดับเดินเท่านั้น
-//  ลำดับ = แต้มมากเดินก่อน · เท่ากันสุ่ม · ไพ่แตกไปท้ายแถว · คนเดินลำดับแรกได้เหรียญเพิ่ม · จบแล้วเข้า ORDER
+//  ลำดับ = แต้มมากเดินก่อน · เท่ากันสุ่ม · ไพ่แตกไปท้ายแถว · เหรียญตามลำดับเดิน (แรก 3 · ปกติ 2 · สุดท้าย/ไพ่แตก 1) · จบแล้วเข้า ORDER
 // startMatch() ในโหมดปกติพักรอฉากแผนที่การเดินทางก่อนแจกไพ่ — เทสต์นี้ต้องการเทิร์นแรกทันที
 process.env.JOURNEY_START_SECONDS = '0';
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { engine, resolveRound } = require('../server.js');
 const action = require('../server/phases/action.js');
-const { GOLD_FIRST_BONUS, ORDER_TIME, ORDER_TIME_MS } = require('../server/constants.js');
+const { GOLD_ORDER_FIRST, GOLD_ORDER_NORMAL, GOLD_ORDER_LAST, ORDER_TIME, ORDER_TIME_MS } = require('../server/constants.js');
 
 const blank = (id, characterId, position) => ({
   id, name: id, position, characterId, alive: true, connected: true, cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, statuses: {}, statusAmt: {},
@@ -63,17 +63,33 @@ test('ระบบการ์ดใหม่: ความเร็วเท่
   assert.equal(engine.gameState, 'ORDER');
 });
 
-test('คนเดินลำดับแรกได้เหรียญเพิ่ม (GOLD_FIRST_BONUS) — คนอื่นไม่ได้ตอนเปิดไพ่', () => {
+test('เหรียญตามลำดับเดิน (ผู้ใช้ 2026-12-07): คนแรก 3 · ปกติ 2 · คนสุดท้าย 1', () => {
   const { A, B, C } = setup();
   A.cards = [{ value: 4, color: 'blue' }];
   B.cards = [{ value: 7, color: 'red' }];
   C.cards = [{ value: 11, color: 'green' }];
   resolveRound();
-  assert.equal(engine.turnOrder[0], 'C');
-  assert.equal(GOLD_FIRST_BONUS, 1);
-  assert.equal(C.gold, GOLD_FIRST_BONUS);
-  assert.equal(A.gold, 0);
-  assert.equal(B.gold, 0);
+  assert.deepEqual(engine.turnOrder, ['C', 'B', 'A']);
+  assert.deepEqual([GOLD_ORDER_FIRST, GOLD_ORDER_NORMAL, GOLD_ORDER_LAST], [3, 2, 1]);
+  assert.equal(C.gold, 3);
+  assert.equal(B.gold, 2);
+  assert.equal(A.gold, 1);
+});
+
+test('เหรียญตามลำดับเดิน: ไพ่แตก (สตันเทิร์นนี้) ได้ 1 แม้ไม่ใช่คนสุดท้าย', () => {
+  const { A, B, C } = setup(['A', 'B', 'C', 'D']);
+  const D = engine.players.D;
+  A.cards = [{ value: 4, color: 'blue' }];
+  B.cards = [{ value: 7, color: 'red' }];
+  C.cards = [{ value: 11, color: 'green' }];
+  D.cards = [{ value: 9, color: 'green' }];
+  B.bustStunRound = engine.roundNumber;
+  resolveRound();
+  assert.deepEqual(engine.turnOrder, ['C', 'D', 'B', 'A']);
+  assert.equal(C.gold, 3);
+  assert.equal(D.gold, 2);
+  assert.equal(B.gold, 1, 'ไพ่แตก');
+  assert.equal(A.gold, 1, 'คนสุดท้าย');
 });
 
 test('turnOrderOf: ความเร็วมากก่อน · เท่ากัน = ใบน้อยก่อน · ยังเท่าสุ่ม', () => {

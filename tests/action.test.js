@@ -52,7 +52,7 @@ test('เริ่มแมตช์: ทุกคนยืนบนจุดเ
   for (const k of placed) assert.ok(spawnKeys.has(k));
 });
 
-test('ลำดับเดิน: ความเร็ว (แต้มการ์ด) มากเดินก่อน · ไม่มีใครเสียเลือด · คนแรกได้เหรียญ +1 · เข้าเฟสลำดับเดิน', () => {
+test('ลำดับเดิน: ความเร็ว (แต้มการ์ด) มากเดินก่อน · ไม่มีใครเสียเลือด · คนแรกได้เหรียญ +3 (ผู้ใช้ 2026-12-07) · เข้าเฟสลำดับเดิน', () => {
   const P = setup();
   P.A.cards = cards(5); P.B.cards = cards(10, 9); P.C.cards = cards(10, 4, 3); // C 17
   const hp = Object.fromEntries(Object.values(P).map((p) => [p.id, p.hp]));
@@ -61,7 +61,7 @@ test('ลำดับเดิน: ความเร็ว (แต้มกา�
   assert.equal(engine.gameState, 'ORDER');
   assert.deepEqual(engine.turnOrder, ['B', 'C', 'A']);
   for (const p of Object.values(P)) assert.equal(p.hp, hp[p.id], `${p.id} ไม่ควรเสียเลือดตอนเปิดไพ่`);
-  assert.equal(P.B.gold, gold + 1);
+  assert.equal(P.B.gold, gold + 3); // เหรียญตามลำดับเดิน: คนแรก 3
   assert.equal(engine.movOf(P.C), engine.baseMovOf(P.C), 'ระบบการ์ดใหม่: ไม่มีโทษระยะเดิน');
 });
 

@@ -86,6 +86,11 @@ export function OrderCall({ k, round, seat, order, byId, myId, lowQ }) {
         // ระบบการ์ดใหม่: ไพ่แตกเทิร์นก่อน = สตันทั้งเทิร์นนี้ (ไม่ไปท้ายแถว · ไม่มีเดิน −1 แล้ว)
         const bust = !!(p.statuses && p.statuses.stun > 0) || !!p.bustNext;
         const first = oi === 0;
+        // เหรียญตามลำดับเดิน (server action.beginOrder · ผู้ใช้ 2026-12-07): คนแรก 3 · ปกติ 2 · คนสุดท้าย/ไพ่แตก 1 — นับเฉพาะผู้เล่นในวง (ยูนิต AI ไม่นับ)
+        const ranked = order.filter((x) => seat.includes(x));
+        const ri = ranked.indexOf(id);
+        const last = ranked.length > 1 && ri === ranked.length - 1;
+        const coins = bust || last ? 1 : ri === 0 ? 3 : 2;
         return (
           <div key={id} className="toc-col" data-bust={bust && stage >= 1 ? "true" : "false"} data-first={first && stage >= 3 ? "true" : "false"} data-out={stage >= 4 ? "true" : "false"}
             style={{ "--pc": p.color || "#3d8bd9", "--d": `${si * 90}ms`, "--od": `${(oi >= 0 ? oi : si) * 60}ms`, transform: `translate(${at.x}px, ${at.y}px)`, transitionDelay: sorted ? `${(oi >= 0 ? oi : si) * 40}ms` : "0ms" }}>
@@ -98,7 +103,7 @@ export function OrderCall({ k, round, seat, order, byId, myId, lowQ }) {
               {first && stage >= 3 && <div className="toc-crown">👑</div>}
               {bust && stage >= 1 && <div className="toc-stamp" style={{ animationDelay: `${si * 320 + 430}ms` }}>💫</div>}
             </div>
-            {stage >= 3 && <div className="toc-rew" data-neg={bust ? "true" : "false"} style={{ animationDelay: `${(oi >= 0 ? oi : 0) * 110 + 300}ms` }}>{bust ? "สตัน" : first ? "+2 เหรียญ" : "+1 เหรียญ"}</div>}
+            {stage >= 3 && <div className="toc-rew" data-neg={bust ? "true" : "false"} style={{ animationDelay: `${(oi >= 0 ? oi : 0) * 110 + 300}ms` }}>{bust ? `สตัน · +${coins} เหรียญ` : `+${coins} เหรียญ`}</div>}
             <div className="toc-plate">
               <div className="toc-name">{id === myId ? "คุณ" : p.name}</div>
               <div className="toc-ch">{p.character?.name || ""}</div>

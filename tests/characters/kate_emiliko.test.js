@@ -247,7 +247,7 @@ test('ไพ่: เคทล้มแต่เอมิลิโกะอยู
   assert.ok(!engine.turnOrder.includes(E));
 });
 
-test('จบเทิร์น: แต้มสกิล +2 ครั้งเดียวต่อฝ่าย · เหรียญ +1 ครั้งเดียว', () => {
+test('จบเทิร์น: แต้มสกิล +2 ครั้งเดียวต่อฝ่าย · ไม่ได้เหรียญตอนจบเทิร์นแล้ว (เหรียญจ่ายตามลำดับเดิน — ผู้ใช้ 2026-12-07)', () => {
   const P = setup([['K', 'kate', 3, 5], [E, null, 4, 5], ['B', 'dummy', 12, 5]]);
   P.K.skillPoints = 0; P.K.gold = 0;
   engine.setCycleShift(0);
@@ -255,7 +255,7 @@ test('จบเทิร์น: แต้มสกิล +2 ครั้งเ�
   engine.endTurn();
   engine.clearPhaseTimer();
   assert.equal(P.K.skillPoints, 2);
-  assert.equal(P.K.gold, 1);
+  assert.equal(P.K.gold, 0);
 });
 
 test('จบเกม ffa: เหลือแค่ฝ่ายคู่ = ชนะ (สองตัวนับเป็นฝ่ายเดียว)', () => {

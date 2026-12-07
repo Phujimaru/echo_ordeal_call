@@ -16,7 +16,7 @@ Object.assign(module.exports, {
 const { CHAR_BY_ID } = require("../../characters");
 const CHAR_HOOKS = require("../../characters/index");
 const Status = require("../../characters/_universal_status");
-const { ACTION_TIME, ORDER_TIME, GOLD_FIRST_BONUS, DEFAULT_MOV, DEFAULT_RANGE } = require("../constants");
+const { ACTION_TIME, ORDER_TIME, GOLD_ORDER_FIRST, GOLD_ORDER_NORMAL, GOLD_ORDER_LAST, DEFAULT_MOV, DEFAULT_RANGE } = require("../constants");
 const dayNight = require("../dayNight");
 const CYCLE_SCENE_TIME = 3.7; // วินาที — ฉากกลางวัน/กลางคืน 3.5 วิ + เผื่อ
 const Board = require("../board");
@@ -671,12 +671,18 @@ function beginOrder() {
   match.actorId = null;
   match.action = null;
   match.duo = null;
-  // เหรียญ: ทุกคน +1 ตอนจบเทิร์น (endTurn) · คนเดินลำดับแรกได้เพิ่มอีก (รวม 2)
-  const first = match.players[order[0]];
-  if (first) {
-    shop.addGold(first, GOLD_FIRST_BONUS);
-    match.lastLog.push(`🥇 ${first.name} ได้เดินลำดับแรก — เหรียญ +${GOLD_FIRST_BONUS}`);
-  }
+  // เหรียญตามลำดับเดิน (ผู้ใช้ 2026-12-07): คนแรก 3 · ปกติ 2 · คนสุดท้ายหรือไพ่แตก (สตันเทิร์นนี้ — deck.roundStartFor) 1
+  //  นับเฉพาะผู้เล่น (ยูนิต AI ไม่ได้) · ระบบคู่ = ต่อฝ่าย (order เป็นผู้ถือการ์ด) · คนเดียวในลำดับ = คนแรก
+  const paid = [];
+  order.forEach((id, i) => {
+    const p = match.players[id];
+    if (!p) return;
+    const bust = p.bustStunRound === match.roundNumber;
+    const g = bust || (order.length > 1 && i === order.length - 1) ? GOLD_ORDER_LAST : i === 0 ? GOLD_ORDER_FIRST : GOLD_ORDER_NORMAL;
+    const got = shop.addGold(p, g);
+    paid.push(`${p.name} +${got == null ? g : got}${bust ? " (ไพ่แตก)" : ""}`);
+  });
+  if (paid.length) match.lastLog.push(`🪙 เหรียญตามลำดับเดิน — ${paid.join(" · ")}`);
   // ฮุค broadcast onOrderBegin(engine): ลำดับเดินเทิร์นนี้เรียงแล้ว (ดิเอโก้: เดอะเวิลด์ที่ไม่ถูกตี = ตาหยุดเวลาก่อนทุกคน — TimeStop.queueExtra)
   combat.broadcastHook("onOrderBegin", engine);
   match.gameState = "ORDER";

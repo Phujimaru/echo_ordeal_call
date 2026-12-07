@@ -8,7 +8,7 @@ Object.assign(module.exports, {
 const CHAR_HOOKS = require("../../characters/index");
 const { NO_TICK_STATUS } = require("../../characters/_universal_status");
 const Journey = require("../../characters/_journey");
-const { GOLD_PER_TURN, JOURNEY_ADVANCE_SECONDS, FODLAN_ADVANCE_SECONDS, TRANSITION_TIME, TEAM_IDS } = require("../constants");
+const { JOURNEY_ADVANCE_SECONDS, FODLAN_ADVANCE_SECONDS, TRANSITION_TIME, TEAM_IDS } = require("../constants");
 const match = require("../match");
 const { engine } = require("../engine");
 const combat = require("../combat");
@@ -75,9 +75,10 @@ function endTurn() {
   if (dayBonus) match.lastLog.push(Journey.active(engine)
     ? `🗺️ ${Journey.nameOf(Journey.areaNow(engine))} — ทุกคนได้แต้มสกิลเพิ่ม +${dayBonus}`
     : "☀️ จบเทิร์นช่วงกลางวัน — ทุกคนได้แต้มสกิลเพิ่ม +1");
-  // ระบบเหรียญ (patch 2.2 full): จบเทิร์น +1 เหรียญให้ทุกคน (เพดาน GOLD_MAX 100 — เต็มแล้วไม่ได้เพิ่มจน spending ลดลง)
-  //  คนเดินลำดับแรกได้เพิ่มอีกตอนจัดลำดับ (phases/action.js beginOrder)
-  for (const p of Duo.cardHolders()) shop.addGold(p, GOLD_PER_TURN + Journey.goldBonus(engine)); // ระบบคู่: เหรียญร่วมกัน = ครั้งเดียวต่อฝ่าย
+  // เหรียญประจำเทิร์นย้ายไปจ่ายตามลำดับเดินตอนจัดลำดับ (phases/action.js beginOrder — ผู้ใช้ 2026-12-07: แรก 3 · ปกติ 2 · สุดท้าย/ไพ่แตก 1)
+  //  เหลือแค่ผลภูมิภาค (Journey.goldBonus) ตอนจบเทิร์น · ระบบคู่: เหรียญร่วมกัน = ครั้งเดียวต่อฝ่าย
+  const regionGold = Journey.goldBonus(engine);
+  if (regionGold > 0) for (const p of Duo.cardHolders()) shop.addGold(p, regionGold);
   require("../charms").onEndTurn(); // เครื่องรางโชคลาภ (เหรียญ +1) · เยียวยา (เลือดไม่ถึงครึ่ง ฟื้น 1)
   shop.chargeBatteries(); // วงจรพลังงาน: ถังในกระเป๋าชาร์จแต้มสกิล +1 (เพดาน 5)
   require("../deck").onEndTurn(); // ระบบการ์ดใหม่: ชุดเหลือง (แต้มสกิล +1) / แดง / โบนัส 21 นับเวลาลง · ครบเวลา = การ์ดในชุดลงกองทิ้ง
