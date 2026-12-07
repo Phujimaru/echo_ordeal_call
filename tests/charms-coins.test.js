@@ -216,3 +216,23 @@ test('โทรเลข (ร้านยา 4): เปิดร้านไก�
   assert.equal(p.inventory.filter((it) => it.type === 'telegraph').length, 0, 'เปิดใหม่ใช้อีกใบ');
   assert.equal(engine.buildStateFor(p.id).action.telegraph.shopId, forge.id);
 });
+
+test('เงาสะท้อนไพ่: การ์ดใบแรกของเทิร์นที่ใช้ (ตี/สกิล/ปัด) ไม่หายแต่สีหาย · ใช้อีกครั้ง = หาย · เทิร์นละ 1 ใบ · กลับลงกองด้วยสีเดิม (ผู้ใช้ 2026-12-07)', () => {
+  const p = mk({ x: 3, y: 3 });
+  p.cards = [{ value: 7, color: 'red' }, { value: 4, color: 'blue' }];
+  Charms.equip(p, 'charmTwin');
+  const r1 = deck.spendCard(p, p, 0);
+  assert.equal(r1.kept, true, 'ใบแรกของเทิร์นไม่หาย');
+  assert.equal(p.cards.length, 2);
+  assert.equal(p.cards[0].color, null, 'สีหาย');
+  assert.equal(p.cards[0].value, 7, 'แต้มคงเดิม');
+  const r2 = deck.spendCard(p, p, 1);
+  assert.ok(!r2.kept, 'เทิร์นละ 1 ใบ — ใบที่สองทิ้งตามปกติ');
+  assert.equal(p.cards.length, 1);
+  match.roundNumber++;
+  const pile = match.discardPile.length;
+  const r3 = deck.spendCard(p, p, 0);
+  assert.ok(!r3.kept, 'ใบที่สีหายแล้วใช้อีก = หาย (แม้เทิร์นใหม่)');
+  assert.equal(p.cards.length, 0);
+  assert.deepEqual(match.discardPile[pile], { value: 7, color: 'red' }, 'กลับลงกองด้วยสีเดิม');
+});

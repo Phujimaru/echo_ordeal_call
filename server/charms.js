@@ -5,7 +5,7 @@
 // export ก่อน require (ไฟล์ใน server/ require วนกัน)
 Object.assign(module.exports, {
   charmsOf, has, equip, rollOffer,
-  movBonus, evadeBonus, cardBonus, adjustDamage, onKill, onStrikeHit, onEndTurn, publicOf,
+  movBonus, evadeBonus, cardBonus, twinReady, useTwin, adjustDamage, onKill, onStrikeHit, onEndTurn, publicOf,
 });
 
 const match = require("./match");
@@ -24,6 +24,8 @@ const CHARMS = {
   charmHunter: { name: "เขี้ยวนักล่า", price: 8, hunt: 1 },
   charmLuck: { name: "เหรียญแห่งโชคชะตา", price: 6, gold: 1 },
   charmMend: { name: "น้ำตานางไม้", price: 7, mend: 1 },
+  // การ์ดใบแรกที่ใช้ในแต่ละเทิร์น (ตี/สกิล/ปัด) ไม่หาย แต่สีหาย (เข้าชุดสีไม่ได้ · ยังนับแต้ม/ปัดได้) · ใช้ใบนั้นอีกครั้ง = หาย (ผู้ใช้ 2026-12-07 · ราคา Claude ตั้ง)
+  charmTwin: { name: "เงาสะท้อนไพ่", price: 9, twin: 1 },
 };
 const isCharm = (type) => Object.prototype.hasOwnProperty.call(CHARMS, type);
 function charmsOf(p) { return (p && Array.isArray(p.charms)) ? p.charms : []; }
@@ -59,6 +61,9 @@ function rollOffer() {
 function movBonus(p) { return sum(p, "mov"); }
 // หลบหลีก % (phases/attack.js ownEvadeOf — ตีปกติและสกิล)
 function evadeBonus(p) { return sum(p, "evade"); }
+// เงาสะท้อนไพ่: ยังใช้สิทธิ์เทิร์นนี้ได้ไหม (เครื่องรางอยู่ที่ยูนิตที่ใช้การ์ดหรือผู้ถือมือ · นับต่อผู้ถือมือ)
+function twinReady(u, h) { return !!h && (sum(u, "twin") > 0 || sum(h, "twin") > 0) && h.twinRound !== match.roundNumber; }
+function useTwin(h) { if (h) h.twinRound = match.roundNumber; }
 // แต้มการ์ดพิเศษ (ไพ่ลับในแขนเสื้อ · deck.cardPointsOf — แต้มที่ใช้จัดลำดับเดิน · เพดาน deck.CARD_BONUS_CAP)
 function cardBonus(p) { return sum(p, "cards"); }
 // ความเสียหายที่ p ได้รับจากต้นตอศัตรู (combat.adjustIncomingDamage) — ไม่ใช่ดาเมจต่อเทิร์นจากสถานะ

@@ -330,3 +330,6 @@
 /* ไพ่ลับในแขนเสื้อ (server/charms.js cardBonus · ผู้ใช้ 2026-12-07): แต้มการ์ดบนป้ายผลรวมเป็นสีเหลือง + ป้าย +3 ภาพเครื่องรางใต้ป้าย */
 :root[data-hud="p5"] .p5 .p5-total-pin b[data-bonus="true"] { color: #ffd23f; text-shadow: 2px 2px 0 #10213f; }
 :root[data-hud="p5"] .p5 .p5-total-pin .p5-tp-bonus { position: absolute; right: -8px; bottom: -16px; transform: skewX(12deg) rotate(4deg); }
+/* เงาสะท้อนไพ่ (server/charms.js charmTwin): การ์ดที่ใช้ไปแล้ว 1 ครั้ง = ไร้สี (ขาวขอบประ) · ยังนับแต้ม/ตี/ปัดได้อีกครั้ง (ผู้ใช้ 2026-12-07) */
+:root[data-hud="p5"] .hd-card[data-ghost="true"] .hd-p5face { background: repeating-linear-gradient(-45deg, #f4f7fb 0 6px, #e3eaf3 6px 12px); border-style: dashed; border-color: #8aa2c4; }
+:root[data-hud="p5"] .hd-card[data-ghost="true"] .hd-p5face b { color: #5b7aa6; }

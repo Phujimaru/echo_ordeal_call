@@ -174,7 +174,7 @@ function resolve() {
     if (!e.pick || !h || !t || !t.alive) continue;
     const idx = (h.cards || []).indexOf(e.pick);
     if (idx < 0 || (e.pick.value || 0) <= ask.value) continue;
-    cardDeck.discardCard(h, idx);
+    cardDeck.spendCard(t, h, idx); // เงาสะท้อนไพ่: ใบแรกของเทิร์นไม่หาย (สีหาย)
     parried.push(t.id);
     match.lastLog.push(`🛡️ ${t.name} ปัดป้อง! ใช้การ์ด ${e.pick.value} ปัดการ์ด ${ask.value || "-"} ของ ${attacker ? attacker.name : "?"}`);
   }

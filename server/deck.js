@@ -5,7 +5,7 @@
 //  กองกลาง 43 ใบ + กองทิ้ง ใช้ร่วมกันทั้งแมตช์ (กองกลางหมด = สับกองทิ้งกลับ) · K/Q/Joker ทำงานแล้วสอดกลับกองกลาง
 // export ก่อน require: ไฟล์ใน server/ require วนกันเอง — function declaration ถูก hoist จึงพร้อมใช้ตั้งแต่บรรทัดแรก
 Object.assign(module.exports, {
-  cardPointsOf,
+  cardPointsOf, spendCard,
   canonicalDeckCards, cardKey, buildCentralDeck, resetMatchDeck, drawFromCentralDeck, drawCardFor, drawInitialCard,
   drawToScore, calculateScore, checkBlueTrigger, onCardDrawn, applyLockColorTriggers,
   fortuneTargetList, scoreCap, scoreOf, bustedOf, speedOf,
@@ -58,7 +58,8 @@ function resetMatchDeck() {
 }
 // การ์ดกลับลงกอง: ล้างป้ายที่ติดในมือ (ชุดสี / Ophy นับแล้ว)
 function bare(c) {
-  return c.special ? { special: c.special } : { value: c.value, color: c.color };
+  // เงาสะท้อนไพ่: การ์ดที่สีหายกลับลงกองด้วยสีเดิม (twinColor) — สมุดการ์ด/กองกลางไม่เพี้ยน
+  return c.special ? { special: c.special } : { value: c.value, color: c.twinColor || c.color };
 }
 function toDiscard(cards) {
   if (!Array.isArray(match.discardPile)) match.discardPile = [];
@@ -316,9 +317,27 @@ function needsCardToStrike(u) {
 function discardForAttack(u, index, why) {
   if (!needsCardToStrike(u)) return null;
   const h = holderOf(u);
-  const c = discardCard(h, index);
-  if (c) match.lastLog.push(`🗡️ ${u.name} ทิ้งการ์ด ${c.value} ${COLOR_NAME[c.color] || ""} ${why === "skill" ? "เพื่อใช้สกิล" : "เพื่อโจมตี"}`);
+  const c = spendCard(u, h, index);
+  if (c && !c.kept) match.lastLog.push(`🗡️ ${u.name} ทิ้งการ์ด ${c.value} ${COLOR_NAME[c.color] || ""} ${why === "skill" ? "เพื่อใช้สกิล" : "เพื่อโจมตี"}`);
   return c;
+}
+// ใช้การ์ด 1 ใบ (ตี/สกิล/ปัดป้อง) — ปกติ = ทิ้ง · เครื่องรางเงาสะท้อนไพ่ (server/charms.js): ใบแรกของเทิร์นไม่หาย แต่สีหาย
+//  (c.color = null · c.twinColor = สีเดิม · c.ghost) — เข้าชุดสีไม่ได้ ยังนับแต้ม/ปัดได้ · ใบที่สีหายแล้วใช้อีก = ทิ้ง · ใบที่ติดชุดสีอยู่ (c.set) ทิ้งตามปกติ
+//  คืนการ์ด (ทิ้ง) หรือ { ...การ์ด, kept: true } (ยังอยู่ในมือ)
+function spendCard(u, h, index) {
+  if (!h || !Array.isArray(h.cards) || !h.cards.length) return null;
+  const i = Number.isInteger(index) && index >= 0 && index < h.cards.length ? index : lowestIndex(h.cards);
+  const c = h.cards[i];
+  const Charms = require("./charms");
+  if (c && !c.special && c.color && !c.ghost && !c.set && Charms.twinReady(u, h)) {
+    Charms.useTwin(h);
+    const was = c.color;
+    c.twinColor = was; c.color = null; c.ghost = true;
+    match.lastLog.push(`🪞 ${(u || h).name} เงาสะท้อนไพ่ — การ์ด ${c.value} ${COLOR_NAME[was] || ""} ยังอยู่ (สีหาย)`);
+    resolveHand(h);
+    return { ...c, kept: true };
+  }
+  return discardCard(h, i);
 }
 // สกิลช่องนี้ทำความเสียหายไหม (characters/_strikeSkills.js — true/false หรือฟังก์ชัน (p, opts)) · ไม่มีในตาราง = ไม่ใช่
 let STRIKE_TABLE = null;
