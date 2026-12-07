@@ -226,24 +226,68 @@ function rockTouch(g, e, p, lowQ) {
 }
 
 // ---------- เมล็ดพืช 🌱 ค้างบนกระดาน (state.board.elemSeeds — server/element.js seedsPub) ----------
-//  หัวเมล็ดเขียวทองลอยเหนือช่อง + เงาบนพื้น · เต้นถี่ขึ้นเมื่อใกล้แตก (turns = 1) · ตัวเลข = เทิร์นที่เหลือ
+//  ออกแบบใหม่ (ผู้ใช้ 2026-12-08): แกนพืชเรืองแสงทรงไข่ลอยเหนือช่อง (ไล่สีเขียวเข้ม → เขียวมะนาว → แกนขาว) · ใบอ่อน 3 ใบงอกบนยอด
+//   วงพื้นมีใบไม้ 3 ใบหมุนรอบ · ละอองสปอร์ลอยขึ้น · ใกล้แตก (เหลือ 1 เทิร์น) = เต้นถี่ + รอยร้าวเรืองทอง
+//   ป้ายเทิร์นที่เหลือ: วงเล็กใต้เมล็ด
+function leaf(g, x, y, len, wid, an, fill, a) {
+  g.save(); g.translate(x, y); g.rotate(an); g.globalAlpha *= a;
+  g.fillStyle = fill; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(len * 0.5, -wid, len, 0); g.quadraticCurveTo(len * 0.5, wid, 0, 0); g.fill();
+  g.strokeStyle = "rgba(30,80,20,.55)"; g.lineWidth = Math.max(0.8, wid * 0.18); g.beginPath(); g.moveTo(len * 0.1, 0); g.lineTo(len * 0.85, 0); g.stroke();
+  g.restore();
+}
 export function drawSeeds(g, seeds, now, lowQ) {
   const t = REDUCED ? 0 : now;
   for (const sd of seeds) {
     if (!okT(sd)) continue;
     const wx = sd.x + 0.5, wy = sd.y + 0.5, last = (sd.turns | 0) <= 1;
-    const bob = REDUCED ? 0 : Math.sin(t / (last ? 160 : 420) + sd.x * 3 + sd.y) * 0.04;
+    const ph = sd.x * 1.7 + sd.y * 2.3;
+    const beat = REDUCED ? 0.7 : last ? 0.5 + 0.5 * Math.abs(Math.sin(t / 170 + ph)) : 0.5 + 0.5 * Math.sin(t / 650 + ph);
+    const bob = REDUCED ? 0 : Math.sin(t / 520 + ph) * 0.05;
     g.save();
-    gEllipse(g, wx, wy, 0.3, 0.01, 24); g.fillStyle = "rgba(40,80,20,.35)"; g.fill();
-    gEllipse(g, wx, wy, 0.42, 0.012, 32); g.strokeStyle = rgba(EL_RGB.plant, last ? 0.95 : 0.6); g.lineWidth = last ? 3 : 2; g.stroke();
-    const [x, y, s] = P(wx, wy, 0.35 + bob);
-    if (!lowQ) additive(g, () => glow(g, x, y, s * (last ? 0.7 : 0.5), EL_RGB.plant, last ? 0.75 : 0.45));
-    const r = Math.max(5, s * 0.13);
-    g.fillStyle = "#4fae2e"; g.beginPath(); g.ellipse(x, y, r, r * 1.15, 0, 0, TAU); g.fill();
-    g.fillStyle = "#b9f27a"; g.beginPath(); g.ellipse(x - r * 0.3, y - r * 0.35, r * 0.35, r * 0.45, -0.5, 0, TAU); g.fill();
-    g.strokeStyle = "#ffe27a"; g.lineWidth = Math.max(1.5, r * 0.18); g.beginPath(); g.moveTo(x, y - r * 1.1); g.quadraticCurveTo(x + r * 0.5, y - r * 1.8, x + r * 0.9, y - r * 1.5); g.stroke();
-    g.font = `900 ${Math.round(Math.max(11, r * 1.2))}px sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
-    g.lineWidth = 3; g.strokeStyle = "rgba(0,0,0,.6)"; g.strokeText(String(sd.turns | 0), x, y + r * 0.1); g.fillStyle = "#fff"; g.fillText(String(sd.turns | 0), x, y + r * 0.1);
+    // พื้น: เงา + วงเรือง + ใบไม้ 3 ใบหมุนรอบ
+    gEllipse(g, wx, wy, 0.28, 0.008, 24); g.fillStyle = "rgba(20,50,10,.4)"; g.fill();
+    gEllipse(g, wx, wy, 0.44, 0.01, 40); g.fillStyle = rgba("110,200,70", 0.12 + 0.1 * beat); g.fill();
+    gEllipse(g, wx, wy, 0.44, 0.01, 40); g.strokeStyle = rgba(last ? "255,226,120" : "150,230,90", 0.55 + 0.35 * beat); g.lineWidth = last ? 2.6 : 1.8; g.stroke();
+    for (let i = 0; i < 3; i++) {
+      const an = t / 1400 + ph + i * TAU / 3;
+      const [lx, ly, ls] = P(wx + Math.cos(an) * 0.36, wy + Math.sin(an) * 0.36, 0.015);
+      leaf(g, lx, ly, ls * 0.2, ls * 0.07, an + Math.PI / 2, "#7fd04a", 0.85);
+    }
+    // ตัวเมล็ด
+    const [x, y, s] = P(wx, wy, 0.55 + bob);
+    const R = Math.max(9, s * 0.24);
+    if (!lowQ) additive(g, () => { glow(g, x, y, R * (last ? 4.2 : 3.2), "110,220,70", 0.35 + 0.35 * beat); glow(g, x, y, R * 1.6, "220,255,170", 0.25 * beat); });
+    const gr = g.createRadialGradient(x - R * 0.35, y - R * 0.45, R * 0.1, x, y, R * 1.25);
+    gr.addColorStop(0, "#f4ffd8"); gr.addColorStop(0.28, "#b8f06a"); gr.addColorStop(0.7, "#4fae2e"); gr.addColorStop(1, "#1f5a17");
+    g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, R * 0.95, R * 1.15, 0, 0, TAU); g.fill();
+    g.strokeStyle = "rgba(20,60,15,.8)"; g.lineWidth = Math.max(1, R * 0.1); g.stroke();
+    // ลายเส้นเมล็ด (ร่องโค้ง 2 เส้น)
+    g.strokeStyle = rgba("230,255,190", 0.55); g.lineWidth = Math.max(1, R * 0.08);
+    for (const k of [-0.35, 0.35]) { g.beginPath(); g.ellipse(x + R * k, y + R * 0.05, R * 0.18, R * 0.85, k * 0.4, -1.2, 1.2); g.stroke(); }
+    // ใกล้แตก: รอยร้าวเรืองทอง
+    if (last) {
+      g.strokeStyle = rgba("255,226,120", 0.6 + 0.4 * beat); g.lineWidth = Math.max(1.2, R * 0.12); g.lineJoin = "round";
+      g.beginPath(); g.moveTo(x - R * 0.1, y - R * 1.0); g.lineTo(x + R * 0.15, y - R * 0.4); g.lineTo(x - R * 0.2, y + R * 0.1); g.lineTo(x + R * 0.1, y + R * 0.7); g.stroke();
+      additive(g, () => glow(g, x, y, R * 1.3, "255,226,120", 0.45 * beat));
+    }
+    // ใบอ่อน 3 ใบบนยอด
+    const sway = REDUCED ? 0 : Math.sin(t / 700 + ph) * 0.15;
+    leaf(g, x, y - R * 1.05, R * 1.1, R * 0.38, -Math.PI / 2 - 0.65 + sway, "#6cc63e", 1);
+    leaf(g, x, y - R * 1.05, R * 1.1, R * 0.38, -Math.PI / 2 + 0.65 + sway, "#6cc63e", 1);
+    leaf(g, x, y - R * 1.05, R * 1.35, R * 0.42, -Math.PI / 2 + sway * 0.5, "#9be35f", 1);
+    // สปอร์ลอยขึ้น
+    if (!lowQ && !REDUCED) for (let i = 0; i < 6; i++) {
+      const h = hash01(ph * 10 + i), q = (t / 1800 + h) % 1, an = h * TAU;
+      const [px, py, ps] = P(wx + Math.cos(an) * 0.25, wy + Math.sin(an) * 0.25, 0.2 + q * 1.1);
+      additive(g, () => glow(g, px, py, Math.max(2, ps * 0.05), i % 2 ? "200,255,150" : "255,240,160", 0.8 * (1 - q)));
+    }
+    // ป้ายเทิร์นที่เหลือ
+    const [bx, by] = P(wx, wy, 0.02);
+    const br = Math.max(7, R * 0.62), byy = by + br * 0.2;
+    g.fillStyle = last ? "rgba(120,70,0,.92)" : "rgba(15,45,12,.9)"; g.beginPath(); g.arc(bx, byy, br, 0, TAU); g.fill();
+    g.strokeStyle = last ? "#ffe27a" : "#9be35f"; g.lineWidth = 1.6; g.stroke();
+    g.font = `900 ${Math.round(br * 1.25)}px sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillStyle = "#fff"; g.fillText(String(sd.turns | 0), bx, byy + br * 0.05);
     g.restore();
   }
 }

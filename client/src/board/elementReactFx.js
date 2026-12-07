@@ -7,6 +7,7 @@
 import { P, gEllipse, glow } from "./boardGeo";
 
 const TAU = Math.PI * 2;
+const REDUCED = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const RGB = { plant: "110,200,70", rock: "214,170,98", fire: "255,122,61", ice: "143,216,255", bolt: "255,216,74", water: "74,163,255", wind: "127,224,181", poison: "125,220,74", light: "255,236,160", dark: "138,92,255" };
 const LEAF = "110,200,70", LEAF_HI = "200,255,150", SEED_GOLD = "255,230,120";
 const TOX = "150,235,80", MIASMA = "120,70,150", VOID = "30,10,45";
@@ -486,18 +487,58 @@ export function elReact(g, e, p, lowQ) {
       if (e.rx !== "quicken") shards(g, wx, wy, clamp01(p / 0.7), 18 * many, 0.9 * n, seed + 3, (px, py, ps, an, h) => dot(g, px, py, ps * 0.05, h > 0.5 ? hot : WHITE, 0.95 * (1 - p)));
       break;
     }
+    // เผาไหม้ (ออกแบบใหม่ ผู้ใช้ 2026-12-08): พืชติดไฟ — พื้นไหม้เกรียมดำขยายออก · เปลวไฟซ้อน 4 ชั้น (ฐานเขียว → ส้มแดง → เหลือง → แกนขาว) สั่นไหว
+    //  ใบไม้เขียวลอยขึ้นแล้วไหม้เป็นส้ม→ดำ · สะเก็ดไฟพุ่ง · ควันท้ายฉาก · ไฟลามทุ่ง (flowerFire) = ไล่ติดทีละช่องตามระยะจากจุดเริ่ม
     case "burning": case "flowerFire": {
-      const k = env(p, 0, 0.06, 0.75, 1);
-      const tiles = e.rx === "flowerFire" && Array.isArray(e.tiles) ? e.tiles : [...own, ...ring];
+      const spread = e.rx === "flowerFire";
+      const tiles = spread && Array.isArray(e.tiles) ? e.tiles : [...own, ...ring];
+      const ox = e.at.x, oy = e.at.y;
+      const maxD = Math.max(1, ...tiles.map((t) => Math.abs(t.x - ox) + Math.abs(t.y - oy)));
       for (const t of tiles) {
-        quad(g, t.x, t.y, 1, 1, 0.01, rgba(RGB.fire, 0.28 * k));
-        for (let i = 0; i < (lowQ ? 1 : 3); i++) {
-          const h = hash01(seed + t.x * 7 + t.y * 13 + i), q = (p * 2.2 + h) % 1;
-          const [fx0, fy0, fs] = P(t.x + 0.2 + h * 0.6, t.y + 0.2 + hash01(seed + i + t.x) * 0.6, 0.02);
-          flame(g, fx0, fy0, fs * 0.16, fs * (0.35 + 0.4 * (1 - q)), i % 2 ? RGB.fire : LEAF, 0.85 * k * (1 - q * 0.5));
+        const d = Math.abs(t.x - ox) + Math.abs(t.y - oy);
+        const t0 = spread ? (d / maxD) * 0.35 : own.some((o) => o.x === t.x && o.y === t.y) ? 0 : 0.08;
+        const q = clamp01((p - t0) / (1 - t0));
+        if (q <= 0) continue;
+        const k = env(q, 0, 0.08, 0.7, 1), grow = easeOut3(clamp01(q / 0.25));
+        const cx = t.x + 0.5, cy = t.y + 0.5, sd = seed + t.x * 31 + t.y * 17;
+        // พื้นไหม้เกรียม + ขอบถ่านแดง
+        gEllipse(g, cx, cy, 0.48 * grow, 0.008, 28); g.fillStyle = rgba("35,20,12", 0.55 * k); g.fill();
+        gEllipse(g, cx, cy, 0.48 * grow, 0.008, 28); g.strokeStyle = rgba("255,110,40", 0.7 * k); g.lineWidth = 2.5; g.stroke();
+        // เปลวไฟ 3–5 ลิ้นต่อช่อง ซ้อน 4 ชั้น
+        const tongues = lowQ ? 2 : 4;
+        for (let i = 0; i < tongues; i++) {
+          const h = hash01(sd + i), fl = REDUCED ? 1 : 0.8 + 0.2 * Math.sin(p * 40 + h * 20) + 0.1 * Math.sin(p * 67 + i);
+          const [fx0, fy0, fs] = P(cx + (h - 0.5) * 0.55, cy + (hash01(sd + i * 3) - 0.5) * 0.45, 0.01);
+          const H = fs * (0.5 + h * 0.35) * grow * fl * (1 - 0.6 * clamp01((q - 0.7) / 0.3)), W = fs * (0.13 + h * 0.06);
+          flame(g, fx0, fy0, W * 1.25, H * 1.05, LEAF, 0.55 * k);
+          flame(g, fx0, fy0 - H * 0.04, W, H, "230,60,25", 0.85 * k);
+          flame(g, fx0, fy0 - H * 0.02, W * 0.7, H * 0.72, "255,150,40", 0.9 * k);
+          additive(g, () => flame(g, fx0, fy0, W * 0.38, H * 0.42, "255,240,170", 0.9 * k));
+        }
+        // ใบไม้ติดไฟลอยขึ้น (เขียว → ส้ม → ดำ)
+        if (!lowQ) for (let i = 0; i < 3; i++) {
+          const h = hash01(sd + 50 + i), c = (q * 1.6 + h) % 1, an = h * TAU + c * 4;
+          const [lx, ly, ls] = P(cx + Math.cos(an) * 0.25, cy + Math.sin(an) * 0.25, 0.1 + c * 1.3);
+          const col = c < 0.35 ? "110,200,70" : c < 0.7 ? "255,140,40" : "50,35,25";
+          g.save(); g.translate(lx, ly); g.rotate(an * 2); g.fillStyle = rgba(col, 0.9 * k * (1 - c * 0.6));
+          g.beginPath(); g.ellipse(0, 0, Math.max(2.5, ls * 0.07), Math.max(1.2, ls * 0.03), 0, 0, TAU); g.fill(); g.restore();
+        }
+        // สะเก็ดไฟ
+        if (!lowQ) additive(g, () => {
+          for (let i = 0; i < 5; i++) {
+            const h = hash01(sd + 90 + i), c = (q * 2.4 + h) % 1;
+            const [px, py, ps] = P(cx + (h - 0.5) * 0.6 + Math.sin(c * 6 + h * 9) * 0.08, cy + (hash01(sd + i) - 0.5) * 0.5, 0.2 + c * 1.8);
+            dot(g, px, py, ps * 0.025, i % 2 ? "255,200,90" : "255,120,40", 0.95 * k * (1 - c));
+          }
+        });
+        // ควันท้ายฉาก
+        if (q > 0.55) for (let i = 0; i < (lowQ ? 1 : 3); i++) {
+          const h = hash01(sd + 130 + i), c = clamp01((q - 0.55) / 0.45);
+          const [mx, my, ms] = P(cx + (h - 0.5) * 0.4, cy, 0.6 + c * 1.4 + h * 0.3);
+          glow(g, mx, my, ms * (0.25 + c * 0.35), "70,60,55", 0.35 * (1 - c));
         }
       }
-      additive(g, () => glow(g, x, y, s * 1.4 * n, RGB.fire, 0.6 * k));
+      additive(g, () => glow(g, x, y, s * 1.6 * n, "255,120,40", 0.5 * env(p, 0, 0.08, 0.6, 1)));
       break;
     }
     default: break;
