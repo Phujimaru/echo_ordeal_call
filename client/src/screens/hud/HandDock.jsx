@@ -326,20 +326,11 @@ export function TakeCardAsk({ until, speed = 0, cards = [], onAnswer, onAuto = n
   });
   const v = Number.isFinite(speed) ? speed : 0;
   const [ms] = useState(() => Math.max(0, until - Date.now()));
-  const hand = Array.isArray(cards) ? cards : [];
-  const mid = (hand.length - 1) / 2;
-  // ออกแบบใหม่ 2026-12-07 (ผู้ใช้): ไม่มีกล่อง — ความเร็ว (หกเหลี่ยม + พัดมือ) | การ์ดคว่ำใบใหญ่ (นับเวลา) | ปุ่มป้ายหัวลูกศร รับ / ไม่รับ + ออโต้หกเหลี่ยม
+  // ออกแบบใหม่ 2026-12-07 (ผู้ใช้): ไม่มีกล่อง — แต้มการ์ดในมือ (หกเหลี่ยม · ผู้ใช้: เอาพัดไพ่ออก บอกแค่แต้ม) | การ์ดคว่ำใบใหญ่ (นับเวลา) | ปุ่มป้ายหัวลูกศร รับ / ไม่รับ + ออโต้หกเหลี่ยม
   return (
     <div className="tk" role="dialog" aria-label="รับการ์ด" data-sent={sent ? "true" : "false"} data-urgent={left <= 3 ? "true" : "false"}>
-      <div className="tk-speed" aria-label={`ความเร็ว ${v}/${CAP}`}>
-        <span className="tk-hex"><b>{v}</b><small>/{CAP}</small></span>
-        <span className="tk-hand" aria-hidden="true">
-          {hand.map((c, i) => (
-            <i key={i} style={{ "--fill": c.special ? "#10213f" : P5_FILL[c.color] || "#fff", "--ink": c.special ? "#ffc531" : P5_INK[c.color] || "#10213f", "--r": `${(i - mid) * 7}deg`, "--x": `${(i - mid) * 13}px`, "--d": `${i * 40}ms` }}>
-              {c.special ? ({ king: "K", queen: "Q", joker: "J" }[c.special] || "?") : c.value}
-            </i>
-          ))}
-        </span>
+      <div className="tk-speed" aria-label={`แต้มการ์ด ${v}`}>
+        <span className="tk-hex"><b>{v}</b></span>
       </div>
       <div className="tk-deck" aria-hidden="true">
         <i className="tk-back b2" /><i className="tk-back b1" />
