@@ -1,6 +1,0 @@
-/* คลิป Overload Force (OverloadScene.jsx) — เต็มจอ พื้นดำจาง เข้า/ออกนุ่ม */
-.ovs { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(4, 2, 12, .82); pointer-events: none;
-  animation: ovsIn .25s ease-out both, ovsOut .35s ease-in calc(var(--ovs-ms, 4.6s) - .35s) both; }
-.ovs-video { width: 100%; height: 100%; object-fit: contain; }
-@keyframes ovsIn { from { opacity: 0; } }
-@keyframes ovsOut { to { opacity: 0; } }

@@ -11,7 +11,7 @@ Object.assign(module.exports, {
   fortuneTargetList, scoreCap, scoreOf, bustedOf, speedOf,
   holderOf, holdsCards, canTake, takeCard, resolveHand, discardCard, discardForAttack, needsCardToStrike,
   useColorSet, setOptions, endOfOwnTurn, roundStartFor, onEndTurn, dealStartHand, ensureHand, clearHand,
-  cardSetsOf, syncCardAtk, dropHand, isStrikeSkill, skillNeedsCard, toDiscard, capNow,
+  cardSetsOf, syncCardAtk, dropHand, isStrikeSkill, skillNeedsCard, toDiscard,
 });
 
 const match = require("./match");
@@ -22,8 +22,6 @@ const CHAR_HOOKS = require("../characters/index");
 
 const CARD_COLORS = ["red", "blue", "green", "yellow"];
 const CAP = 21;
-// เพดานแต้มตอนนี้ — Overload Force (server/overload.js · ผู้ใช้ 2026-12-07) = 42 · ปกติ = CAP
-function capNow() { return require("./overload").cap(); }
 const SET_SIZE = 3;
 const SET_TURNS = 3;          // ชุดเหลือง/แดง อยู่ 3 เทิร์น (นับตอนจบเทิร์น)
 const BLUE_RESIST_TURNS = 2;  // ชุดฟ้า: ต้านสถานะผิดปกติ 2 เทิร์น (ผู้ใช้สั่ง 2026-12-03)
@@ -57,13 +55,11 @@ function buildCentralDeck() { return shuffle(canonicalDeckCards()); }
 function resetMatchDeck() {
   match.centralDeck = buildCentralDeck();
   match.discardPile = [];
-  require("./overload").reset(); // Overload Force ไม่ค้างข้ามแมตช์
 }
 // การ์ดกลับลงกอง: ล้างป้ายที่ติดในมือ (ชุดสี / Ophy นับแล้ว)
 function bare(c) {
   // เงาสะท้อนไพ่: การ์ดที่สีหายกลับลงกองด้วยสีเดิม (twinColor) — สมุดการ์ด/กองกลางไม่เพี้ยน
   if (c.special) return { special: c.special };
-  if (c.ink) return { value: c.value, color: null, ink: true }; // การ์ดไร้สีของ Overload Force (หายตอนหมดผล)
   return { value: c.value, color: c.twinColor || c.color };
 }
 function toDiscard(cards) {
@@ -123,19 +119,18 @@ function calculateScore(cards) {
   for (const c of cards || []) if (c && !c.special) base += c.value || 0;
   return base;
 }
-function scoreCap() { return capNow(); }
+function scoreCap() { return CAP; }
 function scoreOf(p) { return calculateScore(p && p.cards); }
 // มือที่ค้างเกิน 21 ไม่มีแล้ว (แตกทันที) — เหลือไว้ให้โค้ด/ตัวละครเดิมเรียกได้
-function bustedOf(p) { return scoreOf(p) > capNow(); }
+function bustedOf(p) { return scoreOf(p) > CAP; }
 // แต้มการ์ด (ที่โชว์บนกระดาน): การ์ดจริง (Joker = 21 เฉพาะเทิร์นที่จอง) + ไพ่ลับในแขนเสื้อ +3 เกิน 21 ได้ถึง CARD_BONUS_CAP
 //  ไพ่แตก/โบนัส 21/รับการ์ดได้ไหม ยังนับเฉพาะการ์ดจริง (scoreOf) — ผู้ใช้ 2026-12-07
 const CARD_BONUS_CAP = 24;
 function cardPointsOf(p) {
   if (!p) return 0;
-  const cap = capNow();
-  const base = p.jokerRound === match.roundNumber ? cap : scoreOf(p);
+  const base = p.jokerRound === match.roundNumber ? CAP : scoreOf(p);
   const bonus = require("./charms").cardBonus(p);
-  return bonus > 0 ? Math.min(cap + (CARD_BONUS_CAP - CAP), base + bonus) : base; // ไพ่ลับในแขนเสื้อ: เกินเพดานได้ +3
+  return bonus > 0 ? Math.min(CARD_BONUS_CAP, base + bonus) : base;
 }
 // ความเร็วที่ใช้จัดลำดับ = แต้มการ์ด + ยาเร่ง
 function speedOf(p) {
@@ -190,7 +185,7 @@ function canTake(p) {
   if (aliveUnits(p).some((u) => (u.statuses.nodraw || 0) > 0)) return false;
   // ฮุค blocksTakeCard(p) → true = เทิร์นนี้รับการ์ดไม่ได้ (Bamboo-hatted Kim: Yield My Flesh — เดินลำดับแรกแทน)
   if (aliveUnits(p).some((u) => { const h = CHAR_HOOKS[u.characterId]; return !!(h && typeof h.blocksTakeCard === "function" && combat.runHook(h, "blocksTakeCard", u)); })) return false;
-  return scoreOf(p) < capNow();
+  return scoreOf(p) < CAP;
 }
 // รับการ์ด 1 ครั้ง (ยาโชคลาภ · สภาพชา = ได้ 2 ใบ) → คืนจำนวนใบที่ได้ (การ์ดพิเศษนับด้วย)
 function takeCard(p) {
@@ -211,8 +206,7 @@ function takeCard(p) {
     if (unit.statuses.fortune <= 0) delete unit.statuses.fortune;
     const cur = scoreOf(p);
     let picked = null;
-    const off = capNow() - CAP; // Overload Force: เป้าโชคลาภเลื่อนตามเพดาน (40–42)
-    for (const target of fortuneTargetList(cur - off).map((t) => t + off)) {
+    for (const target of fortuneTargetList(cur)) {
       const need = target - cur;
       if (need < 1 || need > 10) continue;
       const c = drawFromCentralDeck((card) => !card.special && card.value === need);
@@ -230,18 +224,10 @@ function takeCard(p) {
     take(drawCardFor(p));
   }
   // สภาพชา: รับ 1 ครั้งได้ 2 ใบ (ใบที่ 2 สุ่มเสมอ · แตกได้)
-  if (aliveUnits(p).some((u) => (u.statuses.chaa || 0) > 0) && scoreOf(p) <= capNow()) {
+  if (aliveUnits(p).some((u) => (u.statuses.chaa || 0) > 0) && scoreOf(p) <= CAP) {
     const extra = drawCardFor(p);
     if (extra) {
       match.lastLog.push(`🌀 ${p.name} อยู่ในสภาพชา — ได้การ์ดอีกใบ`);
-      take(extra);
-    }
-  }
-  // Overload Force ตั้งแต่เทิร์นที่ 3: รับการ์ดทีละ 2 ใบ (ผู้ใช้ 2026-12-07) — ใบที่ 2 สุ่ม · ถึงเพดานแล้วไม่รับเพิ่ม
-  if (require("./overload").doubleTake() && scoreOf(p) < capNow()) {
-    const extra = drawCardFor(p);
-    if (extra) {
-      match.lastLog.push(`⚡ ${p.name} Overload Force — ได้การ์ดอีกใบ`);
       take(extra);
     }
   }
@@ -270,7 +256,7 @@ function resolveHand(p) {
   if (!p) return;
   if (!Array.isArray(p.cards)) p.cards = [];
   const s = scoreOf(p);
-  const cap = capNow(); // Overload Force = 42 (แตก/โบนัสตามเพดานนี้)
+  const cap = CAP;
   if (s > cap) { bust(p); return; }
   if (s === cap && !p.at21) { p.at21 = true; bonus21(p, "hand"); }
   else if (s < cap) p.at21 = false;

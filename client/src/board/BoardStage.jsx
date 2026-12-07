@@ -49,7 +49,7 @@ import UnitCard from "./stage/UnitCard";
 import { withCard } from "../cardPick";
 
 
-export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, registerOther, hidden, atkSignal = 0, onAttackables, onOverlay, statusOf, underlay = null }) {
+export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, registerOther, hidden, atkSignal = 0, onAttackables, onOverlay, statusOf }) {
   const phase = state.gameState;
   const map = useMemo(() => Rules.normalizeMap(state.board), [state.board]);
   const mapRef = useRef(map);
@@ -1257,8 +1257,6 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
         onHoverTile={(x, y) => setHover(x == null ? null : { x, y })}
         tallTiles={tallTiles}
       />
-      {/* ชั้นเหนือกระดานแต่ใต้ UI ของกระดาน (ป้ายตาเดิน/คิว/ปุ่มกล้อง) — Overload Force aura (ผู้ใช้ 2026-12-07 "ออร่าต้องอยู่หลัง UI") */}
-      {underlay}
 
       {/* คนที่กำลังเดิน (บนกลาง) — แทนแถบลำดับทุกคน (ผู้ใช้สั่ง 2026-10-09: เหลือเฉพาะคนที่เดินตอนนี้ + รูปโปรไฟล์) · ช่วงอื่นไม่มี */}
       {actor && (phase === "ACTION" || phase === "ATTACKING") && !(actor.masked && !sameSide(actor, me)) && (

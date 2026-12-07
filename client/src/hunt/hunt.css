@@ -239,7 +239,8 @@
   color: #fff;
   font-weight: 900;
   white-space: nowrap;
-  animation: hnBadgeIn 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both, hnBadgePulse 2.4s ease-in-out 0.5s infinite;
+  animation: hnBadgeIn 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  isolation: isolate;
 }
 .hn-badge-hex {
   width: 14px;
@@ -250,15 +251,17 @@
 .hn-badge-txt { font-style: italic; letter-spacing: 0.05em; font-size: 14px; }
 .hn-badge-left { font-size: 12px; font-weight: 700; padding-left: 8px; border-left: 1px solid rgba(255, 255, 255, 0.6); }
 @keyframes hnBadgeIn { 0% { transform: translateX(-50%) scale(0.6); opacity: 0; } 100% { transform: translateX(-50%) scale(1); opacity: 1; } }
-@keyframes hnBadgePulse { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.18); } }
+/* เรืองเป็นจังหวะ: ชั้นขาวโปร่งกระพริบด้วย opacity (เดิม filter: brightness วาดใหม่ทุกเฟรม = กระตุก — ผู้ใช้ 2026-12-07) */
+.hn-badge::after { content: ""; position: absolute; inset: 0; z-index: -1; background: #fff; opacity: 0; will-change: opacity; animation: hnBadgePulse 2.4s ease-in-out 0.5s infinite; }
+@keyframes hnBadgePulse { 0%, 100% { opacity: 0; } 50% { opacity: 0.16; } }
 
 /* ออร่าขอบจอระหว่างช่วง Hunt — เส้นเหลี่ยม (ขอบตัดเฉียง) พุ่งขึ้นตามขอบซ้าย/ขวา */
-.hn-aura { position: fixed; inset: 0; z-index: 0; /* หลัง UI: ต่อจากกระดาน (.bs-root z 0) ใน DOM */ pointer-events: none; overflow: hidden; animation: hnAuraIn 0.8s ease-out both; }
+.hn-aura { position: fixed; inset: 0; z-index: 0; contain: strict; /* หลัง UI: ต่อจากกระดาน (.bs-root z 0) ใน DOM */ pointer-events: none; overflow: hidden; animation: hnAuraIn 0.8s ease-out both; }
 @keyframes hnAuraIn { from { opacity: 0; } to { opacity: 1; } }
-.hn-aura-edge { position: absolute; top: 0; bottom: 0; width: 12vw; min-width: 120px; }
+.hn-aura-edge { position: absolute; top: 0; bottom: 0; width: 12vw; min-width: 120px; contain: strict; overflow: hidden; }
 .hn-aura-l { left: 0; }
 .hn-aura-r { right: 0; }
-.hn-aura-glow { position: absolute; inset: 0; animation: hnGlow 2.6s ease-in-out infinite; }
+.hn-aura-glow { position: absolute; inset: 0; will-change: opacity; animation: hnGlow 2.6s ease-in-out infinite; }
 .hn-aura-l .hn-aura-glow { background: linear-gradient(90deg, rgba(43, 184, 255, 0.55), rgba(138, 92, 255, 0.22) 40%, transparent); }
 .hn-aura-r .hn-aura-glow { background: linear-gradient(270deg, rgba(138, 92, 255, 0.55), rgba(43, 184, 255, 0.22) 40%, transparent); }
 @keyframes hnGlow { 0%, 100% { opacity: 0.65; } 50% { opacity: 1; } }
@@ -273,9 +276,9 @@
   animation-iteration-count: infinite;
 }
 .hn-aura-r .hn-aura-ln { clip-path: polygon(0 0, 100% 18%, 100% 100%, 0 82%); }
-.hn-c-b { background: linear-gradient(0deg, transparent, #2bb8ff 45%, #e8f8ff); box-shadow: 0 0 14px #2bb8ff, 0 0 4px #fff; }
-.hn-c-p { background: linear-gradient(0deg, transparent, #8a5cff 45%, #f1ebff); box-shadow: 0 0 14px #8a5cff, 0 0 4px #fff; }
-.hn-c-w { background: linear-gradient(0deg, transparent, #ffffff 55%, #ffffff); box-shadow: 0 0 8px #9fdcff; }
+.hn-c-b { background: linear-gradient(0deg, transparent, #2bb8ff 45%, #e8f8ff); }
+.hn-c-p { background: linear-gradient(0deg, transparent, #8a5cff 45%, #f1ebff); }
+.hn-c-w { background: linear-gradient(0deg, transparent, #ffffff 55%, #ffffff); }
 @keyframes hnRise {
   0% { transform: translateY(20vh) scaleY(0.6); opacity: 0; }
   15% { opacity: 0.95; }

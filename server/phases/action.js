@@ -665,8 +665,6 @@ function beginOrder() {
   //  ขี่ผู้เล่นอื่น (server/ride.js): ตัวที่ขี่ไม่อยู่บนกระดาน (pos = null) แต่ยังได้ตาเดิน
   const alive = Duo.cardHolders().filter((p) => Duo.unitsOf(p).some((u) => u.alive && (u.pos || Ride.riding(u))));
   const order = turnOrderOf(alive);
-  // Overload Force (server/overload.js · ผู้ใช้ 2026-12-07): มีคนแต้มเท่ากัน → โอกาส 30% (ไม่ซ้อน · คูลดาวน์ 5 เทิร์นหลังหมดผล · ไม่จั่วใหม่)
-  require("../overload").maybeTrigger(alive);
   // ยูนิตที่ AI คุม (server/unitAi.js — ตัวอัญเชิญของ Master): เดินหลังผู้เล่นทุกคน
   match.turnOrder = [...order, ...UnitAi.order()];
   match.actorIndex = -1;

@@ -182,7 +182,7 @@ export function HandDock({
           };
           return (
             <button key={`${i}-${c.special || c.value}${c.color || ""}`} type="button" className="hd-card"
-              data-sel={isSel ? "true" : "false"} data-pick={pickState} data-set={c.set || undefined} data-ghost={c.ghost ? "true" : undefined} data-ink={c.ink ? "true" : undefined}
+              data-sel={isSel ? "true" : "false"} data-pick={pickState} data-set={c.set || undefined} data-ghost={c.ghost ? "true" : undefined}
               aria-pressed={mode === "sel" ? isSel : pickState === "sel"} aria-label={`${c.value ?? c.special ?? ""} ${COLOR_TH[c.color] || ""}`}
               disabled={!can}
               style={{ left: `calc(50% + ${off * step}px)`, "--r": `${off * 5}deg`, "--y": `${Math.abs(off) * 4}px`, zIndex: isSel || pickState === "sel" ? 20 : i + 1 }}

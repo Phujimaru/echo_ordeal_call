@@ -17,11 +17,16 @@ const characters = [
 ];
 
 const prefixes = [...dirs, ...characters.map((c) => `characters/${c}`)];
+// ไฟล์เดี่ยวที่ถอด (โฟลเดอร์ยังใช้อยู่) — Overload Force ถอดออก 2026-12-07 (ผู้ใช้สั่ง · /overload_force/ ยังมีเพลงมุยมิ)
+const files = [
+  "overload_force/overload_force_phase1.mp4", "overload_force/overload_force_phase2.mp4",
+  "overload_force/overload_force_theme_phase1.mp3", "overload_force/overload_force_theme_phase2.mp3",
+];
 
 // rel = "/characters/yuna/a.webp" หรือ "characters/yuna/a.webp"
 const isRetired = (rel) => {
   const k = String(rel).replace(/^\/+/, "");
-  return prefixes.some((p) => k.startsWith(p + "/"));
+  return files.includes(k) || prefixes.some((p) => k.startsWith(p + "/"));
 };
 
-module.exports = { dirs, characters, prefixes, isRetired };
+module.exports = { dirs, characters, prefixes, files, isRetired };

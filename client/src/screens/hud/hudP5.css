@@ -337,6 +337,3 @@
 :root[data-hud="p5"] .p5 .p5-total-pin .p5-tp-charm img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 4px rgba(255,210,63,.55)); }
 :root[data-hud="p5"] .p5 .p5-total-pin .p5-tp-plus { align-self: center; margin: -16px 0 0 -4px; font: italic 800 15px/1 "Chakra Petch", sans-serif; color: #ffd23f; text-shadow: 1px 1px 0 #10213f; }
 
-/* การ์ดไร้สีของ Overload Force (server/overload.js · ผู้ใช้ 2026-12-07): หมึกม่วงเข้ม ตัวเลขขาว — หายตอนหมดผล */
-:root[data-hud="p5"] .hd-card[data-ink="true"] .hd-p5face { background: radial-gradient(circle at 30% 20%, #6b4bd8, #241450 70%); border-color: #b48cff; }
-:root[data-hud="p5"] .hd-card[data-ink="true"] .hd-p5face b { color: #fff; text-shadow: 0 0 8px rgba(180,140,255,.9); }
