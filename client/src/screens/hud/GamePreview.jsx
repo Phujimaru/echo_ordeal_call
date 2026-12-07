@@ -95,6 +95,12 @@ export default function GamePreview() {
   const showBar = new URLSearchParams(location.search).get("bar") !== "0";
   const [opts, setOpts] = useState(readOpts);
   const [state, setState] = useState(() => buildMockState(opts));
+  // เดโมธาตุพืช: เมล็ดค้างบนกระดาน (state.board.elemSeeds) — ปุ่มเบ่งบานวาง · ปุ่มจุด/แตกเก็บ
+  useEffect(() => {
+    const on = (ev) => setState((st) => (st.board ? { ...st, board: { ...st.board, elemSeeds: ev.detail } } : st));
+    window.addEventListener("demo-seeds", on);
+    return () => window.removeEventListener("demo-seeds", on);
+  }, []);
   const [seq, setSeq] = useState(0); // เปลี่ยน = สร้างฉากใหม่ (กดฉากเดิมซ้ำก็เล่นอนิเมชันใหม่)
   const [remount, setRemount] = useState(0);
   const [open, setOpen] = useState(true);
@@ -248,6 +254,7 @@ function playElemDemo(d) {
     return;
   }
   if (d.aura) { fire("elemAura", { id: "p1", el: d.aura }); return; }
+  if (d.seed) window.dispatchEvent(new CustomEvent("demo-seeds", { detail: [] }));
   if (d.seed) { // เมล็ดพืช: แตกเอง / เบ่งบานเพลิง / เบ่งบานสะพรั่ง (พุ่งไปมิวมิว)
     fire("elemSeed", { kind: d.seed, id: "demoSeed", at, r: d.seed === "burgeon" ? 2 : 1, to: d.seed === "hyperbloom" ? { x: 12, y: 9 } : null, hits: [{ id: "p1", dmg: 2 }] });
     playSfx(d.seed === "burst" ? "elem_seed_burst" : `elem_${d.seed}`);
@@ -262,6 +269,7 @@ function playElemDemo(d) {
     return;
   }
   fire("elemReact", { key: d.key, name: d.name, a: d.a, b: d.b, id: "p1", at, ring: ["p4", "p3"], size: 1, ...(d.key === "swirl" ? { els: ["fire", "ice", "bolt", "water"] } : {}) }); // พัดพาหลายธาตุพร้อมกัน
+  if (d.seeds) window.dispatchEvent(new CustomEvent("demo-seeds", { detail: [{ id: "s1", x: 8, y: 7, turns: 3 }, { id: "s2", x: 10, y: 8, turns: 1 }] }));
   if (d.seeds) { fire("elemSeed", { kind: "spawn", id: "s1", at: { x: 8, y: 7 } }); fire("elemSeed", { kind: "spawn", id: "s2", at: { x: 10, y: 8 } }); }
   if (d.flowerFire) setTimeout(() => fire("elemField", { kind: "flowerFire", id: "ff", at, tiles: [7, 8, 9, 10, 11].map((x) => ({ x, y: 7 })), ids: [] }), 400);
   playSfx(`elem_${d.key}`);
