@@ -265,13 +265,9 @@ function setStatus(text) {
 const mb = (bytes) => (bytes / 1024 ** 2).toFixed(0);
 
 function renderMediaProgress({ doneBytes, totalBytes, totalFiles }) {
-  if (!totalFiles) {
-    gate.media = 1;
-    setStatus("ไฟล์เกมครบแล้ว");
-  } else {
-    gate.media = totalBytes ? Math.min(1, doneBytes / totalBytes) : 1;
-    setStatus(`กำลังโหลดไฟล์เกม ${mb(doneBytes)} / ${mb(totalBytes)} MB`);
-  }
+  gate.media = !totalFiles || !totalBytes ? 1 : Math.min(1, doneBytes / totalBytes);
+  // โหลดคู่กับอัปเดต: ข้อความอัปเดตมาก่อน (ไฟล์เกมโหลดเงียบๆ อยู่ข้างหลัง)
+  if (gate.update == null && gate.version) setStatus(totalFiles && gate.media < 1 ? `กำลังโหลดไฟล์เกม ${mb(doneBytes)} / ${mb(totalBytes)} MB` : "ไฟล์เกมครบแล้ว");
   renderBar();
 }
 
@@ -309,14 +305,16 @@ async function runGates() {
   setStatus("กำลังตรวจเวอร์ชัน");
   renderBar();
 
+  // ตรวจเวอร์ชัน + เตรียมไฟล์เกมพร้อมกัน (เดิมรอทีละด่าน) — มีอัปเดต = โปรแกรมปิดไปติดตั้งหลังไฟล์เกมชุดใหม่ครบ
+  const mediaJob = window.echo.prepareMedia();
   const update = await window.echo.checkUpdate();
   if (!update.ok) return showGateError(update.error);
   gate.version = 1;
   gate.update = null;
-  setStatus("กำลังตรวจไฟล์เกม");
+  if (gate.media < 1) setStatus("กำลังตรวจไฟล์เกม");
   renderBar();
 
-  const media = await window.echo.prepareMedia();
+  const media = await mediaJob;
   if (!media.ok) return showGateError(media.error);
   gate.media = 1;
   gate.passed = true;

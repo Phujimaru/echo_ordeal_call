@@ -13,8 +13,9 @@ autoUpdater.logger = null;
 let running = null;
 
 // onStatus({ phase: "checking" | "downloading" | "restarting", version?, percent? })
+// beforeInstall() = รอของที่ยังทำค้าง (ไฟล์สื่อที่โหลดคู่กันไป) ก่อนปิดไปติดตั้ง — คืน Promise หรือ null
 // คืน { ok: true } = ใช้ต่อได้ · { ok: false, error } = เข้าไม่ได้ · ถ้ามีอัปเดต โปรแกรมจะปิดแล้วติดตั้งเอง (ไม่คืนค่า)
-function checkForUpdate({ feedUrl, onStatus }) {
+function checkForUpdate({ feedUrl, onStatus, beforeInstall = null }) {
   if (running) return running;
   running = (async () => {
     autoUpdater.setFeedURL({ provider: "generic", url: feedUrl });
@@ -38,10 +39,13 @@ function checkForUpdate({ feedUrl, onStatus }) {
     } finally {
       autoUpdater.off("download-progress", onProgress);
     }
+    // ไฟล์สื่อเวอร์ชันใหม่โหลดคู่กันไปตั้งแต่ตอนตรวจเวอร์ชัน (main.js) — ให้เสร็จก่อน เปิดใหม่แล้วจะได้ไม่ต้องรอโหลดอีก
+    const pending = beforeInstall && beforeInstall();
+    if (pending) await Promise.race([pending.catch(() => {}), new Promise((r) => setTimeout(r, 10 * 60 * 1000))]);
     onStatus({ phase: "restarting", version });
-    // ค้างข้อความไว้ให้ผู้เล่นเห็นแวบหนึ่งก่อนปิดไปติดตั้ง
-    await new Promise((r) => setTimeout(r, 1500));
-    autoUpdater.quitAndInstall(true, true); // ติดตั้งเงียบ + เปิดโปรแกรมใหม่ให้เอง
+    await new Promise((r) => setTimeout(r, 400));
+    // ไม่ติดตั้งแบบเงียบ: โชว์แถบติดตั้งของตัวติดตั้ง (oneClick = ไม่มีคำถาม) ผู้เล่นจะได้รู้ว่ากำลังติดตั้ง ไม่ใช่โปรแกรมหายไปเฉยๆ
+    autoUpdater.quitAndInstall(false, true); // เปิดโปรแกรมใหม่ให้เอง
     return new Promise(() => {});
   })().finally(() => {
     running = null;

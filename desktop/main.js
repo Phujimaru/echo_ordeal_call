@@ -235,6 +235,7 @@ ipcMain.handle("echo:checkUpdate", async (event) => {
   }
   const result = await checkForUpdate({
     feedUrl: UPDATE_FEED,
+    beforeInstall: () => mediaPrep,
     onStatus: (status) => {
       if (!event.sender.isDestroyed()) event.sender.send("echo:updateStatus", status);
     },
@@ -246,7 +247,8 @@ ipcMain.handle("echo:checkUpdate", async (event) => {
 // ด่านที่ 2: เตรียมไฟล์สื่อให้ครบก่อนเข้าห้อง — ล้มเหลว = เข้าห้องไม่ได้ (หน้าแรกมีปุ่มลองใหม่)
 ipcMain.handle("echo:prepareMedia", (event) => {
   if (mediaReady) return { ok: true };
-  if (!updateChecked) return { ok: false, error: "ยังไม่ได้ตรวจเวอร์ชัน" };
+  // ไม่ต้องรอด่านที่ 1: manifest บน R2 เป็นของเวอร์ชันล่าสุดเสมอ — โหลดคู่กับการตรวจ/โหลดอัปเดตได้เลย (ผู้ใช้ 2026-12-08 "อัปเดตโหลดช้า")
+  //  ด่าน echo:host / echo:join ยังเช็ค mediaReady เหมือนเดิม และ checkUpdate รอไฟล์ชุดนี้เสร็จก่อนปิดไปติดตั้ง (updater.beforeInstall)
   if (!MEDIA_MANIFEST) {
     mediaReady = true;
     return { ok: true, skipped: true };

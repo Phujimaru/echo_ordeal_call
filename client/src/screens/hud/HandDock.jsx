@@ -1,7 +1,7 @@
 // ระบบการ์ดใหม่ (UPGRADE_PLAN "ระบบการ์ดใหม่ — สเปกลงโค้ด" · server/deck.js) — มือการ์ดถาวรกลาง HUD (จอคอม/แท็บเล็ต)
 //  · หน้าปัดความเร็ว /21 (โซน 17–21 · ถึง 21 = เรืองทอง · ไพ่แตก = แดง + 💫 สตันเทิร์นหน้า · 🃏 = Joker เทิร์นหน้า)
 //  · การ์ดในมือเรียงพัด: กดเลือกใบที่จะทิ้งตอนโจมตี/ใช้สกิลที่ทำความเสียหาย (ยกขึ้น + ⚔) · ค่าเริ่ม = ใบแต้มน้อยสุด (ไม่ติดชุดสีก่อน)
-//  · (ปุ่มสลับ รับ/ไม่รับ เลิกใช้ 2026-12-03 — จบตาแล้วถามด้วย TakeCardAsk) · ชิปชุดสี 3 ใบ (setOptions — กดได้เฉพาะตาตัวเอง) → โหมดเลือก 3 ใบ ✓/✕
+//  · (ปุ่มสลับ รับ/ไม่รับ เลิกใช้ 2026-12-03 — จบตาแล้วถามด้วย TakeCardAsk) · ชิปชุดสี 2 ใบ (setOptions — กดได้เฉพาะตาตัวเอง) → โหมดเลือก 2 ใบ ✓/✕
 //  · ป้ายบัฟการ์ดที่ทำงาน (แดง ⚔ · เหลือง ✦ · 21) + เทิร์นที่เหลือ · การ์ดที่ติดชุด = ขอบสี + เม็ดสี
 //  · ยาเปลี่ยนสีการ์ด (paint): เลือกการ์ดเลข → แถบสี 4 สีเหนือใบนั้น
 //  กฎผู้ใช้: ไม่มีข้อความอธิบาย — ชื่อ ตัวเลข ไอคอนเท่านั้น · หน่วยออกแบบ = ฐาน 1440 × 810 (ขยายด้วย --hud-k ของ SelfHud)
@@ -14,12 +14,12 @@ import "./takeCard.css";
 import CardBonusTag from "../../components/CardBonusTag"; // ไพ่ลับในแขนเสื้อ +3 // หน้าต่างรับการ์ดตอนจบตา (ออกแบบใหม่ 2026-12-07)
 
 const CAP = 21;
-const SET_SIZE = 3;
+const SET_SIZE = 2; // ตรงกับ server/deck.js SET_SIZE (ผู้ใช้ 2026-12-08)
 const CARD_COLORS = ["red", "blue", "green", "yellow"];
 const COLOR_TH = { red: "แดง", blue: "ฟ้า", green: "เขียว", yellow: "เหลือง" };
 
 // ---------- ใบที่เลือกทิ้ง ----------
-const sigOf = (cards) => (Array.isArray(cards) ? cards.map((c) => `${c.special || c.value}${c.color || ""}${c.set ? `*${c.set}` : ""}`).join("|") : "");
+const sigOf = (cards) => (Array.isArray(cards) ? cards.map((c) => `${c.special || c.value}${c.color || ""}${c.set ? `*${c.set}` : ""}${c.turnCard ? "!" : ""}`).join("|") : "");
 export function lowestCardIndex(cards) {
   if (!Array.isArray(cards) || !cards.length) return null;
   let best = null;
@@ -33,11 +33,18 @@ export function lowestCardIndex(cards) {
   return best;
 }
 // เลือกใบที่จะทิ้ง: มือเปลี่ยน (ได้/ทิ้ง/เปลี่ยนสี/ติดชุด) = กลับไปใบแต้มน้อยสุดเอง · เขียนค่าลง cardPick.js ให้ทุกจุดที่ emit ใช้
+//  มีการ์ดประจำตาแล้ว (c.turnCard · server/deck.js discardForAttack) = ล็อกที่ใบนั้น เปลี่ยนใบไม่ได้จนจบตา
+export function turnCardIndex(cards) {
+  if (!Array.isArray(cards)) return null;
+  const i = cards.findIndex((c) => c && c.turnCard);
+  return i >= 0 ? i : null;
+}
 export function useHandSelection(cards) {
   const sig = sigOf(cards);
+  const locked = turnCardIndex(cards);
   const [pick, setPick] = useState({ sig: "", i: null });
   const valid = pick.sig === sig && Number.isInteger(pick.i) && Array.isArray(cards) && pick.i < cards.length;
-  const sel = valid ? pick.i : lowestCardIndex(cards);
+  const sel = locked != null ? locked : valid ? pick.i : lowestCardIndex(cards);
   useLayoutEffect(() => { setCardPick(sel); }, [sel]);
   useLayoutEffect(() => () => setCardPick(null), []);
   return [sel, (i) => setPick({ sig, i })];
@@ -161,6 +168,7 @@ export function HandDock({
   const step = n > 1 ? Math.min(52, (W - 64) / (n - 1)) : 0;
   const mode = pickLive ? "set" : paint ? "paint" : "sel";
   const paintCard = paint && Number.isInteger(paint.card) ? paint.card : null;
+  const turnLock = turnCardIndex(list); // ลงการ์ดประจำตาแล้ว = เลือกใบอื่นไม่ได้
 
   // ไพ่ในมือ — สกิน P5 ส่งเข้าแผงตัวเรา (cardsPortal = ช่องพัดบน PersonaPanel · ผู้ใช้ 2026-12-03 "การ์ดมารวมกับการ์ดบนแผง")
   const cardsEl = (
@@ -173,7 +181,7 @@ export function HandDock({
           let pickState;
           if (mode === "set") pickState = setPick.picked.includes(i) ? "sel" : c.color === setPick.color && !c.set && !c.special ? "on" : "off";
           else if (mode === "paint") pickState = c.special ? "off" : paintCard === i ? "sel" : "on";
-          const can = mode === "sel" ? !!onSelect : pickState !== "off";
+          const can = mode === "sel" ? !!onSelect && turnLock == null : pickState !== "off";
           const click = () => {
             if (!can) return;
             if (mode === "set") toggleSetCard(i);
@@ -252,7 +260,7 @@ export function HandDock({
               {setOptions.map((color) => (
                 <button key={color} type="button" className="hd-set" data-c={color} disabled={!myTurn || !onSet}
                   aria-label={COLOR_TH[color]} title={COLOR_TH[color]} onClick={() => openSet(color)}>
-                  {SET_ICO}<b>3</b>
+                  {SET_ICO}<b>{SET_SIZE}</b>
                 </button>
               ))}
             </>

@@ -198,10 +198,13 @@ class MediaCache {
     await this.removePartials();
     await this.removeStale(manifest);
 
+    // เช็คไฟล์ในแคชทีละ 64 ไฟล์พร้อมกัน (เดิมทีละไฟล์ — ไฟล์พันกว่าไฟล์ทำให้หน้าแรกค้างที่ "กำลังตรวจไฟล์เกม")
+    const entries = Object.entries(manifest.files).filter(([rel]) => this.dirs.includes(rel.split("/")[1]));
     const todo = [];
-    for (const [rel, entry] of Object.entries(manifest.files)) {
-      if (!this.dirs.includes(rel.split("/")[1])) continue;
-      if (!(await this.isCurrent(rel, entry))) todo.push([rel, entry]);
+    for (let i = 0; i < entries.length; i += 64) {
+      const batch = entries.slice(i, i + 64);
+      const ok = await Promise.all(batch.map(([rel, entry]) => this.isCurrent(rel, entry)));
+      batch.forEach((e, k) => { if (!ok[k]) todo.push(e); });
     }
     const progress = { doneBytes: 0, totalBytes: todo.reduce((n, [, e]) => n + e.size, 0), doneFiles: 0, totalFiles: todo.length };
     onProgress({ ...progress });
