@@ -73,7 +73,7 @@ const STATUS_INFO = {
   mend:      { icon: "💚", label: "เยียวยา", cls: "bg-echo-armor", desc: "ต้นเทิร์นฟื้นพลังชีวิตตามจำนวนที่ระบุ" },
   spRegen:   { icon: "🔷", label: "ฟื้นพลัง", cls: "bg-echo-armor", desc: "ต้นเทิร์นแต้มสกิล +1 ต่อขั้น" },
   iceSurge:  { icon: "🌨️", label: "Ice Surge", cls: "bg-echo-ice text-gray-900", desc: "ธารน้ำแข็งและหนามน้ำแข็งระยะทั้งสนาม · หนามใช้แต้มลดลง 1 ไม่จำกัดครั้ง" },
-  blind:     { icon: "🕶️", label: "ตาบอด", cls: "bg-echo-hp", desc: "มองไม่เห็นไพ่ แต้ม พลังชีวิต และเกราะของทุกคน รวมถึงของตัวเอง" },
+  blind:     { icon: "🕶️", label: "ตาบอด", cls: "bg-echo-hp", desc: "การ์ดในมือเป็นการ์ดคว่ำ (ไม่เห็นสี/แต้ม แต่ยังเลือกตีและปัดได้) · มองไม่เห็นแต้ม พลังชีวิต และเกราะของทุกคน รวมถึงของตัวเอง" },
   oblada:   { icon: "🎵", label: "สิ่งแปลกปลอม", cls: "bg-echo-hp", desc: "เสียพลังชีวิต 1 ทุก 2 เทิร์น เกราะรับก่อน" },
   // Ice Spike
   slow:          { icon: "❄️", label: "เชื่องช้า", cls: "bg-echo-ice text-gray-900", desc: "ระยะเดิน −1" },

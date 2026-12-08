@@ -326,7 +326,8 @@ function buildStateInner(viewerId) {
         busted: (show || promoShow || teamReveal) ? cardDeck.bustedOf(p) : false,
         result: p.result,
         cardCount: (p.cards || []).length,
-        cards: blackout ? null : (mine ? p.cards : null),
+        // ตาบอด (ผู้ใช้ 2026-12-09): มือตัวเองเห็นเป็นการ์ดคว่ำ — จำนวนใบ/ใบประจำตายังเห็น เลือกตี/ปัดได้ แต่ไม่เห็นสีและแต้ม
+        cards: mine ? (blackout ? (p.cards || []).map((c) => (c && c.turnCard ? { hidden: true, turnCard: true } : { hidden: true })) : p.cards) : null,
         // ระบบการ์ดใหม่ (server/deck.js): ความเร็ว = แต้มรวม (Joker = 21 เทิร์นที่จอง) · ไพ่แตกรอสตัน · ปุ่มสลับรับการ์ด · ชุดสี
         speed: blackout ? null : cardDeck.speedOf(p),
         cardBonus: blackout ? undefined : (require("./charms").cardBonus(p) || undefined), // ไพ่ลับในแขนเสื้อ: แต้มการ์ด +3 (client ตัวเลขสีเหลือง + ป้าย +3)
@@ -337,7 +338,7 @@ function buildStateInner(viewerId) {
         autoTake: mine ? !!p.autoTakeCard : undefined,
         canTake: mine ? cardDeck.canTake(p) : undefined,
         cardTaken: mine ? p.cardTakenRound === match.roundNumber : undefined,
-        setOptions: mine ? cardDeck.setOptions(p) : undefined,
+        setOptions: mine ? (blackout ? [] : cardDeck.setOptions(p)) : undefined, // ตาบอด: ไม่บอกสีที่มี
         holdsCards: cardDeck.holdsCards(p),
         strikeTiers: mine ? { basic: cardDeck.isStrikeSkill(p, "basic"), secondary: cardDeck.isStrikeSkill(p, "secondary"), ultimate: cardDeck.isStrikeSkill(p, "ultimate") } : undefined, // สกิลช่องไหนต้องทิ้งการ์ด (characters/_strikeSkills.js)
         score: blackout ? null : ((show || promoShow || teamReveal) ? cardDeck.scoreOf(p) : null),

@@ -19,7 +19,7 @@ const CARD_COLORS = ["red", "blue", "green", "yellow"];
 const COLOR_TH = { red: "แดง", blue: "ฟ้า", green: "เขียว", yellow: "เหลือง" };
 
 // ---------- ใบที่เลือกทิ้ง ----------
-const sigOf = (cards) => (Array.isArray(cards) ? cards.map((c) => `${c.special || c.value}${c.color || ""}${c.set ? `*${c.set}` : ""}${c.turnCard ? "!" : ""}`).join("|") : "");
+const sigOf = (cards) => (Array.isArray(cards) ? cards.map((c) => `${c.hidden ? "#" : c.special || c.value}${c.color || ""}${c.set ? `*${c.set}` : ""}${c.turnCard ? "!" : ""}`).join("|") : "");
 export function lowestCardIndex(cards) {
   if (!Array.isArray(cards) || !cards.length) return null;
   let best = null;
@@ -180,7 +180,7 @@ export function HandDock({
           const isSel = mode === "sel" && sel === i;
           let pickState;
           if (mode === "set") pickState = setPick.picked.includes(i) ? "sel" : c.color === setPick.color && !c.set && !c.special ? "on" : "off";
-          else if (mode === "paint") pickState = c.special ? "off" : paintCard === i ? "sel" : "on";
+          else if (mode === "paint") pickState = c.special || c.hidden ? "off" : paintCard === i ? "sel" : "on";
           const can = mode === "sel" ? !!onSelect && turnLock == null : pickState !== "off";
           const click = () => {
             if (!can) return;
@@ -191,15 +191,15 @@ export function HandDock({
           return (
             <button key={`${i}-${c.special || c.value}${c.color || ""}`} type="button" className="hd-card"
               data-sel={isSel ? "true" : "false"} data-pick={pickState} data-set={c.set || undefined} data-ghost={c.ghost ? "true" : undefined} data-white={c.white ? "true" : undefined} data-turn={c.turnCard ? "true" : undefined}
-              aria-pressed={mode === "sel" ? isSel : pickState === "sel"} aria-label={`${c.value ?? c.special ?? ""} ${COLOR_TH[c.color] || ""}`}
+              aria-pressed={mode === "sel" ? isSel : pickState === "sel"} aria-label={c.hidden ? "การ์ดคว่ำ" : `${c.value ?? c.special ?? ""} ${COLOR_TH[c.color] || ""}`}
               disabled={!can}
               style={{ left: `calc(50% + ${off * step}px)`, "--r": `${off * 5}deg`, "--y": `${Math.abs(off) * 4}px`, zIndex: isSel || pickState === "sel" ? 20 : i + 1 }}
               onClick={click}>
               <span className="hd-card-in">
-                <Card value={c.value} color={c.color} special={c.special} size="md" />
+                <Card value={c.value} color={c.color} special={c.special} back={!!c.hidden} size="md" />
                 {/* หน้าการ์ดสกิน P5 (เหมือนพัดบนแผงตัวเรา — ผู้ใช้ 2026-12-03) · สกินเดิมซ่อน (handDock.css) */}
-                <span className="hd-p5face" aria-hidden="true" style={{ "--fill": c.special ? "#10213f" : P5_FILL[c.color] || "#fff", "--ink": c.special ? "#fff" : P5_INK[c.color] || "#10213f" }}>
-                  <b>{c.special ? ({ king: "K", queen: "Q", joker: "J" }[c.special] || "?") : c.value}</b>
+                <span className="hd-p5face" aria-hidden="true" data-hidden={c.hidden ? "true" : undefined} style={{ "--fill": c.hidden || c.special ? "#10213f" : P5_FILL[c.color] || "#fff", "--ink": c.hidden || c.special ? "#fff" : P5_INK[c.color] || "#10213f" }}>
+                  <b>{c.hidden ? "?" : c.special ? ({ king: "K", queen: "Q", joker: "J" }[c.special] || "?") : c.value}</b>
                 </span>
                 {c.set && <i className="hd-card-gem" aria-hidden="true" />}
               </span>

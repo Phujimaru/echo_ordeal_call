@@ -23,7 +23,7 @@ function useLeft(until) {
 export function ParryAsk({ ask, attacker, target, isSelf = true, cards = [], onAnswer }) {
   const left = useLeft(ask.until);
   const [sent, setSent] = useState(false);
-  const can = (c) => c && !c.special; // ใบไหนก็เลือกได้ — server ตัดสินว่าสูงกว่าไหม
+  const can = (c) => c && !c.special; // ใบไหนก็เลือกได้ — server ตัดสินว่าสูงกว่าไหม · ตาบอด (c.hidden) = เลือกการ์ดคว่ำได้ทุกใบ
   const answer = (idx) => { if (sent) return; setSent(true); onAnswer && onAnswer(idx); };
   // ปุ่มลัด: N / Esc = รับดาเมจ · 1–9 = ใบที่ปัดได้ตามลำดับ
   useEffect(() => {
@@ -67,9 +67,9 @@ export function ParryAsk({ ask, attacker, target, isSelf = true, cards = [], onA
             const off = i - mid;
             return (
               <button key={i} type="button" className="pra-card" disabled={!ok} data-ok={can(c) ? "true" : "false"}
-                style={{ "--fill": c.special ? "#10213f" : FILL[c.color] || "#fff", "--ink": c.special ? "#ffc531" : INK[c.color] || "#10213f", "--d": `${i * 40}ms`, "--r": `${off * 6}deg`, "--y": `${Math.abs(off) * 6}px` }}
-                aria-label={`ปัดด้วย ${c.value}`} onClick={() => answer(i)}>
-                <b>{c.special ? ({ king: "K", queen: "Q", joker: "J" }[c.special] || "?") : c.value}</b>
+                style={{ "--fill": c.special || c.hidden ? "#10213f" : FILL[c.color] || "#fff", "--ink": c.special ? "#ffc531" : c.hidden ? "#fff" : INK[c.color] || "#10213f", "--d": `${i * 40}ms`, "--r": `${off * 6}deg`, "--y": `${Math.abs(off) * 6}px` }}
+                aria-label={c.hidden ? "ปัดด้วยการ์ดคว่ำ" : `ปัดด้วย ${c.value}`} onClick={() => answer(i)}>
+                <b>{c.hidden ? "?" : c.special ? ({ king: "K", queen: "Q", joker: "J" }[c.special] || "?") : c.value}</b>
                 {key && key <= 9 && <kbd className="hk" aria-hidden="true">{key}</kbd>}
               </button>
             );

@@ -193,9 +193,13 @@ function answer(playerId, targetId, cardIndex) {
   else {
     const h = match.players[playerId];
     const c = h && (h.cards || [])[cardIndex];
-    if (!c || c.special) return false; // ใบต่ำกว่า/เท่ากันก็เลือกได้ = ปัดพลาด (resolve)
-    if (ask.entries.some((e) => e !== entry && e.pick === c)) return false; // ใบเดียวกันปัดสองเป้าไม่ได้ (ระบบคู่)
-    entry.pick = c;
+    if (!c) return false;
+    // ตาบอดเลือกการ์ดคว่ำ — ถูกการ์ดพิเศษ (ปัดไม่ได้) = ไม่ปัด รับดาเมจ (ผู้ใช้ 2026-12-09 ตาบอดเห็นแค่หลังการ์ด)
+    if (c.special) { if (!require("../characters/_universal_status").blindActive(h)) return false; entry.pick = null; }
+    else {
+      if (ask.entries.some((e) => e !== entry && e.pick === c)) return false; // ใบเดียวกันปัดสองเป้าไม่ได้ (ระบบคู่)
+      entry.pick = c;
+    }
   }
   if (ask.entries.every((e) => e.pick !== undefined)) return resolve();
   view.broadcastState();
