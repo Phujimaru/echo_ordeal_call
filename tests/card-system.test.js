@@ -1,6 +1,6 @@
 // ระบบการ์ดใหม่ (ผู้ใช้สั่ง 2026-12-03 — UPGRADE_PLAN.md "ระบบการ์ดใหม่ — สเปกลงโค้ด" · server/deck.js)
 //  มือสะสมข้ามเทิร์น · รับการ์ดตอนจบตา · ความเร็ว = แต้มรวม · 21 พอดี = โบนัส · เกิน 21 = แตก · ตี/สกิลทำความเสียหาย = ทิ้งการ์ด
-//  ชุดสี 3 ใบ · K/Q/Joker · กองกลาง + กองทิ้ง
+//  ชุดสี 2 ใบ (ใช้แล้วกลายเป็นการ์ดขาว) · K/Q/Joker · กองกลาง + กองทิ้ง
 process.env.JOURNEY_START_SECONDS = '0';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -144,44 +144,40 @@ test('สกิลที่ทำความเสียหาย: ทิ้ง
   assert.ok(B.alive);
 });
 
-test('ชุดฟ้า: ต้านสถานะ 2 เทิร์น · 3 ใบลงกองทิ้ง · ชุดเขียว: ฟื้นเลือด 1', () => {
+test('ชุดสี 2 ใบ (ผู้ใช้ 2026-12-08): ใช้แล้วการ์ดไม่หาย กลายเป็นการ์ดขาว (นับแต้ม · เข้าชุดไม่ได้) · ฟ้า ต้านสถานะ 2 เทิร์น · เขียว ฟื้นเลือด 1', () => {
   const { A } = setup();
   A.hp = 3;
-  A.cards = [c(1, 'blue'), c(2, 'blue'), c(3, 'blue'), c(4, 'green'), c(5, 'green'), c(6, 'green')];
+  A.cards = [c(1, 'blue'), c(2, 'blue'), c(4, 'green'), c(5, 'green')];
   assert.deepEqual(deck.setOptions(A).sort(), ['blue', 'green']);
+  const score = deck.scoreOf(A);
   assert.equal(deck.useColorSet(A, 'blue'), true);
   assert.equal(A.statuses.resist, 2);
-  assert.equal(A.cards.length, 3);
-  assert.equal(match.discardPile.length, 3);
+  assert.equal(A.cards.length, 4, 'การ์ดไม่หาย');
+  assert.deepEqual(A.cards.slice(0, 2).map((x) => [x.color, !!x.white]), [[null, true], [null, true]], 'กลายเป็นการ์ดขาว');
+  assert.equal(deck.scoreOf(A), score, 'ยังนับแต้ม');
+  assert.deepEqual(deck.setOptions(A), ['green'], 'การ์ดขาวเข้าชุดไม่ได้');
   assert.equal(deck.useColorSet(A, 'green'), true);
   assert.equal(A.hp, 4);
-  assert.equal(A.cards.length, 0);
+  assert.equal(A.cards.length, 4);
+  match.discardPile = [];
+  deck.discardCard(A, 0);
+  assert.deepEqual(match.discardPile.concat(match.centralDeck || []).some((x) => x.value === 1 && x.color === 'blue'), true, 'ทิ้งการ์ดขาว = กลับกองด้วยสีเดิม');
 });
 
-test('ชุดเหลือง/แดง: การ์ด 3 ใบค้างในมือ (ติดป้าย) · 3 เทิร์น · เหลือง แต้มสกิล +1 ทุกจบเทิร์น · ครบเวลา 3 ใบลงกองทิ้ง · ไม่ซ้อน', () => {
+test('ชุดเหลือง/แดง 2 ใบ: บัฟ 3 เทิร์น ไม่ผูกกับการ์ด (ทิ้งการ์ดขาวแล้วบัฟยังอยู่) · เหลือง แต้มสกิล +1 ทุกจบเทิร์น · ไม่ซ้อน · ครบเวลาการ์ดไม่หาย', () => {
   const { A } = setup();
   A.skillPoints = 0;
-  A.cards = [c(1, 'yellow'), c(2, 'yellow'), c(3, 'yellow'), c(4, 'yellow')];
-  assert.equal(deck.useColorSet(A, 'yellow', [0, 1, 2]), true);
-  assert.equal(A.cards.length, 4, 'การ์ดยังอยู่');
-  assert.equal(A.cards.filter((x) => x.set === 'yellow').length, 3);
+  A.cards = [c(1, 'yellow'), c(2, 'yellow'), c(3, 'yellow'), c(4, 'red'), c(5, 'red')];
+  assert.equal(deck.useColorSet(A, 'yellow', [0, 1]), true);
   assert.equal(deck.useColorSet(A, 'yellow'), false, 'ไม่ซ้อน');
+  assert.equal(deck.useColorSet(A, 'red'), true);
+  assert.equal(A.statusAmt.cardAtkBonus, 1);
+  deck.discardCard(A, 3);
+  assert.equal(A.cardSets.red, 3, 'ทิ้งการ์ดขาวแล้วบัฟยังอยู่');
   for (let i = 0; i < 3; i++) deck.onEndTurn();
   assert.equal(A.skillPoints, 3);
   assert.equal(A.cardSets.yellow, 0);
-  assert.deepEqual(A.cards.map((x) => x.value), [4], 'ครบเวลา 3 ใบที่ติดป้ายลงกองทิ้ง');
-});
-
-test('ชุดแดง: ทิ้งการ์ดจนสีนั้นเหลือไม่ครบ 3 = บัฟหาย · ทิ้งใบที่ติดป้ายแต่ยังครบ 3 = ป้ายย้าย', () => {
-  const { A } = setup();
-  A.cards = [c(1, 'red'), c(2, 'red'), c(3, 'red'), c(4, 'red')];
-  deck.useColorSet(A, 'red', [0, 1, 2]);
-  assert.equal(A.statusAmt.cardAtkBonus, 1);
-  deck.discardCard(A, 0);
-  assert.equal(A.cardSets.red, 3, 'ยังครบ 3');
-  assert.equal(A.cards.filter((x) => x.set === 'red').length, 3, 'ป้ายย้ายไปใบที่เหลือ');
-  deck.discardCard(A, 0);
-  assert.equal(A.cardSets.red, 0, 'เหลือ 2 = บัฟหาย');
+  assert.equal(A.cards.length, 4, 'ครบเวลาการ์ดไม่หาย');
   assert.equal(A.statusAmt.cardAtkBonus, 0);
 });
 

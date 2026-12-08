@@ -22,8 +22,8 @@ const CHAR_HOOKS = require("../characters/index");
 
 const CARD_COLORS = ["red", "blue", "green", "yellow"];
 const CAP = 21;
-const SET_SIZE = 3;
-const SET_TURNS = 3;          // ชุดเหลือง/แดง อยู่ 3 เทิร์น (นับตอนจบเทิร์น)
+const SET_SIZE = 2; // ชุดสี 2 ใบ (ผู้ใช้ 2026-12-08 — เดิม 3)
+const SET_TURNS = 3;          // บัฟชุดเหลือง/แดง อยู่ 3 เทิร์น (นับตอนจบเทิร์น) — ไม่ผูกกับการ์ดแล้ว
 const BLUE_RESIST_TURNS = 2;  // ชุดฟ้า: ต้านสถานะผิดปกติ 2 เทิร์น (ผู้ใช้สั่ง 2026-12-03)
 const BONUS21_TURNS = 2;      // โบนัส 21: พลังโจมตี +1 และต้านสถานะ 2 เทิร์น
 const BONUS21_SP = 2;
@@ -376,75 +376,60 @@ function skillNeedsCard(p, tier, opts, targets) {
 }
 
 // ============================================================
-//  ชุดสีเดียวกัน 3 ใบ
+//  ชุดสีเดียวกัน 2 ใบ (ผู้ใช้ 2026-12-08 — เดิม 3)
 // ============================================================
 function countColor(p, color) { return (p.cards || []).filter((c) => c && c.color === color).length; }
-// ชุดเหลือง/แดงที่ทำงาน: สีนั้นเหลือไม่ถึง 3 = บัฟหาย · การ์ดที่ติดป้ายหายไป (ทิ้ง) แต่ยังครบ 3 = ย้ายป้ายไปใบสีเดียวกันที่เหลือ
+// ชุดสี (ผู้ใช้ 2026-12-08): ใช้ = การ์ด 2 ใบสีหายกลายเป็นการ์ดขาว (c.white · c.origColor สีเดิม) ค้างในมือ นับแต้ม/ตี/ปัดได้ เข้าชุดสีไม่ได้อีก
+//  บัฟเหลือง/แดงอยู่ครบเวลาของมันเอง ไม่ผูกกับการ์ดแล้ว — checkSets เหลือแค่ล้างป้ายเก่า (c.set) ของเกมที่ค้างจากเวอร์ชันก่อน
 function checkSets(p) {
-  const s = cardSetsOf(p);
-  let changed = false;
-  for (const color of ["red", "yellow"]) {
-    const tagged = (p.cards || []).filter((c) => c.set === color);
-    if (!(s[color] > 0)) { for (const c of tagged) delete c.set; continue; }
-    if (countColor(p, color) < SET_SIZE) {
-      s[color] = 0;
-      for (const c of tagged) delete c.set;
-      match.lastLog.push(`${COLOR_ICON[color]} ${p.name} การ์ด${COLOR_NAME[color]}เหลือไม่ครบ ${SET_SIZE} ใบ — บัฟหาย`);
-      changed = true;
-      continue;
-    }
-    let need = SET_SIZE - tagged.length;
-    for (const c of p.cards) {
-      if (need <= 0) break;
-      if (c.color === color && !c.set) { c.set = color; need--; }
-    }
-  }
-  if (changed) syncCardAtk(p);
+  for (const c of p.cards || []) if (c && c.set) delete c.set;
 }
 // ชุดที่กดได้ตอนนี้ (client แสดงปุ่ม): สีที่มีการ์ดยังไม่ติดป้ายครบ 3 · เหลือง/แดงที่ทำงานอยู่กดซ้ำไม่ได้
 function setOptions(p) {
   const s = cardSetsOf(p);
   return CARD_COLORS.filter((color) => {
     if ((color === "red" || color === "yellow") && s[color] > 0) return false;
-    return (p.cards || []).filter((c) => c.color === color && !c.set).length >= SET_SIZE;
+    return (p.cards || []).filter((c) => c && c.color === color).length >= SET_SIZE;
   });
 }
-// กดใช้ชุดสี (ตาตัวเองเท่านั้น — เช็คที่ action.js) · indices = 3 ใบที่เลือก (ไม่ส่ง = ใบแต้มน้อยสุด 3 ใบ)
+// กดใช้ชุดสี (ตาตัวเองเท่านั้น — เช็คที่ action.js) · indices = 2 ใบที่เลือก (ไม่ส่ง = ใบแต้มน้อยสุด 2 ใบ)
+//  ใช้แล้วการ์ดไม่หาย: สีหายกลายเป็นการ์ดขาว (ผู้ใช้ 2026-12-08) · ฟ้า ต้านสถานะ · เขียว ฟื้นเลือด 1 · เหลือง/แดง บัฟ SET_TURNS เทิร์น (กดซ้ำระหว่างทำงานไม่ได้)
 function useColorSet(p, color, indices) {
   if (!p || !CARD_COLORS.includes(color) || !Array.isArray(p.cards)) return false;
   if (!setOptions(p).includes(color)) return false;
-  const free = p.cards.map((c, i) => ({ c, i })).filter((o) => o.c.color === color && !o.c.set);
+  const free = p.cards.map((c, i) => ({ c, i })).filter((o) => o.c && o.c.color === color);
   let pick;
   if (Array.isArray(indices) && indices.length === SET_SIZE) {
     const want = [...new Set(indices.map(Number))];
     if (want.length !== SET_SIZE || !want.every((i) => free.some((o) => o.i === i))) return false;
     pick = want;
   } else {
-    pick = free.sort((a, b) => a.c.value - b.c.value).slice(0, SET_SIZE).map((o) => o.i);
+    pick = free.sort((x, y) => x.c.value - y.c.value).slice(0, SET_SIZE).map((o) => o.i);
+  }
+  for (const i of pick) {
+    const c = p.cards[i];
+    if (!c.origColor) c.origColor = c.color; // กลับลงกองด้วยสีเดิม (bare)
+    c.color = null; c.white = true;
   }
   const s = cardSetsOf(p);
   const units = aliveUnits(p);
+  const n = SET_SIZE;
   if (color === "red" || color === "yellow") {
-    for (const i of pick) p.cards[i].set = color;
     s[color] = SET_TURNS;
     syncCardAtk(p);
     match.lastLog.push(color === "red"
-      ? `🔴 ${p.name} ใช้การ์ดแดง 3 ใบ — พลังโจมตี +1 นาน ${SET_TURNS} เทิร์น`
-      : `🟡 ${p.name} ใช้การ์ดเหลือง 3 ใบ — ฟื้นแต้มสกิล 1 ทุกเทิร์น นาน ${SET_TURNS} เทิร์น`);
+      ? `🔴 ${p.name} ใช้การ์ดแดง ${n} ใบ — พลังโจมตี +1 นาน ${SET_TURNS} เทิร์น`
+      : `🟡 ${p.name} ใช้การ์ดเหลือง ${n} ใบ — ฟื้นแต้มสกิล 1 ทุกเทิร์น นาน ${SET_TURNS} เทิร์น`);
+  } else if (color === "blue") {
+    for (const u of units) combat.applyBuff(u, "resist", 1, BLUE_RESIST_TURNS);
+    match.lastLog.push(`🔵 ${p.name} ใช้การ์ดฟ้า ${n} ใบ — ต้านสถานะผิดปกติ ${BLUE_RESIST_TURNS} เทิร์น`);
   } else {
-    const used = pick.sort((a, b) => b - a).map((i) => p.cards.splice(i, 1)[0]);
-    toDiscard(used);
-    if (color === "blue") {
-      for (const u of units) combat.applyBuff(u, "resist", 1, BLUE_RESIST_TURNS);
-      match.lastLog.push(`🔵 ${p.name} ใช้การ์ดฟ้า 3 ใบ — ต้านสถานะผิดปกติ ${BLUE_RESIST_TURNS} เทิร์น`);
-    } else {
-      for (const u of units) {
-        const h = combat.healHp(u, 1);
-        match.lastLog.push(h > 0 ? `🟢 ${u.name} ใช้การ์ดเขียว 3 ใบ — ฟื้นพลังชีวิต +${h}` : `🟢 ${u.name} ใช้การ์ดเขียว 3 ใบ`);
-      }
+    for (const u of units) {
+      const h = combat.healHp(u, 1);
+      match.lastLog.push(h > 0 ? `🟢 ${u.name} ใช้การ์ดเขียว ${n} ใบ — ฟื้นพลังชีวิต +${h}` : `🟢 ${u.name} ใช้การ์ดเขียว ${n} ใบ`);
     }
-    resolveHand(p);
   }
+  resolveHand(p);
   cardFx(p, color);
   return true;
 }
@@ -530,10 +515,7 @@ function onEndTurn() {
       if (!(s[color] > 0)) continue;
       s[color]--;
       if (s[color] > 0) continue;
-      const done = (p.cards || []).filter((c) => c.set === color);
-      p.cards = (p.cards || []).filter((c) => c.set !== color);
-      toDiscard(done);
-      match.lastLog.push(`${COLOR_ICON[color]} ${p.name} บัฟการ์ด${COLOR_NAME[color]}ครบเวลา — การ์ด ${done.length} ใบลงกองทิ้ง`);
+      match.lastLog.push(`${COLOR_ICON[color]} ${p.name} บัฟการ์ด${COLOR_NAME[color]}ครบเวลา`);
     }
     if (s.b21 > 0) s.b21--;
     syncCardAtk(p);

@@ -337,3 +337,7 @@
 :root[data-hud="p5"] .p5 .p5-total-pin .p5-tp-charm img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 4px rgba(255,210,63,.55)); }
 :root[data-hud="p5"] .p5 .p5-total-pin .p5-tp-plus { align-self: center; margin: -16px 0 0 -4px; font: italic 800 15px/1 "Chakra Petch", sans-serif; color: #ffd23f; text-shadow: 1px 1px 0 #10213f; }
 
+
+/* การ์ดขาว (ใช้ชุดสีแล้ว — ผู้ใช้ 2026-12-08): ยังอยู่ในมือ นับแต้ม/ตี/ปัดได้ · ขาวล้วนขอบหมึก */
+:root[data-hud="p5"] .hd-card[data-white="true"] .hd-p5face { background: #ffffff; border-color: #10213f; }
+:root[data-hud="p5"] .hd-card[data-white="true"] .hd-p5face b { color: #10213f; }

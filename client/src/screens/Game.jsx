@@ -241,7 +241,7 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
   // ---------- ระบบการ์ดใหม่ (server/deck.js): ไอเทมการ์ด (ยาโชคลาภ · ยาเปลี่ยนสีการ์ด · กรรไกรตัดไพ่) ใช้ในตาตัวเอง ----------
   //  ไม่มีช่วงจั่วแล้ว — server shop.useDrawItem รับเฉพาะตาเดินของฝ่ายเรา (ไม่ใช่ช่วงเดินต่อ)
   const cardTurn = myTurn && !canto && !!hand && hand.holdsCards !== false;
-  const handNumberCards = Array.isArray(hand?.cards) && hand.cards.some((c) => !c.special && !c.ghost); // การ์ดผี (เงาสะท้อนไพ่) เปลี่ยนสีไม่ได้
+  const handNumberCards = Array.isArray(hand?.cards) && hand.cards.some((c) => !c.special && !c.ghost && !c.white); // การ์ดผี (เงาสะท้อนไพ่) เปลี่ยนสีไม่ได้
   const drawBag = cardTurn ? { fortuneFull: (hand.statuses?.fortune || 0) >= 3, hasNumber: handNumberCards, cardCount: (hand.cards || []).length } : null;
   // ใช้ไอเทมการ์ดจากกระเป๋า: ยาเปลี่ยนสี = ปิดกระเป๋าแล้วเลือกการ์ด → สีบนมือ · อย่างอื่นส่งทันที
   const useDrawFromBag = (it) => {
@@ -938,7 +938,7 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
       onSet={(color, indices) => { clickSound(); socket.emit("useCardSet", { color, indices }); }}
       paint={pickLive ? {
         card: colorPick.card,
-        onCard: (i) => { if (hand.cards?.[i]?.ghost || hand.cards?.[i]?.special) return; clickSound(); setColorPick((cp) => cp && { ...cp, card: cp.card === i ? null : i }); },
+        onCard: (i) => { if (hand.cards?.[i]?.ghost || hand.cards?.[i]?.white || hand.cards?.[i]?.special) return; clickSound(); setColorPick((cp) => cp && { ...cp, card: cp.card === i ? null : i }); },
         onColor: (color) => { clickSound(); socket.emit("useDrawItem", { uid: colorPick.uid, cardIndex: colorPick.card, color }); setColorPick(null); },
         onCancel: () => { clickSound(); setColorPick(null); },
       } : null}

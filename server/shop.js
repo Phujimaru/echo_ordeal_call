@@ -747,7 +747,7 @@ function useDrawItem(id, uid, opts = {}) {
     const target = Number.isInteger(cardIndex) ? (p.cards || [])[cardIndex] : null;
     // ต้องเป็นการ์ดเลข (ไม่ใช่การ์ดพิเศษ) + สีที่ถูกต้อง + ไม่ใช่สีเดิม
     //  การ์ดผี (เครื่องรางเงาสะท้อนไพ่ — c.ghost) เปลี่ยนสีไม่ได้: สีหายแล้ว ห้ามกลับเข้าชุดสี (บัค 2026-12-08)
-    if (!target || target.special || target.ghost || !cardDeck.CARD_COLORS.includes(opts.color) || target.color === opts.color) return;
+    if (!target || target.special || target.ghost || target.white || !cardDeck.CARD_COLORS.includes(opts.color) || target.color === opts.color) return;
     const oldColor = target.color;
     if (!target.origColor) target.origColor = oldColor; // สีที่พิมพ์มา — ทิ้งแล้วกลับลงกองด้วยสีนี้ (deck.bare)
     target.color = opts.color;
