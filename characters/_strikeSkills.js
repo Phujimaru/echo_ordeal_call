@@ -59,7 +59,7 @@ module.exports = {
   },
   celine: {
     basic: false, // คฑา: เยียวยา/กีดกัน/เคลื่อนย้าย/รังสรรค์
-    secondary: false, // เลือกอาวุธ
+    secondary: true, // ร่ายเวท (ผู้ใช้ 2026-12-09) — ดาเมจ 1 ใส่ศัตรูในรัศมี · ใช้การ์ดประจำตา · ปัดได้
     ultimate: false, // ราชาดอกไม้ — บัฟ
   },
   kensaki_kazuma: {

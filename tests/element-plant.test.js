@@ -183,15 +183,15 @@ test('ตีปกติใส่เมล็ดได้ (ผู้ใช้ 20
   engine.setActor('A');
   assert.equal(engine.attackTarget('A', `seed:${s2.id}`), false);
   assert.equal(El.seedsPub().length, 1);
-  // เซลินถือเวทย์ไฟ (ระยะ 3) = เบ่งบานเพลิง 3 รัศมี 2
-  P = setup([['A', 2, 7], ['B', 7, 7], ['C', 12, 8]]);
-  P.A.characterId = 'celine'; require('../characters/celine').resetCombat(P.A); P.A.celine.weapon = 'fire';
-  const s3 = El.addSeed(P.B, P.C, { x: 5, y: 7 });
+  // เซลิน (ดาบเลวิล 🌿 ระยะ 1 — ผู้ใช้ 2026-12-09) ตีเมล็ดข้างตัว = ธาตุพืช = เมล็ดแตก (ดาเมจ 2 รัศมี 1)
+  P = setup([['A', 2, 7], ['B', 4, 7], ['C', 12, 8]]);
+  P.A.characterId = 'celine'; require('../characters/celine').resetCombat(P.A);
+  const s3 = El.addSeed(P.B, P.C, { x: 3, y: 7 });
   P.B.hp = 10;
   engine.setActor('A');
   assert.equal(engine.attackTarget('A', `seed:${s3.id}`), true);
   engine.clearPhaseTimer();
-  assert.equal(P.B.hp, 7, 'เบ่งบานเพลิง 3 (ห่าง 2)');
+  assert.equal(P.B.hp, 8, 'เมล็ดแตก 2 (ห่าง 1)');
 });
 
 test('บัค 2026-12-08 "เมล็ดไม่เกิด": ศัตรูบนพุ่มที่ติดคราบน้ำอยู่แล้ว โดนน้ำซ้ำ = เบ่งบาน (ใช้คราบพืชจากพุ่ม) · ไม่อยู่บนพุ่ม = แค่รีเฟรชคราบ', () => {

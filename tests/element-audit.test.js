@@ -39,8 +39,7 @@ function strikeAura(P) {
 
 test('ตีปกติที่มีธาตุตามร่าง/อาวุธ/การ์ด ให้ธาตุถูกผ่านท่อ strike จริง', () => {
   const cases = [
-    ['celine', (p) => { p.celine.weapon = 'fire'; }, 'fire'],
-    ['celine', (p) => { p.celine.weapon = 'thunder'; }, 'bolt'],
+    ['celine', () => {}, 'plant'], // ตีปกติ = ดาบเลวิล 🌿 เสมอ (ผู้ใช้ 2026-12-09 — เวทย้ายเป็นสกิลรอง)
     ['kensaki_kazuma', (p) => { p.kazuma.blade = true; p.kazuma.armed = { kind: 'cards', cards: { blizzard: 1 }, round: engine.roundNumber, at: 1 }; }, 'ice'],
     ['kensaki_kazuma', (p) => { p.kazuma.blade = true; p.kazuma.armed = { kind: 'blast', cards: {}, round: engine.roundNumber, at: 1 }; }, 'bolt'],
     ['chaika', () => {}, null], // ไจกะ: ยิงธรรมดาไม่มีธาตุ (GRID_PLAN §7.48)

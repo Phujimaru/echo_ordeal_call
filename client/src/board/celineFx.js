@@ -2047,6 +2047,14 @@ export function celineEventFx(ev, ctx = {}) {
       out.fx.push({ kind: "celineTrail", x: tiles[0].x, y: tiles[0].y, tiles, step: CELINE_STEP_MS, dur: tiles.length * CELINE_STEP_MS + SPROUT_MS + 700 });
       break;
     }
+    // ร่ายเวท (สกิลรอง — ผู้ใช้ 2026-12-09): ฉากสื่อเวทย์เดิม (ลูกไฟ/หยดน้ำ/สายฟ้า/ลม) จากเซลินไปช่องกลาง + กรอบรัศมีวาบ
+    case "cast": {
+      const from = at || posOf(ev.id), to = okT(ev.to) ? ptOf(ev.to) : null;
+      if (!from || !to || !(ev.style in CELINE_MS)) break;
+      out.fx.push({ kind: ev.style, x: from.x, y: from.y, size: sizeOf(ev.id), to, toSize: 1 });
+      out.look.push([to, 0]);
+      break;
+    }
     case "weapon": {
       const p = at || posOf(ev.id);
       if (!p) break;

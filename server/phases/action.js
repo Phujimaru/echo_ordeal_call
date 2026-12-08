@@ -644,6 +644,7 @@ function tileOf(tile) {
 //  rect: [w, h] = สี่เหลี่ยม w×h กลางช่องที่เลือก (เซลิน: กำแพงน้ำแข็ง 3×1 / 1×3)
 function tileArea(area, t) {
   if (area && area.band) return Board.bandTiles(boardMap(), t.x, t.y, area.orient, area.band); // Mahapralaya: แถบเต็มแผนที่
+  if (area && area.blast > 0) return Board.tilesInRange(boardMap(), t.x, t.y, [0, area.blast], 1); // ข้าวหลามตัดรัศมี blast รอบช่องที่เลือก (เซลิน: ร่ายเวท)
   const rect = area && Array.isArray(area.rect) ? area.rect : null;
   const w = rect ? Math.max(1, rect[0] | 0) : Math.max(1, (area && area.square) | 0);
   const h = rect ? Math.max(1, rect[1] | 0) : w;

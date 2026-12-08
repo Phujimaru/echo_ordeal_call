@@ -783,7 +783,9 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
       } else if (hover && pickInfo.validSet.has(key(hover.x, hover.y))) {
         h.aoe = pickInfo.wall ? wallPlan(hover, wallOrient).placed.map((t) => key(t.x, t.y))
           : pick.band ? Rules.bandTiles(map, hover.x, hover.y, wallOrient, pick.band).map((t) => key(t.x, t.y))
-          : pick.square > 1 ? squareKeys(map, hover.x, hover.y, pick.square) : [key(hover.x, hover.y)];
+          : pick.square > 1 ? squareKeys(map, hover.x, hover.y, pick.square)
+          : pick.blast > 0 ? Rules.tilesInRange(map, hover.x, hover.y, [0, pick.blast], 1).map((t) => key(t.x, t.y)) // ข้าวหลามตัดรัศมีรอบช่องที่เลือก (เซลิน: ร่ายเวท)
+          : [key(hover.x, hover.y)];
       }
       return h;
     }

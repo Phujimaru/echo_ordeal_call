@@ -194,7 +194,9 @@ function runSkill(id, tier, targets, opts = {}) {
     ? Element.withElement(skillEl, () => hook.applyInstantSkill(engine, p, tier, targets, opts))
     : hook.applyInstantSkill(engine, p, tier, targets, opts)) || "";
   // ธาตุพืช: สกิลไฟ/สายฟ้าที่พื้นที่คลุมช่องเมล็ดพืช = จุดเมล็ด (server/element.js seedTileHit — ผู้ใช้ 2026-12-08)
-  if (skillEl === "fire" || skillEl === "bolt") Element.seedTileHit(action.areaTiles(p, area, opts.dir, opts.tile), skillEl, p);
+  //  ฮุค ownSeedHits(p, tier) → true = สกิลจุดเมล็ดเองตอนผลลง (เซลิน: ร่ายเวท — ให้อยู่ในเพดานดาเมจและลงพร้อมเวท)
+  const ownSeeds = !!(hook && hook.ownSeedHits && hook.ownSeedHits(p, tier));
+  if (!ownSeeds && (skillEl === "fire" || skillEl === "bolt")) Element.seedTileHit(action.areaTiles(p, area, opts.dir, opts.tile), skillEl, p);
   Voice.play(p, tier); // เสียงพากย์ตามช่องสกิล (server/voice.js — ไจโร: skill1/2 · ท่าไม้ตายสุ่ม 2 ไฟล์)
   // ฮุค endsTurnAfter = ผลที่ลงไปตัดสินว่าต้องจบตาเดิน (เวอจิล: คอมโบหลุด / Judgment Cut End) — ต่อจาก endsTurn ที่ถามก่อนหักแต้ม
   // ถูกปัดสำเร็จ (opts.parryDone.parried) = จบตา (ผู้ใช้ 2026-12-08)
@@ -207,7 +209,7 @@ function runSkill(id, tier, targets, opts = {}) {
   if (!ownsAreaHit && area && area.hostile) deferred.push(() => Visibility.onAreaHit(p, targets));
   if (spikeTiles.length) deferred.push(() => Ice.hitSpikesInArea(p, spikeTiles));
   // ธาตุพืช: สกิลไฟ/สายฟ้าที่ลงใส่เป้า (แม้ไม่มีดาเมจ/ดาเมจถูกกันหมด) = จุดเมล็ดรอบตัวเป้า — หลังผลลง (ผู้ใช้ 2026-12-09)
-  if (skillEl === "fire" || skillEl === "bolt") deferred.push(() => { for (const tid of targets || []) { const t = match.players[tid]; if (t && tid !== p.id) Element.withElement(skillEl, () => Element.seedTouch(t)); } });
+  if (!ownSeeds && (skillEl === "fire" || skillEl === "bolt")) deferred.push(() => { for (const tid of targets || []) { const t = match.players[tid]; if (t && tid !== p.id) Element.withElement(skillEl, () => Element.seedTouch(t)); } });
   const runDeferred = () => { for (const fn of deferred) combat.withEffectSource(p, fn); };
 
   require("./court").noteAct(p, tier, flashName, targets); // บันทึกเหตุการณ์ของศาลนารุโฮโดะ (มีนารุโฮโดะในแมตช์เท่านั้น)

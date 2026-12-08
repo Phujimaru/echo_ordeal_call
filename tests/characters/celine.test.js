@@ -50,6 +50,17 @@ function strikeNow(id, targetId) {
   } finally { timers.startPhaseTimer = orig; engine.clearPhaseTimer(); }
 }
 
+// ร่ายเวท (สกิลรอง — ผู้ใช้ 2026-12-09): ใช้แล้วไล่จังหวะพักจนกลับเข้าตาเดิน
+function castNow(id, form, tile, rnd = 0.99) {
+  const orig = timers.startPhaseTimer, fires = [];
+  timers.startPhaseTimer = (s, fn) => { fires.push(fn); };
+  const r0 = Math.random; Math.random = () => rnd;
+  try {
+    engine.useSkill(id, 'secondary', [], { form, tile });
+    for (let i = 0; i < 8 && fires.length && match.gameState !== 'ACTION'; i++) fires.shift()();
+  } finally { timers.startPhaseTimer = orig; Math.random = r0; engine.clearPhaseTimer(); }
+}
+
 const saved = {
   triggerCutscene: engine.triggerCutscene, queueCutscene: engine.queueCutscene, skillFlash: engine.skillFlash,
   notifyTransform: engine.notifyTransform, sfx: engine.sfx, boardFx: engine.boardFx, boardFxTo: engine.boardFxTo,
@@ -181,8 +192,8 @@ test('คลิปคริก่อนฉากตี: สายดาบ / ส
   const P = setup([['C', 'celine', 2, 7], ['B', 'dummy', 12, 8]]);
   assert.equal(celine.preAttackClip(engine, P.C, { crit: false }), null);
   assert.equal(celine.preAttackClip(engine, P.C, { crit: true }), 'celineCritSword');
-  P.C.celine.weapon = 'water';
-  assert.equal(celine.preAttackClip(engine, P.C, { crit: true }), 'celineCritMage');
+  P.C.celine.weapon = 'water'; // ค่าเก่าค้าง — ตีปกติยังเป็นดาบเสมอ (ผู้ใช้ 2026-12-09)
+  assert.equal(celine.preAttackClip(engine, P.C, { crit: true }), 'celineCritSword');
   assert.equal(celine.preAttackClip(engine, P.B, { crit: true }), null);
   // เสียงพากย์ตอนตี: ไม่ติดคริ = เล่น · ติดคริ = ไม่เล่น (ไม่ทับคลิป)
   calls.sfx = [];
@@ -235,14 +246,14 @@ test('ข้อมูล: พิเศษ · 10/5 · เดิน 4 · ท่า
   const ch = CHAR_BY_ID.celine;
   assert.equal(ch.difficulty, 'special');
   assert.equal(ch.mov, 4);
-  assert.deepEqual([ch.secondary.cost, ch.ultimate.cost], [0, 4]);
+  assert.deepEqual([ch.secondary.cost, ch.ultimate.cost], [1, 4]);
   for (const t of ['basic', 'secondary', 'ultimate']) assert.doesNotMatch(ch[t].desc, /ก่อนเปิดไพ่|ไพ่แตก/);
   const P = setup([['C', 'celine', 3, 7], ['B', 'dummy', 9, 7]]);
   assert.equal(P.C.hp, 10);
   assert.equal(P.C.celine.weapon, 'levinPlant');
   const v = view('C', 'C');
   assert.deepEqual(v.character.basic.choices.map((c) => c.key), ['heal', 'wall', 'swap', 'bloom']);
-  assert.deepEqual(v.character.secondary.choices.map((c) => c.key), ['levinPlant', 'levinWater', 'levinFire', 'levinBolt', 'fire', 'water', 'thunder', 'wind']);
+  assert.deepEqual(v.character.secondary.choices.map((c) => c.key), ['fire', 'water', 'thunder', 'wind']);
   assert.ok(v.character.basic.choices.every((c) => c.desc) && v.character.secondary.choices.every((c) => c.desc), 'ทุกตัวเลือกมีคำอธิบาย');
 });
 
@@ -290,49 +301,47 @@ test('เคลื่อนย้าย: ปุ่มเดียว เลื�
   assert.deepEqual(P.D.pos, { x: 2, y: 7 });
 });
 
-test('ความแข็งกร้าว: เปลี่ยนฟรี · ระยะ ดาบ 1 / เวท 1–3 / ลม 1–5 · คริ 20% ทุกอาวุธ (ในพุ่มไม่บวกแล้ว) · ธาตุตามอาวุธ', () => {
-  const P = setup([['C', 'celine', 2, 7], ['B', 'dummy', 12, 8]]);
+test('ร่ายเวท (ผู้ใช้ 2026-12-09): ตีปกติ = ดาบเลวิล 🌿 เสมอ · เลือกช่องกลางในระยะ · 1 แต้ม · 2 ครั้งต่อเทิร์น · ธาตุ/ผลตามเวท', () => {
+  const P = setup([['C', 'celine', 2, 7], ['B', 'dummy', 5, 7], ['Z', 'dummy', 12, 8]]);
+  P.B.hp = 6; P.B.armor = 0; P.B.cards = [];
   engine.setActor('C');
-  Flora.lay(engine.boardMap(), [{ x: 2, y: 7 }], 'C', 3);
-  const el = (w) => { P.C.celine.weapon = w; return celine.attackElement(engine, P.C); };
-  assert.deepEqual(['levinPlant', 'levinWater', 'levinFire', 'levinBolt', 'fire', 'water', 'thunder', 'wind'].map(el), ['plant', 'water', 'fire', 'bolt', 'fire', 'water', 'bolt', 'wind']);
-  P.C.celine.weapon = 'levinPlant';
-  engine.useSkill('C', 'secondary', [], { form: 'thunder' });
-  assert.equal(P.C.celine.weapon, 'thunder');
-  assert.equal(P.C.skillPoints, 8);
-  assert.deepEqual(celine.range(P.C), [1, 3]);
-  P.C.celine.weapon = 'wind';
-  assert.deepEqual(celine.range(P.C), [1, 5]);
-  P.C.celine.weapon = 'levinFire';
+  assert.equal(celine.attackElement(engine, P.C), 'plant');
   assert.deepEqual(celine.range(P.C), [1, 1]);
-  assert.equal(celine.critPct(P.C), 20, 'ในพุ่มไม่บวก');
+  assert.equal(celine.critPct(P.C), 20);
   assert.ok(celine.cantoMov(engine, P.C) > 0, 'ดาบเลวิลเดินต่อได้');
-  P.C.celine.weapon = 'fire';
-  assert.equal(celine.cantoMov(engine, P.C), 0);
+  castNow('C', 'fire', { x: 9, y: 7 });
+  assert.equal(P.C.skillPoints, 8, 'นอกระยะ 3 = ร่ายไม่ได้');
+  castNow('C', 'fire', { x: 5, y: 7 });
+  assert.equal(P.C.skillPoints, 7, '1 แต้ม');
+  assert.equal(P.B.hp, 5, 'ดาเมจ 1');
+  assert.ok(P.B.statuses.hburn > 0, 'เวทย์ไฟ = ลุกไหม้');
+  castNow('C', 'thunder', { x: 5, y: 7 });
+  assert.ok(P.B.statuses.shock > 0 || P.B.statuses.elBolt > 0 || match.lastLog.some((l) => /ระเบิด|ปะทุ/.test(l)), 'เวทย์ไฟฟ้าลง');
+  const sp = P.C.skillPoints;
+  castNow('C', 'water', { x: 5, y: 7 });
+  assert.equal(P.C.skillPoints, sp, 'ครั้งที่ 3 ในเทิร์น = ไม่ได้');
+  assert.equal(view('C', 'C').celine.castLeft, 0);
+  assert.equal(match.actorId, 'C', 'ร่ายแล้วยังอยู่ในตา');
+  assert.ok(!match.action.locked, 'ร่ายแล้วยังเดินได้');
 });
 
-test('สื่อเวทย์โดนเป้า = กระจาย 4 ทิศ (ศัตรูโดนเต็ม · เพื่อนไม่โดน) · เป้าหลบ = ไม่กระจาย · เวทย์ลมรัศมี 3', () => {
-  Math.random = () => 0.99;
+test('ร่ายเวท: ข้าวหลามตัดรัศมีรอบช่องกลาง (ศัตรูโดน · เพื่อนไม่โดน · ทแยงนอกรัศมี 1) · เวทย์ลม ระยะ 5 รัศมี 2', () => {
   let P = setup([['C', 'celine', 2, 7, 'X'], ['A', 'dummy', 5, 7, 'Y'], ['N', 'dummy', 6, 7, 'Y'], ['S', 'dummy', 5, 8, 'Y'], ['M', 'dummy', 4, 7, 'X'], ['F', 'dummy', 6, 8, 'Y']], 'duo');
-  for (const id of ['A', 'N', 'S', 'M', 'F']) { P[id].hp = 6; P[id].armor = 0; }
-  P.C.celine.weapon = 'fire';
+  for (const id of ['A', 'N', 'S', 'M', 'F']) { P[id].hp = 6; P[id].armor = 0; P[id].cards = []; }
   engine.setActor('C');
-  assert.ok(strikeNow('C', 'A'));
+  castNow('C', 'fire', { x: 5, y: 7 });
   assert.equal(P.A.hp, 5);
-  assert.equal(P.N.hp, 5, 'ขวาของเป้า');
-  assert.equal(P.S.hp, 5, 'ล่างของเป้า');
+  assert.equal(P.N.hp, 5, 'ขวาของช่องกลาง');
+  assert.equal(P.S.hp, 5, 'ล่างของช่องกลาง');
   assert.equal(P.M.hp, 6, 'เพื่อนร่วมทีมไม่โดน');
-  assert.equal(P.F.hp, 6, 'ทแยงไม่โดน');
-  assert.ok(P.N.statuses.hburn > 0, 'ผลเวทย์ไฟติดเป้ารองด้วย');
-  // เวทย์ลม ระยะ 5 · ศัตรูในรัศมี 3 รอบเป้า
-  P = setup([['C', 'celine', 0, 7], ['A', 'dummy', 5, 7], ['N', 'dummy', 8, 9], ['O', 'dummy', 9, 7], ['B', 'dummy', 13, 13]]);
-  for (const id of ['A', 'N', 'O']) { P[id].hp = 6; P[id].armor = 0; }
-  P.C.celine.weapon = 'wind';
+  assert.equal(P.F.hp, 6, 'ทแยงไม่โดน (รัศมี 1)');
+  P = setup([['C', 'celine', 0, 7], ['A', 'dummy', 5, 7], ['N', 'dummy', 6, 8], ['O', 'dummy', 8, 7], ['B', 'dummy', 13, 13]]);
+  for (const id of ['A', 'N', 'O']) { P[id].hp = 6; P[id].armor = 0; P[id].cards = []; }
   engine.setActor('C');
-  assert.ok(strikeNow('C', 'A'));
+  castNow('C', 'wind', { x: 5, y: 7 });
   assert.equal(P.A.hp, 5);
-  assert.equal(P.N.hp, 5, 'ห่าง 3 ช่อง (ทแยง) โดน');
-  assert.equal(P.O.hp, 6, 'ห่าง 4 ไม่โดน');
+  assert.equal(P.N.hp, 5, 'ห่าง 2 โดน');
+  assert.equal(P.O.hp, 6, 'ห่าง 3 ไม่โดน');
 });
 
 test('ราชินีดอกไม้: 4 แต้ม · 5 เทิร์น · คริ +30% · คริ ×2 (การรักษาติดคริได้) · ต้นเทิร์นแต้มสกิล +1 · กดเทิร์น N → ได้อีก N+8', () => {
@@ -423,22 +432,17 @@ test('สวนดอกไม้: พุ่มตามเส้นทางส
   assert.ok(fxOf('trailFade').length >= 1, 'พุ่มที่หาย = เหี่ยวหาย');
 });
 
-test('เร่งปฏิกิริยา: ตีปกติติดคริ = โบนัส +2 คูณคริด้วย (ผู้ใช้ 2026-12-08) · ไม่ติดคริ = +2', () => {
+test('เร่งปฏิกิริยา: ร่ายเวทย์ไฟฟ้าติดคริ = โบนัส +2 คูณคริด้วย (ผู้ใช้ 2026-12-08) · ไม่ติดคริ = +2', () => {
   const run = (rnd) => {
     const P = setup([['C', 'celine', 2, 7], ['A', 'dummy', 3, 7]]);
-    P.C.celine.weapon = 'levinBolt';
     P.A.hp = 10; P.A.shield = 0; P.A.cards = []; P.A.statuses.quicken = 2;
     engine.setActor('C');
-    const orig = Math.random;
-    // ทอยหลบ (ไม่หลบ) → ทอยคริ
-    const rolls = [];
-    Math.random = () => { rolls.push(1); return rnd(rolls.length); };
-    try { assert.ok(strikeNow('C', 'A')); } finally { Math.random = orig; }
-    return match.lastLog.filter((l) => /ทวีกระแส|โจมตี A/.test(l)).join(" | ");
+    castNow('C', 'thunder', { x: 3, y: 7 }, rnd);
+    return match.lastLog.filter((l) => /ทวีกระแส|เวทย์ไฟฟ้า → A/.test(l)).join(" | ");
   };
-  const crit = run(() => 0.05), plain = run(() => 0.99);
-  for (const s of ['ทวีกระแส! A -2', 'C โจมตี A -1']) assert.ok(plain.includes(s), `ไม่คริ: 1 + 2 — ${plain}`);
-  for (const s of ['ทวีกระแส คริติคอล ×2! A -4', 'C โจมตี A -2']) assert.ok(crit.includes(s), `คริ ×2: 2 + 4 — ${crit}`);
+  const crit = run(0.05), plain = run(0.99);
+  for (const s of ['ทวีกระแส! A -2', 'เวทย์ไฟฟ้า → A -1']) assert.ok(plain.includes(s), `ไม่คริ: 1 + 2 — ${plain}`);
+  for (const s of ['ทวีกระแส คริติคอล ×2! A -4', 'เวทย์ไฟฟ้า → A -2']) assert.ok(crit.includes(s), `คริ ×2: 2 + 4 — ${crit}`);
 });
 
 test('เร่งปฏิกิริยา: ตีปกติที่ทำให้เกิด (เป้าติดคราบไฟฟ้า + ดาบ 🌿 ติดคริ) = ตี 2 + ปฏิกิริยา 2 (ไม่คูณคริ) (ผู้ใช้ 2026-12-08)', () => {
@@ -455,23 +459,22 @@ test('เร่งปฏิกิริยา: ตีปกติที่ทำ
   assert.ok(P.A.statuses.quicken > 0);
 });
 
-test('สื่อเวทย์กระจาย: ถามปัดเฉพาะเป้าหลัก — เป้ารองไม่ถูกถาม/ไม่เสียการ์ด (รีวิว 2026-12-08)', () => {
+test('ร่ายเวท: ศัตรูในรัศมีถูกถามปัดด้วยการ์ดประจำตา (ปัดได้ = ไม่โดน)', () => {
   const P = setup([['C', 'celine', 2, 7], ['A', 'dummy', 5, 7], ['B', 'dummy', 6, 7]]);
-  P.C.celine.weapon = 'fire';
   P.A.cards = [{ value: 9, color: 'red' }, { value: 9, color: 'blue' }]; P.A.takeCard = true;
   P.B.cards = [{ value: 9, color: 'red' }, { value: 9, color: 'blue' }]; P.B.takeCard = true;
+  P.C.cards = [{ value: 2, color: 'red' }];
   engine.setActor('C');
   const orig = Math.random; Math.random = () => 0.99;
-  try { engine.attackTarget('C', 'A'); } finally { Math.random = orig; }
+  try { engine.useSkill('C', 'secondary', [], { form: 'fire', tile: { x: 5, y: 7 } }); } finally { Math.random = orig; }
   const ask = match.parryAsk;
-  assert.ok(ask, 'เปิดหน้าปัดให้เป้าหลัก');
-  assert.deepEqual(ask.entries.map((e) => e.targetId), ['A']);
+  assert.ok(ask, 'เปิดหน้าปัด');
+  assert.deepEqual(ask.entries.map((e) => e.targetId).sort(), ['A', 'B']);
   match.parryAsk = null; engine.clearPhaseTimer();
 });
 
 test('บัฟ 2026-12-08: ดาบเลวิลตีโดน = พุ่มงอกใต้เป้า · เดินบนพุ่มไม่เสียก้าวเฉพาะราชินีดอกไม้ (กลับแบบแรกสุด)', () => {
   const P = setup([['C', 'celine', 2, 7], ['A', 'dummy', 3, 7]]);
-  P.C.celine.weapon = 'levinBolt';
   P.A.cards = [];
   engine.setActor('C');
   const orig = Math.random; Math.random = () => 0.99;
@@ -488,21 +491,18 @@ test('คอมโบพืช→น้ำ→ไฟฟ้า (ผู้ใช้
   const P = setup([['C', 'celine', 2, 7], ['A', 'dummy', 3, 7]]);
   const El = require('../../server/element');
   P.A.cards = []; P.A.hp = 30; P.A.maxHp = 30; P.A.shield = 0;
-  const hit = (w, rnd) => {
-    P.C.celine.weapon = w; engine.setActor('C');
-    P.C.cards = [{ value: 1, color: 'red' }, { value: 2, color: 'red' }];
-    const before = P.A.hp + (P.A.armor || 0) + (P.A.shield || 0);
-    const orig = Math.random; Math.random = () => rnd;
-    try { assert.ok(strikeNow('C', 'A')); } finally { Math.random = orig; }
-    engine.ice.onEndTurn();
-    return before - (P.A.hp + (P.A.armor || 0) + (P.A.shield || 0));
-  };
-  hit('levinPlant', 0.99);
-  hit('levinWater', 0.99);
+  const before = () => P.A.hp + (P.A.armor || 0) + (P.A.shield || 0);
+  engine.setActor('C');
+  P.C.cards = [{ value: 1, color: 'red' }, { value: 2, color: 'red' }];
+  const orig = Math.random; Math.random = () => 0.99;
+  try { assert.ok(strikeNow('C', 'A')); } finally { Math.random = orig; } // ดาบ 🌿 → พุ่มใต้เป้า
+  engine.setActor('C');
+  castNow('C', 'water', { x: 3, y: 7 }); // น้ำ + พืช (พุ่ม) = เบ่งบาน
   assert.equal(El.seedsPub().length, 2, 'เบ่งบาน 2 เมล็ด');
-  const d = hit('levinBolt', 0.05); // ติดคริ
+  const b = before();
+  castNow('C', 'thunder', { x: 3, y: 7 }, 0.05); // ติดคริ
   assert.equal(El.seedsPub().length, 0, 'แตกพร้อมกันทุกเม็ด (ผู้ใช้ 2026-12-09)');
-  assert.equal(d, 6, 'เพดาน 6');
+  assert.equal(b - before(), 6, 'เพดาน 6 ต่อการร่าย');
 });
 
 test('ไฟลามทุ่ง: ตอนติดไฟ + ทุกครั้งที่ลามมีเอฟเฟกต์ flowerFire ของช่องใหม่ + เสียงไฟลุก (ผู้ใช้ 2026-12-08)', () => {
@@ -521,7 +521,7 @@ test('ไฟลามทุ่ง: ตอนติดไฟ + ทุกครั
   assert.ok(engine.buildStateFor('C').board.celine.flora.find((f) => f.x === 6 && f.y === 7).fire, 'client เห็นพุ่มติดไฟ');
 });
 
-test('ดาบ: ตีแล้วเดินต่อ (canto) ยังกดคทาและเปลี่ยนอาวุธได้ (ผู้ใช้ 2026-12-09 "ตีแล้วกดอะไรไม่ได้นอกจากเดิน")', () => {
+test('ดาบ: ตีแล้วเดินต่อ (canto) ยังกดคทาและร่ายเวทได้ (ผู้ใช้ 2026-12-09 "ตีแล้วกดอะไรไม่ได้นอกจากเดิน")', () => {
   const P = setup([['C', 'celine', 2, 7], ['A', 'dummy', 3, 7]]);
   P.A.cards = [];
   engine.setActor('C');
@@ -538,8 +538,9 @@ test('ดาบ: ตีแล้วเดินต่อ (canto) ยังกด
   assert.equal(celine.cantoSkill(P.C, 'ultimate'), false);
   tender('C', 'bloom', [], { tile: { x: 6, y: 8 } });
   assert.equal(special(6, 8), 'bloom', 'คทารังสรรค์ใช้ได้ระหว่างเดินต่อ');
-  engine.useSkill('C', 'secondary', [], { form: 'thunder' });
-  assert.equal(P.C.celine.weapon, 'thunder', 'เปลี่ยนอาวุธได้');
+  const sp = P.C.skillPoints;
+  castNow('C', 'thunder', { x: 3, y: 7 });
+  assert.equal(P.C.skillPoints, sp - 1, 'ร่ายเวทได้ระหว่างเดินต่อ');
   assert.ok(match.action.canto && match.actorId === 'C', 'ยังอยู่ในตาเดินต่อ');
 });
 

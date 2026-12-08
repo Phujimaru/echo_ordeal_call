@@ -101,6 +101,21 @@ const WEAPONS = {
   wind: { name: "เวทย์ลม", cls: "wind", crit: WEAPON_CRIT, el: "wind", desc: `ระยะ ${WIND_RANGE} · คริ 20% · ศัตรูทุกคนในรัศมี ${WIND_RADIUS} รอบเป้าโดนด้วย · ธาตุลม` },
 };
 const WEAPON_KEYS = Object.keys(WEAPONS);
+// ร่ายเวท (ความแข็งกร้าว — ผู้ใช้ 2026-12-09): ตีปกติ = ดาบเลวิล 🌿 ตายตัว · สื่อเวทย์ย้ายมาเป็นสกิลรอง
+//  เลือกช่องกลางในระยะ → ศัตรูในข้าวหลามตัดรัศมี (แบบ Buster ของไจกะ) โดนดาเมจ 1 + ผลของธาตุ · ทอยหลบรายคน · ปัดได้
+//  1 แต้ม · 2 ครั้งต่อเทิร์น · ไม่กินโควตา · ร่ายแล้วยังตี/เดินได้ · เพดานดาเมจต่อเป้าต่อการร่าย = STRIKE_CAP
+//  ระยะ/รัศมี: ไฟ น้ำ ไฟฟ้า ระยะ 3 รัศมี 1 (= เป้า + 4 ทิศ แบบสื่อเวทย์เดิม) · ลม ระยะ 5 รัศมี 2 (Claude ตั้ง — ปรับได้)
+const MAGIC = {
+  fire: { ...WEAPONS.fire, range: 3, blast: 1 },
+  water: { ...WEAPONS.water, range: 3, blast: 1 },
+  thunder: { ...WEAPONS.thunder, range: 3, blast: 1 },
+  wind: { ...WEAPONS.wind, range: WIND_RANGE, blast: 2 },
+};
+const MAGIC_KEYS = Object.keys(MAGIC);
+const CAST_COST = 1, CAST_LIMIT = 2, CAST_DMG = 1;
+const CAST_BEAT = 0.6; // วิ: เวทลอยถึงช่องกลาง (celineFx fire/water/thunder/wind ปะทะที่ ~50%)
+const castLeft = (engine, p) => { const s = st(p); return s.castRound === engine.roundNumber ? Math.max(0, CAST_LIMIT - (s.castUsed || 0)) : CAST_LIMIT; };
+const castArea = (m) => ({ kind: "tile", range: m.range, blast: m.blast, place: "any", hostile: true });
 const RANGE = { sword: [1, 1], magic: [1, 3], wind: [1, WIND_RANGE] };
 const STYLE = { levinPlant: "celineLevinPlant", levinWater: "celineLevinWater", levinFire: "celineLevinFire", levinBolt: "celineLevinBolt", fire: "celineFire", water: "celineWater", thunder: "celineThunder", wind: "celineWind" };
 const SOUND = { levinPlant: "dagger", levinWater: "dagger", levinFire: "dagger", levinBolt: "dagger", fire: "fire", water: "water", thunder: "thunder", wind: "wind" };
@@ -145,7 +160,7 @@ function fresh() {
 }
 function st(p) { return p.celine || (p.celine = fresh()); }
 const cdLeft = (ready, round) => Math.max(0, (ready || 0) - round);
-const weaponOf = (p) => WEAPONS[st(p).weapon] || WEAPONS.levinPlant;
+const weaponOf = () => WEAPONS.levinPlant; // ตีปกติ = ดาบเลวิล 🌿 เสมอ (ผู้ใช้ 2026-12-09 — สื่อเวทย์ย้ายเป็นสกิลรอง "ร่ายเวท")
 // เยียวยา: ครั้งที่ยังใช้ไม่ได้ (ยังไม่คืน) · ครั้งถัดไปคืนอีกกี่เทิร์น
 const healBusy = (s, r) => (s.healCharges || []).filter((t) => t > r);
 const healLeft = (s, r) => HEAL_CHARGES - healBusy(s, r).length;
@@ -187,6 +202,50 @@ function awayDir(engine, from, t) {
 const mounted = (engine, u) => !!(u && (u.mountId || engine.ride.riderOf(u)));
 // ย้ายได้ด้วยคฑาแห่งการเคลื่อนย้าย: ยังอยู่บนกระดาน · ตัว 1×1 · ไม่ได้ขี่/ถูกขี่
 const movable = (engine, u) => !!u && u.alive && !!u.pos && engine.sizeOf(u) <= 1 && !mounted(engine, u);
+
+// ---------- ร่ายเวท (ความแข็งกร้าว) ----------
+function castDesc(k) {
+  const m = MAGIC[k];
+  const extra = m.burn ? ` · ลุกไหม้ ${m.burn}` : m.shock ? ` · ช็อต ${m.shock} เทิร์น` : "";
+  return `เลือกช่องกลางในระยะ ${m.range} · ศัตรูในรัศมี ${m.blast} ดาเมจ ${CAST_DMG}${extra} · ธาตุ${{ fire: "ไฟ", water: "น้ำ", bolt: "สายฟ้า", wind: "ลม" }[m.el] || ""} · คริ ${WEAPON_CRIT}% · ${CAST_COST} แต้ม · ${CAST_LIMIT} ครั้งต่อเทิร์น (ไม่นับโควตา · ร่ายแล้วยังตี/เดินได้)`;
+}
+function castTiles(engine, m, tile) {
+  return require("../server/board").tilesInRange(engine.boardMap(), tile.x, tile.y, [0, m.blast], 1);
+}
+function cast(engine, p, form, tile) {
+  const m = MAGIC[form], s = st(p), r = engine.roundNumber;
+  if (!m || !tile) return;
+  if (s.castRound !== r) { s.castRound = r; s.castUsed = 0; }
+  s.castUsed += 1;
+  const tiles = castTiles(engine, m, tile);
+  const keys = new Set(tiles.map((t) => `${t.x},${t.y}`));
+  fx(engine, p, "cast", { form, style: STYLE[form], to: { x: tile.x, y: tile.y }, tiles });
+  engine.sfx(`celine_atk_${SOUND[form]}`);
+  engine.skillBeat(CAST_BEAT, () => {
+    const Board = require("../server/board");
+    const foes = Object.values(engine.players).filter((u) => u.alive && u.pos && u.id !== p.id && !engine.sameTeam(p, u)
+      && Board.footprint(u.pos.x, u.pos.y, engine.sizeOf(u)).some((c) => keys.has(`${c.x},${c.y}`)));
+    // คริของการร่าย: คริสนาม + 20% + ราชินีดอกไม้ (ทอยครั้งเดียวต่อการร่าย) · ปฏิกิริยาคูณคริด้วย (เหมือนตีปกติ)
+    const pct = (engine.critBonusFor(p) || 0) + ownCrit(engine, p);
+    const mult = pct > 0 && Math.random() * 100 < pct ? 2 : 1;
+    const M = engine.match || require("../server/match");
+    M.strikeCap = { cap: STRIKE_CAP, used: {} };
+    M.elemCritMult = mult;
+    const hit = [];
+    try {
+      for (const u of foes) {
+        const res = engine.skillStrike(p, u, ` ${m.name}`, { bonus: CAST_DMG - 1, critMult: mult });
+        if (res.dodge || res.blocked) continue;
+        hit.push(u);
+        if (u.alive && m.burn && engine.applyBurn(u, m.burn) > 0) fx(engine, p, "burn", { targetId: u.id, at: u.pos ? { ...u.pos } : null, sound: "celine_fire_hit" });
+        if (u.alive && m.shock && engine.applyShock(u, m.shock)) fx(engine, p, "shock", { targetId: u.id, at: u.pos ? { ...u.pos } : null, sound: "celine_thunder_hit" });
+      }
+      // เมล็ดพืชบนช่องในรัศมี (ไม่มีคนยืน) — ไฟ/สายฟ้าจุด · อยู่ในเพดานดาเมจของการร่ายนี้
+      if (m.el === "fire" || m.el === "bolt") engine.withEffectSource(p, () => require("../server/element").withElement(m.el, () => require("../server/element").seedTileHit(tiles, m.el, p)));
+    } finally { M.strikeCap = null; M.elemCritMult = 1; }
+    engine.log(`🔮 ${p.name} ร่าย${m.name}${mult > 1 ? " (คริติคอล)" : ""}${hit.length ? ` — โดน ${hit.map((u) => u.name).join(", ")}` : ""}`);
+  });
+}
 
 // ---------- คฑาแห่งการเยียวยา ----------
 function heal(engine, p, t) {
@@ -380,8 +439,11 @@ module.exports = {
   strikeTotalCap(p) { return isCeline(p) ? STRIKE_CAP : null; },
   ownEvade() { return 0; },
   damageBonus(engine, attacker) { return isCeline(attacker) ? weaponOf(attacker).atk || 0 : 0; },
-  attackStyle(p) { return isCeline(p) ? STYLE[st(p).weapon] : null; },
-  attackSound(p) { return isCeline(p) ? `celine_atk_${SOUND[st(p).weapon] || "dagger"}` : undefined; },
+  attackStyle(p) { return isCeline(p) ? STYLE.levinPlant : null; },
+  attackSound(p) { return isCeline(p) ? `celine_atk_${SOUND.levinPlant}` : undefined; },
+  // ร่ายเวท = ธาตุของเวทที่เลือก (ครอบผลทันที + จังหวะพัก — skills.useSkill)
+  ownSeedHits(p, tier) { return isCeline(p) && tier === "secondary"; }, // ร่ายเวทจุดเมล็ดเองตอนเวทลง (ในเพดาน 6)
+  skillElement(engine, p, tier, opts = {}) { return isCeline(p) && tier === "secondary" && MAGIC[opts.form] ? MAGIC[opts.form].el || null : null; },
   attackFxNames(attacker) {
     if (!isCeline(attacker)) return [];
     const w = weaponOf(attacker);
@@ -438,7 +500,7 @@ module.exports = {
   skillCost(p, tier, base, opts = {}) {
     if (!isCeline(p)) return base;
     if (tier === "basic") { const t = TENDER[opts.form]; return t ? t.cost : base; }
-    if (tier === "secondary") return 0;
+    if (tier === "secondary") return CAST_COST;
     return base;
   },
   skillArea(p, tier, area, opts = {}) {
@@ -449,6 +511,7 @@ module.exports = {
       if (opts.form === "wall") return { ...t.area, rect: ORIENTS[opts.orient] || ORIENTS.h };
       return t.area;
     }
+    if (tier === "secondary" && MAGIC[opts.form]) return castArea(MAGIC[opts.form]);
     return area;
   },
   skillPub(p, tier) {
@@ -467,11 +530,11 @@ module.exports = {
     }
     if (tier === "secondary") {
       return {
-        choices: WEAPON_KEYS.map((k) => {
-          const cd = 0;
+        choices: MAGIC_KEYS.map((k) => {
+          const m = MAGIC[k], left = castLeft(engine, p);
           return {
-            key: k, name: WEAPONS[k].short || WEAPONS[k].name, img: ICON(k.startsWith("levin") ? k : k), desc: WEAPONS[k].desc, area: { kind: "self" }, cost: 0,
-            cd, on: s.weapon === k, locked: s.weapon === k || cd > 0, free: true,
+            key: k, name: m.name, img: ICON(k), desc: castDesc(k), area: castArea(m), cost: CAST_COST,
+            cd: 0, left, locked: left <= 0, free: true,
           };
         }),
       };
@@ -496,7 +559,7 @@ module.exports = {
       if (opts.form === "bloom") return !!opts.tile && Flora.canBloom(engine.boardMap(), opts.tile.x, opts.tile.y);
       return false;
     }
-    if (tier === "secondary") return !!WEAPONS[opts.form] && opts.form !== s.weapon;
+    if (tier === "secondary") return !!MAGIC[opts.form] && castLeft(engine, p) > 0 && !!opts.tile;
     if (tier === "ultimate") return !kingOn(p) && cdLeft(s.ultReady, r) === 0;
     return false;
   },
@@ -504,7 +567,7 @@ module.exports = {
   skipsTurnQuota(p, tier) { return isCeline(p) && (tier === "basic" || tier === "secondary"); },
   ignoresTurnQuota(p, tier) { return isCeline(p) && (tier === "basic" || tier === "secondary"); },
   keepsMove(engine, p) { return isCeline(p); },
-  // สลับอาวุธ: ไม่ขึ้นป้ายกลาง (เอฟเฟกต์บนตัวบอกแทน)
+  // ร่ายเวท: ไม่ขึ้นป้ายกลาง (ฉากเวทบนกระดานบอกแทน)
   silentFlash(p, tier) { return isCeline(p) && tier === "secondary"; },
   applyInstantSkill(engine, p, tier, targets, opts = {}) {
     if (!isCeline(p)) return "";
@@ -524,12 +587,8 @@ module.exports = {
       return ` — ${TENDER[form].name}`;
     }
     if (tier === "secondary") {
-      s.weapon = opts.form;
-      const w = weaponOf(p);
-      fx(engine, p, "weapon", { weapon: s.weapon, cls: w.cls });
-      engine.sfx(w.cls === "magic" ? "celine_weapon_magic" : "celine_weapon_sword");
-      engine.log(`⚔️ ${p.name} ถือ${w.name}`);
-      return "";
+      cast(engine, p, opts.form, opts.tile);
+      return ` — ${MAGIC[opts.form].name}`;
     }
     if (tier === "ultimate") {
       p.statuses[KING] = ULT_TURNS;
@@ -614,7 +673,7 @@ module.exports = {
     if (!isCeline(p)) return undefined;
     const s = st(p), r = engine.roundNumber, w = weaponOf(p);
     return {
-      weapon: s.weapon, weaponClass: w.cls, tenderLeft: tenderLeft(engine, p),
+      weapon: "levinPlant", weaponClass: w.cls, tenderLeft: tenderLeft(engine, p), castLeft: castLeft(engine, p),
       healCount: HEAL_CHARGES - healLeft(s, r), healLeft: healLeft(s, r), healCd: healWait(s, r),
       wallCount: s.wallCount, wallCd: cdLeft(s.wallReady, r),
       swapCd: cdLeft(s.swapReady, r), ultCd: kingOn(p) ? 0 : cdLeft(s.ultReady, r),
