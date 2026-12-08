@@ -83,41 +83,19 @@ test('ตีปกติ: ไม่ปัด (กดรับดาเมจ / �
   assert.ok(s.B.hp < hp2);
 });
 
-test('ต้านพลัง (ผู้ใช้ 2026-12-08): แต้มปัดเท่าการ์ดผู้ตี = กดรัวแข่ง · ผู้ปัดกดมากกว่า/เท่า = ปัดได้ · ผู้ตีกดมากกว่า = โดนเต็ม · ผู้ปัดเสียการ์ดเสมอ', () => {
-  for (const [aTaps, bTaps, blocked] of [[3, 5, true], [4, 4, true], [6, 2, false]]) {
-    const { A, B } = setup();
-    A.connected = true; B.connected = true;
-    A.cards = [c(6)];
-    B.cards = [c(6, 'blue'), c(4)];
-    engine.setActor('A');
-    const hp = B.hp;
-    engine.attackTarget('A', 'B', 0);
-    assert.ok(match.parryAsk, 'ไม่มีใบที่สูงกว่าก็ยังถาม (ป้ายรอไม่บอกใบ้)');
-    assert.equal(Parry.answer('B', 'B', idxOf(B, 6)), true, 'ใบเท่ากันเลือกได้');
-    assert.ok(match.parryAsk && match.parryAsk.clash, 'แต้มเท่ากัน = เปิดต้านพลัง');
-    assert.ok(engine.buildStateFor('B').parryClash, 'client เห็นต้านพลัง');
-    assert.equal(Parry.mash('C'), false, 'คนนอกกดไม่ได้');
-    const tap = (id, n) => { for (let i = 0; i < n; i++) { match.parryAsk.clash.lastAt[id] = 0; Parry.mash(id); } };
-    tap('A', aTaps); tap('B', bTaps);
-    Parry.endClash(); Parry.resolve(); // ผลค้างให้ดูก่อน (CLASH_RESULT_SECONDS) — เทสต์ตัดสินทันที
-    assert.equal(match.parryAsk, null);
-    assert.equal(B.hp === hp, blocked, `${aTaps} ต่อ ${bTaps}`);
-    assert.deepEqual(B.cards, [c(4)], 'ผู้ปัดเสียการ์ดใบนั้น');
-    assert.deepEqual(A.cards, blocked ? [c(6)] : [], 'ผู้ตีเก็บการ์ดเมื่อถูกปัดได้');
-  }
-});
-
-test('ต้านพลัง: ฝั่งที่ไม่มีคนกด (หลุด/บอส) = กดอัตโนมัติ 16 · ปัดพลาดด้วยใบต่ำกว่า = ไม่ต้านพลัง', () => {
+test('เลือกได้ทุกใบ (ผู้ใช้ 2026-12-07): ถามแม้ไม่มีใบที่สูงกว่า · ใบเท่ากัน/ต่ำกว่า = ปัดพลาด เสียการ์ด + โดนตามเดิม · ผู้ตีทิ้งการ์ด (ระบบต้านพลังถอดออก 2026-12-08)', () => {
   const { A, B } = setup();
-  A.connected = false; B.connected = true;
-  A.cards = [c(6)]; B.cards = [c(6, 'blue'), c(4)];
+  A.cards = [c(6)];
+  B.cards = [c(6, 'blue'), c(4)];
   engine.setActor('A');
   const hp = B.hp;
   engine.attackTarget('A', 'B', 0);
-  Parry.answer('B', 'B', idxOf(B, 6));
-  for (let i = 0; i < 10; i++) { match.parryAsk.clash.lastAt.B = 0; Parry.mash('B'); }
-  Parry.endClash(); Parry.resolve();
-  assert.ok(B.hp < hp, 'กด 10 แพ้อัตโนมัติ 16');
+  assert.ok(match.parryAsk, 'ไม่มีใบที่สูงกว่าก็ยังถาม (ป้ายรอไม่บอกใบ้)');
+  assert.equal(Parry.answer('B', 'B', idxOf(B, 6)), true, 'ใบเท่ากันเลือกได้');
+  assert.equal(match.parryAsk, null);
+  assert.ok(B.hp < hp, 'แต้มเท่ากัน = ปัดพลาด โดนตามเดิม');
+  assert.deepEqual(B.cards, [c(4)], 'ปัดพลาดก็เสียการ์ดใบนั้น');
+  assert.deepEqual(A.cards, [], 'ผู้ตีทิ้งการ์ดตามปกติ');
   const s = setup();
   s.A.cards = [c(6)]; s.B.cards = [c(4), c(8)];
   engine.setActor('A');

@@ -12,7 +12,7 @@
 //  state: match.parryAsk (หน้าต่างที่เปิดอยู่) · match.parryShield (ผลปัดของการกระทำนี้) · match.parryDodge / match.parrySkillDodge (ผลทอยหลบล่วงหน้า)
 // export ก่อน require: ไฟล์ใน server/ require วนกันเอง — function declaration ถูก hoist จึงพร้อมใช้ตั้งแต่บรรทัดแรก
 Object.assign(module.exports, {
-  reset, capture, mash, endClash, clashPublic, askStrike, askSkill, askAction, answer, resolve, publicAsk,
+  reset, capture, askStrike, askSkill, askAction, answer, resolve, publicAsk,
   takeDodge, takeSkillDodge, strikeParried, skillParried, shielded, attackCardOf, canParry,
 });
 
@@ -199,82 +199,10 @@ function answer(playerId, targetId, cardIndex) {
   return true;
 }
 
-// ---------- ต้านพลัง (ผู้ใช้ 2026-12-08): แต้มปัดเท่าการ์ดผู้ตี = กดรัวแข่งกัน CLASH_SECONDS วิ ----------
-//  ผู้ปัดกดมากกว่าหรือเท่า = ปัดได้ · ผู้ตีกดมากกว่า = โดนเต็ม · การ์ดเสียตามกติกาเดิม (ผู้ปัดเสียใบนั้นเสมอ)
-//  ฝั่งที่ไม่มีคนกด (บอส/ยูนิตที่ถูกเรียก/หลุด) = กดอัตโนมัติ CLASH_AUTO ครั้ง · ตีหลายเป้า = ผู้ตีกดครั้งเดียวสู้ทุกคนที่เสมอ
-const CLASH_SECONDS = 3, CLASH_AUTO = 16, CLASH_GAP_MS = 45, CLASH_RESULT_SECONDS = 1.7;
-let clashSeq = 0;
-function startClash(ask, ties) {
-  const attacker = match.players[ask.attackerId];
-  const aHold = attacker ? ((cardDeck.holderOf(attacker) || attacker).id) : ask.attackerId;
-  ask.clash = { seq: ++clashSeq, until: Date.now() + CLASH_SECONDS * 1000, attackerId: ask.attackerId, aHold,
-    ties: ties.map((e) => ({ targetId: e.targetId, holderId: e.holderId, color: e.pick.color || null })), value: ask.value, aColor: ask.card ? ask.card.color : null, n: {}, lastAt: {}, done: false, win: {}, result: null };
-  match.parryClash = ask.clash;
-  match.lastLog.push(`⚔️ แต้มเท่ากัน — ต้านพลัง!`);
-  try { require("./engine").engine.sfx("zect_parry"); } catch (_) { /* เทสต์ */ }
-  timers.startPhaseTimer(CLASH_SECONDS, () => endClash());
-  view.broadcastState();
-}
-// socket parryMash — คนกดต้องเป็นผู้ถือการ์ดของผู้ตี หรือผู้ถือการ์ดของเป้าที่เสมอ · กดถี่เกิน CLASH_GAP_MS ไม่นับ (กันโปรแกรมกด)
-function mash(playerId) {
-  const c = match.parryAsk && match.parryAsk.clash;
-  if (!c || c.done || Date.now() > c.until) return false;
-  if (playerId !== c.aHold && !c.ties.some((t) => t.holderId === playerId)) return false;
-  const now = Date.now();
-  if (now - (c.lastAt[playerId] || 0) < CLASH_GAP_MS) return false;
-  c.lastAt[playerId] = now;
-  c.n[playerId] = (c.n[playerId] || 0) + 1;
-  // แถบดันกันบนจอขยับตามจำนวนกดจริง — ส่ง state ไม่ถี่กว่า 100ms
-  if (now - (c.sentAt || 0) >= 100) { c.sentAt = now; view.broadcastState(); }
-  return true;
-}
-function endClash() {
-  const ask = match.parryAsk, c = ask && ask.clash;
-  if (!c || c.done) return false;
-  c.done = true; c.endAt = Date.now();
-  const human = (id) => { const p = match.players[id]; return !!(p && p.connected && !p.summon); };
-  const cnt = (id) => (human(id) ? c.n[id] || 0 : CLASH_AUTO);
-  const a = cnt(c.aHold);
-  c.result = { [c.aHold]: a };
-  for (const t of c.ties) {
-    const h = cnt(t.holderId);
-    c.result[t.holderId] = h;
-    c.win[t.targetId] = h >= a;
-  }
-  // โชว์ผล (ผู้แพ้ปลิวหลุดจอ + ชื่อผู้ชนะ) ก่อนตัดเข้าการโจมตี (ผู้ใช้ 2026-12-08)
-  view.broadcastState();
-  timers.startPhaseTimer(CLASH_RESULT_SECONDS, () => resolve());
-  return true;
-}
-// จำนวนกดระหว่างต้านพลัง · ฝั่งที่ไม่มีคนกด = ไล่ขึ้นตามเวลาถึง CLASH_AUTO (แถบไม่ค้างแล้วกระโดดตอนจบ)
-function liveCounts(c) {
-  const out = { ...c.n }, k = Math.max(0, Math.min(1, 1 - (c.until - Date.now()) / (CLASH_SECONDS * 1000)));
-  for (const id of [c.aHold, ...c.ties.map((t) => t.holderId)]) {
-    const p = match.players[id];
-    if (!(p && p.connected && !p.summon)) out[id] = Math.round(CLASH_AUTO * k);
-  }
-  return out;
-}
-// state ฝั่ง client: ต้านพลังที่กำลังกด หรือผลที่เพิ่งจบ (ค้าง 1.6 วิ ให้เห็นผล)
-function clashPublic() {
-  const c = match.parryClash;
-  if (!c || (c.done && Date.now() - (c.endAt || 0) > CLASH_RESULT_SECONDS * 1000 + 400)) return null;
-  return { seq: c.seq, until: c.until, attackerId: c.attackerId, aHold: c.aHold, ties: c.ties, value: c.value, aColor: c.aColor, /* แต้มเท่ากันแล้ว — เปิดแต้มได้ */ done: c.done, live: c.done ? null : liveCounts(c), result: c.done ? c.result : null, win: c.done ? c.win : null };
-}
-
 // ตัดสินผล (ตอบครบ / หมดเวลา): ทิ้งการ์ดที่ใช้ปัด → ตั้งผลปัด → ทำการโจมตีต่อ
 function resolve() {
   const ask = match.parryAsk;
   if (!ask) return false;
-  if (ask.clash && !ask.clash.done) return false; // กำลังต้านพลัง — รอ endClash
-  // แต้มเท่ากัน = ต้านพลังก่อน (ครั้งเดียวต่อหน้าต่าง)
-  if (!ask.clash && match.gameState !== "GAMEOVER") {
-    const ties = ask.entries.filter((e) => {
-      const h = match.players[e.holderId], t = match.players[e.targetId];
-      return e.pick && t && t.alive && h && (h.cards || []).includes(e.pick) && (e.pick.value || 0) === ask.value;
-    });
-    if (ties.length) { timers.clearPhaseTimer(); startClash(ask, ties); return true; }
-  }
   match.parryAsk = null;
   timers.clearPhaseTimer();
   if (match.gameState === "GAMEOVER") return true;
@@ -286,19 +214,16 @@ function resolve() {
     if (!e.pick || !h || !t || !t.alive) continue;
     const idx = (h.cards || []).indexOf(e.pick);
     if (idx < 0) continue;
-    const tie = (e.pick.value || 0) === ask.value && !!ask.clash;
-    const ok = (e.pick.value || 0) > ask.value || (tie && !!ask.clash.win[t.id]);
+    const ok = (e.pick.value || 0) > ask.value;
     // เสียการ์ดทั้งปัดได้และปัดพลาด · เงาสะท้อนไพ่: ใบแรกของเทิร์นไม่หาย (สีหาย)
     cardDeck.spendCard(t, h, idx);
     if (!ok) {
-      match.lastLog.push(tie ? `💥 ${t.name} ต้านพลังแพ้! (กด ${ask.clash.result[e.holderId] || 0} ต่อ ${ask.clash.result[ask.clash.aHold] || 0}) โดนเต็ม`
-        : `💥 ${t.name} ปัดพลาด! การ์ด ${e.pick.value} ไม่สูงกว่าการ์ด ${ask.value || "-"} ของ ${attacker ? attacker.name : "?"}`);
+      match.lastLog.push(`💥 ${t.name} ปัดพลาด! การ์ด ${e.pick.value} ไม่สูงกว่าการ์ด ${ask.value || "-"} ของ ${attacker ? attacker.name : "?"}`);
       if (t.pos) view.emitVisible("skillFlash", { name: "ปัดพลาด!", img: null, by: t.name, color: lobby.colorOf(t) }, t);
       continue;
     }
     parried.push(t.id);
-    match.lastLog.push(tie ? `🛡️ ${t.name} ต้านพลังชนะ! (กด ${ask.clash.result[e.holderId] || 0} ต่อ ${ask.clash.result[ask.clash.aHold] || 0}) ปัดป้องได้`
-      : `🛡️ ${t.name} ปัดป้อง! ใช้การ์ด ${e.pick.value} ปัดการ์ด ${ask.value || "-"} ของ ${attacker ? attacker.name : "?"}`);
+    match.lastLog.push(`🛡️ ${t.name} ปัดป้อง! ใช้การ์ด ${e.pick.value} ปัดการ์ด ${ask.value || "-"} ของ ${attacker ? attacker.name : "?"}`);
   }
   // ผู้ตีเก็บการ์ดเมื่อเป้าศัตรูทุกคนที่โดนปัดได้ (ผู้ใช้: "ฝั่งศัตรูจะไม่เสียการ์ด")
   const keepCard = parried.length > 0 && ask.enemyIds.every((id) => parried.includes(id));

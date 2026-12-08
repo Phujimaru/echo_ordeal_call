@@ -31,8 +31,7 @@ import ArmstrongMash from "./hud/ArmstrongMash";
 import { SelfHud, HudPanel, HudStatusDrawer, HudTopBar } from "./hud/SelfHud";
 import PersonaPanel from "./hud/PersonaPanel";
 import DeckBook from "./hud/DeckBook";
-import { ParryAsk, ParryWait } from "./hud/ParryAsk";
-import ParryClash from "./hud/ParryClash"; // ต้านพลัง (แต้มปัดเท่ากัน — ผู้ใช้ 2026-12-08) // หน้าต่างปัดป้องด้วยแต้มการ์ด (ผู้ใช้ 2026-12-07) // สมุดการ์ดกองกลางแบบใหม่ (จอคอม · ผู้ใช้ 2026-12-07)
+import { ParryAsk, ParryWait } from "./hud/ParryAsk";  // หน้าต่างปัดป้องด้วยแต้มการ์ด (ผู้ใช้ 2026-12-07) // สมุดการ์ดกองกลางแบบใหม่ (จอคอม · ผู้ใช้ 2026-12-07)
 import "./hud/hudP5.css";
 import "./hud/hudRound.css"; // ปุ่มสกิล/คำสั่งแบบมน (ผู้ใช้ 2026-12-07) — หลังสกิน P5
 import "./hud/hudP5top.css";
@@ -228,8 +227,7 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
     if (bagNow < lastBag.current) uiSound("item");
     lastGold.current = goldNow; lastBag.current = bagNow;
   }, [goldNow, bagNow]);
-  const mashParry = useCallback(() => socket.emit("parryMash"), []); // ต้านพลัง (แต้มปัดเท่ากัน)
-  // เสียงเตือนตอนหน้าต่างปัดป้องเปิด (ผู้ใช้ 2026-12-08: "ไม่มีแม้แต่เสียงเอฟเฟค") · ต้านพลังเริ่ม = เสียงดาบปะทะมาจาก server
+  // เสียงเตือนตอนหน้าต่างปัดป้องเปิด (ผู้ใช้ 2026-12-08: "ไม่มีแม้แต่เสียงเอฟเฟค")
   const parryUntil = state?.parryAsk?.until || 0;
   useEffect(() => { if (parryUntil) playSfx("ui_notify", { gain: 1 }); }, [parryUntil]);
   const mashClock = useCallback(() => socket.emit("clockMash"), []); // Clock Up ชนกัน: กดรัว
@@ -1138,7 +1136,7 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
       {/* ---------- ระบบการ์ดใหม่: เอฟเฟกต์การ์ด (ไพ่แตก · 21 · ชุดสี · K/Q/Joker) ---------- */}
       {/* จบตาแล้วถามรับการ์ด (server action.askTakeCard · ผู้ใช้สั่ง 2026-12-03) — เฉพาะเจ้าของฝ่ายที่ถูกถาม */}
       {/* ปัดป้องด้วยแต้มการ์ด (server/parry.js · ผู้ใช้สั่ง 2026-12-07): ผู้ถือการ์ดของเป้าเลือกใบที่แต้มมากกว่าการ์ดผู้ตี · คนอื่นเห็นป้ายรอ */}
-      {state.parryAsk && !state.parryClash && (() => {
+      {state.parryAsk && (() => {
         const pa = state.parryAsk;
         const mine = hand && pa.entries.find((e) => e.holderId === hand.id && !e.done);
         const byId = (id) => state.players.find((q) => q.id === id) || null;
@@ -1289,8 +1287,6 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
       {me?.dio && <DioInterrupt dio={me.dio} onPress={() => { clickSound(); socket.emit("charAction", { key: "dio:world" }); }} />}
       {/* ช่วง Clock Up (server/clockUp.js): หมากชนกันกดรัว */}
       <ClockDuel clock={state.clockUp || null} players={state.players} myId={me?.id} onMash={mashClock} />
-      <ParryClash clash={state.parryClash || null} players={state.players} myId={hand?.id || me?.id} onMash={mashParry}
-        variant={typeof location !== "undefined" && new URLSearchParams(location.search).get("clashui") === "strip" ? "strip" : "card"} />
       <LastStandDuel duel={state.dioDuel || null} players={state.players} onDraw={() => { clickSound(); socket.emit("dioDuel", { action: "draw" }); }} onStand={() => { clickSound(); socket.emit("dioDuel", { action: "stand" }); }} />
       {/* ฉากศาลของนารุโฮโดะ (state.court): ทุกคนในแมตช์เห็นพร้อมกัน — ทับกระดาน/HUD (portal ไป body: ปุ่มมุมขวาบน .ocv อยู่คนละ stacking context เคยลอยทับ) */}
       {state.court && CourtOverlay && createPortal(<Suspense fallback={null}><CourtOverlay state={state} me={state.youId} emit={(e, p) => socket.emit(e, p)} /></Suspense>, document.body)}

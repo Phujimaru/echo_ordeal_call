@@ -450,7 +450,6 @@ io.on('connection', (socket) => {
   onPlayerEvent(socket, 'holdItAct', courtCmd((id, { kind, tile, evId }) => combat.withEffectSource(match.players[id], () => Court.holdItAct(id, { kind, tile, evId }))), 6);
   onPlayerEvent(socket, 'holdItAlibi', courtCmd((id) => Court.holdItAlibi(Duo.controlledId(id))), 4);
   // QTE กลาง — กดปุ่มทีละตัว · limit สูงกว่าปกติเผื่อกดรัวตอนตื่นเต้น
-  onPlayerEvent(socket, 'parryMash', (id) => require("./parry").mash(id), 40, 1000); // ต้านพลัง (แต้มปัดเท่ากัน): กดรัว
   onPlayerEvent(socket, 'clockMash', (id) => ClockUp.mash(Duo.controlledId(id)), 40, 1000); // Clock Up ชนกัน: กดรัว
   onPlayerEvent(socket, 'armMash', (id) => CHAR_HOOKS.armstrong.mash(engine, id, Duo.controlledId(id)), 40, 1000); // อาร์มสตรอง: กดรัว (Space/คลิก)
   onPlayerEvent(socket, 'qteKey', (id, { key } = {}) => qteSystem.qteKey(id, key), 40);
