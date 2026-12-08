@@ -214,3 +214,19 @@ test('บัค 2026-12-08: รอบตัวเป้ามีคนยืน�
   const occ = new Set(Object.values(P).map((u) => `${u.pos.x},${u.pos.y}`));
   for (const s of seeds) assert.ok(!occ.has(`${s.x},${s.y}`), `เมล็ด ${s.x},${s.y} ไม่อยู่ใต้หมาก`);
 });
+
+test('เมล็ด (ผู้ใช้ 2026-12-09): ทุกเม็ดในระยะแตกพร้อมกัน · เกิดไม่ไกลเกินระยะจุด · ตีจนเป้าตายเมล็ดก็แตก', () => {
+  const P = setup([['A', 2, 7], ['B', 5, 7], ['C', 12, 7]]);
+  El.addSeed(P.B, P.A, { x: 4, y: 7 });
+  El.addSeed(P.B, P.A, { x: 6, y: 8 });
+  El.addSeed(P.B, P.A, { x: 5, y: 9 });
+  El.apply(P.B, 'bolt', P.A);
+  assert.equal(El.seedsPub().length, 0, 'แตกพร้อมกันทั้ง 3 เม็ด');
+  // ช่องเกิดเมล็ด: ไม่เกิน 2 ช่องจากเป้าเสมอ (รอบตัวเต็ม = วางใต้คน แทนวงที่ 3)
+  for (let i = 0; i < 20; i++) for (const s of El.seedSpots(P.B, 2)) assert.ok(Math.max(Math.abs(s.x - 5), Math.abs(s.y - 7)) <= 2);
+  // เป้าตายก่อนธาตุลง = เมล็ดรอบตัวยังแตก
+  El.addSeed(P.B, P.A, { x: 6, y: 7 });
+  P.B.alive = false;
+  El.apply(P.B, 'fire', P.A);
+  assert.equal(El.seedsPub().length, 0, 'เป้าตายก็จุดเมล็ดได้');
+});

@@ -171,6 +171,9 @@ function afterHit(p) {
 // ธาตุ el ลงที่ t (ต้นตอ source) → ปฏิกิริยาที่เกิด | null
 //  opts.noSwirl = คราบที่มาจากการพัด (ไม่พัดต่อ) · opts.force = ติดได้แม้เป็นตัวต้นตอเอง (Ophy: ยาที่ยิง/ดื่มโดนตัวเอง)
 function apply(t, el, source, opts = {}) {
+  // ธาตุพืช: ไฟ/สายฟ้าลงข้างเมล็ดพืช = เบ่งบานเพลิง/สะพรั่ง — เช็คก่อน canTake (บัค 2026-12-09 "เมล็ดไม่ทำงานหลายครั้ง":
+  //  ตีจนเป้าตาย/เป้าติดคราบไม่ได้ เดิมเมล็ดรอบตัวไม่แตก) · ศัตรูของผู้ตีเท่านั้น
+  if ((el === "fire" || el === "bolt") && t && t.pos && !(source && (source.id === t.id || combat().sameTeam(source, t)))) seedHit(t, el, source);
   if (!ELEMENTS[el] || !canTake(t, source, opts.force)) return null;
   if (el === "wind") {
     const have = auraOf(t);
@@ -188,7 +191,6 @@ function apply(t, el, source, opts = {}) {
     return crystallize(t, have, source);
   }
   // ธาตุพืช: ไฟ/สายฟ้าลงข้างเมล็ดพืช = เบ่งบานเพลิง/สะพรั่ง · เป้าที่เร่งปฏิกิริยาอยู่โดนสายฟ้า/พืช = ทวีกระแส/แผ่ขยาย (ไม่ติดคราบ)
-  if (el === "fire" || el === "bolt") seedHit(t, el, source);
   if ((el === "bolt" || el === "plant") && quickened(t)) return catalyze(t, el, source);
   const real = auraOf(t), flora = floraAura(t);
   let have = real || flora;
@@ -720,14 +722,15 @@ function catalyze(t, el, source) {
 // ช่องเมล็ด: รอบกล่องตัวเป้า 8 ทิศ · ในกระดาน · ไม่ใช่สิ่งกีดขวาง · ยังไม่มีเมล็ด · ช่องว่าง (ไม่มีคนยืน) ก่อน แล้วสุ่ม
 function seedSpots(t, n) {
   // บัค 2026-12-08 (ผู้ใช้: "มีคนหรือสิ่งกีดขวางบางช่องแล้วเมล็ดไม่เกิด"): เดิมช่องว่างรอบตัวไม่พอ = วางทับช่องที่มีคนยืน (หมากบังจนมองไม่เห็น)
-  //  → หาช่องว่างไล่วงออกไปทีละชั้น (รอบตัว 1 → 2 → 3 ช่อง) ก่อน · ไม่มีช่องว่างเลยค่อยวางใต้คน
+  //  → หาช่องว่างไล่วงออกไปทีละชั้น (รอบตัว 1 → 2 ช่อง) ก่อน · ไม่มีช่องว่างเลยค่อยวางใต้คน
   const map = action().boardMap(), sz = action().sizeOf(t);
   const taken = new Set((match.elemSeeds || []).map((x) => Board.key(x.x, x.y)));
   const occ = new Set();
   for (const u of Object.values(match.players)) if (u.alive && u.pos) for (const q of Board.footprint(u.pos.x, u.pos.y, action().sizeOf(u))) occ.add(Board.key(q.x, q.y));
   const pick = (arr) => arr.splice(Math.floor(Math.random() * arr.length), 1)[0];
   const out = [], busy = [], seen = new Set();
-  for (let r = 1; r <= 3 && out.length < n; r++) {
+  // ไกลสุด SEED_TRIGGER ช่อง — เมล็ดต้องอยู่ในระยะที่ตีเป้าแล้วจุดได้ (บัค 2026-12-09: เดิมไกลถึง 3 แต่ระยะจุด 2 = ตีแล้วไม่แตก)
+  for (let r = 1; r <= SEED_TRIGGER && out.length < n; r++) {
     const free = [];
     for (let y = t.pos.y - r; y <= t.pos.y + sz - 1 + r; y++) for (let x0 = t.pos.x - r; x0 <= t.pos.x + sz - 1 + r; x0++) {
       if (x0 >= t.pos.x && x0 < t.pos.x + sz && y >= t.pos.y && y < t.pos.y + sz) continue;
@@ -808,9 +811,9 @@ function seedHit(t, el, source) {
   const list = match.elemSeeds || [];
   if (!list.length || !t || !t.pos) return;
   const tb = { x: t.pos.x, y: t.pos.y, size: action().sizeOf(t) };
-  // ตีครั้งเดียวจุดเมล็ดได้ 1 เม็ด (ใกล้เป้าสุด · เท่ากัน = เม็ดเก่าสุด) — อีกเม็ดเก็บไว้ใช้ต่อ (ผู้ใช้ 2026-12-08 · เดิมแตกพร้อมกันทุกเม็ดในระยะ)
-  const near = list.filter((s) => cheb(seedBox(s), tb) <= SEED_TRIGGER).sort((a, b) => cheb(seedBox(a), tb) - cheb(seedBox(b), tb));
-  triggerSeeds(near.slice(0, 1), el, source);
+  // ทุกเม็ดในระยะแตกพร้อมกัน (ผู้ใช้ 2026-12-09 "เมล็ดต้องทำงานพร้อมกันทุกลูก" — 2026-12-08 เคยจำกัด 1 เม็ดต่อการตี)
+  //  เซลินยังติดเพดานดาเมจรวมต่อเป้าต่อการตี (strikeTotalCap)
+  triggerSeeds(list.filter((s) => cheb(seedBox(s), tb) <= SEED_TRIGGER), el, source);
 }
 // สกิล/ระเบิดธาตุไฟ/สายฟ้าที่พื้นที่คลุมช่องเมล็ด = จุดเมล็ดแม้ไม่มีคนยืน (skills.useSkill · shop.throwElemBomb)
 function seedTileHit(tiles, el, source) {

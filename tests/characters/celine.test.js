@@ -484,7 +484,7 @@ test('บัฟ 2026-12-08: ดาบเลวิลตีโดน = พุ่�
   assert.equal(celine.mov, undefined, 'ราชินีไม่ได้เดิน +1 แล้ว');
 });
 
-test('คอมโบพืช→น้ำ→ไฟฟ้า (ผู้ใช้ 2026-12-08): ตีเดียวจุดเมล็ด 1 เม็ด · ดาเมจรวมต่อเป้าต่อการตีไม่เกิน 6 แม้ติดคริ', () => {
+test('คอมโบพืช→น้ำ→ไฟฟ้า (ผู้ใช้ 2026-12-08): เมล็ดในระยะแตกพร้อมกันทุกเม็ด · ดาเมจรวมต่อเป้าต่อการตีไม่เกิน 6 แม้ติดคริ', () => {
   const P = setup([['C', 'celine', 2, 7], ['A', 'dummy', 3, 7]]);
   const El = require('../../server/element');
   P.A.cards = []; P.A.hp = 30; P.A.maxHp = 30; P.A.shield = 0;
@@ -501,7 +501,7 @@ test('คอมโบพืช→น้ำ→ไฟฟ้า (ผู้ใช้
   hit('levinWater', 0.99);
   assert.equal(El.seedsPub().length, 2, 'เบ่งบาน 2 เมล็ด');
   const d = hit('levinBolt', 0.05); // ติดคริ
-  assert.equal(El.seedsPub().length, 1, 'จุดแค่ 1 เม็ด');
+  assert.equal(El.seedsPub().length, 0, 'แตกพร้อมกันทุกเม็ด (ผู้ใช้ 2026-12-09)');
   assert.equal(d, 6, 'เพดาน 6');
 });
 
