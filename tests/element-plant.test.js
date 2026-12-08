@@ -193,3 +193,24 @@ test('ตีปกติใส่เมล็ดได้ (ผู้ใช้ 20
   engine.clearPhaseTimer();
   assert.equal(P.B.hp, 7, 'เบ่งบานเพลิง 3 (ห่าง 2)');
 });
+
+test('บัค 2026-12-08 "เมล็ดไม่เกิด": ศัตรูบนพุ่มที่ติดคราบน้ำอยู่แล้ว โดนน้ำซ้ำ = เบ่งบาน (ใช้คราบพืชจากพุ่ม) · ไม่อยู่บนพุ่ม = แค่รีเฟรชคราบ', () => {
+  const P = setup([['A', 0, 8], ['B', 4, 7], ['C', 8, 7]]);
+  Flora.lay(engine.boardMap(), [{ x: 4, y: 7 }], 'A', 5, { made: true });
+  El.apply(P.B, 'water', P.A);
+  const r = El.apply(P.B, 'water', P.A);
+  assert.equal(r && r.key, 'bloom', 'บนพุ่ม = เบ่งบาน');
+  assert.ok(El.seedsPub().length >= 1, 'มีเมล็ด');
+  El.apply(P.C, 'water', P.A);
+  assert.equal(El.apply(P.C, 'water', P.A), null, 'นอกพุ่ม = ไม่มีปฏิกิริยา');
+});
+
+test('บัค 2026-12-08: รอบตัวเป้ามีคนยืนแน่น = เมล็ดไปช่องว่างวงถัดไป ไม่วางใต้หมาก', () => {
+  const P = setup([['T', 4, 7], ['S', 3, 6], ['a', 4, 6], ['b', 5, 6], ['c', 3, 7], ['d', 5, 7], ['e', 3, 8], ['f', 4, 8], ['g', 5, 8]]);
+  El.apply(P.T, 'plant', P.S);
+  assert.equal(El.apply(P.T, 'water', P.S).key, 'bloom');
+  const seeds = El.seedsPub();
+  assert.equal(seeds.length, 2);
+  const occ = new Set(Object.values(P).map((u) => `${u.pos.x},${u.pos.y}`));
+  for (const s of seeds) assert.ok(!occ.has(`${s.x},${s.y}`), `เมล็ด ${s.x},${s.y} ไม่อยู่ใต้หมาก`);
+});

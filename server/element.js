@@ -190,7 +190,11 @@ function apply(t, el, source, opts = {}) {
   // ธาตุพืช: ไฟ/สายฟ้าลงข้างเมล็ดพืช = เบ่งบานเพลิง/สะพรั่ง · เป้าที่เร่งปฏิกิริยาอยู่โดนสายฟ้า/พืช = ทวีกระแส/แผ่ขยาย (ไม่ติดคราบ)
   if (el === "fire" || el === "bolt") seedHit(t, el, source);
   if ((el === "bolt" || el === "plant") && quickened(t)) return catalyze(t, el, source);
-  const have = auraOf(t) || floraAura(t);
+  const real = auraOf(t), flora = floraAura(t);
+  let have = real || flora;
+  // บัค 2026-12-08 "เมล็ดไม่เกิด": ศัตรูบนพุ่มที่ติดคราบธาตุเดียวกับที่โดนอยู่แล้ว (เช่นโดนน้ำซ้ำ) เดิมแค่รีเฟรชคราบ
+  //  → ยืนบนพุ่มดอกไม้ = ใช้คราบพืชจากพุ่มทำปฏิกิริยาแทน (น้ำซ้ำบนพุ่ม = เบ่งบาน · สายฟ้าซ้ำ = เร่งปฏิกิริยา · ไฟซ้ำ = เผาไหม้)
+  if (flora && real && real === el && REACTIONS[pairKey(flora, el)]) have = flora;
   const r = have ? REACTIONS[pairKey(have, el)] : null;
   if (!have || !r || (have === el && el !== "light") || locked(t, r)) {
     setAura(t, el);
@@ -715,20 +719,26 @@ function catalyze(t, el, source) {
 // ---------- เมล็ดพืช ----------
 // ช่องเมล็ด: รอบกล่องตัวเป้า 8 ทิศ · ในกระดาน · ไม่ใช่สิ่งกีดขวาง · ยังไม่มีเมล็ด · ช่องว่าง (ไม่มีคนยืน) ก่อน แล้วสุ่ม
 function seedSpots(t, n) {
+  // บัค 2026-12-08 (ผู้ใช้: "มีคนหรือสิ่งกีดขวางบางช่องแล้วเมล็ดไม่เกิด"): เดิมช่องว่างรอบตัวไม่พอ = วางทับช่องที่มีคนยืน (หมากบังจนมองไม่เห็น)
+  //  → หาช่องว่างไล่วงออกไปทีละชั้น (รอบตัว 1 → 2 → 3 ช่อง) ก่อน · ไม่มีช่องว่างเลยค่อยวางใต้คน
   const map = action().boardMap(), sz = action().sizeOf(t);
   const taken = new Set((match.elemSeeds || []).map((x) => Board.key(x.x, x.y)));
   const occ = new Set();
   for (const u of Object.values(match.players)) if (u.alive && u.pos) for (const q of Board.footprint(u.pos.x, u.pos.y, action().sizeOf(u))) occ.add(Board.key(q.x, q.y));
-  const free = [], busy = [];
-  for (let y = t.pos.y - 1; y <= t.pos.y + sz; y++) for (let x0 = t.pos.x - 1; x0 <= t.pos.x + sz; x0++) {
-    if (x0 >= t.pos.x && x0 < t.pos.x + sz && y >= t.pos.y && y < t.pos.y + sz) continue;
-    const x = Board.wx ? Board.wx(x0) : x0, k = Board.key(x, y);
-    if (!Board.inBounds(map, x, y) || map.terrain[k] || taken.has(k)) continue;
-    (occ.has(k) ? busy : free).push({ x, y });
-  }
   const pick = (arr) => arr.splice(Math.floor(Math.random() * arr.length), 1)[0];
-  const out = [];
-  while (out.length < n && free.length) out.push(pick(free));
+  const out = [], busy = [], seen = new Set();
+  for (let r = 1; r <= 3 && out.length < n; r++) {
+    const free = [];
+    for (let y = t.pos.y - r; y <= t.pos.y + sz - 1 + r; y++) for (let x0 = t.pos.x - r; x0 <= t.pos.x + sz - 1 + r; x0++) {
+      if (x0 >= t.pos.x && x0 < t.pos.x + sz && y >= t.pos.y && y < t.pos.y + sz) continue;
+      const x = Board.wx ? Board.wx(x0) : x0, k = Board.key(x, y);
+      if (seen.has(k)) continue;
+      seen.add(k);
+      if (!Board.inBounds(map, x, y) || map.terrain[k] || taken.has(k)) continue;
+      (occ.has(k) ? (r === 1 ? busy : []) : free).push({ x, y });
+    }
+    while (out.length < n && free.length) out.push(pick(free));
+  }
   while (out.length < n && busy.length) out.push(pick(busy));
   return out;
 }
