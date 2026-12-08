@@ -104,11 +104,11 @@ const WEAPON_KEYS = Object.keys(WEAPONS);
 // ร่ายเวท (ความแข็งกร้าว — ผู้ใช้ 2026-12-09): ตีปกติ = ดาบเลวิล 🌿 ตายตัว · สื่อเวทย์ย้ายมาเป็นสกิลรอง
 //  เลือกช่องกลางในระยะ → ศัตรูในข้าวหลามตัดรัศมี (แบบ Buster ของไจกะ) โดนดาเมจ 1 + ผลของธาตุ · ทอยหลบรายคน · ปัดได้
 //  1 แต้ม · 2 ครั้งต่อเทิร์น · ไม่กินโควตา · ร่ายแล้วยังตี/เดินได้ · เพดานดาเมจต่อเป้าต่อการร่าย = STRIKE_CAP
-//  ระยะ/รัศมี: ไฟ น้ำ ไฟฟ้า ระยะ 3 รัศมี 2 (ผู้ใช้ 2026-12-09) · ลม ระยะ 5 รัศมี 2
+//  ระยะ/รัศมี: ไฟ น้ำ ไฟฟ้า ระยะ 5 รัศมี 2 (ผู้ใช้ 2026-12-09) · ลม ระยะ 5 รัศมี 2
 const MAGIC = {
-  fire: { ...WEAPONS.fire, range: 3, blast: 2 },
-  water: { ...WEAPONS.water, range: 3, blast: 2 },
-  thunder: { ...WEAPONS.thunder, range: 3, blast: 2 },
+  fire: { ...WEAPONS.fire, range: 5, blast: 2 },
+  water: { ...WEAPONS.water, range: 5, blast: 2 },
+  thunder: { ...WEAPONS.thunder, range: 5, blast: 2 },
   wind: { ...WEAPONS.wind, range: WIND_RANGE, blast: 2 },
 };
 const MAGIC_KEYS = Object.keys(MAGIC);
@@ -207,7 +207,7 @@ const movable = (engine, u) => !!u && u.alive && !!u.pos && engine.sizeOf(u) <= 
 function castDesc(k) {
   const m = MAGIC[k];
   const extra = m.burn ? ` · ลุกไหม้ ${m.burn}` : m.shock ? ` · ช็อต ${m.shock} เทิร์น` : "";
-  return `เลือกช่องกลางในระยะ ${m.range} · ศัตรูในรัศมี ${m.blast} ดาเมจ ${CAST_DMG}${extra} · ธาตุ${{ fire: "ไฟ", water: "น้ำ", bolt: "สายฟ้า", wind: "ลม" }[m.el] || ""} · คริ ${WEAPON_CRIT}% · ${CAST_COST} แต้ม · ${CAST_LIMIT} ครั้งต่อเทิร์น (ไม่นับโควตา · ร่ายแล้วยังตี/เดินได้)`;
+  return `เลือกช่องกลางในระยะ${m.range === "mov" ? "เดิน" : ` ${m.range}`} · ศัตรูในรัศมี ${m.blast} ดาเมจ ${CAST_DMG}${extra} · ธาตุ${{ fire: "ไฟ", water: "น้ำ", bolt: "สายฟ้า", wind: "ลม" }[m.el] || ""} · คริ ${WEAPON_CRIT}% · ${CAST_COST} แต้ม · ${CAST_LIMIT} ครั้งต่อเทิร์น (ไม่นับโควตา · ร่ายแล้วยังตี/เดินได้)`;
 }
 function castTiles(engine, m, tile) {
   return require("../server/board").tilesInRange(engine.boardMap(), tile.x, tile.y, [0, m.blast], 1);

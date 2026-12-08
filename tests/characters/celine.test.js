@@ -309,8 +309,11 @@ test('ร่ายเวท (ผู้ใช้ 2026-12-09): ตีปกติ 
   assert.deepEqual(celine.range(P.C), [1, 1]);
   assert.equal(celine.critPct(P.C), 20);
   assert.ok(celine.cantoMov(engine, P.C) > 0, 'ดาบเลวิลเดินต่อได้');
-  castNow('C', 'fire', { x: 9, y: 7 });
-  assert.equal(P.C.skillPoints, 8, 'นอกระยะ 3 = ร่ายไม่ได้');
+  castNow('C', 'fire', { x: 8, y: 7 });
+  assert.equal(P.C.skillPoints, 8, 'นอกระยะ 5 = ร่ายไม่ได้');
+  castNow('C', 'fire', { x: 7, y: 7 });
+  assert.equal(P.C.skillPoints, 7, 'ห่าง 5 ร่ายได้ (ผู้ใช้ 2026-12-09)');
+  P.C.skillPoints = 8; P.C.celine.castUsed = 0; P.B.hp = 6; delete P.B.statuses.hburn;
   castNow('C', 'fire', { x: 5, y: 7 });
   assert.equal(P.C.skillPoints, 7, '1 แต้ม');
   assert.equal(P.B.hp, 5, 'ดาเมจ 1');
