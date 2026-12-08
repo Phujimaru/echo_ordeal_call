@@ -454,9 +454,17 @@ function attackBlocked(p, attacker) {
     || null;
 }
 // ดาเมจทะลุเกราะ: ข้ามเกราะหลัก
+// เพดานดาเมจรวมต่อเป้าในการตี 1 ครั้ง (ฮุค strikeTotalCap — เซลิน 6: ตี + ปฏิกิริยา + เมล็ด · attack.strike ตั้ง match.strikeCap)
+function strikeBudget(p, n) {
+  const c = match.strikeCap;
+  if (!c || !p || n <= 0) return n;
+  const used = c.used[p.id] || 0, m = Math.max(0, Math.min(n, c.cap - used));
+  c.used[p.id] = used + m;
+  return m;
+}
 function dealDirect(p, n, isNormalAttack) {
   if (friendlyEffectBlocked(p)) return;
-  n = adjustIncomingDamage(p, n, isNormalAttack, "direct");
+  n = strikeBudget(p, adjustIncomingDamage(p, n, isNormalAttack, "direct"));
   if (n <= 0) return;
   for (let i = 0; i < n; i++) {
     if (!p.alive) return;
@@ -479,7 +487,7 @@ function dealArmorOnly(p, n, isNormalAttack) {
 }
 function dealMixed(p, n, isNormalAttack) { // เกราะก่อนแล้วเลือด
   if (friendlyEffectBlocked(p)) return;
-  n = adjustIncomingDamage(p, n, isNormalAttack, "mixed");
+  n = strikeBudget(p, adjustIncomingDamage(p, n, isNormalAttack, "mixed"));
   if (n <= 0) return;
   for (let i = 0; i < n; i++) {
     if (!p.alive) return;

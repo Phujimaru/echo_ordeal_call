@@ -483,3 +483,24 @@ test('บัฟ 2026-12-08: ดาบเลวิลตีโดน = พุ่�
   P.C.statuses.celineKing = 3;
   assert.equal(celine.mov(P.C), 5);
 });
+
+test('คอมโบพืช→น้ำ→ไฟฟ้า (ผู้ใช้ 2026-12-08): ตีเดียวจุดเมล็ด 1 เม็ด · ดาเมจรวมต่อเป้าต่อการตีไม่เกิน 6 แม้ติดคริ', () => {
+  const P = setup([['C', 'celine', 2, 7], ['A', 'dummy', 3, 7]]);
+  const El = require('../../server/element');
+  P.A.cards = []; P.A.hp = 30; P.A.maxHp = 30; P.A.shield = 0;
+  const hit = (w, rnd) => {
+    P.C.celine.weapon = w; engine.setActor('C');
+    P.C.cards = [{ value: 1, color: 'red' }, { value: 2, color: 'red' }];
+    const before = P.A.hp + (P.A.armor || 0) + (P.A.shield || 0);
+    const orig = Math.random; Math.random = () => rnd;
+    try { assert.ok(strikeNow('C', 'A')); } finally { Math.random = orig; }
+    engine.ice.onEndTurn();
+    return before - (P.A.hp + (P.A.armor || 0) + (P.A.shield || 0));
+  };
+  hit('levinPlant', 0.99);
+  hit('levinWater', 0.99);
+  assert.equal(El.seedsPub().length, 2, 'เบ่งบาน 2 เมล็ด');
+  const d = hit('levinBolt', 0.05); // ติดคริ
+  assert.equal(El.seedsPub().length, 1, 'จุดแค่ 1 เม็ด');
+  assert.equal(d, 6, 'เพดาน 6');
+});

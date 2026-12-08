@@ -798,7 +798,9 @@ function seedHit(t, el, source) {
   const list = match.elemSeeds || [];
   if (!list.length || !t || !t.pos) return;
   const tb = { x: t.pos.x, y: t.pos.y, size: action().sizeOf(t) };
-  triggerSeeds(list.filter((s) => cheb(seedBox(s), tb) <= SEED_TRIGGER), el, source);
+  // ตีครั้งเดียวจุดเมล็ดได้ 1 เม็ด (ใกล้เป้าสุด · เท่ากัน = เม็ดเก่าสุด) — อีกเม็ดเก็บไว้ใช้ต่อ (ผู้ใช้ 2026-12-08 · เดิมแตกพร้อมกันทุกเม็ดในระยะ)
+  const near = list.filter((s) => cheb(seedBox(s), tb) <= SEED_TRIGGER).sort((a, b) => cheb(seedBox(a), tb) - cheb(seedBox(b), tb));
+  triggerSeeds(near.slice(0, 1), el, source);
 }
 // สกิล/ระเบิดธาตุไฟ/สายฟ้าที่พื้นที่คลุมช่องเมล็ด = จุดเมล็ดแม้ไม่มีคนยืน (skills.useSkill · shop.throwElemBomb)
 function seedTileHit(tiles, el, source) {

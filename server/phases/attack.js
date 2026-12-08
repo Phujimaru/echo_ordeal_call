@@ -340,12 +340,14 @@ function strikeBody(attacker, target, counter) {
   match.elemLast = null;
   // ตีครั้งนี้ติดคริ = โบนัสปฏิกิริยาเร่ง (ทวีกระแส/แผ่ขยาย +2) คูณคริด้วย (ผู้ใช้ 2026-12-08 — element.catalyze อ่าน match.elemCritMult)
   match.elemCritMult = journeyCritFx.crit ? (journeyCritFx.mult || 2) : 1;
+  const capN = fixedHook && fixedHook.strikeTotalCap ? fixedHook.strikeTotalCap(attacker) : null;
+  match.strikeCap = Number.isFinite(capN) ? { cap: capN, used: {} } : null;
   try {
     Element.withElement(strikeEl, () => {
       if (pierce) combat.dealDirect(target, dmg, true);
       else combat.dealMixed(target, dmg, true); // กฎปกติ: ลดเกราะก่อน ถ้าไม่มีเกราะจึงเข้าเลือดจริง
     });
-  } finally { match.elemCritMult = 1; }
+  } finally { match.elemCritMult = 1; match.strikeCap = null; }
   const reaction = Element.takeReaction();
   // เป้าสะท้อนความเสียหายกลับ (combat.reflectBack — โจรุโน่: ต้นตอแห่งชีวิต) = ฉากตีขึ้น 0 + ป้ายฝั่งป้องกัน
   const reflected = match.lastReflect && match.lastReflect.byId === target.id ? match.lastReflect : null;

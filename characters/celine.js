@@ -77,6 +77,7 @@ const ULT_TURNS = 5;     // บัฟ 2026-10-21 (เดิม 3)
 const ULT_CD = ULT_TURNS + 3; // กดเทิร์น N → กดได้อีก N+8 (คูลดาวน์ 3 นับหลังบัฟหมด — ผู้ใช้ตัดสิน 2026-10-21)
 const KING_CRIT = 30;   // ราชินีดอกไม้: อัตราคริ +30% (ผู้ใช้ 2026-12-08 · เดิม 50)
 const KING_SP = 1;      // ราชินีดอกไม้: ต้นเทิร์นแต้มสกิล +1
+const STRIKE_CAP = 6;   // เพดานดาเมจต่อเป้าต่อการตี 1 ครั้ง (รวมปฏิกิริยา · คริ)
 const KING_MOV = 1;     // ราชินีดอกไม้: เดิน +1 (ผู้ใช้ 2026-12-08 — เดินบนพุ่มไม่เสียก้าวย้ายเป็นของเซลินตลอด)
 const BUSH_CRIT = 0; // ยืนในพุ่มคริ +20% ถอดออก 2026-12-08 (ผู้ใช้)
 const WEAPON_CRIT = 20; // อัตราคริประจำดาบเลวิล/สื่อเวทย์ทุกแบบ (ผู้ใช้ 2026-12-08) — เวลาน้ำชาใช้อัตราเดียวกัน
@@ -361,6 +362,8 @@ module.exports = {
   range(p) { return isCeline(p) ? RANGE[weaponOf(p).cls] : null; },
   critPct(p) { return isCeline(p) ? ownCrit(eng(), p) : 0; },
   critMult() { return 2; },
+  // ตี 1 ครั้งทำดาเมจใส่เป้าเดียวรวมปฏิกิริยา/เมล็ดได้ไม่เกิน 6 (ผู้ใช้ 2026-12-08)
+  strikeTotalCap(p) { return isCeline(p) ? STRIKE_CAP : null; },
   ownEvade() { return 0; },
   damageBonus(engine, attacker) { return isCeline(attacker) ? weaponOf(attacker).atk || 0 : 0; },
   attackStyle(p) { return isCeline(p) ? STYLE[st(p).weapon] : null; },
