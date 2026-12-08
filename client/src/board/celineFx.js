@@ -142,6 +142,9 @@ function butterfly(g, x, y, s, flap, ang, rgb, a) {
   g.beginPath(); g.moveTo(0, -s * 0.35); g.lineTo(0, s * 0.4); g.stroke();
   g.restore();
 }
+// มงกุฎบนหัวเซลิน: เซลินเป็นภาพตัวเต็ม (standeeFx STANDEE_H 1.55 · เท้าที่ by + 0.12s) สูงกว่าหมากหกเหลี่ยม —
+//  B.head (ความสูงหมาก) ตกตรงหน้าพอดี (ผู้ใช้ 2026-12-08 "มงกุฎบังหน้า") → วางเหนือขอบบนของภาพ
+const crownBase = (B) => B.by + B.s * 0.12 - B.s * 1.55 * Math.max(1, B.n || 1) - B.s * 0.04;
 // มงกุฎ: (x, y) = กลางฐาน · w = ความกว้าง px
 function crown(g, x, y, w, a) {
   if (a <= 0.01 || w <= 1) return;
@@ -1547,7 +1550,7 @@ function ultFx(g, e, t, now, lowQ, view) {
   // มงกุฎลงสวม
   g.globalCompositeOperation = "source-over";
   if (t > 500) {
-    const q = clamp01((t - 500) / (CR - 500)), crownY = lerp(B.head[1] - s * 2.6, B.head[1] - s * 0.05, easeInOut(q)), kc = t < D - 500 ? 1 : clamp01((D - t) / 500);
+    const q = clamp01((t - 500) / (CR - 500)), crownY = lerp(crownBase(B) - s * 1.5, crownBase(B), easeInOut(q)), kc = t < D - 500 ? 1 : clamp01((D - t) / 500);
     g.globalCompositeOperation = "lighter";
     glow(g, B.head[0], crownY - s * 0.15, s * 0.7, GOLD, 0.55 * kc);
     sparkRing(g, B.head[0], crownY - s * 0.15, s, clamp01((t - 500) / 900), 701, 10, 0.9, CREAM, lowQ);
@@ -1922,7 +1925,7 @@ export function drawCelineAir(g, cel, units, now, lowQ) {
     const n = Math.max(1, c.size | 0), u = Array.isArray(units) ? units.find((it) => it.id === c.id && !it.corpse) : null;
     const wx = u ? u.rx + (u.ox || 0) : c.x, wy = u ? u.ry + (u.oy || 0) : c.y, hz = u ? u.hz || 0 : 0;
     const B = bodyOf(wx, wy, n), s = B.s, lift = hz * s * 0.85, bob = REDUCED ? 0 : Math.sin(now / 420) * s * 0.05;
-    const cx = B.head[0], cy = B.head[1] - lift + bob;
+    const cx = B.head[0], cy = crownBase(B) - lift + bob;
     g.save();
     g.globalCompositeOperation = "lighter";
     glow(g, cx, cy - s * 0.12, s * 0.5, GOLD, 0.45);
