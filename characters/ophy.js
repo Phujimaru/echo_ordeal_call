@@ -380,6 +380,9 @@ function landPotion(engine, p, k, tile, { counter = false } = {}) {
       potionOn(engine, p, u, k, "throw");
     }
   });
+  // ธาตุพืช: ยาไฟ/สายฟ้าตกวงที่มีเมล็ดพืช = จุดเมล็ด (เหมือนสกิล/ระเบิดธาตุ — server/element.js seedTileHit · ผู้ใช้ 2026-12-09)
+  const el = POTIONS[k].el;
+  if (el === "fire" || el === "bolt") engine.withEffectSource(p, () => require("../server/element").seedTileHit(tiles, el, p));
   for (const u of Object.values(engine.players)) if (!u.alive && u.pos && u.hp <= 0) u.pos = null;
   engine.log(`🧪 ${p.name}${counter ? " สวนกลับด้วย" : " ยิง"}${POTIONS[k].name}${hits.length ? ` — โดน ${hits.map((id) => engine.players[id].name).join(", ")}` : ""}`);
   return { tiles, hits, dodged };

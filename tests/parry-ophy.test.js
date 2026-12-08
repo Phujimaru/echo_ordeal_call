@@ -101,3 +101,18 @@ test('calculated: นัดต่อไป (ไม่ทิ้งการ์ด
   assert.notEqual(match.actorId, 'O', 'นัดสองถูกปัดสำเร็จ = จบตา (ผู้ใช้ 2026-12-08)');
   assert.ok(O.skillPoints < 4, 'จ่ายพลังงานนัดสองแล้ว');
 });
+
+test('ยิงยาสายฟ้า/ไฟลงวงที่มีเมล็ดพืช = จุดเมล็ด (ผู้ใช้ 2026-12-09 "ปาขวดไฟฟ้าใส่เมล็ดไม่ทำงาน")', () => {
+  const El = require('../server/element.js');
+  const { O, A } = setup([['O', 'ophy', 4, 7], ['A', 'dummy', 7, 9]]);
+  O.ophy.call = Array(6).fill(null); O.ophy.call[0] = { k: 'bolt', n: 2 }; O.ophy.cursor = 0;
+  O.cards = [c(3)]; A.cards = [];
+  match.elemSeeds = [];
+  El.addSeed(A, O, { x: 7, y: 7 });
+  assert.equal(match.elemSeeds.length, 1);
+  engine.setActor('O');
+  Math.random = () => 0.99;
+  assert.equal(throwCard('O', { x: 7, y: 7 }, 0), true);
+  runBeats(O);
+  assert.equal(match.elemSeeds.length, 0, 'เมล็ดแตก (เบ่งบานสะพรั่ง)');
+});
