@@ -693,12 +693,13 @@ function catalyze(t, el, source) {
   const key = el === "bolt" ? "aggravate" : "spread_plant";
   const name = el === "bolt" ? "ทวีกระแส" : "แผ่ขยาย";
   const before = hpArm(t);
+  const crit = match.elemCritMult > 1 ? match.elemCritMult : 1; // ตีปกติที่ติดคริ = โบนัสคูณคริด้วย (ผู้ใช้ 2026-12-08)
   withReaction(el, "plant", () => withElement(null, () => {
-    combat().dealMixed(t, CATALYZE_BONUS);
+    combat().dealMixed(t, CATALYZE_BONUS * crit);
     killCheck(t, t);
   }));
   const d = Math.max(0, before - hpArm(t));
-  match.lastLog.push(`${ELEMENTS[el].icon}🌿 ${name}! ${t.name} -${d}`);
+  match.lastLog.push(`${ELEMENTS[el].icon}🌿 ${name}${crit > 1 ? ` คริติคอล ×${crit}` : ""}! ${t.name} -${d}`);
   const out = { key, name, a: "plant", b: el, id: t.id };
   match.elemLast = out;
   fx("elemReact", { key, name, a: "plant", b: el, id: t.id, at: t.pos ? { ...t.pos } : null, ring: [], size: action().sizeOf(t) });

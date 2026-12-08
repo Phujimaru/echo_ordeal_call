@@ -418,3 +418,21 @@ test('สวนดอกไม้: เลี้ยว/เปลี่ยนเ�
   assert.ok(engine.undoMove('C'));
   for (const [x, y] of [[2, 7], [3, 7], [4, 7], [4, 8], [3, 8], [2, 8], [2, 9]]) assert.equal(special(x, y), null, `${x},${y}`);
 });
+
+test('เร่งปฏิกิริยา: ตีปกติติดคริ = โบนัส +2 คูณคริด้วย (ผู้ใช้ 2026-12-08) · ไม่ติดคริ = +2', () => {
+  const run = (rnd) => {
+    const P = setup([['C', 'celine', 2, 7], ['A', 'dummy', 3, 7]]);
+    P.C.celine.weapon = 'levinBolt';
+    P.A.hp = 10; P.A.shield = 0; P.A.cards = []; P.A.statuses.quicken = 2;
+    engine.setActor('C');
+    const orig = Math.random;
+    // ทอยหลบ (ไม่หลบ) → ทอยคริ
+    const rolls = [];
+    Math.random = () => { rolls.push(1); return rnd(rolls.length); };
+    try { assert.ok(strikeNow('C', 'A')); } finally { Math.random = orig; }
+    return match.lastLog.filter((l) => /ทวีกระแส|โจมตี A/.test(l)).join(" | ");
+  };
+  const crit = run(() => 0.05), plain = run(() => 0.99);
+  for (const s of ['ทวีกระแส! A -2', 'C โจมตี A -1']) assert.ok(plain.includes(s), `ไม่คริ: 1 + 2 — ${plain}`);
+  for (const s of ['ทวีกระแส คริติคอล ×2! A -4', 'C โจมตี A -2']) assert.ok(crit.includes(s), `คริ ×2: 2 + 4 — ${crit}`);
+});
