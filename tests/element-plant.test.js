@@ -157,3 +157,29 @@ test('จุดเมล็ดด้วยระยะ 2 · ห่าง 3 ไ�
   El.seedTileHit([{ x: 3, y: 7 }, { x: 4, y: 7 }], 'fire', P.A);
   assert.equal(El.seedsPub().length, 0, 'ไฟคลุมช่องเมล็ด = เบ่งบานเพลิง');
 });
+
+test('ตีปกติใส่เมล็ดได้ (ผู้ใช้ 2026-12-08): ระยะเหมือนตีคน · ไม่มีธาตุ = แตก · ไฟ (เซลินเวทย์ไฟ) = เบ่งบานเพลิง · นอกระยะตีไม่ได้', () => {
+  let P = setup([['A', 2, 7], ['B', 4, 7], ['C', 12, 8]]);
+  const s1 = El.addSeed(P.B, P.C, { x: 3, y: 7 });
+  P.B.hp = 10; P.A.hp = 10;
+  engine.setActor('A');
+  assert.equal(engine.attackTarget('A', `seed:${s1.id}`), true);
+  engine.clearPhaseTimer();
+  assert.equal(El.seedsPub().length, 0, 'แตก');
+  assert.equal(P.B.hp, 8, 'คนรอบเมล็ดโดน 2');
+  // นอกระยะ
+  P = setup([['A', 2, 7], ['B', 9, 7], ['C', 12, 8]]);
+  const s2 = El.addSeed(P.B, P.C, { x: 8, y: 7 });
+  engine.setActor('A');
+  assert.equal(engine.attackTarget('A', `seed:${s2.id}`), false);
+  assert.equal(El.seedsPub().length, 1);
+  // เซลินถือเวทย์ไฟ (ระยะ 3) = เบ่งบานเพลิง 3 รัศมี 2
+  P = setup([['A', 2, 7], ['B', 7, 7], ['C', 12, 8]]);
+  P.A.characterId = 'celine'; require('../characters/celine').resetCombat(P.A); P.A.celine.weapon = 'fire';
+  const s3 = El.addSeed(P.B, P.C, { x: 5, y: 7 });
+  P.B.hp = 10;
+  engine.setActor('A');
+  assert.equal(engine.attackTarget('A', `seed:${s3.id}`), true);
+  engine.clearPhaseTimer();
+  assert.equal(P.B.hp, 7, 'เบ่งบานเพลิง 3 (ห่าง 2)');
+});

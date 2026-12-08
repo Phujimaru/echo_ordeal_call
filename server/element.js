@@ -27,7 +27,7 @@ Object.assign(module.exports, {
   current, withElement, withChainBlock, capture, auraOf, floraAura, terrainAura, terrainAt, clearAura, afterHit, apply, react, windBurst, tickFrost, pub,
   attackElementOf, skillElementOf, lastReaction, takeReaction,
   tickFields, resetFields, fieldsPub, typeOf, typeBlocks, typeAdjust, withReaction,
-  withRing, reactShift, auraTurnsFor, seedsPub, tickSeeds, addSeed, seedTileHit, seedSpots,
+  withRing, reactShift, auraTurnsFor, seedsPub, tickSeeds, addSeed, seedTileHit, seedSpots, seedOf, strikeSeed,
 });
 
 const CHAR_HOOKS = require("../characters/index");
@@ -815,6 +815,25 @@ function tickSeeds() {
   for (const s of list) { s.turns -= 1; (s.turns > 0 ? keep : pop).push(s); }
   match.elemSeeds = keep;
   for (const s of pop) seedBlast(s, "burst");
+}
+// ตีปกติใส่เมล็ด ("seed:<id>" — ผู้ใช้ 2026-12-08: ตีใส่เมล็ดได้ ไม่ต้องพึ่งสกิลหมู่)
+//  ระยะเหมือนตีคน · ไฟ = เบ่งบานเพลิง · สายฟ้า = เบ่งบานสะพรั่ง · ธาตุอื่น/ไม่มีธาตุ = เมล็ดแตกทันที (ตามกติกาแตกเอง) → วินาทีของฉาก | false
+function seedOf(targetId) {
+  if (typeof targetId !== "string" || !targetId.startsWith("seed:")) return null;
+  const id = targetId.slice(5);
+  return (match.elemSeeds || []).find((s) => s.id === id) || null;
+}
+function strikeSeed(p, s) {
+  if (!p || !p.pos || !s) return false;
+  const A = action();
+  if (!Board.inRange(A.rangeOf(p), Board.dist(A.boxOf(p), { x: s.x, y: s.y, size: 1 }))) return false;
+  match.elemSeeds = (match.elemSeeds || []).filter((x) => x !== s);
+  const el = attackElementOf(p);
+  match.lastLog.push(`${p.name} ตีเมล็ดพืช${el ? ` (${ELEMENTS[el].icon})` : ""}`);
+  if (el === "fire") seedBlast(s, "burgeon", p);
+  else if (el === "bolt") hyperbloom(s, p);
+  else seedBlast(s, "burst");
+  return 1.6;
 }
 function seedsPub() { return (match.elemSeeds || []).map((s) => ({ id: s.id, x: s.x, y: s.y, turns: s.turns })); }
 // เผาไหม้บนพุ่มดอกไม้: ไฟลามพุ่มที่ต่อกัน 4 ทิศจากช่องที่เป้ายืน · ศัตรูบนพุ่มที่ไหม้ลุกไหม้ 1 · พุ่มหาย

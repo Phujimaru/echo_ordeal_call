@@ -244,6 +244,11 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
     ? fdBoard.objects.filter((o) => o && o.strike && Number.isFinite(o.x) && Number.isFinite(o.y)).map((o) => ({ id: o.id, pos: { x: o.x, y: o.y }, alive: true, size: 1, isFodlan: true, name: o.name || "" }))
     : []), [fdBoard]);
   const hoverFd = hover && !hoverUnit && !hoverSpike ? fdFoes.find((s) => samePos(s.pos, hover)) || null : null;
+  // เมล็ดพืช 🌱 (ธาตุพืช — state.board.elemSeeds): ทุกคนตีได้ "seed:<id>" (ไฟ = เบ่งบานเพลิง · สายฟ้า = สะพรั่ง · อื่นๆ = แตก)
+  const seedFoes = useMemo(() => (board && Array.isArray(board.elemSeeds)
+    ? board.elemSeeds.filter((s) => s && Number.isFinite(s.x) && Number.isFinite(s.y)).map((s) => ({ id: `seed:${s.id}`, pos: { x: s.x, y: s.y }, alive: true, size: 1, isSeed: true, name: "เมล็ดพืช" }))
+    : []), [board]);
+  const hoverSeed = hover && !hoverUnit && !hoverSpike && !hoverFd ? seedFoes.find((s) => samePos(s.pos, hover)) || null : null;
   const hasIceSpike = state.players.some((p) => p.character && p.character.id === "ice_spike");
   useEffect(() => { if (hasIceSpike) preloadIceArt(); }, [hasIceSpike]);
   const hasGyro = state.players.some((p) => !!p.gyro);
@@ -366,7 +371,7 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
     }
     return { foe, ally: allyHit, stand, path: best.here ? null : Rules.pathTo(myReach, stand.x, stand.y), counter, push, lane: lane ? lane.tiles.map((t) => key(t.x, t.y)) : null };
   }, [myTurn, strikeOff, pick, myReach, me, ruleUnits, map, blocked, fdBoard]); // eslint-disable-line react-hooks/exhaustive-deps
-  const plan = useMemo(() => (hoverUnit ? planFor(hoverUnit) : hoverSpike ? planFor(hoverSpike) : hoverFd ? planFor(hoverFd) : null), [planFor, hoverUnit, hoverSpike, hoverFd]);
+  const plan = useMemo(() => (hoverUnit ? planFor(hoverUnit) : hoverSpike ? planFor(hoverSpike) : hoverFd ? planFor(hoverFd) : hoverSeed ? planFor(hoverSeed) : null), [planFor, hoverUnit, hoverSpike, hoverFd, hoverSeed]);
   // ศัตรูที่ตาเราตีถึง (ใกล้สุดก่อน) — ปุ่ม "โจมตี" ใช้ · ส่งให้ Game เฉพาะตอนรายการเปลี่ยน
   const attackables = useMemo(() => {
     if (!myTurn || pick) return [];
@@ -963,7 +968,7 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
     }
     // หนามน้ำแข็ง (Ice Spike) · ของบนกระดานของด่าน: ตีเลย — ยืนในระยะแล้ว = ตี · ยังไม่ถึง = เดินไปช่องยืนก่อน แล้วตีเมื่อเดินจบ
     const at = (s) => s.pos.x === x && s.pos.y === y;
-    const obj = spikeFoes.find(at) || fdFoes.find(at);
+    const obj = spikeFoes.find(at) || fdFoes.find(at) || seedFoes.find(at);
     if (obj) {
       if (!myTurn || busy || pendingAttack.current) return;
       const pl = planFor(obj);

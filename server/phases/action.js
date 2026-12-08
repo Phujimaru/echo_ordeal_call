@@ -1313,6 +1313,22 @@ function strikeTarget(id, targetId) {
     view.broadcastState();
     return true;
   }
+  // เมล็ดพืช 🌱 ("seed:<id>" — ธาตุพืช · ผู้ใช้ 2026-12-08): ทุกคนตีได้ · ระยะเหมือนตีคน · ธาตุของการตีตัดสินผล (server/element.js strikeSeed)
+  const seed = require("../element").seedOf(targetId);
+  if (seed) {
+    if (!canAct(p) || (match.action && match.action.noStrike)) return false;
+    const secs = combat.withEffectSource(p, () => require("../element").strikeSeed(p, seed));
+    if (secs === false) return false;
+    timers.clearPhaseTimer();
+    match.action.locked = true;
+    p.didAttackRound = true;
+    Visibility.onHostileAct(p, "strike");
+    strikeObject(p, { x: seed.x, y: seed.y });
+    match.gameState = "ATTACKING";
+    timers.startPhaseTimer(secs, done);
+    view.broadcastState();
+    return true;
+  }
   // ศพ ("corpse:<id>" — เกรย์: สัปเหร่อ): ตีปกติใส่ศพที่ประชิด = เก็บศพ · ฮุค canReapCorpse / reapCorpse (คืนวินาทีของฉาก)
   const dead = typeof targetId === "string" && targetId.startsWith("corpse:") ? match.players[targetId.slice(7)] : null;
   if (dead) {
