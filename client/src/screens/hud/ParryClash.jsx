@@ -3,7 +3,10 @@
 //  ภาษาภาพเดียวกับหน้าต่างปัด (parryAsk.css): ตัวเอียงหนา เงาหมึกทึบ หกเหลี่ยม แถบเฉียง — ไม่มีแสงเรือง/โปร่งใส/กล่อง/หัวลูกศร
 //  variant "card" = การ์ดสองใบดันกันกลางจอ (จอมืดรอบนอก) · "strip" = แถบเฉียงล่างจอ กระดานยังเห็น
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { playSfx } from "../../audio";
 import "./parryClash.css";
+import { standeeOf, standeeFrames } from "../../board/standeeOf";
 
 const FILL = { red: "#e8344a", blue: "#2f8cf0", yellow: "#ffc531", green: "#22c07a" };
 const TOTAL_MS = 3000;
@@ -16,7 +19,28 @@ function Hex({ p, cls }) {
   );
 }
 
-export default function ParryClash({ clash, players, myId, onMash, variant = "card" }) {
+// หมากของผู้เล่น: ภาพตัวเต็ม (ตัวละครที่ใช้ภาพแทนหมาก — board/standeeOf.js) หรือหมากหกเหลี่ยมขอบสีที่นั่ง (แบบบนกระดาน)
+function Piece({ p }) {
+  const st = standeeOf(p);
+  if (st) {
+    const fr = standeeFrames(p);
+    return fr > 1
+      ? <span className="pcx-standee sheet" style={{ backgroundImage: `url("${st}")`, backgroundSize: `${fr * 100}% 100%` }} />
+      : <img className="pcx-standee" src={st} alt="" draggable={false} />;
+  }
+  return (
+    <span className="pcx-piece" style={{ "--seat": p?.color || "#3ec5ff" }}>
+      {p && !p.masked && <img src={p.img || p.character?.cover} alt="" draggable={false} />}
+    </span>
+  );
+}
+
+// วาดที่ body (portal) — กล่องแม่ใน Game.jsx เป็น stacking context z-index 1 ทำให้ HUD ทับฉาก
+export default function ParryClash(props) {
+  const el = <ParryClashView {...props} />;
+  return typeof document !== "undefined" ? createPortal(el, document.body) : el;
+}
+function ParryClashView({ clash, players, myId, onMash, variant = "card" }) {
   const [taps, setTaps] = useState(0);
   const [now, setNow] = useState(() => Date.now());
   const [seen, setSeen] = useState(null);
@@ -32,10 +56,17 @@ export default function ParryClash({ clash, players, myId, onMash, variant = "ca
   }, [clash, done]);
   useEffect(() => {
     if (!mine) return undefined;
-    const onKey = (e) => { if (e.repeat) return; e.preventDefault(); setTaps((n) => n + 1); onMash(); };
+    const onKey = (e) => { if (e.repeat) return; e.preventDefault(); setTaps((n) => n + 1); playSfx("ui_tick", { gain: 0.55 }); onMash(); };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [mine, onMash]);
+  // ผลออก (ทุกคนที่ดูได้ยิน): หมากผู้แพ้ถูกกระแทกปลิว + ปัดได้ = เสียงปัดป้องสำเร็จ
+  const doneSeq = done ? seq : null, defWon = !!(done && clash.win && tie && clash.win[tie.targetId]);
+  useEffect(() => {
+    if (doneSeq == null) return;
+    playSfx("attack");
+    if (defWon) playSfx("parry_success");
+  }, [doneSeq]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!clash || !tie) return null;
 
   const byId = (id) => (players || []).find((p) => p.id === id) || null;
@@ -49,10 +80,11 @@ export default function ParryClash({ clash, players, myId, onMash, variant = "ca
   const defWin = done && clash.win && clash.win[tie.targetId];
   const sec = Math.max(0, Math.ceil((clash.until - now) / 1000));
   const left = Math.max(0, Math.min(1, (clash.until - now) / TOTAL_MS));
-  const title = done ? (defWin ? "ปัดป้อง!" : "โดนเต็ม!") : "ต้านพลัง!";
+  const winner = done ? (defWin ? def : atk) : null;
+  const title = done ? `${winner?.name || ""} ชนะ!` : "ต้านพลัง!";
   const state = done ? (defWin ? "def" : "atk") : "live";
   const mash = mine && (
-    <button type="button" className="pcx-mash" onPointerDown={(e) => { e.preventDefault(); setTaps((n) => n + 1); onMash(); }} aria-label="กดรัว">
+    <button type="button" className="pcx-mash" onPointerDown={(e) => { e.preventDefault(); setTaps((n) => n + 1); playSfx("ui_tick", { gain: 0.55 }); onMash(); }} aria-label="กดรัว">
       <span key={taps} className="pcx-mash-ring" />
       <b>{taps}</b>
     </button>
@@ -97,14 +129,14 @@ export default function ParryClash({ clash, players, myId, onMash, variant = "ca
       </div>
       <div className="pcx-arena">
         <div className="pcx-side atk">
-          <div className="pcx-card-face" style={{ "--fill": FILL[clash.aColor] || "#9aa6b8" }}><b>{clash.value}</b></div>
-          <Hex p={atk} cls="atk" />
+          <Piece p={atk} />
+          <span className="pcx-mini" style={{ "--fill": FILL[clash.aColor] || "#9aa6b8" }}><b>{clash.value}</b></span>
           <span className="pcx-name atk">{atk?.name || ""}</span>
         </div>
         <div className="pcx-impact"><i /><i /><i /></div>
         <div className="pcx-side def">
-          <div className="pcx-card-face" style={{ "--fill": FILL[tie.color] || "#9aa6b8" }}><b>{clash.value}</b></div>
-          <Hex p={def} cls="def" />
+          <Piece p={def} />
+          <span className="pcx-mini" style={{ "--fill": FILL[tie.color] || "#9aa6b8" }}><b>{clash.value}</b></span>
           <span className="pcx-name def">{def?.name || ""}</span>
         </div>
       </div>

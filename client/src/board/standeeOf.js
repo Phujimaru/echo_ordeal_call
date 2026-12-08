@@ -1,0 +1,20 @@
+// ภาพตัวเต็มแทนหมากหกเหลี่ยมของผู้เล่น (state.players[]) — ใช้ร่วมกันระหว่างกระดาน (BoardStage) กับฉากอื่นที่โชว์หมาก (ต้านพลัง ParryClash)
+//  null = ใช้หมากหกเหลี่ยมปกติ · มืดบอด (masked) = null เสมอ
+//  ไก่/นก (น้ำยาแปลงร่างของ Ophy) ทับทุกภาพ · Ophy · โจชัวร่างนก · ฟ็อกซี่ · Master + ตัวอัญเชิญ · ดิเอโก้อสูรกาย · คิม (แผ่นเฟรม) · ไจกะ · เซลิน · มุยมิ
+export function standeeOf(p) {
+  if (!p || p.masked) return null;
+  if (p.morph === "chicken") return "/characters/ophy/chicken.webp";
+  if (p.morph === "bird") return "/characters/ophy/bird.webp";
+  if (p.ophy && (p.characterId || (p.character && p.character.id)) === "ophy") return "/characters/ophy/standee.webp";
+  if (p.joshua && p.joshua.bird) return "/characters/joshua_rosfield/phoenix.webp";
+  if (p.foxy) return p.foxy.standee || null;
+  if (p.master) return p.master.standee || null;
+  if (p.dino) return p.dino.standee || null;
+  if (p.kim) return p.kim.standee || null;
+  if (p.chaika) return "/characters/chaika/chaika_model.webp"; // ไจกะ ทราบัน: ภาพเต็มตัวพิงโลงศพ (ผู้ใช้สั่ง 2026-12-03)
+  if (p.celine) return "/characters/celine/celine_model.webp"; // เซลิน: ภาพตัวเต็ม (ผู้ใช้ส่ง 2026-12-08)
+  if (p.muimi) return p.muimi.standee || null; // มุยมิ: ตัวเต็ม (ปกติ / ดาบสะบั้นที่แท้จริง — ผู้ใช้สั่ง 2026-12-06)
+  return null;
+}
+// แผ่นเฟรม (คิม): จำนวนเฟรมในภาพเดียว — ฉากนิ่งใช้เฟรมแรก
+export const standeeFrames = (p) => (p && p.kim && p.kim.standee ? Math.max(1, p.kim.frames | 0) : 1);

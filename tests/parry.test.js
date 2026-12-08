@@ -99,7 +99,7 @@ test('ต้านพลัง (ผู้ใช้ 2026-12-08): แต้มป�
     assert.equal(Parry.mash('C'), false, 'คนนอกกดไม่ได้');
     const tap = (id, n) => { for (let i = 0; i < n; i++) { match.parryAsk.clash.lastAt[id] = 0; Parry.mash(id); } };
     tap('A', aTaps); tap('B', bTaps);
-    Parry.endClash();
+    Parry.endClash(); Parry.resolve(); // ผลค้างให้ดูก่อน (CLASH_RESULT_SECONDS) — เทสต์ตัดสินทันที
     assert.equal(match.parryAsk, null);
     assert.equal(B.hp === hp, blocked, `${aTaps} ต่อ ${bTaps}`);
     assert.deepEqual(B.cards, [c(4)], 'ผู้ปัดเสียการ์ดใบนั้น');
@@ -116,7 +116,7 @@ test('ต้านพลัง: ฝั่งที่ไม่มีคนกด
   engine.attackTarget('A', 'B', 0);
   Parry.answer('B', 'B', idxOf(B, 6));
   for (let i = 0; i < 10; i++) { match.parryAsk.clash.lastAt.B = 0; Parry.mash('B'); }
-  Parry.endClash();
+  Parry.endClash(); Parry.resolve();
   assert.ok(B.hp < hp, 'กด 10 แพ้อัตโนมัติ 16');
   const s = setup();
   s.A.cards = [c(6)]; s.B.cards = [c(4), c(8)];

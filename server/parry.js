@@ -202,7 +202,7 @@ function answer(playerId, targetId, cardIndex) {
 // ---------- ต้านพลัง (ผู้ใช้ 2026-12-08): แต้มปัดเท่าการ์ดผู้ตี = กดรัวแข่งกัน CLASH_SECONDS วิ ----------
 //  ผู้ปัดกดมากกว่าหรือเท่า = ปัดได้ · ผู้ตีกดมากกว่า = โดนเต็ม · การ์ดเสียตามกติกาเดิม (ผู้ปัดเสียใบนั้นเสมอ)
 //  ฝั่งที่ไม่มีคนกด (บอส/ยูนิตที่ถูกเรียก/หลุด) = กดอัตโนมัติ CLASH_AUTO ครั้ง · ตีหลายเป้า = ผู้ตีกดครั้งเดียวสู้ทุกคนที่เสมอ
-const CLASH_SECONDS = 3, CLASH_AUTO = 16, CLASH_GAP_MS = 45;
+const CLASH_SECONDS = 3, CLASH_AUTO = 16, CLASH_GAP_MS = 45, CLASH_RESULT_SECONDS = 1.7;
 let clashSeq = 0;
 function startClash(ask, ties) {
   const attacker = match.players[ask.attackerId];
@@ -241,7 +241,10 @@ function endClash() {
     c.result[t.holderId] = h;
     c.win[t.targetId] = h >= a;
   }
-  return resolve();
+  // โชว์ผล (ผู้แพ้ปลิวหลุดจอ + ชื่อผู้ชนะ) ก่อนตัดเข้าการโจมตี (ผู้ใช้ 2026-12-08)
+  view.broadcastState();
+  timers.startPhaseTimer(CLASH_RESULT_SECONDS, () => resolve());
+  return true;
 }
 // จำนวนกดระหว่างต้านพลัง · ฝั่งที่ไม่มีคนกด = ไล่ขึ้นตามเวลาถึง CLASH_AUTO (แถบไม่ค้างแล้วกระโดดตอนจบ)
 function liveCounts(c) {
@@ -255,7 +258,7 @@ function liveCounts(c) {
 // state ฝั่ง client: ต้านพลังที่กำลังกด หรือผลที่เพิ่งจบ (ค้าง 1.6 วิ ให้เห็นผล)
 function clashPublic() {
   const c = match.parryClash;
-  if (!c || (c.done && Date.now() - (c.endAt || 0) > 1600)) return null;
+  if (!c || (c.done && Date.now() - (c.endAt || 0) > CLASH_RESULT_SECONDS * 1000 + 400)) return null;
   return { seq: c.seq, until: c.until, attackerId: c.attackerId, aHold: c.aHold, ties: c.ties, value: c.value, aColor: c.aColor, /* แต้มเท่ากันแล้ว — เปิดแต้มได้ */ done: c.done, live: c.done ? null : liveCounts(c), result: c.done ? c.result : null, win: c.done ? c.win : null };
 }
 

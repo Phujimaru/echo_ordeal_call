@@ -2,7 +2,7 @@
    --push -1..1 (ผู้ตี ← → ผู้ปัด) · --share 0..1 (สัดส่วนของผู้ปัดบนแถบ) · transform/opacity เท่านั้น */
 .pcx {
   --ink: #10213f; --red: #ff4d66; --sky: var(--me, #3ec5ff); --hex: polygon(50% 0, 100% 24%, 100% 76%, 50% 100%, 0 76%, 0 24%);
-  position: fixed; inset: 0; z-index: 72; pointer-events: none; font-family: Kanit, "Chakra Petch", sans-serif; color: #fff;
+  position: fixed; inset: 0; z-index: 95; pointer-events: none; font-family: Kanit, "Chakra Petch", sans-serif; color: #fff;
 }
 .pcx-dim { position: absolute; inset: 0; background: radial-gradient(ellipse 50vw 40vh at 50% 48%, rgba(16,33,63,.5), rgba(16,33,63,.8)); animation: pcxFade .18s ease both; }
 @keyframes pcxFade { from { opacity: 0; } }
@@ -31,11 +31,11 @@
 .pcx-side.def .pcx-card-face { box-shadow: -9px 9px 0 var(--sky); }
 .pcx-card-face b { font: italic 900 116px/1 "Chakra Petch", sans-serif; color: var(--ink); }
 /* ผล: ฝั่งที่แพ้ปลิวออก ฝั่งที่ชนะกระแทกเข้า */
-.pcx[data-state="def"] .pcx-side.atk { animation: pcxLoseL .5s cubic-bezier(.3,.6,.3,1) both; }
-.pcx[data-state="atk"] .pcx-side.def { animation: pcxLoseR .5s cubic-bezier(.3,.6,.3,1) both; }
+.pcx[data-state="def"] .pcx-side.atk { animation: pcxLoseL .8s cubic-bezier(.5,0,.8,.6) both; }
+.pcx[data-state="atk"] .pcx-side.def { animation: pcxLoseR .8s cubic-bezier(.5,0,.8,.6) both; }
 .pcx[data-state="def"] .pcx-side.def, .pcx[data-state="atk"] .pcx-side.atk { animation: pcxWin .32s cubic-bezier(.2,1.5,.4,1) both; }
-@keyframes pcxLoseL { to { opacity: 0; transform: translateX(-340px) rotate(-60deg); } }
-@keyframes pcxLoseR { to { opacity: 0; transform: translateX(340px) rotate(60deg); } }
+@keyframes pcxLoseL { 12% { transform: translateX(30px) rotate(-6deg); } to { transform: translateX(-110vw) translateY(-30vh) rotate(-900deg); } } /* ผู้แพ้ถูกกระแทกปลิวหมุนหลุดจอ */
+@keyframes pcxLoseR { 12% { transform: translateX(-30px) rotate(6deg); } to { transform: translateX(110vw) translateY(-30vh) rotate(900deg); } }
 @keyframes pcxWin { 40% { scale: 1.12; } }
 .pcx-hex { position: absolute; width: 58px; height: 66px; background: #fff; clip-path: var(--hex); }
 .pcx-hex img { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); object-fit: cover; object-position: 50% 18%; background: #24406e; clip-path: var(--hex); }
@@ -46,8 +46,8 @@
 .pcx-name.atk { box-shadow: 4px 4px 0 var(--red); }
 .pcx-name.def { box-shadow: 4px 4px 0 var(--sky); }
 /* จุดปะทะ: แถบเฉียง 3 เส้นไขว้ (ขาว แดง หมึก) เต้นตามจังหวะ */
-.pcx-impact { position: relative; z-index: 0; width: 18px; height: 210px; }
-.pcx-impact i { position: absolute; left: 4px; top: -60px; width: 10px; height: 330px; background: #fff; box-shadow: 3px 3px 0 var(--ink); transform: rotate(24deg); animation: pcxBeat .18s ease-in-out infinite alternate; }
+.pcx-impact { position: relative; z-index: 0; width: 46px; height: 210px; }
+.pcx-impact i { position: absolute; left: 18px; top: -60px; width: 10px; height: 330px; background: #fff; box-shadow: 3px 3px 0 var(--ink); transform: rotate(24deg); animation: pcxBeat .18s ease-in-out infinite alternate; }
 .pcx-impact i:nth-child(2) { background: var(--red); transform: rotate(-30deg); animation-delay: .06s; }
 .pcx-impact i:nth-child(3) { width: 5px; left: -2px; background: var(--sky); transform: rotate(78deg); animation-delay: .12s; }
 @keyframes pcxBeat { to { scale: 1 .82; } }
@@ -99,3 +99,24 @@
 @media (prefers-reduced-motion: reduce) {
   .pcx *, .pcx { animation-duration: .01s !important; animation-iteration-count: 1 !important; }
 }
+
+/* ---------- หมากชนกัน (ผู้ใช้ 2026-12-08: ให้เป็นตัวหมากของผู้เล่นทั้งสองฝ่าย) ---------- */
+.pcx-side { min-width: 190px; min-height: 300px; align-content: end; }
+.pcx-standee { display: block; height: 300px; width: auto; max-width: 260px; object-fit: contain; object-position: bottom; filter: drop-shadow(6px 6px 0 var(--ink)); }
+.pcx-standee.sheet { width: 200px; background-repeat: no-repeat; background-position: 0 100%; }
+.pcx-side.def .pcx-standee { transform: scaleX(-1); } /* หันเข้าหากัน */
+.pcx-piece { position: relative; display: block; width: 176px; height: 200px; background: var(--ink); clip-path: var(--hex); }
+.pcx-piece::before { content: ""; position: absolute; inset: 6px; background: var(--seat); clip-path: var(--hex); }
+.pcx-piece img { position: absolute; inset: 13px; width: calc(100% - 26px); height: calc(100% - 26px); object-fit: cover; object-position: 50% 18%; background: #24406e; clip-path: var(--hex); }
+.pcx-side.atk .pcx-piece { filter: drop-shadow(8px 8px 0 var(--red)); }
+.pcx-side.def .pcx-piece { filter: drop-shadow(-8px 8px 0 var(--sky)); }
+/* การ์ดแต้มที่เสมอ (ใบเล็กติดตัวหมาก) */
+.pcx-mini { position: absolute; bottom: 52px; width: 50px; height: 70px; display: grid; place-items: center; background: var(--fill); border: 3px solid #fff; box-shadow: 4px 4px 0 var(--ink); }
+.pcx-side.atk .pcx-mini { right: -18px; transform: rotate(10deg); }
+.pcx-side.def .pcx-mini { left: -18px; transform: rotate(-10deg); }
+.pcx-mini b { font: italic 900 38px/1 "Chakra Petch", sans-serif; color: var(--ink); }
+
+/* ผล: ชื่อผู้ชนะ (หัวข้อ) ใหญ่ขึ้นตามสีฝั่ง · ผู้ชนะเลื่อนเข้ากลาง */
+.pcx[data-state="def"] .pcx-side.def { transform: translateX(-90px) rotate(0deg) scale(1.08); }
+.pcx[data-state="atk"] .pcx-side.atk { transform: translateX(90px) rotate(0deg) scale(1.08); }
+.pcx[data-state="atk"] .pcx-title { text-shadow: 5px 5px 0 var(--red), 0 0 1px var(--ink); }

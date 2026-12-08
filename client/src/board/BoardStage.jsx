@@ -13,6 +13,7 @@
 //   · ฉากตีบนกระดาน (พุ่งชน → ปะทะ → สวน → ถอย/ชน) แทน AttackFx เต็มจอ — เสียงตีเล่นที่จังหวะปะทะ (App ไม่เล่นซ้ำในโหมดกระดาน)
 //  กติกาเดิน/ระยะใช้ boardRules.js (สร้างจาก server/board.js — ผลตรงกับ server)
 // ============================================================
+import { standeeOf } from "./standeeOf";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import BoardCanvas from "./BoardCanvas";
@@ -886,9 +887,7 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
       diego: !mk && p.diego ? { mounted: !!p.diego.mounted, horseHp: p.diego.horseHp } : null,
       jbird: !mk && p.joshua && p.joshua.bird ? { down: !!p.joshua.down } : null, // (hatch = ระหว่างระเบิดเพลิง/คลิป ยังวาดหมากเดิม) // โจชัว ร่างนกฟีนิกซ์: นกเพลิงกระพือปีก 3×3 (joshuaFx.drawPhoenixBird)
       // ไก่ / นก (น้ำยาแปลงร่างของ Ophy — ใครก็ติดได้ · server/morph.js) ทับทุกภาพ · Ophy เอง = ภาพตัวเต็มแทนหมาก
-      standee: !mk && p.morph === "chicken" ? "/characters/ophy/chicken.webp" : !mk && p.morph === "bird" ? "/characters/ophy/bird.webp"
-        : !mk && p.ophy && (p.characterId || (p.character && p.character.id)) === "ophy" ? "/characters/ophy/standee.webp"
-        : !mk && p.joshua && p.joshua.bird ? "/characters/joshua_rosfield/phoenix.webp" : !mk && p.foxy ? p.foxy.standee || null : !mk && p.master ? p.master.standee || null : !mk && p.dino ? p.dino.standee || null : !mk && p.kim ? p.kim.standee || null : !mk && p.chaika ? "/characters/chaika/chaika_model.webp" : !mk && p.celine ? "/characters/celine/celine_model.webp" /* เซลิน: ภาพตัวเต็มแทนหมาก (ผู้ใช้ส่ง 2026-12-08) */ : !mk && p.muimi ? p.muimi.standee || null : null, // มุยมิ: ตัวเต็ม (ปกติ / ดาบสะบั้นที่แท้จริง — ผู้ใช้สั่ง 2026-12-06) · // ไจกะ ทราบัน: ภาพเต็มตัวพิงโลงศพ (ผู้ใช้สั่ง 2026-12-03) · เฟรดดี้ / Master + ตัวอัญเชิญ / ดิเอโก้ อสูรกายดึกดำบรรพ์ (ร่างคน/ไดโนเสาร์ · ขี่ม้า = หกเหลี่ยม): ภาพตัวเต็มแทนหมาก
+      standee: standeeOf(p), // ภาพตัวเต็มแทนหมาก (board/standeeOf.js — ใช้ร่วมกับฉากต้านพลัง)
       // Bamboo-hatted Kim: ภาพยืนเป็นแผ่นเฟรม (frames × fps) · ท่าโดนตี / พุ่งตี / เดิน สลับภาพ (freddyFx.drawStandee)
       standeeAnim: !mk && p.kim && p.kim.standee ? { frames: p.kim.frames | 0, fps: p.kim.fps | 0, poses: p.kim.poses || null, scale: Number(p.kim.scale) || 1 } : null,
       // ดิเอโก้ อสูรกายดึกดำบรรพ์ (dinoFx.js): ร่าง/ความบ้าคลั่ง · ไวรัสบนตัว (ใครก็ติดได้) · กำลังถูกควบคุมร่าง (server/possess.js)
