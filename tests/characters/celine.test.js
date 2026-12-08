@@ -131,7 +131,7 @@ test('คฑาแห่งการกีดกัน: กำแพง 3×1 / 1
   tender('C', 'wall', [], { tile: { x: 4, y: 7 }, orient: 'h', dir: 'left' });
   assert.equal(P.C.skillPoints, 8, 'แนวนอนผลักได้แค่ขึ้น/ลง');
   tender('C', 'wall', [], { tile: { x: 4, y: 7 }, orient: 'h', dir: 'up' });
-  assert.equal(P.C.skillPoints, 5);
+  assert.equal(P.C.skillPoints, 6, 'กำแพง 2 แต้ม (ผู้ใช้ 2026-12-08 ลดจาก 3)');
   for (let x = 3; x <= 5; x++) assert.equal(terrain(x, 7), 'icewall');
   assert.deepEqual(P.A.pos, { x: 4, y: 6 }, 'ผลักขึ้น 1 ช่อง');
   assert.ok(engine.boardMap().terrain['4,7']);
