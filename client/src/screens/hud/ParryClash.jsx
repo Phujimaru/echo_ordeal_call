@@ -1,0 +1,116 @@
+// ต้านพลัง (ผู้ใช้ 2026-12-08): ปัดด้วยการ์ดแต้มเท่ากับการ์ดผู้ตี = สองฝั่งกดรัว 3 วิ (คลิก/คีย์ใดก็ได้)
+//  ผลจาก server/parry.js clashPublic: { seq, until, value, aColor, attackerId, aHold, ties[{targetId, holderId, color}], live{id:n}, done, result, win }
+//  ภาษาภาพเดียวกับหน้าต่างปัด (parryAsk.css): ตัวเอียงหนา เงาหมึกทึบ หกเหลี่ยม แถบเฉียง — ไม่มีแสงเรือง/โปร่งใส/กล่อง/หัวลูกศร
+//  variant "card" = การ์ดสองใบดันกันกลางจอ (จอมืดรอบนอก) · "strip" = แถบเฉียงล่างจอ กระดานยังเห็น
+import { useEffect, useState } from "react";
+import "./parryClash.css";
+
+const FILL = { red: "#e8344a", blue: "#2f8cf0", yellow: "#ffc531", green: "#22c07a" };
+const TOTAL_MS = 3000;
+
+function Hex({ p, cls }) {
+  return (
+    <span className={`pcx-hex ${cls || ""}`}>
+      {p && <img src={p.character?.cover || p.img} alt="" draggable={false} />}
+    </span>
+  );
+}
+
+export default function ParryClash({ clash, players, myId, onMash, variant = "card" }) {
+  const [taps, setTaps] = useState(0);
+  const [now, setNow] = useState(() => Date.now());
+  const [seen, setSeen] = useState(null);
+  const seq = clash ? clash.seq : null;
+  useEffect(() => { if (seq != null && seq !== seen) { setSeen(seq); setTaps(0); } }, [seq, seen]);
+  const done = !!(clash && clash.done);
+  const tie = clash && clash.ties && clash.ties[0];
+  const mine = !!clash && !done && (clash.aHold === myId || (clash.ties || []).some((t) => t.holderId === myId));
+  useEffect(() => {
+    if (!clash || done) return undefined;
+    const id = setInterval(() => setNow(Date.now()), 50);
+    return () => clearInterval(id);
+  }, [clash, done]);
+  useEffect(() => {
+    if (!mine) return undefined;
+    const onKey = (e) => { if (e.repeat) return; e.preventDefault(); setTaps((n) => n + 1); onMash(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mine, onMash]);
+  if (!clash || !tie) return null;
+
+  const byId = (id) => (players || []).find((p) => p.id === id) || null;
+  const atk = byId(clash.attackerId), def = byId(tie.targetId);
+  const counts = done ? clash.result || {} : clash.live || {};
+  // ฝั่งเราเห็นจำนวนกดของตัวเองทันที (ไม่ต้องรอ state รอบถัดไป)
+  const cA = Math.max(counts[clash.aHold] || 0, clash.aHold === myId ? taps : 0);
+  const cD = Math.max(counts[tie.holderId] || 0, tie.holderId === myId ? taps : 0);
+  const share = cA + cD > 0 ? cD / (cA + cD) : 0.5; // ฝั่งปัด (ขวา) ดันได้แค่ไหน 0..1
+  const push = (share - 0.5) * 2; // -1 = ผู้ตีดันสุด · +1 = ผู้ปัดดันสุด
+  const defWin = done && clash.win && clash.win[tie.targetId];
+  const sec = Math.max(0, Math.ceil((clash.until - now) / 1000));
+  const left = Math.max(0, Math.min(1, (clash.until - now) / TOTAL_MS));
+  const title = done ? (defWin ? "ปัดป้อง!" : "โดนเต็ม!") : "ต้านพลัง!";
+  const state = done ? (defWin ? "def" : "atk") : "live";
+  const mash = mine && (
+    <button type="button" className="pcx-mash" onPointerDown={(e) => { e.preventDefault(); setTaps((n) => n + 1); onMash(); }} aria-label="กดรัว">
+      <span key={taps} className="pcx-mash-ring" />
+      <b>{taps}</b>
+    </button>
+  );
+  const gauge = (
+    <div className="pcx-gauge" style={{ "--share": share }}>
+      <i className="pcx-gauge-a" />
+      <i className="pcx-gauge-d" />
+      <span className="pcx-gauge-mark" />
+      <b className="pcx-n pcx-n-a">{cA}</b>
+      <b className="pcx-n pcx-n-d">{cD}</b>
+    </div>
+  );
+
+  if (variant === "strip") {
+    return (
+      <div className="pcx pcx-strip" data-state={state} key={clash.seq}>
+        <div className="pcx-strip-head">
+          <span className="pcx-title">{title}</span>
+          <span className="pcx-tie"><b>{clash.value}</b><i>=</i><b>{clash.value}</b></span>
+          {!done && <span className="pcx-sec"><b>{sec}</b></span>}
+        </div>
+        <div className="pcx-strip-bar">
+          <Hex p={atk} cls="atk" />
+          <span className="pcx-name atk">{atk?.name || ""}</span>
+          {gauge}
+          <span className="pcx-name def">{def?.name || ""}</span>
+          <Hex p={def} cls="def" />
+        </div>
+        {!done && <div className="pcx-time"><i style={{ transform: `scaleX(${left})` }} /></div>}
+        {mash}
+      </div>
+    );
+  }
+
+  return (
+    <div className="pcx pcx-card" data-state={state} key={clash.seq} style={{ "--push": push }}>
+      <div className="pcx-dim" />
+      <div className="pcx-head">
+        <span className="pcx-title">{title}</span>
+        {!done && <span className="pcx-sec"><b>{sec}</b></span>}
+      </div>
+      <div className="pcx-arena">
+        <div className="pcx-side atk">
+          <div className="pcx-card-face" style={{ "--fill": FILL[clash.aColor] || "#9aa6b8" }}><b>{clash.value}</b></div>
+          <Hex p={atk} cls="atk" />
+          <span className="pcx-name atk">{atk?.name || ""}</span>
+        </div>
+        <div className="pcx-impact"><i /><i /><i /></div>
+        <div className="pcx-side def">
+          <div className="pcx-card-face" style={{ "--fill": FILL[tie.color] || "#9aa6b8" }}><b>{clash.value}</b></div>
+          <Hex p={def} cls="def" />
+          <span className="pcx-name def">{def?.name || ""}</span>
+        </div>
+      </div>
+      {gauge}
+      {!done && <div className="pcx-time"><i style={{ transform: `scaleX(${left})` }} /></div>}
+      {mash}
+    </div>
+  );
+}

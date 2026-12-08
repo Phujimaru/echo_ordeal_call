@@ -4,7 +4,6 @@
 //  ParryWait = คนอื่นเห็นว่ากำลังรอใครปัด (ป้ายเล็กกลางบน)
 import { useEffect, useState } from "react";
 import "./parryAsk.css";
-import "./clockUpHud.css"; // ต้านพลังใช้หน้าตาหมากชนกัน (zd-*)
 
 const FILL = { red: "#e8344a", blue: "#2f8cf0", yellow: "#ffc531", green: "#22c07a" };
 const INK = { red: "#fff", blue: "#fff", yellow: "#10213f", green: "#fff" };
@@ -102,54 +101,3 @@ export function ParryWait({ ask, targets = [] }) {
   );
 }
 
-// ต้านพลัง (ผู้ใช้ 2026-12-08): แต้มปัดเท่าการ์ดผู้ตี = สองฝั่งกดรัว 3 วิ (คลิก/คีย์ใดก็ได้) · ซ้าย = ฝั่งปัด · ขวา = ผู้ตี
-//  ใช้หน้าตาเดียวกับหมากชนกันของ Clock Up (clockUpHud.css zd-*) · คนอื่นดู · ผลค้างสั้นๆ แล้วปิด
-export function ParryClash({ clash, players, myId, onMash }) {
-  const [taps, setTaps] = useState(0);
-  const [now, setNow] = useState(() => Date.now());
-  const [seen, setSeen] = useState(null); // seq ที่กำลังโชว์ (ผลจบแล้วค้างจน server ล้าง)
-  const seq = clash ? clash.seq : null;
-  useEffect(() => { if (seq != null && seq !== seen) { setSeen(seq); setTaps(0); } }, [seq, seen]);
-  const done = !!(clash && clash.done);
-  const tie0 = clash && clash.ties && clash.ties[0];
-  const mine = !!clash && !done && (clash.aHold === myId || (clash.ties || []).some((t) => t.holderId === myId));
-  useEffect(() => {
-    if (!clash || done) return undefined;
-    const id = setInterval(() => setNow(Date.now()), 50);
-    return () => clearInterval(id);
-  }, [clash, done]);
-  useEffect(() => {
-    if (!mine) return undefined;
-    const onKey = (e) => { if (e.repeat) return; e.preventDefault(); setTaps((n) => n + 1); onMash(); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [mine, onMash]);
-  if (!clash || !tie0) return null;
-  const byId = (id) => (players || []).find((p) => p.id === id) || null;
-  const def = byId(tie0.targetId), atk = byId(clash.attackerId);
-  const left = Math.max(0, Math.min(1, (clash.until - now) / 3000));
-  const res = clash.result || null;
-  const defWin = done && clash.win && clash.win[tie0.targetId];
-  const side = (p, k, holder, win) => (
-    <section className={`zd-side zd-${k} ${done ? (win ? "win" : "lose") : ""} ${holder === myId ? "me" : ""}`}>
-      <div className="zd-art">{p && <img src={p.character?.cover || p.img} alt="" draggable={false} />}</div>
-      <div className="zd-name">{p?.name || ""}</div>
-      {res && <div className="zd-count">{res[holder] ?? 0}</div>}
-    </section>
-  );
-  return (
-    <div className="zd-root pc-clash">
-      {side(def, "a", tie0.holderId, defWin)}
-      {side(atk, "b", clash.aHold, done && !defWin)}
-      <div className="zd-flash" key={clash.seq} />
-      <div className="pc-title">{done ? (defWin ? "ปัดป้อง!" : "โดนเต็ม!") : "ต้านพลัง!"}</div>
-      {!done && <div className="zd-bar"><i style={{ transform: `scaleX(${left})` }} /></div>}
-      {mine && (
-        <button type="button" className="zd-mash" onPointerDown={(e) => { e.preventDefault(); setTaps((n) => n + 1); onMash(); }}>
-          <span key={taps} className="zd-mash-ring" />
-          <b>{taps}</b>
-        </button>
-      )}
-    </div>
-  );
-}

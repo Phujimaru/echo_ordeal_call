@@ -102,5 +102,3 @@
 .pra .pra-hand { padding-top: 18px; }
 .pra .pra-no { justify-self: center; margin-right: 0; }
 
-/* ต้านพลัง (ParryClash — แต้มปัดเท่ากัน) */
-.pc-title { position: absolute; left: 50%; top: 14%; transform: translateX(-50%); font-size: 54px; font-weight: 900; color: #fff; letter-spacing: .04em; text-shadow: 0 0 18px rgba(255, 220, 120, .9), 0 4px 10px #000; animation: zdPop .3s ease-out both; white-space: nowrap; }

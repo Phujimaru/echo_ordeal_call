@@ -208,7 +208,7 @@ function startClash(ask, ties) {
   const attacker = match.players[ask.attackerId];
   const aHold = attacker ? ((cardDeck.holderOf(attacker) || attacker).id) : ask.attackerId;
   ask.clash = { seq: ++clashSeq, until: Date.now() + CLASH_SECONDS * 1000, attackerId: ask.attackerId, aHold,
-    ties: ties.map((e) => ({ targetId: e.targetId, holderId: e.holderId })), n: {}, lastAt: {}, done: false, win: {}, result: null };
+    ties: ties.map((e) => ({ targetId: e.targetId, holderId: e.holderId, color: e.pick.color || null })), value: ask.value, aColor: ask.card ? ask.card.color : null, n: {}, lastAt: {}, done: false, win: {}, result: null };
   match.parryClash = ask.clash;
   match.lastLog.push(`⚔️ แต้มเท่ากัน — ต้านพลัง!`);
   try { require("./engine").engine.sfx("zect_parry"); } catch (_) { /* เทสต์ */ }
@@ -224,6 +224,8 @@ function mash(playerId) {
   if (now - (c.lastAt[playerId] || 0) < CLASH_GAP_MS) return false;
   c.lastAt[playerId] = now;
   c.n[playerId] = (c.n[playerId] || 0) + 1;
+  // แถบดันกันบนจอขยับตามจำนวนกดจริง — ส่ง state ไม่ถี่กว่า 100ms
+  if (now - (c.sentAt || 0) >= 100) { c.sentAt = now; view.broadcastState(); }
   return true;
 }
 function endClash() {
@@ -241,11 +243,20 @@ function endClash() {
   }
   return resolve();
 }
+// จำนวนกดระหว่างต้านพลัง · ฝั่งที่ไม่มีคนกด = ไล่ขึ้นตามเวลาถึง CLASH_AUTO (แถบไม่ค้างแล้วกระโดดตอนจบ)
+function liveCounts(c) {
+  const out = { ...c.n }, k = Math.max(0, Math.min(1, 1 - (c.until - Date.now()) / (CLASH_SECONDS * 1000)));
+  for (const id of [c.aHold, ...c.ties.map((t) => t.holderId)]) {
+    const p = match.players[id];
+    if (!(p && p.connected && !p.summon)) out[id] = Math.round(CLASH_AUTO * k);
+  }
+  return out;
+}
 // state ฝั่ง client: ต้านพลังที่กำลังกด หรือผลที่เพิ่งจบ (ค้าง 1.6 วิ ให้เห็นผล)
 function clashPublic() {
   const c = match.parryClash;
   if (!c || (c.done && Date.now() - (c.endAt || 0) > 1600)) return null;
-  return { seq: c.seq, until: c.until, attackerId: c.attackerId, aHold: c.aHold, ties: c.ties, done: c.done, result: c.done ? c.result : null, win: c.done ? c.win : null };
+  return { seq: c.seq, until: c.until, attackerId: c.attackerId, aHold: c.aHold, ties: c.ties, value: c.value, aColor: c.aColor, // แต้มเท่ากันแล้ว — เปิดแต้มได้ done: c.done, live: c.done ? null : liveCounts(c), result: c.done ? c.result : null, win: c.done ? c.win : null };
 }
 
 // ตัดสินผล (ตอบครบ / หมดเวลา): ทิ้งการ์ดที่ใช้ปัด → ตั้งผลปัด → ทำการโจมตีต่อ

@@ -569,7 +569,7 @@ export function buildMockState(opts) {
     parryClash: (() => { const pv = typeof location !== "undefined" ? new URLSearchParams(location.search).get("parry") : null;
       if (!pv || !pv.startsWith("clash")) return null;
       const done = pv !== "clash", win = pv === "clashwin";
-      return { seq: 1, until: Date.now() + 60000, attackerId: "p1", aHold: "p1", ties: [{ targetId: ME, holderId: ME }], done,
+      return { seq: 1, until: Date.now() + 60000, attackerId: "p1", aHold: "p1", ties: [{ targetId: ME, holderId: ME, color: "red" }], value: 6, aColor: "blue", live: done ? null : { p1: 9, [ME]: 13 }, done,
         result: done ? { p1: win ? 14 : 19, [ME]: win ? 17 : 12 } : null, win: done ? { [ME]: win } : null }; })(),
     cardFx: null,
     cycle: night ? "night" : "day",

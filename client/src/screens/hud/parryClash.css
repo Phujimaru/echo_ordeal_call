@@ -1,0 +1,101 @@
+/* ต้านพลัง (ParryClash.jsx) — ภาษาภาพเดียวกับหน้าต่างปัด: ตัวเอียง เงาหมึกทึบ หกเหลี่ยม แถบเฉียง · ไม่มีแสงเรือง/โปร่ง/กล่อง/หัวลูกศร
+   --push -1..1 (ผู้ตี ← → ผู้ปัด) · --share 0..1 (สัดส่วนของผู้ปัดบนแถบ) · transform/opacity เท่านั้น */
+.pcx {
+  --ink: #10213f; --red: #ff4d66; --sky: var(--me, #3ec5ff); --hex: polygon(50% 0, 100% 24%, 100% 76%, 50% 100%, 0 76%, 0 24%);
+  position: fixed; inset: 0; z-index: 72; pointer-events: none; font-family: Kanit, "Chakra Petch", sans-serif; color: #fff;
+}
+.pcx-dim { position: absolute; inset: 0; background: radial-gradient(ellipse 50vw 40vh at 50% 48%, rgba(16,33,63,.5), rgba(16,33,63,.8)); animation: pcxFade .18s ease both; }
+@keyframes pcxFade { from { opacity: 0; } }
+
+/* ---------- หัว ---------- */
+.pcx-head { position: absolute; left: 50%; top: 13%; display: flex; align-items: center; gap: 14px; transform: translateX(-50%) rotate(-4deg); animation: pcxIn .28s cubic-bezier(.2,1.3,.4,1) both; }
+@keyframes pcxIn { from { opacity: 0; transform: translateX(-50%) rotate(-4deg) translateY(-16px) scale(.9); } }
+.pcx-title { font: italic 900 58px/1 Kanit, sans-serif; letter-spacing: .02em; white-space: nowrap; text-shadow: 5px 5px 0 var(--red), 0 0 1px var(--ink); }
+.pcx[data-state="def"] .pcx-title { text-shadow: 5px 5px 0 var(--sky), 0 0 1px var(--ink); animation: pcxSlam .3s cubic-bezier(.2,1.5,.4,1) both; }
+.pcx[data-state="atk"] .pcx-title { animation: pcxSlam .3s cubic-bezier(.2,1.5,.4,1) both; }
+@keyframes pcxSlam { from { transform: scale(1.5); } }
+.pcx-sec { width: 50px; height: 56px; display: grid; place-items: center; background: #fff; color: var(--ink); clip-path: var(--hex); }
+.pcx-sec b { font: italic 800 26px/1 "Chakra Petch", sans-serif; }
+
+/* ---------- แบบการ์ดปะทะ ---------- */
+.pcx-arena { position: absolute; left: 50%; top: 47%; display: flex; align-items: center; transform: translate(-50%, -50%); }
+.pcx[data-state="live"] .pcx-arena { animation: pcxShake .09s steps(2) infinite; }
+@keyframes pcxShake { 50% { transform: translate(calc(-50% + 2px), calc(-50% - 1px)); } }
+.pcx-side { position: relative; z-index: 1; display: grid; justify-items: center; gap: 16px; transition: transform .14s cubic-bezier(.2,1.2,.4,1); }
+.pcx-side.atk { transform: translateX(calc(var(--push, 0) * -54px + 6px)) rotate(-9deg); animation: pcxFromL .34s cubic-bezier(.2,1.3,.4,1) both; }
+.pcx-side.def { transform: translateX(calc(var(--push, 0) * -54px - 6px)) rotate(8deg); animation: pcxFromR .34s cubic-bezier(.2,1.3,.4,1) both; }
+@keyframes pcxFromL { from { opacity: 0; transform: translateX(-260px) rotate(-30deg); } }
+@keyframes pcxFromR { from { opacity: 0; transform: translateX(260px) rotate(30deg); } }
+.pcx-card-face { width: 150px; height: 210px; display: grid; place-items: center; background: var(--fill); border: 4px solid #fff; }
+.pcx-side.atk .pcx-card-face { box-shadow: 9px 9px 0 var(--red); }
+.pcx-side.def .pcx-card-face { box-shadow: -9px 9px 0 var(--sky); }
+.pcx-card-face b { font: italic 900 116px/1 "Chakra Petch", sans-serif; color: var(--ink); }
+/* ผล: ฝั่งที่แพ้ปลิวออก ฝั่งที่ชนะกระแทกเข้า */
+.pcx[data-state="def"] .pcx-side.atk { animation: pcxLoseL .5s cubic-bezier(.3,.6,.3,1) both; }
+.pcx[data-state="atk"] .pcx-side.def { animation: pcxLoseR .5s cubic-bezier(.3,.6,.3,1) both; }
+.pcx[data-state="def"] .pcx-side.def, .pcx[data-state="atk"] .pcx-side.atk { animation: pcxWin .32s cubic-bezier(.2,1.5,.4,1) both; }
+@keyframes pcxLoseL { to { opacity: 0; transform: translateX(-340px) rotate(-60deg); } }
+@keyframes pcxLoseR { to { opacity: 0; transform: translateX(340px) rotate(60deg); } }
+@keyframes pcxWin { 40% { scale: 1.12; } }
+.pcx-hex { position: absolute; width: 58px; height: 66px; background: #fff; clip-path: var(--hex); }
+.pcx-hex img { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); object-fit: cover; object-position: 50% 18%; background: #24406e; clip-path: var(--hex); }
+.pcx-side .pcx-hex { top: -26px; }
+.pcx-side.atk .pcx-hex { left: -30px; }
+.pcx-side.def .pcx-hex { right: -30px; }
+.pcx-name { max-width: 170px; padding: 4px 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--ink); font: 700 17px/1.2 Kanit, sans-serif; transform: skewX(-14deg); }
+.pcx-name.atk { box-shadow: 4px 4px 0 var(--red); }
+.pcx-name.def { box-shadow: 4px 4px 0 var(--sky); }
+/* จุดปะทะ: แถบเฉียง 3 เส้นไขว้ (ขาว แดง หมึก) เต้นตามจังหวะ */
+.pcx-impact { position: relative; z-index: 0; width: 18px; height: 210px; }
+.pcx-impact i { position: absolute; left: 4px; top: -60px; width: 10px; height: 330px; background: #fff; box-shadow: 3px 3px 0 var(--ink); transform: rotate(24deg); animation: pcxBeat .18s ease-in-out infinite alternate; }
+.pcx-impact i:nth-child(2) { background: var(--red); transform: rotate(-30deg); animation-delay: .06s; }
+.pcx-impact i:nth-child(3) { width: 5px; left: -2px; background: var(--sky); transform: rotate(78deg); animation-delay: .12s; }
+@keyframes pcxBeat { to { scale: 1 .82; } }
+.pcx[data-state="def"] .pcx-impact, .pcx[data-state="atk"] .pcx-impact { animation: pcxFade .25s reverse both; opacity: 0; }
+
+/* ---------- แถบดันกัน (ใช้ทั้งสองแบบ) ---------- */
+.pcx-gauge { position: relative; width: 560px; height: 30px; background: var(--ink); border: 3px solid #fff; transform: skewX(-16deg); box-shadow: 6px 6px 0 var(--ink); }
+.pcx-card .pcx-gauge { position: absolute; left: 50%; top: 73%; margin-left: -280px; }
+.pcx-gauge-a, .pcx-gauge-d { position: absolute; top: 0; bottom: 0; transition: width .12s ease-out; }
+.pcx-gauge-a { left: 0; width: calc((1 - var(--share)) * 100%); background: var(--red); }
+.pcx-gauge-d { right: 0; width: calc(var(--share) * 100%); background: var(--sky); }
+.pcx-gauge-mark { position: absolute; top: 50%; left: calc((1 - var(--share)) * 100%); width: 30px; height: 36px; margin: -18px 0 0 -15px; background: #fff; clip-path: var(--hex); transform: skewX(16deg); transition: left .12s ease-out; }
+.pcx-n { position: absolute; top: 50%; transform: translateY(-50%) skewX(16deg); font: italic 900 36px/1 "Chakra Petch", sans-serif; text-shadow: 3px 3px 0 var(--ink); }
+.pcx-n-a { right: calc(100% + 18px); }
+.pcx-n-d { left: calc(100% + 18px); }
+.pcx-time { position: absolute; left: 50%; width: 420px; height: 6px; margin-left: -210px; background: var(--ink); transform: skewX(-16deg); }
+.pcx-card .pcx-time { top: calc(73% + 52px); }
+.pcx-time i { display: block; height: 100%; background: #fff; transform-origin: left center; }
+
+/* ---------- ปุ่มกดรัว (หกเหลี่ยม สีที่นั่ง) ---------- */
+.pcx-mash { position: absolute; left: 50%; bottom: 5%; width: 128px; height: 146px; margin-left: -64px; padding: 0; border: 0; cursor: pointer; pointer-events: auto;
+  background: #fff; clip-path: var(--hex); touch-action: manipulation; animation: pcxIn2 .3s .1s cubic-bezier(.2,1.4,.4,1) both; }
+@keyframes pcxIn2 { from { opacity: 0; transform: translateY(30px); } }
+.pcx-mash::before { content: ""; position: absolute; inset: 8px; background: var(--sky); clip-path: var(--hex); }
+.pcx-mash:active { transform: scale(.92); }
+.pcx-mash b { position: relative; font: italic 900 56px/1 "Chakra Petch", sans-serif; color: var(--me-ink, var(--ink)); }
+.pcx-mash-ring { position: absolute; inset: 0; background: var(--ink); clip-path: var(--hex); opacity: 0; animation: pcxRing .22s ease-out; }
+@keyframes pcxRing { from { opacity: .35; } }
+
+/* ---------- แบบแถบล่างจอ (กระดานยังเห็น) ---------- */
+.pcx-strip { inset: auto 0 0 0; height: 0; }
+.pcx-strip-head { position: absolute; left: 50%; bottom: 236px; display: flex; align-items: center; gap: 16px; transform: translateX(-50%) rotate(-3deg); animation: pcxIn .28s cubic-bezier(.2,1.3,.4,1) both; }
+.pcx-strip .pcx-title { font-size: 44px; }
+.pcx-tie { display: flex; align-items: center; gap: 6px; padding: 4px 14px; background: #fff; color: var(--ink); transform: skewX(-14deg); box-shadow: 4px 4px 0 var(--ink); }
+.pcx-tie b { font: italic 900 30px/1 "Chakra Petch", sans-serif; transform: skewX(14deg); }
+.pcx-tie i { font: 900 22px/1 Kanit, sans-serif; font-style: normal; color: var(--red); }
+.pcx-strip-bar { position: absolute; left: 50%; bottom: 128px; display: flex; align-items: center; gap: 14px; padding: 12px 28px; transform: translateX(-50%); background: var(--ink); clip-path: polygon(3% 0, 100% 0, 97% 100%, 0 100%); animation: pcxRise .3s cubic-bezier(.2,1.2,.4,1) both; }
+@keyframes pcxRise { from { transform: translateX(-50%) translateY(60px); opacity: 0; } }
+.pcx-strip .pcx-hex { position: relative; width: 62px; height: 70px; flex: none; }
+.pcx-strip .pcx-hex.atk { background: var(--red); }
+.pcx-strip .pcx-hex.def { background: var(--sky); }
+.pcx-strip .pcx-name { background: transparent; padding: 0; box-shadow: none; transform: none; max-width: 120px; }
+.pcx-strip .pcx-gauge { width: 400px; box-shadow: none; margin: 0 52px; }
+.pcx-strip .pcx-time { bottom: 112px; }
+.pcx-strip .pcx-mash { bottom: auto; top: auto; bottom: 252px; left: calc(50% + 300px); width: 104px; height: 118px; margin-left: 0; }
+.pcx-strip .pcx-mash b { font-size: 44px; }
+.pcx-strip[data-state="def"] .pcx-hex.atk, .pcx-strip[data-state="atk"] .pcx-hex.def { opacity: .35; transition: opacity .3s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pcx *, .pcx { animation-duration: .01s !important; animation-iteration-count: 1 !important; }
+}
