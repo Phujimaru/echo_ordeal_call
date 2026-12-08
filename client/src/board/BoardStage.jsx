@@ -726,11 +726,16 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
   const armPendingAttack = useCallback((id, stand) => {
     pendingAttack.current = id;
     const from = me && me.pos ? { ...me.pos } : null;
-    timers.current.push(setTimeout(() => {
+    const check = (tries) => timers.current.push(setTimeout(() => {
       if (pendingAttack.current !== id) return;
       const cur = byIdRef.current[me.id];
-      if (cur && cur.pos && from && samePos(cur.pos, from) && !samePos(from, stand)) pendingAttack.current = null;
+      if (cur && cur.pos && from && samePos(cur.pos, from) && !samePos(from, stand)) { pendingAttack.current = null; return; }
+      // เดินถึงช่องยืนแล้วแต่ไม่มีฉากเดินให้รอ (เส้นทางคิดใหม่ เช่นหลังเปลี่ยนอาวุธเซลิน) = ตีเลย — เดิมค้างรอฉากที่ไม่มาจนกดตีอะไรไม่ได้ทั้งตา (บัค 2026-12-09)
+      if (cur && cur.pos && samePos(cur.pos, stand) && !animRef.current) { pendingAttack.current = null; socket.emit("attack", withCard({ targetId: id })); return; }
+      if (tries > 0) check(tries - 1);
+      else pendingAttack.current = null; // ยังไม่ถึงช่องยืน = ยกเลิกตีที่ค้าง (กดใหม่ได้)
     }, 1500));
+    check(4);
     socket.emit("move", withCard({ x: stand.x, y: stand.y })); // ใบที่เลือก = ทิ้งถ้าไถลชน (Ice Spike)
   }, [me]);
   // เดินจบทั้งชุดแล้วค่อยตี (รวมไถลน้ำแข็งต่อจากเดิน — ชุด iceFx จบ = iceHold ถูกล้าง)
