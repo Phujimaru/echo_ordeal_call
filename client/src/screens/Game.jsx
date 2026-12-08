@@ -235,7 +235,7 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
   // เอมิลิโกะเดินต่อหลังจบตา: ได้แค่เดิน/ย้อน/รอ (+ กระจกเงา)
   const canto = myTurn && !!state.action.canto;
   // ปุ่มสกิลที่กดได้ระหว่างเดินต่อ (ตรงกับฮุค cantoSkill ฝั่ง server): พื้นฐาน · เอมิลิโกะ สลับอาวุธ (ตีแจกันแล้วถือไม้ถูพื้นไถลชนต่อ)
-  const cantoTier = (tier) => (tier === "basic" && !me?.celine) || (tier === "secondary" && me?.character?.id === "emiliko");
+  const cantoTier = (tier) => tier === "basic" || (tier === "secondary" && (me?.character?.id === "emiliko" || !!me?.celine)); // เซลิน: คทา + เปลี่ยนอาวุธ (ผู้ใช้ 2026-12-09)
   // ---------- ระบบการ์ดใหม่ (server/deck.js): ไอเทมการ์ด (ยาโชคลาภ · ยาเปลี่ยนสีการ์ด · กรรไกรตัดไพ่) ใช้ในตาตัวเอง ----------
   //  ไม่มีช่วงจั่วแล้ว — server shop.useDrawItem รับเฉพาะตาเดินของฝ่ายเรา (ไม่ใช่ช่วงเดินต่อ)
   const cardTurn = myTurn && !canto && !!hand && hand.holdsCards !== false;
@@ -530,7 +530,7 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
     const gone = (pickReq.kind === "action" && !(me?.actions || []).some((x) => x.key === pickReq.key && !x.disabled && Array.isArray(x.tiles) && x.tiles.length));
     // ตาแทรกของนารุโฮโดะ (เดิน 2): เลือกช่องนอกตาตัวเอง — ออกเมื่อหมดขั้นเลือก
     if (pickReq.kind === "naruMove") { if (!(state.holdIt && state.holdIt.lawyerId === me?.id && state.holdIt.phase === "choose" && !state.holdIt.result)) setPickReq(null); return; }
-    if (!myTurn || canto || gone) setPickReq(null);
+    if (!myTurn || (canto && !(pickReq.kind === "skill" && cantoTier(pickReq.tier))) || gone) setPickReq(null); // เดินต่อ: สกิลที่กดได้ระหว่างเดินต่อเลือกเป้าต่อได้
   }, [pickReq, myTurn, canto, me?.actions, state.holdIt, me?.id]);
   // Ophy calculated: โหมดยิงต่อเนื่อง — ยิงเสร็จ (ผลลงแล้ว ช่องกลับมา) = เข้าโหมดเลือกช่องเองอีกรอบ
   const ophyThrowAct = (me?.actions || []).find((x) => x.key === "ophy:throw");

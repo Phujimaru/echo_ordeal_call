@@ -156,7 +156,7 @@ test('เซลิน: ราชินีดอกไม้ → ตัด = ห�
   assert.equal(C.celine.ultReady, r + CH.celine.ULT_CD);
   assert.deepEqual(engine.sever.cut(engine, C), { key: 'king', label: 'ราชินีดอกไม้' });
   assert.ok(!CH.celine.kingOn(C));
-  assert.equal(CH.celine.mov(C), null, 'หมดบัฟ = เดิน +1 หาย (เดินบนพุ่มไม่เสียก้าวเป็นของเซลินตลอด)');
+  assert.equal(CH.celine.flowerWalk(C), false, 'หมดบัฟ = เดินบนพุ่มเสียก้าวตามปกติ (กลับแบบแรกสุด 2026-12-08)');
   assert.equal(C.celine.ultReady, r + 4);
   assert.equal(CH.celine.celineState(engine, C).ultCd, 4);
   assert.equal(engine.sever.latest(engine, C), null);

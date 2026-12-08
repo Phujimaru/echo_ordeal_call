@@ -520,3 +520,25 @@ test('ไฟลามทุ่ง: ตอนติดไฟ + ทุกครั
   assert.ok(calls.sfx.includes('elem_burning'), 'ไฟลามมีเสียง');
   assert.ok(engine.buildStateFor('C').board.celine.flora.find((f) => f.x === 6 && f.y === 7).fire, 'client เห็นพุ่มติดไฟ');
 });
+
+test('ดาบ: ตีแล้วเดินต่อ (canto) ยังกดคทาและเปลี่ยนอาวุธได้ (ผู้ใช้ 2026-12-09 "ตีแล้วกดอะไรไม่ได้นอกจากเดิน")', () => {
+  const P = setup([['C', 'celine', 2, 7], ['A', 'dummy', 3, 7]]);
+  P.A.cards = [];
+  engine.setActor('C');
+  const orig = timers.startPhaseTimer;
+  const fires = [];
+  timers.startPhaseTimer = (s, fn) => { fires.push(fn); };
+  try {
+    assert.ok(engine.attackTarget('C', 'A'));
+    for (let i = 0; i < 6 && fires.length && !(match.action && match.action.canto); i++) fires.shift()();
+  } finally { timers.startPhaseTimer = orig; engine.clearPhaseTimer(); }
+  assert.equal(match.actorId, 'C');
+  assert.ok(match.action.canto, 'เข้าโหมดเดินต่อ');
+  assert.equal(celine.cantoSkill(P.C, 'basic'), true);
+  assert.equal(celine.cantoSkill(P.C, 'ultimate'), false);
+  tender('C', 'bloom', [], { tile: { x: 6, y: 8 } });
+  assert.equal(special(6, 8), 'bloom', 'คทารังสรรค์ใช้ได้ระหว่างเดินต่อ');
+  engine.useSkill('C', 'secondary', [], { form: 'thunder' });
+  assert.equal(P.C.celine.weapon, 'thunder', 'เปลี่ยนอาวุธได้');
+  assert.ok(match.action.canto && match.actorId === 'C', 'ยังอยู่ในตาเดินต่อ');
+});
