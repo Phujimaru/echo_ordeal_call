@@ -206,6 +206,8 @@ function runSkill(id, tier, targets, opts = {}) {
   if (!ownsAreaHit && (targets || []).some((tid) => tid !== p.id)) Visibility.exposeBush(p);
   if (!ownsAreaHit && area && area.hostile) deferred.push(() => Visibility.onAreaHit(p, targets));
   if (spikeTiles.length) deferred.push(() => Ice.hitSpikesInArea(p, spikeTiles));
+  // ธาตุพืช: สกิลไฟ/สายฟ้าที่ลงใส่เป้า (แม้ไม่มีดาเมจ/ดาเมจถูกกันหมด) = จุดเมล็ดรอบตัวเป้า — หลังผลลง (ผู้ใช้ 2026-12-09)
+  if (skillEl === "fire" || skillEl === "bolt") deferred.push(() => { for (const tid of targets || []) { const t = match.players[tid]; if (t && tid !== p.id) Element.withElement(skillEl, () => Element.seedTouch(t)); } });
   const runDeferred = () => { for (const fn of deferred) combat.withEffectSource(p, fn); };
 
   require("./court").noteAct(p, tier, flashName, targets); // บันทึกเหตุการณ์ของศาลนารุโฮโดะ (มีนารุโฮโดะในแมตช์เท่านั้น)

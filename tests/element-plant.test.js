@@ -230,3 +230,23 @@ test('เมล็ด (ผู้ใช้ 2026-12-09): ทุกเม็ดใ�
   El.apply(P.B, 'fire', P.A);
   assert.equal(El.seedsPub().length, 0, 'เป้าตายก็จุดเมล็ดได้');
 });
+
+test('เมล็ด: ดาเมจถูกกันเหลือ 0 ก็จุด · ไฟลามพุ่มถึงช่องเมล็ด = เบ่งบานเพลิง (ผู้ใช้ 2026-12-09)', () => {
+  const combat = require('../server/combat');
+  const P = setup([['A', 2, 7], ['B', 5, 7], ['C', 12, 7]]);
+  El.addSeed(P.B, P.A, { x: 6, y: 7 });
+  P.B.shield = 0;
+  combat.withEffectSource(P.A, () => El.withElement('bolt', () => combat.dealMixed(P.B, 0)));
+  assert.equal(El.seedsPub().length, 0, 'ดาเมจ 0 ก็จุด');
+  // ฆ่าเป้าด้วยตีเกินเลือด
+  El.addSeed(P.B, P.A, { x: 6, y: 8 });
+  P.B.hp = 1; P.B.armor = 0;
+  combat.withEffectSource(P.A, () => El.withElement('fire', () => combat.dealMixed(P.B, 5)));
+  assert.equal(El.seedsPub().length, 0, 'ตีปิดจ๊อบก็จุด');
+  // ไฟลามพุ่ม
+  Flora.lay(engine.boardMap(), [8, 9, 10].map((x) => ({ x, y: 8 })), 'A', 5, { made: true });
+  El.addSeed(P.C, P.A, { x: 9, y: 8 });
+  match.board.flora[Board.key(8, 8)].fire = true; match.board.flora[Board.key(8, 8)].fireBy = 'A';
+  El.tickFlowerFire();
+  assert.equal(El.seedsPub().length, 0, 'ไฟลามถึงเมล็ด = แตก');
+});

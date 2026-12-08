@@ -24,7 +24,7 @@
 // ============================================================
 // export ฟังก์ชันก่อน require (hoist) · ค่าคงที่ export ท้ายไฟล์
 Object.assign(module.exports, {
-  current, withElement, withChainBlock, capture, auraOf, floraAura, terrainAura, terrainAt, clearAura, afterHit, apply, react, windBurst, tickFrost, pub,
+  current, withElement, withChainBlock, capture, auraOf, floraAura, terrainAura, terrainAt, clearAura, afterHit, seedTouch, apply, react, windBurst, tickFrost, pub,
   attackElementOf, skillElementOf, lastReaction, takeReaction,
   tickFields, resetFields, fieldsPub, typeOf, typeBlocks, typeAdjust, withReaction,
   withRing, reactShift, auraTurnsFor, seedsPub, tickSeeds, addSeed, seedTileHit, seedSpots, seedOf, strikeSeed, igniteFlowers, tickFlowerFire,
@@ -160,6 +160,14 @@ function canTake(t, source, force) {
 function lastReaction() { return match.elemLast || null; }
 function takeReaction() { const r = match.elemLast || null; match.elemLast = null; return r; }
 
+// ท่อดาเมจที่ดาเมจเหลือ 0 (กันได้ทั้งก้อน/เพดาน): ไม่ติดคราบ แต่ไฟ/สายฟ้ายังจุดเมล็ดรอบตัวเป้า (ผู้ใช้ 2026-12-09 "อะไรก็ตามต้องทำปฏิกิริยาได้")
+function seedTouch(p) {
+  const el = current();
+  if ((el !== "fire" && el !== "bolt") || !p || !p.pos) return;
+  const source = match.effectSourceId && match.players[match.effectSourceId];
+  if (source && (source.id === p.id || combat().sameTeam(source, p))) return;
+  seedHit(p, el, source || null);
+}
 // ท่อดาเมจเรียกหลังดาเมจลง
 function afterHit(p) {
   const el = current();
@@ -899,6 +907,8 @@ function tickFlowerFire() {
   match.lastLog.push(`🔥 ไฟลามพุ่มดอกไม้ ${lit.length} ช่อง${hit.length ? ` · ${hit.map((u) => u.name).join(", ")} ลุกไหม้ ${FLOWER_BURN}` : ""}`);
   sfx("burning"); // เสียงไฟลุก (ผู้ใช้ 2026-12-08 — ไฟลามต้องมีเสียงด้วย)
   fx("elemField", { kind: "flowerFire", id: `ff${match.roundNumber || 0}-${lit[0].k}`, at: { x: lit[0].x, y: lit[0].y }, tiles: lit.map((l) => ({ x: l.x, y: l.y })), ids: hit.map((u) => u.id) });
+  // ไฟลามถึงช่องที่มีเมล็ด = เบ่งบานเพลิง (ผู้ใช้ 2026-12-09 — ไฟทุกแบบจุดเมล็ดได้) · ต้นตอ = คนจุดไฟ
+  for (const l of lit) seedTileHit([l], "fire", match.players[l.by] || null);
 }
 // (เลิกใช้ 2026-12-08 — เคยไหม้ทั้งผืนในครั้งเดียว) เก็บไว้ให้เทสต์เดิมอ้างอิง
 function burnFlowers(t, source, skip) {

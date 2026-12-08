@@ -465,9 +465,9 @@ function strikeBudget(p, n) {
 function dealDirect(p, n, isNormalAttack) {
   if (friendlyEffectBlocked(p)) return;
   n = strikeBudget(p, adjustIncomingDamage(p, n, isNormalAttack, "direct"));
-  if (n <= 0) return;
+  if (n <= 0) { Element().seedTouch(p); return; } // ดาเมจเหลือ 0 (กันได้/เพดาน) — ไฟ/สายฟ้ายังจุดเมล็ดรอบตัว
   for (let i = 0; i < n; i++) {
-    if (!p.alive) return;
+    if (!p.alive) break; // ตายกลางทาง: ยังผ่าน afterHit (จุดเมล็ดรอบตัว — บัค 2026-12-09 ตีปิดจ๊อบแล้วเมล็ดไม่แตก)
     if (p.shield > 0) { p.shield--; continue; }
     if (stageAbsorb(p)) continue;
     loseHp(p);
@@ -477,7 +477,7 @@ function dealDirect(p, n, isNormalAttack) {
 function dealArmorOnly(p, n, isNormalAttack) {
   if (friendlyEffectBlocked(p)) return;
   n = adjustIncomingDamage(p, n, isNormalAttack, "armor");
-  if (n <= 0) return;
+  if (n <= 0) { Element().seedTouch(p); return; }
   for (let i = 0; i < n; i++) {
     if (p.shield > 0) { p.shield--; continue; }
     if (layerAbsorb(p)) continue;
@@ -488,9 +488,9 @@ function dealArmorOnly(p, n, isNormalAttack) {
 function dealMixed(p, n, isNormalAttack) { // เกราะก่อนแล้วเลือด
   if (friendlyEffectBlocked(p)) return;
   n = strikeBudget(p, adjustIncomingDamage(p, n, isNormalAttack, "mixed"));
-  if (n <= 0) return;
+  if (n <= 0) { Element().seedTouch(p); return; } // ดาเมจเหลือ 0 (กันได้/เพดาน) — ไฟ/สายฟ้ายังจุดเมล็ดรอบตัว
   for (let i = 0; i < n; i++) {
-    if (!p.alive) return;
+    if (!p.alive) break; // ตายกลางทาง: ยังผ่าน afterHit (จุดเมล็ดรอบตัว)
     if (p.shield > 0) { p.shield--; continue; }
     if (layerAbsorb(p)) continue;
     if (p.armor > 0) loseArmor(p);
