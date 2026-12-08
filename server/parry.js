@@ -256,7 +256,7 @@ function liveCounts(c) {
 function clashPublic() {
   const c = match.parryClash;
   if (!c || (c.done && Date.now() - (c.endAt || 0) > 1600)) return null;
-  return { seq: c.seq, until: c.until, attackerId: c.attackerId, aHold: c.aHold, ties: c.ties, value: c.value, aColor: c.aColor, // แต้มเท่ากันแล้ว — เปิดแต้มได้ done: c.done, live: c.done ? null : liveCounts(c), result: c.done ? c.result : null, win: c.done ? c.win : null };
+  return { seq: c.seq, until: c.until, attackerId: c.attackerId, aHold: c.aHold, ties: c.ties, value: c.value, aColor: c.aColor, /* แต้มเท่ากันแล้ว — เปิดแต้มได้ */ done: c.done, live: c.done ? null : liveCounts(c), result: c.done ? c.result : null, win: c.done ? c.win : null };
 }
 
 // ตัดสินผล (ตอบครบ / หมดเวลา): ทิ้งการ์ดที่ใช้ปัด → ตั้งผลปัด → ทำการโจมตีต่อ
