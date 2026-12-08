@@ -77,6 +77,7 @@ const ULT_TURNS = 5;     // บัฟ 2026-10-21 (เดิม 3)
 const ULT_CD = ULT_TURNS + 3; // กดเทิร์น N → กดได้อีก N+8 (คูลดาวน์ 3 นับหลังบัฟหมด — ผู้ใช้ตัดสิน 2026-10-21)
 const KING_CRIT = 30;   // ราชินีดอกไม้: อัตราคริ +30% (ผู้ใช้ 2026-12-08 · เดิม 50)
 const KING_SP = 1;      // ราชินีดอกไม้: ต้นเทิร์นแต้มสกิล +1
+const KING_MOV = 1;     // ราชินีดอกไม้: เดิน +1 (ผู้ใช้ 2026-12-08 — เดินบนพุ่มไม่เสียก้าวย้ายเป็นของเซลินตลอด)
 const BUSH_CRIT = 0; // ยืนในพุ่มคริ +20% ถอดออก 2026-12-08 (ผู้ใช้)
 const WEAPON_CRIT = 20; // อัตราคริประจำดาบเลวิล/สื่อเวทย์ทุกแบบ (ผู้ใช้ 2026-12-08) — เวลาน้ำชาใช้อัตราเดียวกัน
 const HEAL_CHARGES = 5; // คฑาแห่งการเยียวยา: 5 ครั้ง แต่ละครั้งคืนเองหลัง 5 เทิร์น (ผู้ใช้ 2026-12-08)
@@ -87,7 +88,7 @@ const KING = "celineKing";
 
 // ความแข็งกร้าว (ผู้ใช้ 2026-12-08): ดาบเลวิล (เลือกธาตุตอนถือ 🌿/💧/🔥/⚡) + สื่อเวทย์ไฟ/น้ำ/ไฟฟ้า/ลม · ถอดดาบเล็ก/ดาบมังกรแดง/ดาบใหญ่
 //  ทุกอาวุธคริ 20% · สื่อเวทย์ไฟ/น้ำ/ไฟฟ้าโดนเป้า = กระจายไปช่องบน/ล่าง/ซ้าย/ขวาของเป้า (ศัตรูบนนั้นโดนเต็ม) · เวทย์ลม = ศัตรูทุกคนในรัศมี 3 รอบเป้า
-const LEVIN_DESC = "ประชิด · คริ 20% · ตีหรือรอแล้วเดินต่อได้อีกรอบ (ทำได้แค่เดินกับรอ)";
+const LEVIN_DESC = "ประชิด · คริ 20% · ตีโดน = พุ่มดอกไม้งอกใต้เป้า · ตีหรือรอแล้วเดินต่อได้อีกรอบ (ทำได้แค่เดินกับรอ)";
 const MAGIC_DESC = "ระยะ 3 · คริ 20% · โดนเป้า = กระจายไปช่องบน/ล่าง/ซ้าย/ขวาของเป้า (ศัตรูโดนเต็ม)";
 const WEAPONS = {
   levinPlant: { name: "ดาบเลวิล 🌿", short: "เลวิล 🌿", cls: "sword", canto: true, crit: WEAPON_CRIT, el: "plant", desc: `${LEVIN_DESC} · ธาตุพืช` },
@@ -318,7 +319,9 @@ module.exports = {
 
   // ---------- การมองเห็น / การเดิน ----------
   bushExposed(p) { return isCeline(p) && PassiveSeal.on(p); }, // ลบสกิลติดตัว = จุดด้อยหายชั่วคราว
-  flowerWalk(p) { return kingOn(p); },
+  // เดินบนพุ่มไม่เสียก้าวตลอด (ผู้ใช้ 2026-12-08 — เดิมเฉพาะราชินีดอกไม้) · ราชินีดอกไม้ได้เดิน +1 แทน
+  flowerWalk(p) { return isCeline(p); },
+  mov(p) { return isCeline(p) && kingOn(p) ? (require("../characters").CHAR_BY_ID.celine.mov || 4) + KING_MOV : null; },
   // เพลงราชินีดอกไม้ (ผู้ใช้ 2026-12-08): ตาของเซลินเอง = Blossom (ลุ้นระทึก) · นอกตา = Calm — เพลงเดียวกัน ยาวเท่ากัน
   //  client สลับแล้วเล่นต่อจากตำแหน่งเดิม (audio.js MUSIC_POSITION_GROUPS)
   skillMusic(engine, p) {
@@ -387,6 +390,12 @@ module.exports = {
   onStrikeLanded(engine, attacker, target) {
     if (!isCeline(attacker) || !target || !target.alive) return [];
     const w = weaponOf(attacker), out = [];
+    // ดาบเลวิลตีโดน = พุ่มรอยเท้างอกใต้เป้า (ผู้ใช้ 2026-12-08) → เป้าติดพืชทันที ตีครั้งต่อไป/เวทย์เกิดปฏิกิริยาได้เอง
+    if (w.cls === "sword" && target.pos && !PassiveSeal.sealed(attacker)) {
+      const tiles = require("../server/board").footprint(target.pos.x, target.pos.y, engine.sizeOf ? engine.sizeOf(target) : 1);
+      const recs = Flora.lay(engine.boardMap(), tiles, attacker.id, TRAIL_TURNS, { keep: true });
+      if (recs.length) { out.push("พุ่มดอกไม้งอกใต้เป้า"); fx(engine, attacker, "trail", { tiles: recs.map((r) => ({ x: r.x, y: r.y })) }); }
+    }
     if (w.burn && engine.applyBurn(target, w.burn) > 0) {
       out.push(`ลุกไหม้ ${w.burn}`);
       fx(engine, attacker, "burn", { targetId: target.id, at: target.pos ? { ...target.pos } : null, sound: "celine_fire_hit" });

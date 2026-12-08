@@ -468,3 +468,18 @@ test('สื่อเวทย์กระจาย: ถามปัดเฉพ
   assert.deepEqual(ask.entries.map((e) => e.targetId), ['A']);
   match.parryAsk = null; engine.clearPhaseTimer();
 });
+
+test('บัฟ 2026-12-08: ดาบเลวิลตีโดน = พุ่มงอกใต้เป้า · เซลินเดินบนพุ่มไม่เสียก้าวตลอด · ราชินีดอกไม้เดิน +1', () => {
+  const P = setup([['C', 'celine', 2, 7], ['A', 'dummy', 3, 7]]);
+  P.C.celine.weapon = 'levinBolt';
+  P.A.cards = [];
+  engine.setActor('C');
+  const orig = Math.random; Math.random = () => 0.99;
+  try { assert.ok(strikeNow('C', 'A')); } finally { Math.random = orig; }
+  assert.equal(special(3, 7), 'bloom', 'พุ่มงอกใต้เป้า');
+  assert.equal(require('../../server/element').floraAura(P.A), 'plant', 'เป้าบนพุ่ม = ติดพืช');
+  assert.equal(celine.flowerWalk(P.C), true);
+  assert.equal(celine.mov(P.C), null);
+  P.C.statuses.celineKing = 3;
+  assert.equal(celine.mov(P.C), 5);
+});
