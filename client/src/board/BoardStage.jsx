@@ -1305,7 +1305,11 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
 
       {/* โหมดเลือกเป้า: เหลือแค่ปุ่มยกเลิก (ผู้ใช้สั่ง — เลือก/ใช้ทำบนกระดาน) */}
       {pick && pick.onCancel && (
-        <button type="button" className="bs-cancel" onClick={() => { clickSound(); pick.onCancel(); }}>✕ ยกเลิก</button>
+        <>
+          {/* เลือกหลายเป้า (pick.count — เซลิน: เคลื่อนย้าย 2 คน): บอกว่าเลือกไปกี่คนแล้ว */}
+          {(pick.count | 0) > 1 && <span className="bs-pick-count">เลือก {multiIds.length}/{pick.count | 0}</span>}
+          <button type="button" className="bs-cancel" onClick={() => { clickSound(); pick.onCancel(); }}>✕ ยกเลิก</button>
+        </>
       )}
 
       {/* มุมขวาบน (จัดใหม่ 2026-11-14 · ผู้ใช้ยืนยันแบบร่าง .claude/plans/element-ui.html): แถวเดียวกับปุ่มระบบ (VolumeControl)
