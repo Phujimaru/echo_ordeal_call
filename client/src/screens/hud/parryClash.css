@@ -120,3 +120,74 @@
 .pcx[data-state="def"] .pcx-side.def { transform: translateX(-90px) rotate(0deg) scale(1.08); }
 .pcx[data-state="atk"] .pcx-side.atk { transform: translateX(90px) rotate(0deg) scale(1.08); }
 .pcx[data-state="atk"] .pcx-title { text-shadow: 5px 5px 0 var(--red), 0 0 1px var(--ink); }
+
+/* =================== ฉากมีน้ำหนัก (ผู้ใช้ 2026-12-08 "ไม่เอาลอยๆ อยากให้รู้สึกถึงน้ำหนัก") ===================
+   ตำแหน่งดันกัน = translate (ไม่ชนกับ transform ของแอนิเมชัน) · เอนตัวเข้าหากัน = rotate · ทุกอย่างทึบ (ไม่มีแสงเรือง) */
+.pcx-quake { position: absolute; inset: 0; animation: pcxQuakeIn .3s .3s linear both; }
+.pcx[data-state="def"] .pcx-quake, .pcx[data-state="atk"] .pcx-quake { animation: pcxQuakeBig .5s .14s linear both; }
+@keyframes pcxQuakeIn { 0%, 100% { transform: none; } 20% { transform: translate(-9px, 5px); } 40% { transform: translate(8px, -6px); } 60% { transform: translate(-5px, 3px); } 80% { transform: translate(3px, -2px); } }
+@keyframes pcxQuakeBig { 0%, 100% { transform: none; } 12% { transform: translate(-16px, 9px) rotate(-.6deg); } 26% { transform: translate(14px, -10px) rotate(.5deg); } 42% { transform: translate(-10px, 6px); } 60% { transform: translate(7px, -4px); } 80% { transform: translate(-3px, 2px); } }
+.pcx-arena { animation: none !important; }
+/* พื้น: แถบหมึกเฉียงใต้เท้า (ยึดหมากไว้กับพื้น) */
+.pcx-floor { position: absolute; left: 50%; top: calc(47% + 128px); width: 760px; height: 22px; margin-left: -380px; background: var(--ink); transform: skewX(-24deg); box-shadow: 0 6px 0 rgba(16,33,63,.55); }
+.pcx-floor::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: #fff; }
+/* สองฝั่ง: ง้างไกล → เร่งพุ่งเข้าชน → ยุบรับแรง → ตั้งหลัก */
+.pcx-side { transform: none; transition: translate .12s cubic-bezier(.3,1.4,.5,1); }
+.pcx-side.atk { translate: calc(var(--push, 0) * -64px + 4px) 0; rotate: 4deg; transform-origin: 50% 100%; animation: pcxEnterL .62s cubic-bezier(.55,0,.6,1) both; }
+.pcx-side.def { translate: calc(var(--push, 0) * -64px - 4px) 0; rotate: -4deg; transform-origin: 50% 100%; animation: pcxEnterR .62s cubic-bezier(.55,0,.6,1) both; }
+@keyframes pcxEnterL { 0% { transform: translateX(-62vw); } 18% { transform: translateX(-66vw); } 68% { transform: translateX(10px) scale(.88, 1.08); } 82% { transform: translateX(-6px) scale(1.04, .97); } 100% { transform: none; } }
+@keyframes pcxEnterR { 0% { transform: translateX(62vw); } 18% { transform: translateX(66vw); } 68% { transform: translateX(-10px) scale(.88, 1.08); } 82% { transform: translateX(6px) scale(1.04, .97); } 100% { transform: none; } }
+/* กดแต่ละที: ฝั่งนั้นกระแทกดันไปข้างหน้า */
+.pcx-body { position: relative; transform-origin: 50% 100%; }
+.pcx-side.atk .pcx-body { animation: pcxShoveA .17s cubic-bezier(.2,.9,.4,1); }
+.pcx-side.def .pcx-body { animation: pcxShoveD .17s cubic-bezier(.2,.9,.4,1); }
+@keyframes pcxShoveA { 40% { transform: translateX(16px) scale(1.04, .97); } }
+@keyframes pcxShoveD { 40% { transform: translateX(-16px) scale(1.04, .97); } }
+.pcx-shadow { position: absolute; left: 50%; bottom: -10px; width: 150px; height: 22px; margin-left: -75px; border-radius: 50%; background: rgba(6,12,26,.6); }
+/* จุดปะทะ: ดาวแตกทึบ + เส้นเฉียง กระพริบทุกครั้งที่มีคนกด */
+.pcx-impact { width: 40px; }
+.pcx-impact i { animation: pcxStrike .2s ease-out; }
+@keyframes pcxStrike { from { scale: 1 1.25; } }
+.pcx-star { position: absolute; left: 50%; top: 50%; width: 110px; height: 110px; margin: -55px 0 0 -55px; z-index: 3; background: #fff;
+  clip-path: polygon(50% 0, 60% 34%, 96% 22%, 70% 50%, 100% 74%, 62% 66%, 54% 100%, 42% 68%, 6% 82%, 30% 52%, 0 26%, 38% 34%); filter: drop-shadow(4px 4px 0 var(--ink)); animation: pcxStar .2s cubic-bezier(.2,1.6,.4,1); }
+@keyframes pcxStar { from { scale: 1.5; rotate: 18deg; } }
+.pcx[data-state="live"] .pcx-star { animation: pcxStarIn .62s both, pcxStar .2s cubic-bezier(.2,1.6,.4,1); }
+@keyframes pcxStarIn { 0%, 64% { opacity: 0; scale: .2; } }
+/* คลื่นกระแทกตอนชน/ตอนผลออก */
+.pcx-wave { position: absolute; left: 50%; top: 47%; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; border: 8px solid #fff; opacity: 0; animation: pcxWave .5s .4s cubic-bezier(.1,.8,.3,1) both; }
+.pcx[data-state="def"] .pcx-wave, .pcx[data-state="atk"] .pcx-wave { animation: pcxWave .55s .14s cubic-bezier(.1,.8,.3,1) both; }
+@keyframes pcxWave { 0% { opacity: 1; transform: scale(.4); border-width: 14px; } 100% { opacity: 0; transform: scale(9); border-width: 2px; } }
+/* ผล: แฟลชขาว (เฟรมเดียว) · หยุดภาพแวบ · ผู้ชนะกระแทกผ่าน · ผู้แพ้ยุบแล้วปลิวหมุนหลุดจอ */
+.pcx-flash { position: fixed; inset: 0; background: #fff; pointer-events: none; animation: pcxFlash .2s steps(1, end) both; }
+@keyframes pcxFlash { 0% { opacity: .85; } 50% { opacity: .35; } 100% { opacity: 0; } }
+.pcx[data-state="def"] .pcx-side.def, .pcx[data-state="atk"] .pcx-side.atk { animation: none; }
+.pcx[data-state="def"] .pcx-side.def .pcx-body { animation: pcxWinD .6s cubic-bezier(.2,.9,.3,1) both; }
+.pcx[data-state="atk"] .pcx-side.atk .pcx-body { animation: pcxWinA .6s cubic-bezier(.2,.9,.3,1) both; }
+@keyframes pcxWinA { 0% { transform: none; } 18%, 30% { transform: translateX(46px) scale(1.06, .95); } 100% { transform: translateX(120px) scale(1.1); } }
+@keyframes pcxWinD { 0% { transform: none; } 18%, 30% { transform: translateX(-46px) scale(1.06, .95); } 100% { transform: translateX(-120px) scale(1.1); } }
+.pcx[data-state="def"] .pcx-side.atk, .pcx[data-state="atk"] .pcx-side.def { animation: none; }
+.pcx[data-state="def"] .pcx-side.atk .pcx-body, .pcx[data-state="def"] .pcx-side.atk .pcx-ghost { animation: pcxLaunchL .95s cubic-bezier(.4,0,.9,.5) both; }
+.pcx[data-state="atk"] .pcx-side.def .pcx-body, .pcx[data-state="atk"] .pcx-side.def .pcx-ghost { animation: pcxLaunchR .95s cubic-bezier(.4,0,.9,.5) both; }
+@keyframes pcxLaunchL { 0% { transform: none; } 16%, 28% { transform: translateX(-14px) scale(.8, 1.12); } 100% { transform: translate(-118vw, -42vh) rotate(-1080deg) scale(.9); } }
+@keyframes pcxLaunchR { 0% { transform: none; } 16%, 28% { transform: translateX(14px) scale(.8, 1.12); } 100% { transform: translate(118vw, -42vh) rotate(1080deg) scale(.9); } }
+.pcx-ghost { position: absolute; left: 0; right: 0; bottom: 0; display: grid; justify-items: center; pointer-events: none; }
+.pcx-ghost.g1 { opacity: .38; animation-delay: .045s !important; }
+.pcx-ghost.g2 { opacity: .18; animation-delay: .09s !important; }
+.pcx[data-state="def"] .pcx-side.atk .pcx-mini, .pcx[data-state="def"] .pcx-side.atk .pcx-name,
+.pcx[data-state="atk"] .pcx-side.def .pcx-mini, .pcx[data-state="atk"] .pcx-side.def .pcx-name { animation: pcxFade .2s reverse both; opacity: 0; }
+/* เศษกระเด็นจากจุดปะทะ (แผ่นเฉียงทึบ) */
+.pcx-shards { position: absolute; left: 50%; top: 47%; width: 0; height: 0; }
+.pcx-shards i { position: absolute; left: -9px; top: -4px; width: 18px; height: 8px; background: #fff; box-shadow: 2px 2px 0 var(--ink); transform: skewX(-20deg);
+  animation: pcxShard .6s .14s cubic-bezier(.1,.8,.3,1) both; }
+.pcx-shards i:nth-child(3n) { background: var(--red); }
+.pcx-shards i:nth-child(3n+1) { background: var(--sky); }
+@keyframes pcxShard { 0% { opacity: 1; transform: rotate(var(--a)) translateX(10px) skewX(-20deg); } 100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--d)) translateY(40px) rotate(220deg) skewX(-20deg); } }
+/* ชื่อผู้ชนะตอกลง */
+.pcx[data-state="def"] .pcx-title, .pcx[data-state="atk"] .pcx-title { font-size: 68px; animation: pcxStamp .4s .16s cubic-bezier(.2,1.5,.4,1) both; }
+@keyframes pcxStamp { 0% { opacity: 0; scale: 2.6; } 60% { opacity: 1; scale: .92; } 100% { scale: 1; } }
+.pcx[data-state="def"] .pcx-gauge, .pcx[data-state="atk"] .pcx-gauge { animation: pcxFade .3s .3s reverse both; }
+/* ระยะห่างจุดปะทะ + การ์ดแต้มย้ายไปด้านนอก (ไม่บังกลางฉาก) */
+.pcx-impact { width: 84px; }
+.pcx-impact i { left: 37px; }
+.pcx-side.atk .pcx-mini { right: auto; left: -22px; transform: rotate(-10deg); }
+.pcx-side.def .pcx-mini { left: auto; right: -22px; transform: rotate(10deg); }

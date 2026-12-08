@@ -120,28 +120,42 @@ function ParryClashView({ clash, players, myId, onMash, variant = "card" }) {
     );
   }
 
+  // ฉากมีน้ำหนัก: ง้าง → พุ่งชน (จอสั่น + คลื่นกระแทก) · กดแต่ละที = ฝั่งนั้นกระแทกดันไปข้างหน้า (key ตามจำนวนกด เล่นใหม่ทุกครั้ง)
+  //  ผล: ภาพหยุดแวบ + แฟลชขาว → ผู้ชนะกระแทกผ่าน ผู้แพ้ถูกยุบแล้วปลิวหมุนหลุดจอ (เงาตามหลัง 2 ชั้น) · เศษกระเด็น · ชื่อผู้ชนะตอกลง
+  const loserSide = done ? (defWin ? "atk" : "def") : null;
+  const side = (k, p, color, count) => (
+    <div className={`pcx-side ${k}`}>
+      {loserSide === k && <><div className="pcx-ghost g2"><Piece p={p} /></div><div className="pcx-ghost g1"><Piece p={p} /></div></>}
+      <div className="pcx-body" key={done ? "end" : `n${count}`}>
+        <span className="pcx-shadow" />
+        <Piece p={p} />
+      </div>
+      <span className="pcx-mini" style={{ "--fill": FILL[color] || "#9aa6b8" }}><b>{clash.value}</b></span>
+      <span className={`pcx-name ${k}`}>{p?.name || ""}</span>
+    </div>
+  );
   return (
     <div className="pcx pcx-card" data-state={state} key={clash.seq} style={{ "--push": push }}>
       <div className="pcx-dim" />
-      <div className="pcx-head">
-        <span className="pcx-title">{title}</span>
-        {!done && <span className="pcx-sec"><b>{sec}</b></span>}
-      </div>
-      <div className="pcx-arena">
-        <div className="pcx-side atk">
-          <Piece p={atk} />
-          <span className="pcx-mini" style={{ "--fill": FILL[clash.aColor] || "#9aa6b8" }}><b>{clash.value}</b></span>
-          <span className="pcx-name atk">{atk?.name || ""}</span>
+      <div className="pcx-quake" key={done ? "q-end" : "q-in"}>
+        <div className="pcx-head">
+          <span className="pcx-title" key={title}>{title}</span>
+          {!done && <span className="pcx-sec"><b>{sec}</b></span>}
         </div>
-        <div className="pcx-impact"><i /><i /><i /></div>
-        <div className="pcx-side def">
-          <Piece p={def} />
-          <span className="pcx-mini" style={{ "--fill": FILL[tie.color] || "#9aa6b8" }}><b>{clash.value}</b></span>
-          <span className="pcx-name def">{def?.name || ""}</span>
+        <div className="pcx-floor" />
+        <div className="pcx-arena">
+          {side("atk", atk, clash.aColor, cA)}
+          <div className="pcx-impact" key={done ? "i-end" : `i${cA + cD}`}>
+            <span className="pcx-star" /><i /><i /><i />
+          </div>
+          {side("def", def, tie.color, cD)}
         </div>
+        <div className="pcx-wave" key={done ? "w-end" : "w-in"} />
+        {done && <div className="pcx-shards">{Array.from({ length: 9 }, (_, i) => <i key={i} style={{ "--a": `${i * 40 + (loserSide === "atk" ? 120 : -60)}deg`, "--d": `${140 + (i % 3) * 70}px` }} />)}</div>}
+        {gauge}
+        {!done && <div className="pcx-time"><i style={{ transform: `scaleX(${left})` }} /></div>}
       </div>
-      {gauge}
-      {!done && <div className="pcx-time"><i style={{ transform: `scaleX(${left})` }} /></div>}
+      {done && <div className="pcx-flash" />}
       {mash}
     </div>
   );
