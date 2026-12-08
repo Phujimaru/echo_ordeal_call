@@ -1471,7 +1471,7 @@ function finishActor() {
     }
     // ช่วง Clock Up: จบเฉพาะสมาชิกคนนี้ — ส่งตาให้คนต่อไป · ทุกคนจบ = ช่วงจบแล้วกลับมาจบตาของเจ้าของตาที่นี่
     if (ClockUp.owns() && ClockUp.memberFinish(p, expired)) return;
-    if (!expired && startCanto(p)) return;
+    if (!expired && match.parryEnds !== (p && p.id) && startCanto(p)) return; // ถูกปัดสำเร็จ = จบตา ไม่เดินต่อ
     // ตาเดินพิเศษ: ฮุค extraTurnOutro(engine, p, kind) → วินาทีพักฉากก่อนจบตาจริง (ดิเอโก้: เวลาเดินต่อ — ดาเมจที่ค้างลงพร้อมกัน) · ครั้งเดียวต่อตา
     if (p && match.action && match.action.extra && !match.action.outro) {
       match.action.outro = true;
@@ -1525,6 +1525,8 @@ function finishActor() {
   const resume = match.action && match.action.resume;
   match.action = null;
   flushStrikeCard(); // การตีที่จบตาก่อน attackTarget คืนค่า — ทิ้งการ์ดก่อนรับใบใหม่
+  if (p) cardDeck.flushTurnCard(p); // การ์ดประจำตาลงกองทิ้ง (ผู้ใช้ 2026-12-08)
+  match.parryEnds = null;
   require("../parry").reset(); // ผลปัดป้องของตานี้หมดไป
   if (resume) { resumeFrom(resume); return; } // ตาพิเศษที่แทรกกลางตาคนอื่น = กลับไปตานั้นต่อ
   // ระบบการ์ดใหม่: จบตาของฝ่ายนี้ = ถามรับการ์ด (askTakeCard — ครั้งเดียวต่อเทิร์น · ตาพิเศษที่แทรกไม่นับ)

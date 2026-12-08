@@ -72,6 +72,7 @@ test('ตีปกติ: ไม่ปัด (กดรับดาเมจ / �
   Parry.answer('B', 'B', null);
   assert.ok(B.hp < hp, 'โดนดาเมจ');
   assert.deepEqual(B.cards, [c(5, 'green')], 'ไม่ปัด = การ์ดอยู่ครบ');
+  require('../server/deck').flushTurnCard(A); // การ์ดประจำตาลงกองทิ้งตอนจบตา (ผู้ใช้ 2026-12-08)
   assert.deepEqual(A.cards, [], 'ผู้ตีทิ้งการ์ด');
   // หมดเวลา
   const s = setup();
@@ -95,6 +96,7 @@ test('เลือกได้ทุกใบ (ผู้ใช้ 2026-12-07): �
   assert.equal(match.parryAsk, null);
   assert.ok(B.hp < hp, 'แต้มเท่ากัน = ปัดพลาด โดนตามเดิม');
   assert.deepEqual(B.cards, [c(4)], 'ปัดพลาดก็เสียการ์ดใบนั้น');
+  require('../server/deck').flushTurnCard(A); // การ์ดประจำตาลงกองทิ้งตอนจบตา (ผู้ใช้ 2026-12-08)
   assert.deepEqual(A.cards, [], 'ผู้ตีทิ้งการ์ดตามปกติ');
   const s = setup();
   s.A.cards = [c(6)]; s.B.cards = [c(4), c(8)];
@@ -189,6 +191,7 @@ test('สกิลที่ทิ้งการ์ด: ไม่ปัด = โ
   Parry.answer('B', 'B', null);
   runBeats(M);
   assert.ok(B.hp < hp, 'โดน');
+  require('../server/deck').flushTurnCard(M); // การ์ดประจำตาลงกองทิ้งตอนจบตา (ผู้ใช้ 2026-12-08)
   assert.deepEqual(M.cards, [], 'ทิ้งการ์ด');
   assert.deepEqual(B.cards, [c(10, 'blue')]);
 });
@@ -227,6 +230,7 @@ test('ตีปกติโดนหลายคน (แนวยิงไจก
   assert.equal(C.hp, hpC, 'C ปัดได้ = ไม่โดน');
   assert.deepEqual(C.cards, [], 'C เสียการ์ด');
   assert.ok(B.hp < hpB, 'B ไม่ปัด = โดน');
+  require('../server/deck').flushTurnCard(K); // การ์ดประจำตาลงกองทิ้งตอนจบตา (ผู้ใช้ 2026-12-08)
   assert.deepEqual(K.cards, [], 'ผู้ตีทิ้งการ์ด (ไม่ได้ปัดครบทุกเป้า)');
 });
 
@@ -276,6 +280,7 @@ test('ท่าหมู่โดนหลายคน: ปัดได้เฉ
   assert.deepEqual(B.cards, [], 'B เสียการ์ด');
   assert.ok(C.hp < hpC, 'C ไม่ปัด = โดน');
   assert.deepEqual(C.cards, [c(8, 'blue')], 'C การ์ดอยู่ครบ');
+  require('../server/deck').flushTurnCard(M); // การ์ดประจำตาลงกองทิ้งตอนจบตา (ผู้ใช้ 2026-12-08)
   assert.deepEqual(M.cards, [], 'ผู้ใช้ทิ้งการ์ด (ไม่ได้ปัดครบทุกเป้า)');
 });
 
@@ -293,4 +298,45 @@ test('บัค 2026-12-08: ปัดสกิลได้แล้ว มีค
     runBeats(M);
     assert.equal(B.hp, hp, `${evil}: ปัดได้แล้วไม่โดน`);
   }
+});
+
+test('การ์ดประจำตา (ผู้ใช้ 2026-12-08): สกิลโจมตีแล้วตีปกติในตาเดียวกัน = ใช้การ์ดใบเดียว แต้มไม่เปลี่ยน · ทิ้งตอนจบตา', () => {
+  const { M, B } = setup([['M', 'midoriya_izuku', 3, 7], ['B', 'dummy', 4, 7]]);
+  const tier = ['basic', 'secondary', 'ultimate'].find((t) => deck.isStrikeSkill(M, t));
+  M.cards = [c(5), c(7, 'blue')]; B.cards = [];
+  engine.setActor('M');
+  engine.useSkill('M', tier, ['B'], { dir: 'right', form: 'smash', cardIndex: 1 });
+  runBeats(M);
+  assert.equal(M.cards.length, 2, 'การ์ดยังอยู่ในมือ');
+  const tc = M.cards.find((x) => x.turnCard);
+  assert.ok(tc && tc.value === 7, 'ใบที่เลือกเป็นใบประจำตา แต้มเท่าเดิม');
+  assert.equal(deck.discardForAttack(M, 0), null, 'โจมตีครั้งต่อไปในตานี้ไม่จ่ายเพิ่ม');
+  assert.equal(M.cards.length, 2);
+  assert.equal(Parry.attackCardOf(M, 0).value, 7, 'ปัดเทียบกับใบประจำตา');
+  deck.flushTurnCard(M);
+  assert.deepEqual(M.cards, [c(5)], 'จบตา = ใบประจำตาลงกองทิ้ง');
+});
+
+test('ถูกปัดสำเร็จ = จบตา (ผู้ใช้ 2026-12-08) · ปัดได้ตั้งแต่ครั้งแรก = ผู้ตีไม่เสียการ์ด', () => {
+  const { M, B } = setup([['M', 'midoriya_izuku', 3, 7], ['B', 'dummy', 4, 7]]);
+  const tier = ['basic', 'secondary', 'ultimate'].find((t) => deck.isStrikeSkill(M, t));
+  M.cards = [c(3)]; B.cards = [c(9, 'blue')];
+  engine.setActor('M');
+  engine.useSkill('M', tier, ['B'], { dir: 'right', form: 'smash', cardIndex: 0 });
+  Parry.answer('B', 'B', 0);
+  runBeats(M);
+  assert.equal(match.parryEnds, 'M', 'ถูกปัด = ตั้งจบตา (เทสต์นี้ปิดฉากคลิป — skills.endsNow ส่ง endTurn ให้ pausePlayingForCutscene)');
+  assert.deepEqual(M.cards, [c(3)], 'ปัดได้ทุกเป้าตั้งแต่ครั้งแรก = ไม่เสียการ์ด');
+});
+
+test('ถูกปัดสำเร็จ: สกิลที่ไม่มีฉากต่อ = จบตาทันที · ตีปกติของตัวที่เดินต่อได้ (canto) = ไม่ได้เดินต่อ', () => {
+  const { C, B } = setup([['C', 'celine', 3, 7], ['B', 'dummy', 4, 7]]);
+  C.celine && (C.celine.weapon = 'levinPlant');
+  C.cards = [c(3)]; B.cards = [c(9, 'blue')];
+  engine.setActor('C');
+  engine.attackTarget('C', 'B', 0);
+  Parry.answer('B', 'B', 0);
+  engine.clearPhaseTimer();
+  require('../server/phases/action').finishActor();
+  assert.notEqual(match.actorId, 'C', 'ถูกปัด = ไม่เข้าเดินต่อ (canto) จบตาเลย');
 });

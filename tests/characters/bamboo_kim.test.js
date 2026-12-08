@@ -100,6 +100,7 @@ test("ชักดาบ ชนะ: พุ่งติดเป้า · ดา�
   assert.equal(t.hp, 48);
   assert.equal(t.statuses.hbleed, 3);
   assert.equal(p.kim.poise, 11);
+  require('../../server/deck').flushTurnCard(p); // การ์ดประจำตาลงกองทิ้งตอนจบตา (ผู้ใช้ 2026-12-08)
   assert.equal(p.cards.length, cards - 1);
   assert.equal(p.skillPoints, 6);
 });

@@ -341,3 +341,7 @@
 /* การ์ดขาว (ใช้ชุดสีแล้ว — ผู้ใช้ 2026-12-08): ยังอยู่ในมือ นับแต้ม/ตี/ปัดได้ · ขาวล้วนขอบหมึก */
 :root[data-hud="p5"] .hd-card[data-white="true"] .hd-p5face { background: #ffffff; border-color: #10213f; }
 :root[data-hud="p5"] .hd-card[data-white="true"] .hd-p5face b { color: #10213f; }
+
+/* การ์ดประจำตา (ผู้ใช้ 2026-12-08): ใบที่จ่ายโจมตีในตานี้ — ตีกี่ครั้งก็ใบนี้ ทิ้งตอนจบตา */
+:root[data-hud="p5"] .hd-card[data-turn="true"] .hd-p5face { outline: 3px solid #ffc531; outline-offset: 2px; }
+:root[data-hud="p5"] .hd-card[data-turn="true"]::after { content: "ประจำตา"; position: absolute; left: 50%; top: -14px; transform: translateX(-50%) skewX(-10deg); padding: 1px 6px; background: #ffc531; color: #10213f; font: 700 11px/1.3 Kanit, sans-serif; white-space: nowrap; box-shadow: 2px 2px 0 #10213f; pointer-events: none; }

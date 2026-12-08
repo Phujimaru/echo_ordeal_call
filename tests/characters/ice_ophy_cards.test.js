@@ -64,6 +64,7 @@ test('Ice Spike: ไถลชนตอนเดิน = ทิ้งการ์
   B.hp = 10; B.armor = 0;
   engine.setActor('I');
   engine.moveTo('I', 4, 5, { cardIndex: 1 });
+  require('../../server/deck').flushTurnCard(I); // การ์ดประจำตาลงกองทิ้งตอนจบตา (ผู้ใช้ 2026-12-08)
   assert.deepEqual(I.cards.map((c) => c.value), [2], 'ทิ้งใบที่เลือก (3 ฟ้า)');
   assert.ok(B.hp < 10);
   assert.equal(engine.gameState, 'ATTACKING');
@@ -116,6 +117,7 @@ test('Ophy: ยิงยาทุกครั้งทิ้งการ์ด�
   engine.setActor('O');
   assert.equal(act('O', 'ophy:throw', { x: 6, y: 7 }, 0), true);
   runBeats(O);
+  require('../../server/deck').flushTurnCard(O); // การ์ดประจำตาลงกองทิ้งตอนจบตา (ผู้ใช้ 2026-12-08)
   assert.deepEqual(O.cards.map((c) => c.value), [3]);
 });
 
@@ -134,10 +136,10 @@ test('Ophy: calculated ทิ้งการ์ดเฉพาะนัดแร
   O.skillPoints = 4;
   engine.useSkill('O', 'ultimate', []);
   assert.equal(act('O', 'ophy:throw', { x: 6, y: 7 }), true); runBeats(O);
-  assert.equal(O.cards.length, 1);
+  assert.equal(O.cards.filter((x) => !x.turnCard).length, 1, 'นัดแรก = ใบประจำตา (ค้างในมือถึงจบตา)');
   assert.equal(act('O', 'ophy:throw', { x: 6, y: 7 }), true); runBeats(O);
   assert.equal(act('O', 'ophy:throw', { x: 6, y: 7 }), true); runBeats(O);
-  assert.equal(O.cards.length, 1, 'นัดที่ 2–3 ไม่ทิ้งการ์ด');
+  assert.equal(O.cards.filter((x) => !x.turnCard).length, 1, 'นัดที่ 2–3 ไม่จ่ายการ์ดเพิ่ม');
   assert.equal(O.skillPoints, 0);
   // มือว่างแล้วยังยิงต่อได้ด้วยพลังงาน
   const { O: O2 } = setup([['O', 'ophy', 4, 7], ['A', 'dummy', 12, 7]]);
@@ -146,7 +148,7 @@ test('Ophy: calculated ทิ้งการ์ดเฉพาะนัดแร
   engine.useSkill('O', 'ultimate', []);
   O2.cards = [{ value: 5, color: 'green' }];
   assert.equal(act('O', 'ophy:throw', { x: 6, y: 7 }), true); runBeats(O2);
-  assert.equal(O2.cards.length, 0);
+  assert.ok(O2.cards[0] && O2.cards[0].turnCard, 'ใบเดียวเป็นใบประจำตา');
   assert.equal(act('O', 'ophy:throw', { x: 6, y: 7 }), true); runBeats(O2);
 });
 

@@ -759,6 +759,7 @@ test("The Buster: ดาเมจ 2 + ลุกไหม้ 1 ในรัศม
   const cards = p.cards.length, b0 = b.hp;
   assert.equal(ck.charAction(engine, p, "chaika:fire", { tile: { x: 9, y: 6 } }), true);
   runFlow();
+  require('../../server/deck').flushTurnCard(p); // การ์ดประจำตาลงกองทิ้งตอนจบตา (ผู้ใช้ 2026-12-08)
   assert.equal(p.cards.length, cards - 1, "ทิ้งการ์ด");
   assert.ok(b0 - b.hp >= 2);
   assert.ok(b.statuses.hburn >= 1);

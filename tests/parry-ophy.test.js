@@ -87,7 +87,7 @@ test('calculated: นัดต่อไป (ไม่ทิ้งการ์ด
   Parry.answer('A', 'A', null); // ไม่ปัด
   runBeats(O);
   assert.ok(A.statuses.elWater > 0, 'นัดแรกโดน');
-  assert.deepEqual(O.cards, [c(4, 'blue')], 'นัดแรกทิ้งการ์ด 3');
+  assert.ok(O.cards.find((x) => x.value === 3 && x.turnCard), 'นัดแรก = การ์ด 3 เป็นใบประจำตา');
   A.statuses = {}; A.statusAmt = {};
   throwCard('O', { x: 7, y: 7 }, 0); // นัดสอง ไม่ทิ้งการ์ด — เทียบแต้ม 3
   assert.ok(match.parryAsk, 'นัดสองถามปัดด้วย');
@@ -96,6 +96,8 @@ test('calculated: นัดต่อไป (ไม่ทิ้งการ์ด
   runBeats(O);
   assert.ok(!(A.statuses.elWater > 0), 'นัดสองปัดได้');
   assert.deepEqual(A.cards, [c(2)]);
-  assert.deepEqual(O.cards, [c(4, 'blue')], 'นัดสองไม่ทิ้งการ์ดอยู่แล้ว');
-  assert.equal(O.skillPoints, 2, 'จ่ายพลังงาน 2');
+  require('../server/deck').flushTurnCard(O); // จบตา = ใบประจำตาลงกองทิ้ง
+  assert.deepEqual(O.cards, [c(4, 'blue')], 'นัดสองไม่จ่ายการ์ดเพิ่ม · จบตาเสียแค่ใบประจำตา');
+  assert.notEqual(match.actorId, 'O', 'นัดสองถูกปัดสำเร็จ = จบตา (ผู้ใช้ 2026-12-08)');
+  assert.ok(O.skillPoints < 4, 'จ่ายพลังงานนัดสองแล้ว');
 });

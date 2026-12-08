@@ -103,7 +103,8 @@ const POSITION_COLORS = { 1: "#9B4F96", 2: "#9B2D3A", 3: "#3B82C4", 4: "#E5B33B"
 //  ทีม (โหมด duo): A = เรา + ต้นกล้า · B = ฟ้าใส + มิวมิว · C = บอส
 const ROSTER = [
   { id: "p0", name: "เรา", char: "muimi", position: 1, pos: { x: 5, y: 7 }, hp: 5, armor: 2, sp: 5, gold: 9, team: "A",
-    cards: [{ value: 2, color: "red" }, { value: 1, color: "blue" }, { value: 3, color: "red" }, { value: 4, color: "blue" }, { value: 6, color: "red" }, { value: 3, color: "blue" }], score: 19, statuses: { atkUp: 2 }, statusAmt: { atkUp: 1 } },
+    // ?turncard=1 = ใบ 6 แดงเป็นการ์ดประจำตา · ใบ 1/2 เป็นการ์ดขาว (ใช้ชุดสีแล้ว)
+    cards: [{ value: 2, color: "red" }, { value: 1, color: "blue" }, { value: 3, color: "red" }, { value: 4, color: "blue" }, { value: 6, color: "red" }, { value: 3, color: "blue" }].map((c, i) => (typeof location !== "undefined" && new URLSearchParams(location.search).get("turncard") === "1" ? (i === 4 ? { ...c, turnCard: true } : i < 2 ? { ...c, color: null, white: true } : c) : c)), score: 19, statuses: { atkUp: 2 }, statusAmt: { atkUp: 1 } },
   { id: "p1", name: "ฟ้าใส", char: "ice_spike", position: 2, pos: { x: 9, y: 7 }, hp: 6, armor: 1, sp: 3, gold: 6, team: "B",
     cards: [{ value: 10, color: "green" }, { value: 9, color: "yellow" }], score: 19, statuses: { burn: 1, elWater: 2 }, statusAmt: {} }, // คราบน้ำ (ระบบธาตุ — ดูเอฟเฟกต์บนหมาก)
   { id: "p2", name: "ต้นกล้า", char: "muimi", position: 3, pos: { x: 3, y: 4 }, hp: 7, armor: 3, sp: 2, gold: 4, team: "A",

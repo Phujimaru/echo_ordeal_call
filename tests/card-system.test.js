@@ -125,6 +125,7 @@ test('โจมตีปกติ: ทิ้งการ์ดใบที่เ
   engine.setActor('A');
   assert.equal(engine.attackTarget('A', 'B', 1), true);
   engine.clearPhaseTimer();
+  require('../server/deck').flushTurnCard(A); // การ์ดประจำตาลงกองทิ้งตอนจบตา (ผู้ใช้ 2026-12-08)
   assert.deepEqual(A.cards, [c(3)], 'ทิ้งใบที่เลือก (8)');
   A.cards = [];
   engine.setActor('A');

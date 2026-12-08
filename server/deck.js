@@ -9,7 +9,7 @@ Object.assign(module.exports, {
   canonicalDeckCards, cardKey, buildCentralDeck, resetMatchDeck, drawFromCentralDeck, drawCardFor, drawInitialCard,
   drawToScore, calculateScore, checkBlueTrigger, onCardDrawn, applyLockColorTriggers,
   fortuneTargetList, scoreCap, scoreOf, bustedOf, speedOf,
-  holderOf, holdsCards, canTake, takeCard, resolveHand, discardCard, discardForAttack, needsCardToStrike,
+  holderOf, holdsCards, canTake, takeCard, resolveHand, discardCard, discardForAttack, needsCardToStrike, turnCardOf, flushTurnCard,
   useColorSet, setOptions, endOfOwnTurn, roundStartFor, onEndTurn, dealStartHand, ensureHand, clearHand,
   cardSetsOf, syncCardAtk, dropHand, isStrikeSkill, skillNeedsCard, toDiscard,
 });
@@ -331,10 +331,48 @@ function needsCardToStrike(u) {
   const h = holderOf(u);
   return !!(h && holdsCards(h));
 }
-// โจมตีปกติ / สกิลที่ทำความเสียหาย สำเร็จ: ทิ้งการ์ดใบที่เลือก (ไม่ระบุ/ผิด = ใบแต้มน้อยสุด)
+// ---------- การ์ดประจำตา (ผู้ใช้ 2026-12-08) ----------
+//  ตาเดินของฝ่ายนี้จะโจมตีกี่ครั้งก็ตาม (ตีปกติ · สกิลทำดาเมจ · ตีรัว · ไถลชน · ยิงยา · กระสุน) ใช้การ์ดใบเดียว
+//  ใบแรกที่จ่ายในตา = การ์ดประจำตา (match.turnCards · c.turnCard) ค้างในมือ แต้มไม่เปลี่ยน · ศัตรูปัดเทียบกับใบนี้ทุกครั้ง
+//  จบตา (action.finishActor) = ทิ้ง (flushTurnCard) · โดนปัดตั้งแต่ครั้งแรก (keepCard) = ไม่เคยจ่าย ไม่เสีย
+function turnHolderOf(u) {
+  const a = match.actorId ? match.players[match.actorId] : null;
+  const h = holderOf(u);
+  return a && h && holderOf(a) === h ? h : null;
+}
+//  เก็บแยกต่อผู้ถือมือ (match.turnCards[holderId]) — ตาพิเศษที่แทรกกลางตาคนอื่น (หยุดเวลา ฯลฯ) ไม่ทับใบของเจ้าของตาเดิม
+function turnCardOf(u) {
+  const h = holderOf(u), c = h && match.turnCards ? match.turnCards[h.id] : null;
+  return c && (h.cards || []).includes(c) ? c : null;
+}
+function flushTurnCard(actor) {
+  const h = holderOf(actor);
+  if (!h || !match.turnCards || !match.turnCards[h.id]) return null;
+  const card = match.turnCards[h.id];
+  delete match.turnCards[h.id];
+  delete card.turnCard;
+  const i = (h.cards || []).indexOf(card);
+  if (i < 0) return null;
+  const c = spendCard(h, h, i);
+  if (c && !c.kept) match.lastLog.push(`🗡️ ${h.name} จบตา — การ์ดประจำตา ${c.value} ${COLOR_NAME[c.color] || ""} ลงกองทิ้ง`);
+  return c;
+}
+// โจมตีปกติ / สกิลที่ทำความเสียหาย สำเร็จ: จ่ายการ์ดใบที่เลือก (ไม่ระบุ/ผิด = ใบแต้มน้อยสุด)
+//  ในตาเดินของฝ่ายตัวเอง = ตั้งเป็นการ์ดประจำตา (ครั้งต่อๆ ไปในตาเดียวกันไม่จ่ายเพิ่ม) · นอกตาตัวเอง = ทิ้งทันทีแบบเดิม
 function discardForAttack(u, index, why) {
   if (!needsCardToStrike(u)) return null;
   const h = holderOf(u);
+  if (turnHolderOf(u)) {
+    if (turnCardOf(u)) return null; // จ่ายไปแล้วในตานี้
+    if (!Array.isArray(h.cards) || !h.cards.length) return null;
+    const i = Number.isInteger(index) && index >= 0 && index < h.cards.length ? index : lowestIndex(h.cards);
+    const c = h.cards[i];
+    if (!c || c.special) return null;
+    c.turnCard = true;
+    (match.turnCards || (match.turnCards = {}))[h.id] = c;
+    match.lastLog.push(`🗡️ ${u.name} ลงการ์ด ${c.value} ${COLOR_NAME[c.color] || ""} — ใช้โจมตีได้ทั้งตา`);
+    return c;
+  }
   const c = spendCard(u, h, index);
   if (c && !c.kept) match.lastLog.push(`🗡️ ${u.name} ทิ้งการ์ด ${c.value} ${COLOR_NAME[c.color] || ""} ${why === "skill" ? "เพื่อใช้สกิล" : "เพื่อโจมตี"}`);
   return c;

@@ -49,6 +49,9 @@ function reset() {
 //  ผู้ตีไม่ถือการ์ด (บอส Master · ยูนิตที่ถูกเรียก) = สุ่มแต้มลับ 1–10 + สีทุกครั้ง เหมือนจั่วการ์ด (ผู้ใช้เลือก 2026-12-07) · มือว่าง = null
 function attackCardOf(attacker, index) {
   if (!cardDeck.needsCardToStrike(attacker)) return randomCard();
+  // การ์ดประจำตา (จ่ายไปแล้วในตานี้) = ทุกการโจมตีในตาเทียบกับใบนี้
+  const tc = cardDeck.turnCardOf(attacker);
+  if (tc) return { value: tc.value || 0, color: tc.color || null };
   const cards = (cardDeck.holderOf(attacker).cards || []).filter(Boolean);
   if (!cards.length) return null;
   let i = Number.isInteger(index) && index >= 0 && index < cards.length ? index : 0;
@@ -160,7 +163,7 @@ function askAction(p, ids, card, reason, cont) {
   }
   if (Object.keys(dodge).length) match.parrySkillDodge = { a: p.id, map: dodge };
   if (!entries.length) return false;
-  open({ kind: "skill", attackerId: p.id, card, value, entries, enemyIds, cont: (res) => {
+  open({ kind: "skill", viaAction: true, attackerId: p.id, card, value, entries, enemyIds, cont: (res) => {
     cont(res);
     if (match.gameState === "ACTION" && !match.phaseTimerId) require("./phases/action").resumeAction();
     else view.broadcastState();
@@ -233,7 +236,10 @@ function resolve() {
   if (ask.kind === "strike" && !keepCard && ask.sc) cardDeck.discardForAttack(attacker, ask.sc.index);
   match.gameState = "ACTION";
   match.timeLeft = match.actionLeft || match.timeLeft;
+  // ถูกปัดสำเร็จ = จบตาของผู้ตี (ผู้ใช้ 2026-12-08) · ตีปกติ: ห้ามเดินต่อ (canto) · สกิล: endsNow ใน skills.js · การกระทำอื่น: จบตาหลังลงผล
+  if (parried.length) match.parryEnds = attacker.id;
   ask.cont({ parried, keepCard });
+  if (parried.length && ask.viaAction && match.gameState === "ACTION" && match.actorId === attacker.id) require("./phases/action").finishActor();
   return true;
 }
 

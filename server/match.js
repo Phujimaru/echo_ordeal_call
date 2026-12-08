@@ -65,6 +65,8 @@ const match = {
   roundNumber: 0,
   centralDeck: [], // กองกลาง 43 ใบ — อยู่ทั้งแมตช์ (ระบบการ์ดใหม่ server/deck.js · สับใหม่ตอนเริ่มแมตช์)
   discardPile: [], // กองทิ้ง (กองกลางหมด = สับกลับ)
+  turnCards: {},    // การ์ดประจำตา { holderId: card } (deck.discardForAttack — ผู้ใช้ 2026-12-08)
+  parryEnds: null,  // id ผู้ตีที่ถูกปัดสำเร็จในตานี้ = จบตา (parry.resolve)
   strikeCard: null, // การ์ดที่รอทิ้งของการตีที่กำลังเริ่ม (action.attackTarget)
   cardFx: null, // เหตุการณ์การ์ดล่าสุด (client)
   cardAsk: null, // หน้าต่างถามรับการ์ดตอนจบตา { id, until } (action.askTakeCard)

@@ -84,6 +84,7 @@ test('Ice Spike ไถลชน: ไม่ปัด = ชนตามปกต�
   assert.ok(match.parryAsk);
   Parry.answer('B', 'B', null);
   assert.ok(B.hp < 10, 'โดนชน');
+  require('../server/deck').flushTurnCard(I); // การ์ดประจำตาลงกองทิ้งตอนจบตา (ผู้ใช้ 2026-12-08)
   assert.deepEqual(I.cards.map((c) => c.value), [2], 'ทิ้งการ์ด 3');
   assert.deepEqual(B.cards.map((c) => c.value), [9]);
 });

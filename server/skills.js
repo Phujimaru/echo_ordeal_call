@@ -197,7 +197,9 @@ function runSkill(id, tier, targets, opts = {}) {
   if (skillEl === "fire" || skillEl === "bolt") Element.seedTileHit(action.areaTiles(p, area, opts.dir, opts.tile), skillEl, p);
   Voice.play(p, tier); // เสียงพากย์ตามช่องสกิล (server/voice.js — ไจโร: skill1/2 · ท่าไม้ตายสุ่ม 2 ไฟล์)
   // ฮุค endsTurnAfter = ผลที่ลงไปตัดสินว่าต้องจบตาเดิน (เวอจิล: คอมโบหลุด / Judgment Cut End) — ต่อจาก endsTurn ที่ถามก่อนหักแต้ม
-  const endsNow = endsTurn || !!(hook && hook.endsTurnAfter && hook.endsTurnAfter(engine, p, tier, opts));
+  // ถูกปัดสำเร็จ (opts.parryDone.parried) = จบตา (ผู้ใช้ 2026-12-08)
+  const parriedEnd = !!(opts.parryDone && Array.isArray(opts.parryDone.parried) && opts.parryDone.parried.length);
+  const endsNow = endsTurn || parriedEnd || !!(hook && hook.endsTurnAfter && hook.endsTurnAfter(engine, p, tier, opts));
   const deferred = match.afterCutscene.splice(0);
   // การมองเห็น (server/visibility.js): ใช้สกิลใส่คนอื่นจากในพุ่มหญ้า = โผล่จนจบเทิร์น
   //  สกิลโจมตีแบบพื้นที่ (area.hostile) โดนคนล่องหน = ปรากฏตัว — หลังผลลง (หลังคลิปจบ)
