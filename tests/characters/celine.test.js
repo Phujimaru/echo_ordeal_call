@@ -469,7 +469,7 @@ test('สื่อเวทย์กระจาย: ถามปัดเฉพ
   match.parryAsk = null; engine.clearPhaseTimer();
 });
 
-test('บัฟ 2026-12-08: ดาบเลวิลตีโดน = พุ่มงอกใต้เป้า · เซลินเดินบนพุ่มไม่เสียก้าวตลอด · ราชินีดอกไม้เดิน +1', () => {
+test('บัฟ 2026-12-08: ดาบเลวิลตีโดน = พุ่มงอกใต้เป้า · เดินบนพุ่มไม่เสียก้าวเฉพาะราชินีดอกไม้ (กลับแบบแรกสุด)', () => {
   const P = setup([['C', 'celine', 2, 7], ['A', 'dummy', 3, 7]]);
   P.C.celine.weapon = 'levinBolt';
   P.A.cards = [];
@@ -478,10 +478,10 @@ test('บัฟ 2026-12-08: ดาบเลวิลตีโดน = พุ่�
   try { assert.ok(strikeNow('C', 'A')); } finally { Math.random = orig; }
   assert.equal(special(3, 7), 'bloom', 'พุ่มงอกใต้เป้า');
   assert.equal(require('../../server/element').floraAura(P.A), 'plant', 'เป้าบนพุ่ม = ติดพืช');
-  assert.equal(celine.flowerWalk(P.C), true);
-  assert.equal(celine.mov(P.C), null);
+  assert.equal(celine.flowerWalk(P.C), false);
   P.C.statuses.celineKing = 3;
-  assert.equal(celine.mov(P.C), 5);
+  assert.equal(celine.flowerWalk(P.C), true);
+  assert.equal(celine.mov, undefined, 'ราชินีไม่ได้เดิน +1 แล้ว');
 });
 
 test('คอมโบพืช→น้ำ→ไฟฟ้า (ผู้ใช้ 2026-12-08): ตีเดียวจุดเมล็ด 1 เม็ด · ดาเมจรวมต่อเป้าต่อการตีไม่เกิน 6 แม้ติดคริ', () => {

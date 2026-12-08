@@ -85,7 +85,7 @@ const STATUS_INFO = {
   dinoVirus:     { icon: "🦠", label: "ไวรัสบรรพกาล", cls: "bg-lime-700 text-white", desc: "ครบ 3 = ถูกควบคุมร่างได้ · ไม่ได้รับเพิ่ม 3 เทิร์นจะลดลง 1" },
   diegoNet:      { icon: "🕸️", label: "ติดตาข่าย", cls: "bg-stone-500 text-white", desc: "โดนไม้ขีดไฟหรือแรงระเบิดน้ำมันจะติดลุกไหม้ 3 แทน 1" },
   // องค์หญิงดอกไม้ เซลิน
-  celineKing:    { icon: "👑", label: "ราชินีดอกไม้", cls: "bg-amber-300 text-gray-900", desc: "เดิน +1 · อัตราคริติคอล +30% (การรักษาติดคริได้) · ต้นเทิร์นแต้มสกิล +1" },
+  celineKing:    { icon: "👑", label: "ราชินีดอกไม้", cls: "bg-amber-300 text-gray-900", desc: "เดินตามพุ่มดอกไม้ไม่เสียก้าว · อัตราคริติคอล +30% (การรักษาติดคริได้) · ต้นเทิร์นแต้มสกิล +1" },
   // โรลันด์ (เทิร์นที่เหลือ · เศษน้ำแข็ง = จำนวนชิ้น)
   rolandFervent: { icon: "🫀", label: "Fervent Beats", cls: "bg-rose-500", desc: "พลังโจมตีพื้นฐานเพิ่ม 3 เป็นอมตะ ครบเวลาตายทันที" },
   rolandUrging:  { icon: "❤️", label: "Urging", cls: "bg-rose-300 text-gray-900", desc: "พลังชีวิตสูงสุดเพิ่ม 1 ระยะเดินเพิ่ม 1" },
@@ -241,7 +241,7 @@ export function statusEntries(p, full) {
       wind: ["🍃", "เวทย์ลม", "ระยะ 5 · คริ 20% · ศัตรูทุกคนในรัศมี 3 รอบเป้าโดนด้วย"],
     }[c.weapon];
     if (W) out.push({ key: "celineWeapon", v: 1, icon: W[0], label: W[1], cls: c.weaponClass !== "sword" ? "bg-emerald-300 text-gray-900" : "bg-pink-300 text-gray-900", desc: W[2] });
-    if (c.king > 0 && !((p.statuses || {}).celineKing > 0)) out.push({ key: "celineKingTurns", v: c.king, turns: true, icon: "👑", label: "ราชินีดอกไม้", cls: "bg-amber-300 text-gray-900", desc: "เดิน +1 · อัตราคริติคอล +30% (การรักษาติดคริได้) · ต้นเทิร์นแต้มสกิล +1" });
+    if (c.king > 0 && !((p.statuses || {}).celineKing > 0)) out.push({ key: "celineKingTurns", v: c.king, turns: true, icon: "👑", label: "ราชินีดอกไม้", cls: "bg-amber-300 text-gray-900", desc: "เดินตามพุ่มดอกไม้ไม่เสียก้าว · อัตราคริติคอล +30% (การรักษาติดคริได้) · ต้นเทิร์นแต้มสกิล +1" });
     else if (c.ultCd > 0) out.push({ key: "celineUltCd", v: c.ultCd, turns: true, icon: "⏳", label: "สวนดอกไม้ของฉัน", cls: "bg-white/20", desc: "รอให้ครบเทิร์นจึงใช้ท่าไม้ตายได้อีก" });
     if (c.tenderLeft != null) out.push({ key: "celineTender", v: 1, icon: "🌸", label: `${c.tenderLeft}/3`, cls: c.tenderLeft > 0 ? "bg-pink-200 text-gray-900" : "bg-white/20", desc: "ใช้ความอ่อนโยนได้อีกกี่ครั้งในเทิร์นนี้ รวมทุกคฑาไม่เกิน 3 ครั้ง ไม่นับโควตาสกิล" });
     if (c.healCd > 0) out.push({ key: "celineHealCd", v: c.healCd, turns: true, icon: "💚", label: "⏳", cls: "bg-white/20", desc: "ใช้ครบ 5 ครั้งแล้ว · อีกกี่เทิร์นจะคืน 1 ครั้ง" });
