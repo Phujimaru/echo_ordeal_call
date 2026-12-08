@@ -71,11 +71,13 @@ function cast(p, tiles) {
   return s;
 }
 // ดาเมจพายุใส่ศัตรูของฝ่ายผู้ร่ายที่อยู่ข้างในม่าน s → [{ id, dmg, kill }]
-function strikeInside(s) {
+//  avoid(t) → true = เป้านี้ไม่โดน (ตอนร่าย: หลบ/ปัดป้องท่าไม้ตายได้ — เทสต์รวม 2026-12-09 เจอปัดแล้วยังโดน)
+function strikeInside(s, avoid) {
   const out = [];
   const caster = match.players[s.owner] || match.players[s.side];
   for (const t of Object.values(match.players)) {
     if (!t.alive || !t.pos || friendly(s, t) || !inside(s, t.pos)) continue;
+    if (avoid && avoid(t)) continue;
     const vit = (t.hp || 0) + (t.armor || 0);
     const deal = () => combat.dealMixed(t, STORM_DMG, true);
     if (caster) combat.withEffectSource(caster, deal); else deal();

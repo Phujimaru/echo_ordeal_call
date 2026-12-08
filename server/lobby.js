@@ -365,6 +365,7 @@ function startMatch() {
   match.cutsceneQueue = [];
   match.skillBeats = [];
   match.turnCards = {}; match.parryEnds = null;
+  match.parryAsk = null; match.parryShield = null; match.parryDodge = null; match.parrySkillDodge = null; match.strikeCard = null; // หน้าต่างปัดค้างจากแมตช์ก่อน = แมตช์ใหม่ตี/ใช้สกิลไม่ได้เลย (เทสต์รวม 2026-12-09)
   match.dash = null;
   match.clockUp = null; match.extraTurns = []; match.timeFreeze = null; match.tsSnap = null; match.flowWanted = false; match.flowHandoff = null; // หยุดเวลา (server/timeStop.js)
   // การเดินทาง: ฉากแผนที่ "การเดินทางเริ่มต้นขึ้น" ต่อท้ายฉากเปิดตัวผู้เล่น — พักรวมทั้งสองฉาก

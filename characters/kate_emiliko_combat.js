@@ -350,7 +350,7 @@ function storm(engine, p, opts) {
   engine.boardFx("shadowFx", { kind: "storm", by: p.id, x0: s.x0, y0: s.y0, x1: s.x1, y1: s.y1, center: { ...opts.tile } });
   engine.log(`🌹 ${p.name} ระบำเขม่า — ม่านแดงปิดลง 3 เทิร์น`);
   engine.skillBeat(STORM_BEAT, () => {
-    const hits = engine.soot.strikeInside(s);
+    const hits = engine.soot.strikeInside(s, (t) => engine.skillDodge(p, t, "ระบำเขม่า")); // หลบ/ปัดได้ตอนร่าย (ต้นเทิร์นถัดไปโดนตามเดิม)
     if (hits.length) engine.boardFx("shadowFx", { kind: "stormTick", hits });
   });
   return "";
