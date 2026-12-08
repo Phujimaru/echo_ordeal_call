@@ -281,6 +281,20 @@ function swapUnits(engine, p, a, b, mode) {
   engine.log(`🦋 ${p.name} คฑาแห่งการเคลื่อนย้าย — ${a.name} ⇄ ${b.name}`);
 }
 
+// พุ่มรอยเท้าที่ถูกถอด (ย้อน/เปลี่ยนเส้นทาง): รวบช่องที่หายจริงหลังจบคำสั่งนี้ (microtask — การเดินเส้นใหม่ปลูกกลับไปแล้วไม่นับ)
+function queueFade(engine, p, r) {
+  const s = st(p);
+  const q = s.fadeQ || (s.fadeQ = []);
+  q.push(r);
+  if (q.length > 1) return;
+  Promise.resolve().then(() => {
+    const list = s.fadeQ || [];
+    s.fadeQ = [];
+    const gone = list.filter((x) => !Flora.at(x.x, x.y));
+    if (s.trailShown) for (const x of gone) s.trailShown.delete(x.k); // เดินกลับมาช่องนี้ = งอกใหม่ให้เห็น
+    if (gone.length) fx(engine, p, "trailFade", { tiles: gone.map((x) => ({ x: x.x, y: x.y })) });
+  });
+}
 // ---------- คฑาแห่งการรังสรรค์ / สวนดอกไม้ ----------
 function bloomAt(engine, p, tile) {
   const recs = Flora.lay(engine.boardMap(), [tile], p.id, BLOOM_TURNS, { made: true });
@@ -326,9 +340,12 @@ module.exports = {
       fx(engine, p, "trail", { tiles: fresh.map((r) => ({ x: r.x, y: r.y })) });
       engine.sfx("celine_trail");
     }
-    // stay = เดินเส้นใหม่ในตาเดียวกัน (เลี้ยว/คลิกช่องใหม่) พุ่มเดิมไม่หาย — หายเฉพาะตอนย้อนการเดินทั้งตา (ผู้ใช้ 2026-12-08)
-    return recs.map((r) => ({ k: r.k, stay: true, undo: () => Flora.undo([r]) }));
+    // พุ่มอยู่ตามเส้นทางสุดท้ายเท่านั้น (ผู้ใช้ 2026-12-08 "กลับแบบแรก" — แบบค้างทุกช่องเดินวนปูทั้งแผนที่ได้)
+    //  เปลี่ยนเส้นทาง/ย้อน = พุ่มของเส้นเก่าค่อยๆ เหี่ยวหาย (fx trailFade) ไม่หายวับ
+    return recs.map((r) => ({ k: r.k, undo: () => { Flora.undo([r]); queueFade(engine, p, r); } }));
   },
+  // เดินคีย์บอร์ดทีละก้าว: ก้าวที่ทำให้เส้นทางถูกคิดใหม่เป็นทางลัด (เลี้ยวจนเกินระยะ) = ก้าวไม่ได้ — พุ่มไม่กระโดดหายยกแถบ
+  strictStep(p) { return isCeline(p); },
   // ดาบเล็ก: ตี/รอแล้วเดินต่อได้อีกรอบเต็มระยะ (ทำได้แค่เดิน/รอ — ไม่มี cantoSkill)
   cantoMov(engine, p) {
     if (!isCeline(p) || !weaponOf(p).canto) return 0;

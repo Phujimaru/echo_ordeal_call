@@ -121,16 +121,26 @@ test('เร่งปฏิกิริยา 🌿⚡ → ตอนเกิด 
   assert.equal(P.B.hp, 4);
 });
 
-test('เผาไหม้ 🌿🔥: เป้า + ศัตรูรอบตัว ลุกไหม้ 2 · บนพุ่มดอกไม้ = ไฟลามพุ่มที่ต่อกัน ศัตรูบนนั้นลุกไหม้ 1 พุ่มหาย', () => {
-  const P = setup([['A', 0, 8], ['B', 4, 7], ['C', 5, 8], ['D', 8, 7]]);
+test('เผาไหม้ 🌿🔥: เป้า + ศัตรูรอบตัว ลุกไหม้ 2 · พุ่มใต้เป้าติดไฟ → ลามเทิร์นละ 1 ช่อง · ช่องไหม้ลดเวลา 2/เทิร์น (ผู้ใช้ 2026-12-08)', () => {
+  const P = setup([['A', 0, 8], ['B', 4, 7], ['C', 5, 8], ['D', 6, 7]]);
   Flora.lay(engine.boardMap(), [4, 5, 6, 7, 8].map((x) => ({ x, y: 7 })), 'A', 5, { made: true });
   El.apply(P.B, 'plant', P.A);
   const r = El.apply(P.B, 'fire', P.A);
   assert.equal(r.key, 'burning');
   assert.equal(P.B.statuses.hburn, 2);
   assert.equal(P.C.statuses.hburn, 2, 'รอบตัว');
-  assert.equal(P.D.statuses.hburn, 1, 'ไฟลามตามพุ่มถึง');
-  for (let x = 4; x <= 8; x++) assert.equal(Flora.at(x, 7), null, `พุ่ม ${x} ไหม้`);
+  assert.ok(Flora.at(4, 7).fire, 'พุ่มใต้เป้าติดไฟ');
+  assert.ok(!Flora.at(5, 7).fire, 'ยังไม่ลามทันที');
+  assert.ok(!P.D.statuses.hburn);
+  engine.ice.onEndTurn(); // จบเทิร์น 1: (4,7) เวลา 5→3 · ลามไป (5,7)
+  assert.equal(Flora.at(4, 7).left, 3);
+  assert.ok(Flora.at(5, 7).fire && !Flora.at(6, 7).fire, 'ลามทีละช่อง');
+  assert.equal(Flora.at(8, 7).left, 4, 'ช่องไม่ไหม้ลด 1');
+  engine.ice.onEndTurn(); // จบเทิร์น 2: ลามไป (6,7) ที่ D ยืน
+  assert.ok(Flora.at(6, 7).fire);
+  assert.equal(P.D.statuses.hburn, 1, 'ไฟลามถึงตัว = ลุกไหม้ 1');
+  engine.ice.onEndTurn(); // จบเทิร์น 3: (4,7) เวลา 1→-1 = หมด
+  assert.equal(Flora.at(4, 7), null, 'ช่องไหม้หมดเร็ว');
   assert.ok(!P.A.statuses.hburn, 'ต้นตอไม่โดน');
 });
 

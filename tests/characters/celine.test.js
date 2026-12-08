@@ -215,7 +215,7 @@ test('ทุ่งดอกไม้ = ธาตุพืช: ศัตรูบ
   assert.equal(view('C', 'A').statuses.elPlant, 1, 'client เห็นคราบพืช');
   const r = El.apply(P.A, 'fire', P.C);
   assert.equal(r.key, 'burning');
-  assert.equal(Flora.at(5, 7), null, 'เผาไหม้พุ่มที่ยืน');
+  assert.ok(Flora.at(5, 7).fire, 'เผาไหม้ = พุ่มที่ยืนติดไฟ (ลามทีละช่อง)');
 });
 
 test('ท่าไม้ตาย: ศัตรูบนพุ่มดอกไม้มีเมล็ดพืชงอกข้างตัวคนละ 1 · ศัตรูนอกพุ่มไม่มี', () => {
@@ -402,21 +402,25 @@ test('เพลงราชินีดอกไม้: ตาของเซล
   assert.equal(engine.buildStateFor('A').skillMusic, null);
 });
 
-test('สวนดอกไม้: เลี้ยว/เปลี่ยนเส้นทางในตาเดียวกัน พุ่มทุกช่องที่เคยเหยียบยังอยู่ · ย้อนการเดินทั้งตา = หายหมด (ผู้ใช้ 2026-12-08)', () => {
+test('สวนดอกไม้: พุ่มตามเส้นทางสุดท้ายเท่านั้น · เปลี่ยนเส้นทาง = พุ่มเส้นเก่าหาย (เหี่ยว) · คีย์บอร์ดเลี้ยวเกินระยะ = ก้าวไม่ได้ (ผู้ใช้ 2026-12-08)', async () => {
   setup([['C', 'celine', 2, 7], ['B', 'dummy', 12, 3]]);
   engine.setActor('C');
   celine.onActorStart(engine, engine.players.C);
-  // ขวา 2 ลง 1 ซ้าย 1 แล้วซ้ายอีกก้าว (เกินระยะ 4 → เส้นทางถูกคิดใหม่เป็นทางลัด)
-  for (const [x, y] of [[3, 7], [4, 7], [4, 8], [3, 8], [2, 8]]) assert.ok(engine.moveTo('C', x, y, { step: true }));
-  assert.deepEqual(engine.players.C.pos, { x: 2, y: 8 });
-  for (const [x, y] of [[2, 7], [3, 7], [4, 7], [4, 8], [3, 8], [2, 8]]) assert.equal(special(x, y), 'bloom', `${x},${y}`);
-  // คลิกช่องใหม่ = เดินเส้นใหม่ พุ่มเดิมยังอยู่
+  for (const [x, y] of [[3, 7], [4, 7], [4, 8], [3, 8]]) assert.ok(engine.moveTo('C', x, y, { step: true }));
+  // ก้าวที่ 5 ไป (2,8) = เกินระยะ 4 → เดิมกลายเป็นทางลัด 2,7→2,8 · ตอนนี้ก้าวไม่ได้
+  assert.equal(engine.moveTo('C', 2, 8, { step: true }), false);
+  assert.deepEqual(engine.players.C.pos, { x: 3, y: 8 });
+  for (const [x, y] of [[2, 7], [3, 7], [4, 7], [4, 8], [3, 8]]) assert.equal(special(x, y), 'bloom', `${x},${y}`);
+  // ถอยตามเส้นเดิมได้ = พุ่มช่องที่ถอยออกหาย
+  assert.ok(engine.moveTo('C', 4, 8, { step: true }));
+  assert.equal(special(3, 8), null);
+  // คลิกช่องใหม่ = เส้นทางใหม่ · พุ่มเส้นเก่าหาย + เอฟเฟกต์เหี่ยว
+  calls.fx = [];
   assert.ok(engine.moveTo('C', 2, 9));
-  assert.equal(special(4, 8), 'bloom');
+  await Promise.resolve();
+  assert.equal(special(4, 8), null);
   assert.equal(special(2, 9), 'bloom');
-  // ย้อนการเดิน = พุ่มของตานี้หายหมด
-  assert.ok(engine.undoMove('C'));
-  for (const [x, y] of [[2, 7], [3, 7], [4, 7], [4, 8], [3, 8], [2, 8], [2, 9]]) assert.equal(special(x, y), null, `${x},${y}`);
+  assert.ok(fxOf('trailFade').length >= 1, 'พุ่มที่หาย = เหี่ยวหาย');
 });
 
 test('เร่งปฏิกิริยา: ตีปกติติดคริ = โบนัส +2 คูณคริด้วย (ผู้ใช้ 2026-12-08) · ไม่ติดคริ = +2', () => {

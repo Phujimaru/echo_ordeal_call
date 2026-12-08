@@ -49,9 +49,10 @@ const SPROUT_MS = 420;
 export const CELINE_SWAP = { rise: 260, fly: 620, land: 300 };
 const SWAP_MS = CELINE_SWAP.rise + CELINE_SWAP.fly + CELINE_SWAP.land;
 export const CELINE_ULT = { crown: 1250, total: 2700 };
+const FADE_MS = 560; // พุ่มรอยเท้าที่ถูกถอด (เปลี่ยนเส้นทาง/ย้อน) ค่อยๆ ยุบหาย
 export const CELINE_FX_DUR = {
   ...CELINE_MS, celineCrit: 950,
-  celineHeal: 2000, celineWall: 1300, celineWallBreak: 1150, celineSwap: SWAP_MS + 60, celineBloom: 1500, celineTrail: 1500,
+  celineHeal: 2000, celineWall: 1300, celineWallBreak: 1150, celineSwap: SWAP_MS + 60, celineBloom: 1500, celineTrail: 1500, celineFade: FADE_MS,
   celineWeapon: 1300, celineUlt: CELINE_ULT.total, celineTea: 1500, celineBurn: 950, celineShock: 850, celineGust: 850, celineCollide: 750,
 };
 export const isCelineFx = (kind) => typeof kind === "string" && (kind in CELINE_FX_DUR);
@@ -1758,6 +1759,23 @@ function floraGround(g, f, gk, lowQ) {
     g.restore();
   }
 }
+// พุ่มที่ติดไฟ (เผาไหม้ 🌿🔥 — ลามเทิร์นละช่อง): เปลวไฟ 3 ลิ้น + ประกายลอย
+function floraFire(g, f, now, lowQ) {
+  const seed = f.x * 131 + f.y * 17, N = lowQ ? 2 : 3;
+  for (let i = 0; i < N; i++) {
+    const an = hash01(seed + i * 2.3) * TAU, r = 0.12 + 0.16 * hash01(seed + i), p = P(f.x + 0.5 + Math.cos(an) * r, f.y + 0.5 + Math.sin(an) * r * 0.8, 0.08);
+    const fl = REDUCED ? 1 : 0.8 + 0.25 * Math.sin(now / 110 + seed + i * 2);
+    lvFlame(g, p[0], p[1], p[2] * 0.42 * fl, REDUCED ? 0 : Math.sin(now / 160 + i) * 0.22, 0.92);
+  }
+  if (!lowQ && !REDUCED) {
+    g.save(); g.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 3; i++) {
+      const q = ((now / 900 + hash01(seed + i * 5)) % 1), p = P(f.x + 0.3 + 0.4 * hash01(seed + i * 7), f.y + 0.5, 0.2 + q * 0.7);
+      sparkle(g, p[0], p[1], p[2] * 0.035, 1 - q, i % 2 ? EMBER : ORANGE);
+    }
+    g.restore();
+  }
+}
 // พุ่ม (ครึ่งหลัง front = false / ครึ่งหน้า front = true)
 function floraBush(g, f, gk, now, lowQ, front) {
   if (gk <= 0.01) return;
@@ -1774,7 +1792,7 @@ function floraBush(g, f, gk, now, lowQ, front) {
     blobs.push({ px, py, z: front ? Math.min(z, 0.14 * hK) : z, r: (0.11 + 0.07 * hash01(seed + i * 5.1)) * gk, d: depthOf(px, py) - z * 0.01, i });
   }
   blobs.sort((a, b) => a.d - b.d);
-  const shade = wilt ? ["98,104,52", "128,128,64", "156,150,80"] : ["62,112,42", LEAF_D, LEAF];
+  const shade = f.fire ? ["70,52,30", "110,74,36", "150,96,40"] : wilt ? ["98,104,52", "128,128,64", "156,150,80"] : ["62,112,42", LEAF_D, LEAF]; // ติดไฟ = ไหม้เกรียม
   for (const b of blobs) {
     const p = P(b.px + sway * b.z * 4, b.py, b.z), r = b.r * p[2];
     g.beginPath(); g.arc(p[0], p[1], r, 0, TAU); g.fillStyle = rgba(shade[b.z > 0.16 * hK ? 2 : b.z > 0.08 * hK ? 1 : 0], 1); g.fill();
@@ -1804,6 +1822,18 @@ function floraBush(g, f, gk, now, lowQ, front) {
   }
 }
 const floraOf = (cel) => (cel && Array.isArray(cel.flora) ? cel.flora.filter((f) => f && Number.isFinite(f.x) && Number.isFinite(f.y)) : []);
+// พุ่มผี: ช่องที่เพิ่งถูกถอด (fx celineFade) วาดต่ออีกครู่แล้วยุบลง — ช่องที่ยังมีพุ่มจริงอยู่ไม่ซ้อน
+function fadingFlora(cel, fx, now) {
+  if (!Array.isArray(fx)) return [];
+  const real = new Set(floraOf(cel).map((f) => `${f.x},${f.y}`)), out = [];
+  for (const e of fx) {
+    if (!e || e.kind !== "celineFade") continue;
+    const q = (now - e.t0) / FADE_MS;
+    if (q < 0 || q >= 1) continue;
+    for (const t of e.tiles || []) if (t && !real.has(`${t.x},${t.y}`)) out.push({ f: { x: t.x, y: t.y, left: 3, made: false }, gk: 1 - easeIn2(q) });
+  }
+  return out;
+}
 const kingsOf = (cel) => (cel && Array.isArray(cel.kings) ? cel.kings : []);
 
 // ชั้นพื้น: พรมกลีบใต้พุ่ม + วงเถาวัลย์ทองใต้ราชาดอกไม้
@@ -1814,6 +1844,7 @@ export function drawCelineGround(g, cel, fx, now, lowQ, units) {
     for (const f of flora) floraGround(g, f, celineSprout(fx, f.x, f.y, now), lowQ);
     g.restore();
   }
+  for (const { f, gk } of fadingFlora(cel, fx, now)) floraGround(g, f, gk, lowQ);
   const kings = kingsOf(cel);
   if (kings.length) {
     for (const c of kings) {
@@ -1830,6 +1861,12 @@ export function celineItems(items, g, cel, fx, now, lowQ) {
     const d = depthOf(f.x + 0.5, f.y + 0.5);
     items.push({ d: d - 0.01, f: () => floraBush(g, f, celineSprout(fx, f.x, f.y, now), now, lowQ, false) });
     items.push({ d: d + 0.012, f: () => floraBush(g, f, celineSprout(fx, f.x, f.y, now), now, lowQ, true) });
+    if (f.fire) items.push({ d: d + 0.02, f: () => floraFire(g, f, now, lowQ) });
+  }
+  for (const { f, gk } of fadingFlora(cel, fx, now)) {
+    const d = depthOf(f.x + 0.5, f.y + 0.5);
+    items.push({ d: d - 0.01, f: () => floraBush(g, f, gk, now, lowQ, false) });
+    items.push({ d: d + 0.012, f: () => floraBush(g, f, gk, now, lowQ, true) });
   }
   const group = (list, o) => {
     const set = new Set(list.map((p) => `${p.x},${p.y}`)), has = (x, y) => set.has(`${x},${y}`) || !!(o.terrain && o.terrain[`${x},${y}`] === "icewall");
@@ -1996,6 +2033,12 @@ export function celineEventFx(ev, ctx = {}) {
       if (!tiles.length) break;
       out.fx.push({ kind: "celineBloom", x: tiles[0].x, y: tiles[0].y, tiles, made: ev.made !== false });
       out.look.push([tiles[0], 0]);
+      break;
+    }
+    case "trailFade": {
+      const tiles = tilesOf(ev.tiles);
+      if (!tiles.length) break;
+      out.fx.push({ kind: "celineFade", x: tiles[0].x, y: tiles[0].y, tiles, dur: FADE_MS });
       break;
     }
     case "trail": {

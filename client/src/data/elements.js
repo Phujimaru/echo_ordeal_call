@@ -44,7 +44,7 @@ export const REACTIONS = [
   { key: "burgeon", a: "plant", b: "fire", icons: "🌱🔥", name: "เบ่งบานเพลิง", eff: ["ไฟจุดเมล็ด (ห่าง ≤ ", "2", ") · ระเบิด ", "3", " รัศมี ", "2"] },
   { key: "hyperbloom", a: "plant", b: "bolt", icons: "🌱⚡", name: "เบ่งบานสะพรั่ง", eff: ["สายฟ้าจุดเมล็ด · พุ่งใส่ศัตรูใกล้สุด (ระยะ ", "5", ") ", "3"] },
   { key: "quicken", a: "plant", b: "bolt", name: "เร่งปฏิกิริยา", eff: ["ดาเมจ ", "+2", " ทันที · ติดสถานะ ", "2", " เทิร์น · โดน ⚡/🌿 ดาเมจเพิ่ม ", "2", " (ตีติดคริ = คูณคริ)"] },
-  { key: "burning", a: "plant", b: "fire", name: "เผาไหม้", eff: ["ลุกไหม้ ", "2", " รอบตัว · ไฟลามพุ่มดอกไม้ ", "1"] },
+  { key: "burning", a: "plant", b: "fire", name: "เผาไหม้", eff: ["ลุกไหม้ ", "2", " รอบตัว · พุ่มใต้เป้าติดไฟ ลามเทิร์นละ ", "1", " ช่อง (คนบนช่องลุกไหม้ ", "1", ")"] },
 ];
 export const REACTION_BY_KEY = Object.fromEntries(REACTIONS.map((r) => [r.key, r]));
 

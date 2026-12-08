@@ -734,6 +734,7 @@ function onEndTurn() {
   }
   if (changed) bumpVer();
   Flora.tick(); // พุ่มดอกไม้ของเซลิน
+  require("./element").tickFlowerFire(); // ไฟลามพุ่มเทิร์นละช่อง (เผาไหม้ 🌿🔥)
 }
 
 // ---------- กำแพงน้ำแข็ง (เซลิน — คฑาแห่งการกีดกัน) ----------

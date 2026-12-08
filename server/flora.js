@@ -89,7 +89,7 @@ function tick() {
   if (!b || !b.flora) return [];
   const gone = [];
   for (const [k, f] of Object.entries(b.flora)) {
-    f.left -= 1;
+    f.left -= f.fire ? 2 : 1; // ติดไฟ (เผาไหม้) = หมดเร็ว 2/เทิร์น (ผู้ใช้ 2026-12-08)
     if (f.left <= 0) { delete b.flora[k]; gone.push(parseKey(k)); }
   }
   if (gone.length) bumpVer();
@@ -101,5 +101,5 @@ function overlay(b, terrain, special) {
 }
 function publicInfo() {
   const b = match.board || {};
-  return Object.entries(b.flora || {}).map(([k, f]) => ({ ...parseKey(k), left: f.left, made: !!f.made, owner: f.owner }));
+  return Object.entries(b.flora || {}).map(([k, f]) => ({ ...parseKey(k), left: f.left, made: !!f.made, owner: f.owner, fire: !!f.fire }));
 }

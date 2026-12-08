@@ -27,7 +27,7 @@ Object.assign(module.exports, {
   current, withElement, withChainBlock, capture, auraOf, floraAura, terrainAura, terrainAt, clearAura, afterHit, apply, react, windBurst, tickFrost, pub,
   attackElementOf, skillElementOf, lastReaction, takeReaction,
   tickFields, resetFields, fieldsPub, typeOf, typeBlocks, typeAdjust, withReaction,
-  withRing, reactShift, auraTurnsFor, seedsPub, tickSeeds, addSeed, seedTileHit, seedSpots, seedOf, strikeSeed,
+  withRing, reactShift, auraTurnsFor, seedsPub, tickSeeds, addSeed, seedTileHit, seedSpots, seedOf, strikeSeed, igniteFlowers, tickFlowerFire,
 });
 
 const CHAR_HOOKS = require("../characters/index");
@@ -553,10 +553,10 @@ function reactSpecial(t, a, b, r, source) {
       if (Status.applyBurn(t, BURNING_BURN)) lines.push(`${t.name} ลุกไหม้ ${BURNING_BURN}`);
       ring = unitsAround(boxOfUnit(t), 1, source).filter((u) => u !== t);
       for (const u of ring) if (Status.applyBurn(u, BURNING_BURN)) lines.push(`${u.name} ลุกไหม้ ${BURNING_BURN}`);
-      const burnt = burnFlowers(t, source, new Set([t.id, ...ring.map((u) => u.id)]));
-      if (burnt.tiles.length) lines.push(`ไฟลามทุ่งดอกไม้ ${burnt.tiles.length} ช่อง${burnt.hit.length ? ` · ${burnt.hit.map((u) => u.name).join(", ")} ลุกไหม้ ${FLOWER_BURN}` : ""}`);
-      ring = [...ring, ...burnt.hit];
-      if (burnt.tiles.length) fx("elemField", { kind: "flowerFire", id: `ff${t.id}${match.roundNumber || 0}`, at, tiles: burnt.tiles, ids: burnt.hit.map((u) => u.id) });
+      // พุ่มใต้เป้าติดไฟ → ลามไปพุ่มที่ติดกันเทิร์นละ 1 ช่อง (tickFlowerFire) · ช่องที่ไหม้เวลาลด 2/เทิร์น (ผู้ใช้ 2026-12-08 — เดิมไหม้หมดทั้งผืนทันที)
+      const lit = igniteFlowers(t, source);
+      if (lit.length) lines.push(`พุ่มดอกไม้ติดไฟ ${lit.length} ช่อง (ลามเทิร์นละช่อง)`);
+      if (lit.length) fx("elemField", { kind: "flowerFire", id: `ff${t.id}${match.roundNumber || 0}`, at, tiles: lit, ids: [] });
     } else if (r.key === "glare") {
       const n = rTurns(t, GLARE_TURNS);
       if (n > 0 && blindTurns(t, n)) lines.push(`${t.name} ตาบอด ${n} เทิร์น`);
@@ -843,6 +843,48 @@ function strikeSeed(p, s) {
 }
 function seedsPub() { return (match.elemSeeds || []).map((s) => ({ id: s.id, x: s.x, y: s.y, turns: s.turns })); }
 // เผาไหม้บนพุ่มดอกไม้: ไฟลามพุ่มที่ต่อกัน 4 ทิศจากช่องที่เป้ายืน · ศัตรูบนพุ่มที่ไหม้ลุกไหม้ 1 · พุ่มหาย
+// พุ่มใต้ตัวเป้าติดไฟ (เผาไหม้ 🌿🔥) → ช่องที่ติด [{ x, y }]
+function igniteFlowers(t, source) {
+  const b = match.board;
+  if (!b || !b.flora) return [];
+  const out = [];
+  for (const c of Board.footprint(t.pos.x, t.pos.y, action().sizeOf(t))) {
+    const f = b.flora[Board.key(c.x, c.y)];
+    if (!f || f.fire) continue;
+    f.fire = true; f.fireBy = source ? source.id : null;
+    out.push({ x: c.x, y: c.y });
+  }
+  return out;
+}
+// จบเทิร์น (Ice.onEndTurn หลัง Flora.tick): ไฟลามจากช่องที่ไหม้อยู่ไปพุ่มที่ติดกัน 4 ทิศ ทีละ 1 ช่องต่อเทิร์น
+//  คนบนช่องที่เพิ่งติดไฟ (ศัตรูของคนจุด) ลุกไหม้ FLOWER_BURN · ช่องที่ไหม้ลดเวลา 2/เทิร์น (Flora.tick)
+function tickFlowerFire() {
+  const b = match.board;
+  if (!b || !b.flora) return;
+  const lit = [];
+  for (const [k, f] of Object.entries(b.flora)) {
+    if (!f.fire) continue;
+    const [x, y] = k.split(",").map(Number);
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nk = Board.key(x + dx, y + dy), n = b.flora[nk];
+      if (!n || n.fire || lit.some((l) => l.k === nk)) continue;
+      lit.push({ k: nk, x: x + dx, y: y + dy, by: f.fireBy });
+    }
+  }
+  if (!lit.length) return;
+  const Status = require("../characters/_universal_status");
+  const hit = [];
+  for (const l of lit) Object.assign(b.flora[l.k], { fire: true, fireBy: l.by });
+  for (const u of Object.values(match.players)) {
+    if (!u.alive || !u.pos) continue;
+    const on = lit.find((l) => Board.footprint(u.pos.x, u.pos.y, action().sizeOf(u)).some((c) => c.x === l.x && c.y === l.y));
+    if (!on || !canTake(u, match.players[on.by] || null)) continue;
+    if (Status.applyBurn(u, FLOWER_BURN)) hit.push(u);
+  }
+  match.lastLog.push(`🔥 ไฟลามพุ่มดอกไม้ ${lit.length} ช่อง${hit.length ? ` · ${hit.map((u) => u.name).join(", ")} ลุกไหม้ ${FLOWER_BURN}` : ""}`);
+  fx("elemField", { kind: "flowerFire", id: `ff${match.roundNumber || 0}-${lit[0].k}`, at: { x: lit[0].x, y: lit[0].y }, tiles: lit.map((l) => ({ x: l.x, y: l.y })), ids: hit.map((u) => u.id) });
+}
+// (เลิกใช้ 2026-12-08 — เคยไหม้ทั้งผืนในครั้งเดียว) เก็บไว้ให้เทสต์เดิมอ้างอิง
 function burnFlowers(t, source, skip) {
   const Flora = require("./flora");
   const start = Board.footprint(t.pos.x, t.pos.y, action().sizeOf(t)).filter((c) => Flora.at(c.x, c.y));

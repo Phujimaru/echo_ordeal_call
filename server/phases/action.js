@@ -167,6 +167,10 @@ function boardBlocked(selfId = null) {
   return trap ? { has: (k) => out.has(k) || trap.has(k) } : out;
 }
 // เดินตามช่องดอกไม้ไม่เสียก้าว (Board.reachable opts.flowerWalk — ฮุค flowerWalk(p) · เซลิน: ราชาดอกไม้) · ถูกตรึง = ไม่ได้
+function strictStep(p) {
+  const hook = p && CHAR_HOOKS[p.characterId];
+  return !!(hook && hook.strictStep && hook.strictStep(p));
+}
 function flowerWalk(p) {
   if (!p || (((p.statuses && p.statuses.rooted) || 0) > 0 && !require("../element").typeBlocks(p, "rooted"))) return false;
   const hook = CHAR_HOOKS[p.characterId];
@@ -948,7 +952,17 @@ function planWalk(p, x, y, step) {
   if (!inLeash(leashOf(p), { x, y })) return null; // สายจูง (โล่บินได้): ปลายทางต้องอยู่ในระยะ
   const last = a.trail && a.trail[a.trail.length - 1];
   const trail = last && last.x === p.pos.x && last.y === p.pos.y ? a.trail : null; // เส้นทางที่ไม่ได้จบที่ช่องที่ยืน (ถูกย้ายด้วยสกิล) = เริ่มนับใหม่
-  if (step) return Board.stepPath(map, unit, movOf(p), seen, trail, { x, y }, opts);
+  if (step) {
+    const sp = Board.stepPath(map, unit, movOf(p), seen, trail, { x, y }, opts);
+    // ฮุค strictStep (เซลิน — พุ่มตามเส้นทาง): ก้าวต้องต่อจากเส้นเดิมหรือถอยตามเส้นเดิมเท่านั้น · ทางลัดที่คิดใหม่ = ก้าวไม่ได้
+    if (sp && trail && strictStep(p)) {
+      const same = (a, b) => a.x === b.x && a.y === b.y;
+      const ext = sp.length === trail.length + 1 && trail.every((t, i) => same(t, sp[i]));
+      const back = sp.length <= trail.length && sp.every((t, i) => same(t, trail[i]));
+      if (!ext && !back) return null;
+    }
+    return sp;
+  }
   const reach = Board.reachable(map, unit, movOf(p), seen, opts);
   const node = reach.get(Board.key(x, y));
   return node ? Board.pathTo(reach, x, y) : null;
