@@ -401,3 +401,20 @@ test('เพลงราชินีดอกไม้: ตาของเซล
   P.C.alive = false;
   assert.equal(engine.buildStateFor('A').skillMusic, null);
 });
+
+test('สวนดอกไม้: เลี้ยว/เปลี่ยนเส้นทางในตาเดียวกัน พุ่มทุกช่องที่เคยเหยียบยังอยู่ · ย้อนการเดินทั้งตา = หายหมด (ผู้ใช้ 2026-12-08)', () => {
+  setup([['C', 'celine', 2, 7], ['B', 'dummy', 12, 3]]);
+  engine.setActor('C');
+  celine.onActorStart(engine, engine.players.C);
+  // ขวา 2 ลง 1 ซ้าย 1 แล้วซ้ายอีกก้าว (เกินระยะ 4 → เส้นทางถูกคิดใหม่เป็นทางลัด)
+  for (const [x, y] of [[3, 7], [4, 7], [4, 8], [3, 8], [2, 8]]) assert.ok(engine.moveTo('C', x, y, { step: true }));
+  assert.deepEqual(engine.players.C.pos, { x: 2, y: 8 });
+  for (const [x, y] of [[2, 7], [3, 7], [4, 7], [4, 8], [3, 8], [2, 8]]) assert.equal(special(x, y), 'bloom', `${x},${y}`);
+  // คลิกช่องใหม่ = เดินเส้นใหม่ พุ่มเดิมยังอยู่
+  assert.ok(engine.moveTo('C', 2, 9));
+  assert.equal(special(4, 8), 'bloom');
+  assert.equal(special(2, 9), 'bloom');
+  // ย้อนการเดิน = พุ่มของตานี้หายหมด
+  assert.ok(engine.undoMove('C'));
+  for (const [x, y] of [[2, 7], [3, 7], [4, 7], [4, 8], [3, 8], [2, 8], [2, 9]]) assert.equal(special(x, y), null, `${x},${y}`);
+});

@@ -1187,7 +1187,9 @@ function walkTrapOf(p, walk) {
   return null;
 }
 // ถอดการเดินของตานี้ออกทั้งหมด: กลับจุดเริ่มตา · ของที่เดินพังกลับมาครบ · ธารน้ำแข็งที่ Ice Spike เดินสร้างหาย
-function rewindWalk(p) {
+// full = ย้อนการเดินทั้งตา (กดย้อน / กลับจุดเริ่ม) · ไม่ full = ถอดเพื่อเดินเส้นใหม่ — บันทึก stay (พุ่มรอยเท้าเซลิน: ผู้ใช้ 2026-12-08
+//  "พุ่มอยู่ทุกช่องที่เคยเหยียบ") ไม่ถูกถอด เก็บไว้ย้อนตอน full
+function rewindWalk(p, full = false) {
   const a = match.action;
   p.pos = { x: a.from.x, y: a.from.y };
   if (a.dismount) {
@@ -1197,8 +1199,9 @@ function rewindWalk(p) {
   }
   restoreObstacles(a.smashed);
   a.smashed = null;
-  Ice.undoLay(a.iceUndo);
-  a.iceUndo = null;
+  const stay = full ? [] : (a.iceUndo || []).filter((r) => r && r.stay);
+  Ice.undoLay((a.iceUndo || []).filter((r) => full || !(r && r.stay)));
+  a.iceUndo = stay.length ? stay : null;
   a.moved = false;
   a.path = null;
   a.trail = null;
@@ -1207,7 +1210,7 @@ function rewindWalk(p) {
 function undoMove(id) {
   const p = match.players[id];
   if (!canAct(p, { move: true }) || !match.action.moved || match.action.locked) return false;
-  rewindWalk(p);
+  rewindWalk(p, true);
   view.broadcastState();
   return true;
 }

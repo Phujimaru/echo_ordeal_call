@@ -326,7 +326,8 @@ module.exports = {
       fx(engine, p, "trail", { tiles: fresh.map((r) => ({ x: r.x, y: r.y })) });
       engine.sfx("celine_trail");
     }
-    return recs.map((r) => ({ k: r.k, undo: () => Flora.undo([r]) }));
+    // stay = เดินเส้นใหม่ในตาเดียวกัน (เลี้ยว/คลิกช่องใหม่) พุ่มเดิมไม่หาย — หายเฉพาะตอนย้อนการเดินทั้งตา (ผู้ใช้ 2026-12-08)
+    return recs.map((r) => ({ k: r.k, stay: true, undo: () => Flora.undo([r]) }));
   },
   // ดาบเล็ก: ตี/รอแล้วเดินต่อได้อีกรอบเต็มระยะ (ทำได้แค่เดิน/รอ — ไม่มี cantoSkill)
   cantoMov(engine, p) {
