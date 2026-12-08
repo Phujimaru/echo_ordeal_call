@@ -116,3 +116,22 @@ test('ยิงยาสายฟ้า/ไฟลงวงที่มีเม�
   runBeats(O);
   assert.equal(match.elemSeeds.length, 0, 'เมล็ดแตก (เบ่งบานสะพรั่ง)');
 });
+
+test('ยิงยาแล้วถูกปัดสำเร็จ = จบตาหลังฉากยิง (ผู้ใช้ 2026-12-09 "ถูก parry แล้วโยนขวดต่อ")', () => {
+  const timers = require('../server/timers.js');
+  const { O, A } = setup([['O', 'ophy', 4, 7], ['A', 'dummy', 7, 8], ['B', 'dummy', 12, 2]]);
+  A.takeCard = true; O.cards = [c(3)]; A.cards = [c(5, 'blue')];
+  engine.setActor('O');
+  Math.random = () => 0.99;
+  const origStart = timers.startPhaseTimer, fires = [];
+  engine.pausePlayingForCutscene = saved.pause;
+  timers.startPhaseTimer = (s, fn) => { fires.push(fn); };
+  try {
+    assert.equal(throwCard('O', { x: 7, y: 7 }, 0), true);
+    assert.ok(match.parryAsk);
+    Parry.answer('A', 'A', 0); // ปัดสำเร็จ (5 > 3)
+    // ไล่จังหวะฉากจนกลับเข้าตาเดิน (ไม่ยิงตัวจับเวลาตาเดินเอง — นั่นคือหมดเวลา)
+    for (let i = 0; i < 8 && fires.length && match.actorId === 'O' && match.gameState !== 'ACTION'; i++) fires.shift()();
+  } finally { timers.startPhaseTimer = origStart; engine.pausePlayingForCutscene = () => {}; engine.clearPhaseTimer(); }
+  assert.notEqual(match.actorId, 'O', 'จบตาแล้ว ยิงต่อไม่ได้');
+});

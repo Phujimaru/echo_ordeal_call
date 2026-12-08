@@ -88,7 +88,8 @@ function pausePlayingForCutscene(after, opts = {}) {
       if (endTurnPhase.gameOver()) return;
       // คนเดินอยู่ตกรอบระหว่างคลิป (เช่นระเบิดตัวเอง) = ไปคนถัดไปเลย
       const actor = match.players[match.actorId];
-      if (!actor || !actor.alive || opts.endTurn) { action.finishActor(); return; }
+      // ถูกปัดสำเร็จระหว่างตานี้ (match.parryEnds — การกระทำที่มีฉาก/จังหวะพัก เช่นยิงยาของ Ophy) = จบตาเมื่อฉากจบ (ผู้ใช้ 2026-12-09)
+      if (!actor || !actor.alive || opts.endTurn || match.parryEnds === actor.id) { action.finishActor(); return; }
       // ฉากจบแล้วส่งต่อเป็นตาพิเศษกลางตานี้ (match.flowHandoff { id, kind } — ดิโอ: Za warudo ทำงานทันที)
       if (match.flowHandoff) {
         const h = match.flowHandoff;
