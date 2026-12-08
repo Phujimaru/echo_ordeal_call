@@ -101,7 +101,7 @@ const WEAPONS = {
 };
 const WEAPON_KEYS = Object.keys(WEAPONS);
 const RANGE = { sword: [1, 1], magic: [1, 3], wind: [1, WIND_RANGE] };
-const STYLE = { levinPlant: "celineDagger", levinWater: "celineDagger", levinFire: "celineDagger", levinBolt: "celineDagger", fire: "celineFire", water: "celineWater", thunder: "celineThunder", wind: "celineWind" };
+const STYLE = { levinPlant: "celineLevinPlant", levinWater: "celineLevinWater", levinFire: "celineLevinFire", levinBolt: "celineLevinBolt", fire: "celineFire", water: "celineWater", thunder: "celineThunder", wind: "celineWind" };
 const SOUND = { levinPlant: "dagger", levinWater: "dagger", levinFire: "dagger", levinBolt: "dagger", fire: "fire", water: "water", thunder: "thunder", wind: "wind" };
 
 const MOV_AREA = "mov";

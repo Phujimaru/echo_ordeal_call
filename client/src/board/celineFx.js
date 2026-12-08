@@ -42,8 +42,8 @@ const WATER = "84,162,240", AQUA = "176,228,255";
 const FLOWER_COLS = [PINK, GOLD, CREAM, ORANGE];
 
 // ---------- จังหวะ ----------
-export const CELINE_MS = { celineDagger: 760, celineDragon: 1050, celineGreat: 1350, celineFire: 1150, celineWind: 1150, celineWater: 1150, celineThunder: 1050 };
-export const CELINE_HIT_P = { celineDagger: 0.32, celineDragon: 0.45, celineGreat: 0.5, celineFire: 0.5, celineWind: 0.5, celineWater: 0.5, celineThunder: 0.45 };
+export const CELINE_MS = { celineLevinPlant: 900, celineLevinWater: 900, celineLevinFire: 900, celineLevinBolt: 900, celineDagger: 760, celineDragon: 1050, celineGreat: 1350, celineFire: 1150, celineWind: 1150, celineWater: 1150, celineThunder: 1050 };
+export const CELINE_HIT_P = { celineLevinPlant: 0.42, celineLevinWater: 0.42, celineLevinFire: 0.42, celineLevinBolt: 0.42, celineDagger: 0.32, celineDragon: 0.45, celineGreat: 0.5, celineFire: 0.5, celineWind: 0.5, celineWater: 0.5, celineThunder: 0.45 };
 export const CELINE_STEP_MS = 120; // พุ่มงอกใต้เท้า: เท่าจังหวะเดิน 1 ช่องของ BoardCanvas
 const SPROUT_MS = 420;
 export const CELINE_SWAP = { rise: 260, fly: 620, land: 300 };
@@ -295,6 +295,81 @@ function ends(e) {
   return { A: bodyOf(e.x, e.y, n0), B: bodyOf(to.x, to.y, tn), WA: [e.x + n0 / 2, e.y + n0 / 2], WB: [to.x + tn / 2, to.y + tn / 2], n0, tn };
 }
 const PINK_SLASH = [[2.4, PINK_D, 0.55, 0], [1.4, PINK, 0.9, 0], [0.45, WHITE, 1, 1]];
+// ดาบเลวิล (ภาพดาบจากผู้ใช้ 2026-12-08 · /characters/celine/levin_sword.webp): ดาบลอยขึ้นเหนือเซลิน → พุ่งโค้งไปเหนือเป้า
+//  → ฟาดลงเป็นเสี้ยวสีธาตุ + ระเบิดตามธาตุ (🌿 ใบไม้ · 💧 หยดน้ำ · 🔥 ประกายไฟ · ⚡ สายฟ้าแตก) → ดาบจางหาย
+let levinImg = null;
+function levinSword() {
+  if (!levinImg && typeof Image !== "undefined") { levinImg = new Image(); levinImg.src = "/characters/celine/levin_sword.webp"; }
+  return levinImg && levinImg.complete && levinImg.naturalWidth ? levinImg : null;
+}
+levinSword(); // โหลดรอไว้ก่อนตีครั้งแรก
+const LEVIN_EL = {
+  celineLevinPlant: { c: [LEAF_DD, LEAF, CREAM], burst: [LEAF, LEAF_D, PINK, CREAM] },
+  celineLevinWater: { c: [WATER, AQUA, WHITE], burst: [AQUA, WATER, WHITE] },
+  celineLevinFire: { c: [CRIMSON, ORANGE, EMBER], burst: [ORANGE, EMBER, CRIMSON] },
+  celineLevinBolt: { c: [GOLD_D, BOLT, WHITE], burst: [BOLT, GOLD, WHITE] },
+};
+// ดาบ: ด้ามอยู่ที่ (0,0) ใบชี้ขึ้น (−y) · ภาพไม่โหลด = วาดใบดาบซิกแซกแทน
+function drawLevin(g, x, y, H, rot, alpha, rgb) {
+  if (alpha <= 0) return;
+  const img = levinSword(), W = img ? H * img.naturalWidth / img.naturalHeight : H * 0.2;
+  g.save(); g.translate(x, y); g.rotate(rot); g.globalAlpha = Math.min(1, alpha);
+  g.shadowColor = rgba(rgb, 0.95); g.shadowBlur = H * 0.12;
+  if (img) g.drawImage(img, -W / 2, -H * 0.86, W, H);
+  else {
+    g.fillStyle = "#e8e8e0"; g.beginPath(); g.moveTo(0, -H * 0.86);
+    for (let i = 1; i <= 5; i++) g.lineTo((i % 2 ? 1 : -1) * W * 0.3, -H * 0.86 + H * 0.14 * i);
+    g.lineTo(-W * 0.15, 0); g.lineTo(W * 0.15, 0); g.closePath(); g.fill();
+  }
+  g.restore();
+}
+function levinFx(g, e, now, lowQ) {
+  const t = styleT(e, now);
+  if (t <= 0 || t >= 1) return;
+  const { A, B } = ends(e), HIT = CELINE_HIT_P[e.kind], s = B.s, [hx, hy] = B.top, [ax, ay] = A.top;
+  const P = LEVIN_EL[e.kind], [C0, C1, C2] = P.c, H = s * 1.35;
+  const SW = 0.1; // ช่วงฟาดลง (สัดส่วนเวลา) ก่อนถึงจังหวะโดน
+  g.save();
+  if (t < HIT - SW) {
+    // ลอยขึ้นเหนือเซลิน → พุ่งโค้งไปเหนือเป้า (หมุนจากชี้ขึ้นไปง้างหลัง)
+    const u = clamp01(t / (HIT - SW)), rise = clamp01(u / 0.3), fly = easeIn2(clamp01((u - 0.3) / 0.7));
+    const x = lerp(ax, hx - s * 0.35, fly), y = lerp(ay - s * 0.25 * rise, hy - s * 0.55, fly) - Math.sin(Math.PI * fly) * s * 0.6;
+    const rot = lerp(0, -1.1, fly);
+    g.globalCompositeOperation = "lighter";
+    glow(g, x, y - H * 0.4, s * 0.7, C1, 0.45 * rise);
+    if (!lowQ && fly > 0) for (let i = 1; i <= 3; i++) { // เงาตามหลัง
+      const f2 = Math.max(0, fly - i * 0.09);
+      drawLevin(g, lerp(ax, hx - s * 0.35, f2), lerp(ay - s * 0.25, hy - s * 0.55, f2) - Math.sin(Math.PI * f2) * s * 0.6, H, lerp(0, -1.1, f2), 0.22 / i, C1);
+    }
+    g.globalCompositeOperation = "source-over";
+    drawLevin(g, x, y, H, rot, rise, C1);
+  } else {
+    // ฟาดลง: หมุนรอบด้ามเหนือเป้าจาก −1.1 → +1.6 rad แล้วจาง
+    const sw = clamp01((t - (HIT - SW)) / SW), fade = clamp01(1 - (t - HIT) / 0.3);
+    const px = hx - s * 0.35, py = hy - s * 0.55, rot = lerp(-1.1, 1.6, easeOut3(sw));
+    g.globalCompositeOperation = "lighter";
+    crescent(g, px, py + s * 0.25, s * 0.85, s * 0.62, -2.6, 0.5, easeOut3(sw), s * 0.1, [[2.4, C0, 0.55, 0], [1.4, C1, 0.9, 0], [0.45, C2, 1, 1]], fade);
+    g.globalCompositeOperation = "source-over";
+    drawLevin(g, px, py, H, rot, fade, C1);
+    if (t >= HIT) {
+      const age = clamp01((t - HIT) / (1 - HIT));
+      g.globalCompositeOperation = "lighter";
+      glow(g, hx, hy, s * 0.8 * (1 - age), C1, 0.6 * (1 - age));
+      sparkRing(g, hx, hy, s, age, 71, 10, 1, C2, lowQ);
+      if (e.kind === "celineLevinBolt" && !lowQ) { // สายฟ้าแตกแขนง
+        g.strokeStyle = rgba(BOLT, 1 - age); g.lineWidth = Math.max(1, s * 0.04);
+        for (let i = 0; i < 4; i++) {
+          const a = i / 4 * TAU + 0.4; g.beginPath(); g.moveTo(hx, hy);
+          for (let j = 1; j <= 4; j++) { const r = s * 0.22 * j * (0.4 + age); g.lineTo(hx + Math.cos(a + (j % 2 ? 0.35 : -0.35)) * r, hy + Math.sin(a + (j % 2 ? 0.35 : -0.35)) * r * 0.8); }
+          g.stroke();
+        }
+      }
+      g.globalCompositeOperation = "source-over";
+      petalBurst(g, hx, hy, s, age, 29, e.kind === "celineLevinPlant" ? 14 : 10, 1.1, P.burst, lowQ, e.kind === "celineLevinFire" ? -0.5 : 0.6);
+    }
+  }
+  g.restore();
+}
 // ดาบเล็ก: เงาพุ่ง → ฟันคู่ไขว้
 function daggerFx(g, e, now, lowQ) {
   const t = styleT(e, now);
@@ -1144,7 +1219,10 @@ function drawEmblem(g, w, x, y, S, a) {
       g.fillStyle = rgba(BOLT, 1); g.fill(); g.strokeStyle = "rgba(150,100,10,.9)"; g.lineWidth = Math.max(1, S * 0.02); g.stroke();
     }
   };
-  if (w.startsWith("levin")) { const col = WCOL[w][0]; const gy = sword(S * 0.62, S * 0.12, col, WHITE, 0); hilt(gy, S * 0.16, "#f3c94b"); }
+  if (w.startsWith("levin")) { // ภาพดาบเลวิลจริง (ไม่โหลด = ดาบวาดเอง)
+    if (levinSword()) drawLevin(g, x, y + S * 0.42, S * 0.95, 0, 1, WCOL[w][0]);
+    else { const col = WCOL[w][0]; const gy = sword(S * 0.62, S * 0.12, col, WHITE, 0); hilt(gy, S * 0.16, "#f3c94b"); }
+  }
   else if (w === "dagger") { const gy = sword(S * 0.55, S * 0.11, "230,200,215", PINK, 0); hilt(gy, S * 0.14, "#f59ab8"); }
   else if (w === "dragon") {
     const gy = sword(S * 0.68, S * 0.15, CRIMSON_D, CRIMSON, S * 0.08);
@@ -1376,7 +1454,8 @@ function collideFx(g, e, t, lowQ) {
 
 export function celineFx(g, e, now, lowQ, view) {
   if (e.kind in CELINE_MS) {
-    if (e.kind === "celineDagger") daggerFx(g, e, now, lowQ);
+    if (e.kind in LEVIN_EL) levinFx(g, e, now, lowQ);
+    else if (e.kind === "celineDagger") daggerFx(g, e, now, lowQ);
     else if (e.kind === "celineDragon") dragonFx(g, e, now, lowQ);
     else if (e.kind === "celineGreat") greatFx(g, e, now, lowQ);
     else if (e.kind === "celineFire") fireFx(g, e, now, lowQ);
