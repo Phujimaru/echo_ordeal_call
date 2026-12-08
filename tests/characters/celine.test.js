@@ -504,3 +504,19 @@ test('คอมโบพืช→น้ำ→ไฟฟ้า (ผู้ใช้
   assert.equal(El.seedsPub().length, 1, 'จุดแค่ 1 เม็ด');
   assert.equal(d, 6, 'เพดาน 6');
 });
+
+test('ไฟลามทุ่ง: ตอนติดไฟ + ทุกครั้งที่ลามมีเอฟเฟกต์ flowerFire ของช่องใหม่ + เสียงไฟลุก (ผู้ใช้ 2026-12-08)', () => {
+  const El = require('../../server/element');
+  const P = setup([['C', 'celine', 2, 7], ['A', 'dummy', 5, 7]]);
+  Flora.lay(engine.boardMap(), [5, 6, 7].map((x) => ({ x, y: 7 })), 'C', 5, { made: true });
+  calls.fx = []; calls.sfx = [];
+  El.apply(P.A, 'fire', P.C);
+  const fires = () => calls.fx.filter((f) => f.event === 'elemField' && f.payload.kind === 'flowerFire');
+  assert.deepEqual(fires()[0].payload.tiles, [{ x: 5, y: 7 }], 'ติดไฟใต้เป้า');
+  assert.ok(calls.sfx.includes('elem_burning'));
+  calls.fx = []; calls.sfx = [];
+  engine.ice.onEndTurn();
+  assert.deepEqual(fires()[0].payload.tiles, [{ x: 6, y: 7 }], 'ลามไปช่องถัดไป');
+  assert.ok(calls.sfx.includes('elem_burning'), 'ไฟลามมีเสียง');
+  assert.ok(engine.buildStateFor('C').board.celine.flora.find((f) => f.x === 6 && f.y === 7).fire, 'client เห็นพุ่มติดไฟ');
+});

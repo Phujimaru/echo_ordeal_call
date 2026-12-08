@@ -884,6 +884,7 @@ function tickFlowerFire() {
     if (Status.applyBurn(u, FLOWER_BURN)) hit.push(u);
   }
   match.lastLog.push(`🔥 ไฟลามพุ่มดอกไม้ ${lit.length} ช่อง${hit.length ? ` · ${hit.map((u) => u.name).join(", ")} ลุกไหม้ ${FLOWER_BURN}` : ""}`);
+  sfx("burning"); // เสียงไฟลุก (ผู้ใช้ 2026-12-08 — ไฟลามต้องมีเสียงด้วย)
   fx("elemField", { kind: "flowerFire", id: `ff${match.roundNumber || 0}-${lit[0].k}`, at: { x: lit[0].x, y: lit[0].y }, tiles: lit.map((l) => ({ x: l.x, y: l.y })), ids: hit.map((u) => u.id) });
 }
 // (เลิกใช้ 2026-12-08 — เคยไหม้ทั้งผืนในครั้งเดียว) เก็บไว้ให้เทสต์เดิมอ้างอิง

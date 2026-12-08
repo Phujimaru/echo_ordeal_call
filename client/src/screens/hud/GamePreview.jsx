@@ -271,7 +271,8 @@ function playElemDemo(d) {
   fire("elemReact", { key: d.key, name: d.name, a: d.a, b: d.b, id: "p1", at, ring: ["p4", "p3"], size: 1, ...(d.key === "swirl" ? { els: ["fire", "ice", "bolt", "water"] } : {}) }); // พัดพาหลายธาตุพร้อมกัน
   if (d.seeds) window.dispatchEvent(new CustomEvent("demo-seeds", { detail: [{ id: "s1", x: 8, y: 7, turns: 3 }, { id: "s2", x: 10, y: 8, turns: 1 }] }));
   if (d.seeds) { fire("elemSeed", { kind: "spawn", id: "s1", at: { x: 8, y: 7 } }); fire("elemSeed", { kind: "spawn", id: "s2", at: { x: 10, y: 8 } }); }
-  if (d.flowerFire) setTimeout(() => fire("elemField", { kind: "flowerFire", id: "ff", at, tiles: [7, 8, 9, 10, 11].map((x) => ({ x, y: 7 })), ids: [] }), 400);
+  // ไฟลามทุ่ง (2026-12-08): ติดไฟช่องใต้เป้า แล้วลามทีละช่อง (เกมจริง = ทุกจบเทิร์น · เดโมเร่งเป็นทุก 1.1 วิ) พร้อมเสียงไฟลุก
+  if (d.flowerFire) [7, 8, 9, 10].forEach((x, i) => setTimeout(() => { fire("elemField", { kind: "flowerFire", id: `ff${Date.now()}-${x}`, at: { x, y: 7 }, tiles: [{ x, y: 7 }], ids: [] }); if (i) playSfx("elem_burning"); }, 400 + i * 1100));
   playSfx(`elem_${d.key}`);
 }
 
