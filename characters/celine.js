@@ -104,11 +104,11 @@ const WEAPON_KEYS = Object.keys(WEAPONS);
 // ร่ายเวท (ความแข็งกร้าว — ผู้ใช้ 2026-12-09): ตีปกติ = ดาบเลวิล 🌿 ตายตัว · สื่อเวทย์ย้ายมาเป็นสกิลรอง
 //  เลือกช่องกลางในระยะ → ศัตรูในข้าวหลามตัดรัศมี (แบบ Buster ของไจกะ) โดนดาเมจ 1 + ผลของธาตุ · ทอยหลบรายคน · ปัดได้
 //  1 แต้ม · 2 ครั้งต่อเทิร์น · ไม่กินโควตา · ร่ายแล้วยังตี/เดินได้ · เพดานดาเมจต่อเป้าต่อการร่าย = STRIKE_CAP
-//  ระยะ/รัศมี: ไฟ น้ำ ไฟฟ้า ระยะ 3 รัศมี 1 (= เป้า + 4 ทิศ แบบสื่อเวทย์เดิม) · ลม ระยะ 5 รัศมี 2 (Claude ตั้ง — ปรับได้)
+//  ระยะ/รัศมี: ไฟ น้ำ ไฟฟ้า ระยะ 3 รัศมี 2 (ผู้ใช้ 2026-12-09) · ลม ระยะ 5 รัศมี 2
 const MAGIC = {
-  fire: { ...WEAPONS.fire, range: 3, blast: 1 },
-  water: { ...WEAPONS.water, range: 3, blast: 1 },
-  thunder: { ...WEAPONS.thunder, range: 3, blast: 1 },
+  fire: { ...WEAPONS.fire, range: 3, blast: 2 },
+  water: { ...WEAPONS.water, range: 3, blast: 2 },
+  thunder: { ...WEAPONS.thunder, range: 3, blast: 2 },
   wind: { ...WEAPONS.wind, range: WIND_RANGE, blast: 2 },
 };
 const MAGIC_KEYS = Object.keys(MAGIC);
