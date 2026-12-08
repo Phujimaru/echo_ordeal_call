@@ -42,6 +42,7 @@ const match = {
   actionLeft: 0,       // เวลาที่เหลือของตาเดินตอนถูกพัก (ตี/ฉากสกิล) — ระบบคู่/เดินต่อหลังจบตาเล่นต่อด้วยค่านี้
   duo: null,           // ตาของฝ่ายคู่ที่กำลังเล่น { ownerId, acts: { id: action }, done: { id: true } } — server/duo.js
   afterCutscene: [],   // ผลของสกิลที่รอลงหลังคลิปจบ (engine.deferAfterCutscene — ใช้ใน useSkill)
+  parryClash: null,   // ต้านพลังล่าสุด (server/parry.js — แต้มปัดเท่ากัน) · ผลค้างให้ client เห็น 1.6 วิ
   skillBeats: [],      // จังหวะพักตาเดินให้กระดานเล่นเอฟเฟกต์สกิลก่อนผลถัดไป (engine.skillBeat — cutscene.runSkillFlow)
   dash: null,          // การพุ่งล่าสุดบนกระดาน { seq, id, path, wheel, swap } — client เล่นแอนิเมชันตาม seq ใหม่
   dashSeq: 0,

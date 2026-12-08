@@ -565,6 +565,12 @@ export function buildMockState(opts) {
       if (!pv) return null;
       return { kind: "strike", attackerId: "p1", value: 4, color: "blue", until: Date.now() + 60000,
         entries: [{ targetId: pv === "2" ? "p2" : ME, holderId: pv === "2" ? "p2" : ME, done: false }] }; })(),
+    // ?parry=clash = ต้านพลังกำลังกด (แต้มปัดเท่ากัน — server/parry.js clashPublic) · ?parry=clashwin / clashlose = ผลจบ
+    parryClash: (() => { const pv = typeof location !== "undefined" ? new URLSearchParams(location.search).get("parry") : null;
+      if (!pv || !pv.startsWith("clash")) return null;
+      const done = pv !== "clash", win = pv === "clashwin";
+      return { seq: 1, until: Date.now() + 60000, attackerId: "p1", aHold: "p1", ties: [{ targetId: ME, holderId: ME }], done,
+        result: done ? { p1: win ? 14 : 19, [ME]: win ? 17 : 12 } : null, win: done ? { [ME]: win } : null }; })(),
     cardFx: null,
     cycle: night ? "night" : "day",
     journey: {
