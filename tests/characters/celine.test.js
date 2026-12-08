@@ -450,3 +450,17 @@ test('เร่งปฏิกิริยา: ตีปกติที่ทำ
   assert.ok(log.includes('C โจมตี A -2'), log);
   assert.ok(P.A.statuses.quicken > 0);
 });
+
+test('สื่อเวทย์กระจาย: ถามปัดเฉพาะเป้าหลัก — เป้ารองไม่ถูกถาม/ไม่เสียการ์ด (รีวิว 2026-12-08)', () => {
+  const P = setup([['C', 'celine', 2, 7], ['A', 'dummy', 5, 7], ['B', 'dummy', 6, 7]]);
+  P.C.celine.weapon = 'fire';
+  P.A.cards = [{ value: 9, color: 'red' }, { value: 9, color: 'blue' }]; P.A.takeCard = true;
+  P.B.cards = [{ value: 9, color: 'red' }, { value: 9, color: 'blue' }]; P.B.takeCard = true;
+  engine.setActor('C');
+  const orig = Math.random; Math.random = () => 0.99;
+  try { engine.attackTarget('C', 'A'); } finally { Math.random = orig; }
+  const ask = match.parryAsk;
+  assert.ok(ask, 'เปิดหน้าปัดให้เป้าหลัก');
+  assert.deepEqual(ask.entries.map((e) => e.targetId), ['A']);
+  match.parryAsk = null; engine.clearPhaseTimer();
+});
