@@ -104,21 +104,21 @@ test('เบ่งบานสะพรั่ง: สายฟ้าลงคน
   assert.equal(P.C.hp, 10);
 });
 
-test('เร่งปฏิกิริยา 🌿⚡ → สายฟ้า = ทวีกระแส +2 · พืช = แผ่ขยาย +2 · ใช้ได้หลายครั้ง · ไม่ติดคราบ · หมดเวลา = ไม่มีผล', () => {
+test('เร่งปฏิกิริยา 🌿⚡ → ตอนเกิด +2 ทันที · สายฟ้า = ทวีกระแส +2 · พืช = แผ่ขยาย +2 · ใช้ได้หลายครั้ง · ไม่ติดคราบ · หมดเวลา = ไม่มีผล', () => {
   const P = setup([['A', 2, 7], ['B', 3, 7]]);
   El.apply(P.B, 'plant', P.A);
   const q = El.apply(P.B, 'bolt', P.A);
   assert.equal(q.key, 'quicken');
-  assert.equal(P.B.hp, 10);
+  assert.equal(P.B.hp, 8, 'ตอนเกิดปฏิกิริยา -2 (ผู้ใช้ 2026-12-08)');
   assert.equal(P.B.statuses.quicken, 2);
   assert.equal(El.apply(P.B, 'bolt', P.A).key, 'aggravate');
-  assert.equal(P.B.hp, 8);
-  assert.equal(El.apply(P.B, 'plant', P.A).key, 'spread_plant');
   assert.equal(P.B.hp, 6);
+  assert.equal(El.apply(P.B, 'plant', P.A).key, 'spread_plant');
+  assert.equal(P.B.hp, 4);
   assert.equal(El.auraOf(P.B), null, 'ไม่ติดคราบ');
   delete P.B.statuses.quicken;
   assert.equal(El.apply(P.B, 'bolt', P.A), null);
-  assert.equal(P.B.hp, 6);
+  assert.equal(P.B.hp, 4);
 });
 
 test('เผาไหม้ 🌿🔥: เป้า + ศัตรูรอบตัว ลุกไหม้ 2 · บนพุ่มดอกไม้ = ไฟลามพุ่มที่ต่อกัน ศัตรูบนนั้นลุกไหม้ 1 พุ่มหาย', () => {

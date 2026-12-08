@@ -436,3 +436,17 @@ test('เร่งปฏิกิริยา: ตีปกติติดคร
   for (const s of ['ทวีกระแส! A -2', 'C โจมตี A -1']) assert.ok(plain.includes(s), `ไม่คริ: 1 + 2 — ${plain}`);
   for (const s of ['ทวีกระแส คริติคอล ×2! A -4', 'C โจมตี A -2']) assert.ok(crit.includes(s), `คริ ×2: 2 + 4 — ${crit}`);
 });
+
+test('เร่งปฏิกิริยา: ตีปกติที่ทำให้เกิด (เป้าติดคราบไฟฟ้า + ดาบ 🌿 ติดคริ) = ตี 2 + ปฏิกิริยา 2 (ไม่คูณคริ) (ผู้ใช้ 2026-12-08)', () => {
+  const P = setup([['C', 'celine', 2, 7], ['A', 'dummy', 3, 7]]);
+  P.C.celine.weapon = 'levinPlant';
+  P.A.cards = []; P.A.statuses.elBolt = 2;
+  engine.setActor('C');
+  const orig = Math.random;
+  Math.random = () => 0.05;
+  try { assert.ok(strikeNow('C', 'A')); } finally { Math.random = orig; }
+  const log = match.lastLog.join(' | ');
+  assert.ok(log.includes('เร่งปฏิกิริยา') && log.includes('A -2'), log);
+  assert.ok(log.includes('C โจมตี A -2'), log);
+  assert.ok(P.A.statuses.quicken > 0);
+});
