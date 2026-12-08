@@ -85,7 +85,7 @@ const STATUS_INFO = {
   dinoVirus:     { icon: "🦠", label: "ไวรัสบรรพกาล", cls: "bg-lime-700 text-white", desc: "ครบ 3 = ถูกควบคุมร่างได้ · ไม่ได้รับเพิ่ม 3 เทิร์นจะลดลง 1" },
   diegoNet:      { icon: "🕸️", label: "ติดตาข่าย", cls: "bg-stone-500 text-white", desc: "โดนไม้ขีดไฟหรือแรงระเบิดน้ำมันจะติดลุกไหม้ 3 แทน 1" },
   // องค์หญิงดอกไม้ เซลิน
-  celineKing:    { icon: "👑", label: "ราชาดอกไม้", cls: "bg-amber-300 text-gray-900", desc: "เดินบนช่องดอกไม้ไม่เสียก้าว อัตราคริติคอลเพิ่ม 50% คริติคอลแรงสามเท่า และต้นเทิร์นได้แต้มสกิล 1" },
+  celineKing:    { icon: "👑", label: "ราชินีดอกไม้", cls: "bg-amber-300 text-gray-900", desc: "เดินบนช่องดอกไม้ไม่เสียก้าว อัตราคริติคอลเพิ่ม 50% คริติคอลแรงสามเท่า และต้นเทิร์นได้แต้มสกิล 1" },
   // โรลันด์ (เทิร์นที่เหลือ · เศษน้ำแข็ง = จำนวนชิ้น)
   rolandFervent: { icon: "🫀", label: "Fervent Beats", cls: "bg-rose-500", desc: "พลังโจมตีพื้นฐานเพิ่ม 3 เป็นอมตะ ครบเวลาตายทันที" },
   rolandUrging:  { icon: "❤️", label: "Urging", cls: "bg-rose-300 text-gray-900", desc: "พลังชีวิตสูงสุดเพิ่ม 1 ระยะเดินเพิ่ม 1" },
@@ -227,19 +227,21 @@ export function statusEntries(p, full) {
     if (L.gammaCd > 0) out.push({ key: "lawGammaCd", v: L.gammaCd, turns: true, icon: "⏳", label: "Gamma Knife", cls: "bg-white/20", desc: "รอให้ครบเทิร์นจึงใช้ Gamma Knife ได้อีก" });
     if (L.messCd > 0) out.push({ key: "lawMessCd", v: L.messCd, turns: true, icon: "⏳", label: "Mess", cls: "bg-white/20", desc: "รอให้ครบเทิร์นจึงใช้ Mess ได้อีก" });
   }
-  // เซลิน: อาวุธที่ถือ · ความอ่อนโยนที่เหลือในเทิร์น · ราชาดอกไม้ (ถ้า server ไม่ได้ส่งเป็นสถานะ) · คูลดาวน์/นับสะสม (ตัวเลข/ไอคอนเท่านั้น)
+  // เซลิน: อาวุธที่ถือ · ความอ่อนโยนที่เหลือในเทิร์น · ราชินีดอกไม้ (ถ้า server ไม่ได้ส่งเป็นสถานะ) · คูลดาวน์/นับสะสม (ตัวเลข/ไอคอนเท่านั้น)
   if (p.celine && p.celine.weapon) {
     const c = p.celine;
     const W = {
-      dagger: ["🗡️", "ดาบเล็ก", "ตีประชิด หลบหลีก 5% ตีหรือรอแล้วเดินต่อได้อีกรอบเต็มระยะ หลังเดินทำได้แค่รอ"],
-      dragon: ["🐉", "ดาบมังกรแดง", "ตีประชิด อัตราคริติคอลเพิ่ม 50% ทั้งตีปกติและคฑาแห่งการเยียวยา"],
-      great: ["⚔️", "ดาบใหญ่", "ตีประชิด พลังโจมตีเพิ่ม 1 และตีโดนแล้วผลักเป้าออกไป 1 ช่อง"],
-      fire: ["🔥", "เวทย์ไฟ", "ตีได้ไกล 1 ถึง 3 ช่อง ตีโดนแล้วเป้าติดลุกไหม้ 1"],
-      wind: ["🍃", "เวทย์ลม", "ตีได้ไกล 1 ถึง 3 ช่อง ตีโดนแล้วผลักเป้า 2 ช่อง ถ้าชนสิ่งกีดขวาง ขอบ หรือคน เสียหายเพิ่ม 1 เกราะรับก่อน"],
-      thunder: ["⚡", "เวทย์ไฟฟ้า", "ตีได้ไกล 1 ถึง 3 ช่อง ตีโดนแล้วเป้าติดช็อต 2 เทิร์น"],
+      levinPlant: ["🗡️", "ดาบเลวิล 🌿", "ประชิด · คริ 20% · ธาตุพืช · ตีหรือรอแล้วเดินต่อได้อีกรอบ"],
+      levinWater: ["🗡️", "ดาบเลวิล 💧", "ประชิด · คริ 20% · ธาตุน้ำ · ตีหรือรอแล้วเดินต่อได้อีกรอบ"],
+      levinFire: ["🗡️", "ดาบเลวิล 🔥", "ประชิด · คริ 20% · ธาตุไฟ · ตีหรือรอแล้วเดินต่อได้อีกรอบ"],
+      levinBolt: ["🗡️", "ดาบเลวิล ⚡", "ประชิด · คริ 20% · ธาตุสายฟ้า · ตีหรือรอแล้วเดินต่อได้อีกรอบ"],
+      fire: ["🔥", "เวทย์ไฟ", "ระยะ 3 · คริ 20% · ลุกไหม้ 1 · กระจาย 4 ทิศรอบเป้า"],
+      water: ["💧", "เวทย์น้ำ", "ระยะ 3 · คริ 20% · ธาตุน้ำ · กระจาย 4 ทิศรอบเป้า"],
+      thunder: ["⚡", "เวทย์ไฟฟ้า", "ระยะ 3 · คริ 20% · ช็อต 2 เทิร์น · กระจาย 4 ทิศรอบเป้า"],
+      wind: ["🍃", "เวทย์ลม", "ระยะ 5 · คริ 20% · ศัตรูทุกคนในรัศมี 3 รอบเป้าโดนด้วย"],
     }[c.weapon];
-    if (W) out.push({ key: "celineWeapon", v: 1, icon: W[0], label: W[1], cls: c.weaponClass === "magic" ? "bg-emerald-300 text-gray-900" : "bg-pink-300 text-gray-900", desc: W[2] });
-    if (c.king > 0 && !((p.statuses || {}).celineKing > 0)) out.push({ key: "celineKingTurns", v: c.king, turns: true, icon: "👑", label: "ราชาดอกไม้", cls: "bg-amber-300 text-gray-900", desc: "เดินบนช่องดอกไม้ไม่เสียก้าว อัตราคริติคอลเพิ่ม 50% คริติคอลแรงสามเท่า และต้นเทิร์นได้แต้มสกิล 1" });
+    if (W) out.push({ key: "celineWeapon", v: 1, icon: W[0], label: W[1], cls: c.weaponClass !== "sword" ? "bg-emerald-300 text-gray-900" : "bg-pink-300 text-gray-900", desc: W[2] });
+    if (c.king > 0 && !((p.statuses || {}).celineKing > 0)) out.push({ key: "celineKingTurns", v: c.king, turns: true, icon: "👑", label: "ราชินีดอกไม้", cls: "bg-amber-300 text-gray-900", desc: "เดินบนช่องดอกไม้ไม่เสียก้าว อัตราคริติคอลเพิ่ม 50% คริติคอลแรงสามเท่า และต้นเทิร์นได้แต้มสกิล 1" });
     else if (c.ultCd > 0) out.push({ key: "celineUltCd", v: c.ultCd, turns: true, icon: "⏳", label: "สวนดอกไม้ของฉัน", cls: "bg-white/20", desc: "รอให้ครบเทิร์นจึงใช้ท่าไม้ตายได้อีก" });
     if (c.tenderLeft != null) out.push({ key: "celineTender", v: 1, icon: "🌸", label: `${c.tenderLeft}/3`, cls: c.tenderLeft > 0 ? "bg-pink-200 text-gray-900" : "bg-white/20", desc: "ใช้ความอ่อนโยนได้อีกกี่ครั้งในเทิร์นนี้ รวมทุกคฑาไม่เกิน 3 ครั้ง ไม่นับโควตาสกิล" });
     if (c.healCd > 0) out.push({ key: "celineHealCd", v: c.healCd, turns: true, icon: "💚", label: "⏳", cls: "bg-white/20", desc: "รอให้ครบเทิร์นจึงใช้คฑาแห่งการเยียวยาได้อีก" });

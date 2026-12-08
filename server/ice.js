@@ -719,7 +719,12 @@ function onEndTurn() {
   let changed = false;
   // นับลงอย่างเดียวแผนที่ไม่เปลี่ยน — bumpVer (ล้างแคช action.boardMap) เฉพาะตอนมีของหาย
   for (const [k, r] of Object.entries(b.ice || {})) { if (r.perm) continue; r.left -= 1; if (r.left <= 0) { delete b.ice[k]; changed = true; } }
-  for (const [k, s] of Object.entries(b.spikes || {})) { if (s.wall) continue; s.left -= 1; if (s.left <= 0) { delete b.spikes[k]; changed = true; } }
+  const gone = [];
+  for (const [k, s] of Object.entries(b.spikes || {})) {
+    if (s.wall) { if (Number.isFinite(s.until) && (match.roundNumber || 0) >= s.until) { delete b.spikes[k]; changed = true; gone.push({ ...parseKey(k), owner: s.owner, look: s.look }); } continue; }
+    s.left -= 1; if (s.left <= 0) { delete b.spikes[k]; changed = true; }
+  }
+  for (const g of gone) wallBroken([{ x: g.x, y: g.y }], g.owner, "expire", g.look);
   // พื้นไฟ/พื้นเปียกของนกหวีดที่มีเวลา (flameLeft/wetLeft) — ช่องถูกของอื่นทับไปแล้ว = ล้างตัวนับทิ้ง
   for (const [layer, cnt] of [["flame", "flameLeft"], ["wet", "wetLeft"]]) {
     for (const [k, n] of Object.entries(b[cnt] || {})) {
@@ -734,13 +739,14 @@ function onEndTurn() {
 // ---------- กำแพงน้ำแข็ง (เซลิน — คฑาแห่งการกีดกัน) ----------
 //  วางที่ช่องว่างจากสิ่งกีดขวาง/ร้านค้า (ผู้เรียกผลักคนออกก่อน) · ทับธารน้ำแข็ง/พื้นเปียก/พุ่มดอกไม้ = ของเดิมหาย
 //  look = หน้าตาที่ client วาดแทนกำแพงน้ำแข็ง (ลอว์ Takt: "lawRock" หนามหิน) — กติกาเดียวกันทุกอย่าง
-function placeWall(x, y, owner, look) {
+// until = เส้นตายสำรอง (จบเทิร์นนั้นหายเอง — เซลิน: เทิร์นถัดไป · กันกำแพงค้างเมื่อเจ้าของไม่ได้เป็นเซลินแล้ว เช่น Echo คืนร่าง)
+function placeWall(x, y, owner, look, until) {
   if (!match.board || !openTile(x, y)) return false;
   const b = match.board, k = K(x, y);
   if (b.ice) delete b.ice[k];
   if (b.wet) delete b.wet[k];
   Flora.clear(k);
-  (b.spikes ||= {})[k] = { lv: 1, armor: 1, left: 1, owner: owner || null, wall: true, ...(look ? { look } : {}) };
+  (b.spikes ||= {})[k] = { lv: 1, armor: 1, left: 1, owner: owner || null, wall: true, ...(look ? { look } : {}), ...(Number.isFinite(until) ? { until } : {}) };
   bumpVer();
   return true;
 }

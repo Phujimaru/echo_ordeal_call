@@ -388,6 +388,15 @@ function laneVictims(p, target) {
   if (!p.pos || !target || !target.pos) return null;
   // ตีรอบตัว 8 ช่อง (ฮุค strikeRing + ringTiles — กิลกาเมช ถือ EA): ศัตรูทุกคนรอบตัวโดนด้วย
   const ringHook = CHAR_HOOKS[p.characterId];
+  // ตีกระจาย/รัศมีรอบเป้า (ฮุค strikeSplash(engine, p, target) → { tiles, needHit } — เซลิน: สื่อเวทย์ 4 ทิศ · เวทย์ลมรัศมี 3)
+  //  needHit = เป้ารองโดนเฉพาะเมื่อเป้าหลักโดน (attack.boardAttack ข้ามเมื่อหลบ/ปัด)
+  const splash = ringHook && ringHook.strikeSplash ? combat.runHook(ringHook, "strikeSplash", engine, p, target) : null;
+  if (splash && Array.isArray(splash.tiles)) {
+    const map = boardMap(), tiles = splash.tiles.filter((t) => Board.inBounds(map, t.x, t.y));
+    const ids = Board.unitsOnTiles(boardUnits(), tiles).map((u) => u.id)
+      .filter((id) => id !== p.id && id !== target.id && !combat.sameTeam(p, match.players[id]));
+    return { ids, tiles: tiles.map((t) => ({ x: t.x, y: t.y })), needHit: !!splash.needHit };
+  }
   if (ringHook && ringHook.strikeRing && ringHook.strikeRing(p) && ringHook.ringTiles) {
     const tiles = ringHook.ringTiles(engine, p);
     const ids = Board.unitsOnTiles(boardUnits(), tiles).map((u) => u.id)

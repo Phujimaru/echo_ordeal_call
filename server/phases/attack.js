@@ -539,7 +539,7 @@ function boardAttack(attacker, target, done) {
       strikeResolved(attacker, target, r, false);
     }
   }
-  if (lane) {
+  if (lane && !(lane.needHit && (first.dodge || first.parry))) { // needHit (strikeSplash — เซลินสื่อเวทย์): เป้าหลักหลบ/ปัด = ไม่กระจาย
     card.byLane = lane.tiles;
     card.extra = [];
     for (const id of lane.ids) {

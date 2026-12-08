@@ -15,8 +15,8 @@ function celineUnits(list) {
 const CUR = { units: [] };
 const DIR4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const man = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
-const STYLE = { dagger: "celineDagger", dragon: "celineDragon", great: "celineGreat", fire: "celineFire", water: "celineWater", thunder: "celineThunder" };
-const NAME = { dagger: "ดาบเล็ก", dragon: "ดาบมังกรแดง", great: "ดาบใหญ่", fire: "เวทย์ไฟ", water: "เวทย์น้ำ", wind: "เวทย์ลม", thunder: "เวทย์ไฟฟ้า" };
+const STYLE = { levinPlant: "celineDagger", levinWater: "celineDagger", levinFire: "celineDagger", levinBolt: "celineDagger", fire: "celineFire", water: "celineWater", thunder: "celineThunder", wind: "celineWind" };
+const NAME = { levinPlant: "เลวิล 🌿", levinWater: "เลวิล 💧", levinFire: "เลวิล 🔥", levinBolt: "เลวิล ⚡", fire: "เวทย์ไฟ", water: "เวทย์น้ำ", thunder: "เวทย์ไฟฟ้า", wind: "เวทย์ลม" };
 const btn = (on) => ({ font: "500 13px Kanit, sans-serif", color: "#fff", cursor: "pointer", padding: "4px 9px", border: `1px solid ${on ? "#f3c94b" : "rgba(245,154,184,.6)"}`, background: on ? "rgba(120,80,20,.95)" : "rgba(48,24,40,.94)" });
 
 export default function CelineFxDev({ units, setUnits, pushFx, setFocus, map, cel, setCel }) {

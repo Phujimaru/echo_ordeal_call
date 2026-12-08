@@ -148,13 +148,13 @@ test('เฟิร์น: เพิ่มระยะ → ซ่อนเร้�
   assert.equal(engine.sever.latest(engine, F), null);
 });
 
-test('เซลิน: ราชาดอกไม้ → ตัด = หมดทันที · คูลดาวน์ 3 นับหลังบัฟหมด (เทิร์นนี้ + 4)', () => {
+test('เซลิน: ราชินีดอกไม้ → ตัด = หมดทันที · คูลดาวน์ 3 นับหลังบัฟหมด (เทิร์นนี้ + 4)', () => {
   const P = setup([['C', 'celine', 2, 7], ['B', 'dummy', 9, 7]]);
   const C = P.C, r = engine.roundNumber;
   apply(C, 'ultimate');
   assert.ok(CH.celine.kingOn(C));
   assert.equal(C.celine.ultReady, r + CH.celine.ULT_CD);
-  assert.deepEqual(engine.sever.cut(engine, C), { key: 'king', label: 'ราชาดอกไม้' });
+  assert.deepEqual(engine.sever.cut(engine, C), { key: 'king', label: 'ราชินีดอกไม้' });
   assert.ok(!CH.celine.kingOn(C));
   assert.ok(!CH.celine.flowerWalk(C));
   assert.equal(C.celine.ultReady, r + 4);

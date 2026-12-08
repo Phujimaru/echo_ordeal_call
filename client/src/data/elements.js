@@ -54,7 +54,7 @@ const ALL_ICE = ["ice"];
 export const SKILL_ELEMENTS = {
   ice_spike: { passive: ALL_ICE, passive2: ALL_ICE, passive3: ALL_ICE, basic: ALL_ICE, secondary: ALL_ICE, ultimate: ALL_ICE },
   emiliko: { secondary: ["water"] }, // ไม้ถูพื้น · แจกันใส่น้ำ
-  celine: { basic: ["ice"], secondary: ["fire", "water", "bolt"] }, // คฑาการกีดกัน · เวทย์ไฟ/น้ำ/ไฟฟ้า (น้ำแทนลม 2026-12-08)
+  celine: { passive2: ["plant"], basic: ["ice"], secondary: ["plant", "water", "fire", "bolt", "wind"] }, // พุ่ม = พืช · กำแพงน้ำแข็ง · ดาบเลวิล 4 ธาตุ + เวทย์ไฟ/น้ำ/ไฟฟ้า/ลม (2026-12-08)
   diego_alt: { basic: ["fire"] }, // ไม้ขีด · ระเบิดแอ่งน้ำมัน · กองไฟ
   kensaki_kazuma: { secondary: ["bolt", "fire", "ice", "wind"], ultimate: ["bolt", "fire", "ice", "wind"] }, // การ์ด THUNDER/FIRE/BLIZZARD/TORNADO · Lightning
   trafalgar_law: { ultimate: ["bolt"] }, // Gamma Knife

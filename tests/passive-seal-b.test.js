@@ -163,7 +163,7 @@ test('เซลิน: เวลาน้ำชา/คริในพุ่ม/�
 
   seal(P.A);
   assert.equal(h.bushExposed(P.A), false);
-  assert.equal(h.critPct(P.A), 0);
+  assert.equal(h.critPct(P.A), 20, 'คริประจำอาวุธ (ไม่ใช่สกิลติดตัว) — ในพุ่มไม่บวกแล้วตั้งแต่ 2026-12-08');
   P.A.hp = 3;
   P.A.celine.teaStreak = 1;
   h.onRoundStartTick(engine, P.A);
@@ -175,7 +175,8 @@ test('เซลิน: เวลาน้ำชา/คริในพุ่ม/�
   assert.equal(!!(engine.board.flora || {})['7,7'], false);
 
   unseal(P.A);
-  h.onRoundStartTick(engine, P.A);
+  const rnd = Math.random; Math.random = () => 0.99; // เวลาน้ำชาติดคริได้ 20% — ล็อกไม่ให้ติด
+  try { h.onRoundStartTick(engine, P.A); } finally { Math.random = rnd; }
   assert.equal(P.A.hp, 4, 'ไม่ติด: ฟื้น 1');
   assert.ok(h.afterWalk(engine, P.A, [{ x: 5, y: 7 }, { x: 6, y: 7 }]).length > 0);
   assert.equal(!!engine.board.flora['6,7'], true);

@@ -60,10 +60,11 @@ export const CELINE_EVENT_SFX = {
   heal: "celine_heal", wall: "celine_wall", wallBreak: "celine_wall_break", swap: "celine_swap", bloom: "celine_bloom", trail: "celine_trail",
   ult: "celine_ult", tea: "celine_tea", burn: "celine_fire_hit", shock: "celine_thunder_hit", gust: "celine_wind_hit", collide: "celine_collide",
 };
-export const CELINE_WEAPONS = ["dagger", "dragon", "great", "fire", "water", "thunder"];
-export const CELINE_SWORD = { dagger: true, dragon: true, great: true };
+export const CELINE_WEAPONS = ["levinPlant", "levinWater", "levinFire", "levinBolt", "fire", "water", "thunder", "wind", "dagger", "dragon", "great"];
+export const CELINE_SWORD = { levinPlant: true, levinWater: true, levinFire: true, levinBolt: true, dagger: true, dragon: true, great: true };
 // สีประจำอาวุธ [หลัก, รอง]
-const WCOL = { dagger: [PINK, WHITE], dragon: [CRIMSON, GOLD], great: [GOLD, CREAM], fire: [ORANGE, PINK], wind: [LEAF, WHITE], water: [WATER, AQUA], thunder: [BOLT, GOLD] };
+// ดาบเลวิล (ผู้ใช้ 2026-12-08): สีตามธาตุที่เลือก
+const WCOL = { levinPlant: ["110,200,70", GOLD], levinWater: [WATER, AQUA], levinFire: [ORANGE, EMBER], levinBolt: [BOLT, GOLD], dagger: [PINK, WHITE], dragon: [CRIMSON, GOLD], great: [GOLD, CREAM], fire: [ORANGE, PINK], wind: [LEAF, WHITE], water: [WATER, AQUA], thunder: [BOLT, GOLD] };
 
 // ---------- คณิต ----------
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
@@ -1143,7 +1144,8 @@ function drawEmblem(g, w, x, y, S, a) {
       g.fillStyle = rgba(BOLT, 1); g.fill(); g.strokeStyle = "rgba(150,100,10,.9)"; g.lineWidth = Math.max(1, S * 0.02); g.stroke();
     }
   };
-  if (w === "dagger") { const gy = sword(S * 0.55, S * 0.11, "230,200,215", PINK, 0); hilt(gy, S * 0.14, "#f59ab8"); }
+  if (w.startsWith("levin")) { const col = WCOL[w][0]; const gy = sword(S * 0.62, S * 0.12, col, WHITE, 0); hilt(gy, S * 0.16, "#f3c94b"); }
+  else if (w === "dagger") { const gy = sword(S * 0.55, S * 0.11, "230,200,215", PINK, 0); hilt(gy, S * 0.14, "#f59ab8"); }
   else if (w === "dragon") {
     const gy = sword(S * 0.68, S * 0.15, CRIMSON_D, CRIMSON, S * 0.08);
     // ปีกมังกรที่โกร่ง
@@ -1151,7 +1153,7 @@ function drawEmblem(g, w, x, y, S, a) {
     for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(x, gy); g.lineTo(x + sd * S * 0.3, gy - S * 0.16); g.lineTo(x + sd * S * 0.22, gy - S * 0.02); g.lineTo(x + sd * S * 0.34, gy + S * 0.02); g.closePath(); g.fill(); g.stroke(); }
     hilt(gy, S * 0.12, "#f3c94b");
   } else if (w === "great") { const gy = sword(S * 0.72, S * 0.26, GOLD_D, GOLD, 0); hilt(gy, S * 0.26, "#f59ab8"); }
-  else book(w === "fire" ? "200,70,40" : w === "wind" ? "70,130,50" : "190,140,30", w);
+  else book(w === "fire" ? "200,70,40" : w === "wind" ? "70,130,50" : w === "water" ? "45,110,185" : "190,140,30", w);
   g.restore();
 }
 function weaponFx(g, e, t, now, lowQ) {

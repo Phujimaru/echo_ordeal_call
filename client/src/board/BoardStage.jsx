@@ -223,15 +223,15 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
     ? board.spikes.filter((s) => s && Number.isFinite(s.x) && Number.isFinite(s.y)) : []), [board]);
   //  กำแพงน้ำแข็งของเซลิน (wall: true) อยู่ในรายการเดียวกัน — ตีได้เหมือนหนาม แต่ชื่อ "กำแพงน้ำแข็ง"
   const spikeFoes = useMemo(() => spikeList.map((s) => ({ id: `spike:${s.x},${s.y}`, pos: { x: s.x, y: s.y }, alive: true, size: 1, isSpike: true, isWall: !!s.wall, name: s.wall ? "กำแพงน้ำแข็ง" : `หนามน้ำแข็ง Lv.${s.lv}` })), [spikeList]);
-  // เซลิน: พุ่มดอกไม้บนกระดาน (board.celine.flora · ช่อง special "bloom" ที่ไม่มีในรายการ = พุ่มรอยเท้า 3 เทิร์น)
+  // เซลิน: พุ่มดอกไม้บนกระดาน (board.celine.flora · ช่อง special "bloom" ที่ไม่มีในรายการ = พุ่มรอยเท้า 5 เทิร์น)
   const celFlora = useMemo(() => {
     const list = board && board.celine && Array.isArray(board.celine.flora)
-      ? board.celine.flora.filter((f) => f && Number.isFinite(f.x) && Number.isFinite(f.y)).map((f) => ({ x: f.x, y: f.y, left: f.left ?? 3, made: !!f.made })) : [];
+      ? board.celine.flora.filter((f) => f && Number.isFinite(f.x) && Number.isFinite(f.y)).map((f) => ({ x: f.x, y: f.y, left: f.left ?? 5, made: !!f.made })) : [];
     const seen = new Set(list.map((f) => key(f.x, f.y)));
     for (const [k, kind] of Object.entries((board && board.special) || {})) {
       if (kind !== "bloom" || seen.has(k)) continue;
       const [x, y] = k.split(",").map(Number);
-      if (Number.isFinite(x) && Number.isFinite(y)) list.push({ x, y, left: 3, made: false });
+      if (Number.isFinite(x) && Number.isFinite(y)) list.push({ x, y, left: 5, made: false });
     }
     return list;
   }, [board]);
