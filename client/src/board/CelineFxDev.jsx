@@ -48,7 +48,7 @@ export default function CelineFxDev({ units, setUnits, pushFx, setFocus, map, ce
       if (spot) { from = spot; setUnits((us) => us.map((u) => (u.id === "me" ? { ...u, ...spot } : u))); }
     }
     const kind = STYLE[w];
-    pushFx([{ kind, x: from.x, y: from.y, size: 1, to: { x: f.x, y: f.y }, toSize: 1, color: "#f3c94b" }]);
+    pushFx([{ kind, x: from.x, y: from.y, size: 1, to: { x: f.x, y: f.y }, toSize: 1, color: "#f3c94b", by: "me" }]);
     setFocus({ x: f.x, y: f.y });
     setTimeout(() => {
       playSfx(`celine_atk_${w}`);

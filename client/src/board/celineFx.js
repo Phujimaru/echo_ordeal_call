@@ -42,8 +42,8 @@ const WATER = "84,162,240", AQUA = "176,228,255";
 const FLOWER_COLS = [PINK, GOLD, CREAM, ORANGE];
 
 // ---------- จังหวะ ----------
-export const CELINE_MS = { celineLevinPlant: 900, celineLevinWater: 900, celineLevinFire: 900, celineLevinBolt: 900, celineDagger: 760, celineDragon: 1050, celineGreat: 1350, celineFire: 1150, celineWind: 1150, celineWater: 1150, celineThunder: 1050 };
-export const CELINE_HIT_P = { celineLevinPlant: 0.42, celineLevinWater: 0.42, celineLevinFire: 0.42, celineLevinBolt: 0.42, celineDagger: 0.32, celineDragon: 0.45, celineGreat: 0.5, celineFire: 0.5, celineWind: 0.5, celineWater: 0.5, celineThunder: 0.45 };
+export const CELINE_MS = { celineLevinPlant: 1500, celineLevinWater: 1500, celineLevinFire: 1500, celineLevinBolt: 1500, celineDagger: 760, celineDragon: 1050, celineGreat: 1350, celineFire: 1150, celineWind: 1150, celineWater: 1150, celineThunder: 1050 };
+export const CELINE_HIT_P = { celineLevinPlant: 0.5, celineLevinWater: 0.5, celineLevinFire: 0.5, celineLevinBolt: 0.5, celineDagger: 0.32, celineDragon: 0.45, celineGreat: 0.5, celineFire: 0.5, celineWind: 0.5, celineWater: 0.5, celineThunder: 0.45 };
 export const CELINE_STEP_MS = 120; // พุ่มงอกใต้เท้า: เท่าจังหวะเดิน 1 ช่องของ BoardCanvas
 const SPROUT_MS = 420;
 export const CELINE_SWAP = { rise: 260, fly: 620, land: 300 };
@@ -312,7 +312,7 @@ const LEVIN_EL = {
 // ดาบ: ด้ามอยู่ที่ (0,0) ใบชี้ขึ้น (−y) · ภาพไม่โหลด = วาดใบดาบซิกแซกแทน
 function drawLevin(g, x, y, H, rot, alpha, rgb) {
   if (alpha <= 0) return;
-  const img = levinSword(), W = img ? H * img.naturalWidth / img.naturalHeight : H * 0.2;
+  const img = levinSword(), W = (img ? H * img.naturalWidth / img.naturalHeight : H * 0.2) * 1.35; // กว้างขึ้นนิด ให้ใบดาบอ่านออกบนกระดาน
   g.save(); g.translate(x, y); g.rotate(rot); g.globalAlpha = Math.min(1, alpha);
   g.shadowColor = rgba(rgb, 0.95); g.shadowBlur = H * 0.12;
   if (img) g.drawImage(img, -W / 2, -H * 0.86, W, H);
@@ -323,52 +323,281 @@ function drawLevin(g, x, y, H, rot, alpha, rgb) {
   }
   g.restore();
 }
-function levinFx(g, e, now, lowQ) {
-  const t = styleT(e, now);
-  if (t <= 0 || t >= 1) return;
-  const { A, B } = ends(e), HIT = CELINE_HIT_P[e.kind], s = B.s, [hx, hy] = B.top, [ax, ay] = A.top;
-  const P = LEVIN_EL[e.kind], [C0, C1, C2] = P.c, H = s * 1.35;
-  const SW = 0.1; // ช่วงฟาดลง (สัดส่วนเวลา) ก่อนถึงจังหวะโดน
-  g.save();
-  if (t < HIT - SW) {
-    // ลอยขึ้นเหนือเซลิน → พุ่งโค้งไปเหนือเป้า (หมุนจากชี้ขึ้นไปง้างหลัง)
-    const u = clamp01(t / (HIT - SW)), rise = clamp01(u / 0.3), fly = easeIn2(clamp01((u - 0.3) / 0.7));
-    const x = lerp(ax, hx - s * 0.35, fly), y = lerp(ay - s * 0.25 * rise, hy - s * 0.55, fly) - Math.sin(Math.PI * fly) * s * 0.6;
-    const rot = lerp(0, -1.1, fly);
-    g.globalCompositeOperation = "lighter";
-    glow(g, x, y - H * 0.4, s * 0.7, C1, 0.45 * rise);
-    if (!lowQ && fly > 0) for (let i = 1; i <= 3; i++) { // เงาตามหลัง
-      const f2 = Math.max(0, fly - i * 0.09);
-      drawLevin(g, lerp(ax, hx - s * 0.35, f2), lerp(ay - s * 0.25, hy - s * 0.55, f2) - Math.sin(Math.PI * f2) * s * 0.6, H, lerp(0, -1.1, f2), 0.22 / i, C1);
+// ---- เอฟเฟกต์ฟันดาบเลวิล (รอบ 2 — ผู้ใช้ 2026-12-08 "เอฟเฟคฟันดาบสำคัญมาก")
+//  0.00–0.16 เรียกดาบ: ประกายสีธาตุดูดเข้าหาเหนือหัวเซลิน → ดาบปรากฏจากเงาขาว + วงแสง
+//  0.16–0.40 พุ่ง: ดาบหมุนง้างแล้วพุ่งโค้งไปเหนือเป้า ทิ้งริบบิ้นสีธาตุ + เงาซ้อน
+//  0.40–0.50 ฟันที่ 1: ฟาดทแยงลงเต็มแรง ปลายดาบลากเสี้ยวใหญ่ (swoosh) แกนขาว
+//  0.50 โดน: หยุดภาพแวบ (hit-stop) · แสงวาบ · รอยฟันเส้นบางพาดตัวแล้วแตกออก · คลื่นกระแทก
+//  0.54–0.66 ฟันที่ 2: ฟันไขว้สวนกลับเป็นรูป X
+//  0.66–1.00 ผลตามธาตุ (🌿 เถา+ใบไม้หมุน · 💧 น้ำกระเซ็น+มงกุฎน้ำ · 🔥 เปลวไฟลุกตามรอยฟัน · ⚡ สายฟ้าแตกแขนง) · ดาบหมุนขึ้นแล้วสลายเป็นประกาย
+// รอยฟันเป็นโค้งรัศมีใหญ่ที่พาดผ่านกลางตัวเป้า (cx, cy) ทิศ th (ไม่ใช่วงรอบตัว) — flip = โป่งไปอีกฝั่ง
+//  คืน { ox, oy (จุดศูนย์กลางโค้ง), R, a0 → a1 (มุมที่ปลายดาบวิ่ง) }
+function lvArc(cx, cy, s, th, flip) {
+  const R = s * 2.2, SPAN = 0.6, ph = flip ? th + Math.PI / 2 : th - Math.PI / 2;
+  return { ox: cx - Math.cos(ph) * R, oy: cy - Math.sin(ph) * R * 0.8, R, a0: flip ? ph + SPAN : ph - SPAN, a1: flip ? ph - SPAN : ph + SPAN };
+}
+// ดาบที่ปลายอยู่บนโค้ง arc มุม a (ใบชี้ออกจากศูนย์กลาง) → จุดด้าม + มุมหมุน (drawLevin)
+function lvOnArc(arc, a, H) {
+  const tx = arc.ox + Math.cos(a) * arc.R, ty = arc.oy + Math.sin(a) * arc.R * 0.8, rot = a + Math.PI / 2;
+  return { x: tx - Math.sin(rot) * H * 0.86, y: ty + Math.cos(rot) * H * 0.86, rot };
+}
+const lvAt = (arc, a, r = arc.R) => [arc.ox + Math.cos(a) * r, arc.oy + Math.sin(a) * r * 0.8];
+// เสี้ยวทึบเรียวหัวท้าย (ริบบิ้นที่ปลายดาบลาก) รอบ (cx, cy) รัศมีนอก R · a0→a1 ยาว head · หนา W
+function lvSwoosh(g, cx, cy, R, a0, a1, head, W, cols, k) {
+  if (head <= 0 || k <= 0.01) return;
+  const N = 28, aEnd = a0 + (a1 - a0) * head;
+  const op = g.globalCompositeOperation;
+  cols.forEach(([wm, rgb, al, light], li) => {
+    g.globalCompositeOperation = light ? "lighter" : "source-over";
+    g.beginPath();
+    for (let i = 0; i <= N; i++) { // ขอบนอก (ปลายดาบ)
+      const u = i / N, a = a0 + (aEnd - a0) * u;
+      g[i ? "lineTo" : "moveTo"](cx + Math.cos(a) * R, cy + Math.sin(a) * R * 0.8);
     }
-    g.globalCompositeOperation = "source-over";
-    drawLevin(g, x, y, H, rot, rise, C1);
-  } else {
-    // ฟาดลง: หมุนรอบด้ามเหนือเป้าจาก −1.1 → +1.6 rad แล้วจาง
-    const sw = clamp01((t - (HIT - SW)) / SW), fade = clamp01(1 - (t - HIT) / 0.3);
-    const px = hx - s * 0.35, py = hy - s * 0.55, rot = lerp(-1.1, 1.6, easeOut3(sw));
+    for (let i = N; i >= 0; i--) { // ขอบใน: หนาสุดตรงกลาง-ค่อนหัว เรียวที่หางและหัว
+      const u = i / N, a = a0 + (aEnd - a0) * u, w = W * wm * Math.pow(Math.sin(Math.PI * Math.min(1, u * 0.92 + 0.04)), 0.8) * (0.35 + 0.65 * u);
+      g.lineTo(cx + Math.cos(a) * (R - w), cy + Math.sin(a) * (R - w) * 0.8);
+    }
+    g.closePath();
+    g.fillStyle = rgba(rgb, al * k); g.fill();
+    if (li === cols.length - 1) { // ขอบคมสีขาวที่ปลาย
+      g.strokeStyle = rgba(WHITE, 0.9 * k); g.lineWidth = Math.max(1, W * 0.08);
+      g.beginPath();
+      for (let i = Math.floor(N * 0.3); i <= N; i++) { const a = a0 + (aEnd - a0) * (i / N); g[i === Math.floor(N * 0.3) ? "moveTo" : "lineTo"](cx + Math.cos(a) * R, cy + Math.sin(a) * R * 0.8); }
+      g.stroke();
+    }
+  });
+  g.globalCompositeOperation = op;
+}
+// สายฟ้าซิกแซกจาก (x0,y0) → (x1,y1)
+function lvZig(g, x0, y0, x1, y1, seed, amp, segs, rgb, a, w) {
+  if (a <= 0.01) return;
+  const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, px = -dy / L, py = dx / L;
+  g.beginPath(); g.moveTo(x0, y0);
+  for (let i = 1; i < segs; i++) { const u = i / segs, o = (hash01(seed + i * 3.7) - 0.5) * 2 * amp; g.lineTo(x0 + dx * u + px * o, y0 + dy * u + py * o); }
+  g.lineTo(x1, y1);
+  g.strokeStyle = rgba(rgb, a); g.lineWidth = w; g.stroke();
+}
+// หยดน้ำ (หัวกลม หางแหลมชี้ไปทาง ang)
+function lvDrop(g, x, y, r, ang, a) {
+  if (a <= 0.01 || r <= 0.3) return;
+  g.beginPath(); petalPath(g, x + Math.cos(ang) * r * 1.6, y + Math.sin(ang) * r * 1.6, r * 2.4, r * 1.1, ang + Math.PI);
+  g.fillStyle = rgba(WATER, 0.85 * a); g.fill();
+  g.beginPath(); g.arc(x - r * 0.25, y - r * 0.3, r * 0.32, 0, TAU); g.fillStyle = rgba(WHITE, 0.9 * a); g.fill();
+}
+// เปลวไฟ 1 ลิ้น (โคน x,y สูง h)
+function lvFlame(g, x, y, h, sway, a) {
+  if (a <= 0.01 || h <= 0.5) return;
+  g.beginPath(); petalPath(g, x, y, h, h * 0.32, -Math.PI / 2 + sway); g.fillStyle = rgba(ORANGE, 0.85 * a); g.fill();
+  g.beginPath(); petalPath(g, x, y, h * 0.62, h * 0.2, -Math.PI / 2 + sway * 1.3); g.fillStyle = rgba(EMBER, 0.95 * a); g.fill();
+  g.beginPath(); petalPath(g, x, y, h * 0.3, h * 0.1, -Math.PI / 2 + sway * 1.5); g.fillStyle = rgba(WHITE, 0.8 * a); g.fill();
+}
+// ท่าของเซลินตอนฟันดาบเลวิล (ผู้ใช้ 2026-12-08 "ตอนฟันดาบ ตัวละครต้องขยับด้วย ท่าทางเข้ากับตัวละคร") — เจ้าหญิง: ไม่วิ่งชนแบบนักรบ
+//  ลอยตัวขึ้นแผ่วๆ (ถอยครึ่งก้าว) → ร่อนโค้งตามดาบไปหน้าเป้า → ลงพร้อมฟันแรก (ยุบรับแรง) → ก้าวเฉียงหมุนตัวฟันไขว้
+//  → ค้างลอยเบาๆ → ร่อนกลับที่เดิมแล้วลงพื้นนุ่มๆ · คืน { x, y, hz, sq } ในหน่วยช่อง (ตัวบนกระดาน) | null
+const smooth = (q) => q * q * (3 - 2 * q);
+export function levinPose(e, now) {
+  if (!e || !(e.kind in LEVIN_EL) || !okT(e.to) || REDUCED) return null;
+  const t = styleT(e, now);
+  if (t <= 0 || t >= 1) return null;
+  const n0 = Math.max(1, e.size | 0), tn = Math.max(1, e.toSize | 0);
+  const fx = e.x + n0 / 2, fy = e.y + n0 / 2, tx = e.to.x + tn / 2, ty = e.to.y + tn / 2;
+  const L = Math.hypot(tx - fx, ty - fy) || 1, ux = (tx - fx) / L, uy = (ty - fy) / L;
+  if (L > 2.6) return null; // ไกลเกิน (ไม่ควรเกิดกับดาบระยะ 1) = ยืนฟันจากที่เดิม
+  const reach = Math.max(0, L - (n0 + tn) / 2 * 0.45), HIT = CELINE_HIT_P[e.kind];
+  let d = 0, hz = 0, sq = 0, side = 0;
+  if (t < 0.14) { const q = smooth(t / 0.14); d = -0.12 * q; hz = 0.16 * q; }
+  else if (t < HIT - 0.1) { const q = smooth((t - 0.14) / (HIT - 0.1 - 0.14)); d = lerp(-0.12, reach, q); hz = 0.16 + Math.sin(Math.PI * q) * 0.32; }
+  else if (t < HIT) { const q = (t - (HIT - 0.1)) / 0.1; d = reach; hz = 0.16 * (1 - q * q); }
+  else if (t < HIT + 0.04) { const q = (t - HIT) / 0.04; d = reach; sq = 0.12 * Math.sin(Math.PI * q); }
+  else if (t < HIT + 0.16) { const q = (t - HIT - 0.04) / 0.12; d = reach + Math.sin(Math.PI * q) * 0.08; side = Math.sin(Math.PI * q) * 0.16; hz = Math.sin(Math.PI * q) * 0.1; sq = q > 0.85 ? 0.08 * Math.sin(Math.PI * (q - 0.85) / 0.15) : 0; }
+  else if (t < 0.8) { const q = (t - HIT - 0.16) / (0.8 - HIT - 0.16); d = reach; hz = Math.sin(Math.PI * q) * 0.05; }
+  else { const q = smooth((t - 0.8) / 0.2); d = reach * (1 - q); hz = Math.sin(Math.PI * q) * 0.22; sq = q > 0.9 ? 0.1 * Math.sin(Math.PI * (q - 0.9) / 0.1) : 0; }
+  return { x: e.x + ux * d - uy * side, y: e.y + uy * d + ux * side, hz, sq };
+}
+function levinFx(g, e, now, lowQ) {
+  let t = styleT(e, now);
+  if (t <= 0 || t >= 1) return;
+  const { A, B } = ends(e), HIT = CELINE_HIT_P[e.kind], s = B.s;
+  const lp = levinPose(e, now), [ax, ay] = lp ? (() => { const n0 = Math.max(1, e.size | 0), q = P(lp.x + n0 / 2, lp.y + n0 / 2, lp.hz); return [q[0], q[1] - q[2] * 0.86]; })() : A.top;
+  const PE = LEVIN_EL[e.kind], [C0, C1, C2] = PE.c, el = e.kind.slice(11).toLowerCase(); // plant | water | fire | bolt
+  const cx = B.top[0], cy = B.top[1] + s * 0.12, H = s * 1.55;
+  const SL1 = lvArc(cx, cy, s, 0.6, false), SL2 = lvArc(cx, cy, s, Math.PI - 0.6, true); // ทแยงลงขวา → ไขว้ทแยงลงซ้าย
+  const real = t;
+  if (t > HIT && t < HIT + 0.04) t = HIT; // หยุดภาพแวบตอนโดน (hit-stop)
+  else if (t >= HIT + 0.04) t -= 0.04;
+  const SW1 = [HIT - 0.1, HIT], SW2 = [HIT + 0.04, HIT + 0.14];
+  const TRAIL = [[1, C0, 0.92, 0], [0.62, C1, 0.95, 0], [0.24, C2, 0.95, 1]];
+  g.save(); g.lineCap = "round"; g.lineJoin = "round";
+  // ---------- 1) เรียกดาบเหนือหัวเซลิน
+  const sumX = ax, sumY = ay - s * 0.15; // ด้ามอยู่เหนือหัวพอดี (เหมือนชูดาบ)
+  if (t < 0.18) {
+    const u = clamp01(t / 0.16);
     g.globalCompositeOperation = "lighter";
-    crescent(g, px, py + s * 0.25, s * 0.85, s * 0.62, -2.6, 0.5, easeOut3(sw), s * 0.1, [[2.4, C0, 0.55, 0], [1.4, C1, 0.9, 0], [0.45, C2, 1, 1]], fade);
+    const NP = lowQ ? 8 : 16;
+    for (let i = 0; i < NP; i++) { // ประกายดูดเข้า
+      const q = clamp01(u * 1.3 - hash01(i + 3) * 0.3);
+      if (q <= 0 || q >= 1) continue;
+      const a = hash01(i * 7.1) * TAU, d = s * (1.1 - easeOut3(q));
+      sparkle(g, sumX + Math.cos(a) * d, sumY - H * 0.4 + Math.sin(a) * d * 0.8, s * 0.07, Math.sin(Math.PI * q), i % 2 ? C1 : C2);
+    }
+    glow(g, sumX, sumY - H * 0.4, s * (0.5 + u * 0.4), C1, 0.55 * u);
+    if (u > 0.6) { const f = (u - 0.6) / 0.4; gEllipseFlat(g, sumX, sumY, s * (0.3 + f * 0.7), WHITE, 0.8 * (1 - f), Math.max(1, s * 0.03)); }
     g.globalCompositeOperation = "source-over";
-    drawLevin(g, px, py, H, rot, fade, C1);
-    if (t >= HIT) {
-      const age = clamp01((t - HIT) / (1 - HIT));
+    drawLevin(g, sumX, sumY, H, 0, easeOut3(u), C1);
+    if (u < 1) { g.globalCompositeOperation = "lighter"; drawLevin(g, sumX, sumY, H, 0, (1 - u) * 0.9, WHITE); g.globalCompositeOperation = "source-over"; }
+  }
+  // ---------- 2) ง้าง + พุ่งโค้งไปท่าเริ่มฟัน
+  const start = lvOnArc(SL1, SL1.a0, H);
+  if (t >= 0.16 && t < SW1[0]) {
+    const u = clamp01((t - 0.16) / (SW1[0] - 0.16)), f = easeIn2(u);
+    const at = (q) => ({ x: lerp(sumX, start.x, q), y: lerp(sumY, start.y, q) - Math.sin(Math.PI * q) * s * 0.45, rot: lerp(0, start.rot, Math.min(1, q * 1.4)) });
+    const tip = (p) => [p.x + Math.sin(p.rot) * H * 0.86, p.y - Math.cos(p.rot) * H * 0.86];
+    g.globalCompositeOperation = "lighter";
+    if (f > 0.02) { // ริบบิ้นตามปลายดาบ
+      for (const [wm, rgb, al] of [[0.22, C0, 0.35], [0.12, C1, 0.7], [0.04, WHITE, 0.95]]) {
+        g.beginPath();
+        for (let i = 0; i <= 12; i++) { const q = Math.max(0, f - 0.5 + i / 12 * 0.5), [px, py] = tip(at(q)); g[i ? "lineTo" : "moveTo"](px, py); }
+        g.strokeStyle = rgba(rgb, al); g.lineWidth = Math.max(1, s * wm); g.stroke();
+      }
+    }
+    if (!lowQ) for (let i = 1; i <= 3; i++) { const p = at(Math.max(0, f - i * 0.08)); drawLevin(g, p.x, p.y, H, p.rot, 0.28 / i, C1); }
+    g.globalCompositeOperation = "source-over";
+    const p = at(f);
+    drawLevin(g, p.x, p.y, H, p.rot, 1, C1);
+  }
+  // ---------- 3) ฟันที่ 1 / ฟันที่ 2 (X)
+  const swing = (win, arc, seed) => {
+    if (t < win[0]) return;
+    const h = clamp01((t - win[0]) / (win[1] - win[0])), e3 = easeOut3(h);
+    const fade = clamp01(1 - (t - win[1]) / 0.13);
+    if (fade <= 0) return;
+    const ang = [arc.a0, arc.a1], R = arc.R;
+    lvSwoosh(g, arc.ox, arc.oy, R, ang[0], ang[1], e3, s * 0.55, TRAIL, fade);
+    // ตกแต่งตามธาตุบนริบบิ้น
+    const aEnd = ang[0] + (ang[1] - ang[0]) * e3;
+    if (!lowQ) for (let i = 0; i < 7; i++) {
+      const u = i / 6, a = ang[0] + (aEnd - ang[0]) * u, [x, y] = lvAt(arc, a);
+      const age = clamp01((t - win[0]) / 0.4 - u * 0.2), k = fade * (1 - age);
+      if (el === "fire") lvFlame(g, x, y, s * 0.28 * (1 - age * 0.5), Math.sin(now / 90 + i) * 0.3, k);
+      else if (el === "water") lvDrop(g, x + Math.cos(a) * s * 0.25 * age, y + Math.sin(a) * s * 0.2 * age + s * 0.3 * age * age, s * 0.05, a, k);
+      else if (el === "plant") petal(g, x + Math.cos(a + 1) * s * 0.2 * age, y + Math.sin(a + 1) * s * 0.2 * age, s * 0.09, a + age * 5, i % 2 ? C1 : PINK, k);
+      else { g.globalCompositeOperation = "lighter"; sparkle(g, x, y, s * 0.08 * (1 - age), k, i % 2 ? BOLT : WHITE); g.globalCompositeOperation = "source-over"; }
+    }
+    if (el === "bolt" && h > 0) { // สายฟ้าวิ่งตามรอยฟัน
       g.globalCompositeOperation = "lighter";
-      glow(g, hx, hy, s * 0.8 * (1 - age), C1, 0.6 * (1 - age));
-      sparkRing(g, hx, hy, s, age, 71, 10, 1, C2, lowQ);
-      if (e.kind === "celineLevinBolt" && !lowQ) { // สายฟ้าแตกแขนง
-        g.strokeStyle = rgba(BOLT, 1 - age); g.lineWidth = Math.max(1, s * 0.04);
-        for (let i = 0; i < 4; i++) {
-          const a = i / 4 * TAU + 0.4; g.beginPath(); g.moveTo(hx, hy);
-          for (let j = 1; j <= 4; j++) { const r = s * 0.22 * j * (0.4 + age); g.lineTo(hx + Math.cos(a + (j % 2 ? 0.35 : -0.35)) * r, hy + Math.sin(a + (j % 2 ? 0.35 : -0.35)) * r * 0.8); }
-          g.stroke();
-        }
+      const fr = Math.floor(now / 45);
+      for (let j = 0; j < 2; j++) {
+        g.beginPath();
+        for (let i = 0; i <= 14; i++) { const a = ang[0] + (aEnd - ang[0]) * (i / 14), r = R * (0.97 + (hash01(fr * 13 + i + j * 50 + seed) - 0.5) * 0.08); g[i ? "lineTo" : "moveTo"](...lvAt(arc, a, r)); }
+        g.strokeStyle = rgba(j ? WHITE : BOLT, (j ? 0.9 : 0.75) * fade); g.lineWidth = Math.max(1, s * (j ? 0.025 : 0.06)); g.stroke();
       }
       g.globalCompositeOperation = "source-over";
-      petalBurst(g, hx, hy, s, age, 29, e.kind === "celineLevinPlant" ? 14 : 10, 1.1, P.burst, lowQ, e.kind === "celineLevinFire" ? -0.5 : 0.6);
+    }
+    // ดาบจริงหมุนตามรอยฟัน (ระหว่างฟันเท่านั้น)
+    if (h < 1 || t < win[1] + 0.03) { const p = lvOnArc(arc, aEnd, H); drawLevin(g, p.x, p.y, H, p.rot, 1, C1); }
+  };
+  if (t >= SW1[0]) swing(SW1, SL1, 11);
+  if (t >= SW2[0]) swing(SW2, SL2, 47);
+  // (ช่วงระหว่างฟัน 1 → 2 ดาบค้างท้ายรอยฟันที่ 1)
+  if (t >= SW1[1] + 0.03 && t < SW2[0]) { const p = lvOnArc(SL1, SL1.a1, H); drawLevin(g, p.x, p.y, H, p.rot, 1, C1); }
+  // ---------- 4) จังหวะโดน: วาบ · รอยฟันพาดตัว · คลื่นกระแทก
+  if (real >= HIT) {
+    const age = clamp01((real - HIT) / (1 - HIT)), k = 1 - age;
+    g.globalCompositeOperation = "lighter";
+    if (real < HIT + 0.06) glow(g, cx, cy, s * 1.4, WHITE, 0.55 * (1 - (real - HIT) / 0.06)); // วาบ
+    glow(g, cx, cy, s * 1.1 * (0.6 + age), C1, 0.65 * k);
+    // รอยฟันเส้นตรงพาดตัว (X) — เส้นขาวบาง → ขยายแล้วจาง
+    const cut = (a, d0) => {
+      const q = clamp01((real - HIT - d0) / 0.25);
+      if (q <= 0) return;
+      const L = s * (0.4 + 0.9 * easeOut3(Math.min(1, q * 2))), dx = Math.cos(a) * L, dy = Math.sin(a) * L * 0.8, kk = 1 - clamp01((real - HIT - d0 - 0.12) / 0.3);
+      for (const [w, rgb, al] of [[0.16, C0, 0.5], [0.08, C1, 0.85], [0.025, WHITE, 1]]) {
+        g.strokeStyle = rgba(rgb, al * kk); g.lineWidth = Math.max(1, s * w * (1 - q * 0.5));
+        g.beginPath(); g.moveTo(cx - dx, cy - dy); g.lineTo(cx + dx, cy + dy); g.stroke();
+      }
+    };
+    cut(0.6, 0); cut(Math.PI - 0.6, 0.08); // ตรงแนวรอยฟัน X
+    // คลื่นกระแทก 2 วง
+    for (const [d0, rr] of [[0, 1.6], [0.05, 1.1]]) {
+      const q = clamp01((real - HIT - d0) / 0.3);
+      if (q > 0 && q < 1) gEllipseFlat(g, cx, B.by, s * rr * easeOut3(q), C2, 0.8 * (1 - q), Math.max(1, s * 0.05 * (1 - q)));
+    }
+    sparkRing(g, cx, cy, s, age, 71, 14, 1.3, C2, lowQ);
+    // ---------- 5) ผลตามธาตุ
+    if (el === "bolt") {
+      const fr = Math.floor(real * 60);
+      const NB = lowQ ? 3 : 6;
+      for (let i = 0; i < NB; i++) {
+        if (hash01(fr * 7 + i) < age * 0.9) continue; // กะพริบแล้วหายไปเรื่อยๆ
+        const a = hash01(i * 9.3 + fr * 0.0) * TAU, L = s * (0.9 + hash01(i + fr) * 0.8);
+        lvZig(g, cx, cy, cx + Math.cos(a) * L, cy + Math.sin(a) * L * 0.8, fr * 31 + i, s * 0.18, 6, BOLT, k, Math.max(1, s * 0.05));
+        lvZig(g, cx, cy, cx + Math.cos(a) * L, cy + Math.sin(a) * L * 0.8, fr * 31 + i, s * 0.18, 6, WHITE, k, Math.max(1, s * 0.018));
+      }
+    }
+    g.globalCompositeOperation = "source-over";
+    if (el === "plant") {
+      // เถาวัลย์งอกม้วนออกจากรอยฟัน + ใบไม้/กลีบหมุนวน
+      const grow = easeOut3(clamp01(age * 2.2));
+      for (let i = 0; i < (lowQ ? 3 : 5); i++) {
+        const a = i / 5 * TAU + 0.4, L = s * 0.85 * grow;
+        g.strokeStyle = rgba(LEAF_D, 0.95 * k); g.lineWidth = Math.max(1, s * 0.045 * k);
+        g.beginPath(); g.moveTo(cx, cy);
+        g.bezierCurveTo(cx + Math.cos(a) * L * 0.4, cy + Math.sin(a) * L * 0.3, cx + Math.cos(a + 0.9) * L * 0.8, cy + Math.sin(a + 0.9) * L * 0.6, cx + Math.cos(a + 0.5) * L, cy + Math.sin(a + 0.5) * L * 0.8);
+        g.stroke();
+        petal(g, cx + Math.cos(a + 0.5) * L, cy + Math.sin(a + 0.5) * L * 0.8, s * 0.12 * grow, a + 0.5, LEAF, k);
+        if (grow > 0.6) flower(g, cx + Math.cos(a + 0.5) * L * 0.6, cy + Math.sin(a + 0.5) * L * 0.5, s * 0.08, a, 5, PINK, GOLD, k);
+      }
+      for (let i = 0; i < (lowQ ? 8 : 16); i++) {
+        const a = hash01(i * 3.3) * TAU + age * 4, d = s * (0.3 + 1.2 * easeOut3(age) * (0.5 + hash01(i) * 0.6));
+        petal(g, cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.7 - s * 0.4 * age, s * 0.1, a * 2, i % 3 ? LEAF : PINK, k);
+      }
+    } else if (el === "water") {
+      // มงกุฎน้ำที่พื้น + หยดน้ำกระเซ็นเป็นวิถีโค้ง
+      const q = clamp01(age * 1.8);
+      if (q < 1) for (let i = 0; i < (lowQ ? 6 : 12); i++) {
+        const a = i / 12 * TAU, r = s * (0.35 + 0.5 * easeOut3(q));
+        const bx = cx + Math.cos(a) * r, by = B.by + Math.sin(a) * r * 0.45;
+        g.beginPath(); petalPath(g, bx, by, s * 0.35 * Math.sin(Math.PI * q), s * 0.06, -Math.PI / 2 + Math.cos(a) * 0.4);
+        g.fillStyle = rgba(AQUA, 0.8 * (1 - q)); g.fill();
+      }
+      for (let i = 0; i < (lowQ ? 7 : 14); i++) {
+        const a = -Math.PI / 2 + (hash01(i * 5.1) - 0.5) * 2.6, v = s * (0.9 + hash01(i) * 0.9);
+        const x = cx + Math.cos(a) * v * age, y = cy + Math.sin(a) * v * age + s * 2.2 * age * age;
+        lvDrop(g, x, y, s * 0.05, Math.atan2(Math.sin(a) * v + s * 4.4 * age, Math.cos(a) * v), k);
+      }
+    } else if (el === "fire") {
+      // เปลวไฟลุกตามรอยฟัน X + ประกายไฟลอยขึ้น
+      for (let i = 0; i < (lowQ ? 6 : 12); i++) {
+        const side = i % 2 ? 0.62 : -0.62, u = (Math.floor(i / 2) / 5 - 0.5) * 2;
+        const x = cx + Math.cos(side) * s * 0.9 * u, y = cy + Math.sin(side) * s * 0.72 * u + s * 0.15;
+        const life = clamp01(age * 1.4 - hash01(i) * 0.2);
+        lvFlame(g, x, y, s * 0.42 * Math.sin(Math.PI * Math.min(1, life + 0.15)) * (0.7 + hash01(i * 2) * 0.5), Math.sin(now / 80 + i * 1.7) * 0.25, 1 - life);
+      }
+      g.globalCompositeOperation = "lighter";
+      for (let i = 0; i < (lowQ ? 6 : 14); i++) {
+        const x = cx + (hash01(i * 4.4) - 0.5) * s * 1.6 + Math.sin(now / 150 + i) * s * 0.08, y = cy + s * 0.3 - age * s * (1 + hash01(i) * 1.2);
+        sparkle(g, x, y, s * 0.05, k, i % 2 ? EMBER : ORANGE);
+      }
+      g.globalCompositeOperation = "source-over";
+    }
+    // ดาบหมุนขึ้นแล้วสลายเป็นประกาย
+    if (real > HIT + 0.2) {
+      const q = clamp01((real - HIT - 0.2) / 0.3), p0 = lvOnArc(SL2, SL2.a1, H);
+      const x = lerp(p0.x, cx, q), y = lerp(p0.y, cy - s * 1.2, easeOut3(q)), rot = lerp(p0.rot, p0.rot + TAU * 1.5, easeOut3(q));
+      drawLevin(g, x, y, H, rot, 1 - q, C1);
+      g.globalCompositeOperation = "lighter";
+      sparkRing(g, x, y - H * 0.4, s, q, 133, 10, 0.9, C2, lowQ);
+      g.globalCompositeOperation = "source-over";
     }
   }
   g.restore();
+}
+// วงรีนอนบนจอ (ไม่ผ่านระนาบกระดาน — ใช้กับคลื่นกระแทก/วงแสง)
+function gEllipseFlat(g, x, y, r, rgb, a, w) {
+  if (a <= 0.01 || r <= 0.5) return;
+  g.beginPath(); g.ellipse(x, y, r, r * 0.42, 0, 0, TAU);
+  g.strokeStyle = rgba(rgb, a); g.lineWidth = w; g.stroke();
 }
 // ดาบเล็ก: เงาพุ่ง → ฟันคู่ไขว้
 function daggerFx(g, e, now, lowQ) {
@@ -1051,6 +1280,7 @@ function swapAt(r, t) {
 export function celinePose(list, u, now) {
   if (!u || u.id == null || !Array.isArray(list)) return null;
   for (const e of list) {
+    if (e && e.kind in LEVIN_EL && e.by === u.id) { const lp = levinPose(e, now); if (lp) return lp; continue; }
     if (!e || e.kind !== "celineSwap") continue;
     const r = e.a && e.a.id === u.id ? e.a : e.b && e.b.id === u.id ? e.b : null;
     if (!r) continue;

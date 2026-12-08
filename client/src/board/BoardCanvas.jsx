@@ -687,7 +687,7 @@ export default function BoardCanvas(props) {
         if (gioLifted(u)) hz += GIO_TREE_Z;
         // ฉากของเซลิน: คนที่ถูกสลับตำแหน่งลอยขึ้น บินโค้ง แล้วลงที่ใหม่ (celinePose)
         const cpo = sp || gp || dp || u.corpse ? null : celinePose(st.fxActive, u, now);
-        if (cpo) { rx = cpo.x; ry = cpo.y; ox = 0; oy = 0; hz = cpo.hz || 0; sq = 0; }
+        if (cpo) { rx = cpo.x; ry = cpo.y; ox = 0; oy = 0; hz = cpo.hz || 0; sq = cpo.sq || 0; } // sq = ยุบรับแรงตอนลงพื้น (ฟันดาบเลวิล)
         // Return to Zero ของโจรุโน่: ผู้โจมตีถูกดึงถอยหลังจากจุดที่ยืนกลับช่องต้นตา
         const gio = sp || gp || dp || cpo || u.corpse ? null : gioPose(st.fxActive, u, now);
         if (gio) { rx = gio.x; ry = gio.y; ox = 0; oy = 0; hz = gio.hz; sq = 0; }
