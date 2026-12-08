@@ -303,3 +303,19 @@ test('useInventoryItem: ไอเทมการ์ดกด "ใช้" ทา�
   assert.equal(p.cards[0].color, 'red');
   assert.ok(!p.statuses.fortune);
 });
+
+test('ยาเปลี่ยนสี (บัค 2026-12-08): ทิ้งแล้วการ์ดกลับลงกองด้วยสีเดิม (ไม่มีการ์ดซ้ำในกอง) · การ์ดผี (เงาสะท้อนไพ่) เปลี่ยนสีไม่ได้', () => {
+  const match = require('../server/match'), deck = require('../server/deck.js');
+  const p = mkPlayer({ inventory: [{ uid: 'c1', type: 'cardColor' }, { uid: 'c2', type: 'cardColor' }], cards: [{ value: 5, color: 'red' }, { value: 4, color: null, twinColor: 'blue', ghost: true }] });
+  myTurn(p);
+  engine.useDrawItem(p.id, 'c2', { cardIndex: 1, color: 'green' });
+  assert.equal(p.cards[1].color, null, 'การ์ดผีเปลี่ยนสีไม่ได้');
+  assert.equal(p.inventory.length, 2, 'ไม่เสียยา');
+  engine.useDrawItem(p.id, 'c1', { cardIndex: 0, color: 'green' });
+  assert.equal(p.cards[0].color, 'green');
+  match.discardPile = [];
+  deck.toDiscard([p.cards[0]]);
+  const all = [...(match.discardPile || []), ...(match.centralDeck || [])];
+  assert.ok(all.some((c) => c.value === 5 && c.color === 'red'), 'ลงกองด้วยสีที่พิมพ์มา');
+  assert.ok(!all.some((c) => c.value === 5 && c.color === 'green'), 'ไม่มี 5 เขียวงอกในกอง');
+});

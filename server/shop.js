@@ -746,8 +746,10 @@ function useDrawItem(id, uid, opts = {}) {
     const cardIndex = Number(opts.cardIndex);
     const target = Number.isInteger(cardIndex) ? (p.cards || [])[cardIndex] : null;
     // ต้องเป็นการ์ดเลข (ไม่ใช่การ์ดพิเศษ) + สีที่ถูกต้อง + ไม่ใช่สีเดิม
-    if (!target || target.special || !cardDeck.CARD_COLORS.includes(opts.color) || target.color === opts.color) return;
+    //  การ์ดผี (เครื่องรางเงาสะท้อนไพ่ — c.ghost) เปลี่ยนสีไม่ได้: สีหายแล้ว ห้ามกลับเข้าชุดสี (บัค 2026-12-08)
+    if (!target || target.special || target.ghost || !cardDeck.CARD_COLORS.includes(opts.color) || target.color === opts.color) return;
     const oldColor = target.color;
+    if (!target.origColor) target.origColor = oldColor; // สีที่พิมพ์มา — ทิ้งแล้วกลับลงกองด้วยสีนี้ (deck.bare)
     target.color = opts.color;
     if (target.set) delete target.set; // การ์ดที่อยู่ในชุดเหลือง/แดง: เปลี่ยนสีแล้วหลุดชุด (deck.resolveHand ย้าย/ล้างชุดให้)
     cardDeck.resolveHand(p);

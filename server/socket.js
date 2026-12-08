@@ -86,6 +86,7 @@ function removeDisconnectedPlayer(playerId) {
   const wasPregame = lobby.pregameStateActive();
   forgetPlayerSession(p);
   if (!wasPregame) Summon.ownerLeft(p); // ร่างแยก/ตัวเหมือนของคนนี้หาย · มิติที่เปิดไว้ปิด (server/summon.js)
+  if (!wasPregame) require("./deck").dropHand(p); // การ์ดในมือลงกองทิ้ง ไม่หายจากเกม (บัค 2026-12-08)
   delete match.players[playerId];
   disconnectTimers.delete(playerId);
 
@@ -139,6 +140,7 @@ function kickPlayer(targetId, byId = null) {
     const units = Duo.unitsOf(p);
     for (const u of units) Ride.onDeath(u);
     Summon.ownerLeft(p);
+    require("./deck").dropHand(p); // ถูกเชิญออก: การ์ดในมือลงกองทิ้ง (บัค 2026-12-08)
     for (const u of units) if (u.id !== targetId) delete match.players[u.id];
     if (match.duo && match.duo.ownerId === targetId) match.duo = null;
   }

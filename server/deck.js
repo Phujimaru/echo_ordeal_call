@@ -60,7 +60,8 @@ function resetMatchDeck() {
 function bare(c) {
   // เงาสะท้อนไพ่: การ์ดที่สีหายกลับลงกองด้วยสีเดิม (twinColor) — สมุดการ์ด/กองกลางไม่เพี้ยน
   if (c.special) return { special: c.special };
-  return { value: c.value, color: c.twinColor || c.color };
+  // ยาเปลี่ยนสี: กลับลงกองด้วยสีที่พิมพ์มาจริง (origColor) — กองไม่มีการ์ดซ้ำ (บัค 2026-12-08)
+  return { value: c.value, color: c.origColor || c.twinColor || c.color };
 }
 function toDiscard(cards) {
   if (!Array.isArray(match.discardPile)) match.discardPile = [];

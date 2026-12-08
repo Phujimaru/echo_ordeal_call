@@ -12,7 +12,7 @@
 //  state: match.parryAsk (หน้าต่างที่เปิดอยู่) · match.parryShield (ผลปัดของการกระทำนี้) · match.parryDodge / match.parrySkillDodge (ผลทอยหลบล่วงหน้า)
 // export ก่อน require: ไฟล์ใน server/ require วนกันเอง — function declaration ถูก hoist จึงพร้อมใช้ตั้งแต่บรรทัดแรก
 Object.assign(module.exports, {
-  reset, askStrike, askSkill, askAction, answer, resolve, publicAsk,
+  reset, capture, askStrike, askSkill, askAction, answer, resolve, publicAsk,
   takeDodge, takeSkillDodge, strikeParried, skillParried, shielded, attackCardOf, canParry,
 });
 
@@ -27,6 +27,18 @@ const PARRY_SECONDS = 5;
 const COLOR_NAME = { red: "แดง", blue: "ฟ้า", green: "เขียว", yellow: "เหลือง" };
 
 // เริ่มการกระทำใหม่ / จบตา = ล้างผลปัดและผลทอยหลบล่วงหน้าของการกระทำก่อน (หน้าต่างที่เปิดอยู่ไม่ล้าง)
+// จดผลปัด/ทอยหลบของการกระทำนี้ไว้กับผลที่ลงทีหลัง (จังหวะพัก skillBeat / หลังคลิป deferAfterCutscene) — รันแล้วใช้ผลชุดเดิม
+//  (บัค 2026-12-08: กดตี/สกิลระหว่างรอจังหวะพักล้างผลปัดทิ้ง → เป้าที่ปัดได้โดนเต็ม)
+function capture(fn) {
+  if (typeof fn !== "function") return fn;
+  const snap = { s: match.parryShield, d: match.parryDodge, k: match.parrySkillDodge };
+  if (!snap.s && !snap.d && !snap.k) return fn;
+  return (...args) => {
+    const prev = { s: match.parryShield, d: match.parryDodge, k: match.parrySkillDodge };
+    match.parryShield = snap.s; match.parryDodge = snap.d; match.parrySkillDodge = snap.k;
+    try { return fn(...args); } finally { match.parryShield = prev.s; match.parryDodge = prev.d; match.parrySkillDodge = prev.k; }
+  };
+}
 function reset() {
   match.parryShield = null;
   match.parryDodge = null;

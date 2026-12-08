@@ -278,3 +278,19 @@ test('ท่าหมู่โดนหลายคน: ปัดได้เฉ
   assert.deepEqual(C.cards, [c(8, 'blue')], 'C การ์ดอยู่ครบ');
   assert.deepEqual(M.cards, [], 'ผู้ใช้ทิ้งการ์ด (ไม่ได้ปัดครบทุกเป้า)');
 });
+
+test('บัค 2026-12-08: ปัดสกิลได้แล้ว มีคนกดตี/สกิลระหว่างจังหวะพัก = ผลปัดยังอยู่ (ไม่โดน)', () => {
+  for (const evil of ['attack', 'skill']) {
+    const { M, B } = setup([['M', 'midoriya_izuku', 3, 7], ['B', 'dummy', 4, 7]]);
+    const tier = ['basic', 'secondary', 'ultimate'].find((t) => deck.isStrikeSkill(M, t));
+    M.cards = [c(2)]; B.cards = [c(10, 'blue'), c(3)];
+    engine.setActor('M');
+    const hp = B.hp;
+    engine.useSkill('M', tier, ['B'], { dir: 'right', form: 'smash', cardIndex: 0 });
+    Parry.answer('B', 'B', 0);
+    assert.ok(match.skillBeats.length > 0, 'มีผลที่รอจังหวะพัก');
+    if (evil === 'attack') engine.attackTarget('B', 'M', 0); else engine.useSkill('B', 'basic', ['M'], {});
+    runBeats(M);
+    assert.equal(B.hp, hp, `${evil}: ปัดได้แล้วไม่โดน`);
+  }
+});
