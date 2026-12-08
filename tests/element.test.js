@@ -170,6 +170,17 @@ test('ระเบิดธาตุ: ระยะเดินปกติ · �
   } finally { Math.random = real; }
 });
 
+test('ระเบิดธาตุพืช (ผู้ใช้ 2026-12-08): ติดคราบพืช · ไม่มีดาเมจ', () => {
+  const shop = require('../server/shop.js');
+  const P = setup([['a', 'muimi', 2, 7, 't1'], ['b', 'muimi', 5, 7, 't2']], 'duo');
+  const real = Math.random; Math.random = () => 0.99;
+  try {
+    assert.equal(shop.throwElemBomb(P.a, { x: 5, y: 7 }, 'plant'), true);
+    assert.equal(Element.auraOf(P.b), 'plant');
+    assert.equal(P.b.armor + P.b.hp, 10, 'ไม่มีดาเมจ');
+  } finally { Math.random = real; }
+});
+
 test('ลูกโซ่: นำไฟฟ้าลามไปศัตรูติดคราบน้ำที่ยืนติดกันเป็นทอด · คนไม่มีคราบ/คราบอื่นไม่ลาม · เพื่อนไม่โดน · ปะทุไม่ลาม', () => {
   const P = setup([['a', 'muimi', 1, 7, 't1'], ['b', 'muimi', 4, 7, 't2'], ['c', 'muimi', 5, 7, 't2'], ['d', 'muimi', 6, 8, 't2'], ['e', 'muimi', 7, 8, 't2'], ['f', 'muimi', 4, 8, 't1']], 'duo');
   const hp = (u) => u.armor + u.hp;

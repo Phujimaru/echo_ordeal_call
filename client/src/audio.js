@@ -297,6 +297,7 @@ const FILES = {
   elem_bomb_fire: "/effect_sound/element/elem_bomb_fire.m4a", elem_bomb_ice: "/effect_sound/element/elem_bomb_ice.m4a",
   elem_bomb_bolt: "/effect_sound/element/elem_bomb_bolt.m4a", elem_bomb_water: "/effect_sound/element/elem_bomb_water.m4a",
   elem_bomb_wind: "/effect_sound/element/elem_bomb_wind.m4a",
+  elem_bomb_plant: "/effect_sound/element/elem_spread_plant.m4a", // ระเบิดธาตุพืช — ใช้เสียงแผ่ขยายพืชไปก่อน (ไม่มีไฟล์ระเบิดพืชแยก)
   diego_fire: ["/characters/diego_alt/sfx/diego_fire_1.mp3", "/characters/diego_alt/sfx/diego_fire_2.mp3"],
   diego_net_trap: "/characters/diego_alt/sfx/diego_net_trap.mp3",
   diego_knife: ["/characters/diego_alt/sfx/diego_knife_1.mp3", "/characters/diego_alt/sfx/diego_knife_2.mp3"],

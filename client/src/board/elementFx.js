@@ -235,7 +235,15 @@ function leaf(g, x, y, len, wid, an, fill, a) {
   g.strokeStyle = "rgba(30,80,20,.55)"; g.lineWidth = Math.max(0.8, wid * 0.18); g.beginPath(); g.moveTo(len * 0.1, 0); g.lineTo(len * 0.85, 0); g.stroke();
   g.restore();
 }
-export function drawSeeds(g, seeds, now, lowQ) {
+//  part = "ground" (เงา วงเรือง ใบหมุน — ชั้นพื้น) · "body" (ตัวเมล็ด + ป้ายเทิร์น — วาดเหนือพุ่มดอกไม้ผ่าน seedItems)
+//  แยกชั้นเพราะพุ่มดอกไม้ของเซลินวาดเรียงความลึกทับชั้นพื้น — เมล็ดในพุ่มเคยมองไม่เห็น (ผู้ใช้ 2026-12-08)
+export function seedItems(items, g, seeds, now, lowQ, depthOf) {
+  for (const sd of seeds) {
+    if (!okT(sd)) continue;
+    items.push({ d: depthOf(sd.x + 0.5, sd.y + 0.5) + 0.03, f: () => drawSeeds(g, [sd], now, lowQ, "body") });
+  }
+}
+export function drawSeeds(g, seeds, now, lowQ, part = "ground") {
   const t = REDUCED ? 0 : now;
   for (const sd of seeds) {
     if (!okT(sd)) continue;
@@ -244,6 +252,7 @@ export function drawSeeds(g, seeds, now, lowQ) {
     const beat = REDUCED ? 0.7 : last ? 0.5 + 0.5 * Math.abs(Math.sin(t / 170 + ph)) : 0.5 + 0.5 * Math.sin(t / 650 + ph);
     const bob = REDUCED ? 0 : Math.sin(t / 520 + ph) * 0.05;
     g.save();
+    if (part === "ground") {
     // พื้น: เงา + วงเรือง + ใบไม้ 3 ใบหมุนรอบ
     gEllipse(g, wx, wy, 0.28, 0.008, 24); g.fillStyle = "rgba(20,50,10,.4)"; g.fill();
     gEllipse(g, wx, wy, 0.44, 0.01, 40); g.fillStyle = rgba("110,200,70", 0.12 + 0.1 * beat); g.fill();
@@ -253,9 +262,14 @@ export function drawSeeds(g, seeds, now, lowQ) {
       const [lx, ly, ls] = P(wx + Math.cos(an) * 0.36, wy + Math.sin(an) * 0.36, 0.015);
       leaf(g, lx, ly, ls * 0.2, ls * 0.07, an + Math.PI / 2, "#7fd04a", 0.85);
     }
-    // ตัวเมล็ด
-    const [x, y, s] = P(wx, wy, 0.55 + bob);
+    g.restore();
+    continue;
+    }
+    // ตัวเมล็ด — ลอยเหนือยอดพุ่ม · จานรองสีเข้ม + ขอบทอง ตัดกับพุ่มสีเขียว
+    const [x, y, s] = P(wx, wy, 0.9 + bob);
     const R = Math.max(9, s * 0.24);
+    g.fillStyle = "rgba(12,30,8,.72)"; g.beginPath(); g.arc(x, y, R * 1.55, 0, TAU); g.fill();
+    g.strokeStyle = rgba(last ? "255,226,120" : "255,236,160", 0.75 + 0.25 * beat); g.lineWidth = Math.max(1.6, R * 0.16); g.stroke();
     if (!lowQ) additive(g, () => { glow(g, x, y, R * (last ? 4.2 : 3.2), "110,220,70", 0.35 + 0.35 * beat); glow(g, x, y, R * 1.6, "220,255,170", 0.25 * beat); });
     const gr = g.createRadialGradient(x - R * 0.35, y - R * 0.45, R * 0.1, x, y, R * 1.25);
     gr.addColorStop(0, "#f4ffd8"); gr.addColorStop(0.28, "#b8f06a"); gr.addColorStop(0.7, "#4fae2e"); gr.addColorStop(1, "#1f5a17");
@@ -281,9 +295,8 @@ export function drawSeeds(g, seeds, now, lowQ) {
       const [px, py, ps] = P(wx + Math.cos(an) * 0.25, wy + Math.sin(an) * 0.25, 0.2 + q * 1.1);
       additive(g, () => glow(g, px, py, Math.max(2, ps * 0.05), i % 2 ? "200,255,150" : "255,240,160", 0.8 * (1 - q)));
     }
-    // ป้ายเทิร์นที่เหลือ
-    const [bx, by] = P(wx, wy, 0.02);
-    const br = Math.max(7, R * 0.62), byy = by + br * 0.2;
+    // ป้ายเทิร์นที่เหลือ (มุมขวาล่างของตัวเมล็ด — เหนือพุ่ม)
+    const br = Math.max(7, R * 0.62), bx = x + R * 1.3, byy = y + R * 1.1;
     g.fillStyle = last ? "rgba(120,70,0,.92)" : "rgba(15,45,12,.9)"; g.beginPath(); g.arc(bx, byy, br, 0, TAU); g.fill();
     g.strokeStyle = last ? "#ffe27a" : "#9be35f"; g.lineWidth = 1.6; g.stroke();
     g.font = `900 ${Math.round(br * 1.25)}px sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";

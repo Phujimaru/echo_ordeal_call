@@ -45,7 +45,7 @@ import { CHAIKA_FX_DUR, chaikaFx, isChaikaFx } from "./chaikaFx";
 import { NARU_FX_DUR, drawNaruSight, isNaruFx, naruhodoFx } from "./naruhodoFx";
 import { DINO_FX_DUR, isDinoFx, dinoFx } from "./dinoFx";
 import { MASTER_FX_DUR, isMasterFx, masterFx, drawElemFields } from "./masterFx";
-import { drawSeeds } from "./elementFx";
+import { drawSeeds, seedItems } from "./elementFx";
 import { KAZUMA_FX_DUR, isKazumaFx, kazumaFx } from "./kazumaFx";
 import { ROLAND_FX_DUR, isRolandFx, rolandFx } from "./rolandFx";
 import { KIM_FX_DUR, isKimFx, kimFx } from "./kimFx";
@@ -173,7 +173,7 @@ export function drawFrame(g, st, now) {
   if (storms) drawStormGround(g, storms, info, now, lowQ);
   // หมอกพิษ / หลุมดำที่ค้างบนกระดาน (ปฏิกิริยาธาตุของ Master — masterFx.js drawElemFields)
   if (st.elemFields && st.elemFields.length) drawElemFields(g, st.elemFields, now, lowQ);
-  if (st.elemSeeds && st.elemSeeds.length) drawSeeds(g, st.elemSeeds, now, lowQ); // เมล็ดพืช 🌱 (เบ่งบาน — elementFx.js)
+  if (st.elemSeeds && st.elemSeeds.length) drawSeeds(g, st.elemSeeds, now, lowQ, "ground"); // เมล็ดพืช 🌱 ชั้นพื้น (ตัวเมล็ด = seedItems เหนือพุ่ม — elementFx.js)
   const ferns = st.ferns && st.ferns.length ? st.ferns : null; // เฟิร์น: แสงปลายคทา (วาดหลังตัวละคร — drawFernAir)
   // ดิเอโก้ (diegoFx.js): แอ่งน้ำมัน · พื้นไหม้ · ขี้เถ้า · ตาข่ายของเรา — ใต้ไฮไลต์ · ระหว่างหยุดเวลาทุกอย่างหยุดขยับ (amb)
   const amb = diegoAmbientNow(st.timeFreeze || null, now);
@@ -280,6 +280,7 @@ export function drawFrame(g, st, now) {
   if (dFx) diegoFireItems(items, g, dGround, fx, now, lowQ, amb);
   // เซลิน: พุ่มดอกไม้ (ครึ่งหลัง/หน้าตัวละคร) · กำแพงที่ค้างไว้ถึงจังหวะปะทะ · พรีวิวกำแพงตอนเลือกช่อง
   if (cel) celineItems(items, g, { ...cel, terrain: info.terrainKind }, fx, now, lowQ);
+  if (st.elemSeeds && st.elemSeeds.length) seedItems(items, g, st.elemSeeds, now, lowQ, depthOf); // ตัวเมล็ดพืช — เหนือพุ่มดอกไม้
   // ลอว์: วัตถุลอย (ก้อนพื้นที่ถูกตัด) + ร่างที่ถูกตัด (มาร์ก)
   if (law || lCut) lawItems(items, g, law, units, fx, now, lowQ);
   // Fodlan: เรือ · เครื่องยิงหิน · ธง · กองไฟ · บัลลังก์ … (เรียงความลึกกับตัวละคร)

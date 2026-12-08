@@ -9,7 +9,7 @@
 import { P, gEllipse, glow } from "./boardGeo";
 
 const TAU = Math.PI * 2;
-const RGB = { fire: "255,122,61", ice: "143,216,255", bolt: "255,216,74", water: "74,163,255", wind: "127,224,181" };
+const RGB = { fire: "255,122,61", ice: "143,216,255", bolt: "255,216,74", water: "74,163,255", wind: "127,224,181", plant: "110,200,70", poison: "125,220,74", light: "255,233,160", dark: "138,92,255" };
 const WHITE = "255,255,255", HOT = "255,220,120";
 export const BOMB_FLY = 0.3;
 
@@ -160,6 +160,26 @@ export function elBombFx(g, e, p, lowQ) {
     if (w > 0 && w < 1) {
       gEllipse(g, tx, ty, 0.4 + w * 1.7, 0.08 * (1 - w) + 0.02, 56); g.strokeStyle = rgba(C, 0.95 * (1 - w)); g.lineWidth = 16 * (1 - w) + 2; g.stroke();
       gEllipse(g, tx, ty, 0.4 + w * 1.7, 0.2 * (1 - w) + 0.02, 56); g.strokeStyle = rgba(WHITE, 0.8 * (1 - w)); g.lineWidth = 3; g.stroke();
+    }
+  } else if (el === "plant") {
+    // ธาตุพืช: เถาวัลย์งอกจากทุกช่องในวง + ใบไม้ปลิวออก
+    tiles.forEach((t, i) => {
+      const up = easeOut3(clamp01((q - 0.04 - (i % 4) * 0.03) / 0.3)) * k;
+      if (up <= 0) return;
+      for (let j = 0; j < 2; j++) {
+        const h = hash01(seed + i * 5 + j), bx = t.x + 0.3 + h * 0.4, by = t.y + 0.3 + hash01(seed + i * 7 + j) * 0.4;
+        const H = (0.5 + h * 0.7) * up, sway = Math.sin(q * 9 + i + j) * 0.12;
+        g.strokeStyle = rgba("60,140,40", 0.95 * k); g.lineWidth = 3; g.lineCap = "round"; g.beginPath();
+        for (let m = 0; m <= 8; m++) { const u = m / 8, [px, py] = P(bx + Math.sin(u * 3 + h * 6) * 0.08 + sway * u, by, u * H); if (m) g.lineTo(px, py); else g.moveTo(px, py); }
+        g.stroke();
+        const [lx, ly, ls] = P(bx + sway, by, H);
+        g.fillStyle = rgba(j ? C : "170,235,110", 0.95 * k); g.beginPath(); g.ellipse(lx, ly, Math.max(2, ls * 0.07), Math.max(1.5, ls * 0.035), -0.6 + h, 0, TAU); g.fill();
+      }
+    });
+    for (let i = 0; i < 40 * many; i++) {
+      const h = hash01(seed + i * 3.3), an = h * TAU, rr = easeOut3(q) * (0.4 + hash01(seed + i) * 1.6), z = Math.max(0.02, 0.2 + Math.sin(Math.min(1, q * 1.2) * Math.PI) * (0.6 + h * 1.4) - q * 0.3);
+      const [px, py, ps] = P(tx + Math.cos(an) * rr, ty + Math.sin(an) * rr, z);
+      g.fillStyle = rgba(i % 3 ? C : "220,255,170", 0.9 * k); g.beginPath(); g.ellipse(px, py, Math.max(2, ps * 0.05), Math.max(1.2, ps * 0.022), an + q * 8, 0, TAU); g.fill();
     }
   } else if (el === "wind") {
     const grow = easeOut3(clamp01(q / 0.25)), spin = q * TAU * 4;

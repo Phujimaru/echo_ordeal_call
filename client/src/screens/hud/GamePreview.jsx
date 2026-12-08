@@ -97,7 +97,8 @@ export default function GamePreview() {
   const [state, setState] = useState(() => buildMockState(opts));
   // เดโมธาตุพืช: เมล็ดค้างบนกระดาน (state.board.elemSeeds) — ปุ่มเบ่งบานวาง · ปุ่มจุด/แตกเก็บ
   useEffect(() => {
-    const on = (ev) => setState((st) => (st.board ? { ...st, board: { ...st.board, elemSeeds: ev.detail } } : st));
+    // detail = รายการเมล็ด หรือ { seeds, flora } (flora = พุ่มดอกไม้เซลิน — เช็คเมล็ดในพุ่ม)
+    const on = (ev) => setState((st) => { if (!st.board) return st; const d = ev.detail; const seeds = Array.isArray(d) ? d : d && d.seeds; const board = { ...st.board, elemSeeds: seeds }; if (d && Array.isArray(d.flora)) board.celine = { ...(st.board.celine || {}), flora: d.flora }; return { ...st, board }; });
     window.addEventListener("demo-seeds", on);
     return () => window.removeEventListener("demo-seeds", on);
   }, []);

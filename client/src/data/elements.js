@@ -11,10 +11,10 @@ export const ELEMENTS = {
   light: { icon: "✨", name: "แสง", color: "#ffe9a0" },
   dark: { icon: "🌑", name: "มืด", color: "#8a5cff" },
   rock: { icon: "🪨", name: "หิน", color: "#d6aa62" }, // ไม่ติดคราบ · ไม่อยู่ในระเบิดธาตุ
-  plant: { icon: "🌿", name: "พืช", color: "#6ec846" }, // ธาตุพืช (ผู้ใช้ 2026-12-08 · แบบ Genshin) — ยังไม่อยู่ในระเบิดธาตุ
+  plant: { icon: "🌿", name: "พืช", color: "#6ec846" }, // ธาตุพืช (ผู้ใช้ 2026-12-08 · แบบ Genshin) — อยู่ในระเบิดธาตุ (ผู้ใช้ 2026-12-08)
 };
-export const ELEMENT_KEYS = ["fire", "ice", "bolt", "water", "wind", "poison", "light", "dark"];
-export const PANEL_KEYS = [...ELEMENT_KEYS, "plant", "rock"]; // ตารางปฏิกิริยามุมขวาบน (หินไม่อยู่ในระเบิดธาตุ)
+export const ELEMENT_KEYS = ["fire", "ice", "bolt", "water", "plant", "wind", "poison", "light", "dark"]; // ธาตุที่เลือกใส่ระเบิดธาตุได้
+export const PANEL_KEYS = [...ELEMENT_KEYS, "rock"]; // ตารางปฏิกิริยามุมขวาบน (หินไม่อยู่ในระเบิดธาตุ)
 export const AURA_STATUS = { elFire: "fire", elIce: "ice", elBolt: "bolt", elWater: "water", elPoison: "poison", elLight: "light", elDark: "dark", elPlant: "plant" };
 // คราบธาตุของผู้เล่นจาก statuses (ไม่มี = null)
 export function auraOf(p) {
