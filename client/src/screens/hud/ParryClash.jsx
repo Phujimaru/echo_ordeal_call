@@ -2,7 +2,7 @@
 //  ผลจาก server/parry.js clashPublic: { seq, until, value, aColor, attackerId, aHold, ties[{targetId, holderId, color}], live{id:n}, done, result, win }
 //  ภาษาภาพเดียวกับหน้าต่างปัด (parryAsk.css): ตัวเอียงหนา เงาหมึกทึบ หกเหลี่ยม แถบเฉียง — ไม่มีแสงเรือง/โปร่งใส/กล่อง/หัวลูกศร
 //  variant "card" = การ์ดสองใบดันกันกลางจอ (จอมืดรอบนอก) · "strip" = แถบเฉียงล่างจอ กระดานยังเห็น
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { playSfx } from "../../audio";
 import "./parryClash.css";
@@ -67,6 +67,19 @@ function ParryClashView({ clash, players, myId, onMash, variant = "card" }) {
     playSfx("attack");
     if (defWon) playSfx("parry_success");
   }, [doneSeq]); // eslint-disable-line react-hooks/exhaustive-deps
+  // ทุกครั้งที่ใครกด: ฉากกระตุก (สุ่มทิศ) + เสียงดาบเสียดกัน (ไม่ถี่กว่า 110ms)
+  const arenaRef = useRef(null), lastSnd = useRef(0);
+  const total = clash && !done ? Object.values(clash.live || {}).reduce((x, y) => x + y, 0) + taps : 0;
+  useEffect(() => {
+    if (done || !total) return;
+    const el = arenaRef.current;
+    if (el && el.animate) {
+      const dx = (Math.random() < 0.5 ? -1 : 1) * (5 + Math.random() * 5), dy = (Math.random() - 0.5) * 8;
+      el.animate([{ translate: "0 0" }, { translate: `${dx}px ${dy}px` }, { translate: "0 0" }], { duration: 110, easing: "ease-out" });
+    }
+    const t = Date.now();
+    if (t - lastSnd.current > 110) { lastSnd.current = t; playSfx("attack", { gain: 0.32 + Math.random() * 0.15 }); }
+  }, [total, done]);
   if (!clash || !tie) return null;
 
   const byId = (id) => (players || []).find((p) => p.id === id) || null;
@@ -143,11 +156,13 @@ function ParryClashView({ clash, players, myId, onMash, variant = "card" }) {
           {!done && <span className="pcx-sec"><b>{sec}</b></span>}
         </div>
         <div className="pcx-floor" />
-        <div className="pcx-arena">
+        <div className="pcx-arena" ref={arenaRef}>
           {side("atk", atk, clash.aColor, cA)}
           <div className="pcx-impact" key={done ? "i-end" : `i${cA + cD}`}>
             <span className="pcx-star" /><i /><i /><i />
+            {!done && <span className="pcx-burst">{Array.from({ length: 10 }, (_, i) => <b key={i} style={{ "--a": `${i * 36 + (total % 3) * 12}deg`, "--d": `${70 + (i % 4) * 34}px` }} />)}</span>}
           </div>
+          {!done && <div className="pcx-sparks">{Array.from({ length: 22 }, (_, i) => <b key={i} style={{ "--a": `${(i * 61) % 360}deg`, "--d": `${90 + (i * 37) % 150}px`, "--t": `${0.32 + (i % 5) * 0.07}s`, "--w": `-${(i * 0.083).toFixed(2)}s` }} />)}</div>}
           {side("def", def, tie.color, cD)}
         </div>
         <div className="pcx-wave" key={done ? "w-end" : "w-in"} />
