@@ -380,3 +380,24 @@ test('กำแพงน้ำแข็ง: เส้นตายสำรอง
   engine.ice.onEndTurn();
   assert.equal(engine.ice.wallsOf().length, 0, 'จบเทิร์นถัดไป = หาย');
 });
+
+test('เพลงราชินีดอกไม้: ตาของเซลิน = Blossom · ตาคนอื่น = Calm (at เดียวกัน = เล่นต่อตำแหน่งเดิม) · เปิดใหม่ = at ใหม่ · หมดบัฟ/ตาย = ไม่มีเพลง', () => {
+  const P = setup([['C', 'celine', 2, 7], ['A', 'dummy', 5, 7]]);
+  engine.setActor('C');
+  assert.equal(engine.buildStateFor('C').skillMusic, null);
+  engine.useSkill('C', 'ultimate', []);
+  const s1 = engine.buildStateFor('A');
+  assert.equal(s1.skillMusic, 'celine_king_blossom');
+  engine.setActor('A');
+  const s2 = engine.buildStateFor('A');
+  assert.equal(s2.skillMusic, 'celine_king_calm');
+  assert.equal(s2.skillMusicSeq, s1.skillMusicSeq);
+  const at1 = s1.skillMusicSeq;
+  delete P.C.statuses.celineKing;
+  assert.equal(engine.buildStateFor('A').skillMusic, null);
+  P.C.celine.ultReady = 0; engine.setActor('C');
+  engine.useSkill('C', 'ultimate', []);
+  assert.notEqual(engine.buildStateFor('A').skillMusicSeq, at1);
+  P.C.alive = false;
+  assert.equal(engine.buildStateFor('A').skillMusic, null);
+});

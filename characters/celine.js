@@ -305,6 +305,12 @@ module.exports = {
   // ---------- การมองเห็น / การเดิน ----------
   bushExposed(p) { return isCeline(p) && PassiveSeal.on(p); }, // ลบสกิลติดตัว = จุดด้อยหายชั่วคราว
   flowerWalk(p) { return kingOn(p); },
+  // เพลงราชินีดอกไม้ (ผู้ใช้ 2026-12-08): ตาของเซลินเอง = Blossom (ลุ้นระทึก) · นอกตา = Calm — เพลงเดียวกัน ยาวเท่ากัน
+  //  client สลับแล้วเล่นต่อจากตำแหน่งเดิม (audio.js MUSIC_POSITION_GROUPS)
+  skillMusic(engine, p) {
+    if (!kingOn(p) || !p.alive) return null;
+    return { music: engine.actorId === p.id ? "celine_king_blossom" : "celine_king_calm", at: (p.celine && p.celine.kingAt) || 0 };
+  },
   // ทุกช่องที่เดิน/ไถลผ่านเกิดพุ่ม (เหยียบพุ่มเดิมไม่นับเวลาใหม่) — บันทึก { k, undo } ไว้ย้อนการเดิน
   afterWalk(engine, p, tiles) {
     if (!isCeline(p) || !p.alive || PassiveSeal.sealed(p)) return []; // ลบสกิลติดตัว = ไม่เกิดพุ่ม
@@ -486,6 +492,7 @@ module.exports = {
       p.statusAt = p.statusAt || {};
       s.ultReady = r + ULT_CD;
       s.kingSever = engine.severStamp();
+      s.kingAt = engine.severStamp(); // ลำดับการเปิดราชินีดอกไม้ = เพลงเริ่มจากต้น (skillMusic)
       fx(engine, p, "ult", {});
       engine.sfx("celine_ult");
       engine.notifyTransform(p, CUT.ult);

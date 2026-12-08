@@ -340,6 +340,10 @@ const FILES = {
   celine_weapon_magic: "/characters/celine/sfx/celine_weapon_magic.mp3", // ความแข็งกร้าว: ถือสื่อเวทย์
   celine_ult: "/characters/celine/sfx/celine_ult.mp3",                   // ท่าไม้ตาย สวนดอกไม้ของฉัน
   celine_tea: "/characters/celine/sfx/celine_tea.mp3",                   // เวลาน้ำชา: ฟื้นในพุ่ม
+  // เพลงราชินีดอกไม้ (ไฟล์ผู้ใช้ 2026-12-08 · เพลงเดียวกัน 5:00 เท่ากัน): ตาของเซลิน = Blossom · นอกตา = Calm (สลับแล้วเล่นต่อตำแหน่งเดิม)
+  //  calm ปรับเป็น -14.7 LUFS ที่ตัวไฟล์ (ต้นฉบับ -17.5) · blossom -12.2 ลดด้วย LOUDNESS_GAIN
+  celine_king_blossom: "/characters/celine/music/celine_king_blossom.mp3",
+  celine_king_calm: "/characters/celine/music/celine_king_calm.mp3",
   celine_fire_hit: "/characters/celine/sfx/celine_fire_hit.mp3",         // เวทย์ไฟ: ลุกไหม้ติด
   celine_thunder_hit: "/characters/celine/sfx/celine_thunder_hit.mp3",   // เวทย์ไฟฟ้า: ช็อตติด
   celine_wind_hit: "/characters/celine/sfx/celine_wind_hit.mp3",         // เวทย์ลม: ผลัก
@@ -451,6 +455,7 @@ const MUSIC_SEQUENCES = {
 const MUSIC_POSITION_GROUPS = {
   // ห้ามจับเพลงต่างเพลงที่ยาวไม่เท่ากันเป็นกลุ่มเดียวกัน — ตอนสลับจะ carry ตำแหน่งข้ามมา
   //  แล้วเพลงใหม่ที่ยังไม่โหลด metadata จะมี duration = NaN -> seek เลยจุดจบเพลง = เงียบสนิท
+  celine_king_blossom: "celine_king", celine_king_calm: "celine_king", // ยาว 5:00 เท่ากันทั้งคู่
 };
 
 // สัดส่วนผสมเสียง: เอฟเฟกต์/เสียงพากย์ต้องเด่นกว่าเพลงประกอบ (เพลงเป็นพื้นหลัง)
@@ -469,6 +474,7 @@ const LOUDNESS_GAIN = {
   "/characters/muimi/muimi_skill3_short.mp4": 0.88,
   "/characters/muimi/mumi_ub_hit.mp3": 0.79,
   "/characters/muimi/muimi_theme.mp3": 0.53,
+  "/characters/celine/music/celine_king_blossom.mp3": 0.81, // -12.2 → -14 LUFS
   "/characters/muimi/muimi_skill3_new.mp4": 0.65,
   "/overload_force/overload_force_theme.mp3": 0.53,
   // การเดินทาง (วัดด้วย Web Audio: RMS บล็อก 0.4 วิ ตัดบล็อกที่เบากว่า -50 dBFS) — ไฟล์ที่เบากว่า -14 อยู่แล้วไม่อยู่ในตาราง
@@ -739,6 +745,8 @@ export function playMusic(name, seq) {
   // สลับเพลงภายในกลุ่มเดียวกัน (MUSIC_POSITION_GROUPS): จำตำแหน่งเพลงเดิมไว้เล่นต่อ
   const group = MUSIC_POSITION_GROUPS[name];
   let carryPos = null;
+  // โหลดเพลงคู่ในกลุ่มรอไว้ — สลับกลางเพลงแล้วต่อได้ทันที ไม่เงียบรอโหลด
+  if (group) for (const [k, g] of Object.entries(MUSIC_POSITION_GROUPS)) if (g === group && k !== name && !musicCache[k]) getMusic(k).preload = "auto";
   if (group && currentMusic && currentMusic !== name && MUSIC_POSITION_GROUPS[currentMusic] === group) {
     const prev = getMusic(currentMusic);
     carryPos = prev.currentTime || 0;
