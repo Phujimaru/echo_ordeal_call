@@ -20,6 +20,17 @@ const LAYOUT = {
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// ฉากเปิดโปรแกรม (launcher.css body.intro): ทุกชิ้นค่อยๆ เข้าไล่ลำดับ ~2.3 วิ แล้วปลดคลาส (คีย์เฟรมเป็น backwards ล้วน ปลดแล้วไม่กระตุก)
+setTimeout(() => document.body.classList.remove("intro"), 2600);
+
+// ภาพเจ้าหญิงหน้าเมนู: ถอดรหัสภาพให้เสร็จก่อนค่อยให้โผล่ (body.hero-ready) — ไม่งั้นเฟรมแรกที่วาดภาพสะดุด ทรานสิชันข้ามไปจนภาพเด้งขึ้นเต็ม
+const heroReady = (() => {
+  const img = document.querySelector(".echo-hero");
+  const done = () => document.body.classList.add("hero-ready");
+  if (!img || !img.decode) { done(); return Promise.resolve(); }
+  return img.decode().catch(() => {}).then(done);
+})();
+
 // ---------- ระดับเสียง (หลอดเดียวกับในเกม: 0–1 · ความดังจริง = ฐาน × ระดับ^1.6 แบบ masterGain ใน audio.js) ----------
 const VOL_KEY = "echo_vol"; // ชื่อเดียวกับในเกม (localStorage ของหน้านี้แยกจากของหน้าเกมอยู่แล้ว)
 const MUSIC_BASE = 0.75 * 0.59; // MUSIC_BASE × LOUDNESS_GAIN ของ main5.0.mp3 ในเกม (Marble Phantasm Moon Castle 0.59 — 2026-12-06)
@@ -345,7 +356,8 @@ function onTap(event) {
   burstMotes();
   setTimeout(gatherMotes, 650);
   setTimeout(() => { goHome(); setTimeout(() => { document.body.classList.remove("dissolving"); $("splash-burst").replaceChildren(); }, 1200); }, 1100);
-  setTimeout(() => document.body.classList.remove("gathering"), 2050);
+  // ปลดภาพจริงเมื่อละอองเกาะเป็นรูปร่างแล้ว (2.05 วิ) และภาพถอดรหัสเสร็จแล้วเท่านั้น
+  Promise.all([wait(2050), heroReady]).then(() => document.body.classList.remove("gathering"));
 }
 
 // ละอองแสงรอบตัวเจ้าหญิงจอแรก: จุดสุ่มในบริเวณตัวเธอ (ครึ่งซ้ายจอ — ภาพยึดขอบขวา สูงเต็มจอ ตัวอยู่ช่วง x ≈ 100vw − 178vh … 100vw − 100vh)
