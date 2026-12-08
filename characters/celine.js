@@ -241,6 +241,8 @@ function wall(engine, p, tile, orient, dir) {
   const s = st(p), r = engine.roundNumber;
   const plan = wallPlan(engine, p, tile, orient, dir);
   if (!plan) return;
+  // ทุกสกิลหลบได้ (กฎผู้ใช้ 2026-11-05 · แก้ 2026-12-09): ศัตรูที่จะถูกผลักทอยหลบ — หลบพ้น = ไม่ถูกผลัก ช่องนั้นไม่มีกำแพง ไม่ติดน้ำแข็ง
+  plan.pushes = plan.pushes.filter((u) => !(foeOf(engine, p, u) && engine.skillDodge(p, u, " คฑาแห่งการกีดกัน")));
   const ctx = engine.ice.begin();
   const v = dirVec(dir);
   engine.withEffectSource(p, () => { for (const u of plan.pushes) engine.ice.pushUnit(u, v, ctx, 1); });
@@ -266,8 +268,17 @@ function clearWalls(engine, p, why) {
 }
 
 // ---------- คฑาแห่งการเคลื่อนย้าย ----------
+// ศัตรูของเซลิน (ทอยหลบคฑาที่มีผลกับตัว)
+const foeOf = (engine, p, u) => !!u && u.id !== p.id && !engine.sameTeam(p, u);
 function swapUnits(engine, p, a, b, mode) {
   const s = st(p);
+  // ทุกสกิลหลบได้ (กฎผู้ใช้ 2026-11-05 · แก้ 2026-12-09): ศัตรูที่ถูกสลับทอยหลบ — หลบพ้น = ไม่สลับ (ใช้คฑาไปแล้ว คูลดาวน์ตามปกติ)
+  const dodged = [a, b].find((u) => foeOf(engine, p, u) && engine.skillDodge(p, u, " คฑาแห่งการเคลื่อนย้าย"));
+  if (dodged) {
+    s.swapReady = engine.roundNumber + SWAP_CD;
+    engine.log(`🦋 ${p.name} คฑาแห่งการเคลื่อนย้าย — ${dodged.name} หลบได้ ไม่สลับตำแหน่ง`);
+    return;
+  }
   const pa = { ...a.pos }, pb = { ...b.pos };
   a.pos = { ...pb };
   b.pos = { ...pa };

@@ -47,7 +47,7 @@ const isEchoId = (p) => !!p && p.characterId === ID;
 const mimicking = (p) => !!(p && p.echoQ && p.echoQ.mimic);
 // Echo ทั้งร่างตัวเองและตอนเปลี่ยนสกิล
 const isEcho = (p) => isEchoId(p) || mimicking(p);
-function fresh() { return { mimic: null, readyAt: 0, mimicAt: 0, lastGift: null, kits: [] }; }
+function fresh() { return { mimic: null, readyAt: 0, mimicAt: 0, lastGift: null, kits: [], forms: {}, formKeys: [] }; }
 function st(p) { return p.echoQ || (p.echoQ = fresh()); }
 const lazyCombat = () => require("../server/combat");
 const lazyHooks = () => require("./index");
@@ -123,9 +123,16 @@ function mimic(engine, p, id) {
     for (const k of KEEP_ON_MIMIC) if (k in p) keep[k] = Array.isArray(p[k]) ? [...p[k]] : p[k] && typeof p[k] === "object" ? { ...p[k] } : p[k];
     const kitType = KIT_ITEMS[id];
     const invBefore = new Set((p.inventory || []).map((it) => it && it.uid));
+    const before = {};
+    for (const k of Object.keys(p)) before[k] = p[k];
     lazyCombat().runHook(hook, "resetCombat", p);
+    // ฟิลด์ที่ร่างนี้ใช้เก็บสถานะ (คูลดาวน์/จำนวนครั้ง ฯลฯ — ฟิลด์ที่ resetCombat ตั้งใหม่) → จำไว้ตอนคืนร่าง
+    s.formKeys = Object.keys(p).filter((k) => !KEEP_ON_MIMIC.includes(k) && (!(k in before) || before[k] !== p[k]));
     const kit = kitType ? (p.inventory || []).find((it) => it && it.type === kitType && !invBefore.has(it.uid)) : null;
     for (const k of KEEP_ON_MIMIC) { if (k in keep) p[k] = keep[k]; else delete p[k]; }
+    // สวมร่างเดิมซ้ำ = ใช้สถานะที่ค้างจากครั้งก่อน (บัค 2026-12-09: คืนร่าง 1 เทิร์นแล้วสวมใหม่ = คูลดาวน์ท่าไม้ตายรีเซ็ต)
+    const saved = s.forms && s.forms[id];
+    if (saved) for (const [k, v] of Object.entries(saved)) p[k] = v;
     // ของประจำตัว: ได้ครั้งเดียวต่อเกม
     if (kit && !(s.kits || []).includes(kitType)) {
       p.inventory = [...(p.inventory || []), kit];
@@ -229,6 +236,11 @@ function revert(engine, p, { cooldown = true, silent = false } = {}) {
   if (!s.mimic) return false;
   const was = CHAR_BY_ID[s.mimic];
   if (p.alive) severAll(engine, p);
+  // จำสถานะของร่างนี้ไว้ (คูลดาวน์/จำนวนครั้งที่เหลือ) — สวมร่างเดิมอีกครั้งใช้ต่อ ไม่รีเซ็ต
+  if (Array.isArray(s.formKeys) && s.formKeys.length) {
+    s.forms = s.forms || {};
+    s.forms[s.mimic] = Object.fromEntries(s.formKeys.filter((k) => k in p).map((k) => [k, p[k]]));
+  }
   removeClone(p); // เคท & เอมิลิโกะ: Echo อีกคนหายไป
   if (p.alive && p.pos && engine.sizeOf(p) > 1) engine.resizeUnit(p, 1);
   // ของประจำตัวของร่างนั้นที่ยังไม่ใช้ = หาย (โจรุโน่: ธนู)

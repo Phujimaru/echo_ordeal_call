@@ -542,3 +542,21 @@ test('ดาบ: ตีแล้วเดินต่อ (canto) ยังกด
   assert.equal(P.C.celine.weapon, 'thunder', 'เปลี่ยนอาวุธได้');
   assert.ok(match.action.canto && match.actorId === 'C', 'ยังอยู่ในตาเดินต่อ');
 });
+
+test('ทุกสกิลหลบได้ (2026-12-09): ศัตรูหลบคฑาเคลื่อนย้าย = ไม่สลับ · หลบกำแพง = ไม่ถูกผลัก ช่องนั้นไม่มีกำแพง', () => {
+  const P = setup([['C', 'celine', 2, 7], ['A', 'dummy', 4, 7], ['B', 'dummy', 12, 8]]);
+  engine.setActor('C');
+  const orig = engine.skillDodge;
+  const rolled = [];
+  engine.skillDodge = (a, t) => { rolled.push(t.id); return true; };
+  try {
+    tender('C', 'swap', ['C', 'A']);
+    assert.deepEqual(P.C.pos, { x: 2, y: 7 }, 'ไม่สลับ');
+    assert.deepEqual(P.A.pos, { x: 4, y: 7 });
+    assert.ok(rolled.includes('A'), 'ศัตรูได้ทอยหลบ');
+    tender('C', 'wall', [], { tile: { x: 4, y: 7 }, orient: 'h', dir: 'up' });
+    assert.deepEqual(P.A.pos, { x: 4, y: 7 }, 'หลบ = ไม่ถูกผลัก');
+    assert.equal(terrain(4, 7), null, 'ช่องที่ยืนไม่มีกำแพง');
+    assert.equal(terrain(3, 7), 'icewall');
+  } finally { engine.skillDodge = orig; }
+});

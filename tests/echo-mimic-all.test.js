@@ -63,3 +63,16 @@ for (const id of ids) {
   });
 }
 function match() { return require('../server/match.js'); }
+
+test('สวมร่างเดิมซ้ำ = สถานะของร่างค้างจากครั้งก่อน (บัค 2026-12-09: คืนร่าง 1 เทิร์นแล้วสวมใหม่ คูลดาวน์ท่าไม้ตายรีเซ็ต)', () => {
+  const { E } = setup();
+  echo.mimic(engine, E, 'celine');
+  const r = engine.roundNumber;
+  E.celine.ultReady = r + 8;
+  echo.revert(engine, E);
+  assert.equal(E.characterId, 'echo');
+  echo.mimic(engine, E, 'muimi'); // สวมร่างอื่นคั่น
+  echo.revert(engine, E);
+  echo.mimic(engine, E, 'celine');
+  assert.equal(E.celine.ultReady, r + 8, 'คูลดาวน์ท่าไม้ตายยังอยู่');
+});
