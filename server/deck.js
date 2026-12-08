@@ -105,7 +105,14 @@ function drawFromCentralDeck(predicate) {
 }
 function drawCardFor(p) {
   if (!p || !(p.alive || Duo.inGame(p))) return null; // ระบบคู่: เจ้าของที่ล้มขณะคู่ยังอยู่ยังรับการ์ดได้
-  return drawFromCentralDeck(null);
+  // บัค 2026-12-08 (ผู้ใช้: "การ์ดน้อย เพื่อนได้แต่การ์ดพิเศษ"): K/Q/Joker ใช้แล้วสอดกลับกองกลางเสมอ แต่การ์ดเลขไปค้างในมือ/กองทิ้ง
+  //  กองกลางยิ่งบาง สัดส่วนการ์ดพิเศษยิ่งสูง (เหลือเลข 1 ใบ = ได้การ์ดพิเศษ 75%) → นับการ์ดเลขในกองทิ้งรวมด้วยตอนทอยว่าจะได้การ์ดพิเศษไหม
+  //  (สัดส่วนเท่ากองเต็ม) · ไม่ได้การ์ดพิเศษ = จั่วการ์ดเลข (กองกลางไม่มีเลขเหลือ = สับกองทิ้งกลับ)
+  const central = Array.isArray(match.centralDeck) ? match.centralDeck : [];
+  const specials = central.filter((c) => c && c.special).length;
+  const numbers = central.filter((c) => c && !c.special).length + (Array.isArray(match.discardPile) ? match.discardPile.filter((c) => c && !c.special).length : 0);
+  if (specials && Math.random() < specials / (specials + numbers)) return drawFromCentralDeck((c) => !!c.special);
+  return drawFromCentralDeck((c) => !c.special) || drawFromCentralDeck(null);
 }
 // การ์ดเริ่มมือ / หลังไพ่แตก: ห้ามเป็นการ์ดพิเศษ
 function drawInitialCard() {
@@ -196,7 +203,15 @@ function takeCard(p) {
   const take = (card) => {
     if (!card) return;
     got++;
-    if (card.special) { applySpecial(p, card); return; }
+    if (card.special) {
+      applySpecial(p, card);
+      // มือไม่มีการ์ดเลขเลย = ได้การ์ดเลขอีกใบ (ไม่งั้นตาหน้าตี/ปัดไม่ได้ — บัค 2026-12-08)
+      if (!(p.cards || []).some((c) => c && !c.special)) {
+        const n = drawInitialCard();
+        if (n) { p.cards.push(n); match.lastLog.push(`🃏 ${p.name} รับการ์ด`); received(p, n); }
+      }
+      return;
+    }
     p.cards.push(card);
     match.lastLog.push(`🃏 ${p.name} รับการ์ด`);
     received(p, card);

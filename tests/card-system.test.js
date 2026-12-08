@@ -363,3 +363,24 @@ test('กองกลางเหลือแต่การ์ดพิเศ�
   assert.equal(m.discardPile.length, 0);
   assert.equal(m.centralDeck.length, 2);
 });
+
+test('บัค 2026-12-08 "การ์ดน้อย ได้แต่การ์ดพิเศษ": กองกลางบาง = โอกาสการ์ดพิเศษนับการ์ดเลขในกองทิ้งด้วย · มือไม่มีการ์ดเลข + ได้การ์ดพิเศษ = ได้การ์ดเลขเพิ่ม', () => {
+  const { A } = setup();
+  const nums = (n) => Array.from({ length: n }, (_, i) => ({ value: (i % 10) + 1, color: 'red' }));
+  let special = 0;
+  const N = 600;
+  for (let i = 0; i < N; i++) {
+    match.centralDeck = [{ value: 5, color: 'blue' }, { special: 'king' }, { special: 'queen' }, { special: 'joker' }];
+    match.discardPile = nums(20);
+    const c = deck.drawCardFor(A);
+    if (c && c.special) special++;
+  }
+  assert.ok(special / N < 0.25, `ได้การ์ดพิเศษ ${(100 * special / N).toFixed(0)}% (เดิม ~75%)`);
+  // มือว่าง + จั่วได้การ์ดพิเศษ = ได้การ์ดเลขด้วย
+  match.centralDeck = [{ special: 'king' }];
+  match.discardPile = nums(5);
+  A.cards = []; A.cardTakenRound = null; A.takeCard = true;
+  const orig = Math.random; Math.random = () => 0; // บังคับทอยได้การ์ดพิเศษ
+  try { deck.takeCard(A); } finally { Math.random = orig; }
+  assert.ok(A.cards.some((c) => !c.special), 'มีการ์ดเลขในมือ');
+});
