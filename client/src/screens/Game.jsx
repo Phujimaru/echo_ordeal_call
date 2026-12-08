@@ -228,6 +228,9 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
     lastGold.current = goldNow; lastBag.current = bagNow;
   }, [goldNow, bagNow]);
   const mashParry = useCallback(() => socket.emit("parryMash"), []); // ต้านพลัง (แต้มปัดเท่ากัน)
+  // เสียงเตือนตอนหน้าต่างปัดป้องเปิด (ผู้ใช้ 2026-12-08: "ไม่มีแม้แต่เสียงเอฟเฟค") · ต้านพลังเริ่ม = เสียงดาบปะทะมาจาก server
+  const parryUntil = state?.parryAsk?.until || 0;
+  useEffect(() => { if (parryUntil) playSfx("ui_notify", { gain: 1 }); }, [parryUntil]);
   const mashClock = useCallback(() => socket.emit("clockMash"), []); // Clock Up ชนกัน: กดรัว
   const mashArm = useCallback(() => socket.emit("armMash"), []); // อาร์มสตรอง: กดรัว
   // เอมิลิโกะเดินต่อหลังจบตา: ได้แค่เดิน/ย้อน/รอ (+ กระจกเงา)
