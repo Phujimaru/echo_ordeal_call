@@ -53,6 +53,7 @@ import { shopName } from "../board/shopProps";
 import SkillChoices from "./hud/SkillChoices";
 import DiaryBook, { DiaryCenter } from "./hud/DiaryBook";
 import { BladeRouzerSlot, EvolutionScene, BladeRouzerPanel } from "./hud/BladeRouzer";
+import { KyoRack } from "./hud/KyoRack";
 import ChaikaCrate, { ChaikaCoffinSlot } from "./hud/ChaikaCrate";
 import { rosterOf, rosterAlive, sameSide, sideAlive, unitsOfSide } from "../duo";
 import { requestAttention } from "../attention";
@@ -944,6 +945,23 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
       cardsPortal={NEW_HUD ? handSlot : null}
     />
   ) : null;
+  // ปุ่มพิเศษจากฮุค hudActions → ปุ่ม HUD · tiles = เลือกช่องบนกระดานก่อน (กดซ้ำ = ยกเลิก) · ไม่มี = ส่งทันที (ม้าของไจโร/ดิเอโก้)
+  const hudAct = (x) => {
+    const picking = pickReq?.kind === "action" && pickReq.key === x.key;
+    const tiles = Array.isArray(x.tiles) && x.tiles.length ? x.tiles : null;
+    return {
+      ...x, on: x.key === "kyo:mode" ? x.on : picking, disabled: !!x.disabled || canto || (Array.isArray(x.tiles) && !tiles),
+      onClick: () => {
+        clickSound();
+        if (tiles) { setPickReq(picking ? null : { kind: "action", key: x.key }); return; }
+        if (x.key === "kazumaEvolution") { setKzEvolve(true); return; }
+        socket.emit("charAction", { key: x.key });
+      },
+    };
+  };
+  // เคียวอิจิโร่: โหมดลวด + คลังธาตุ อยู่บนแผงลวดเหนือช่องสกิลรอง (KyoRack) ไม่ใช่คอลัมน์ปุ่มโจมตี (ผู้ใช้ 2026-12-09)
+  const isKyoAct = (x) => !!me?.kyo && typeof x.key === "string" && x.key.startsWith("kyo:");
+  const kyoActs = (me?.actions || []).filter(isKyoAct).map(hudAct);
   return (
     <div className="game-root fixed inset-0 overflow-hidden" style={{ background: nightNow ? "#0b1830" : "#dfeaf6" }}>
       {state.board ? (
@@ -1093,7 +1111,10 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
                   {ch?.basic && !ch.basic.book && <SkillSlot variant="hud" label="พื้นฐาน" tier="basic" skill={ch?.basic} points={me.skillPoints} rangeLabel={areaText(ch?.basic?.area)} card={strikeTier("basic")} disabled={slotOff("basic")} onUse={requestSkillUse} cooldown={giftCd("basic")} ammo={isMuimi ? me.muimiEmergencyUses : me.inui?.opened ? me.inui.ammo : me.kyo ? me.kyo.dashReady : undefined} />}
                   {me.kazuma
                     ? <BladeRouzerSlot kazuma={me.kazuma} skill={ch?.secondary} disabled={slotOff("secondary")} onOpen={() => requestSkillUse("secondary", ch?.secondary, "รอง", ch?.secondary?.cost)} />
-                    : ch?.secondary && <SkillSlot variant="hud" label="รอง" tier="secondary" skill={ch?.secondary} points={me.skillPoints} rangeLabel={areaText(ch?.secondary?.area)} card={strikeTier("secondary")} disabled={slotOff("secondary")} onUse={requestSkillUse} cooldown={giftCd("secondary")} ammo={isMuimi ? me.muimiDash : me.kyo ? me.kyo.wireLeft : undefined} />}
+                    : ch?.secondary && (() => {
+                      const slot = <SkillSlot variant="hud" label="รอง" tier="secondary" skill={ch?.secondary} points={me.skillPoints} rangeLabel={areaText(ch?.secondary?.area)} card={strikeTier("secondary")} disabled={slotOff("secondary")} onUse={requestSkillUse} cooldown={giftCd("secondary")} ammo={isMuimi ? me.muimiDash : me.kyo ? me.kyo.wireLeft : undefined} />;
+                      return me.kyo && kyoActs.length ? <div className="kyo-slot">{slot}<KyoRack acts={kyoActs} bank={me.kyo.bank || []} bankMax={me.kyo.bankMax || 4} wires={me.kyo.wires || 0} wireMax={me.kyo.max || 6} /></div> : slot;
+                    })()}
                   {ch?.ultimate && me.chaika && <ChaikaCoffinSlot chaika={me.chaika} skill={ch.ultimate} disabled={slotOff("ultimate")} onOpen={() => requestSkillUse("ultimate", ch.ultimate, "ท่าไม้ตาย", ch.ultimate.cost)} />}
                   {ch?.ultimate && !me.chaika && <SkillSlot variant="hud" label="ท่าไม้ตาย" tier="ultimate" skill={ch?.ultimate} points={me.skillPoints} rangeLabel={areaText(ch?.ultimate?.area)} card={strikeTier("ultimate")} disabled={slotOff("ultimate")} onUse={requestSkillUse} cooldown={muimiUltCd || giftCd("ultimate")} />}
                 </>
@@ -1111,20 +1132,7 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
                 : { disabled: canto || !!state.action?.noStrike || !attackables.length || handEmpty, targets: attackables.length, onClick: () => { clickSound(); setAtkSignal((n) => n + 1); } }}
               shops={canto ? null : nearShops.map((sh) => ({ id: sh.id, kind: sh.kind, name: sh.name || shopName(sh.kind), onClick: () => viewShop(sh) }))}
               drop={me && (state.players || []).some((p) => p.alive && p.ride === me.id) ? { onClick: () => { clickSound(); socket.emit("rideDrop"); } } : null}
-              extra={[...(me?.actions || []).filter((x) => x.key !== "ophy:throw").map((x) => {
-                // tiles = เลือกช่องบนกระดานก่อน (กดซ้ำ = ยกเลิก) · ไม่มี = ส่งทันที (ม้าของไจโร/ดิเอโก้)
-                const picking = pickReq?.kind === "action" && pickReq.key === x.key;
-                const tiles = Array.isArray(x.tiles) && x.tiles.length ? x.tiles : null;
-                return {
-                  ...x, on: picking, disabled: !!x.disabled || canto || (Array.isArray(x.tiles) && !tiles),
-                  onClick: () => {
-                    clickSound();
-                    if (tiles) { setPickReq(picking ? null : { kind: "action", key: x.key }); return; }
-                    if (x.key === "kazumaEvolution") { setKzEvolve(true); return; }
-                    socket.emit("charAction", { key: x.key });
-                  },
-                };
-              })]}
+              extra={(me?.actions || []).filter((x) => x.key !== "ophy:throw" && !isKyoAct(x)).map(hudAct)}
               bag={NEW_HUD ? null : bagBtn}
               undo={{ disabled: !(state.action && state.action.moved && !state.action.locked), onClick: () => { clickSound(); socket.emit("undoMove"); } }}
               end={{ disabled: false, onClick: () => { clickSound(); setPickReq(null); socket.emit("endAction"); } }}

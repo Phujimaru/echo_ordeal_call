@@ -976,7 +976,9 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
     }))),
   [state.players, state.actorId, state.clockUp, me, myDim, naruScoutId, naruEv, hold, vitHold, threatIds, pickValid, ghost, faces, iceHold, iceGhosts, diegoGhosts, corpses, byId, riderOn, coopMode, carDrivers, state.world, vehicleBars]);
   // เคียวอิจิโร่: ลวดค้าง + พรีวิวตอนเล็ง (kyoFx.js drawKyoWires)
-  const kyoProp = useMemo(() => (kyoWires.length || (wirePreview && wirePreview.a) ? { wires: kyoWires, preview: wirePreview && wirePreview.a ? wirePreview : null } : null), [kyoWires, wirePreview]);
+  //  stretch = ลวดยืดตามคนที่กำลังเดินฝ่า + ช่องที่จะกระเด็น (server stretchPreview)
+  const kyoStretch = board && board.kyo ? board.kyo.stretch || null : null;
+  const kyoProp = useMemo(() => (kyoWires.length || (wirePreview && wirePreview.a) ? { wires: kyoWires, preview: wirePreview && wirePreview.a ? wirePreview : null, stretch: kyoStretch } : null), [kyoWires, wirePreview, kyoStretch]);
   const { ophyGround, ferns, gyroBalls, diegoGround, lawProp, celineProp } = useCharLayers({ celFlora, dirPick, hover, pickInfo, sameDim, spikeList, state, wallHold, wallOrient, wallPlan });
   // ---------- คลิก ----------
   const busy = !!anim;

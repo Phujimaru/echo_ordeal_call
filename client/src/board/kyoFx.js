@@ -66,27 +66,37 @@ export function traceWire(obstacle, cx, cy, ax, ay) {
 
 // ---------- ชั้นค้าง: ลวดทุกเส้น ----------
 //  kyo = { wires: [{ id, owner, color, a, b, el, hits, left, mode }], preview: { a, b, ok } | null, flash: { [id]: t0 } }
-function strokeWire(g, a, b, now, w, lowQ, alpha = 1) {
+// bend = จุดที่ลวดถูกหมากดันยืด (ตัว V: a → bend → b) | null = ตรง
+function strokeWire(g, a, b, now, w, lowQ, alpha = 1, bend = null) {
   const [x1, y1, s] = P(a.x, a.y, H), [x2, y2] = P(b.x, b.y, H);
   const rgb = w.el && EL_RGB[w.el] ? EL_RGB[w.el] : STEEL;
   const blink = (w.left | 0) <= 1 && !REDUCED ? 0.55 + 0.45 * Math.abs(Math.sin(now / 240)) : 1;
   const A = alpha * blink;
   const lw = Math.max(1.4, s * 0.03);
+  const [bx, by] = bend ? P(bend.x, bend.y, H) : [0, 0];
+  const path = (z) => {
+    g.beginPath();
+    if (z) { const [p1x, p1y] = P(a.x, a.y, 0), [p2x, p2y] = P(b.x, b.y, 0); g.moveTo(p1x, p1y); if (bend) { const [qx, qy] = P(bend.x, bend.y, 0); g.lineTo(qx, qy); } g.lineTo(p2x, p2y); return; }
+    g.moveTo(x1, y1); if (bend) g.lineTo(bx, by); g.lineTo(x2, y2);
+  };
   g.save();
-  g.lineCap = "round";
+  g.lineCap = "round"; g.lineJoin = "round";
   // เงาบนพื้น (เส้นจางใต้ลวด — ให้เห็นว่าลอยอยู่)
-  const [gx1, gy1] = P(a.x, a.y, 0), [gx2, gy2] = P(b.x, b.y, 0);
   g.strokeStyle = `rgba(10,14,24,${0.22 * A})`; g.lineWidth = lw * 1.6;
-  g.beginPath(); g.moveTo(gx1, gy1); g.lineTo(gx2, gy2); g.stroke();
+  path(true); g.stroke();
   // ตัวลวด (ลวดที่ถูกฟันแล้ว 1 ครั้ง = ขาดเป็นช่วงสั้นๆ)
   if (w.hits > 0) g.setLineDash([s * 0.5, s * 0.08]);
-  // ขอบเข้ม (อ่านออกบนแผนที่สว่าง เช่น น้ำแข็ง/หิมะ) แล้วแกนสว่างทับ
-  g.strokeStyle = `rgba(18,26,44,${0.62 * A})`; g.lineWidth = lw * 2.2;
-  g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
-  g.strokeStyle = rgba(rgb, (w.el ? 0.95 : 0.85) * A); g.lineWidth = lw;
-  g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+  // ขอบเข้ม (อ่านออกบนแผนที่สว่าง เช่น น้ำแข็ง/หิมะ) แล้วแกนสว่างทับ · ยืดอยู่ = เส้นตึงบางลงนิด
+  g.strokeStyle = `rgba(18,26,44,${0.62 * A})`; g.lineWidth = lw * (bend ? 1.9 : 2.2);
+  path(); g.stroke();
+  g.strokeStyle = rgba(rgb, (w.el || bend ? 0.95 : 0.85) * A); g.lineWidth = lw * (bend ? 0.85 : 1);
+  path(); g.stroke();
   g.setLineDash([]);
-  if (!lowQ) {
+  if (bend && !lowQ) {
+    // จุดที่ลวดกดหมาก: ประกายตึง
+    additive(g, () => glowDot(g, bx, by, s * 0.22, "235,245,255", REDUCED ? 0.5 : 0.4 + 0.2 * Math.sin(now / 120)));
+  }
+  if (!lowQ && !bend) {
     additive(g, () => {
       // ธาตุ: เรืองตลอดเส้น (หายใจช้า)
       if (w.el) {
@@ -113,7 +123,59 @@ function strokeWire(g, a, b, now, w, lowQ, alpha = 1) {
   }
   g.restore();
 }
-export function drawKyoWires(g, kyo, fx, now, lowQ) {
+// ลวดยืดตามคนที่กำลังเดิน (server stretchPreview): ตำแหน่งหมากที่วาดอยู่ (เดินเลื่อน/พุ่ง) ข้ามเส้นไปแล้วจริงเท่านั้นถึงงอ
+//  → Map("<เจ้าของ>:<id>" → จุดงอ) + จุดหมาก/ช่องที่จะกระเด็น
+function stretchOf(kyo, units) {
+  const sx = kyo.stretch;
+  if (!sx || !Array.isArray(sx.wires) || !Array.isArray(units)) return null;
+  const u = units.find((q) => q && q.id === sx.id);
+  if (!u) return null;
+  const h = Math.max(1, u.size | 0) / 2;
+  const C = { x: (u.rx != null ? u.rx : u.x) + h + (u.ox || 0), y: (u.ry != null ? u.ry : u.y) + h + (u.oy || 0) };
+  if (!okPt(C)) return null;
+  const byKey = new Map((kyo.wires || []).map((w) => [`${w.owner}:${w.id}`, w]));
+  const bends = new Map();
+  for (const r of sx.wires) {
+    const w = byKey.get(`${r.owner}:${r.id}`);
+    if (!w || !okPt(w.a) || !okPt(w.b)) continue;
+    const dx = w.b.x - w.a.x, dy = w.b.y - w.a.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+    const side = ux * (C.y - w.a.y) - uy * (C.x - w.a.x), t = ux * (C.x - w.a.x) + uy * (C.y - w.a.y);
+    if (Math.sign(side) === -r.side && Math.abs(side) > 0.04 && t > 0.05 && t < L - 0.05) bends.set(`${r.owner}:${r.id}`, C);
+  }
+  return bends.size ? { bends, C, land: okPt(sx.land) ? sx.land : null, crash: okPt(sx.crash) ? sx.crash : null } : null;
+}
+// ช่องที่จะกระเด็นไป: เส้นประโค้งจากหมาก → วงที่ช่องลง (ชน = ประกายแดงที่ช่องชน)
+function drawLanding(g, sx, now, lowQ) {
+  if (!sx.land) return;
+  const L = { x: sx.land.x + 0.5, y: sx.land.y + 0.5 };
+  const [cx, cy, s] = P(sx.C.x, sx.C.y, 0.05), [lx, ly] = P(L.x, L.y, 0.05);
+  const moved = Math.hypot(L.x - sx.C.x, L.y - sx.C.y) > 0.3;
+  const pulse = REDUCED ? 0.5 : 0.5 + 0.5 * Math.sin(now / 200);
+  g.save(); g.lineCap = "round";
+  if (moved) {
+    const mx = (cx + lx) / 2, my = (cy + ly) / 2 - s * 0.45;
+    g.setLineDash([s * 0.14, s * 0.1]); g.lineDashOffset = REDUCED ? 0 : -now / 30;
+    g.strokeStyle = "rgba(18,26,44,.55)"; g.lineWidth = Math.max(2.5, s * 0.055);
+    g.beginPath(); g.moveTo(cx, cy); g.quadraticCurveTo(mx, my, lx, ly); g.stroke();
+    g.strokeStyle = "rgba(240,248,255,.95)"; g.lineWidth = Math.max(1.4, s * 0.03);
+    g.beginPath(); g.moveTo(cx, cy); g.quadraticCurveTo(mx, my, lx, ly); g.stroke();
+    g.setLineDash([]);
+  }
+  // วงช่องลง (วงรีบนพื้น)
+  for (const [rr, col, lw] of [[0.36, "rgba(18,26,44,.5)", 3.2], [0.36, "rgba(240,248,255,.95)", 1.8], [0.2 + 0.06 * pulse, "rgba(200,225,255,.8)", 1.2]]) {
+    g.strokeStyle = col; g.lineWidth = Math.max(1, s * 0.012 * lw);
+    g.beginPath(); g.ellipse(lx, ly, s * rr, s * rr * 0.5, 0, 0, TAU); g.stroke();
+  }
+  if (sx.crash) {
+    const [kx, ky] = P(sx.crash.x + 0.5, sx.crash.y + 0.5, 0.3);
+    if (!lowQ) additive(g, () => glowDot(g, kx, ky, s * 0.4, "255,120,90", 0.35 + 0.3 * pulse));
+    g.strokeStyle = "rgba(255,110,80,.95)"; g.lineWidth = Math.max(1.6, s * 0.035);
+    const r = s * 0.13;
+    g.beginPath(); g.moveTo(kx - r, ky - r); g.lineTo(kx + r, ky + r); g.moveTo(kx + r, ky - r); g.lineTo(kx - r, ky + r); g.stroke();
+  }
+  g.restore();
+}
+export function drawKyoWires(g, kyo, fx, now, lowQ, units) {
   if (!kyo) return;
   // ลวดที่กำลังเล่นฉาก (ดีด/ขาด/รวบ) วาดในฉากแทน — ไม่วาดซ้อน
   const busy = new Set();
@@ -122,10 +184,13 @@ export function drawKyoWires(g, kyo, fx, now, lowQ) {
     if ((e.kind === "kyoSnap" || e.kind === "kyoGather") && Array.isArray(e.wires)) for (const w of e.wires) busy.add(`${w.owner}:${w.id}`);
     if ((e.kind === "kyoPlace" || e.kind === "kyoCut") && e.wire) busy.add(`${e.wire.owner}:${e.wire.id}`);
   }
+  const sx = busy.size ? null : stretchOf(kyo, units);
   for (const w of kyo.wires || []) {
-    if (!okPt(w.a) || !okPt(w.b) || busy.has(`${w.owner}:${w.id}`)) continue;
-    strokeWire(g, w.a, w.b, now, w, lowQ);
+    const k = `${w.owner}:${w.id}`;
+    if (!okPt(w.a) || !okPt(w.b) || busy.has(k)) continue;
+    strokeWire(g, w.a, w.b, now, w, lowQ, 1, sx ? sx.bends.get(k) || null : null);
   }
+  if (sx) drawLanding(g, sx, now, lowQ);
   const pv = kyo.preview;
   if (pv && okPt(pv.a) && okPt(pv.b)) {
     const [x1, y1, s] = P(pv.a.x, pv.a.y, H), [x2, y2] = P(pv.b.x, pv.b.y, H);

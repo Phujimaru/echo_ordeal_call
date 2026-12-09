@@ -138,6 +138,31 @@ test('ลวดดีด: ศัตรูฝ่าลวด → จบตาด�
   assert.equal(P.K.kyo.dash.filter((r) => r <= engine.roundNumber).length, 2, 'อุ้งเท้าปีศาจคืน 1 ครั้ง');
 });
 
+test('ลวดยืดตามหมาก: คนที่กำลังเดินฝ่าลวด → board.kyo.stretch บอกลวด + ฝั่งเริ่ม + ช่องที่จะกระเด็น (ตรงกับดีดจริง) · ผู้ชมที่มองไม่เห็นไม่ได้ข้อมูล', () => {
+  const P = setup([['K', 'kyoichiro_yozakura', 1, 7], ['E', 'dummy', 6, 4]]);
+  wireH('K', 3, 5);
+  engine.setActor('E');
+  const view = require('../../server/view');
+  assert.equal(view.buildStateFor('K').board.kyo.stretch, null, 'ยังไม่ฝ่า = ไม่มีลวดยืด');
+  engine.moveTo('E', 6, 7);
+  const sx = view.buildStateFor('K').board.kyo.stretch;
+  assert.equal(sx.id, 'E');
+  assert.equal(sx.wires.length, 1);
+  assert.equal(sx.wires[0].owner, 'K');
+  assert.equal(sx.wires[0].side, -1, 'ฝั่งเริ่ม (บนเส้น y=5.5) = ลบ');
+  assert.deepEqual(sx.land, { x: 6, y: 3 });
+  // ล่องหน: ผู้ชมที่มองไม่เห็น E ไม่ได้ลวดยืด (ไม่งั้นลวดงอบอกตำแหน่ง)
+  const Vis = require('../../server/visibility');
+  const old = Vis.hiddenFrom;
+  try {
+    Vis.hiddenFrom = (viewer, t) => !!viewer && !!t && viewer.id === 'K' && t.id === 'E';
+    assert.equal(view.buildStateFor('K').board.kyo.stretch, null);
+  } finally { Vis.hiddenFrom = old; }
+  engine.finishActor();
+  engine.clearPhaseTimer();
+  assert.deepEqual(P.E.pos, sx.land, 'ช่องในพรีวิว = ช่องที่ถูกดีดไปจริง');
+});
+
 test('ลวดดีด: หลบ = ลวดดีดกลับเฉยๆ ไม่พาใคร · ไม่ได้สายลับ', () => {
   const P = setup([['K', 'kyoichiro_yozakura', 1, 7], ['E', 'dummy', 6, 4]]);
   wireH('K', 3, 5);
@@ -152,7 +177,7 @@ test('ลวดดีด: หลบ = ลวดดีดกลับเฉยๆ
   assert.equal(P.K.skillPoints, sp);
 });
 
-test('ลวดดีด: ชนคนระหว่างทาง = +2 ทั้งคู่ · หยุดหน้า', () => {
+test('ลวดดีด: ชนคนระหว่างทาง = คนละ 1 · หยุดหน้า', () => {
   const P = setup([['K', 'kyoichiro_yozakura', 1, 7], ['E', 'dummy', 6, 4], ['F', 'dummy', 6, 3]]);
   wireH('K', 3, 5);
   engine.setActor('E');
@@ -160,8 +185,40 @@ test('ลวดดีด: ชนคนระหว่างทาง = +2 ทั
   engine.finishActor();
   engine.clearPhaseTimer();
   assert.deepEqual(P.E.pos, { x: 6, y: 4 }, 'หยุดหน้าคนที่ชน');
-  assert.equal(vit(P.E), 7, 'ดีด 1 + ชน 2');
-  assert.equal(vit(P.F), 8, 'คนที่ถูกชน 2');
+  assert.equal(vit(P.E), 8, 'ดีด 1 + ชน 1');
+  assert.equal(vit(P.F), 9, 'คนที่ถูกชน 1');
+});
+
+test('ลวดดีด: ชนกันโดยทั้งคู่ติดคราบธาตุ = ปฏิกิริยา (ไฟ+น้ำ = ระเหย) · คราบทั้งคู่ถูกใช้', () => {
+  const P = setup([['K', 'kyoichiro_yozakura', 1, 7], ['E', 'dummy', 6, 4], ['F', 'dummy', 6, 3]]);
+  wireH('K', 3, 5);
+  P.K.kyo.wires[0].el = 'fire'; // ดีดด้วยลวดไฟ → คนที่กระเด็นติดคราบไฟ
+  P.F.statuses.elWater = 2;
+  engine.setActor('E');
+  engine.moveTo('E', 6, 8);
+  engine.finishActor();
+  engine.clearPhaseTimer();
+  assert.deepEqual(P.E.pos, { x: 6, y: 4 });
+  assert.ok(vit(P.E) < 8, `คนที่กระเด็นโดนปฏิกิริยาเพิ่ม (${vit(P.E)})`);
+  assert.ok(vit(P.F) < 9, `คนที่ถูกชนโดนปฏิกิริยาเพิ่ม (${vit(P.F)})`);
+  assert.ok(!(P.F.statuses.elWater > 0), 'คราบน้ำถูกใช้');
+  assert.ok(!(P.E.statuses.elFire > 0), 'คราบไฟถูกใช้');
+});
+
+test('ลวดดีด: ดีดเพื่อน/ตัวเองไปชน = เสียหายเฉพาะฝ่ายตรงข้าม', () => {
+  const hook = require('../../characters/index').kyoichiro_yozakura;
+  // ตัวเองถูกดีดไม่เสียหาย: ดูเทสต์โหมด · ที่นี่ = เพื่อนร่วมทีมกระเด็นชนศัตรู
+  const Q = setup([['K', 'kyoichiro_yozakura', 1, 7], ['A', 'dummy', 6, 4], ['F', 'dummy', 6, 3]]);
+  engine.setGameMode('duo');
+  Q.K.teamId = 1; Q.A.teamId = 1; Q.F.teamId = 2;
+  wireH('K', 3, 5);
+  assert.ok(hook.charAction(engine, Q.K, 'kyo:mode'));
+  engine.setActor('A');
+  engine.moveTo('A', 6, 8);
+  engine.finishActor(); engine.clearPhaseTimer();
+  assert.deepEqual(Q.A.pos, { x: 6, y: 4 }, 'เพื่อนกระเด็นหยุดหน้าศัตรู');
+  assert.equal(vit(Q.A), 10, 'เพื่อนไม่เสียหาย');
+  assert.equal(vit(Q.F), 9, 'ศัตรูที่ถูกชนโดน 1');
 });
 
 test('โหมด: ดักศัตรู = ตัวเองเดินผ่าน · ดีดทุกคน = ตัวเองถูกดีด ไม่เสียหาย', () => {
@@ -278,6 +335,28 @@ test('ตีลวด 2 ครั้ง = ขาด · ตีลวดได้�
   assert.equal(P.K.kyo.wires.length, 0, 'ขาด');
 });
 
+// ผู้ใช้ 2026-12-09 "เช็คว่าลวดพังได้จริงจากหลายกรณี นับเป็นครั้ง ต้อง 2 ครั้ง" — ผ่านทางจริงของเกม (ตีปกติ · สกิลโจมตีพื้นที่ · Ice Spike ไถลชน) ผสมกัน
+function wireCase(t, label, first, second) {
+  const P = setup([['K', 'kyoichiro_yozakura', 1, 7], ['E', 'dummy', 6, 6], ['M', 'muimi', 9, 8], ['I', 'ice_spike', 3, 8]]);
+  wireH('K', 3, 5);
+  const w = P.K.kyo.wires[0];
+  const hit = { attack: () => { engine.setActor('E'); assert.ok(engine.attackTarget('E', `kyoWire:K:${w.id}:6,5`)); engine.clearPhaseTimer(); },
+    skill: () => { engine.setActor('M'); P.M.skillUsedRound = undefined; P.M.skillPoints = 10; engine.useSkill('M', 'ultimate', [], { dir: 'up' }); engine.clearPhaseTimer(); },
+    slide: () => { for (const y of [7, 6, 5, 4]) engine.ice.layIce(3, y, 'I'); P.I.pos = { x: 3, y: 7 };
+      engine.ice.forcedSlides([{ id: 'I', from: { x: 3, y: 8 }, to: { x: 3, y: 7 }, dir: { x: 0, y: -1 } }], P.I); engine.clearPhaseTimer(); } };
+  hit[first]();
+  assert.equal(P.K.kyo.wires.length, 1, `${label}: ครั้งแรกยังไม่ขาด`);
+  assert.equal(w.hits, 1, `${label}: นับ 1 ครั้ง`);
+  hit[second]();
+  assert.equal(P.K.kyo.wires.length, 0, `${label}: ครั้งที่ 2 = ขาด`);
+}
+test('ลวดขาดเมื่อโดน 2 ครั้งจากทางไหนก็ได้: ตีปกติ · สกิลโจมตีพื้นที่ · Ice Spike ไถลชน', (t) => {
+  for (const [a, b] of [['attack', 'skill'], ['skill', 'slide'], ['slide', 'attack'], ['slide', 'slide']]) {
+    wireCase(t, `${a}+${b}`, a, b);
+    engine.setRoundNumber(1); engine.setGameMode('ffa');
+  }
+});
+
 test('ลบสกิลติดตัว: ดีดศัตรูไม่ฟื้น · ปุ่มคลังใช้ไม่ได้', () => {
   const P = setup([['K', 'kyoichiro_yozakura', 1, 7], ['E', 'dummy', 6, 4]]);
   wireH('K', 3, 5);
@@ -329,6 +408,9 @@ test('Ice Spike: ลวดดีดกระเด็นลงน้ำแข็
   for (const y of [3, 2, 1]) engine.ice.layIce(6, y, 'K');
   engine.setActor('E');
   engine.moveTo('E', 6, 7);
+  const sx = require('../../server/view').buildStateFor('K').board.kyo.stretch;
+  assert.deepEqual(sx.land, { x: 6, y: 1 }, 'พรีวิวช่องกระเด็นนับไถลบนน้ำแข็งด้วย');
+  assert.equal(sx.slid, true);
   engine.finishActor(); engine.clearPhaseTimer();
   assert.ok(P.E.pos.x === 6 && P.E.pos.y === 1, `กระเด็นลงน้ำแข็ง (6,3) แล้วไถลขึ้นต่อ (อยู่ที่ ${P.E.pos.x},${P.E.pos.y})`);
 });

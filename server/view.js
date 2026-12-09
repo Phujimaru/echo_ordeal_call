@@ -201,7 +201,8 @@ function buildStateInner(viewerId) {
     // ระบบคู่: ตาของฝ่ายคู่ที่กำลังเล่น — ตัวที่จบแล้ว (สลับกลับไม่ได้) · ตัวที่ยังไม่ได้เดิน
     duo: match.duo ? { ownerId: match.duo.ownerId, done: Object.keys(match.duo.done) } : null,
     // กระดาน (GRID_PLAN.md): แผนที่ของภูมิภาคปัจจุบัน + ลำดับเดิน + ตาเดินที่กำลังเล่น
-    board: boardPublic(),
+    // เคียวอิจิโร่: ลวดยืดตามคนที่กำลังเดิน — ผู้ชมที่มองไม่เห็นคนนั้นไม่ได้ข้อมูล (ไม่งั้นลวดงอบอกตำแหน่ง)
+    board: (() => { const b = boardPublic(); return b && b.kyo && b.kyo.stretch && actorUnseen ? { ...b, kyo: { ...b.kyo, stretch: null } } : b; })(),
     dioDuel: CHAR_HOOKS.dio_brando.duelView(engine, [viewerId, controlId].filter(Boolean)), // Last Stand ของดิโอ (การ์ดอีกฝ่ายคว่ำจนเปิดพร้อมกัน)
     court: require("./court").view(viewerId, controlId), // ศาลของนารุโฮโดะ (server/court.js) — กรองต่อผู้ชม (คำให้การจริง/หลักฐาน/สิ่งที่เห็น)
     holdIt: require("./court").holdView(viewerId, controlId), // รอเดี๋ยว!!! ที่กำลังแทรกตา

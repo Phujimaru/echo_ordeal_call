@@ -184,7 +184,7 @@ export function drawFrame(g, st, now) {
   const cel = st.celine || null, cFx = fx.some((e) => isCelineFx(e.kind));
   if (cel) drawCelineGround(g, cel, fx, now, lowQ, units);
   // เคียวอิจิโร่ (kyoFx.js): ลวดเหล็กค้าง + พรีวิวเล็ง — ใต้ไฮไลต์/ตัวละคร
-  if (st.kyo) drawKyoWires(g, st.kyo, fx, now, lowQ);
+  if (st.kyo) drawKyoWires(g, st.kyo, fx, now, lowQ, units); // units = ตำแหน่งหมากที่วาดอยู่ (ลวดยืดตามหมากที่เดินฝ่า)
   // Fodlan (board/fodlan/): ของบนพื้นของด่าน + ช่องเตือนกะพริบแดง — ใต้ไฮไลต์
   const fd = st.fodlan || null;
   setCullView(st.uiK ? view : null); // สนาม Eos (กล้อง RTS): ตัดของนอกจอ

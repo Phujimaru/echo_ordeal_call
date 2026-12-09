@@ -43,8 +43,8 @@ function animPose(u, now, moving) {
 // จุดยึดเท้าตามแนวนอนของภาพยืน (สัดส่วนความกว้างภาพ · ปกติ 0.5 = กลางภาพ) — ภาพที่ตัวไม่อยู่กลาง (ปืนยาวยื่นออกข้าง)
 //  ไจกะ: ตัว+โลงศพอยู่ซ้ายของภาพ ลำกล้องยาวไปทางขวา (ผู้ใช้สั่ง 2026-12-03 ให้ตัวตรงฐาน)
 const STANDEE_ANCHOR = { "/characters/chaika/chaika_model.webp": 0.27, "/characters/muimi/muimi.webp": 0.71, "/characters/muimi/muimi_model_ub.webp": 0.34, "/characters/kyoichiro_yozakura/kyoichiro_model.webp": 0.63 }; // เคียวอิจิโร่: ท่าเอนตัว เท้าอยู่ราว 63% ของภาพ (ลวดวงรอบตัวทำภาพกว้าง — ผู้ใช้สั่ง 2026-12-09 ให้ตรงฐาน) // มุยมิ: ตัวอยู่เยื้อง (ดาบยื่นออกข้าง)
-// ขนาดภาพยืนเฉพาะตัว (คูณความสูง) — ตัวละครตัวสูง
-const STANDEE_SIZE = { "/characters/kyoichiro_yozakura/kyoichiro_model.webp": 1.25 }; // เคียวอิจิโร่: ผู้ชายตัวสูง (ผู้ใช้สั่ง 2026-12-09 ให้ใหญ่ขึ้น)
+// ขนาดภาพยืนเฉพาะตัว (คูณความสูง) — ว่าง = ทุกตัวขนาดมาตรฐาน (เคียวอิจิโร่เคยขยาย 1.25 → ผู้ใช้สั่ง 2026-12-09 ลดกลับมาตรฐาน)
+const STANDEE_SIZE = {};
 export function drawStandee(g, u, now, wx, wy, liftZ = 0) {
   const tr = faceOf(u, wx, wy, now), moving = now - tr.moveT < 160;
   const pose = animPose(u, now, moving);
