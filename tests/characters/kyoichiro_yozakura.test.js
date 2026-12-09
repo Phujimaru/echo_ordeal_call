@@ -291,11 +291,34 @@ test('ได้เวลาเลิกงานสักที: กวาดศ
     wireH('K', 6, 8);
     assert.equal(K.sweepPlan(engine, P.K).get('E').length, 2);
     assert.ok(!K.sweepPlan(engine, P.K).has('F'), 'อยู่อีกฝั่ง = ไม่โดน');
-    engine.useSkill('K', 'ultimate', []);
+    engine.useSkill('K', 'ultimate', [], { tile: at(6, 11) }); // จุดรวบ = ช่องตัวเอง
     for (let i = 0; i < 80; i++) t.mock.timers.tick(100);
     assert.equal(P.K.kyo.wires.length, 0);
     assert.ok(Board.dist(P.E.pos, P.K.pos) <= 2, 'ถูกลากมาข้างตัว');
     assert.equal(vit(P.E), 8, 'เส้นละ 1');
+    assert.equal(vit(P.F), 10);
+  } finally { t.mock.timers.reset(); }
+});
+
+test('ได้เวลาเลิกงานสักที: เลือกจุดรวบเอง (ระยะ 4) → กวาดคนระหว่างเส้นกับจุดนั้น ลากไปกองที่จุดรวบ ไม่ใช่ตัวเรา', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'setImmediate', 'Date'] });
+  try {
+    const P = setup([['K', 'kyoichiro_yozakura', 5, 9], ['E', 'dummy', 7, 6], ['F', 'dummy', 8, 9]]);
+    wireH('K', 6, 7);
+    wireH('K', 6, 8);
+    const C = at(5, 5);
+    assert.equal(K.sweepPlan(engine, P.K, C).get('E').length, 2, 'E อยู่ระหว่างลวดกับจุดรวบ');
+    assert.ok(!K.sweepPlan(engine, P.K, C).has('F'), 'F อยู่ฝั่งตรงข้ามจุดรวบ = ไม่โดน');
+    assert.ok(K.sweepPlan(engine, P.K).has('F'), 'ถ้ารวบเข้าตัว F จะโดน (ยืนยันว่าจุดรวบเปลี่ยนผล)');
+    engine.setActor('K');
+    assert.equal(engine.useSkill('K', 'ultimate', [], { tile: at(5, 0) }), undefined); // นอกระยะ 4 = ใช้ไม่ได้
+    assert.equal(P.K.kyo.wires.length, 2, 'นอกระยะ = ลวดยังอยู่');
+    engine.useSkill('K', 'ultimate', [], { tile: C });
+    for (let i = 0; i < 80; i++) t.mock.timers.tick(100);
+    assert.equal(P.K.kyo.wires.length, 0);
+    assert.deepEqual(P.E.pos, C, 'ถูกลากไปกองที่จุดรวบ');
+    assert.deepEqual(P.K.pos, at(5, 9), 'ตัวเราไม่ขยับ');
+    assert.equal(vit(P.E), 8);
     assert.equal(vit(P.F), 10);
   } finally { t.mock.timers.reset(); }
 });

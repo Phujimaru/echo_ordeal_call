@@ -16,7 +16,6 @@ const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 const STEEL = "214,226,240";
 export const EL_RGB = { fire: "255,110,50", ice: "150,220,255", bolt: "255,226,90", water: "70,150,255", plant: "120,215,80", poison: "170,90,220", light: "255,245,190", dark: "120,80,170", wind: "150,240,200", rock: "214,170,100" };
 const rgba = (rgb, a) => `rgba(${rgb},${a})`;
-const EL_ICON = { fire: "🔥", ice: "❄️", bolt: "⚡", water: "💧", plant: "🌿", poison: "☠️", light: "✨", dark: "🌑" };
 function hexRgb(hex) {
   const h = String(hex || "#9fb8d0").replace("#", "");
   const n = parseInt(h.length === 3 ? h.split("").map((c) => c + c).join("") : h, 16);
@@ -317,6 +316,14 @@ function chargeFx(g, e, t, lowQ) {
       if (!lowQ) glowDot(g, x2, y2, s * 0.3, rgb, 0.8 * (1 - t));
     }
   });
+  // ป้ายธาตุลอยขึ้นกลางเส้น: วงสีธาตุวาดด้วยเส้น (ไม่ใช้อีโมจิบน canvas — ผู้ใช้แจ้ง 2026-12-09 เกมกระตุกตอนลวดติดธาตุ)
+  if (t > 0.15) {
+    const k = clamp01((t - 0.15) / 0.85), [bx, by] = P(m.x, m.y, H + 0.25 + k * 0.6), r = s * (0.13 + 0.05 * easeOut(k)), a = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
+    g.fillStyle = `rgba(12,18,32,${0.75 * a})`; g.beginPath(); g.arc(bx, by, r * 1.25, 0, TAU); g.fill();
+    g.fillStyle = rgba(rgb, 0.95 * a); g.beginPath(); g.arc(bx, by, r, 0, TAU); g.fill();
+    g.strokeStyle = `rgba(255,255,255,${0.9 * a})`; g.lineWidth = Math.max(1.2, s * 0.022); g.beginPath(); g.arc(bx, by, r * 1.25, 0, TAU); g.stroke();
+    g.fillStyle = `rgba(255,255,255,${0.85 * a})`; g.beginPath(); g.arc(bx - r * 0.3, by - r * 0.3, r * 0.3, 0, TAU); g.fill();
+  }
   g.restore();
 }
 function reactFx(g, e, t, lowQ) {
@@ -649,11 +656,7 @@ export function kyoEventFx(ev) {
   if (!kind) return out;
   out.fx.push({ ...ev, kind });
   if (ev.kind === "snap" && ev.crash) out.shake.push(KYO_T.snap + 200);
-  // ลวดติดธาตุ: ไอคอนธาตุลอยขึ้นกลางเส้น
-  if (ev.kind === "charge" && ev.wire && okPt(ev.wire.a) && okPt(ev.wire.b) && EL_ICON[ev.el]) {
-    const m = lerp(ev.wire.a, ev.wire.b, 0.5);
-    out.fx.push({ kind: "float", x: Math.floor(m.x), y: Math.floor(m.y), text: EL_ICON[ev.el], size: 30, z: 1.5, color: `rgb(${EL_RGB[ev.el] || STEEL})` });
-  }
+  // ลวดติดธาตุ: ป้ายธาตุวาดใน chargeFx เอง (เลิกใช้อีโมจิลอย — แสดงอีโมจิบน canvas ครั้งแรกทำเฟรมค้างบน Windows)
   if (ev.kind === "react") out.shake.push(200 + (ev.step | 0) * 240);
   if (ev.kind === "gatherHit") out.shake.push(60, 260, 520);
   if (ev.kind === "gather") out.shake.push(1000);

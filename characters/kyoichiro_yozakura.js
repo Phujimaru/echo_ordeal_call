@@ -461,9 +461,17 @@ function setFlings(engine, o, list) {
 }
 
 // ---------- ได้เวลาเลิกงานสักที ----------
-// ใครโดนลวดเส้นไหนกวาด: อยู่ระหว่างเส้นกับตัวเจ้าของ (ฝั่งเดียวกับเจ้าของ · ไม่ไกลกว่า) และอยู่ในช่วงความยาวลวด
-function sweepPlan(engine, o) {
-  const s = st(o), O = ctr(o, engine);
+// จุดรวบ (ผู้ใช้ 2026-12-09: เลือกช่องศูนย์กลางเองในระยะ 4 — ไม่ต้องลากมาหาตัว) · ไม่ส่งช่องมา = ตัวเอง
+function gatherCenter(engine, o, tile) {
+  const map = engine.boardMap();
+  if (tile && Number.isInteger(tile.x) && Number.isInteger(tile.y) && Board.inBounds(map, tile.x, tile.y)) return { x: tile.x, y: tile.y };
+  return o.pos ? { x: o.pos.x, y: o.pos.y } : null;
+}
+// ใครโดนลวดเส้นไหนกวาด: อยู่ระหว่างเส้นกับจุดรวบ (ฝั่งเดียวกับจุดรวบ · ไม่ไกลกว่า) และอยู่ในช่วงความยาวลวด
+function sweepPlan(engine, o, tile) {
+  const c = gatherCenter(engine, o, tile);
+  if (!c) return new Map();
+  const s = st(o), O = { x: c.x + 0.5, y: c.y + 0.5 };
   const out = new Map();
   for (const w of s.wires) {
     const so = sideOf(w, O);
@@ -480,21 +488,22 @@ function sweepPlan(engine, o) {
   }
   return out;
 }
-// ช่องว่างรอบตัวเจ้าของ เรียงใกล้ → ไกล (วงเชบีเชฟ)
-function ringSpots(engine, o, n) {
+// ช่องว่างที่จุดรวบ + รอบจุดรวบ เรียงใกล้ → ไกล (วงเชบีเชฟ · ช่องกลางก่อน)
+function ringSpots(engine, c, n) {
   const spots = [];
-  for (let r = 1; r <= 6 && spots.length < n; r++) {
+  for (let r = 0; r <= 6 && spots.length < n; r++) {
     for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
       if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
-      const x = o.pos.x + dx, y = o.pos.y + dy;
+      const x = c.x + dx, y = c.y + dy;
       if (engine.tileFree(x, y)) spots.push({ x, y, d: Math.abs(dx) + Math.abs(dy) });
     }
   }
   return spots.sort((a, b) => a.d - b.d);
 }
-function gather(engine, o, parryDone) {
+function gather(engine, o, parryDone, tile) {
   const s = st(o);
-  const plan = sweepPlan(engine, o);
+  const center = gatherCenter(engine, o, tile);
+  const plan = sweepPlan(engine, o, center);
   const snapshot = s.wires.map((w) => pubWire(o, w));
   const caught = [];
   for (const [id, ws] of plan) {
@@ -508,26 +517,27 @@ function gather(engine, o, parryDone) {
   // คลิปเริ่มท่า (ผู้ใช้ส่ง 2026-12-09) → ลวดรวบเข้าหาตัว → ลาก → คลิปโดน (มีศัตรูโดน) → ดาเมจ
   //  กฎผู้ใช้: ไม่มีเสียงเอฟเฟกต์ก่อน/ซ้อนคลิป — เสียงดึงลวดดังหลังคลิปเริ่มจบ · มีคลิปโดน = ไม่เล่นเสียงฟันซ้ำ
   engine.queueCutscene(o, CUT.start);
-  engine.deferAfterCutscene(() => gatherRun(engine, o, snapshot, caught));
+  engine.deferAfterCutscene(() => gatherRun(engine, o, snapshot, caught, center));
   const hitN = caught.filter((c) => c.enemy).length;
   engine.log(`🕸️ ${o.name} ${ULT.name} — ลวด ${snapshot.length} เส้น · ศัตรูโดน ${hitN} คน`);
   return snapshot.length ? `ลวด ${snapshot.length} เส้น` : "";
 }
-function gatherRun(engine, o, snapshot, caught) {
+function gatherRun(engine, o, snapshot, caught, center) {
   const s = st(o);
   if (!o.alive || !o.pos) { s.wires = []; return; }
   s.wires = [];
-  engine.boardFx("kyoFx", { kind: "gather", owner: o.id, at: ctr(o, engine), wires: snapshot, ids: caught.map((c) => c.u.id) });
+  const C = center || { ...o.pos };
+  engine.boardFx("kyoFx", { kind: "gather", owner: o.id, at: { x: C.x + 0.5, y: C.y + 0.5 }, wires: snapshot, ids: caught.map((c) => c.u.id) });
   // เสียงดึงลวด: client เล่นเองหลังคลิปเริ่มจบจริง (useCharSocketFx — playSfxAfterClip)
-  // ลาก (หลังฉากดึงลวด): ตัวเล็กเข้าช่องว่างรอบตัว ใกล้ → ไกล
+  // ลาก (หลังฉากดึงลวด): ตัวเล็กเข้าช่องว่างที่จุดรวบ/รอบจุดรวบ ใกล้ → ไกล
   engine.skillBeat(T.gather / 1000, () => {
     const small = caught.filter((c) => c.u.alive && c.u.pos && engine.sizeOf(c.u) <= 1)
-      .sort((a, b) => Board.dist(a.u.pos, o.pos) - Board.dist(b.u.pos, o.pos));
+      .sort((a, b) => Board.dist(a.u.pos, C) - Board.dist(b.u.pos, C));
     const list = [];
     for (const c of small) {
-      const spot = ringSpots(engine, o, 1)[0];
+      const spot = ringSpots(engine, C, 1)[0];
       if (!spot) break;
-      if (Board.dist(spot, o.pos) >= Board.dist(c.u.pos, o.pos)) continue; // อยู่ใกล้กว่าช่องว่างแล้ว = ไม่ขยับ
+      if (Board.dist(spot, C) >= Board.dist(c.u.pos, C)) continue; // อยู่ใกล้กว่าช่องว่างแล้ว = ไม่ขยับ
       const from = { ...c.u.pos };
       engine.ice.revealPushed(c.u);
       c.u.pos = { x: spot.x, y: spot.y };
@@ -538,11 +548,11 @@ function gatherRun(engine, o, snapshot, caught) {
     engine.skillBeat((T.drag + 120) / 1000, () => {
       if (!enemies.length) return;
       engine.queueCutscene(o, CUT.hit);
-      engine.deferAfterCutscene(() => strikeCaught(engine, o, caught, true));
+      engine.deferAfterCutscene(() => strikeCaught(engine, o, caught, true, C));
     });
   });
 }
-function strikeCaught(engine, o, caught, clip) {
+function strikeCaught(engine, o, caught, clip, C) {
   const pts = caught.filter((c) => c.enemy && c.u.alive && c.u.pos).map((c) => ({ x: c.u.pos.x + engine.sizeOf(c.u) / 2, y: c.u.pos.y + engine.sizeOf(c.u) / 2 }));
   engine.withEffectSource(o, () => busyRun(() => {
     for (const c of caught) {
@@ -556,7 +566,7 @@ function strikeCaught(engine, o, caught, clip) {
       if (!u.alive) u.pos = null;
     }
   }));
-  engine.boardFx("kyoFx", { kind: "gatherHit", owner: o.id, at: o.pos ? ctr(o, engine) : null, ids: caught.filter((c) => c.enemy).map((c) => c.u.id), pts });
+  engine.boardFx("kyoFx", { kind: "gatherHit", owner: o.id, at: C ? { x: C.x + 0.5, y: C.y + 0.5 } : o.pos ? ctr(o, engine) : null, ids: caught.filter((c) => c.enemy).map((c) => c.u.id), pts });
   // เสียงลวดบาด: client เล่นเองหลังคลิปโดนจบจริง (useCharSocketFx — playSfxAfterClip)
   void clip;
 }
@@ -626,9 +636,9 @@ module.exports = {
     return area;
   },
   // ท่าไม้ตาย: เป้าจริง = คนที่ลวดจะกวาด (ระบบปัดป้องถามรายคน — server/skills.js ฮุค skillTargets)
-  skillTargets(engine, p, tier, targets) {
+  skillTargets(engine, p, tier, targets, opts = {}) {
     if (!isKyo(p) || tier !== "ultimate" || !p.kyo) return targets;
-    return [...sweepPlan(engine, p).keys()];
+    return [...sweepPlan(engine, p, opts && opts.tile).keys()];
   },
   canUseSkill(engine, p, tier, targets, opts = {}) {
     if (!isKyo(p)) return true;
@@ -658,7 +668,7 @@ module.exports = {
       st(p).wireAt = engine.severStamp();
       return undefined;
     }
-    if (tier === "ultimate") return gather(engine, p, opts.parryDone);
+    if (tier === "ultimate") return gather(engine, p, opts.parryDone, opts.tile);
     return undefined;
   },
   skillLocks(engine, p) {
