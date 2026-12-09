@@ -25,7 +25,7 @@
 // export ฟังก์ชันก่อน require (hoist) · ค่าคงที่ export ท้ายไฟล์
 Object.assign(module.exports, {
   current, withElement, withChainBlock, capture, auraOf, floraAura, terrainAura, terrainAt, clearAura, afterHit, seedTouch, apply, react, windBurst, tickFrost, pub,
-  attackElementOf, skillElementOf, lastReaction, takeReaction,
+  attackElementOf, skillElementOf, lastReaction, takeReaction, beginSkillTiles, endSkillTiles,
   tickFields, resetFields, fieldsPub, typeOf, typeBlocks, typeAdjust, withReaction,
   withRing, reactShift, auraTurnsFor, seedsPub, tickSeeds, addSeed, seedTileHit, seedSpots, seedOf, strikeSeed, igniteFlowers, tickFlowerFire,
 });
@@ -98,8 +98,22 @@ function current() {
 function withElement(el, fn) {
   const prev = match.elemCtx;
   match.elemCtx = ELEMENTS[el] ? el : null;
+  if (match.elemCtx) noteSkillTilesEl(match.elemCtx, match.effectSourceId);
   try { return fn(); }
   finally { match.elemCtx = prev; }
+}
+// ---------- ธาตุลงพื้นที่ของสกิลที่ใส่ธาตุเอง (ไม่มีฮุค skillElement) ----------
+//  ผู้ใช้ 2026-12-09 "สกิลธาตุ/ยาของ Ophy ใส่ลวดแล้วลวดไม่เปลี่ยน": useSkill จดช่องในพื้นที่ (beginSkillTiles) →
+//  ธาตุแรกที่ผลของสกิลนั้นใช้ (withElement / apply ที่ต้นตอเป็นคนใช้ — รวมผลหลังคลิป/จังหวะพัก) = ธาตุลงช่องเหล่านั้น
+//  → ฮุค broadcast onElementTiles(engine, ช่อง, ธาตุ, ต้นตอ) ครั้งเดียว (ลวดของเคียวอิจิโร่รับธาตุ) · ล้างเมื่อจบตา/ตีปกติ/ใช้สกิลใหม่
+function beginSkillTiles(p, tiles) { match.elemTileCtx = p && Array.isArray(tiles) && tiles.length ? { pid: p.id, tiles: tiles.map((t) => ({ x: t.x, y: t.y })) } : null; }
+function endSkillTiles() { match.elemTileCtx = null; }
+function noteSkillTilesEl(el, sourceId) {
+  const c = match.elemTileCtx;
+  if (!c || !ELEMENTS[el] || !sourceId || sourceId !== c.pid) return;
+  match.elemTileCtx = null; // ครั้งเดียวต่อสกิล (กันวนจากผลของลวดเอง)
+  const src = match.players[sourceId] || null;
+  combat().broadcastHook("onElementTiles", engine(), c.tiles, el, src);
 }
 // จดธาตุตอนคิวผล (หลังคลิป / จังหวะพัก) แล้วคืนตอนรัน — ไม่ได้ตั้งไว้ = fn เดิม
 function capture(fn) {
@@ -181,6 +195,7 @@ function afterHit(p) {
 // ธาตุ el ลงที่ t (ต้นตอ source) → ปฏิกิริยาที่เกิด | null
 //  opts.noSwirl = คราบที่มาจากการพัด (ไม่พัดต่อ) · opts.force = ติดได้แม้เป็นตัวต้นตอเอง (Ophy: ยาที่ยิง/ดื่มโดนตัวเอง)
 function apply(t, el, source, opts = {}) {
+  if (source) noteSkillTilesEl(el, source.id);
   // ธาตุพืช: ไฟ/สายฟ้าลงข้างเมล็ดพืช = เบ่งบานเพลิง/สะพรั่ง — เช็คก่อน canTake (บัค 2026-12-09 "เมล็ดไม่ทำงานหลายครั้ง":
   //  ตีจนเป้าตาย/เป้าติดคราบไม่ได้ เดิมเมล็ดรอบตัวไม่แตก) · ศัตรูของผู้ตีเท่านั้น
   if ((el === "fire" || el === "bolt") && t && t.pos && !(source && (source.id === t.id || combat().sameTeam(source, t)))) seedHit(t, el, source);

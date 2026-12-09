@@ -1234,6 +1234,7 @@ function undoMove(id) {
 //  ยูนิตที่ไม่ถือการ์ด (ยูนิตที่ถูกเรียก · Master) ไม่ต้องทิ้ง · ตัวที่สองของระบบคู่ทิ้งจากมือร่วมของเจ้าของ
 //  ทิ้งตอนการตีเริ่มจริง (strikeTarget คืน true) — ถ้าฉากตีจบตาไปก่อน (finishActor) ทิ้งให้ที่นั่นก่อนรับการ์ด (flushStrikeCard)
 function attackTarget(id, targetId, cardIndex) {
+  require("../element").endSkillTiles(); // ตีปกติ = ไม่ใช่ผลของสกิลก่อนหน้า
   const p = match.players[id];
   if (match.parryAsk) return false; // กำลังรอเป้าปัดป้อง (server/parry.js)
   require("../parry").reset();
@@ -1475,6 +1476,7 @@ function watchActorDeath(p) {
   });
 }
 function finishActor() {
+  require("../element").endSkillTiles(); // ธาตุลงพื้นที่สกิล: หมดตา = เลิกจด
   if (runWantedFlow(finishActor)) return; // ฉากที่ขอไว้ (ดิโอ: Last Stand) เล่นก่อนจบตา
   const expired = !!(match.action && match.action.expired);
   timers.clearPhaseTimer();

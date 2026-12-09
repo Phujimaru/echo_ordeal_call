@@ -383,6 +383,8 @@ function landPotion(engine, p, k, tile, { counter = false } = {}) {
   // ธาตุพืช: ยาไฟ/สายฟ้าตกวงที่มีเมล็ดพืช = จุดเมล็ด (เหมือนสกิล/ระเบิดธาตุ — server/element.js seedTileHit · ผู้ใช้ 2026-12-09)
   const el = POTIONS[k].el;
   if (el === "fire" || el === "bolt") engine.withEffectSource(p, () => require("../server/element").seedTileHit(tiles, el, p));
+  // ของบนพื้นในวง (ลวดของเคียวอิจิโร่): รับธาตุยา + ยิงยาเป็นการโจมตี = ฟันลวด 1 ครั้ง (ผู้ใช้ 2026-12-09 "ยาของ Ophy ใส่ลวดแล้วลวดไม่เปลี่ยน")
+  engine.withEffectSource(p, () => require("../server/combat").broadcastHook("onSkillTiles", engine, p, tiles, { el: el || null, hostile: true }));
   for (const u of Object.values(engine.players)) if (!u.alive && u.pos && u.hp <= 0) u.pos = null;
   engine.log(`🧪 ${p.name}${counter ? " สวนกลับด้วย" : " ยิง"}${POTIONS[k].name}${hits.length ? ` — โดน ${hits.map((id) => engine.players[id].name).join(", ")}` : ""}`);
   return { tiles, hits, dodged };

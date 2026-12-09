@@ -192,6 +192,8 @@ function runSkill(id, tier, targets, opts = {}) {
   match.afterCutscene = []; // ผลที่ hook ขอให้เกิด "หลังคลิปจบ" (engine.deferAfterCutscene) — เช่นคลื่นดาบมุยมิ
   // ธาตุของสกิล (ฮุค skillElement · server/element.js) — ครอบผลทันที + ผลหลังคลิป/จังหวะพักที่คิวระหว่างนี้
   const skillEl = Element.skillElementOf(p, tier, opts || {});
+  // สกิลที่ใส่ธาตุเองในโมดูล (ไม่มีฮุค skillElement): จดช่องในพื้นที่ไว้ — ธาตุแรกที่ผลใช้ = ธาตุลงช่องเหล่านั้น (ลวดของเคียวอิจิโร่ · server/element.js)
+  Element.beginSkillTiles(skillEl ? null : p, area && area.kind !== "self" && area.kind !== "field" ? action.areaTiles(p, area, opts.dir, opts.tile) : []);
   if (hook && hook.applyInstantSkill) flashSuffix = (skillEl
     ? Element.withElement(skillEl, () => hook.applyInstantSkill(engine, p, tier, targets, opts))
     : hook.applyInstantSkill(engine, p, tier, targets, opts)) || "";
