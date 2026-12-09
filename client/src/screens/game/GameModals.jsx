@@ -175,6 +175,7 @@ function ShopModal({ shop, me, block, onClose }) {
               const info = shopInfoOf(it);
               const sold = !!it.sold;
               const afford = (me?.gold ?? 0) >= it.price;
+              const owned = it.type === "phoenix" && (me?.inventory || []).some((x) => x && x.type === "phoenix"); // 1 ชิ้นต่อกระเป๋า
               return (
                 <div
                   key={it.id}
@@ -192,10 +193,10 @@ function ShopModal({ shop, me, block, onClose }) {
                     </div>
                     <AvButton
                       className="w-full py-1.5 text-xs px-2"
-                      disabled={sold || !afford || !!block}
+                      disabled={sold || !afford || owned || !!block}
                       onClick={() => { playSfx("buy_something"); socket.emit("buyShopItem", { shopId: shop.id, itemId: it.id }); }}
                     >
-                      {it.closed ? "ปิดขาย" : sold ? "ขายแล้ว" : !afford ? "เหรียญไม่พอ" : block || "ซื้อ"}
+                      {it.closed ? "ปิดขาย" : sold ? "ขายแล้ว" : owned ? "มีแล้ว" : !afford ? "เหรียญไม่พอ" : block || "ซื้อ"}
                     </AvButton>
                   </div>
                 </div>

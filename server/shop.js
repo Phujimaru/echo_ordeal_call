@@ -22,6 +22,7 @@ const { BASIC_DEBUFF_CLEAR, SOFT_DEBUFF_STEP } = require("../characters/_univers
 const Board = require("./board");
 const cardDeck = require("./deck");
 const Duo = require("./duo");
+const ONE_PER_BAG = new Set(["phoenix"]); // ไอเทมที่ถือได้ทีละ 1 ชิ้นต่อกระเป๋า (ผู้ใช้ 2026-12-09: ขนนกฟีนิกซ์)
 const match = require("./match");
 const { engine } = require("./engine");
 const action = require("./phases/action");
@@ -415,6 +416,7 @@ function giveItem(id, uid, mateId) {
   const idx = (p.inventory || []).findIndex((it) => it.uid === uid);
   const item = idx >= 0 ? p.inventory[idx] : null;
   if (!tradable(item) || bagFull(m)) return false;
+  if (ONE_PER_BAG.has(item.type) && (m.inventory || []).some((it) => it && it.type === item.type)) return false; // ขนนกฟีนิกซ์ 1 ชิ้นต่อกระเป๋า
   p.inventory.splice(idx, 1);
   (m.inventory = m.inventory || []).push(item);
   match.lastLog.push(`🎁 ${p.name} ให้ ${shopItemName(item)} กับ ${m.name}`);
@@ -428,6 +430,9 @@ function swapItem(id, uid, mateId, theirUid) {
   const mine = (p.inventory || []).find((it) => it.uid === uid);
   const theirs = (m.inventory || []).find((it) => it.uid === theirUid);
   if (!tradable(mine) || !tradable(theirs)) return false;
+  // ขนนกฟีนิกซ์ 1 ชิ้นต่อกระเป๋า: แลกแล้วฝั่งไหนจะมี 2 ชิ้น = แลกไม่ได้
+  const dup = (bag, out, inn) => ONE_PER_BAG.has(inn.type) && inn.type !== out.type && (bag || []).some((it) => it && it !== out && it.type === inn.type);
+  if (dup(p.inventory, mine, theirs) || dup(m.inventory, theirs, mine)) return false;
   p.inventory[p.inventory.indexOf(mine)] = theirs;
   m.inventory[m.inventory.indexOf(theirs)] = mine;
   match.lastLog.push(`🔄 ${p.name} แลก ${shopItemName(mine)} กับ ${shopItemName(theirs)} ของ ${m.name}`);
@@ -524,6 +529,7 @@ function buyShopItem(id, shopId, itemId, opts = {}) {
   if ((item.type === "gysahl" || item.type === "pillarWard" || item.type === "barricade") && !require("./fodlan/stage6").gysahlOnSale()) return; // ผักกิซาล / เกราะเสา: ขายเฉพาะ Eos
   if (item.type === "eosRevive" && !require("./fodlan/stage6").reviveOnSale()) return; // ขนนกคืนชีพ: เฉพาะ Lament
   if ((item.type === "o2Tank" || item.type === "whaleBait") && !require("./fodlan").isNautilus()) return; // ถังออกซิเจนสำรอง / เหยื่อล่อ: เฉพาะ Nautilus
+  if (ONE_PER_BAG.has(item.type) && p.inventory.some((it) => it && it.type === item.type)) return; // ขนนกฟีนิกซ์: ซื้อได้ 1 ชิ้นต่อกระเป๋า (ผู้ใช้ 2026-12-09)
   payTelegraph();
   item.bought = (item.bought || 0) + 1; // ช่องละหลายชิ้น (refreshShopForJourney คิด stock/sold ใหม่)
   item.soldTo = p.id;

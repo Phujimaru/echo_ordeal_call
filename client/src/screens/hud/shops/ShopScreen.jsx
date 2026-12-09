@@ -127,6 +127,7 @@ export default function ShopScreen({ shop, me, block = null, bagSlots = 5, onClo
     if (it.closed) return "ปิดขาย";
     if (isOut(it)) return "หมด";
     if (block) return block;
+    if (it.type === "phoenix" && (me?.inventory || []).some((x) => x && x.type === "phoenix")) return "มีแล้ว"; // ขนนกฟีนิกซ์ 1 ชิ้นต่อกระเป๋า
     if (gold < it.price) return "เหรียญไม่พอ";
     return BUY;
   };
