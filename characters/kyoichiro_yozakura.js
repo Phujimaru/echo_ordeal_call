@@ -146,6 +146,10 @@ function bankAdd(o, el) {
 let busy = 0; // กันลวดรับธาตุจากผลของลวดเอง (ดีด/ปฏิกิริยาบนลวด/ท่าไม้ตาย)
 function wireTakeElement(engine, o, w, el, src) {
   if (busy || !el || !o.alive) return;
+  // สกิล/การกระทำเดียวใส่ธาตุเดียวกันให้ลวดเส้นเดิมได้ครั้งเดียว (ตรวจหาบั๊ก 2026-12-10: ดาเมจลงคนบนลวด onElementHit + พื้นที่สกิล onSkillTiles = ซ้ำ 2 ครั้ง)
+  const once = `${engine.cmdSeq}:${src ? src.id : ""}:${el}`;
+  if (w.lastTake === once) return;
+  w.lastTake = once;
   if (el === "wind" || el === "rock") { if (w.el) busyRun(() => wireBurst(engine, o, w, el)); return; }
   if (!ELS.includes(el)) return;
   if (!w.el) {
@@ -334,7 +338,8 @@ function planFling(engine, u, vx, vy, opts = {}) {
       const x = Math.floor(px), y = Math.floor(py);
       const last = path[path.length - 1];
       if (x === last.x && y === last.y) continue;
-      if (!Board.inBounds(map, x, y) || Board.isObstacle(map, x, y, blocked)) { crash = Board.inBounds(map, x, y) ? { x, y, wall: true } : null; break; }
+      // ขอบแผนที่ = ชนสิ่งกีดขวางเหมือนหิน (+2 · ตรวจหาบั๊ก 2026-12-10 — เดิมชนขอบไม่เสียหาย)
+      if (!Board.inBounds(map, x, y) || Board.isObstacle(map, x, y, blocked)) { crash = { x, y, wall: true, ...(Board.inBounds(map, x, y) ? {} : { edge: true }) }; break; }
       const hit = Board.unitAt(units, x, y);
       if (hit) { crash = { x, y, id: hit.id }; break; }
       path.push({ x, y });
@@ -353,7 +358,9 @@ function crossedNow(engine, u) {
   const mark = u.kyoFrom && u.kyoFrom.round === engine.roundNumber ? u.kyoFrom : a && engine.actorId === u.id ? (a.eye || a.from) : null;
   if (!mark || !u.alive || !u.pos) return null;
   const P = { x: mark.x + engine.sizeOf(u) / 2, y: mark.y + engine.sizeOf(u) / 2 }, Q = ctr(u, engine);
-  const hit = allWires(engine).filter(({ w, o }) => affects(engine, o, u) && crosses(w, P, Q));
+  // เริ่มตาบนเส้นลวด (ลวดผ่านช่องที่ยืน) แล้วเดินออกพ้นเส้น = นับว่าฝ่า (ตรวจหาบั๊ก 2026-12-10 — เดิมยืนบนเส้น = เดินฝ่าได้ฟรีตลอด)
+  const offLine = (w) => Math.abs(sideOf(w, P)) < ON_LINE && Math.abs(sideOf(w, Q)) >= ON_LINE && alongOf(w, Q) >= w.ta - 0.3 && alongOf(w, Q) <= w.tb + 0.3;
+  const hit = allWires(engine).filter(({ w, o }) => affects(engine, o, u) && (crosses(w, P, Q) || offLine(w)));
   return hit.length ? { P, Q, hit } : null;
 }
 // แรงตั้งฉากรวม: แต่ละเส้นดีดกลับฝั่งเริ่ม ไกล 2 × ระยะที่ฝ่าลึก
@@ -389,7 +396,7 @@ function stretchPreview(engine) {
   }
   return {
     id: u.id,
-    wires: c.hit.map(({ o, w }) => ({ owner: o.id, id: w.id, side: Math.sign(sideOf(w, c.P)) })),
+    wires: c.hit.map(({ o, w }) => ({ owner: o.id, id: w.id, side: Math.sign(sideOf(w, c.P)) || -Math.sign(sideOf(w, c.Q)) })), // เริ่มบนเส้น = ฝั่งตรงข้ามช่องที่ยืนตอนนี้
     land, slid, crash: plan.crash ? { x: plan.crash.x, y: plan.crash.y } : null,
     legs: plan.legs, bounces: plan.bounces.length, // จุดหักเลี้ยวตอนเด้งในลวด (client วาดเส้นประตามจุดเหล่านี้)
   };
@@ -408,8 +415,10 @@ function snapAfterTurn(engine, u) {
   u.kyoFrom = null;
   if (!c) return 0;
   const { Q, hit } = c;
-  const owner = hit[0].o;
-  const enemy = foeOf(engine, owner, u);
+  // ลวดหลายเจ้าของ (ตรวจหาบั๊ก 2026-12-10): ศัตรูของเจ้าของคนใดคนหนึ่ง = เสียหาย/ทอยหลบ · สายลับเฉพาะเจ้าของที่ u เป็นศัตรู (ไม่ขึ้นกับลำดับผู้เล่น)
+  const foeOwners = [...new Set(hit.map((h) => h.o))].filter((o) => foeOf(engine, o, u));
+  const owner = foeOwners[0] || hit[0].o;
+  const enemy = foeOwners.length > 0;
   // ดูดคราบเข้าเส้นแรกที่ฝ่า (คนนั้นหายติดคราบ)
   const E = El();
   const aura = E.auraOf(u);
@@ -424,7 +433,7 @@ function snapAfterTurn(engine, u) {
   if (!u.alive || !u.pos) return 0;
   // หลบ (ศัตรูเท่านั้น · ฝ่ายเดียวกันไม่ทอย)
   if (enemy && engine.withEffectSource(owner, () => engine.skillDodge(owner, u, FLING.name))) {
-    engine.boardFx("kyoFx", { kind: "snap", owners: [...new Set(hit.map((h) => h.o.id))], wires: hit.map(({ o, w }) => pubWire(o, w)), id: u.id, at: { ...u.pos }, dodged: true });
+    fxSeen(engine, u, { kind: "snap", owners: [...new Set(hit.map((h) => h.o.id))], wires: hit.map(({ o, w }) => pubWire(o, w)), id: u.id, at: { ...u.pos }, dodged: true });
     engine.sfx(SFX.snap);
     return T.snap / 1000;
   }
@@ -438,13 +447,20 @@ function snapAfterTurn(engine, u) {
     u.pos = { ...plan.to };
   }
   // Ice Spike (กฎผู้ใช้ 2026-12-09): กระเด็นลงน้ำแข็ง = ไถลต่อตามทิศกระเด็น
+  //  ส่งทางที่กระเด็นผ่านจริง (path) ให้ฮุค onForcedMove (Ice Spike ปูน้ำแข็งตามทาง · พุ่มเซลิน — ตรวจหาบั๊ก 2026-12-10)
   if (!big && (vx || vy) && u.alive && u.pos && (u.pos.x !== from.x || u.pos.y !== from.y)) {
     const dir = slideDir(plan.dir.x, plan.dir.y); // ทิศหลังเด้งครั้งสุดท้าย
-    engine.ice.forcedSlides([{ id: u.id, via: { ...plan.to }, to: { ...plan.to }, dir }], owner);
+    engine.ice.forcedSlides([{ id: u.id, via: { ...from }, to: { ...plan.to }, path: plan.path.map((t) => ({ x: t.x, y: t.y })), dir }], owner);
+  }
+  // กระเด็นชนหนามน้ำแข็ง = หนามทำงานตามกติกา Ice Spike แทน +2 (กฎคำนึงถึง Ice Spike · ตรวจหาบั๊ก 2026-12-10)
+  let spikeHit = false;
+  if (!big && plan.crash && plan.crash.wall && !plan.crash.edge && u.alive && u.pos && u.pos.x === plan.to.x && u.pos.y === plan.to.y
+    && engine.ice.spikeAt && engine.ice.spikeAt(plan.crash.x, plan.crash.y)) {
+    spikeHit = engine.withEffectSource(owner, () => engine.ice.dashBump(u, { x: plan.crash.x - u.pos.x, y: plan.crash.y - u.pos.y }));
   }
   const flingMs = T.snap + T.flingBase * Math.max(1, plan.legs.length - 1) + T.flingTile * Math.max(0, plan.path.length - 1);
   setFlings(engine, owner, [{ id: u.id, from, to: { ...u.pos }, path: plan.path, legs: plan.legs, delay: T.snap }]);
-  engine.boardFx("kyoFx", {
+  fxSeen(engine, u, {
     kind: "snap", owners: [...new Set(hit.map((h) => h.o.id))], wires: hit.map(({ o, w }) => pubWire(o, w)), id: u.id, at: from, to: { ...u.pos },
     path: plan.path, crash: plan.crash, vec: { x: vx, y: vy },
     bounces: plan.bounces.map((b) => ({ at: b.at, el: b.el, wire: (() => { const o = engine.players[b.owner]; const w = o && o.kyo && o.kyo.wires.find((x) => x.id === b.id); return w ? pubWire(o, w) : null; })() })),
@@ -459,7 +475,7 @@ function snapAfterTurn(engine, u) {
         for (const e of els.slice(1)) if (u.alive && u.pos) engine.elementApply(u, e, owner);
         // เด้งในลวดล้อม: เด้งละ 1 พร้อมธาตุของเส้นที่ชน (ผู้ใช้ 2026-12-09)
         for (const b of plan.bounces) { if (!u.alive || !u.pos) break; engine.withElement(b.el && ELS.includes(b.el) ? b.el : null, () => engine.dealMixed(u, FLING.bounce)); }
-        if (plan.crash && !plan.crash.id && u.alive) engine.dealMixed(u, FLING.crash); // ชนสิ่งกีดขวาง
+        if (plan.crash && !plan.crash.id && !spikeHit && u.alive) engine.dealMixed(u, FLING.crash); // ชนสิ่งกีดขวาง/ขอบแผนที่ (หนามน้ำแข็ง = ผลหนามแทน)
       });
       bump(engine, owner, u, plan.crash);
       if (u.alive && u.hp <= 0) engine.instantDeath(u);
@@ -467,7 +483,7 @@ function snapAfterTurn(engine, u) {
     });
     engine.log(`🕸️ ลวดดีด ${u.name} กระเด็น ${Math.max(0, plan.path.length - 1)} ช่อง${plan.bounces.length ? ` เด้งในลวด ${plan.bounces.length} ครั้ง` : ""}${plan.crash ? " ชน!" : ""}`);
     // สายลับแรงค์ S+: ดีดศัตรู = ฟื้นพลังชีวิต 1 · อุ้งเท้าปีศาจคืน 1 ครั้ง · แต้มสกิล +1 (ต่อเจ้าของลวดแต่ละคน)
-    for (const o of new Set(hit.map((h) => h.o))) spyRank(engine, o);
+    for (const o of foeOwners) spyRank(engine, o);
   } else {
     // ดีดตัวเอง/เพื่อนไปชนคน = เสียหายเฉพาะฝ่ายตรงข้าม (ผู้ใช้ 2026-12-09)
     engine.withEffectSource(owner, () => bump(engine, owner, u, plan.crash));
@@ -508,6 +524,13 @@ function spyRank(engine, o) {
   const before = o.skillPoints;
   engine.addSkill(o, 1, "kyo");
   engine.log(`🕵️ ${o.name} สายลับแรงค์ S+${heal ? ` พลังชีวิต +${heal}` : ""}${idx >= 0 ? " · อุ้งเท้าปีศาจ +1" : ""}${o.skillPoints > before ? " · แต้มสกิล +1" : ""}`);
+}
+// ฉากดีดที่บอกตำแหน่ง u: คนที่มองไม่เห็น u (พุ่ม/ล่องหน — ยังไม่ถูกเผยเพราะไม่ได้กระเด็น) ไม่ได้รับ (ตรวจหาบั๊ก 2026-12-10)
+function fxSeen(engine, u, payload) {
+  const viewers = Object.values(engine.players).filter((p) => !p.duoOf && !p.summon);
+  const seen = viewers.filter((p) => !engine.hiddenFrom(p, u));
+  if (seen.length === viewers.length) engine.boardFx("kyoFx", payload);
+  else engine.boardFxTo(seen.map((p) => p.id), "kyoFx", payload);
 }
 function setFlings(engine, o, list) {
   const s = st(o);
@@ -598,6 +621,8 @@ function gatherRun(engine, o, snapshot, caught, center) {
       list.push({ id: c.u.id, from, to: { ...c.u.pos }, path: [from, { ...c.u.pos }], delay: 0, drag: true });
     }
     if (list.length) setFlings(engine, o, list);
+    // ถูกลากมากอง = ถูกพาไป (ฮุค onForcedMove · ลงน้ำแข็ง = ไถลต่อตามทิศที่ถูกลาก — กฎคำนึงถึง Ice Spike · ตรวจหาบั๊ก 2026-12-10)
+    if (list.length) engine.ice.forcedSlides(list.map((m) => ({ id: m.id, via: { ...m.from }, to: { ...m.to }, dir: slideDir(m.to.x - m.from.x, m.to.y - m.from.y) })), o);
     const enemies = caught.filter((c) => c.enemy && c.u.alive && c.u.pos);
     engine.skillBeat((T.drag + 120) / 1000, () => {
       if (!enemies.length) return;
@@ -800,8 +825,9 @@ module.exports = {
   attackSound(p) { return isKyo(p) ? SFX.slash : undefined; },
 
   // ---------- เดิน/จบตา: ลวดดีด ----------
+  // จดช่องเริ่มตาทุกตา (ตรวจหาบั๊ก 2026-12-10: เดิมจดเฉพาะตอนมีลวดอยู่แล้ว — เคียวอิจิโร่พุ่งก่อนขึงลวดเส้นแรกในตาจึงไม่นับ)
   onUnitActorStart(engine, u) {
-    if (!u || !u.pos || !owners(engine).length) { if (u) u.kyoFrom = null; return; }
+    if (!u || !u.pos) { if (u) u.kyoFrom = null; return; }
     u.kyoFrom = { x: u.pos.x, y: u.pos.y, round: engine.roundNumber };
   },
   afterActorEnd(engine, p) {

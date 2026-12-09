@@ -1013,7 +1013,13 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
     }
     // หนามน้ำแข็ง (Ice Spike) · ของบนกระดานของด่าน: ตีเลย — ยืนในระยะแล้ว = ตี · ยังไม่ถึง = เดินไปช่องยืนก่อน แล้วตีเมื่อเดินจบ
     const at = (s) => s.pos.x === x && s.pos.y === y;
-    const obj = spikeFoes.find(at) || fdFoes.find(at) || seedFoes.find(at) || wireFoes.find(at);
+    let obj = spikeFoes.find(at) || fdFoes.find(at) || seedFoes.find(at) || wireFoes.find(at);
+    // ลวดของเคียวอิจิโร่ (ทั้งแถวเป็นช่องตีได้ — ตรวจหาบั๊ก 2026-12-10 "เดินไปช่องว่างบนลวดไม่ได้"):
+    //  ตีจากที่ยืนอยู่ได้ = ตี · ต้องเดินก่อน และช่องนั้นเดินไปได้ = เดินไปช่องนั้นแทน
+    if (obj && obj.isWire && myTurn && canMove && myReach && anchorFor({ x, y })) {
+      const pl = planFor(obj);
+      if (!pl || !samePos(pl.stand, me.pos)) obj = null;
+    }
     if (obj) {
       if (!myTurn || busy || pendingAttack.current) return;
       const pl = planFor(obj);
