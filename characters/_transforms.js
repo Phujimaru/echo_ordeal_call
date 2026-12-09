@@ -79,6 +79,8 @@ module.exports = function buildTransforms() {
     [foxy.CUT.night]: { img: foxy.IMG.card, video: foxy.VIDEO.night, title: "", label: "", seconds: 11.0, music: null, afterReveal: false, noIntro: true },
     [kyo.CUT.start]: { img: kyo.IMG.ultimate, video: kyo.VIDEO.start, title: "ได้เวลาเลิกงานสักที", label: "เคียวอิจิโร่ โยซากุระ", seconds: 12.4, music: null, afterReveal: false },
     [kyo.CUT.hit]: { img: kyo.IMG.ultimate, video: kyo.VIDEO.hit, title: "", label: "", seconds: 8.3, music: null, afterReveal: false, noIntro: true },
+    [kyo.CUT.fistStart]: { img: kyo.IMG.ultimate, video: kyo.VIDEO.fistStart, title: "ได้เวลาเลิกงานสักที", label: "เคียวอิจิโร่ โยซากุระ", seconds: 10.6, music: null, afterReveal: false }, // หมัดลวด
+    [kyo.CUT.fistHit]: { img: kyo.IMG.ultimate, video: kyo.VIDEO.fistHit, title: "", label: "", seconds: 5.9, music: null, afterReveal: false, noIntro: true },
     [joshua.CUT.ultimate]: { img: joshua.IMG.ultimate, video: joshua.VIDEO.ultimate, title: "สวมร่างนกเพลิง", label: "ปล่อยท่าไม้ตาย", seconds: joshua.CLIP_SEC.ultimate, music: null, afterReveal: false },
     [joshua.CUT.rebirth]: { img: joshua.IMG.phoenix, video: joshua.VIDEO.rebirth, title: "นกเพลิงอมตะ", label: "เกิดใหม่", seconds: joshua.CLIP_SEC.rebirth, music: null, afterReveal: false },
     [joshua.CUT.hellsong]: { img: joshua.IMG.phoenix, video: joshua.VIDEO.hellsong, title: "เพลิงนรก", label: "ปล่อยสกิล", seconds: joshua.CLIP_SEC.hellsong, music: null, afterReveal: false },

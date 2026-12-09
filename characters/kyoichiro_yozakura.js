@@ -36,15 +36,28 @@ const PassiveSeal = require("../server/passiveSeal");
 
 const ID = "kyoichiro_yozakura";
 const DIR = "/characters/kyoichiro_yozakura";
-const IMG = { card: `${DIR}/kyoichiro.jpg`, model: `${DIR}/kyoichiro_model.webp`, basic: `${DIR}/skill1.jpg`, secondary: `${DIR}/skill2.webp`, ultimate: `${DIR}/skill3.webp` };
+const IMG = { card: `${DIR}/kyoichiro.jpg`, model: `${DIR}/kyoichiro_model.webp`, basic: `${DIR}/skill1.jpg`, secondary: `${DIR}/skill2.webp`, ultimate: `${DIR}/skill3.webp`, fist: `${DIR}/skill3_fist.webp` }; // fist = ปุ่มหมัดลวด (เฟรมจากคลิป ult2_start)
 // คีย์เสียงใน client/src/audio.js (ไฟล์ client/public/characters/kyoichiro_yozakura/sfx/)
-const VIDEO = { start: `${DIR}/ult_start.mp4`, hit: `${DIR}/ult_hit.mp4` }; // ผู้ใช้ส่ง 2026-12-09 (12.3 / 8.2 วิ)
-const CUT = { start: "kyoUltStart", hit: "kyoUltHit" };
+const VIDEO = {
+  start: `${DIR}/ult_start.mp4`, hit: `${DIR}/ult_hit.mp4`, // แบบรวบ — ผู้ใช้ส่ง 2026-12-09 (12.3 / 8.2 วิ)
+  fistStart: `${DIR}/ult2_start.mp4`, fistHit: `${DIR}/ult2_hit.mp4`, // แบบหมัดลวด — ผู้ใช้ส่ง 2026-12-09 (10.5 / 5.8 วิ)
+};
+const CUT = { start: "kyoUltStart", hit: "kyoUltHit", fistStart: "kyoFistStart", fistHit: "kyoFistHit" };
 const SFX = { dash: "kyo_dash", place: "kyo_place", snap: "kyo_snap", cut: "kyo_cut", gather: "kyo_ult_gather", ultHit: "kyo_ult_hit", slash: "kyo_slash", infuse: "kyo_infuse" };
 const DASH = { charges: 3, cd: 2, len: 2, name: "อุ้งเท้าปีศาจ" };
 const WIRE = { max: 6, turns: 5, hp: 2, range: 4, perTurn: 2, name: "ไยแมงมุมเหล็ก" };
 const FLING = { dmg: 1, crash: 2, bump: 1, name: "ลวดดีด" }; // crash = ชนสิ่งกีดขวาง · bump = ชนคน (คนละ 1 — ผู้ใช้ 2026-12-09)
 const ULT = { name: "ได้เวลาเลิกงานสักที", perWire: 1 };
+// ท่าไม้ตาย 2 แบบ (ผู้ใช้ 2026-12-09): รวบ (เลือกจุดรวบ) · หมัดลวด (รวบลวดทุกเส้นเข้ามือแล้วต่อยทิศทาง 5×3 ทันที · ศัตรูเท่านั้น · ลวดละ 1 ตามลำดับเส้นพร้อมธาตุของเส้น)
+const ULT_AREA = {
+  gather: { kind: "tile", place: "any", range: 4, hostile: true, label: "จุดรวบ" },
+  fist: { kind: "line", len: 5, width: 3, hostile: true, label: "ทิศทาง 5×3" },
+};
+const ULT_FORMS = {
+  gather: { name: "รวบ", desc: "เลือกจุดรวบในระยะ 4 แล้วดึงลวดทุกเส้นเข้าหาจุดนั้น: คนระหว่างเส้นกับจุดรวบถูกลากมากองที่จุดรวบ · ศัตรูเสียหายเส้นละ 1 + ธาตุของเส้น (หลบ/ปัดได้) · ลวดหายหมด" },
+  fist: { name: "หมัดลวด", desc: "รวบลวดทุกเส้นเข้ามือแล้วต่อยทิศทาง 5×3: ศัตรูในพื้นที่โดนลวดละ 1 ตามลำดับเส้น แต่ละครั้งเป็นธาตุของเส้นนั้น (ธาตุต่างกัน = ปฏิกิริยาต่อเนื่อง · หลบ/ปัดได้) · ลวดหายหมด" },
+};
+const ultForm = (opts) => (opts && opts.form === "fist" ? "fist" : "gather");
 const BANK_MAX = 4;
 const ON_LINE = 0.25; // |ระยะตั้งฉาก| น้อยกว่านี้ = ยืนบนเส้น (ไม่นับว่าอยู่ฝั่งไหน)
 const STEP = 0.05;
@@ -52,7 +65,7 @@ const ELS = ["fire", "ice", "bolt", "water", "plant", "poison", "light", "dark"]
 const EL_ICON = { fire: "🔥", ice: "❄️", bolt: "⚡", water: "💧", plant: "🌿", poison: "☠️", light: "✨", dark: "🌑", wind: "🌪️", rock: "🪨" };
 const EL_NAME = { fire: "ไฟ", ice: "น้ำแข็ง", bolt: "สายฟ้า", water: "น้ำ", plant: "พืช", poison: "พิษ", light: "แสง", dark: "มืด", wind: "ลม", rock: "หิน" };
 // เวลาฉากบนกระดาน (ms) — ต้องตรงกับ client/src/board/kyoFx.js KYO_T
-const T = { dashStep: 85, snap: 520, flingBase: 300, flingTile: 75, gather: 1400, drag: 420 };
+const T = { dashStep: 85, snap: 520, flingBase: 300, flingTile: 75, gather: 1400, drag: 420, fist: 1300, fistHit: 1700 };
 
 function eng() { return require("../server/engine").engine; }
 function El() { return require("../server/element"); }
@@ -571,6 +584,55 @@ function strikeCaught(engine, o, caught, clip, C) {
   void clip;
 }
 
+// ---------- หมัดลวด (ท่าไม้ตายแบบที่ 2) ----------
+// คลิปเริ่ม → ลวดทุกเส้นม้วนกลับเข้ามือ → (มีศัตรูโดน) คลิปโดน → หมัด 5×3: ศัตรูแต่ละคนโดนลวดละ 1 ตามลำดับเส้น · ธาตุของเส้นนั้น
+function fist(engine, o, targets, dir) {
+  const s = st(o);
+  const snapshot = s.wires.map((w) => pubWire(o, w));
+  const area = engine.areaTiles(o, ULT_AREA.fist, dir) || [];
+  const caught = [];
+  for (const id of targets || []) {
+    const u = engine.players[id];
+    if (!u || !u.alive || !u.pos || !foeOf(engine, o, u)) continue;
+    if (engine.withEffectSource(o, () => engine.skillDodge(o, u, ULT.name))) continue; // หลบ/ปัด = ไม่โดน
+    caught.push(u);
+  }
+  // กฎผู้ใช้: ไม่มีเสียงเอฟเฟกต์ก่อน/ซ้อนคลิป — เสียงฝั่ง client หลังคลิปจบ (useCharSocketFx)
+  engine.queueCutscene(o, CUT.fistStart);
+  engine.deferAfterCutscene(() => fistRun(engine, o, snapshot, caught, dir, area));
+  engine.log(`👊 ${o.name} ${ULT.name} (หมัดลวด) — ลวด ${snapshot.length} เส้น · ศัตรูโดน ${caught.length} คน`);
+  return snapshot.length ? `หมัดลวด ${snapshot.length} เส้น` : "";
+}
+function fistRun(engine, o, snapshot, caught, dir, area) {
+  const s = st(o);
+  s.wires = [];
+  if (!o.alive || !o.pos) return;
+  engine.boardFx("kyoFx", { kind: "fist", owner: o.id, at: ctr(o, engine), wires: snapshot });
+  engine.skillBeat(T.fist / 1000, () => {
+    const live = caught.filter((u) => u.alive && u.pos);
+    if (!live.length) { fistStrike(engine, o, snapshot, [], dir, area); return; }
+    engine.queueCutscene(o, CUT.fistHit);
+    engine.deferAfterCutscene(() => fistStrike(engine, o, snapshot, live, dir, area));
+  });
+}
+function fistStrike(engine, o, snapshot, caught, dir, area) {
+  const pts = caught.filter((u) => u.alive && u.pos).map((u) => ({ x: u.pos.x + engine.sizeOf(u) / 2, y: u.pos.y + engine.sizeOf(u) / 2 }));
+  engine.withEffectSource(o, () => busyRun(() => {
+    for (const u of caught) {
+      for (const w of snapshot) {
+        if (!u.alive || !u.pos) break;
+        engine.withElement(w.el && ELS.includes(w.el) ? w.el : null, () => engine.dealMixed(u, ULT.perWire));
+      }
+      if (u.alive && u.hp <= 0) engine.instantDeath(u);
+      if (!u.alive) u.pos = null;
+    }
+  }));
+  engine.boardFx("kyoFx", {
+    kind: "fistHit", owner: o.id, at: o.pos ? ctr(o, engine) : null, dir, tiles: area.map((t) => ({ x: t.x, y: t.y })),
+    els: snapshot.map((w) => w.el || null), ids: caught.map((u) => u.id), pts,
+  });
+}
+
 // ---------- คลังธาตุ: ใส่ธาตุให้ลวดในระยะเดิน ----------
 function bankTiles(engine, p) {
   if (!p.pos) return [];
@@ -615,7 +677,7 @@ function wireTargetOf(engine, targetId) {
 
 module.exports = {
   id: ID,
-  IMG, VIDEO, CUT, SFX, DASH, WIRE, FLING, ULT, BANK_MAX, T,
+  IMG, VIDEO, CUT, SFX, DASH, WIRE, FLING, ULT, ULT_AREA, ULT_FORMS, BANK_MAX, T,
   isKyo, traceWire, crosses, sideOf, sweepPlan, planFling, dashTiles, wireTakeElement, tilesTakeElement,
 
   resetCombat(p) {
@@ -628,16 +690,24 @@ module.exports = {
   },
 
   // ---------- สกิล ----------
-  skillArea(p, tier, area) {
+  skillArea(p, tier, area, opts = {}) {
     if (!isKyo(p)) return area;
     const engine = eng();
     if (tier === "basic") return { ...area, kind: "tile", place: "list", tiles: p.pos ? dashTiles(engine, p).map((t) => ({ x: t.x, y: t.y })) : [] };
     if (tier === "secondary") return { ...area, kind: "tile", place: "kyoWire", range: WIRE.range };
+    if (tier === "ultimate") return { ...ULT_AREA[ultForm(opts)] };
     return area;
+  },
+  // ท่าไม้ตาย 2 แบบ (ปุ่มหลายตัวเลือก · ทุกตัวเลือกมี desc ตามกฎผู้ใช้)
+  skillPub(p, tier) {
+    if (!isKyo(p) || tier !== "ultimate") return null;
+    const none = !p.kyo || !p.kyo.wires.length;
+    return { choices: ["gather", "fist"].map((k) => ({ key: k, name: ULT_FORMS[k].name, desc: ULT_FORMS[k].desc, img: k === "fist" ? IMG.fist : IMG.ultimate, area: { ...ULT_AREA[k] }, cost: 2, locked: none })) };
   },
   // ท่าไม้ตาย: เป้าจริง = คนที่ลวดจะกวาด (ระบบปัดป้องถามรายคน — server/skills.js ฮุค skillTargets)
   skillTargets(engine, p, tier, targets, opts = {}) {
     if (!isKyo(p) || tier !== "ultimate" || !p.kyo) return targets;
+    if (ultForm(opts) === "fist") return (targets || []).filter((id) => foeOf(engine, p, engine.players[id])); // ศัตรูในพื้นที่ 5×3 เท่านั้น
     return [...sweepPlan(engine, p, opts && opts.tile).keys()];
   },
   canUseSkill(engine, p, tier, targets, opts = {}) {
@@ -669,7 +739,7 @@ module.exports = {
       st(p).wireAt = engine.severStamp();
       return undefined;
     }
-    if (tier === "ultimate") return gather(engine, p, opts.parryDone, opts.tile);
+    if (tier === "ultimate") return ultForm(opts) === "fist" ? fist(engine, p, targets, opts.dir) : gather(engine, p, opts.parryDone, opts.tile);
     return undefined;
   },
   skillLocks(engine, p) {

@@ -37,7 +37,7 @@ export const KYO_MS = { kyoSlash: 640 };
 export const KYO_HIT_P = { kyoSlash: 0.5 };
 export const KYO_FX_DUR = {
   kyoPlace: 620, kyoSnap: 900, kyoCut: 700, kyoNick: 420, kyoCharge: 760, kyoReact: 1100, kyoSwirl: 1000, kyoCrystal: 1000,
-  kyoGather: 1600, kyoGatherHit: 1500, kyoInfuse: 900, kyoMode: 520, kyoDash: 520, kyoStrikeWire: 520, kyoAim: 1,
+  kyoGather: 1600, kyoGatherHit: 1500, kyoFist: 1400, kyoFistHit: 2300, kyoInfuse: 900, kyoMode: 520, kyoDash: 520, kyoStrikeWire: 520, kyoAim: 1,
 };
 export const isKyoFx = (kind) => typeof kind === "string" && (kind in KYO_FX_DUR || kind in KYO_MS);
 
@@ -180,7 +180,7 @@ export function drawKyoWires(g, kyo, fx, now, lowQ, units) {
   const busy = new Set();
   for (const e of fx || []) {
     if (!e || !isKyoFx(e.kind)) continue;
-    if ((e.kind === "kyoSnap" || e.kind === "kyoGather") && Array.isArray(e.wires)) for (const w of e.wires) busy.add(`${w.owner}:${w.id}`);
+    if ((e.kind === "kyoSnap" || e.kind === "kyoGather" || e.kind === "kyoFist") && Array.isArray(e.wires)) for (const w of e.wires) busy.add(`${w.owner}:${w.id}`);
     if ((e.kind === "kyoPlace" || e.kind === "kyoCut") && e.wire) busy.add(`${e.wire.owner}:${e.wire.id}`);
   }
   const sx = busy.size ? null : stretchOf(kyo, units);
@@ -547,6 +547,156 @@ function gatherHitFx(g, e, t, lowQ) {
     additive(g, () => petal(g, px, py, ps * 0.09, an + u * 6, 0.85 * (1 - u)));
   }
 }
+// ---------- หมัดลวด (ท่าไม้ตายแบบที่ 2 — ตามคลิปผู้ใช้ 2026-12-09) ----------
+//  kyoFist: ลวดทุกเส้นม้วนกลับเข้ามือ (ปลายลวดวิ่งเข้าหามือตามสีธาตุ) → ขดลวดเกลียวรัดรอบกำปั้น (วงรีหมุน แดง/เหล็ก)
+function fistFx(g, e, t, lowQ) {
+  const O = okPt(e.at) ? e.at : null;
+  if (!O) return;
+  const wires = Array.isArray(e.wires) ? e.wires.filter((w) => okPt(w.a) && okPt(w.b)) : [];
+  const [ox, oy, s] = P(O.x, O.y, 0.75);
+  const veil = clamp01(t / 0.12) * (1 - clamp01((t - 0.85) / 0.15));
+  if (!lowQ) screenVeil(g, ox, oy, 0.55 * veil, s * 1.8);
+  const reel = Math.pow(clamp01(t / 0.55), 1.6); // ปลายลวดวิ่งเข้ามือ (เร่งตอนท้าย)
+  g.save(); g.lineCap = "round";
+  for (const w of wires) {
+    const rgb = w.el && EL_RGB[w.el] ? EL_RGB[w.el] : STEEL, fade = 1 - clamp01((t - 0.55) / 0.12);
+    if (fade <= 0) continue;
+    for (const end of [w.a, w.b]) {
+      const p = lerp(end, O, reel), [x1, y1] = P(p.x, p.y, H + 0.4 * reel);
+      g.strokeStyle = rgba("20,12,30", 0.55 * fade); g.lineWidth = Math.max(2, s * 0.05);
+      g.beginPath(); g.moveTo(x1, y1); g.lineTo(ox, oy); g.stroke();
+      g.strokeStyle = rgba(rgb, 0.95 * fade); g.lineWidth = Math.max(1.2, s * 0.022);
+      g.beginPath(); g.moveTo(x1, y1); g.lineTo(ox, oy); g.stroke();
+      if (!lowQ) additive(g, () => glowDot(g, x1, y1, s * 0.16, rgb, 0.8 * fade));
+    }
+  }
+  g.restore();
+  // ขดลวดเกลียวรอบกำปั้น: วงรีเอียงซ้อนกันหมุนเร็ว แคบลงเรื่อยๆ (รัดแน่น)
+  const coil = clamp01((t - 0.3) / 0.5);
+  if (coil > 0) {
+    const a = Math.min(1, coil * 1.6) * (1 - clamp01((t - 0.9) / 0.1)), spin = REDUCED ? 0 : t * 22;
+    g.save(); g.lineCap = "round";
+    const rings = lowQ ? 3 : 6;
+    for (let i = 0; i < rings; i++) {
+      const rr = s * (0.62 - 0.32 * easeOut(coil)) * (1 - i * 0.06), yy = oy - s * 0.18 + i * s * 0.07;
+      g.strokeStyle = rgba(i % 2 ? CRIMSON : STEEL, 0.9 * a); g.lineWidth = Math.max(1, s * 0.022);
+      g.beginPath(); g.ellipse(ox, yy, rr, rr * 0.32, Math.sin(spin + i) * 0.35, 0, TAU); g.stroke();
+    }
+    if (!lowQ) additive(g, () => glowDot(g, ox, oy, s * (0.5 + 0.7 * coil), CRIMSON, 0.5 * a));
+    g.restore();
+  }
+}
+// kyoFistHit: เส้นความเร็วตามทิศหมัด → สว่านเกลียวลวดชมพูแดงพุ่งตลอดพื้นที่ → ดาวสี่แฉกขาววาบกลางพื้นที่ → หลุมวงแหวนฝุ่น + วงกระเพื่อม
+//  + วงสีธาตุตามลำดับเส้นที่ตัวเป้าแต่ละคน (ต่างธาตุ = ปฏิกิริยาต่อเนื่อง)
+function fistHitFx(g, e, t, lowQ) {
+  const tiles = Array.isArray(e.tiles) ? e.tiles.filter(okPt) : [];
+  const O = okPt(e.at) ? e.at : null;
+  if (!O || !tiles.length) return;
+  const C = { x: tiles.reduce((v, p) => v + p.x + 0.5, 0) / tiles.length, y: tiles.reduce((v, p) => v + p.y + 0.5, 0) / tiles.length };
+  let dx = C.x - O.x, dy = C.y - O.y;
+  const L0 = Math.hypot(dx, dy) || 1; dx /= L0; dy /= L0;
+  const far = Math.max(...tiles.map((p) => (p.x + 0.5 - O.x) * dx + (p.y + 0.5 - O.y) * dy)) + 0.5;
+  const nx = -dy, ny = dx;
+  const pts = Array.isArray(e.pts) ? e.pts.filter(okPt) : [];
+  const [cx, cy, s] = P(C.x, C.y, 0.4);
+  // ม่านมืด + แสงวาบตอนดาวแตก
+  if (!lowQ) {
+    screenVeil(g, cx, cy, 0.72 * clamp01(t / 0.08) * (1 - clamp01((t - 0.6) / 0.35)), s * 2.4); // มืดแบบคลิป ให้หมัด/ดาวเด่น
+    const fl = clamp01((t - 0.32) / 0.04) * (1 - clamp01((t - 0.36) / 0.18));
+    if (fl > 0) screenFlash(g, 0.7 * fl);
+  }
+  g.save(); g.lineCap = "round";
+  // 1) เส้นความเร็ว (0–0.35)
+  const sp = clamp01(t / 0.35), spFade = 1 - clamp01((t - 0.25) / 0.15);
+  if (spFade > 0) {
+    const n = lowQ ? 10 : 26;
+    for (let i = 0; i < n; i++) {
+      const side = ((i * 37) % 100) / 100 * 3.2 - 1.6, start = ((i * 53) % 100) / 100 * far * 0.6;
+      const head = start + (far + 1) * sp * (0.7 + (i % 3) * 0.15), tail = Math.max(0, head - 1.4 - (i % 4) * 0.4);
+      const [x1, y1] = P(O.x + dx * tail + nx * side, O.y + dy * tail + ny * side, 0.35 + (i % 5) * 0.12);
+      const [x2, y2] = P(O.x + dx * head + nx * side, O.y + dy * head + ny * side, 0.35 + (i % 5) * 0.12);
+      g.strokeStyle = rgba(i % 3 ? "235,225,200" : "255,255,255", 0.7 * spFade); g.lineWidth = Math.max(1, s * (i % 4 ? 0.012 : 0.03));
+      g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+    }
+  }
+  // 2) สว่านเกลียวลวดชมพูแดง (0.08–0.5) — เกลียว 3 สายพุ่งจากมือถึงปลายพื้นที่ หมุน
+  const dr = clamp01((t - 0.08) / 0.27), drFade = 1 - clamp01((t - 0.4) / 0.12);
+  if (dr > 0 && drFade > 0) {
+    const reach = far * easeOut(dr), strands = lowQ ? 2 : 5, spin = REDUCED ? 0 : t * 40;
+    for (let k = 0; k < strands; k++) {
+      g.strokeStyle = rgba(k % 2 ? ROSE : CRIMSON, 0.95 * drFade); g.lineWidth = Math.max(2, s * (k === 0 ? 0.08 : 0.04));
+      g.beginPath();
+      for (let i = 0; i <= 40; i++) {
+        const f = i / 40, d = reach * f, rad = (0.25 + 1.1 * f) * (1 - 0.2 * k / strands);
+        const an = f * 14 + spin + (k * TAU) / strands;
+        const [x, y] = P(O.x + dx * d + nx * Math.cos(an) * rad, O.y + dy * d + ny * Math.cos(an) * rad, 0.55 + Math.sin(an) * rad * 0.5);
+        if (i) g.lineTo(x, y); else g.moveTo(x, y);
+      }
+      g.stroke();
+      if (!lowQ && k === 0) additive(g, () => { g.strokeStyle = rgba(ROSE, 0.35 * drFade); g.lineWidth = Math.max(6, s * 0.22); g.stroke(); });
+    }
+    if (!lowQ) additive(g, () => { const [hx, hy] = P(O.x + dx * reach, O.y + dy * reach, 0.55); glowDot(g, hx, hy, s * 1.2, ROSE, 0.75 * drFade); });
+  }
+  // 3) ดาวสี่แฉกขาว (0.3–0.55) กลางพื้นที่
+  const st = clamp01((t - 0.3) / 0.06), stFade = 1 - clamp01((t - 0.38) / 0.17);
+  if (st > 0 && stFade > 0) {
+    const [sx, sy] = P(C.x, C.y, 0.9), R = s * (1.2 + 2.2 * easeOut(st)), w = s * 0.07;
+    additive(g, () => {
+      glowDot(g, sx, sy, s * 1.6, "255,255,255", 0.9 * stFade);
+      g.fillStyle = rgba("255,255,255", stFade);
+      for (const [ax, ay] of [[1, 0], [0, 1]]) {
+        g.beginPath(); g.moveTo(sx - ax * R, sy - ay * R); g.lineTo(sx + ay * w, sy + ax * w); g.lineTo(sx + ax * R, sy + ay * R); g.lineTo(sx - ay * w, sy - ax * w); g.closePath(); g.fill();
+      }
+      if (!lowQ) for (let i = 0; i < 12; i++) { const an = i * 0.52 + 0.2, r1 = s * 0.6, r2 = s * (1.1 + (i % 3) * 0.5) * st; g.strokeStyle = rgba("255,230,245", 0.8 * stFade); g.lineWidth = 1.2; g.beginPath(); g.moveTo(sx + Math.cos(an) * r1, sy + Math.sin(an) * r1); g.lineTo(sx + Math.cos(an) * r2, sy + Math.sin(an) * r2); g.stroke(); }
+    });
+  }
+  // 4) หลุมวงแหวนฝุ่น (ขอบหยัก) + วงกระเพื่อมบาง 2 ชั้น — กลางพื้นที่และที่เป้าแต่ละคน (0.4–1)
+  const cr = clamp01((t - 0.4) / 0.6);
+  if (cr > 0) {
+    const centers = [C, ...pts];
+    centers.forEach((Q, qi) => {
+      const big = qi === 0, base = big ? 1.5 : 0.75, grow = easeOut(cr), a = 1 - clamp01((cr - 0.6) / 0.4);
+      // ฝุ่นวงหยัก (เข้มพอให้เห็นบนแผนที่สว่าง)
+      g.fillStyle = rgba("168,138,98", 0.78 * a); g.strokeStyle = rgba("70,50,32", 0.7 * a); g.lineWidth = Math.max(1.5, s * 0.025);
+      for (const [r0, r1] of [[base * 0.62, base * 0.95]]) {
+        g.beginPath();
+        for (let i = 0; i <= 48; i++) { const an = (i / 48) * TAU, j = 1 + 0.12 * Math.sin(an * 7 + qi) + 0.06 * Math.sin(an * 13); const [x, y] = P(Q.x + Math.cos(an) * r1 * grow * j, Q.y + Math.sin(an) * r1 * grow * j, 0.03); if (i) g.lineTo(x, y); else g.moveTo(x, y); }
+        for (let i = 48; i >= 0; i--) { const an = (i / 48) * TAU; const [x, y] = P(Q.x + Math.cos(an) * r0 * grow, Q.y + Math.sin(an) * r0 * grow, 0.03); g.lineTo(x, y); }
+        g.closePath(); g.fill(); g.stroke();
+      }
+      for (let k = 0; k < 2; k++) {
+        const rr = base * (1.15 + k * 0.45) * easeOut(clamp01(cr * (1.3 - k * 0.2)));
+        g.strokeStyle = rgba("255,250,235", 0.9 * a * (1 - k * 0.3)); g.lineWidth = Math.max(1.5, s * 0.024);
+        g.beginPath();
+        for (let i = 0; i <= 40; i++) { const an = (i / 40) * TAU; const [x, y] = P(Q.x + Math.cos(an) * rr, Q.y + Math.sin(an) * rr, 0.05); if (i) g.lineTo(x, y); else g.moveTo(x, y); }
+        g.stroke();
+      }
+    });
+  }
+  // 5) วงสีธาตุตามลำดับเส้น ที่ตัวเป้าแต่ละคน (เริ่มตอนดาวแตก ทีละธาตุ)
+  const els = Array.isArray(e.els) ? e.els : [];
+  if (pts.length) els.forEach((el, i) => {
+    const rgb = el && EL_RGB[el] ? EL_RGB[el] : STEEL, u = clamp01((t - 0.36 - i * 0.07) / 0.3);
+    if (u <= 0 || u >= 1) return;
+    for (const p of pts) {
+      const [px, py, ps] = P(p.x, p.y, 0.55);
+      additive(g, () => {
+        g.strokeStyle = rgba(rgb, 0.95 * (1 - u)); g.lineWidth = Math.max(2, ps * 0.07 * (1 - u));
+        g.beginPath(); g.ellipse(px, py, ps * (0.2 + 0.9 * easeOut(u)), ps * (0.1 + 0.45 * easeOut(u)), 0, 0, TAU); g.stroke();
+        if (el) glowDot(g, px, py, ps * 0.6, rgb, 0.55 * (1 - u));
+      });
+    }
+  });
+  g.restore();
+  // กลีบซากุระปลิวตามทิศหมัด
+  if (!lowQ) for (let i = 0; i < 18; i++) {
+    const u = clamp01((t - 0.15 - (i % 6) * 0.03) / 0.75);
+    if (u <= 0 || u >= 1) continue;
+    const d = far * (0.2 + 0.9 * u) * (0.6 + (i % 4) * 0.12), side = ((i * 29) % 100) / 100 * 3 - 1.5;
+    const [px, py, ps] = P(O.x + dx * d + nx * side, O.y + dy * d + ny * side, 0.3 + Math.sin(u * Math.PI) * (0.5 + (i % 3) * 0.3));
+    additive(g, () => petal(g, px, py, ps * 0.09, i * 2.4 + u * 7, 0.8 * (1 - u)));
+  }
+}
 function infuseFx(g, e, t, lowQ) {
   if (!okPt(e.from) || !okPt(e.at)) return;
   const rgb = EL_RGB[e.el] || STEEL, u = easeOut(clamp01(t / 0.5));
@@ -639,6 +789,8 @@ export function kyoFx(g, e, now, lowQ) {
     case "kyoCrystal": swirlFx(g, e, t, true); break;
     case "kyoGather": gatherFx(g, e, t, lowQ); break;
     case "kyoGatherHit": gatherHitFx(g, e, t, lowQ); break;
+    case "kyoFist": fistFx(g, e, t, lowQ); break;
+    case "kyoFistHit": fistHitFx(g, e, t, lowQ); break;
     case "kyoInfuse": infuseFx(g, e, t, lowQ); break;
     case "kyoMode": modeFx(g, e, t); break;
     case "kyoDash": dashFx(g, e, t, lowQ); break;
@@ -649,7 +801,7 @@ export function kyoFx(g, e, now, lowQ) {
 }
 
 // socket "kyoFx" → { fx, look, shake }
-const EVENT = { place: "kyoPlace", snap: "kyoSnap", cut: "kyoCut", nick: "kyoNick", charge: "kyoCharge", react: "kyoReact", swirl: "kyoSwirl", crystal: "kyoCrystal", gather: "kyoGather", gatherHit: "kyoGatherHit", infuse: "kyoInfuse", mode: "kyoMode", dash: "kyoDash", strikeWire: "kyoStrikeWire" };
+const EVENT = { place: "kyoPlace", snap: "kyoSnap", cut: "kyoCut", nick: "kyoNick", charge: "kyoCharge", react: "kyoReact", swirl: "kyoSwirl", crystal: "kyoCrystal", gather: "kyoGather", gatherHit: "kyoGatherHit", fist: "kyoFist", fistHit: "kyoFistHit", infuse: "kyoInfuse", mode: "kyoMode", dash: "kyoDash", strikeWire: "kyoStrikeWire" };
 export function kyoEventFx(ev) {
   const out = { fx: [], look: [], shake: [] };
   const kind = ev && EVENT[ev.kind];
@@ -660,6 +812,9 @@ export function kyoEventFx(ev) {
   if (ev.kind === "react") out.shake.push(200 + (ev.step | 0) * 240);
   if (ev.kind === "gatherHit") out.shake.push(60, 260, 520);
   if (ev.kind === "gather") out.shake.push(1000);
+  if (ev.kind === "fist") out.shake.push(900);
+  if (ev.kind === "fistHit") out.shake.push(200, 620, 900);
+  if (ev.kind === "fist" && okPt(ev.at)) out.look.push([{ x: Math.floor(ev.at.x), y: Math.floor(ev.at.y) }, 0]);
   if (ev.kind === "gather" && okPt(ev.at)) out.look.push([{ x: Math.floor(ev.at.x), y: Math.floor(ev.at.y) }, 0]);
   if (ev.kind === "snap" && okPt(ev.at)) out.look.push([ev.at, 0]);
   return out;

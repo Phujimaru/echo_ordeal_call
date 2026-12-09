@@ -291,10 +291,12 @@ export default function useCharSocketFx(ctx) {
     const onKyo = (ev, t0 = Date.now()) => {
       if (!ev || typeof ev !== "object") return;
       // ฉากรวบลวดมาทันทีหลังคลิปจบฝั่ง server — คลิปฝั่งนี้ยังเล่นอยู่ = รอให้จบก่อน (ไม่งั้นฉากไปเล่นใต้วีดีโอ · สูงสุด 4 วิ)
-      if ((ev.kind === "gather" || ev.kind === "gatherHit") && clipPlaying() && Date.now() - t0 < 4000) { timers.current.push(setTimeout(() => onKyo(ev, t0), 120)); return; }
+      if ((ev.kind === "gather" || ev.kind === "gatherHit" || ev.kind === "fist" || ev.kind === "fistHit") && clipPlaying() && Date.now() - t0 < 4000) { timers.current.push(setTimeout(() => onKyo(ev, t0), 120)); return; }
       // ท่าไม้ตาย: เสียงดึงลวด/ลวดบาดเล่นฝั่งนี้หลังคลิปจบจริง (server ไม่ส่ง sfx — ส่งตอนคลิปฝั่งผู้เล่นยังเล่นอยู่ = ถูกปิดเสียง)
       if (ev.kind === "gather") playSfxAfterClip("kyo_ult_gather");
       if (ev.kind === "gatherHit") playSfxAfterClip("kyo_ult_hit");
+      if (ev.kind === "fist") playSfxAfterClip("kyo_ult_gather"); // หมัดลวด: ลวดม้วนเข้ามือ
+      if (ev.kind === "fistHit") playSfxAfterClip("kyo_ult_hit"); // หมัดลวด: หมัดกระแทก
       const out = kyoEventFx(ev);
       if (!out.fx.length) return;
       pushFx(out.fx);

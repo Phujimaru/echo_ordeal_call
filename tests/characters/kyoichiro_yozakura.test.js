@@ -336,6 +336,47 @@ test('ได้เวลาเลิกงานสักที: เลือก
   } finally { t.mock.timers.reset(); }
 });
 
+test('ท่าไม้ตายแบบหมัดลวด: รวบลวดเข้ามือแล้วต่อย 5×3 · ศัตรูเท่านั้น · ลวดละ 1 ตามลำดับพร้อมธาตุ (ต่างธาตุ = ปฏิกิริยา) · ลวดหายหมด', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'setImmediate', 'Date'] });
+  try {
+    const P = setup([['K', 'kyoichiro_yozakura', 6, 8], ['A', 'dummy', 6, 4], ['E', 'dummy', 5, 5], ['G', 'dummy', 11, 12]]);
+    engine.setGameMode('duo');
+    P.K.teamId = 1; P.A.teamId = 1; P.E.teamId = 2; P.G.teamId = 2;
+    wireH('K', 6, 9);
+    wireH('K', 6, 10);
+    P.K.kyo.wires[0].el = 'fire'; P.K.kyo.wires[1].el = 'water';
+    engine.setRoundNumber(2); engine.setActor('K');
+    wireH('K', 6, 11); // เส้นที่ 3 ไม่มีธาตุ
+    assert.equal(P.K.kyo.wires.length, 3);
+    const pub = K.skillPub(P.K, 'ultimate');
+    assert.deepEqual(pub.choices.map((c) => c.key), ['gather', 'fist']);
+    assert.ok(pub.choices.every((c) => c.desc), 'ทุกตัวเลือกมีคำอธิบาย');
+    engine.useSkill('K', 'ultimate', [], { form: 'fist', dir: 'up' });
+    for (let i = 0; i < 80; i++) t.mock.timers.tick(100);
+    assert.equal(P.K.kyo.wires.length, 0, 'ลวดหายหมด');
+    assert.equal(vit(P.A), 10, 'เพื่อนในพื้นที่ไม่โดน');
+    assert.equal(vit(P.G), 10, 'ศัตรูนอกพื้นที่ไม่โดน');
+    assert.ok(vit(P.E) < 7, `ศัตรูโดน 3 ครั้ง + ปฏิกิริยาไฟ→น้ำ (${vit(P.E)})`);
+    assert.deepEqual(P.K.pos, at(6, 8), 'ตัวเราไม่ขยับ');
+  } finally { t.mock.timers.reset(); }
+});
+
+test('หมัดลวด: ลวดไม่มีธาตุ = ดาเมจเท่าจำนวนเส้นพอดี · ไม่มีลวด = ใช้ไม่ได้', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'setImmediate', 'Date'] });
+  try {
+    const P = setup([['K', 'kyoichiro_yozakura', 6, 8], ['E', 'dummy', 6, 6]]);
+    engine.setActor('K');
+    engine.useSkill('K', 'ultimate', [], { form: 'fist', dir: 'up' });
+    assert.equal(P.K.skillPoints, 10, 'ไม่มีลวด = ไม่เสียแต้ม');
+    wireH('K', 6, 9);
+    wireH('K', 6, 10);
+    engine.setActor('K');
+    engine.useSkill('K', 'ultimate', [], { form: 'fist', dir: 'up' });
+    for (let i = 0; i < 80; i++) t.mock.timers.tick(100);
+    assert.equal(vit(P.E), 8, 'ลวด 2 เส้น = 2');
+  } finally { t.mock.timers.reset(); }
+});
+
 test('คลังธาตุ: ใส่ธาตุจากคลังให้ลวดในระยะเดิน (ปุ่ม HUD)', () => {
   const P = setup([['K', 'kyoichiro_yozakura', 6, 3], ['E', 'dummy', 9, 5]]);
   wireH('K', 6, 5);
