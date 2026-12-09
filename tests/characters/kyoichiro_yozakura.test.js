@@ -123,6 +123,19 @@ test('ไยแมงมุมเหล็ก: ลวดยาวถึงขอ
   assert.ok(!P.K.kyo.wires.includes(w), 'เส้นเก่าสุดหาย');
 });
 
+test('ไยแมงมุมเหล็ก: ขึงแล้วเดินต่อได้ระยะที่เหลือ (ผู้ใช้ 2026-12-09)', () => {
+  const P = setup([['K', 'kyoichiro_yozakura', 6, 8], ['E', 'dummy', 11, 12]]);
+  engine.setActor('K');
+  engine.moveTo('K', 6, 6); // เดิน 2 ช่องก่อน
+  engine.useSkill('K', 'secondary', [], { tiles: [at(6, 8), at(7, 8)], tile: at(6, 8) }); // ไม่ setActor ใหม่ = ตาเดิมต่อ
+  assert.equal(P.K.kyo.wires.length, 1);
+  assert.ok(!engine.action.locked, 'ไม่ล็อกการเดิน');
+  engine.moveTo('K', 6, 1); // ไกลกว่าระยะที่เหลือ (ต้องใช้ 5 จากช่องเริ่ม · ระยะ 4) = เดินไม่ได้
+  assert.notDeepEqual(P.K.pos, { x: 6, y: 1 }, 'ระยะที่เหลือไม่ได้เต็มใหม่');
+  engine.moveTo('K', 6, 4);
+  assert.deepEqual(P.K.pos, { x: 6, y: 4 }, 'เดินต่ออีก 2 ช่องที่เหลือ');
+});
+
 test('ลวดดีด: ศัตรูฝ่าลวด → จบตาดีดตั้งฉากกลับ ไกลเท่าที่ฝ่า · ดาเมจ 1 · สายลับแรงค์ S+', () => {
   const P = setup([['K', 'kyoichiro_yozakura', 1, 7], ['E', 'dummy', 6, 4]]);
   wireH('K', 3, 5);

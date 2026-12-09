@@ -657,7 +657,8 @@ module.exports = {
   },
   skipsTurnQuota(p, tier) { return isKyo(p) && (tier === "basic" || tier === "secondary"); },
   ignoresTurnQuota(p, tier) { return isKyo(p) && (tier === "basic" || tier === "secondary"); },
-  keepsMove(engine, p, tier) { return isKyo(p) && tier === "basic"; },
+  // อุ้งเท้าปีศาจ (นับระยะเดินใหม่) · ไยแมงมุมเหล็ก = ขึงแล้วเดินต่อได้ระยะที่เหลือ (ผู้ใช้ 2026-12-09)
+  keepsMove(engine, p, tier) { return isKyo(p) && (tier === "basic" || tier === "secondary"); },
   skillSound(p, tier) { return isKyo(p) ? null : undefined; }, // เสียงมาจากผลของสกิลเอง (engine.sfx)
   applyInstantSkill(engine, p, tier, targets, opts = {}) {
     if (!isKyo(p) || !p.pos) return undefined;
