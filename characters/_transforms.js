@@ -14,6 +14,7 @@ const kazuma = require("./kensaki_kazuma"); // เคนซากิ คาซ�
 const roland = require("./roland"); // โรลันด์: Furioso — คลิปผู้ใช้
 const law = require("./trafalgar_law"); // ทราฟาก้า ลอว์: เปิด Room ครั้งแรกต่อเกม · Gamma Knife / Mess (ตีเสริมโดน) · Counter Shock — คลิปผู้ใช้ทุกตัว
 const foxy = require("./foxy"); // ฟ็อกซี่: ตีปกติ (พื้นใส) / สมองเต็ม / เข้ากลางคืน
+const kyo = require("./kyoichiro_yozakura"); // เคียวอิจิโร่: ท่าไม้ตาย (เริ่ม / โดน)
 const gio = require("./giorno_giovanna"); // โจรุโน่: คลิปท่าไม้ตาย/คริเล่นทุกครั้ง · ต้นไม้/เศษเดนมนุษย์ครั้งเดียว
 const arm = require("./armstrong"); // อาร์มสตรอง: ทุกคลิปเล่นทุกครั้ง ยกเว้นเปิดนาโน (ครั้งแรกของเกม — triggerCutscene) · ผู้ใช้ 2026-11-21
 const joshua = require("./joshua_rosfield"); // โจชัว รอสฟิลด์: สวมร่างนกเพลิง ทุกครั้งที่กด (ผู้ใช้ 2026-11-23)
@@ -76,6 +77,8 @@ module.exports = function buildTransforms() {
     [foxy.CUT.hit]: { img: foxy.IMG.card, video: foxy.VIDEO.hit, title: "", label: "", seconds: 1.0, music: null, afterReveal: false, noIntro: true, clear: true, scale: 1.5 }, // ขยาย 1.5 เท่า (ผู้ใช้: เล็กไป)
     [foxy.CUT.brain]: { img: foxy.IMG.card, video: foxy.VIDEO.brain, title: "", label: "", seconds: 4.5, music: null, afterReveal: false, noIntro: true },
     [foxy.CUT.night]: { img: foxy.IMG.card, video: foxy.VIDEO.night, title: "", label: "", seconds: 11.0, music: null, afterReveal: false, noIntro: true },
+    [kyo.CUT.start]: { img: kyo.IMG.ultimate, video: kyo.VIDEO.start, title: "ได้เวลาเลิกงานสักที", label: "เคียวอิจิโร่ โยซากุระ", seconds: 12.4, music: null, afterReveal: false },
+    [kyo.CUT.hit]: { img: kyo.IMG.ultimate, video: kyo.VIDEO.hit, title: "", label: "", seconds: 8.3, music: null, afterReveal: false, noIntro: true },
     [joshua.CUT.ultimate]: { img: joshua.IMG.ultimate, video: joshua.VIDEO.ultimate, title: "สวมร่างนกเพลิง", label: "ปล่อยท่าไม้ตาย", seconds: joshua.CLIP_SEC.ultimate, music: null, afterReveal: false },
     [joshua.CUT.rebirth]: { img: joshua.IMG.phoenix, video: joshua.VIDEO.rebirth, title: "นกเพลิงอมตะ", label: "เกิดใหม่", seconds: joshua.CLIP_SEC.rebirth, music: null, afterReveal: false },
     [joshua.CUT.hellsong]: { img: joshua.IMG.phoenix, video: joshua.VIDEO.hellsong, title: "เพลิงนรก", label: "ปล่อยสกิล", seconds: joshua.CLIP_SEC.hellsong, music: null, afterReveal: false },

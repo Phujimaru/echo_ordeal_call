@@ -48,6 +48,7 @@ import useCharLayers from "./stage/useCharLayers";
 import useTileInfo from "./stage/useTileInfo";
 import UnitCard from "./stage/UnitCard";
 import { withCard } from "../cardPick";
+import { traceWire as kyoTrace } from "./kyoFx";
 
 
 export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, registerOther, hidden, atkSignal = 0, onAttackables, onOverlay, statusOf }) {
@@ -250,6 +251,12 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
     ? board.elemSeeds.filter((s) => s && Number.isFinite(s.x) && Number.isFinite(s.y)).map((s) => ({ id: `seed:${s.id}`, pos: { x: s.x, y: s.y }, alive: true, size: 1, isSeed: true, name: "เมล็ดพืช" }))
     : []), [board]);
   const hoverSeed = hover && !hoverUnit && !hoverSpike && !hoverFd ? seedFoes.find((s) => samePos(s.pos, hover)) || null : null;
+  // ลวดของเคียวอิจิโร่ (state.board.kyo.wires): ศัตรูของเจ้าของตีได้ทีละช่อง "kyoWire:<เจ้าของ>:<id>:x,y" (2 ครั้ง = ขาด)
+  const kyoWires = useMemo(() => (board && board.kyo && Array.isArray(board.kyo.wires) ? board.kyo.wires : []), [board]);
+  const wireFoes = useMemo(() => kyoWires.filter((w) => w && Array.isArray(w.tiles) && byId[w.owner] && isEnemy(byId[w.owner]))
+    .flatMap((w) => w.tiles.filter((t) => t && Number.isFinite(t.x) && Number.isFinite(t.y)).map((t) => ({ id: `kyoWire:${w.owner}:${w.id}:${t.x},${t.y}`, pos: { x: t.x, y: t.y }, alive: true, size: 1, isWire: true, name: "ลวด" }))),
+  [kyoWires, byId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const hoverWire = hover && !hoverUnit && !hoverSpike && !hoverFd && !hoverSeed ? wireFoes.find((s) => samePos(s.pos, hover)) || null : null;
   const hasIceSpike = state.players.some((p) => p.character && p.character.id === "ice_spike");
   useEffect(() => { if (hasIceSpike) preloadIceArt(); }, [hasIceSpike]);
   const hasGyro = state.players.some((p) => !!p.gyro);
@@ -372,7 +379,7 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
     }
     return { foe, ally: allyHit, stand, path: best.here ? null : Rules.pathTo(myReach, stand.x, stand.y), counter, push, lane: lane ? lane.tiles.map((t) => key(t.x, t.y)) : null };
   }, [myTurn, strikeOff, pick, myReach, me, ruleUnits, map, blocked, fdBoard]); // eslint-disable-line react-hooks/exhaustive-deps
-  const plan = useMemo(() => (hoverUnit ? planFor(hoverUnit) : hoverSpike ? planFor(hoverSpike) : hoverFd ? planFor(hoverFd) : hoverSeed ? planFor(hoverSeed) : null), [planFor, hoverUnit, hoverSpike, hoverFd, hoverSeed]);
+  const plan = useMemo(() => (hoverUnit ? planFor(hoverUnit) : hoverSpike ? planFor(hoverSpike) : hoverFd ? planFor(hoverFd) : hoverSeed ? planFor(hoverSeed) : hoverWire ? planFor(hoverWire) : null), [planFor, hoverUnit, hoverSpike, hoverFd, hoverSeed, hoverWire]);
   // ศัตรูที่ตาเราตีถึง (ใกล้สุดก่อน) — ปุ่ม "โจมตี" ใช้ · ส่งให้ Game เฉพาะตอนรายการเปลี่ยน
   const attackables = useMemo(() => {
     if (!myTurn || pick) return [];
@@ -462,6 +469,11 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
       const skill = [...cells];
       return { tile: true, list: true, foot: n, anchorOf, skill, validSet: new Set(skill) };
     }
+    if (pick.kind === "tile" && pick.place === "kyoWire") {
+      // ไยแมงมุมเหล็ก (เคียวอิจิโร่): ขั้น 1 เลือกช่องกลางลวดในระยะ (ไม่ใช่สิ่งกีดขวาง) → ขั้น 2 ชี้ทิศ 360° (ช่องไหนก็ได้) แล้วกด
+      const valid = Rules.tilesInRange(map, me.pos.x, me.pos.y, [0, pick.range | 0], sizeOfP(me)).filter((t) => !Rules.isObstacle(map, t.x, t.y, blocked)).map((t) => key(t.x, t.y));
+      return { tile: true, kyoWire: true, skill: valid, validSet: new Set(valid) };
+    }
     if (pick.kind === "tile" && pick.place === "wall") {
       const valid = Rules.tilesInRange(map, me.pos.x, me.pos.y, [0, pick.range | 0], sizeOfP(me)).filter((t) => wallPlan(t, wallOrient).ok).map((t) => key(t.x, t.y));
       return { tile: true, wall: true, skill: valid, validSet: new Set(valid) };
@@ -493,6 +505,17 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
   const pickSig = pick ? `${pick.kind}|${pick.label || ""}|${pick.place || ""}` : "";
   const [dirPick, setDirPick] = useState(null); // { sig, x, y, arrows: [{ x, y, dir, ok }], orient?, tiles? (กำแพง) }
   if (dirPick && dirPick.sig !== pickSig) setDirPick(null);
+  // ไยแมงมุมเหล็ก: ช่องกลางลวดที่เลือกแล้ว (ขั้นชี้ทิศ) · พรีวิวลวดตามช่องที่ชี้ (เรขาคณิตเดียวกับ server)
+  const [wireAim, setWireAim] = useState(null); // { sig, x, y }
+  if (wireAim && wireAim.sig !== pickSig) setWireAim(null);
+  const wirePreview = useMemo(() => {
+    if (!wireAim || !map) return null;
+    const obstacle = (x, y) => Rules.isObstacle(map, x, y, blocked);
+    const aim = hover && !(hover.x === wireAim.x && hover.y === wireAim.y) ? hover : null;
+    if (!aim) return { c: { x: wireAim.x + 0.5, y: wireAim.y + 0.5 }, a: null, b: null, tiles: [key(wireAim.x, wireAim.y)], ok: false };
+    const tr = kyoTrace(obstacle, wireAim.x, wireAim.y, aim.x, aim.y);
+    return tr ? { c: { x: wireAim.x + 0.5, y: wireAim.y + 0.5 }, a: tr.a, b: tr.b, tiles: tr.tiles.map((t) => key(t.x, t.y)), ok: true } : null;
+  }, [wireAim, hover, map, blocked]);
   // เลือกหลายเป้า (area.count — เซลินจับคู่สลับ 2 คน): คนที่เลือกแล้วในโหมดนี้ · ครบ count = ส่ง
   const [multi, setMulti] = useState({ sig: "", ids: [] });
   const multiIds = useMemo(() => (multi.sig === pickSig ? multi.ids : []), [multi, pickSig]);
@@ -528,6 +551,16 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
       const ar = dirPick.arrows.find((a) => a.x === x && a.y === y);
       if (ar && ar.ok) { clickSound(); setDirPick(null); pick.onPick({ x: dirPick.x, y: dirPick.y }, ar.dir, dirPick.orient); }
       else if (!(x === dirPick.x && y === dirPick.y)) setDirPick(null);
+      return;
+    }
+    if (pickInfo.kyoWire) {
+      if (wireAim) {
+        if (x === wireAim.x && y === wireAim.y) { clickSound(); setWireAim(null); return; } // กดช่องกลางซ้ำ = เลือกใหม่
+        clickSound(); const c = { x: wireAim.x, y: wireAim.y }; setWireAim(null); pick.onPick([c, { x, y }]);
+        return;
+      }
+      if (!pickInfo.validSet.has(key(x, y))) return;
+      clickSound(); setWireAim({ sig: pickSig, x, y });
       return;
     }
     if (!pickInfo.validSet.has(key(x, y))) return;
@@ -758,6 +791,8 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
     if (dangerKeys) h.danger = dangerKeys;
     if (anim) return h;
     if (pickInfo && pickInfo.tile) {
+      // ไยแมงมุมเหล็ก ขั้นชี้ทิศ: ช่องที่ลวดจะพาดผ่าน
+      if (pickInfo.kyoWire && wireAim) { h.aoe = wirePreview ? wirePreview.tiles : [key(wireAim.x, wireAim.y)]; return h; }
       // เลือกช่อง (Ice Spike): ม่วง = ช่องที่เลือกได้ · ชี้ = ช่องนั้น (คุก = กรอบ 5×5) · เลือกทิศผลัก = ลูกศร 4 ทิศ
       if (dirPick) {
         h.arrows = dirPick.arrows;
@@ -840,7 +875,7 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
       h.attack = [...z.threat];
     }
     return h;
-  }, [dangerKeys, anim, pickInfo, dirPick, multiIds, wallPlan, wallOrient, byId, myTurn, strikeOff, myReach, canMove, startReach, startMap, action, plan, hover, hoverUnit, map, me, ruleUnits, isAlly, blocked, anchorFor]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [dangerKeys, anim, pickInfo, dirPick, wireAim, wirePreview, multiIds, wallPlan, wallOrient, byId, myTurn, strikeOff, myReach, canMove, startReach, startMap, action, plan, hover, hoverUnit, map, me, ruleUnits, isAlly, blocked, anchorFor]); // eslint-disable-line react-hooks/exhaustive-deps
   // โหมดเลือกเป้า: คนที่เลือกไม่ได้ (นอกระยะ/ไม่ใช่เป้าของท่านี้) ส่งธง dim ให้ตัววาด (GRID_PLAN §7 "คนนอกระยะจางลง")
   const pickValid = pickInfo && pickInfo.valid ? pickInfo.valid : null;
 
@@ -940,6 +975,8 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
       hp: t.hp ?? 0, maxHp: t.maxHp ?? 0, armor: t.armor ?? 0, maxArmor: t.maxArmor ?? 0, isMe: false, isActor: false, teamId: t.teamId || null,
     }))),
   [state.players, state.actorId, state.clockUp, me, myDim, naruScoutId, naruEv, hold, vitHold, threatIds, pickValid, ghost, faces, iceHold, iceGhosts, diegoGhosts, corpses, byId, riderOn, coopMode, carDrivers, state.world, vehicleBars]);
+  // เคียวอิจิโร่: ลวดค้าง + พรีวิวตอนเล็ง (kyoFx.js drawKyoWires)
+  const kyoProp = useMemo(() => (kyoWires.length || (wirePreview && wirePreview.a) ? { wires: kyoWires, preview: wirePreview && wirePreview.a ? wirePreview : null } : null), [kyoWires, wirePreview]);
   const { ophyGround, ferns, gyroBalls, diegoGround, lawProp, celineProp } = useCharLayers({ celFlora, dirPick, hover, pickInfo, sameDim, spikeList, state, wallHold, wallOrient, wallPlan });
   // ---------- คลิก ----------
   const busy = !!anim;
@@ -974,7 +1011,7 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
     }
     // หนามน้ำแข็ง (Ice Spike) · ของบนกระดานของด่าน: ตีเลย — ยืนในระยะแล้ว = ตี · ยังไม่ถึง = เดินไปช่องยืนก่อน แล้วตีเมื่อเดินจบ
     const at = (s) => s.pos.x === x && s.pos.y === y;
-    const obj = spikeFoes.find(at) || fdFoes.find(at) || seedFoes.find(at);
+    const obj = spikeFoes.find(at) || fdFoes.find(at) || seedFoes.find(at) || wireFoes.find(at);
     if (obj) {
       if (!myTurn || busy || pendingAttack.current) return;
       const pl = planFor(obj);
@@ -1034,7 +1071,7 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
   useEffect(() => {
     if (!pick || !pick.onCancel) return undefined;
     // เลือกทิศผลักอยู่ (Ice Spike / กำแพง) = ถอยกลับไปเลือกช่องก่อน · เลือกหลายเป้าไว้แล้ว = ล้างที่เลือกก่อน
-    const back = () => { if (dirPick) setDirPick(null); else if (multiIds.length) setMulti({ sig: "", ids: [] }); else pick.onCancel(); };
+    const back = () => { if (wireAim) setWireAim(null); else if (dirPick) setDirPick(null); else if (multiIds.length) setMulti({ sig: "", ids: [] }); else pick.onCancel(); };
     const onKey = (e) => {
       if (e.key === "Escape") back();
       else if (wallMode && !dirPick && e.code === "KeyR" && !e.ctrlKey && !e.metaKey && !e.altKey && !(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))) flipWall();
@@ -1043,7 +1080,7 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
     window.addEventListener("keydown", onKey);
     window.addEventListener("contextmenu", onCtx);
     return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("contextmenu", onCtx); };
-  }, [pick, dirPick, multiIds, wallMode, flipWall]);
+  }, [pick, dirPick, wireAim, multiIds, wallMode, flipWall]);
   // ล้อเมาส์หมุนกำแพง — ดักก่อนถึง BoardCanvas (ซูม) ด้วย capture ที่ชั้นนอก
   const rootRef = useRef(null);
   useEffect(() => {
@@ -1262,6 +1299,7 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
         diego={diegoGround}
         timeFreeze={state.timeFreeze || null}
         celine={celineProp}
+        kyo={kyoProp}
         onAnimDone={onAnimDone}
         onTileClick={onTileClick}
         onPing={coopMode && me ? onPing : undefined}

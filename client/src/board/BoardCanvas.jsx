@@ -751,7 +751,7 @@ export default function BoardCanvas(props) {
         shops: p.shops || null, hover: hov, fx: st.fxActive,
         hitT: st.hitT, storms, ferns: p.ferns || null, gyroBalls: p.gyroBalls || null, ophyGround: p.ophyGround || null, coinBags: p.coinBags || null,
         diego: p.diego || null, timeFreeze: p.timeFreeze || null, elemFields: p.elemFields || null, elemSeeds: p.elemSeeds || null,
-        celine: p.celine || null, naruSight: p.naruSight || null, law: p.law || null, fodlan: p.fodlan || null,
+        celine: p.celine || null, kyo: p.kyo || null, naruSight: p.naruSight || null, law: p.law || null, fodlan: p.fodlan || null,
       }, now);
       st.boxes = frame(g);
       // dev: window.__boardBench(n) วาดเฟรมล่าสุดซ้ำ n ครั้งแบบ synchronous → เวลาเฉลี่ยต่อเฟรม (ms) — วัดได้แม้หน้าต่างถูกซ่อน/หน่วงเฟรม

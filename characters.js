@@ -1149,6 +1149,50 @@ const CHARACTERS = [
       effect: null,
     },
   },
+  {
+    // ---------- เคียวอิจิโร่ โยซากุระ (Mission: Yozakura Family) — ยาก · มนุษย์ — ดู characters/kyoichiro_yozakura.js (GRID_PLAN §7.49) ----------
+    id: "kyoichiro_yozakura",
+    gender: "m", // เพศ (characters/_gender.js — ข้อมูลเท่านั้น)
+    name: "เคียวอิจิโร่ โยซากุระ",
+    avatar: 0,
+    difficulty: "hard",
+    img: "/characters/kyoichiro_yozakura/kyoichiro.jpg",
+    mov: 4,
+    range: [1, 2], // ลวดบาด: ตีเป้าเดียวในระยะ 2
+    passive: {
+      name: "สายลับแรงค์ S+",
+      desc: "ลวดดีดศัตรู (ไม่หลบ) ตัวละ 1 ครั้ง: ฟื้นพลังชีวิต 1 · อุ้งเท้าปีศาจคืน 1 ครั้ง · แต้มสกิล +1 · ใส่ธาตุจากคลังให้ลวดที่อยู่ในระยะเดิน (ฟรี · ลวดมีธาตุอยู่แล้ว = ปฏิกิริยาตลอดเส้น)",
+    },
+    basic: {
+      name: "อุ้งเท้าปีศาจ",
+      desc: "พุ่ง 2 ช่อง 8 ทิศ (ทแยงได้) · ลงแล้วนับระยะเดินใหม่ · มี 3 ครั้ง คูลดาวน์แยกครั้งละ 2 เทิร์น · ใช้กี่ครั้งต่อเทิร์นก็ได้ (ไม่นับเป็นการใช้สกิล)",
+      area: { kind: "tile", place: "list", range: 4, label: "พุ่ง 2" },
+      cost: 1,
+      ammo: 3,
+      img: "/characters/kyoichiro_yozakura/skill1.jpg",
+      instant: true,
+      effect: null, // จัดการใน characters/kyoichiro_yozakura.js
+    },
+    secondary: {
+      name: "ไยแมงมุมเหล็ก",
+      desc: "เลือกช่องในระยะ 4 แล้วหมุนมุม: ขึงลวดตรงผ่านช่องนั้นจนชนสิ่งกีดขวางทั้งสองฝั่ง (ผ่านคน · ไขว้กันได้) · สูงสุด 6 เส้น อยู่ 5 เทิร์น · ศัตรูตี 2 ครั้ง = ขาด · ฝ่าได้ จบตาคนที่ฝ่า = ดีดตั้งฉากกลับไกลเท่าที่ฝ่า ดาเมจ 1 · ชนระหว่างทาง +2 (หลบได้) · ฝ่าหลายเส้นแรงรวมกัน · ลวดรับธาตุจากสกิล/ตีบนเส้นและดูดคราบคนที่ฝ่า · มีธาตุแล้วโดนธาตุอื่น = ปฏิกิริยาตลอดเส้น ลามจุดไขว้ · ลวดติดธาตุ = เข้าคลัง (4 ช่อง) · 2 ครั้งต่อเทิร์น (ไม่นับเป็นการใช้สกิล)",
+      area: { kind: "tile", place: "kyoWire", range: 4 },
+      cost: 1,
+      ammo: 2,
+      img: "/characters/kyoichiro_yozakura/skill2.webp",
+      instant: true,
+      effect: null,
+    },
+    ultimate: {
+      name: "ได้เวลาเลิกงานสักที",
+      desc: "ดึงลวดทุกเส้นเข้าหาตัว: ทุกคนระหว่างเส้นกับตัวถูกลากมากองรอบตัว · ศัตรูเสียหายเส้นละ 1 และรับธาตุของแต่ละเส้น (หลบ/ปัดได้) · โหมดดีดทุกคน = ฝ่ายเราถูกลากด้วย (ไม่เสียหาย) · ลวดหายหมด",
+      area: { kind: "self", hostile: true },
+      cost: 2,
+      img: "/characters/kyoichiro_yozakura/skill3.webp",
+      instant: true,
+      effect: null,
+    },
+  },
 ];
 
 const CHAR_BY_ID = Object.fromEntries(CHARACTERS.map((c) => [c.id, c]));

@@ -1,0 +1,712 @@
+// ============================================================
+//  เคียวอิจิโร่ โยซากุระ (Mission: Yozakura Family) — มนุษย์ · ยาก · id "kyoichiro_yozakura" — สเปกผู้ใช้ 2026-12-09 (GRID_PLAN §7.49)
+//
+//  HP 10 / เกราะ 5 / พลังโจมตี 1 (ค่าพื้นฐาน) · ตีปกติ "ลวดบาด" ระยะ [1, 2] เป้าเดียว ไม่มีธาตุ (ปัดได้ตามปกติ)
+//  สกิลพื้นฐาน อุ้งเท้าปีศาจ (1 แต้ม): พุ่ง 2 ช่อง 8 ทิศ · 3 ครั้ง คูลดาวน์แยกครั้งละ 2 เทิร์น · ใช้กี่ครั้งต่อเทิร์นก็ได้
+//    พุ่งเสร็จ = นับระยะเดินใหม่เต็ม (engine.freshMove) · ไม่กินโควตา · ไม่ล็อกการเดิน
+//  สกิลรอง ไยแมงมุมเหล็ก (1 แต้ม · 2 ครั้งต่อเทิร์น · ไม่กินโควตา): เลือกช่องในระยะ 4 + มุม 360° (ช่องเล็ง) →
+//    ลวดตรงผ่านกลางช่องนั้น ยืดออกทั้งสองฝั่งจนชนสิ่งกีดขวาง/ขอบ · ผ่านตัวคนได้ · ไขว้กันได้ (X / ตาราง)
+//    สูงสุด 6 เส้น (เส้นที่ 7 = เส้นเก่าสุดหาย) · อยู่ 5 เทิร์น · ศัตรูตี (ตีปกติใส่ลวด / สกิลโจมตีพื้นที่ที่คลุมลวด) 2 ครั้ง = ขาด
+//    ทุกคนเห็นลวด (ประกายจาง)
+//    ยืดหยุ่น: ฝ่าลวดได้ไม่จำกัดระยะ · จบตาเดินของคนที่ฝ่า = ลวดดีดตั้งฉากกับเส้น ไกลเท่าที่ฝ่าลึก (ข้ามกลับไปอีกฝั่ง)
+//      ฝ่าหลายเส้น = แรงตั้งฉากรวมกันเป็นทิศเดียว (ตาราง = กรง) · ดาเมจดีด 1 · ชนสิ่งกีดขวาง/คนระหว่างทาง +2 (คนที่ถูกชนเสีย 2)
+//      ฝ่ายเจ้าของ (รวมตัวเอง) ไม่เสียดาเมจ · หลบได้ (หลบ = ลวดดีดกลับเฉยๆ ไม่พาใคร) · ปัดไม่ได้ (เดินฝ่าเอง)
+//    ปุ่มโหมด (ทั้งใย · ฟรี · กดได้ในตาตัวเอง): ดักศัตรู (ฝ่ายเราเดินผ่านเฉยๆ) / ดีดทุกคน (รวมตัวเอง)
+//    ธาตุ: ลวดเริ่มไม่มีธาตุ · ติดธาตุจากสกิล/ตีธาตุที่ลงบนช่องลวด และดูดคราบของคนที่ฝ่า (คนนั้นหายติดคราบ)
+//      ลวดมีธาตุแล้วโดนธาตุอื่น = ปฏิกิริยาตลอดเส้น (ทุกคนบนแนวลวดยกเว้นฝ่ายเจ้าของ) แล้วลวดกลับไม่มีธาตุ
+//        ลามผ่านจุดไขว้ไปเส้นที่มีธาตุ (เส้นละครั้ง · เส้นไม่มีธาตุไม่นำ)
+//      ลมโดนลวดมีธาตุ = พัดธาตุนั้นใส่ทุกคนรอบเส้น 1 ช่อง (ดาเมจ 1) · หินโดนลวดมีธาตุ = ตกผลึก ตรึงทุกคนบนเส้น 1 เทิร์น
+//      ลวดใส่ธาตุให้คนตอนดีดกระเด็น · คลังธาตุ 4 ช่อง (ซ้ำได้): ลวดติดธาตุ = สำเนาเข้าคลัง · เต็ม = ไม่รับเพิ่ม
+//  ท่าไม้ตาย ได้เวลาเลิกงานสักที (2 แต้ม): ดึงลวดทุกเส้นเข้าหาตัว — เส้นเลื่อนขนานกวาดทุกคนระหว่างเส้นกับตัว
+//    ศัตรูที่โดนถูกลากมากองรอบตัว · ดาเมจเส้นละ 1 + ธาตุของแต่ละเส้นตามลำดับ (ปฏิกิริยาต่อกัน) · หลบ/ปัดได้รายคน
+//    โหมดดักศัตรู = ฝ่ายเราไม่โดน · โหมดดีดทุกคน = ฝ่ายเราถูกลากด้วย (ไม่เสียดาเมจ) · ลวดหายหมด
+//  สกิลติดตัว สายลับแรงค์ S+: ลวดดีดศัตรู (ไม่หลบ) ตัวละ 1 ครั้ง → ฟื้นพลังชีวิต 1 · อุ้งเท้าปีศาจคืน 1 ครั้ง · แต้มสกิล +1
+//    ใส่ธาตุจากคลังให้ลวดที่อยู่ในระยะเดิน (ฟรี · ในตาตัวเอง · มีธาตุอยู่แล้ว = ปฏิกิริยาตลอดเส้น)
+//
+//  การตัดสินของ Claude (ผู้ใช้ไม่ได้ระบุ — จดไว้ใน GRID_PLAN §7.49):
+//    "ฝ่า" = เส้นตรงจากช่องเริ่มตาเดินถึงช่องจบตาตัดผ่านลวด (ไม่นับการถูกผลักนอกตาตัวเอง) · ยืนบนเส้นพอดี = ไม่ฝ่า
+//    ตีลวด = ตีปกติใส่ช่องลวด ("kyoWire:<เจ้าของ>:<id>:x,y" · ระยะเหมือนตีคน · ธาตุของการตีติดลวด) · ตีคนที่ยืนบนลวด = ไม่นับ
+//    ธาตุจากการตีคน (ดาเมจมีธาตุลงที่คนบนช่องลวด) = ลวดติดธาตุด้วย · พื้นธาตุ (ลาวา/น้ำ) ไม่ติด
+//    ตัวใหญ่ (2×2+) ไม่ถูกดีด/ลาก แต่ยังเสียดาเมจ · ลวดของคนที่ไม่ใช่ร่างเคียวอิจิโร่แล้ว (Echo คืนร่าง) หายทั้งใย
+//    คลังใส่ธาตุ: ช่องใดช่องหนึ่งของลวดห่างไม่เกินระยะเดินปกติ (แมนฮัตตันจากขอบตัว)
+// ============================================================
+
+const Board = require("../server/board");
+const PassiveSeal = require("../server/passiveSeal");
+
+const ID = "kyoichiro_yozakura";
+const DIR = "/characters/kyoichiro_yozakura";
+const IMG = { card: `${DIR}/kyoichiro.jpg`, model: `${DIR}/kyoichiro_model.webp`, basic: `${DIR}/skill1.jpg`, secondary: `${DIR}/skill2.webp`, ultimate: `${DIR}/skill3.webp` };
+// คีย์เสียงใน client/src/audio.js (ไฟล์ client/public/characters/kyoichiro_yozakura/sfx/)
+const VIDEO = { start: `${DIR}/ult_start.mp4`, hit: `${DIR}/ult_hit.mp4` }; // ผู้ใช้ส่ง 2026-12-09 (12.3 / 8.2 วิ)
+const CUT = { start: "kyoUltStart", hit: "kyoUltHit" };
+const SFX = { dash: "kyo_dash", place: "kyo_place", snap: "kyo_snap", cut: "kyo_cut", gather: "kyo_ult_gather", ultHit: "kyo_ult_hit", slash: "kyo_slash", infuse: "kyo_infuse" };
+const DASH = { charges: 3, cd: 2, len: 2, name: "อุ้งเท้าปีศาจ" };
+const WIRE = { max: 6, turns: 5, hp: 2, range: 4, perTurn: 2, name: "ไยแมงมุมเหล็ก" };
+const FLING = { dmg: 1, crash: 2, name: "ลวดดีด" };
+const ULT = { name: "ได้เวลาเลิกงานสักที", perWire: 1 };
+const BANK_MAX = 4;
+const ON_LINE = 0.25; // |ระยะตั้งฉาก| น้อยกว่านี้ = ยืนบนเส้น (ไม่นับว่าอยู่ฝั่งไหน)
+const STEP = 0.05;
+const ELS = ["fire", "ice", "bolt", "water", "plant", "poison", "light", "dark"]; // ธาตุที่ลวดถือได้ (ติดคราบได้)
+const EL_ICON = { fire: "🔥", ice: "❄️", bolt: "⚡", water: "💧", plant: "🌿", poison: "☠️", light: "✨", dark: "🌑", wind: "🌪️", rock: "🪨" };
+const EL_NAME = { fire: "ไฟ", ice: "น้ำแข็ง", bolt: "สายฟ้า", water: "น้ำ", plant: "พืช", poison: "พิษ", light: "แสง", dark: "มืด", wind: "ลม", rock: "หิน" };
+// เวลาฉากบนกระดาน (ms) — ต้องตรงกับ client/src/board/kyoFx.js KYO_T
+const T = { dashStep: 85, snap: 520, flingBase: 300, flingTile: 75, gather: 1400, drag: 420 };
+
+function eng() { return require("../server/engine").engine; }
+function El() { return require("../server/element"); }
+const isKyo = (p) => !!p && p.characterId === ID && !p.summon;
+const fresh = () => ({ mode: "trap", wires: [], seq: 0, bank: [], dash: [0, 0, 0], wireRound: -1, wireUses: 0, flings: null, flingSeq: 0 });
+const st = (p) => p.kyo || (p.kyo = fresh());
+const foeOf = (engine, owner, u) => !!u && u.id !== owner.id && !engine.sameTeam(owner, u);
+const ctr = (u, engine) => { const n = engine.sizeOf(u); return { x: u.pos.x + n / 2, y: u.pos.y + n / 2 }; };
+const K = (x, y) => `${x},${y}`;
+
+// ---------- เรขาคณิตของลวด ----------
+// ลวดผ่านกลางช่อง (cx, cy) ทิศไปกลางช่องเล็ง (ax, ay) · ยืดทั้งสองฝั่งจนช่องถัดไปเป็นสิ่งกีดขวาง/นอกกระดาน
+//  → { ox, oy (จุดกลาง), ux, uy (ทิศหน่วย), ta, tb (ปลายตามแนว ta < 0 < tb), tiles } | null
+function traceWire(engine, cx, cy, ax, ay) {
+  const map = engine.boardMap(), blocked = engine.boardBlocked();
+  if (!Board.inBounds(map, cx, cy) || Board.isObstacle(map, cx, cy, blocked)) return null;
+  const dx = ax - cx, dy = ay - cy, len = Math.hypot(dx, dy);
+  if (!len) return null;
+  const ux = dx / len, uy = dy / len, ox = cx + 0.5, oy = cy + 0.5;
+  const seen = new Set([K(cx, cy)]), tiles = [{ x: cx, y: cy }];
+  const ends = [];
+  for (const s of [1, -1]) {
+    let t = 0;
+    for (let guard = 0; guard < 2000; guard++) {
+      const nt = t + STEP;
+      const x = Math.floor(ox + ux * nt * s), y = Math.floor(oy + uy * nt * s);
+      if (!Board.inBounds(map, x, y) || Board.isObstacle(map, x, y, blocked)) break;
+      t = nt;
+      if (!seen.has(K(x, y))) { seen.add(K(x, y)); tiles.push({ x, y }); }
+    }
+    ends.push(t * s);
+  }
+  return { ox, oy, ux, uy, ta: Math.min(ends[0], ends[1]), tb: Math.max(ends[0], ends[1]), tiles };
+}
+const sideOf = (w, X) => w.ux * (X.y - w.oy) - w.uy * (X.x - w.ox); // ระยะตั้งฉากแบบมีเครื่องหมาย
+const alongOf = (w, X) => w.ux * (X.x - w.ox) + w.uy * (X.y - w.oy);
+const endA = (w) => ({ x: w.ox + w.ux * w.ta, y: w.oy + w.uy * w.ta });
+const endB = (w) => ({ x: w.ox + w.ux * w.tb, y: w.oy + w.uy * w.tb });
+// เส้นตรง P→Q ตัดลวด (สองฝั่งชัดเจน + จุดตัดอยู่ในช่วงลวด)
+function crosses(w, P, Q) {
+  const sp = sideOf(w, P), sq = sideOf(w, Q);
+  if (Math.abs(sp) < ON_LINE || Math.abs(sq) < ON_LINE || Math.sign(sp) === Math.sign(sq)) return false;
+  const tp = alongOf(w, P), tq = alongOf(w, Q);
+  const t = tp + (tq - tp) * (sp / (sp - sq));
+  return t >= w.ta - 0.3 && t <= w.tb + 0.3;
+}
+// ลวดสองเส้นไขว้กัน (ส่วนของเส้นตัดกัน)
+function wiresCross(a, b) {
+  const A0 = endA(a), A1 = endB(a), B0 = endA(b), B1 = endB(b);
+  const d = (p, q, r) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
+  const d1 = d(B0, B1, A0), d2 = d(B0, B1, A1), d3 = d(A0, A1, B0), d4 = d(A0, A1, B1);
+  return d1 * d2 <= 0 && d3 * d4 <= 0;
+}
+const onWire = (w, u, engine) => Board.footprint(u.pos.x, u.pos.y, engine.sizeOf(u)).some((c) => w.tiles.some((t) => t.x === c.x && t.y === c.y));
+
+// ---------- ข้อมูลรวม ----------
+function owners(engine) { return Object.values(engine.players).filter((p) => isKyo(p) && p.alive && p.kyo && p.kyo.wires.length); }
+function allWires(engine) { return owners(engine).flatMap((o) => o.kyo.wires.map((w) => ({ w, o }))); }
+// ลวดเส้นนี้มีผลกับ u ไหม (โหมดดักศัตรู = เฉพาะศัตรูของเจ้าของ)
+const affects = (engine, o, u) => st(o).mode === "all" || foeOf(engine, o, u);
+function dropWire(engine, o, w, why) {
+  const s = st(o);
+  s.wires = s.wires.filter((x) => x !== w);
+  engine.boardFx("kyoFx", { kind: "cut", owner: o.id, wire: pubWire(o, w), why });
+  if (why !== "expire") engine.sfx(SFX.cut);
+}
+function pubWire(o, w) {
+  const a = endA(w), b = endB(w);
+  return { id: w.id, owner: o.id, color: eng().colorOf(o), a, b, el: w.el || null, hits: w.hits | 0, left: w.left, tiles: w.tiles };
+}
+
+// ---------- ธาตุบนลวด ----------
+function bankAdd(o, el) {
+  const s = st(o);
+  if (s.bank.length < BANK_MAX) s.bank.push(el);
+}
+// ธาตุ el เข้าลวด w (ต้นตอ src) — ไม่มีธาตุ = ติด + สำเนาเข้าคลัง · มีธาตุอื่น = ปฏิกิริยาตลอดเส้น (+ ลามจุดไขว้)
+let busy = 0; // กันลวดรับธาตุจากผลของลวดเอง (ดีด/ปฏิกิริยาบนลวด/ท่าไม้ตาย)
+function wireTakeElement(engine, o, w, el, src) {
+  if (busy || !el || !o.alive) return;
+  if (el === "wind" || el === "rock") { if (w.el) busyRun(() => wireBurst(engine, o, w, el)); return; }
+  if (!ELS.includes(el)) return;
+  if (!w.el) {
+    w.el = el;
+    bankAdd(o, el);
+    engine.boardFx("kyoFx", { kind: "charge", owner: o.id, wire: pubWire(o, w), el });
+    engine.sfx(SFX.infuse);
+    engine.log(`🕸️ ลวดของ ${o.name} ติดธาตุ${EL_NAME[el]} ${EL_ICON[el]}`);
+    return;
+  }
+  if (w.el === el && el !== "light") return;
+  busyRun(() => wireReact(engine, o, w, el, src));
+}
+function busyRun(fn) { busy++; try { return fn(); } finally { busy--; } }
+// ปฏิกิริยาบนลวด: ลวดที่มีธาตุ a โดนธาตุ b → ทุกคนบนแนวลวด (ยกเว้นฝ่ายเจ้าของ) โดนปฏิกิริยา a+b · ลามจุดไขว้ไปเส้นที่มีธาตุ
+function wireReact(engine, o, w0, b, src) {
+  const E = El();
+  const done = new Set();
+  let frontier = [w0], step = 0;
+  const lines = [];
+  while (frontier.length) {
+    const next = [];
+    for (const w of frontier) {
+      if (done.has(w) || !w.el) continue;
+      done.add(w);
+      const a = w.el;
+      w.el = null;
+      const victims = Object.values(engine.players).filter((u) => u.alive && u.pos && foeOf(engine, o, u) && onWire(w, u, engine));
+      engine.boardFx("kyoFx", { kind: "react", owner: o.id, wire: { ...pubWire(o, w), el: a }, a, b, step, ids: victims.map((u) => u.id) });
+      engine.withEffectSource(o, () => E.withChainBlock(victims.map((u) => u.id), () => {
+        for (const u of victims) if (u.alive && u.pos) E.react(u, a, b, o);
+      }));
+      for (const u of victims) if (!u.alive) u.pos = null;
+      lines.push(`${EL_ICON[a]}${EL_ICON[b]}${victims.length ? ` ×${victims.length}` : ""}`);
+      for (const x of st(o).wires) if (!done.has(x) && x.el && wiresCross(w, x)) next.push(x);
+    }
+    frontier = next;
+    step++;
+  }
+  engine.log(`🕸️ ปฏิกิริยาบนลวดของ ${o.name} ${lines.join(" → ")}`);
+  void src;
+}
+// ลม/หินโดนลวดที่มีธาตุ: ลม = พัดธาตุใส่ทุกคนรอบเส้น 1 ช่อง (ดาเมจ 1) · หิน = ตกผลึก ตรึงทุกคนบนเส้น 1 เทิร์น
+function wireBurst(engine, o, w, how) {
+  const a = w.el;
+  w.el = null;
+  const near = (u) => Board.footprint(u.pos.x, u.pos.y, engine.sizeOf(u)).some((c) => w.tiles.some((t) => Math.max(Math.abs(t.x - c.x), Math.abs(t.y - c.y)) <= 1));
+  const victims = Object.values(engine.players).filter((u) => u.alive && u.pos && foeOf(engine, o, u) && (how === "wind" ? near(u) : onWire(w, u, engine)));
+  engine.boardFx("kyoFx", { kind: how === "wind" ? "swirl" : "crystal", owner: o.id, wire: { ...pubWire(o, w), el: a }, a, ids: victims.map((u) => u.id) });
+  engine.withEffectSource(o, () => {
+    for (const u of victims) {
+      if (!u.alive || !u.pos) continue;
+      if (how === "wind") { engine.withElement(a, () => engine.dealMixed(u, 1)); }
+      else {
+        const acted = engine.hasActed(u.id) || engine.actorId === u.id;
+        engine.applyDebuff(u, "rooted", 1, 1 + (acted ? 1 : 0));
+      }
+      if (u.alive && u.hp <= 0) engine.instantDeath(u);
+      if (!u.alive) u.pos = null;
+    }
+  });
+  engine.log(`🕸️ ${how === "wind" ? "พัดพา" : "ตกผลึก"}บนลวดของ ${o.name} ${EL_ICON[a]} — โดน ${victims.length} คน`);
+}
+// ธาตุลงช่อง (สกิล/ระเบิดธาตุ/ตีลวด) → ลวดที่ผ่านช่องเหล่านั้น
+function tilesTakeElement(engine, tiles, el, src) {
+  if (!el || !tiles || !tiles.length) return;
+  const set = new Set(tiles.map((t) => K(t.x, t.y)));
+  for (const { w, o } of allWires(engine)) {
+    if (!st(o).wires.includes(w)) continue;
+    if (w.tiles.some((t) => set.has(K(t.x, t.y)))) wireTakeElement(engine, o, w, el, src);
+  }
+}
+// ศัตรูตีลวด (ตีปกติ/สกิลโจมตีพื้นที่) — 2 ครั้ง = ขาด
+function hitWire(engine, o, w, by) {
+  if (!st(o).wires.includes(w)) return;
+  w.hits = (w.hits | 0) + 1;
+  if (w.hits >= WIRE.hp) { dropWire(engine, o, w, "cut"); engine.log(`✂️ ${by ? by.name : "?"} ตัดลวดของ ${o.name} ขาด`); return; }
+  engine.boardFx("kyoFx", { kind: "nick", owner: o.id, wire: pubWire(o, w) });
+  engine.sfx(SFX.cut);
+  engine.log(`✂️ ${by ? by.name : "?"} ฟันลวดของ ${o.name} (${w.hits}/${WIRE.hp})`);
+}
+
+// ---------- อุ้งเท้าปีศาจ ----------
+const DIR8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+const dashReady = (engine, p) => st(p).dash.filter((r) => engine.roundNumber >= r).length;
+// ช่องลงของการพุ่ง: 2 ช่องตามทิศ (ช่องกลางต้องไม่ใช่สิ่งกีดขวาง) · ช่องที่ 2 ลงไม่ได้ = ลงช่องแรกแทน (ถ้าว่าง)
+function dashTiles(engine, p) {
+  if (!p.pos || engine.sizeOf(p) > 1) return [];
+  const map = engine.boardMap(), blocked = engine.boardBlocked(p.id), out = [];
+  for (const [dx, dy] of DIR8) {
+    const x1 = p.pos.x + dx, y1 = p.pos.y + dy, x2 = p.pos.x + dx * 2, y2 = p.pos.y + dy * 2;
+    if (Board.isObstacle(map, x1, y1, blocked)) continue;
+    if (dx && dy && Board.isObstacle(map, p.pos.x + dx, p.pos.y, blocked) && Board.isObstacle(map, p.pos.x, p.pos.y + dy, blocked)) continue; // มุมปิดสองด้าน
+    if (engine.tileFree(x2, y2, p.id)) out.push({ x: x2, y: y2, dx, dy });
+    else if (engine.tileFree(x1, y1, p.id)) out.push({ x: x1, y: y1, dx, dy });
+  }
+  return out;
+}
+function dash(engine, p, tile) {
+  const s = st(p);
+  const opt = dashTiles(engine, p).find((t) => t.x === tile.x && t.y === tile.y);
+  if (!opt) return;
+  const i = s.dash.findIndex((r) => engine.roundNumber >= r);
+  if (i < 0) return;
+  s.dash[i] = engine.roundNumber + DASH.cd + 1;
+  const from = { ...p.pos };
+  const path = [from];
+  const steps = Math.max(Math.abs(opt.x - from.x), Math.abs(opt.y - from.y));
+  for (let k = 1; k <= steps; k++) path.push({ x: from.x + opt.dx * k, y: from.y + opt.dy * k });
+  p.pos = { x: opt.x, y: opt.y };
+  engine.freshMove(p); // นับระยะเดินใหม่เต็มจากช่องที่ลง (สเปก: "การพุ่งจะคิดช่องเดินใหม่ทุกครั้ง")
+  engine.setDash({ id: p.id, path, style: "kyoDash" });
+  engine.boardFx("kyoFx", { kind: "dash", id: p.id, path, color: engine.colorOf(p) });
+  engine.sfx(SFX.dash);
+}
+
+// ---------- ไยแมงมุมเหล็ก ----------
+function wireTilesInRange(engine, p) {
+  const map = engine.boardMap(), blocked = engine.boardBlocked();
+  return Board.tilesInRange(map, p.pos.x, p.pos.y, [0, WIRE.range], engine.sizeOf(p)).filter((t) => !Board.isObstacle(map, t.x, t.y, blocked));
+}
+function placeWire(engine, p, center, aim) {
+  const s = st(p);
+  const g = traceWire(engine, center.x, center.y, aim.x, aim.y);
+  if (!g) return false;
+  const w = { id: ++s.seq, ...g, el: null, hits: 0, left: WIRE.turns };
+  s.wires.push(w);
+  while (s.wires.length > WIRE.max) dropWire(engine, p, s.wires[0], "old");
+  if (s.wireRound !== engine.roundNumber) { s.wireRound = engine.roundNumber; s.wireUses = 0; }
+  s.wireUses++;
+  engine.boardFx("kyoFx", { kind: "place", owner: p.id, from: { x: p.pos.x + engine.sizeOf(p) / 2, y: p.pos.y + engine.sizeOf(p) / 2 }, wire: pubWire(p, w) });
+  engine.sfx(SFX.place);
+  engine.log(`🕸️ ${p.name} ขึงลวด (${s.wires.length}/${WIRE.max})`);
+  return true;
+}
+const wireUsesLeft = (engine, p) => { const s = st(p); return s.wireRound === engine.roundNumber ? Math.max(0, WIRE.perTurn - s.wireUses) : WIRE.perTurn; };
+
+// ---------- ลวดดีด (จบตาเดินของใครก็ได้) ----------
+// แผนกระเด็น: จากช่องที่ยืน ไปตามเวกเตอร์ (dx, dy) ทีละ STEP → ช่องที่ผ่าน · ชนสิ่งกีดขวาง/คน = หยุดหน้า (crash)
+function planFling(engine, u, vx, vy) {
+  const map = engine.boardMap(), blocked = engine.boardBlocked(u.id);
+  const units = engine.boardUnits(u.id).filter((x) => x.id !== u.id);
+  const start = { x: u.pos.x + 0.5, y: u.pos.y + 0.5 };
+  const L = Math.hypot(vx, vy);
+  const path = [{ ...u.pos }];
+  let crash = null;
+  if (L >= 0.5) {
+    const n = Math.ceil(L / STEP);
+    for (let i = 1; i <= n; i++) {
+      const f = i / n;
+      const x = Math.floor(start.x + vx * f), y = Math.floor(start.y + vy * f);
+      const last = path[path.length - 1];
+      if (x === last.x && y === last.y) continue;
+      if (!Board.inBounds(map, x, y) || Board.isObstacle(map, x, y, blocked)) { crash = Board.inBounds(map, x, y) ? { x, y, wall: true } : null; break; }
+      const hit = Board.unitAt(units, x, y);
+      if (hit) { crash = { x, y, id: hit.id }; break; }
+      path.push({ x, y });
+    }
+  }
+  return { path, to: path[path.length - 1], crash };
+}
+// จบตาเดินของ u: ลวดที่ u ฝ่า (จากช่องเริ่มตาถึงช่องจบตา) ดีดกลับ → วินาทีพักฉาก
+function snapAfterTurn(engine, u) {
+  // ช่องเริ่มตาเดิน: จดไว้ตอนถึงตา (onUnitActorStart) · ไม่มี (เข้าตาทางอื่น) = ช่องเริ่มของตาเดินนี้ (action.eye — ก่อนพุ่ง/เดินต่อ · ไม่มี = from)
+  const a = engine.action;
+  const mark = u.kyoFrom && u.kyoFrom.round === engine.roundNumber ? u.kyoFrom : a && engine.actorId === u.id ? (a.eye || a.from) : null;
+  u.kyoFrom = null;
+  if (!mark || !u.alive || !u.pos) return 0;
+  const P = { x: mark.x + engine.sizeOf(u) / 2, y: mark.y + engine.sizeOf(u) / 2 }, Q = ctr(u, engine);
+  const hit = allWires(engine).filter(({ w, o }) => affects(engine, o, u) && crosses(w, P, Q));
+  if (!hit.length) return 0;
+  const owner = hit[0].o;
+  const enemy = foeOf(engine, owner, u);
+  // ดูดคราบเข้าเส้นแรกที่ฝ่า (คนนั้นหายติดคราบ)
+  const E = El();
+  const aura = E.auraOf(u);
+  const wireEls = hit.map(({ w }) => w.el); // ธาตุเดิมก่อนดูด (ใส่ให้คนตอนดีด)
+  if (aura && ELS.includes(aura)) {
+    E.clearAura(u);
+    wireTakeElement(engine, hit[0].o, hit[0].w, aura, u);
+    engine.log(`🕸️ ลวดดูดคราบ${EL_NAME[aura]}จาก ${u.name}`);
+    // เส้นแรก: ไม่มีธาตุ = เพิ่งได้ธาตุจากคนนี้ (ไม่ใส่คืน) · มีธาตุ = เกิดปฏิกิริยาบนลวดไปแล้ว (ธาตุถูกใช้) → ไม่ใส่ธาตุตอนดีด
+    wireEls[0] = null;
+  }
+  if (!u.alive || !u.pos) return 0;
+  // หลบ (ศัตรูเท่านั้น · ฝ่ายเดียวกันไม่ทอย)
+  if (enemy && engine.withEffectSource(owner, () => engine.skillDodge(owner, u, FLING.name))) {
+    engine.boardFx("kyoFx", { kind: "snap", owners: [...new Set(hit.map((h) => h.o.id))], wires: hit.map(({ o, w }) => pubWire(o, w)), id: u.id, at: { ...u.pos }, dodged: true });
+    engine.sfx(SFX.snap);
+    return T.snap / 1000;
+  }
+  // แรงตั้งฉากรวม: แต่ละเส้นดีดกลับฝั่งเริ่ม ไกล 2 × ระยะที่ฝ่าลึก
+  let vx = 0, vy = 0;
+  for (const { w } of hit) {
+    const sq = sideOf(w, Q), nx = -w.uy, ny = w.ux; // sideOf = n·(X−O) โดย n = (−uy, ux)
+    vx += -nx * 2 * sq; vy += -ny * 2 * sq;
+  }
+  const big = engine.sizeOf(u) > 1;
+  const plan = big ? { path: [{ ...u.pos }], to: { ...u.pos }, crash: null } : planFling(engine, u, vx, vy);
+  const from = { ...u.pos };
+  if (!big && (plan.to.x !== from.x || plan.to.y !== from.y)) {
+    engine.ice.revealPushed(u);
+    u.pos = { ...plan.to };
+  }
+  const flingMs = T.snap + T.flingBase + T.flingTile * Math.max(0, plan.path.length - 1);
+  setFlings(engine, owner, [{ id: u.id, from, to: { ...u.pos }, path: plan.path, delay: T.snap }]);
+  engine.boardFx("kyoFx", {
+    kind: "snap", owners: [...new Set(hit.map((h) => h.o.id))], wires: hit.map(({ o, w }) => pubWire(o, w)), id: u.id, at: from, to: { ...u.pos },
+    path: plan.path, crash: plan.crash, vec: { x: vx, y: vy },
+  });
+  engine.sfx(SFX.snap);
+  if (enemy) {
+    engine.withEffectSource(owner, () => {
+      // ดาเมจดีด 1 (ธาตุของเส้นแรกที่มีธาตุ) · ธาตุเส้นอื่นใส่ต่อ (ไม่มีดาเมจ)
+      const els = wireEls.filter((e) => e && ELS.includes(e));
+      busyRun(() => {
+        engine.withElement(els[0] || null, () => engine.dealMixed(u, FLING.dmg));
+        for (const e of els.slice(1)) if (u.alive && u.pos) engine.elementApply(u, e, owner);
+        if (plan.crash && u.alive) engine.dealMixed(u, FLING.crash);
+        const victim = plan.crash && plan.crash.id ? engine.players[plan.crash.id] : null;
+        if (victim && victim.alive && foeOf(engine, owner, victim)) {
+          engine.dealMixed(victim, FLING.crash);
+          if (victim.hp <= 0 && victim.alive) engine.instantDeath(victim);
+          if (!victim.alive) victim.pos = null;
+        }
+      });
+      if (u.alive && u.hp <= 0) engine.instantDeath(u);
+      if (!u.alive) u.pos = null;
+    });
+    engine.log(`🕸️ ลวดดีด ${u.name} กระเด็น ${Math.max(0, plan.path.length - 1)} ช่อง${plan.crash ? " ชน!" : ""}`);
+    // สายลับแรงค์ S+: ดีดศัตรู = ฟื้นพลังชีวิต 1 · อุ้งเท้าปีศาจคืน 1 ครั้ง · แต้มสกิล +1 (ต่อเจ้าของลวดแต่ละคน)
+    for (const o of new Set(hit.map((h) => h.o))) spyRank(engine, o);
+  } else engine.log(`🕸️ ลวดดีด ${u.name} (ฝ่ายเดียวกัน — ไม่เสียหาย)`);
+  return flingMs / 1000;
+}
+function spyRank(engine, o) {
+  if (!o.alive || !PassiveSeal.on(o)) return;
+  const s = st(o);
+  const heal = engine.healHp(o, 1);
+  // คืนครั้งที่ใกล้พร้อมที่สุด
+  let idx = -1;
+  for (let i = 0; i < s.dash.length; i++) if (engine.roundNumber < s.dash[i] && (idx < 0 || s.dash[i] < s.dash[idx])) idx = i;
+  if (idx >= 0) s.dash[idx] = 0;
+  const before = o.skillPoints;
+  engine.addSkill(o, 1, "kyo");
+  engine.log(`🕵️ ${o.name} สายลับแรงค์ S+${heal ? ` พลังชีวิต +${heal}` : ""}${idx >= 0 ? " · อุ้งเท้าปีศาจ +1" : ""}${o.skillPoints > before ? " · แต้มสกิล +1" : ""}`);
+}
+function setFlings(engine, o, list) {
+  const s = st(o);
+  s.flings = { seq: ++s.flingSeq, list };
+}
+
+// ---------- ได้เวลาเลิกงานสักที ----------
+// ใครโดนลวดเส้นไหนกวาด: อยู่ระหว่างเส้นกับตัวเจ้าของ (ฝั่งเดียวกับเจ้าของ · ไม่ไกลกว่า) และอยู่ในช่วงความยาวลวด
+function sweepPlan(engine, o) {
+  const s = st(o), O = ctr(o, engine);
+  const out = new Map();
+  for (const w of s.wires) {
+    const so = sideOf(w, O);
+    for (const u of Object.values(engine.players)) {
+      if (!u.alive || !u.pos || u.id === o.id || !affects(engine, o, u)) continue;
+      if (engine.dim && engine.dim.same && !engine.dim.same(o, u)) continue;
+      const X = ctr(u, engine), su = sideOf(w, X), t = alongOf(w, X);
+      if (t < w.ta - 0.5 || t > w.tb + 0.5) continue;
+      const between = Math.abs(su) < 0.5 || (Math.sign(su) === Math.sign(so) && Math.abs(su) <= Math.abs(so) + 0.5);
+      if (!between) continue;
+      if (!out.has(u.id)) out.set(u.id, []);
+      out.get(u.id).push(w);
+    }
+  }
+  return out;
+}
+// ช่องว่างรอบตัวเจ้าของ เรียงใกล้ → ไกล (วงเชบีเชฟ)
+function ringSpots(engine, o, n) {
+  const spots = [];
+  for (let r = 1; r <= 6 && spots.length < n; r++) {
+    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+      const x = o.pos.x + dx, y = o.pos.y + dy;
+      if (engine.tileFree(x, y)) spots.push({ x, y, d: Math.abs(dx) + Math.abs(dy) });
+    }
+  }
+  return spots.sort((a, b) => a.d - b.d);
+}
+function gather(engine, o, parryDone) {
+  const s = st(o);
+  const plan = sweepPlan(engine, o);
+  const snapshot = s.wires.map((w) => pubWire(o, w));
+  const caught = [];
+  for (const [id, ws] of plan) {
+    const u = engine.players[id];
+    if (!u || !u.alive || !u.pos) continue;
+    const enemy = foeOf(engine, o, u);
+    if (enemy && engine.withEffectSource(o, () => engine.skillDodge(o, u, ULT.name))) continue; // หลบ/ปัด (parry.skillParried) = ไม่โดน
+    caught.push({ u, ws, enemy, els: ws.map((w) => w.el).filter(Boolean) });
+  }
+  void parryDone;
+  // คลิปเริ่มท่า (ผู้ใช้ส่ง 2026-12-09) → ลวดรวบเข้าหาตัว → ลาก → คลิปโดน (มีศัตรูโดน) → ดาเมจ
+  //  กฎผู้ใช้: ไม่มีเสียงเอฟเฟกต์ก่อน/ซ้อนคลิป — เสียงดึงลวดดังหลังคลิปเริ่มจบ · มีคลิปโดน = ไม่เล่นเสียงฟันซ้ำ
+  engine.queueCutscene(o, CUT.start);
+  engine.deferAfterCutscene(() => gatherRun(engine, o, snapshot, caught));
+  const hitN = caught.filter((c) => c.enemy).length;
+  engine.log(`🕸️ ${o.name} ${ULT.name} — ลวด ${snapshot.length} เส้น · ศัตรูโดน ${hitN} คน`);
+  return snapshot.length ? `ลวด ${snapshot.length} เส้น` : "";
+}
+function gatherRun(engine, o, snapshot, caught) {
+  const s = st(o);
+  if (!o.alive || !o.pos) { s.wires = []; return; }
+  s.wires = [];
+  engine.boardFx("kyoFx", { kind: "gather", owner: o.id, at: ctr(o, engine), wires: snapshot, ids: caught.map((c) => c.u.id) });
+  engine.sfx(SFX.gather);
+  // ลาก (หลังฉากดึงลวด): ตัวเล็กเข้าช่องว่างรอบตัว ใกล้ → ไกล
+  engine.skillBeat(T.gather / 1000, () => {
+    const small = caught.filter((c) => c.u.alive && c.u.pos && engine.sizeOf(c.u) <= 1)
+      .sort((a, b) => Board.dist(a.u.pos, o.pos) - Board.dist(b.u.pos, o.pos));
+    const list = [];
+    for (const c of small) {
+      const spot = ringSpots(engine, o, 1)[0];
+      if (!spot) break;
+      if (Board.dist(spot, o.pos) >= Board.dist(c.u.pos, o.pos)) continue; // อยู่ใกล้กว่าช่องว่างแล้ว = ไม่ขยับ
+      const from = { ...c.u.pos };
+      engine.ice.revealPushed(c.u);
+      c.u.pos = { x: spot.x, y: spot.y };
+      list.push({ id: c.u.id, from, to: { ...c.u.pos }, path: [from, { ...c.u.pos }], delay: 0, drag: true });
+    }
+    if (list.length) setFlings(engine, o, list);
+    const enemies = caught.filter((c) => c.enemy && c.u.alive && c.u.pos);
+    engine.skillBeat((T.drag + 120) / 1000, () => {
+      if (!enemies.length) return;
+      engine.queueCutscene(o, CUT.hit);
+      engine.deferAfterCutscene(() => strikeCaught(engine, o, caught, true));
+    });
+  });
+}
+function strikeCaught(engine, o, caught, clip) {
+  const pts = caught.filter((c) => c.enemy && c.u.alive && c.u.pos).map((c) => ({ x: c.u.pos.x + engine.sizeOf(c.u) / 2, y: c.u.pos.y + engine.sizeOf(c.u) / 2 }));
+  engine.withEffectSource(o, () => busyRun(() => {
+    for (const c of caught) {
+      const u = c.u;
+      if (!c.enemy || !u.alive || !u.pos) continue;
+      for (const w of c.ws) {
+        if (!u.alive || !u.pos) break;
+        engine.withElement(w.el && ELS.includes(w.el) ? w.el : null, () => engine.dealMixed(u, ULT.perWire));
+      }
+      if (u.alive && u.hp <= 0) engine.instantDeath(u);
+      if (!u.alive) u.pos = null;
+    }
+  }));
+  engine.boardFx("kyoFx", { kind: "gatherHit", owner: o.id, at: o.pos ? ctr(o, engine) : null, ids: caught.filter((c) => c.enemy).map((c) => c.u.id), pts });
+  engine.sfx(SFX.ultHit); // หลังคลิปโดนจบแล้ว (ไม่ซ้อนคลิป) · ไม่มีคลิป (ไม่มีศัตรูโดน) = ฉากกระแทกเฉยๆ
+  void clip;
+}
+
+// ---------- คลังธาตุ: ใส่ธาตุให้ลวดในระยะเดิน ----------
+function bankTiles(engine, p) {
+  if (!p.pos) return [];
+  const R = engine.baseMovOf(p);
+  const box = { x: p.pos.x, y: p.pos.y, size: engine.sizeOf(p) };
+  const out = [];
+  for (const w of st(p).wires) {
+    if (!w.tiles.some((t) => Board.dist(box, { x: t.x, y: t.y, size: 1 }) <= R)) continue;
+    for (const t of w.tiles) if (Board.dist(box, { x: t.x, y: t.y, size: 1 }) <= R && !out.some((q) => q.x === t.x && q.y === t.y)) out.push({ x: t.x, y: t.y });
+  }
+  return out;
+}
+function infuse(engine, p, slot, tile) {
+  const s = st(p);
+  const el = s.bank[slot];
+  if (!el || !tile) return false;
+  if (!bankTiles(engine, p).some((t) => t.x === tile.x && t.y === tile.y)) return false;
+  const w = s.wires.find((x) => x.tiles.some((t) => t.x === tile.x && t.y === tile.y));
+  if (!w) return false;
+  s.bank.splice(slot, 1);
+  engine.boardFx("kyoFx", { kind: "infuse", owner: p.id, from: ctr(p, engine), at: { x: tile.x + 0.5, y: tile.y + 0.5 }, el, wire: pubWire(p, w) });
+  engine.sfx(SFX.infuse);
+  engine.log(`🕵️ ${p.name} ใส่ธาตุ${EL_NAME[el]} ${EL_ICON[el]} ให้ลวด`);
+  if (!w.el) { w.el = el; engine.boardFx("kyoFx", { kind: "charge", owner: p.id, wire: pubWire(p, w), el }); return true; } // จากคลัง = ไม่สำเนาเข้าคลังซ้ำ
+  if (w.el === el && el !== "light") return true;
+  busyRun(() => wireReact(engine, p, w, el, p));
+  return true;
+}
+
+// ---------- ตีปกติใส่ลวด ("kyoWire:<เจ้าของ>:<id>:x,y") ----------
+function wireTargetOf(engine, targetId) {
+  if (typeof targetId !== "string" || !targetId.startsWith("kyoWire:")) return null;
+  const [, oid, wid, xy] = targetId.split(":");
+  const o = engine.players[oid];
+  if (!o || !isKyo(o) || !o.kyo) return null;
+  const w = o.kyo.wires.find((x) => String(x.id) === wid);
+  if (!w || !xy) return null;
+  const [x, y] = xy.split(",").map(Number);
+  if (!w.tiles.some((t) => t.x === x && t.y === y)) return null;
+  return { o, w, tile: { x, y } };
+}
+
+module.exports = {
+  id: ID,
+  IMG, VIDEO, CUT, SFX, DASH, WIRE, FLING, ULT, BANK_MAX, T,
+  isKyo, traceWire, crosses, sideOf, sweepPlan, planFling, dashTiles, wireTakeElement, tilesTakeElement,
+
+  resetCombat(p) {
+    p.kyoFrom = null;
+    p.kyo = isKyo(p) ? fresh() : null;
+  },
+  severables(engine, p) {
+    if (!isKyo(p) || !p.kyo || !p.kyo.wires.length) return [];
+    return [{ key: "kyoWires", label: `ลวด ${p.kyo.wires.length} เส้น`, at: p.kyo.wireAt || 0, cancel() { for (const w of [...p.kyo.wires]) dropWire(engine, p, w, "sever"); } }];
+  },
+
+  // ---------- สกิล ----------
+  skillArea(p, tier, area) {
+    if (!isKyo(p)) return area;
+    const engine = eng();
+    if (tier === "basic") return { ...area, kind: "tile", place: "list", tiles: p.pos ? dashTiles(engine, p).map((t) => ({ x: t.x, y: t.y })) : [] };
+    if (tier === "secondary") return { ...area, kind: "tile", place: "kyoWire", range: WIRE.range };
+    return area;
+  },
+  // ท่าไม้ตาย: เป้าจริง = คนที่ลวดจะกวาด (ระบบปัดป้องถามรายคน — server/skills.js ฮุค skillTargets)
+  skillTargets(engine, p, tier, targets) {
+    if (!isKyo(p) || tier !== "ultimate" || !p.kyo) return targets;
+    return [...sweepPlan(engine, p).keys()];
+  },
+  canUseSkill(engine, p, tier, targets, opts = {}) {
+    if (!isKyo(p)) return true;
+    if (!p.pos) return false;
+    if (tier === "basic") return dashReady(engine, p) > 0 && !!opts.tile && dashTiles(engine, p).some((t) => t.x === opts.tile.x && t.y === opts.tile.y);
+    if (tier === "secondary") {
+      if (wireUsesLeft(engine, p) <= 0) return false;
+      const tl = Array.isArray(opts.tiles) ? opts.tiles : null;
+      if (!tl || tl.length < 2) return false;
+      const [c, a] = tl;
+      if (!wireTilesInRange(engine, p).some((t) => t.x === c.x && t.y === c.y)) return false;
+      return !!traceWire(engine, c.x, c.y, a.x, a.y);
+    }
+    if (tier === "ultimate") return st(p).wires.length > 0;
+    return true;
+  },
+  skipsTurnQuota(p, tier) { return isKyo(p) && (tier === "basic" || tier === "secondary"); },
+  ignoresTurnQuota(p, tier) { return isKyo(p) && (tier === "basic" || tier === "secondary"); },
+  keepsMove(engine, p, tier) { return isKyo(p) && tier === "basic"; },
+  skillSound(p, tier) { return isKyo(p) ? null : undefined; }, // เสียงมาจากผลของสกิลเอง (engine.sfx)
+  applyInstantSkill(engine, p, tier, targets, opts = {}) {
+    if (!isKyo(p) || !p.pos) return undefined;
+    if (tier === "basic") { dash(engine, p, opts.tile || {}); return undefined; }
+    if (tier === "secondary") {
+      const [c, a] = opts.tiles || [];
+      if (c && a) placeWire(engine, p, c, a);
+      st(p).wireAt = engine.severStamp();
+      return undefined;
+    }
+    if (tier === "ultimate") return gather(engine, p, opts.parryDone);
+    return undefined;
+  },
+  skillLocks(engine, p) {
+    if (!isKyo(p)) return undefined;
+    const s = st(p);
+    const ready = dashReady(engine, p);
+    const next = ready ? 0 : Math.max(0, Math.min(...s.dash) - engine.roundNumber);
+    return {
+      basic: { cd: next, locked: !ready, free: true },
+      secondary: { cd: 0, locked: wireUsesLeft(engine, p) <= 0, free: true },
+      ultimate: { cd: 0, locked: !s.wires.length },
+    };
+  },
+
+  // ---------- ตีปกติ: ลวดบาด (ระยะ [1, 2] ใน characters.js) ----------
+  attackStyle(p) { return isKyo(p) ? "kyoSlash" : undefined; }, // client kyoFx.js slashFx (ลวดฟาดเป็นคลื่น → รอยบาด)
+  attackSound(p) { return isKyo(p) ? SFX.slash : undefined; },
+
+  // ---------- เดิน/จบตา: ลวดดีด ----------
+  onUnitActorStart(engine, u) {
+    if (!u || !u.pos || !owners(engine).length) { if (u) u.kyoFrom = null; return; }
+    u.kyoFrom = { x: u.pos.x, y: u.pos.y, round: engine.roundNumber };
+  },
+  afterActorEnd(engine, p) {
+    if (!p || !owners(engine).length) return 0;
+    return snapAfterTurn(engine, p);
+  },
+  // จบเทิร์น: ลวดหมดอายุ · เจ้าของไม่ใช่ร่างเคียวอิจิโร่แล้ว (Echo คืนร่าง) = ลวดหายทั้งใย
+  onEndTurn(engine) {
+    for (const p of Object.values(engine.players)) {
+      if (!p.kyo || !p.kyo.wires || !p.kyo.wires.length) continue;
+      if (!isKyo(p) || !p.alive) { p.kyo.wires = []; continue; }
+      for (const w of [...p.kyo.wires]) {
+        w.left--;
+        if (w.left <= 0) dropWire(engine, p, w, "expire");
+      }
+    }
+  },
+  onDeath(engine, p) { if (p && p.kyo && p.kyo.wires) p.kyo.wires = []; },
+  onBoardPlaced(engine) { for (const p of Object.values(engine.players)) if (p.kyo) { p.kyo.wires = []; p.kyo.flings = null; } },
+
+  // ---------- ธาตุลงบนลวด ----------
+  // สกิล: ช่องในพื้นที่ (server/skills.js broadcast onSkillTiles) — ศัตรูใช้สกิลโจมตีพื้นที่ที่คลุมลวด = ตีลวด 1 ครั้ง
+  onSkillTiles(engine, p, tiles, { el, hostile } = {}) {
+    if (!tiles || !tiles.length || !owners(engine).length) return;
+    if (el) tilesTakeElement(engine, tiles, el, p);
+    if (!hostile || !p) return;
+    const set = new Set(tiles.map((t) => K(t.x, t.y)));
+    for (const { w, o } of allWires(engine)) if (foeOf(engine, o, p) && w.tiles.some((t) => set.has(K(t.x, t.y)))) hitWire(engine, o, w, p);
+  },
+  // ดาเมจที่มีธาตุลงที่คนบนช่องลวด (server/element.js afterHit → broadcast onElementHit)
+  onElementHit(engine, t, el, source) {
+    if (busy || !t || !t.pos || !el || !owners(engine).length) return;
+    const tiles = Board.footprint(t.pos.x, t.pos.y, engine.sizeOf(t));
+    tilesTakeElement(engine, tiles, el, source);
+  },
+  // ระเบิดธาตุ (ไอเทม) ลงช่อง
+  onElementTiles(engine, tiles, el, source) { if (owners(engine).length) tilesTakeElement(engine, tiles, el, source); },
+  // ตีปกติใส่ลวด (server/phases/action.js broadcast strikeBoardObject) → วินาทีของฉาก | undefined
+  strikeBoardObject(engine, p, targetId) {
+    const hit = wireTargetOf(engine, targetId);
+    if (!hit) return undefined;
+    const { o, w, tile } = hit;
+    if (!foeOf(engine, o, p) || !p.pos) return false;
+    if (!Board.inRange(engine.rangeOf(p), Board.dist({ x: p.pos.x, y: p.pos.y, size: engine.sizeOf(p) }, { x: tile.x, y: tile.y, size: 1 }))) return false;
+    const el = El().attackElementOf(p);
+    engine.boardFx("kyoFx", { kind: "strikeWire", owner: o.id, by: p.id, at: { x: tile.x + 0.5, y: tile.y + 0.5 }, wire: pubWire(o, w) });
+    if (el) wireTakeElement(engine, o, w, el, p);
+    hitWire(engine, o, w, p);
+    return 1.1;
+  },
+
+  // ---------- ปุ่ม HUD: โหมด · คลังธาตุ ----------
+  hudActions(engine, p) {
+    if (!isKyo(p) || !p.alive) return undefined;
+    const s = st(p);
+    const out = [{
+      key: "kyo:mode", icon: s.mode === "all" ? "🕸️" : "🎯", name: s.mode === "all" ? "ดีดทุกคน" : "ดักศัตรู", row: "kyoMode",
+      desc: s.mode === "all" ? "ลวดดีดทุกคน รวมตัวเองและเพื่อน (ฝ่ายเราไม่เสียดาเมจ)" : "ลวดดีดเฉพาะศัตรู · ฝ่ายเราเดินผ่านได้",
+      on: s.mode === "all", cd: 0, disabled: false,
+    }];
+    const tiles = PassiveSeal.on(p) ? bankTiles(engine, p) : [];
+    s.bank.forEach((el, i) => out.push({
+      key: `kyo:bank:${i}`, icon: EL_ICON[el], name: EL_NAME[el], row: "kyoBank", tiles,
+      desc: `ใส่ธาตุ${EL_NAME[el]}ให้ลวดในระยะเดิน (ลวดมีธาตุอยู่แล้ว = ปฏิกิริยาตลอดเส้น)`,
+      on: false, cd: 0, disabled: !tiles.length,
+    }));
+    return out;
+  },
+  charAction(engine, p, key, opts = {}) {
+    if (!isKyo(p) || !p.alive || typeof key !== "string" || !key.startsWith("kyo:")) return false;
+    if (!engine.canAct(p)) return false;
+    const s = st(p);
+    if (key === "kyo:mode") {
+      s.mode = s.mode === "all" ? "trap" : "all";
+      engine.boardFx("kyoFx", { kind: "mode", owner: p.id, mode: s.mode, wires: s.wires.map((w) => pubWire(p, w)) });
+      engine.log(`🕸️ ${p.name} สลับลวดเป็น ${s.mode === "all" ? "ดีดทุกคน" : "ดักศัตรู"}`);
+      engine.broadcastState();
+      return true;
+    }
+    const m = key.match(/^kyo:bank:(\d+)$/);
+    if (m && PassiveSeal.on(p)) {
+      const ok = engine.withEffectSource(p, () => infuse(engine, p, Number(m[1]), opts.tile));
+      if (ok) engine.broadcastState();
+      return ok;
+    }
+    return false;
+  },
+
+  // ---------- ข้อมูลส่ง client ----------
+  boardPublic(engine) {
+    const list = owners(engine);
+    if (!list.length && !Object.values(engine.players).some((p) => p.kyo && p.kyo.flings)) return {};
+    const flings = Object.values(engine.players).filter((p) => p.kyo && p.kyo.flings).map((p) => ({ owner: p.id, ...p.kyo.flings }));
+    return { kyo: { wires: list.flatMap((o) => o.kyo.wires.map((w) => ({ ...pubWire(o, w), mode: o.kyo.mode }))), flings } };
+  },
+  kyoState(engine, p) {
+    if (!isKyo(p) || !p.kyo) return undefined;
+    const s = st(p);
+    return {
+      mode: s.mode, wires: s.wires.length, max: WIRE.max, bank: [...s.bank], bankMax: BANK_MAX,
+      dashReady: dashReady(engine, p), dashMax: DASH.charges, wireLeft: wireUsesLeft(engine, p), wirePerTurn: WIRE.perTurn,
+      standee: require("./echo").baseId(p) === "echo" ? null : IMG.model, // Echo สวมร่าง = คงภาพ Echo
+    };
+  },
+};

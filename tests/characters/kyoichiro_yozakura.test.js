@@ -1,0 +1,302 @@
+// เคียวอิจิโร่ โยซากุระ — อุ้งเท้าปีศาจ (พุ่ง 8 ทิศ 3 ครั้ง) · ไยแมงมุมเหล็ก (ลวดยืดหยุ่นดีดตั้งฉาก · ธาตุบนลวด · คลังธาตุ)
+//  · ได้เวลาเลิกงานสักที (รวบลวด) · สายลับแรงค์ S+ (GRID_PLAN §7.49)
+process.env.JOURNEY_START_SECONDS = '0';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { engine } = require('../../server.js');
+const K = require('../../characters/kyoichiro_yozakura.js');
+const { CHAR_BY_ID } = require('../../characters.js');
+const Board = require('../../server/board');
+const match = require('../../server/match');
+
+const realRandom = Math.random;
+const blank = (id, characterId, position) => ({
+  id, name: id, position, characterId, alive: true, connected: true, cards: [{ value: 1, color: 'red' }, { value: 1, color: 'blue' }], takeCard: false, statuses: {}, statusAmt: {},
+  seen: {}, cutsceneShown: {}, inventory: [], teamId: null,
+});
+// กรอบว่าง w×h (ไม่มีสิ่งกีดขวาง) → มุมบนซ้าย
+function clearBox(w, h) {
+  const map = engine.boardMap();
+  for (let y = 1; y + h < map.rows; y++) {
+    for (let x = 1; x + w < map.cols; x++) {
+      let ok = true;
+      for (let j = 0; j < h && ok; j++) for (let i = 0; i < w && ok; i++) if (map.terrain[Board.key(x + i, y + j)] || (map.special && map.special[Board.key(x + i, y + j)])) ok = false;
+      if (ok) return { x, y };
+    }
+  }
+  throw new Error('no clear box');
+}
+let B0 = null;
+function setup(list) {
+  for (const id of Object.keys(engine.players)) delete engine.players[id];
+  list.forEach(([id, ch], i) => { engine.players[id] = blank(id, ch, i + 1); });
+  engine.setGameMode('ffa');
+  engine.startMatch(); require('../cardHelper').stockHands();
+  engine.clearPhaseTimer();
+  engine.setJourneyArea(1);
+  engine.setCycleShift(0);
+  engine.setRoundNumber(1);
+  match.turnOrder = []; match.actorIndex = -1; match.parryAsk = null;
+  B0 = { x: 0, y: 0 }; // แผนที่ภูมิภาค 1 (14×14) — แถว 2/5/8/13 โล่งทั้งแถว · คอลัมน์ 6 โล่งทั้งคอลัมน์
+  for (const [id, , dx, dy] of list) {
+    const p = engine.players[id];
+    p.pos = { x: B0.x + dx, y: B0.y + dy }; p.shield = 0; p.statuses = {}; p.statusAmt = {}; p.hp = 10; p.armor = 0; p.skillPoints = 10; p.takeCard = false;
+  }
+  return engine.players;
+}
+const at = (dx, dy) => ({ x: B0.x + dx, y: B0.y + dy });
+const vit = (p) => (p.hp || 0) + (p.armor || 0);
+// ขึงลวดแนวนอนผ่านแถว dy (ช่องกลาง dx)
+function wireH(id, dx, dy) {
+  engine.setActor(id);
+  engine.useSkill(id, 'secondary', [], { tiles: [at(dx, dy), at(dx + 1, dy)], tile: at(dx, dy) });
+}
+
+const saved = { triggerCutscene: engine.triggerCutscene, queueCutscene: engine.queueCutscene, skillFlash: engine.skillFlash, sfx: engine.sfx, skillDodge: engine.skillDodge };
+test.before(() => {
+  engine.triggerCutscene = () => {};
+  engine.queueCutscene = () => {};
+  engine.skillFlash = () => {};
+  engine.sfx = () => {};
+});
+test.after(() => { Object.assign(engine, saved); for (const id of Object.keys(engine.players)) delete engine.players[id]; });
+test.beforeEach(() => { Math.random = () => 0.99; engine.skillDodge = () => false; });
+test.afterEach(() => { Math.random = realRandom; engine.skillDodge = saved.skillDodge; engine.setGameMode('ffa'); engine.setCycleShift(0); engine.setRoundNumber(1); engine.clearPhaseTimer(); });
+
+test('ข้อมูล: ยาก · ค่าพื้นฐาน · ลวดบาดระยะ 2 · ราคา 1/1/2', () => {
+  const ch = CHAR_BY_ID.kyoichiro_yozakura;
+  assert.equal(ch.difficulty, 'hard');
+  assert.deepEqual(ch.range, [1, 2]);
+  assert.equal(ch.basic.cost, 1);
+  assert.equal(ch.secondary.cost, 1);
+  assert.equal(ch.ultimate.cost, 2);
+  const P = setup([['K', 'kyoichiro_yozakura', 6, 5]]);
+  assert.equal(engine.maxHpOf(P.K), 10);
+  assert.equal(engine.maxArmorOf(P.K), 5);
+});
+
+test('อุ้งเท้าปีศาจ: 8 ทิศ 2 ช่อง · นับเดินใหม่ · 3 ครั้งแล้วหมด · คูลดาวน์ 2 เทิร์น', () => {
+  const P = setup([['K', 'kyoichiro_yozakura', 6, 5], ['E', 'dummy', 11, 12]]);
+  assert.equal(K.dashTiles(engine, P.K).length, 8);
+  engine.setActor('K');
+  engine.moveTo('K', 6, 7);
+  assert.ok(engine.action.moved);
+  engine.useSkill('K', 'basic', [], { tile: { x: 8, y: 9 } });
+  assert.deepEqual(P.K.pos, { x: 8, y: 9 }, 'ทแยง 2 ช่อง');
+  assert.equal(engine.action.moved, false, 'นับเดินใหม่');
+  assert.equal(engine.action.locked, false, 'ยังเดินได้');
+  assert.equal(P.K.skillPoints, 9);
+  engine.useSkill('K', 'basic', [], { tile: { x: 6, y: 9 } });
+  engine.useSkill('K', 'basic', [], { tile: { x: 6, y: 7 } });
+  assert.deepEqual(P.K.pos, { x: 6, y: 7 });
+  engine.useSkill('K', 'basic', [], { tile: { x: 8, y: 7 } });
+  assert.deepEqual(P.K.pos, { x: 6, y: 7 }, 'ครั้งที่ 4 ไม่ได้');
+  assert.ok(!P.K.skillUsedRound, 'ไม่กินโควตา');
+  engine.setRoundNumber(3);
+  engine.setActor('K');
+  engine.useSkill('K', 'basic', [], { tile: { x: 8, y: 7 } });
+  assert.deepEqual(P.K.pos, { x: 6, y: 7 }, 'ยังติดคูลดาวน์');
+  engine.setRoundNumber(4);
+  engine.setActor('K');
+  engine.useSkill('K', 'basic', [], { tile: { x: 8, y: 7 } });
+  assert.deepEqual(P.K.pos, { x: 8, y: 7 }, 'ครบ 2 เทิร์นพุ่งได้อีก');
+});
+
+test('ไยแมงมุมเหล็ก: ลวดยาวถึงขอบ/สิ่งกีดขวาง · ผ่านคน · 2 ครั้งต่อเทิร์น · สูงสุด 6 เส้น', () => {
+  const P = setup([['K', 'kyoichiro_yozakura', 6, 8], ['E', 'dummy', 3, 5]]);
+  wireH('K', 6, 5);
+  const w = P.K.kyo.wires[0];
+  assert.ok(w, 'วางแล้ว');
+  assert.equal(w.tiles.length, 14, 'แถว 5 โล่งทั้งแถว = ยาวถึงขอบสองฝั่ง');
+  assert.ok(w.tiles.some((t) => t.x === 3 && t.y === 5), 'ผ่านช่องที่มีคน');
+  engine.useSkill('K', 'secondary', [], { tiles: [{ x: 6, y: 4 }, { x: 7, y: 3 }], tile: { x: 6, y: 4 } }); // ทแยง
+  const d = P.K.kyo.wires[1];
+  assert.ok(d && d.tiles.length < 14, 'ทแยงหยุดที่หิน');
+  wireH('K', 6, 8);
+  assert.equal(P.K.kyo.wires.length, 2, '2 ครั้งต่อเทิร์น');
+  assert.ok(!P.K.skillUsedRound, 'ไม่กินโควตา');
+  const aims = [[7, 6], [8, 6], [8, 4], [5, 7], [4, 6]];
+  aims.forEach(([ax, ay], i) => { engine.setRoundNumber(2 + i); engine.setActor('K'); engine.useSkill('K', 'secondary', [], { tiles: [{ x: 6, y: 5 }, { x: ax, y: ay }], tile: { x: 6, y: 5 } }); });
+  assert.equal(P.K.kyo.wires.length, 6, 'สูงสุด 6');
+  assert.ok(!P.K.kyo.wires.includes(w), 'เส้นเก่าสุดหาย');
+});
+
+test('ลวดดีด: ศัตรูฝ่าลวด → จบตาดีดตั้งฉากกลับ ไกลเท่าที่ฝ่า · ดาเมจ 1 · สายลับแรงค์ S+', () => {
+  const P = setup([['K', 'kyoichiro_yozakura', 1, 7], ['E', 'dummy', 6, 4]]);
+  wireH('K', 3, 5);
+  P.K.hp = 8; P.K.skillPoints = 3; P.K.kyo.dash = [0, 9, 9];
+  engine.setActor('E');
+  engine.moveTo('E', 6, 7);
+  engine.finishActor();
+  engine.clearPhaseTimer();
+  assert.deepEqual(P.E.pos, { x: 6, y: 3 }, 'ฝ่าลึก 2 → ดีดกลับไปอีกฝั่ง 2');
+  assert.equal(vit(P.E), 9, 'ดาเมจดีด 1');
+  assert.equal(P.K.hp, 9, 'ฟื้นพลังชีวิต 1');
+  assert.equal(P.K.skillPoints, 4, 'แต้มสกิล +1');
+  assert.equal(P.K.kyo.dash.filter((r) => r <= engine.roundNumber).length, 2, 'อุ้งเท้าปีศาจคืน 1 ครั้ง');
+});
+
+test('ลวดดีด: หลบ = ลวดดีดกลับเฉยๆ ไม่พาใคร · ไม่ได้สายลับ', () => {
+  const P = setup([['K', 'kyoichiro_yozakura', 1, 7], ['E', 'dummy', 6, 4]]);
+  wireH('K', 3, 5);
+  engine.skillDodge = () => true;
+  const sp = P.K.skillPoints;
+  engine.setActor('E');
+  engine.moveTo('E', 6, 7);
+  engine.finishActor();
+  engine.clearPhaseTimer();
+  assert.deepEqual(P.E.pos, { x: 6, y: 7 });
+  assert.equal(vit(P.E), 10);
+  assert.equal(P.K.skillPoints, sp);
+});
+
+test('ลวดดีด: ชนคนระหว่างทาง = +2 ทั้งคู่ · หยุดหน้า', () => {
+  const P = setup([['K', 'kyoichiro_yozakura', 1, 7], ['E', 'dummy', 6, 4], ['F', 'dummy', 6, 3]]);
+  wireH('K', 3, 5);
+  engine.setActor('E');
+  engine.moveTo('E', 6, 8);
+  engine.finishActor();
+  engine.clearPhaseTimer();
+  assert.deepEqual(P.E.pos, { x: 6, y: 4 }, 'หยุดหน้าคนที่ชน');
+  assert.equal(vit(P.E), 7, 'ดีด 1 + ชน 2');
+  assert.equal(vit(P.F), 8, 'คนที่ถูกชน 2');
+});
+
+test('โหมด: ดักศัตรู = ตัวเองเดินผ่าน · ดีดทุกคน = ตัวเองถูกดีด ไม่เสียหาย', () => {
+  const P = setup([['K', 'kyoichiro_yozakura', 6, 4], ['E', 'dummy', 11, 12]]);
+  wireH('K', 3, 5);
+  engine.setActor('K');
+  engine.moveTo('K', 6, 7);
+  engine.finishActor(); engine.clearPhaseTimer();
+  assert.deepEqual(P.K.pos, { x: 6, y: 7 }, 'ดักศัตรู = ไม่ดีดตัวเอง');
+  const hook = require('../../characters/index').kyoichiro_yozakura;
+  engine.setRoundNumber(2);
+  engine.setActor('K');
+  assert.ok(hook.charAction(engine, P.K, 'kyo:mode'));
+  assert.equal(P.K.kyo.mode, 'all');
+  engine.moveTo('K', 6, 4);
+  engine.finishActor(); engine.clearPhaseTimer();
+  assert.deepEqual(P.K.pos, { x: 6, y: 6 }, 'ดีดกลับฝั่งเดิม');
+  assert.equal(vit(P.K), 10);
+});
+
+test('ธาตุ: สกิลน้ำบนลวด = ลวดน้ำ + คลัง · ไฟโดนลวดน้ำ = ระเหยใส่ศัตรูบนเส้น · ลวดกลับไม่มีธาตุ', () => {
+  const P = setup([['K', 'kyoichiro_yozakura', 1, 7], ['E', 'dummy', 9, 5]]);
+  wireH('K', 3, 5);
+  const w = P.K.kyo.wires[0];
+  K.tilesTakeElement(engine, [{ x: 2, y: 5 }], 'water', null);
+  assert.equal(w.el, 'water');
+  assert.deepEqual(P.K.kyo.bank, ['water']);
+  K.tilesTakeElement(engine, [{ x: 3, y: 5 }], 'fire', null);
+  assert.equal(w.el, null);
+  assert.equal(vit(P.E), 7, 'ระเหย +3');
+});
+
+test('ธาตุ: ฝ่าลวด = ลวดดูดคราบ (คนนั้นหายคราบ) · ลวดมีธาตุใส่ธาตุตอนดีด', () => {
+  const P = setup([['K', 'kyoichiro_yozakura', 1, 7], ['E', 'dummy', 6, 4]]);
+  wireH('K', 3, 5);
+  const w = P.K.kyo.wires[0];
+  P.E.statuses.elIce = 2;
+  engine.setActor('E');
+  engine.moveTo('E', 6, 7);
+  engine.finishActor(); engine.clearPhaseTimer();
+  assert.equal(w.el, 'ice', 'ลวดได้คราบน้ำแข็ง');
+  assert.ok(!(P.E.statuses.elIce > 0), 'คนหายคราบ (ลวดที่เพิ่งดูดไม่ใส่คืน)');
+  assert.deepEqual(P.K.kyo.bank, ['ice']);
+  engine.setRoundNumber(2);
+  engine.setActor('E');
+  engine.moveTo('E', 6, 7);
+  engine.finishActor(); engine.clearPhaseTimer();
+  assert.ok((P.E.statuses.elIce || 0) > 0, 'ติดคราบน้ำแข็งจากลวด');
+});
+
+test('ปฏิกิริยาลามผ่านจุดไขว้เฉพาะเส้นที่มีธาตุ', () => {
+  const P = setup([['K', 'kyoichiro_yozakura', 5, 8], ['E', 'dummy', 6, 10], ['F', 'dummy', 10, 5]]);
+  engine.setActor('K');
+  engine.useSkill('K', 'secondary', [], { tiles: [{ x: 6, y: 5 }, { x: 7, y: 5 }], tile: { x: 6, y: 5 } });
+  engine.useSkill('K', 'secondary', [], { tiles: [{ x: 6, y: 5 }, { x: 6, y: 6 }], tile: { x: 6, y: 5 } });
+  const [h, v] = P.K.kyo.wires;
+  h.el = 'water'; v.el = 'water';
+  K.tilesTakeElement(engine, [{ x: 1, y: 5 }], 'bolt', null);
+  assert.equal(h.el, null);
+  assert.equal(v.el, null);
+  assert.ok(vit(P.F) < 10, 'คนบนเส้นแนวนอนโดน');
+  assert.ok(vit(P.E) < 10, 'ลามไปเส้นแนวตั้ง');
+});
+
+test('ได้เวลาเลิกงานสักที: กวาดศัตรูระหว่างเส้นกับตัว → ลากมาข้างตัว · ดาเมจเส้นละ 1 · ลวดหายหมด', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'setImmediate', 'Date'] });
+  try {
+    const P = setup([['K', 'kyoichiro_yozakura', 6, 11], ['E', 'dummy', 6, 9], ['F', 'dummy', 6, 1]]);
+    wireH('K', 6, 7);
+    wireH('K', 6, 8);
+    assert.equal(K.sweepPlan(engine, P.K).get('E').length, 2);
+    assert.ok(!K.sweepPlan(engine, P.K).has('F'), 'อยู่อีกฝั่ง = ไม่โดน');
+    engine.useSkill('K', 'ultimate', []);
+    for (let i = 0; i < 80; i++) t.mock.timers.tick(100);
+    assert.equal(P.K.kyo.wires.length, 0);
+    assert.ok(Board.dist(P.E.pos, P.K.pos) <= 2, 'ถูกลากมาข้างตัว');
+    assert.equal(vit(P.E), 8, 'เส้นละ 1');
+    assert.equal(vit(P.F), 10);
+  } finally { t.mock.timers.reset(); }
+});
+
+test('คลังธาตุ: ใส่ธาตุจากคลังให้ลวดในระยะเดิน (ปุ่ม HUD)', () => {
+  const P = setup([['K', 'kyoichiro_yozakura', 6, 3], ['E', 'dummy', 9, 5]]);
+  wireH('K', 6, 5);
+  const w = P.K.kyo.wires[0];
+  P.K.kyo.bank = ['water', 'fire'];
+  const hook = require('../../characters/index').kyoichiro_yozakura;
+  const bank = hook.hudActions(engine, P.K).filter((a) => a.key.startsWith('kyo:bank:'));
+  assert.equal(bank.length, 2);
+  assert.ok(bank[0].tiles.length > 0);
+  engine.setActor('K');
+  assert.ok(hook.charAction(engine, P.K, 'kyo:bank:0', { tile: { x: 7, y: 5 } }));
+  assert.equal(w.el, 'water');
+  assert.deepEqual(P.K.kyo.bank, ['fire']);
+  assert.ok(hook.charAction(engine, P.K, 'kyo:bank:0', { tile: { x: 7, y: 5 } }));
+  assert.equal(w.el, null, 'ไฟโดนลวดน้ำ = ระเหย');
+  assert.equal(vit(P.E), 7);
+});
+
+test('ตีลวด 2 ครั้ง = ขาด · ตีลวดได้เฉพาะศัตรูของเจ้าของ', () => {
+  const P = setup([['K', 'kyoichiro_yozakura', 1, 7], ['E', 'dummy', 6, 6]]);
+  wireH('K', 3, 5);
+  const w = P.K.kyo.wires[0];
+  const id = `kyoWire:K:${w.id}:6,5`;
+  engine.setActor('K');
+  assert.ok(!engine.attackTarget('K', id), 'เจ้าของตีลวดตัวเองไม่ได้');
+  engine.setActor('E');
+  assert.ok(engine.attackTarget('E', id));
+  engine.clearPhaseTimer();
+  assert.equal(w.hits, 1);
+  engine.setActor('E');
+  engine.attackTarget('E', id);
+  engine.clearPhaseTimer();
+  assert.equal(P.K.kyo.wires.length, 0, 'ขาด');
+});
+
+test('ลบสกิลติดตัว: ดีดศัตรูไม่ฟื้น · ปุ่มคลังใช้ไม่ได้', () => {
+  const P = setup([['K', 'kyoichiro_yozakura', 1, 7], ['E', 'dummy', 6, 4]]);
+  wireH('K', 3, 5);
+  P.K.statuses.noPassive = 2; P.K.hp = 8; P.K.skillPoints = 3;
+  engine.setActor('E');
+  engine.moveTo('E', 6, 7);
+  engine.finishActor(); engine.clearPhaseTimer();
+  assert.equal(P.K.hp, 8);
+  assert.equal(P.K.skillPoints, 3);
+  P.K.kyo.bank = ['fire'];
+  const hook = require('../../characters/index').kyoichiro_yozakura;
+  engine.setActor('K');
+  assert.equal(hook.charAction(engine, P.K, 'kyo:bank:0', { tile: { x: 1, y: 5 } }), false);
+});
+
+test('ลวดหมดอายุ 5 เทิร์น', () => {
+  const P = setup([['K', 'kyoichiro_yozakura', 1, 7], ['E', 'dummy', 11, 12]]);
+  wireH('K', 3, 5);
+  const hook = require('../../characters/index').kyoichiro_yozakura;
+  for (let i = 0; i < 4; i++) hook.onEndTurn(engine);
+  assert.equal(P.K.kyo.wires.length, 1);
+  hook.onEndTurn(engine);
+  assert.equal(P.K.kyo.wires.length, 0);
+});

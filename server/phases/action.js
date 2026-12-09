@@ -1340,6 +1340,24 @@ function strikeTarget(id, targetId) {
     view.broadcastState();
     return true;
   }
+  // ของบนกระดานของตัวละคร (ฮุค broadcast strikeBoardObject(engine, p, targetId) → วินาทีของฉาก — ลวดของเคียวอิจิโร่ "kyoWire:…")
+  //  ฮุคเช็คระยะ/ฝ่ายเอง · ไม่ใช่ของตัวเอง = คืน undefined
+  if (typeof targetId === "string" && !match.players[targetId] && !targetId.startsWith("seed:") && canAct(p) && !(match.action && match.action.noStrike)) {
+    const secs = combat.withEffectSource(p, () => combat.firstHook("strikeBoardObject", engine, p, targetId));
+    if (Number(secs) > 0) {
+      timers.clearPhaseTimer();
+      match.action.locked = true;
+      p.didAttackRound = true;
+      Visibility.onHostileAct(p, "strike");
+      const [, , , xy] = targetId.split(":");
+      const [ox, oy] = String(xy || "").split(",").map(Number);
+      if (Number.isFinite(ox) && Number.isFinite(oy)) strikeObject(p, { x: ox, y: oy });
+      match.gameState = "ATTACKING";
+      timers.startPhaseTimer(secs, done);
+      view.broadcastState();
+      return true;
+    }
+  }
   // เมล็ดพืช 🌱 ("seed:<id>" — ธาตุพืช · ผู้ใช้ 2026-12-08): ทุกคนตีได้ · ระยะเหมือนตีคน · ธาตุของการตีตัดสินผล (server/element.js strikeSeed)
   const seed = require("../element").seedOf(targetId);
   if (seed) {

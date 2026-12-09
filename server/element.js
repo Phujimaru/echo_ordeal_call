@@ -173,6 +173,8 @@ function afterHit(p) {
   const el = current();
   if (!el) return null;
   const source = match.effectSourceId && match.players[match.effectSourceId];
+  // ฮุค broadcast onElementHit(engine, เป้า, ธาตุ, ต้นตอ) — ดาเมจมีธาตุลงที่เป้า (ลวดของเคียวอิจิโร่ใต้ตัวเป้ารับธาตุ)
+  if (p && p.pos) combat().broadcastHook("onElementHit", engine(), p, el, source || null);
   return apply(p, el, source || null);
 }
 

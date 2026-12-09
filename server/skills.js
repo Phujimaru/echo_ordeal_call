@@ -88,6 +88,8 @@ function runSkill(id, tier, targets, opts = {}) {
   const area = hook && hook.skillArea ? hook.skillArea(p, tier, skill.area, opts) : skill.area;
   targets = action.resolveArea(p, area, targets, opts.dir, opts.tile);
   if (!targets) return;
+  // ฮุค skillTargets(engine, p, tier, targets, opts) → ผู้โดนจริงที่ตัวละครคิดเอง (ระบบปัดป้องถามรายคน — เคียวอิจิโร่: ลวดที่รวบกวาดใครบ้าง)
+  if (hook && hook.skillTargets) targets = combat.runHook(hook, "skillTargets", engine, p, tier, targets, opts) || targets;
   // ฮุค ownsAreaHit = ช่องที่โดนจริงรู้ทีหลัง ตัวละครเรียก hitArea เอง (โซระ: Mouse Separade เฉพาะช่องที่พุ่งผ่านจนถึงจุดชน)
   const ownsAreaHit = !!(hook && hook.ownsAreaHit && hook.ownsAreaHit(p, tier, opts));
   // หนามน้ำแข็ง (Ice Spike): สกิลโจมตีพื้นที่ที่คลุมหนาม = ลงหนามด้วย (ยกเว้นสกิลชนิด tile ซึ่งจัดการหนามเอง)
@@ -197,6 +199,11 @@ function runSkill(id, tier, targets, opts = {}) {
   //  ฮุค ownSeedHits(p, tier) → true = สกิลจุดเมล็ดเองตอนผลลง (เซลิน: ร่ายเวท — ให้อยู่ในเพดานดาเมจและลงพร้อมเวท)
   const ownSeeds = !!(hook && hook.ownSeedHits && hook.ownSeedHits(p, tier));
   if (!ownSeeds && (skillEl === "fire" || skillEl === "bolt")) Element.seedTileHit(action.areaTiles(p, area, opts.dir, opts.tile), skillEl, p);
+  // ฮุค broadcast onSkillTiles(engine, p, tiles, { el, hostile }) = ช่องที่สกิลนี้คลุม (ของบนพื้นรับธาตุ/โดนตี — ลวดของเคียวอิจิโร่)
+  if (area && (skillEl || area.hostile) && area.kind !== "self" && area.kind !== "field") {
+    const skTiles = action.areaTiles(p, area, opts.dir, opts.tile);
+    if (skTiles.length) combat.broadcastHook("onSkillTiles", engine, p, skTiles, { el: skillEl || null, hostile: !!area.hostile });
+  }
   Voice.play(p, tier); // เสียงพากย์ตามช่องสกิล (server/voice.js — ไจโร: skill1/2 · ท่าไม้ตายสุ่ม 2 ไฟล์)
   // ฮุค endsTurnAfter = ผลที่ลงไปตัดสินว่าต้องจบตาเดิน (เวอจิล: คอมโบหลุด / Judgment Cut End) — ต่อจาก endsTurn ที่ถามก่อนหักแต้ม
   // ถูกปัดสำเร็จ (opts.parryDone.parried) = จบตา (ผู้ใช้ 2026-12-08)

@@ -408,6 +408,7 @@ function buildStateInner(viewerId) {
         giorno: CHAR_HOOKS.giorno_giovanna.unitMark(engine, p), // โจรุโน่: ต้นไม้ (ใครก็ได้) / ต้นตอแห่งชีวิต / Muda / นับชีวิตทดแทน + คูลดาวน์ (เจ้าตัว)
         allyStrike: hook && hook.strikesAllies ? !!hook.strikesAllies(p) : undefined, // ตีปกติใส่เพื่อนร่วมทีมได้ (โจรุโน่: ฟื้นพลังชีวิต — action.strikeAlly)
         foxy: hook && hook.foxyState ? hook.foxyState(engine, p) : undefined, // ฟ็อกซี่: ภาพตัวบนกระดาน · กลางคืน · แต้มสมอง
+        kyo: hook && hook.kyoState ? hook.kyoState(engine, p) : undefined, // เคียวอิจิโร่: โหมดลวด · คลังธาตุ · อุ้งเท้าปีศาจที่พร้อม · ขึงได้อีกกี่ครั้ง
         master: hook && hook.masterState ? hook.masterState(engine, p) : undefined, // Master / ตัวอัญเชิญ: ภาพตัวเต็ม · เฟส (masterFx.js) // เฟรดดี้: ภาพตัวบนกระดาน · กลางคืน
         gyro: hook && hook.gyroState ? hook.gyroState(engine, p) : undefined, // ไจโร: ลูกเหล็ก (บนพื้น/ในมือ) / สัดส่วนทองคำ / ม้า / เสริมท่าไม้ตาย (GRID_PLAN §7.11 สัญญาข้อมูล)
         dino: hook && hook.dinoState ? hook.dinoState(engine, p, viewer) : undefined,

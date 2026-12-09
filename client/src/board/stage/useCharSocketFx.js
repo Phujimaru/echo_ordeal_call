@@ -24,6 +24,7 @@ import { MASTER_T, masterPose } from "../masterFx";
 import { DINO_T } from "../dinoFx";
 import { P as projectTile, LW, LH } from "../boardGeo";
 import { celineEventFx } from "../celineFx";
+import { kyoEventFx } from "../kyoFx";
 import { kazumaEventFx } from "../kazumaFx";
 import { rolandEventFx } from "../rolandFx";
 import { kimEventFx } from "../kimFx";
@@ -282,6 +283,21 @@ export default function useCharSocketFx(ctx) {
     };
     socket.on("celineFx", onCeline);
     return () => socket.off("celineFx", onCeline);
+  }, [pushFx, look, lowQ]);
+
+  // เคียวอิจิโร่ โยซากุระ: socket "kyoFx" { kind, owner, wire(s), ... } → kyoFx.js (GRID_PLAN §7.49) · เสียงมาจาก server
+  useEffect(() => {
+    const at = (ms, fn) => (ms > 0 ? timers.current.push(setTimeout(fn, ms)) : fn());
+    const onKyo = (ev) => {
+      if (!ev || typeof ev !== "object") return;
+      const out = kyoEventFx(ev);
+      if (!out.fx.length) return;
+      pushFx(out.fx);
+      for (const [pos, ms] of out.look) at(ms, () => look(pos));
+      if (!lowQ) for (const ms of out.shake) at(ms, () => setShake((n) => n + 1));
+    };
+    socket.on("kyoFx", onKyo);
+    return () => socket.off("kyoFx", onKyo);
   }, [pushFx, look, lowQ]);
 
   // เคนซากิ คาซุมะ: socket "kazumaFx" { kind, id, color, at, size, ... } → kazumaFx.js (GRID_PLAN §7.19) · เสียงมาจาก server

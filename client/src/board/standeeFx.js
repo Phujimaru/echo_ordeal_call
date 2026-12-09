@@ -42,7 +42,9 @@ function animPose(u, now, moving) {
 }
 // จุดยึดเท้าตามแนวนอนของภาพยืน (สัดส่วนความกว้างภาพ · ปกติ 0.5 = กลางภาพ) — ภาพที่ตัวไม่อยู่กลาง (ปืนยาวยื่นออกข้าง)
 //  ไจกะ: ตัว+โลงศพอยู่ซ้ายของภาพ ลำกล้องยาวไปทางขวา (ผู้ใช้สั่ง 2026-12-03 ให้ตัวตรงฐาน)
-const STANDEE_ANCHOR = { "/characters/chaika/chaika_model.webp": 0.27, "/characters/muimi/muimi.webp": 0.71, "/characters/muimi/muimi_model_ub.webp": 0.34 }; // มุยมิ: ตัวอยู่เยื้อง (ดาบยื่นออกข้าง)
+const STANDEE_ANCHOR = { "/characters/chaika/chaika_model.webp": 0.27, "/characters/muimi/muimi.webp": 0.71, "/characters/muimi/muimi_model_ub.webp": 0.34, "/characters/kyoichiro_yozakura/kyoichiro_model.webp": 0.63 }; // เคียวอิจิโร่: ท่าเอนตัว เท้าอยู่ราว 63% ของภาพ (ลวดวงรอบตัวทำภาพกว้าง — ผู้ใช้สั่ง 2026-12-09 ให้ตรงฐาน) // มุยมิ: ตัวอยู่เยื้อง (ดาบยื่นออกข้าง)
+// ขนาดภาพยืนเฉพาะตัว (คูณความสูง) — ตัวละครตัวสูง
+const STANDEE_SIZE = { "/characters/kyoichiro_yozakura/kyoichiro_model.webp": 1.25 }; // เคียวอิจิโร่: ผู้ชายตัวสูง (ผู้ใช้สั่ง 2026-12-09 ให้ใหญ่ขึ้น)
 export function drawStandee(g, u, now, wx, wy, liftZ = 0) {
   const tr = faceOf(u, wx, wy, now), moving = now - tr.moveT < 160;
   const pose = animPose(u, now, moving);
@@ -53,7 +55,7 @@ export function drawStandee(g, u, now, wx, wy, liftZ = 0) {
   const [bx, by, s] = P(wx, wy, Math.max(0, liftZ));
   // standeeAnim: ภาพท่าทางใช้สเกลพิกเซลเดียวกับภาพยืน (ภาพพุ่ง 180×87 ไม่ถูกยืดเป็นสูงเต็มตัว) · scale = ย่อทั้งตัว
   const ref = u.standeeAnim && pose ? standeeImg(u.standee) : null;
-  const k = (u.k || 1) * (u.standeeAnim && u.standeeAnim.scale > 0 ? u.standeeAnim.scale : 1) * (ref && ref.naturalHeight ? img.naturalHeight / ref.naturalHeight : 1);
+  const k = (u.k || 1) * ((!pose && STANDEE_SIZE[u.standee]) || 1) * (u.standeeAnim && u.standeeAnim.scale > 0 ? u.standeeAnim.scale : 1) * (ref && ref.naturalHeight ? img.naturalHeight / ref.naturalHeight : 1);
   const H = s * STANDEE_H * k, W = (H * fw) / img.naturalHeight;
   const sway = REDUCED || !moving || u.standeeAnim ? 0 : Math.sin(now / 90) * 0.05;
   g.save();

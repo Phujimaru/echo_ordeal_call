@@ -30,6 +30,7 @@ const joshua_rosfield = require("./joshua_rosfield"); // โจชัว รอ�
 const ophy = require("./ophy");
 const chaika = require("./chaika"); // ไจกะ ทราบัน — กลาง (ตั้งปืนประจำตำแหน่ง · กระสุนเวทย์ 7 แบบ · ลังเพลิง · จ่ายด้วยเลือด — GRID_PLAN §7.48) // Ophy นักเล่นแร่แปรธาตุ — ยาก (กระเป๋าวิเศษ 6×3 · ปรุงยา 11 สูตร · ปืนยิงยา 3×3 · Lock in สวนกลับ · calculated — GRID_PLAN §7.43)
 const bamboo_kim = require("./bamboo_kim"); // Bamboo-hatted Kim — unique (Poise · ทอยลูกเต๋าแข่ง · ฟาดฟันลงตั้งท่า · Yield My Flesh — GRID_PLAN §7.47)
+const kyoichiro_yozakura = require("./kyoichiro_yozakura"); // เคียวอิจิโร่ โยซากุระ — ยาก (ลวดยืดหยุ่นดีดตั้งฉาก · ธาตุบนลวด/คลังธาตุ · อุ้งเท้าปีศาจ 3 ครั้ง · รวบลวด — GRID_PLAN §7.49)
 
 const CHARACTER_MODULES = [
   muimi,
@@ -56,6 +57,7 @@ const CHARACTER_MODULES = [
   ophy,
   chaika,
   bamboo_kim,
+  kyoichiro_yozakura,
 ];
 
 const CHAR_HOOKS = {};

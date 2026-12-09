@@ -93,6 +93,15 @@ const FILES = {
   muimi_ub_hit: "/characters/muimi/mumi_ub_hit.mp3",
   foxy_steps: "/characters/foxy/sfx/steps.mp3", // ฟ็อกซี่: เดิน (กลางวัน+กลางคืน) — เสียงฝีเท้าเดิมของเฟรดดี้ (ถอดเฟรดดี้ 2026-12-08) (ดันแล้ว)
   foxy_board: "/characters/foxy/sfx/sound_board.mp3", // ฟ็อกซี่: ปุ่มกล่องเพลง (HUD) — ไฟล์ผู้ใช้ ดันที่ไฟล์ −9.7 LUFS (ผู้ใช้: ต้องดัง ข่มขวัญ)
+  // เคียวอิจิโร่ โยซากุระ (Mixkit — ผู้ใช้อนุญาตให้โหลดเสียง 2026-12-09)
+  kyo_dash: "/characters/kyoichiro_yozakura/sfx/dash.mp3", // อุ้งเท้าปีศาจ (Flying fast swoosh #1469)
+  kyo_place: "/characters/kyoichiro_yozakura/sfx/place.mp3", // ขึงลวด (Lasso fast whip #1513)
+  kyo_snap: "/characters/kyoichiro_yozakura/sfx/snap.mp3", // ลวดดีด (Fast whip strike #1511)
+  kyo_cut: "/characters/kyoichiro_yozakura/sfx/cut.mp3", // ลวดขาด/ถูกฟัน (Gear metallic lock sound #2858)
+  kyo_slash: "/characters/kyoichiro_yozakura/sfx/slash.mp3", // ลวดบาด/รวบโดน (Sword blade swish #1506)
+  kyo_infuse: "/characters/kyoichiro_yozakura/sfx/infuse.mp3", // ใส่ธาตุจากคลัง (Fairy magic sparkle #871)
+  kyo_ult_gather: "/characters/kyoichiro_yozakura/sfx/ult_gather.mp3", // ท่าไม้ตาย ดึงลวดเข้า: Cinematic tunnel reverb woosh #1486 + Metallic impact with whip #1520 (มิกซ์ + ดัง −11 LUFS — ผู้ใช้: ต้องรุนแรง)
+  kyo_ult_hit: "/characters/kyoichiro_yozakura/sfx/ult_hit.mp3", // ท่าไม้ตาย ลวดบาดทุกคน: Heavy sword smashes metal #2795 + Epic movie impact #2901 + Whip metallic impact #1521 (−10 LUFS)
   // โจรุโน่ โจวาน่า (characters/giorno_giovanna.js) — ตัดจากไฟล์ Gold Experience SFX ของผู้ใช้ (−14 LUFS)
   gio_life: "/characters/giorno_giovanna/sfx/gio_life.mp3",
   gio_reflect: "/characters/giorno_giovanna/sfx/gio_reflect.mp3",
@@ -891,7 +900,7 @@ export function playSfx(name, opts) {
   return playSfxNow(name, opts);
 }
 // เสียงที่ต้องเด่นคนเดียว (ผู้ใช้สั่ง 2026-11-09): ระหว่างเล่น เพลงหยุด · เสียงอื่นเบาลงเหลือ FOCUS_OTHER · ลูปเสียงพัก
-const FOCUS_SFX = { foxy_board: 9800, joshua_hell_boom: 3500, death_pipe: 1400, parry_success: 1500 }; // ปัดป้องสำเร็จ: สัญญาณเตือน เสียงอื่น/เพลงเบาลง 1.5 วิ (ผู้ใช้ 2026-12-07) // เสียงตกรอบมาตรฐาน: เสียงอื่น/เพลงเบาลง 1.4 วิ (ผู้ใช้ขอให้ดังกว่านี้ 2026-12-04) // โจชัว เพลิงนรก: ระเบิดเบสหนักเด่น // ฟ็อกซี่ กล่องเพลง: เด่นคนเดียว (ผู้ใช้: อย่าให้เบา)
+const FOCUS_SFX = { kyo_ult_gather: 2600, kyo_ult_hit: 3000, foxy_board: 9800, joshua_hell_boom: 3500, death_pipe: 1400, parry_success: 1500 }; // ปัดป้องสำเร็จ: สัญญาณเตือน เสียงอื่น/เพลงเบาลง 1.5 วิ (ผู้ใช้ 2026-12-07) // เสียงตกรอบมาตรฐาน: เสียงอื่น/เพลงเบาลง 1.4 วิ (ผู้ใช้ขอให้ดังกว่านี้ 2026-12-04) // โจชัว เพลิงนรก: ระเบิดเบสหนักเด่น // ฟ็อกซี่ กล่องเพลง: เด่นคนเดียว (ผู้ใช้: อย่าให้เบา)
 const FOCUS_OTHER = 0.12;
 let focusUntil = 0, focusName = null;
 function beginFocus(name, ms) {

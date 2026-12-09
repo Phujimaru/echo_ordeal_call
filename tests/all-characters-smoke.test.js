@@ -213,6 +213,8 @@ const actionMod = require('../server/phases/action.js');
 const READY = {
   trafalgar_law: (A) => { engine.useSkill('A', 'basic', [], { form: '5', tile: { ...A.pos } }); drain('law room'); A.skillUsedRound = false; },
   gyro_zeppeli: (A) => { const hk = require('../characters/index').gyro_zeppeli; hk.canUseSkill(engine, A, 'basic'); if (A.gyro) A.gyro.golden = 99; },
+  // ท่าไม้ตายรวบลวดต้องมีลวดก่อน — ขึงลวดผ่านช่องของเป้า (ไยแมงมุมเหล็กไม่กินโควตา)
+  kyoichiro_yozakura: (A) => { const B = engine.players.B; engine.useSkill('A', 'secondary', [], { tiles: [{ ...B.pos }, { x: B.pos.x + 1, y: B.pos.y }], tile: { ...B.pos } }); drain('kyo wire'); A.skillUsedRound = false; },
 };
 // สกิลทำดาเมจที่สภาพทดสอบกดไม่ได้ — ต้องมีเงื่อนไขในเกมก่อน (ไม่ใช่บัค) · ตัวที่กดได้แล้วต้องเอาออกจากตาราง (เทสต์จะเตือน)
 const NEEDS = {

@@ -16,6 +16,10 @@ const REPEAT_MS = 300; // ฮิตเพิ่มของการตีคร
 import { KAZUMA_FX, kazumaFourDur, kazumaSonicDur } from "../kazumaFx";
 import { MUIMI_DASH_STEP } from "../muimiFx";
 import { ROLAND_FX } from "../rolandFx";
+import { KYO_T } from "../kyoFx";
+// เคียวอิจิโร่: ชุดลวดดีด/ลากที่เล่นไปแล้ว (state.board.kyo.flings — "<เจ้าของ>:<seq>")
+const KYO_SEEN = new Set();
+const kyoFlings = (state) => (state.board && state.board.kyo && Array.isArray(state.board.kyo.flings) ? state.board.kyo.flings : []);
 import { sideAlive } from "../../duo";
 import { key, samePos, sizeOfP, boxOfP, isDoubleP, BIG_ART, spikeOfId, boardSpikeLv } from "./stageRules";
 
@@ -30,6 +34,7 @@ export default function useStateDiffFx(ctx) {
     const lastPlayers = prevPlayers.current;
     prevPlayers.current = Object.fromEntries(state.players.map((p) => [p.id, p]));
     const dash = state.dash && state.dash.seq != null ? state.dash : null;
+    if (!seeded.current) for (const f of kyoFlings(state)) KYO_SEEN.add(`${f.owner}:${f.seq}`);
     if (!seeded.current) { seeded.current = true; prevPos.current = nextPos; prevVit.current = nextVit; seenDash.current = dash ? dash.seq : null; return; }
     const freshDash = dash && dash.seq !== seenDash.current && Array.isArray(dash.path) && dash.path.length && dash.id != null ? dash : null;
     if (dash) seenDash.current = dash.seq;
@@ -89,6 +94,14 @@ export default function useStateDiffFx(ctx) {
           setFaces((f) => ({ ...f, [id]: { x: Math.sign(end.x - s0.x), y: Math.sign(end.y - s0.y) } }));
         }
         look(end);
+      } else if (s0 && d.style === "kyoDash") {
+        // เคียวอิจิโร่ อุ้งเท้าปีศาจ: พุ่ง 2 ช่อง 8 ทิศ (รอยกรงเล็บมาทาง socket kyoFx dash)
+        if (pts.length > 1) {
+          dashSkip.current[id] = end;
+          anims.push({ kind: "move", id, path: pts, stepMs: KYO_T.dashStep, seq: ++fxSeq.current });
+          setFaces((f) => ({ ...f, [id]: { x: Math.sign(end.x - s0.x), y: Math.sign(end.y - s0.y) } }));
+        }
+        if (!me || id === me.id) look(end);
       } else if (s0 && d.style === "roland") {
         // โรลันด์ (Crystal Atelier / Furioso): เลื่อนตัวตามเส้นทาง (ROLAND_FX.dashStep = BEAT.dashStep ของ server)
         if (pts.length > 1) {
@@ -133,6 +146,21 @@ export default function useStateDiffFx(ctx) {
     }
     // ตัวที่ถึงปลายทางของฉากพุ่งแล้ว (ใช้ครั้งเดียว)
     const dashMoved = new Set();
+    // เคียวอิจิโร่: ลวดดีดกระเด็น / ท่าไม้ตายลากมากอง — ค้างตัวไว้ช่องเดิมจนลวดดีด (delay) แล้วลอยโค้งไปช่องใหม่
+    for (const f of kyoFlings(state)) {
+      const sk = `${f.owner}:${f.seq}`;
+      if (KYO_SEEN.has(sk)) continue;
+      KYO_SEEN.add(sk);
+      for (const m of Array.isArray(f.list) ? f.list : []) {
+        if (!m || !m.from || !m.to || !nextPos[m.id]) continue;
+        dashMoved.add(m.id);
+        if (samePos(m.from, m.to)) continue;
+        const D = Math.hypot(m.to.x - m.from.x, m.to.y - m.from.y);
+        const ms = m.drag ? KYO_T.drag : 260 + D * 75;
+        setHold((h) => ({ ...h, [m.id]: { x: m.from.x, y: m.from.y } }));
+        later(Math.max(0, m.delay | 0), () => setAnimQ((q) => [...q, { kind: "fling", id: m.id, from: { x: m.from.x, y: m.from.y }, to: { x: m.to.x, y: m.to.y }, ms, releaseHold: true, seq: ++fxSeq.current }]));
+      }
+    }
     for (const [id, to] of Object.entries(dashSkip.current)) {
       const before = prevPos.current[id], now = nextPos[id];
       if (!now) { delete dashSkip.current[id]; continue; }

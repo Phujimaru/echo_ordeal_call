@@ -22,7 +22,7 @@ import { ELEMENTS, SKILL_ELEMENTS } from "../data/elements";
 
 // หมวด = เผ่าพันธุ์ (characters/_race.js ผ่าน roster.race) · order = ลำดับในตาราง (ตัวที่ไม่อยู่ใน order ต่อท้าย)
 const RACE_GROUPS = [
-  { key: "human", label: "มนุษย์", color: "#3d8bd9", order: ["ophy", "muimi", "fern", "kate", "giorno_giovanna", "midoriya_izuku", "roland", "trafalgar_law", "naruhodo_ryuichi", "gyro_zeppeli", "diego_alt", "armstrong"] },
+  { key: "human", label: "มนุษย์", color: "#3d8bd9", order: ["ophy", "muimi", "fern", "kate", "giorno_giovanna", "midoriya_izuku", "roland", "trafalgar_law", "naruhodo_ryuichi", "gyro_zeppeli", "diego_alt", "armstrong", "kyoichiro_yozakura"] },
   { key: "divine", label: "เทพ", color: "#e0a526", order: ["echo"] },
   { key: "spirit", label: "ภูต", color: "#2fb5a0", order: ["ice_spike", "celine", "joshua_rosfield"] },
   { key: "demon", label: "ปีศาจ", color: "#9b4f96", order: ["master"] },

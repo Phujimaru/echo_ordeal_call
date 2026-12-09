@@ -2,6 +2,7 @@
 //  เอฟเฟกต์ครั้งเดียวพื้นฐาน (แยกจาก boardDraw.js) — สิ่งกีดขวางแตก · Echo/ผม/หิน (STYLE_MS/STYLE_HIT)
 //  ระเบิดตอนตาย (deathBoomFx) · ตัวเลขลอย · ฟัน · แตกกระจาย
 // ============================================================
+import { KYO_MS, KYO_HIT_P } from "./kyoFx"; // เคียวอิจิโร่: ตีปกติลวดบาด
 import { F_TH, F_UI, P, gEllipse, normColor, rgbOf } from "./boardGeo";
 import { DIO_HIT_P, DIO_MS } from "./dioFx";
 import { GIO_HIT_P, GIO_MS } from "./giornoFx";
@@ -54,8 +55,8 @@ export function smashFx(g, e, now) {
 //  STYLE_HIT = ms จากเริ่มเอฟเฟกต์ถึงจังหวะปะทะ (BoardStage เล่นเสียง/ตัวเลข/จอสั่นตรงนั้น)
 //  เคท & เอมิลิโกะ: ke* อยู่ใน shadowFx.js
 //  องค์หญิงดอกไม้ เซลิน: celine* (อาวุธ 6 แบบ) อยู่ใน celineFx.js
-export const STYLE_MS = { echo: 1100, hair: 1200, rock: 1400, ...MUIMI_MS, ...SH_MS, ...FERN_MS, ...CELINE_MS, ...KAZUMA_MS, ...LAW_MS, ...GIO_MS, ...DIO_MS, ...MIDORIYA_MS, ...JOSHUA_MS, ...CHAIKA_MS, ...DINO_MS, ...MASTER_MS };
-const STYLE_HIT_P = { echo: 0.45, hair: 0.5, rock: 0.55, ...MUIMI_HIT_P, ...SH_HIT_P, ...FERN_HIT_P, ...CELINE_HIT_P, ...KAZUMA_HIT_P, ...LAW_HIT_P, ...GIO_HIT_P, ...DIO_HIT_P, ...MIDORIYA_HIT_P, ...JOSHUA_HIT_P, ...CHAIKA_HIT_P, ...DINO_HIT_P, ...MASTER_HIT_P };
+export const STYLE_MS = { echo: 1100, hair: 1200, rock: 1400, ...KYO_MS, ...MUIMI_MS, ...SH_MS, ...FERN_MS, ...CELINE_MS, ...KAZUMA_MS, ...LAW_MS, ...GIO_MS, ...DIO_MS, ...MIDORIYA_MS, ...JOSHUA_MS, ...CHAIKA_MS, ...DINO_MS, ...MASTER_MS };
+const STYLE_HIT_P = { echo: 0.45, hair: 0.5, rock: 0.55, ...KYO_HIT_P, ...MUIMI_HIT_P, ...SH_HIT_P, ...FERN_HIT_P, ...CELINE_HIT_P, ...KAZUMA_HIT_P, ...LAW_HIT_P, ...GIO_HIT_P, ...DIO_HIT_P, ...MIDORIYA_HIT_P, ...JOSHUA_HIT_P, ...CHAIKA_HIT_P, ...DINO_HIT_P, ...MASTER_HIT_P };
 export const STYLE_HIT = Object.fromEntries(Object.keys(STYLE_MS).map((k) => [k, Math.round(STYLE_MS[k] * STYLE_HIT_P[k])]));
 const SQY = 0.6; // วงรีบนพื้น (สัดส่วนแนวตั้ง)
 const easeIn3 = (t) => t * t * t;

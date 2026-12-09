@@ -1466,3 +1466,10 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 - โทนฉาก: ขาว + ฟ้า/ม่วงโลโก้ (ผู้ใช้: ไม่เอาแดงดำเป็นหลัก) · พรีวิว `?hud=1&game=1&hunt=1` (แถบ dev มีปุ่ม HUNT / จบ HUNT)
 - เรื่องที่ Claude ตั้ง: การปัดที่จุดชนวนก็ไม่เสียการ์ด · การปัดของแต่ละคู่จำข้ามภูมิภาคจนช่วงเกิด · ฉากไม่หยุดเกม
 - เทสต์ `tests/hunt.test.js`
+
+## 73. ลวดยืดหยุ่นบนกระดาน / ของบนพื้นรับธาตุ / ตีของบนกระดานของตัวละคร / เป้าสกิลที่ตัวละครคิดเอง (เคียวอิจิโร่ โยซากุระ `characters/kyoichiro_yozakura.js` · GRID_PLAN §7.49)
+- **ฮุค `skillTargets(engine, p, tier, targets, opts)`** (`server/skills.js` หลัง `resolveArea`) → ผู้โดนจริงที่ตัวละครคิดเอง — ระบบปัดป้องถามรายคนจากรายการนี้ (ท่าไม้ตายรวบลวด: คนที่ลวดจะกวาด)
+- **broadcast `onSkillTiles(engine, p, tiles, { el, hostile })`** — ช่องที่สกิลคลุม (สกิลมีธาตุหรือ `hostile` · ไม่ใช่ self/field) · **`onElementHit(engine, เป้า, ธาตุ, ต้นตอ)`** — ดาเมจมีธาตุลงที่เป้า (`Element.afterHit`) · **`onElementTiles(engine, tiles, ธาตุ, ต้นตอ)`** — ระเบิดธาตุ (`shop.throwElemBomb`)
+- **broadcast `strikeBoardObject(engine, p, targetId)`** (`action.attackTarget` ก่อนเมล็ดพืช) → วินาทีฉาก = ตีของบนกระดานของตัวละคร (ฮุคเช็คระยะ/ฝ่ายเอง · คืน undefined = ไม่ใช่ของตัวเอง) · client ใส่หน่วยเทียมใน `BoardStage` (แบบ `seedFoes` — ลวด: `wireFoes`)
+- ลวด: `p.kyo.wires` [{ ox, oy, ux, uy, ta, tb, tiles, el, hits, left }] · ฝ่า = เส้นตรงช่องเริ่มตา (จดใน `onUnitActorStart` · สำรอง `action.eye || from`) → ช่องจบตา ตัดเส้น · ดีดใน `afterActorEnd` (คืนวินาทีพักฉาก) · ย้ายตัวเอง + `board.kyo.flings { seq, list }` → client `useStateDiffFx` ค้างตัวไว้ (`setHold`) แล้วเล่น anim `fling`
+- client: `kyoFx.js` (`drawKyoWires` ชั้นพื้น + พรีวิว · `kyoFx` ฉาก · `traceWire` เรขาคณิตเดียวกับ server) · โหมดเลือก `tile place "kyoWire"` 2 ขั้น (ช่องกลาง → ชี้ทิศ · ส่ง `tiles: [กลาง, เล็ง]`) · socket `kyoFx` · ท่าตีปกติ `attackStyle "kyoSlash"` (`KYO_MS`/`KYO_HIT_P` ใน `boardFxBasic`) · พุ่ง `setDash style "kyoDash"` · `area.label` = ป้ายระยะบนปุ่มแทนค่าอัตโนมัติ
