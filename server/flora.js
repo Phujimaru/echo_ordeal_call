@@ -6,7 +6,10 @@
 //   ช่องพิเศษของแผนที่ (ลาวา/หนามพิษ ฯลฯ) ถูกพุ่มบังไว้จนพุ่มหาย (Ice.overlayOf — พุ่มทับเป็นชั้นสุดท้ายของ special)
 //  เปลี่ยนภูมิภาค = หายหมด (placeOnBoard ตั้ง match.board ใหม่) · เลขรุ่นแผนที่ใช้ match.board.iceVer ร่วมกับชั้นน้ำแข็ง
 // ============================================================
-Object.assign(module.exports, { at, has, canBloom, lay, undo, clear, tick, overlay, publicInfo, hostileUnder });
+Object.assign(module.exports, { at, has, canBloom, lay, undo, clear, tick, overlay, publicInfo, hostileUnder, plantUnder, mapBushAt, wildAt, igniteWild });
+//  พุ่มบนแผนที่ทุกแบบ (TERRAIN_INFO bush — พุ่มดอกไม้สูง/ป่าทึบ/ฯลฯ · ผู้ใช้ 2026-12-09): ทุกคนที่ยืนมีคราบพืช 🌿 · ไฟ (เผาไหม้) ลามได้
+//   match.board.wildFire = { "x,y": { left, fireBy } } พุ่มแผนที่ที่ไหม้อยู่ · ไหม้ครบ WILD_BURN_TURNS = match.board.burnt["x,y"] (พุ่มหาย เหลือพื้นธรรมดา)
+//   น้ำแข็ง/พื้นเปียก/ของอื่นทับช่องที่ไหม้ = ไฟดับ พุ่มไม่หาย (Ice.overlay บังพุ่มไว้) · เปลี่ยนภูมิภาค = ล้าง (match.board ใหม่)
 
 const Board = require("./board");
 const match = require("./match");
@@ -29,7 +32,31 @@ function hostileUnder(p) {
     return !o || !sameTeam(o, p);
   });
 }
-function has(b) { return !!(b && b.flora && Object.keys(b.flora).length); }
+// คราบพืชจากพุ่มที่ยืน: พุ่มของเซลิน = เฉพาะศัตรูของเจ้าของ (hostileUnder) · พุ่มบนแผนที่ = ทุกคน
+function plantUnder(p) {
+  if (!p || !p.alive || !p.pos || !match.board) return false;
+  if (hostileUnder(p)) return true;
+  const size = (p.boardSize | 0) > 1 ? p.boardSize | 0 : 1;
+  return Board.footprint(p.pos.x, p.pos.y, size).some((c) => mapBushAt(c.x, c.y));
+}
+// ช่องนี้เป็นพุ่มของแผนที่ที่ยังไม่ไหม้หมด (ไม่นับพุ่มของเซลิน · ช่องที่ถูกน้ำแข็ง/พื้นเปียกทับ = ไม่ใช่พุ่มแล้ว)
+function mapBushAt(x, y) {
+  const b = match.board;
+  if (!b || at(x, y)) return false;
+  if (b.burnt && b.burnt[K(x, y)]) return false;
+  const info = Board.TERRAIN_INFO[Board.specialAt(require("./phases/action").boardMap(), x, y)];
+  return !!(info && info.bush && !info.noPlant);
+}
+function wildAt(x, y) { return (match.board && match.board.wildFire && match.board.wildFire[K(x, y)]) || null; }
+const WILD_BURN_TURNS = 2;
+// จุดไฟพุ่มแผนที่ช่องนี้ → true = ติดใหม่
+function igniteWild(x, y, by) {
+  const b = match.board;
+  if (!b || wildAt(x, y) || !mapBushAt(x, y)) return false;
+  (b.wildFire ||= {})[K(x, y)] = { left: WILD_BURN_TURNS, fireBy: by || null };
+  return true;
+}
+function has(b) { return !!(b && ((b.flora && Object.keys(b.flora).length) || (b.burnt && Object.keys(b.burnt).length))); }
 // ปลูกพุ่มที่ช่องนี้ได้ไหม: ในกระดาน · ไม่ใช่สิ่งกีดขวาง (รวมหนาม/กำแพง) · ไม่ใช่ร้านค้า (มีคนยืนได้)
 function canBloom(map, x, y) {
   if (!match.board || !Board.inBounds(map, x, y) || map.terrain[K(x, y)]) return false;
@@ -86,20 +113,32 @@ function clear(k) {
 // จบเทิร์น: นับเวลาลง → ช่องที่หาย [{ x, y }]
 function tick() {
   const b = match.board;
-  if (!b || !b.flora) return [];
+  if (!b) return [];
   const gone = [];
-  for (const [k, f] of Object.entries(b.flora)) {
+  for (const [k, f] of Object.entries(b.flora || {})) {
     f.left -= f.fire ? 2 : 1; // ติดไฟ (เผาไหม้) = หมดเร็ว 2/เทิร์น (ผู้ใช้ 2026-12-08)
     if (f.left <= 0) { delete b.flora[k]; gone.push(parseKey(k)); }
   }
-  if (gone.length) bumpVer();
+  // พุ่มแผนที่ที่ไหม้: ครบเวลา = หาย · ช่องที่ไม่ใช่พุ่มแล้ว (ของอื่นทับ) = ไฟดับ
+  let burnt = false;
+  for (const [k, w] of Object.entries(b.wildFire || {})) {
+    const c = parseKey(k);
+    if (!mapBushAt(c.x, c.y)) { delete b.wildFire[k]; continue; }
+    w.left -= 1;
+    if (w.left <= 0) { delete b.wildFire[k]; (b.burnt ||= {})[k] = true; burnt = true; }
+  }
+  if (gone.length || burnt) bumpVer();
   return gone;
 }
 // รวมเข้าแผนที่ (Ice.overlayOf เรียกเป็นชั้นสุดท้าย) — ช่องที่เป็นสิ่งกีดขวางอยู่ไม่ทับ
 function overlay(b, terrain, special) {
+  for (const k of Object.keys(b.burnt || {})) { const info = Board.TERRAIN_INFO[special[k]]; if (info && info.bush && special[k] !== "bloom") delete special[k]; } // พุ่มแผนที่ไหม้หมด
   for (const k of Object.keys(b.flora || {})) if (!terrain[k]) special[k] = "bloom";
 }
 function publicInfo() {
   const b = match.board || {};
-  return Object.entries(b.flora || {}).map(([k, f]) => ({ ...parseKey(k), left: f.left, made: !!f.made, owner: f.owner, fire: !!f.fire }));
+  return [
+    ...Object.entries(b.flora || {}).map(([k, f]) => ({ ...parseKey(k), left: f.left, made: !!f.made, owner: f.owner, fire: !!f.fire })),
+    ...Object.entries(b.wildFire || {}).map(([k, w]) => ({ ...parseKey(k), left: w.left, fire: true, wild: true })), // พุ่มแผนที่ที่ไหม้ (client วาดแค่ไฟ)
+  ];
 }

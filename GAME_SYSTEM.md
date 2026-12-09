@@ -1267,6 +1267,7 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 - จุดเมล็ด: `apply()` ไฟ/สายฟ้า → `seedHit` (ห่าง ≤ `SEED_TRIGGER`) · `seedTileHit(tiles, el, source)` จาก `skills.useSkill` (areaTiles ของสกิลไฟ/สายฟ้า) และ `shop.throwElemBomb`
 - client: `elementFx.drawSeeds` (เมล็ดค้าง) · socket `elemSeed` { kind: spawn | burst | burgeon | hyperbloom } · `elemField` kind `flowerFire` · ฉาก `elementReactFx` rx bloom/seedBurst/burgeon/hyperbloom/quicken/aggravate/spread_plant/burning/flowerFire · เสียง `effect_sound/element/elem_<key>.m4a` (Mixkit)
 - พรีวิว `?hud=1&game=1` แถบ dev หมวดธาตุมีปุ่มธาตุพืชครบ
+- พุ่มบนแผนที่ (2026-12-09 · `server/flora.js`): `plantUnder(p)` = พุ่มเซลินของศัตรู (`hostileUnder`) หรือพุ่มแผนที่ (`mapBushAt` — `TERRAIN_INFO` `bush` ไม่มี `noPlant` · ไม่มีชั้น flora · ไม่อยู่ใน `match.board.burnt`) → `element.floraAura` / `view.withFloraAura` · ไฟ: `match.board.wildFire = { "x,y": { left, fireBy } }` (`igniteWild` จาก `igniteFlowers`/`tickFlowerFire`) → `Flora.tick` ครบ `WILD_BURN_TURNS` = `match.board.burnt[k]` → `Flora.overlay` ลบ special พุ่มช่องนั้น · client: `Flora.publicInfo` ส่ง `{ wild: true, fire: true }` ใน `board.celine.flora` (celineFx วาดแค่ไฟ · ป้ายช่อง "พุ่มไหม้")
 
 ## 55. พลังงานที่สอง / เดินต่อหลังใช้สกิล-ไอเทม / พื้นที่สี่เหลี่ยมรอบตัว (คุซาคาเบะ ชินระ — `characters/kusakabe_shinra.js` · GRID_PLAN §7.32)
 

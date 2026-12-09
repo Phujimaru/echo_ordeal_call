@@ -227,7 +227,7 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
   // เซลิน: พุ่มดอกไม้บนกระดาน (board.celine.flora · ช่อง special "bloom" ที่ไม่มีในรายการ = พุ่มรอยเท้า 5 เทิร์น)
   const celFlora = useMemo(() => {
     const list = board && board.celine && Array.isArray(board.celine.flora)
-      ? board.celine.flora.filter((f) => f && Number.isFinite(f.x) && Number.isFinite(f.y)).map((f) => ({ x: f.x, y: f.y, left: f.left ?? 5, made: !!f.made, fire: !!f.fire })) : [];
+      ? board.celine.flora.filter((f) => f && Number.isFinite(f.x) && Number.isFinite(f.y)).map((f) => ({ x: f.x, y: f.y, left: f.left ?? 5, made: !!f.made, fire: !!f.fire, wild: !!f.wild })) : []; // wild = พุ่มของแผนที่ที่ไหม้อยู่ (วาดแค่ไฟ)
     const seen = new Set(list.map((f) => key(f.x, f.y)));
     for (const [k, kind] of Object.entries((board && board.special) || {})) {
       if (kind !== "bloom" || seen.has(k)) continue;

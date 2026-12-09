@@ -139,7 +139,7 @@ function forecastFor(viewer) {
 // สถานะที่ผู้เล่นคนอื่นเห็นได้ระหว่างช่วงจั่วการ์ด (patch 1.7.1): โชว์ให้ดูของกันและกันได้
 //  ยกเว้นท่าไม้ตายหลังเปิดไพ่ที่เพิ่งกดรอไว้ในเทิร์นนี้ — เปิดเผยเมื่อทำงานแล้วเท่านั้น (กันสปอยล์)
 function withFloraAura(p, st) {
-  if (!st || require("./element").auraOf(p) || !require("./flora").hostileUnder(p)) return st;
+  if (!st || require("./element").auraOf(p) || !require("./flora").plantUnder(p)) return st; // พุ่มเซลิน (ศัตรู) + พุ่มแผนที่ (ทุกคน)
   return { ...st, elPlant: 1 };
 }
 function publicStatuses(p) {

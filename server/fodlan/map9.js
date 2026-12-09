@@ -53,7 +53,7 @@ module.exports = {
     fd_nt_crack: { name: "รอยแยกยุบ", icon: "🕳️" },
     fd_nt_lavarock: { name: "หินลาวา", icon: "☄️" },
     fd_nt_fissure: { name: "รอยแยกลาวา", icon: "🔥", desc: "จบตา ลุกไหม้ 1" },
-    fd_nt_tubeworm: { name: "ดงหนอนท่อ", icon: "🪱", desc: "หลบหลีก +20% · ซ่อนตัว", evade: 20, bush: true },
+    fd_nt_tubeworm: { name: "ดงหนอนท่อ", icon: "🪱", desc: "หลบหลีก +20% · ซ่อนตัว", evade: 20, bush: true, noPlant: true }, // ใต้น้ำ: ไม่นับเป็นพุ่มพืช (ไม่มีคราบพืช/ไฟไม่ลาม — Flora.mapBushAt)
     fd_nt_ash: { name: "ลาดเถ้า", icon: "🌫️", desc: "เดิน 2 ก้าว", cost: 2 },
     fd_nt_pvent: { name: "ปล่องแรงดัน", icon: "💨" },
     fd_nt_bubble: { name: "ฟองอากาศ", icon: "🫧", desc: "จบตา ฟื้นพลังชีวิต +1" },

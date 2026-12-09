@@ -480,7 +480,8 @@ function tickFrost(e, p) {
 // ---------- ส่งให้ client ----------
 function pub(p) { return auraOf(p) || floraAura(p); }
 // ยืนบนพุ่มดอกไม้ของศัตรู (เซลิน) = มีคราบพืชตลอดที่ยืนอยู่ (ผู้ใช้ 2026-12-08) — ใช้เมื่อไม่มีคราบจริง · ปฏิกิริยาไม่ลบพุ่ม (เผาไหม้ไหม้พุ่มเอง)
-function floraAura(p) { return p && p.statuses && require("./flora").hostileUnder(p) ? "plant" : null; }
+//  + พุ่มบนแผนที่ทุกแบบ = ทุกคนที่ยืน (ผู้ใช้ 2026-12-09 — Flora.plantUnder)
+function floraAura(p) { return p && p.statuses && require("./flora").plantUnder(p) ? "plant" : null; }
 function fx(event, payload) {
   try { engine().boardFx(event, payload); } catch (_) { /* เทสต์ไม่มีห้อง */ }
 }
@@ -867,12 +868,15 @@ function strikeSeed(p, s) {
 function seedsPub() { return (match.elemSeeds || []).map((s) => ({ id: s.id, x: s.x, y: s.y, turns: s.turns })); }
 // เผาไหม้บนพุ่มดอกไม้: ไฟลามพุ่มที่ต่อกัน 4 ทิศจากช่องที่เป้ายืน · ศัตรูบนพุ่มที่ไหม้ลุกไหม้ 1 · พุ่มหาย
 // พุ่มใต้ตัวเป้าติดไฟ (เผาไหม้ 🌿🔥) → ช่องที่ติด [{ x, y }]
+//  พุ่มบนแผนที่ (ไม่ใช่ของเซลิน) ติดไฟด้วย (ผู้ใช้ 2026-12-09 — Flora.igniteWild)
 function igniteFlowers(t, source) {
   const b = match.board;
-  if (!b || !b.flora) return [];
+  if (!b) return [];
+  const Flora = require("./flora");
   const out = [];
   for (const c of Board.footprint(t.pos.x, t.pos.y, action().sizeOf(t))) {
-    const f = b.flora[Board.key(c.x, c.y)];
+    if (Flora.igniteWild(c.x, c.y, source ? source.id : null)) { out.push({ x: c.x, y: c.y }); continue; }
+    const f = b.flora && b.flora[Board.key(c.x, c.y)];
     if (!f || f.fire) continue;
     f.fire = true; f.fireBy = source ? source.id : null;
     out.push({ x: c.x, y: c.y });
@@ -881,23 +885,29 @@ function igniteFlowers(t, source) {
 }
 // จบเทิร์น (Ice.onEndTurn หลัง Flora.tick): ไฟลามจากช่องที่ไหม้อยู่ไปพุ่มที่ติดกัน 4 ทิศ ทีละ 1 ช่องต่อเทิร์น
 //  คนบนช่องที่เพิ่งติดไฟ (ศัตรูของคนจุด) ลุกไหม้ FLOWER_BURN · ช่องที่ไหม้ลดเวลา 2/เทิร์น (Flora.tick)
+//  พุ่มบนแผนที่ลามต่อกันกับพุ่มของเซลินได้ทั้งสองทาง (ผู้ใช้ 2026-12-09)
 function tickFlowerFire() {
   const b = match.board;
-  if (!b || !b.flora) return;
+  if (!b || (!b.flora && !b.wildFire)) return;
+  const Flora = require("./flora");
   const lit = [];
-  for (const [k, f] of Object.entries(b.flora)) {
-    if (!f.fire) continue;
+  const burning = [
+    ...Object.entries(b.flora || {}).filter(([, f]) => f.fire).map(([k, f]) => [k, f.fireBy]),
+    ...Object.entries(b.wildFire || {}).map(([k, w]) => [k, w.fireBy]),
+  ];
+  for (const [k, by] of burning) {
     const [x, y] = k.split(",").map(Number);
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      const nk = Board.key(x + dx, y + dy), n = b.flora[nk];
-      if (!n || n.fire || lit.some((l) => l.k === nk)) continue;
-      lit.push({ k: nk, x: x + dx, y: y + dy, by: f.fireBy });
+      const nx = x + dx, ny = y + dy, nk = Board.key(nx, ny), n = b.flora && b.flora[nk];
+      if (lit.some((l) => l.k === nk)) continue;
+      if (n ? n.fire : (Flora.wildAt(nx, ny) || !Flora.mapBushAt(nx, ny))) continue;
+      lit.push({ k: nk, x: nx, y: ny, by, wild: !n });
     }
   }
   if (!lit.length) return;
   const Status = require("../characters/_universal_status");
   const hit = [];
-  for (const l of lit) Object.assign(b.flora[l.k], { fire: true, fireBy: l.by });
+  for (const l of lit) { if (l.wild) Flora.igniteWild(l.x, l.y, l.by); else Object.assign(b.flora[l.k], { fire: true, fireBy: l.by }); }
   for (const u of Object.values(match.players)) {
     if (!u.alive || !u.pos) continue;
     const on = lit.find((l) => Board.footprint(u.pos.x, u.pos.y, action().sizeOf(u)).some((c) => c.x === l.x && c.y === l.y));

@@ -1821,7 +1821,8 @@ function floraBush(g, f, gk, now, lowQ, front) {
     petal(g, p[0], p[1], p[2] * 0.06, q * 8, "214,150,150", Math.sin(Math.PI * q) * 0.9);
   }
 }
-const floraOf = (cel) => (cel && Array.isArray(cel.flora) ? cel.flora.filter((f) => f && Number.isFinite(f.x) && Number.isFinite(f.y)) : []);
+const floraAll = (cel) => (cel && Array.isArray(cel.flora) ? cel.flora.filter((f) => f && Number.isFinite(f.x) && Number.isFinite(f.y)) : []);
+const floraOf = (cel) => floraAll(cel).filter((f) => !f.wild); // พุ่มของเซลิน · wild = พุ่มแผนที่ที่ไหม้ (วาดแค่ไฟ — celineItems)
 // พุ่มผี: ช่องที่เพิ่งถูกถอด (fx celineFade) วาดต่ออีกครู่แล้วยุบลง — ช่องที่ยังมีพุ่มจริงอยู่ไม่ซ้อน
 function fadingFlora(cel, fx, now) {
   if (!Array.isArray(fx)) return [];
@@ -1863,6 +1864,7 @@ export function celineItems(items, g, cel, fx, now, lowQ) {
     items.push({ d: d + 0.012, f: () => floraBush(g, f, celineSprout(fx, f.x, f.y, now), now, lowQ, true) });
     if (f.fire) items.push({ d: d + 0.02, f: () => floraFire(g, f, now, lowQ) });
   }
+  for (const f of floraAll(cel)) if (f.wild) items.push({ d: depthOf(f.x + 0.5, f.y + 0.5) + 0.02, f: () => floraFire(g, f, now, lowQ) });
   for (const { f, gk } of fadingFlora(cel, fx, now)) {
     const d = depthOf(f.x + 0.5, f.y + 0.5);
     items.push({ d: d - 0.01, f: () => floraBush(g, f, gk, now, lowQ, false) });

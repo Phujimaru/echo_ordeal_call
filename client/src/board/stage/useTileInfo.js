@@ -54,6 +54,7 @@ export default function useTileInfo(ctx) {
     if (sp) return { icon: "❄️", name: `หนามน้ำแข็ง Lv.${sp.lv}`, desc: `เกราะ ${sp.armor ?? 0}/${sp.maxArmor ?? 0} · เหลือ ${sp.left ?? 0} เทิร์น` };
     // เซลิน: พุ่มดอกไม้
     const fl = celFlora.find((t) => samePos(t, hover));
+    if (fl && fl.wild) return { icon: "🔥", name: "พุ่มไหม้", desc: `ลุกไหม้ · ไหม้หมดใน ${fl.left ?? 0} เทิร์น` };
     if (fl) return { icon: "🌸", name: "พุ่มดอกไม้", desc: `เหลือ ${fl.left ?? 0} เทิร์น` };
     const ic = board && Array.isArray(board.ice) ? board.ice.find((t) => samePos(t, hover)) : null;
     if (ic) return { icon: "🧊", name: "ธารน้ำแข็ง", desc: `เหลือ ${ic.left ?? 0} เทิร์น` };
