@@ -247,6 +247,10 @@ function dash(engine, p, tile) {
   engine.setDash({ id: p.id, path, style: "kyoDash" });
   engine.boardFx("kyoFx", { kind: "dash", id: p.id, path, color: engine.colorOf(p) });
   engine.sfx(SFX.dash);
+  // Ice Spike (กฎผู้ใช้ 2026-12-09): พุ่งลงน้ำแข็ง = ไถลต่อตามทิศพุ่ง (ไถลแล้วนับระยะเดินใหม่จากช่องที่หยุด)
+  const before = { ...p.pos };
+  engine.ice.forcedSlides([{ id: p.id, from, to: { ...p.pos }, dir: { x: opt.dx, y: opt.dy }, path }], p);
+  if (p.pos && (p.pos.x !== before.x || p.pos.y !== before.y)) engine.freshMove(p);
 }
 
 // ---------- ไยแมงมุมเหล็ก ----------
@@ -336,6 +340,12 @@ function snapAfterTurn(engine, u) {
   if (!big && (plan.to.x !== from.x || plan.to.y !== from.y)) {
     engine.ice.revealPushed(u);
     u.pos = { ...plan.to };
+  }
+  // Ice Spike (กฎผู้ใช้ 2026-12-09): กระเด็นลงน้ำแข็ง = ไถลต่อตามทิศกระเด็น
+  if (!big && (vx || vy) && u.alive && u.pos && (u.pos.x !== from.x || u.pos.y !== from.y)) {
+    const L = Math.hypot(vx, vy), dir = Math.abs(vx) / L > 0.38 ? { x: Math.sign(vx), y: Math.abs(vy) / L > 0.38 ? Math.sign(vy) : 0 } : { x: 0, y: Math.sign(vy) };
+    if (dir.x && dir.y) { if (Math.abs(vx) >= Math.abs(vy)) dir.y = 0; else dir.x = 0; } // ไถลตามแกนหลัก
+    engine.ice.forcedSlides([{ id: u.id, via: { ...plan.to }, to: { ...plan.to }, dir }], owner);
   }
   const flingMs = T.snap + T.flingBase + T.flingTile * Math.max(0, plan.path.length - 1);
   setFlings(engine, owner, [{ id: u.id, from, to: { ...u.pos }, path: plan.path, delay: T.snap }]);

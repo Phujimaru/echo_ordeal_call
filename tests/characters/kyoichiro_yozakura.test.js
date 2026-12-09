@@ -37,6 +37,8 @@ function setup(list) {
   engine.setCycleShift(0);
   engine.setRoundNumber(1);
   match.turnOrder = []; match.actorIndex = -1; match.parryAsk = null;
+  engine.setShops([]); match.coinBags = []; // ร้าน/ถุงเหรียญสุ่มที่ไม่บังช่องที่เทสต์ใช้
+  if (match.board) { match.board.ice = {}; match.board.iceVer = (match.board.iceVer || 0) + 1; } // น้ำแข็งจากเทสต์ก่อนหน้า
   B0 = { x: 0, y: 0 }; // แผนที่ภูมิภาค 1 (14×14) — แถว 2/5/8/13 โล่งทั้งแถว · คอลัมน์ 6 โล่งทั้งคอลัมน์
   for (const [id, , dx, dy] of list) {
     const p = engine.players[id];
@@ -311,4 +313,22 @@ test('Ice Spike ไถลผ่านลวด = ฟันลวด 1 ครั�
   hook.onUnitSlid(engine, P.I, [{ x: 3, y: 5 }, { x: 3, y: 6 }]);
   assert.equal(w.hits, 1, 'Ice Spike ฟันลวด');
   assert.equal(w.el, 'ice', 'ลวดติดน้ำแข็ง');
+});
+
+test('Ice Spike: อุ้งเท้าปีศาจพุ่งลงน้ำแข็ง = ไถลต่อตามทิศ', () => {
+  const P = setup([['K', 'kyoichiro_yozakura', 2, 5], ['E', 'dummy', 11, 12]]);
+  for (const x of [4, 5, 6]) engine.ice.layIce(x, 5, 'E'); // ไถลต่อเมื่อช่องถัดไปเป็นน้ำแข็ง
+  engine.setActor('K');
+  engine.useSkill('K', 'basic', [], { tile: { x: 4, y: 5 } });
+  assert.ok(P.K.pos.x === 6 && P.K.pos.y === 5, `ไถลต่อไปทางขวาจนสุดน้ำแข็ง (อยู่ที่ ${P.K.pos.x},${P.K.pos.y})`);
+});
+
+test('Ice Spike: ลวดดีดกระเด็นลงน้ำแข็ง = ไถลต่อ', () => {
+  const P = setup([['K', 'kyoichiro_yozakura', 1, 7], ['E', 'dummy', 6, 4]]);
+  wireH('K', 3, 5);
+  for (const y of [3, 2, 1]) engine.ice.layIce(6, y, 'K');
+  engine.setActor('E');
+  engine.moveTo('E', 6, 7);
+  engine.finishActor(); engine.clearPhaseTimer();
+  assert.ok(P.E.pos.x === 6 && P.E.pos.y === 1, `กระเด็นลงน้ำแข็ง (6,3) แล้วไถลขึ้นต่อ (อยู่ที่ ${P.E.pos.x},${P.E.pos.y})`);
 });
