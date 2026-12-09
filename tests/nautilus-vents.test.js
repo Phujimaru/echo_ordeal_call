@@ -95,17 +95,17 @@ test('อุดปล่อง: เตือน 3×3 ทันที → ต้�
 
 test('กลิ้งหินลาวา: กลิ้งออกจากตัวทับทุกคนในแนว ดาเมจ 3 + ลุกไหม้ · หินหาย แล้วกลับที่เดิมหลัง 3 เทิร์น', () => {
   const [a, b, c] = setup();
-  // หิน (6,3): ยืน (6,2) ผลักลงใต้ → (6,4)…(6,9)
-  a.pos = { x: 6, y: 2 }; b.pos = { x: 6, y: 5 }; c.pos = { x: 6, y: 8 };
+  // หิน (11,5): ยืน (11,4) ผลักลงใต้ → (11,6)…(11,11) (ผู้ใช้ 2026-12-09 ลดหินลาวาเหลือ 2 จุด)
+  a.pos = { x: 11, y: 4 }; b.pos = { x: 11, y: 6 }; c.pos = { x: 11, y: 9 };
   act(a);
   const hud = Fodlan.hudActions(a).find((h) => h.key === 'fd:l9:roll');
   assert.ok(hud && !hud.disabled);
-  assert.equal(Fodlan.charAction(a.id, 'fd:l9:roll', { x: 6, y: 4 }), true);
+  assert.equal(Fodlan.charAction(a.id, 'fd:l9:roll', { x: 11, y: 6 }), true);
   assert.equal(b.hp, 17); assert.equal(c.hp, 17);
   assert.ok(burn(b) > 0);
-  assert.ok(!ctx().map().terrain['6,3'], 'หินกลิ้งออกไปแล้ว');
+  assert.ok(!ctx().map().terrain['11,5'], 'หินกลิ้งออกไปแล้ว');
   match.roundNumber += 3; V.onEndTurn(ctx(), st());
-  assert.equal(ctx().map().terrain['6,3'], 'fd_nt_lavarock', 'หินกลับมา');
+  assert.equal(ctx().map().terrain['11,5'], 'fd_nt_lavarock', 'หินกลับมา');
 });
 
 test('ปล่องแรงดัน: ดีดไปตกข้างศัตรู ทุกคนรอบจุดตก ดาเมจ 2 + ผลักออก · ผลักลงลาวาได้', () => {

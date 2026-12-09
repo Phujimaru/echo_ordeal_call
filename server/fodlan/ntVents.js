@@ -24,7 +24,7 @@ const FISSURE_BURN = 1;
 const LAVA_DMG = 3, LAVA_BURN = 2, SCALD_DMG = 2, SCALD_BURN = 1, PIT_DMG = 3, PIT_O2 = 2;
 const LIGHT_R = 1; // แสงลาวาส่องเลยออกไปรอบตัว (ช่อง · นับแบบหมากรุก)
 const HOTROCK_BASE = 3, HOTROCK_DMG = 2, HOTROCK_BURN = 1;
-const QUAKE_ROCKS = 3, QUAKE_DMG = 2, QUAKE_CRACKS = 2, CRACK_MAX = 8;
+const QUAKE_ROCKS = 3, QUAKE_DMG = 2, QUAKE_CRACKS = 2, CRACK_MAX = 5; // เดิม 8 (ผู้ใช้ 2026-12-09 หินบังทาง)
 const SECS = { jet: 1.6, plug: 1.2, roll: 1.9, launch: 1.7, pulse: 1.6, blast: 1.8, wx: 2.2 };
 
 const S = (st) => st && st.nt9;
@@ -34,7 +34,7 @@ const baseTiles = (kind) => { const m = map0().map; const list = m.terrain[kind]
 const VENTS = baseTiles("fd_nt_vent");
 const PVENTS = baseTiles("fd_nt_pvent");
 // จุดวางหินลาวา (ขอบที่ราบ/ขอบแอ่ง) — ช่องเดินได้ในผังเดิม หินบนกระดาน = สิ่งกีดขวางผ่าน layer
-const ROCK_SPOTS = [{ x: 6, y: 3 }, { x: 11, y: 5 }, { x: 13, y: 8 }, { x: 5, y: 9 }];
+const ROCK_SPOTS = [{ x: 11, y: 5 }, { x: 5, y: 9 }]; // ผู้ใช้ 2026-12-09 "หินบังทางมากเกินไป" — เดิม 4 จุด (6,3) (13,8)
 const sameT = (a, b) => a.x === b.x && b.y === a.y;
 const round = (ctx) => ctx.match.roundNumber;
 const wxOn = (st, kind) => !!(st && st.weather && st.weather.kind === kind && st.weather.left > 0);
