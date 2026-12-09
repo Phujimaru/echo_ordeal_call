@@ -46,7 +46,7 @@ const CUT = { start: "kyoUltStart", hit: "kyoUltHit", fistStart: "kyoFistStart",
 const SFX = { dash: "kyo_dash", place: "kyo_place", snap: "kyo_snap", cut: "kyo_cut", gather: "kyo_ult_gather", ultHit: "kyo_ult_hit", slash: "kyo_slash", infuse: "kyo_infuse" };
 const DASH = { charges: 3, cd: 2, len: 2, name: "อุ้งเท้าปีศาจ" };
 const WIRE = { max: 6, turns: 5, hp: 2, range: 4, perTurn: 3, name: "ไยแมงมุมเหล็ก" };
-const FLING = { dmg: 1, crash: 2, bump: 1, name: "ลวดดีด" }; // crash = ชนสิ่งกีดขวาง · bump = ชนคน (คนละ 1 — ผู้ใช้ 2026-12-09)
+const FLING = { dmg: 1, crash: 2, bump: 1, bounce: 1, name: "ลวดดีด" }; // crash = ชนสิ่งกีดขวาง · bump = ชนคน (คนละ 1 — ผู้ใช้ 2026-12-09)
 const ULT = { name: "ได้เวลาเลิกงานสักที", perWire: 1 };
 // ท่าไม้ตาย 2 แบบ (ผู้ใช้ 2026-12-09): รวบ (เลือกจุดรวบ) · หมัดลวด (รวบลวดทุกเส้นเข้ามือแล้วต่อยทิศทาง 5×3 ทันที · ศัตรูเท่านั้น · ลวดละ 1 ตามลำดับเส้นพร้อมธาตุของเส้น)
 const ULT_AREA = {
@@ -288,19 +288,50 @@ function placeWire(engine, p, center, aim) {
 const wireUsesLeft = (engine, p) => { const s = st(p); return s.wireRound === engine.roundNumber ? Math.max(0, WIRE.perTurn - s.wireUses) : WIRE.perTurn; };
 
 // ---------- ลวดดีด (จบตาเดินของใครก็ได้) ----------
-// แผนกระเด็น: จากช่องที่ยืน ไปตามเวกเตอร์ (dx, dy) ทีละ STEP → ช่องที่ผ่าน · ชนสิ่งกีดขวาง/คน = หยุดหน้า (crash)
-function planFling(engine, u, vx, vy) {
+// เส้น P→Q ข้ามลวด w ในก้าวเล็ก (ใช้ตอนกระเด็น — crosses() เผื่อระยะบนเส้นไว้สำหรับการเดินทั้งตา)
+function stepCross(w, P, Q) {
+  const sp = sideOf(w, P), sq = sideOf(w, Q);
+  if (!sp || Math.sign(sp) === Math.sign(sq)) return false;
+  const tp = alongOf(w, P), tq = alongOf(w, Q), t = tp + (tq - tp) * (sp / (sp - sq));
+  return t >= w.ta - 0.3 && t <= w.tb + 0.3;
+}
+// แผนกระเด็น: จากกลางช่องที่ยืน ไปตามเวกเตอร์ (vx, vy) ทีละ STEP → ช่องที่ผ่าน · ชนสิ่งกีดขวาง/คน = หยุดหน้า (crash)
+//  ลวดล้อม (ผู้ใช้ 2026-12-09): ชนลวดเส้นอื่นที่มีผลกับคนนี้ (walls) = สะท้อนทิศ เด้งไปเด้งมาจนระยะรวมหมด (แรงไม่ลด · ลวดไม่สึก)
+//   skip = ลวดที่ดีดคนนี้ (ผ่านได้ครั้งแรกตอนดีดกลับข้ามเส้น · หลังจากนั้นเป็นกำแพงด้วย)
+//  → { path (ช่องที่ผ่านตามลำดับ), to, crash, bounces [{ owner, id, el, at }], legs (ช่องจุดหักเลี้ยว: เริ่ม → เด้ง… → จบ), dir (ทิศสุดท้าย) }
+const MAX_BOUNCE = 16;
+function planFling(engine, u, vx, vy, opts = {}) {
   const map = engine.boardMap(), blocked = engine.boardBlocked(u.id);
   const units = engine.boardUnits(u.id).filter((x) => x.id !== u.id);
-  const start = { x: u.pos.x + 0.5, y: u.pos.y + 0.5 };
+  const walls = opts.walls || [], skip = new Set(opts.skip || []);
+  let px = u.pos.x + 0.5, py = u.pos.y + 0.5;
   const L = Math.hypot(vx, vy);
-  const path = [{ ...u.pos }];
+  let dx = L ? vx / L : 0, dy = L ? vy / L : 0;
+  const path = [{ ...u.pos }], legs = [{ ...u.pos }], bounces = [];
   let crash = null;
   if (L >= 0.5) {
-    const n = Math.ceil(L / STEP);
-    for (let i = 1; i <= n; i++) {
-      const f = i / n;
-      const x = Math.floor(start.x + vx * f), y = Math.floor(start.y + vy * f);
+    let rem = L, guard = 0;
+    while (rem > 1e-6 && guard++ < 5000) {
+      const step = Math.min(STEP, rem);
+      const P = { x: px, y: py }, Q = { x: px + dx * step, y: py + dy * step };
+      let wall = null;
+      for (const ww of walls) {
+        if (!stepCross(ww.w, P, Q)) continue;
+        if (skip.has(ww.w)) { skip.delete(ww.w); continue; }
+        wall = ww; break;
+      }
+      if (wall && bounces.length < MAX_BOUNCE) {
+        const nx = -wall.w.uy, ny = wall.w.ux, dot = dx * nx + dy * ny;
+        dx -= 2 * dot * nx; dy -= 2 * dot * ny;
+        rem -= step;
+        bounces.push({ owner: wall.o.id, id: wall.w.id, el: wall.w.el || null, at: { x: px, y: py } });
+        const last = path[path.length - 1], lg = legs[legs.length - 1];
+        if (lg.x !== last.x || lg.y !== last.y) legs.push({ ...last });
+        continue;
+      }
+      if (wall) break; // เด้งครบเพดาน = หยุดที่ลวด
+      px = Q.x; py = Q.y; rem -= step;
+      const x = Math.floor(px), y = Math.floor(py);
       const last = path[path.length - 1];
       if (x === last.x && y === last.y) continue;
       if (!Board.inBounds(map, x, y) || Board.isObstacle(map, x, y, blocked)) { crash = Board.inBounds(map, x, y) ? { x, y, wall: true } : null; break; }
@@ -309,8 +340,12 @@ function planFling(engine, u, vx, vy) {
       path.push({ x, y });
     }
   }
-  return { path, to: path[path.length - 1], crash };
+  const to = path[path.length - 1], lg = legs[legs.length - 1];
+  if (lg.x !== to.x || lg.y !== to.y) legs.push({ ...to });
+  return { path, to, crash, bounces, legs, dir: { x: dx, y: dy } };
 }
+// ลวดที่เป็นกำแพงให้คนที่กระเด็น (ทุกเส้นที่มีผลกับคนนี้ตามโหมดของเจ้าของ)
+const flingWalls = (engine, u) => allWires(engine).filter(({ o }) => affects(engine, o, u));
 // ลวดที่ u ฝ่าอยู่ตอนนี้ (จากช่องเริ่มตาถึงช่องที่ยืน) — ใช้ทั้งตอนดีดจริงและพรีวิวลวดยืด (boardPublic stretch)
 //  ช่องเริ่มตาเดิน: จดไว้ตอนถึงตา (onUnitActorStart) · ไม่มี (เข้าตาทางอื่น) = ช่องเริ่มของตาเดินนี้ (action.eye — ก่อนพุ่ง/เดินต่อ · ไม่มี = from)
 function crossedNow(engine, u) {
@@ -339,13 +374,14 @@ function stretchPreview(engine) {
   const c = crossedNow(engine, u);
   if (!c) return null;
   const { vx, vy } = flingVec(c.hit, c.Q);
-  const plan = engine.sizeOf(u) > 1 ? { to: { ...u.pos }, crash: null } : planFling(engine, u, vx, vy);
+  const plan = engine.sizeOf(u) > 1 ? { to: { ...u.pos }, crash: null, legs: [], bounces: [], dir: { x: vx, y: vy } }
+    : planFling(engine, u, vx, vy, { walls: flingWalls(engine, u), skip: c.hit.map((h) => h.w) });
   // Ice Spike (กฎผู้ใช้ 2026-12-09): กระเด็นลงน้ำแข็ง = ไถลต่อ → ช่องที่หยุดจริง (สูตรเดียวกับ ice.forcedSlides → resolveEntry)
   let land = { ...plan.to }, slid = false;
   const map = engine.boardMap();
   if ((plan.to.x !== u.pos.x || plan.to.y !== u.pos.y) && Board.isIce(map, plan.to.x, plan.to.y)
     && Board.slickFor(map, plan.to.x, plan.to.y, { swim: engine.swims ? engine.swims(u) : false })) {
-    const dir = slideDir(vx, vy);
+    const dir = slideDir(plan.dir.x, plan.dir.y); // ทิศหลังเด้งครั้งสุดท้าย
     if (dir) {
       const s = Board.slideLine(map, plan.to.x, plan.to.y, dir.x, dir.y, engine.boardUnits(u.id).filter((x) => x.id !== u.id), u.id, engine.boardBlocked(u.id));
       if (s.x !== land.x || s.y !== land.y) { land = { x: s.x, y: s.y }; slid = true; }
@@ -355,6 +391,7 @@ function stretchPreview(engine) {
     id: u.id,
     wires: c.hit.map(({ o, w }) => ({ owner: o.id, id: w.id, side: Math.sign(sideOf(w, c.P)) })),
     land, slid, crash: plan.crash ? { x: plan.crash.x, y: plan.crash.y } : null,
+    legs: plan.legs, bounces: plan.bounces.length, // จุดหักเลี้ยวตอนเด้งในลวด (client วาดเส้นประตามจุดเหล่านี้)
   };
 }
 // ทิศไถลต่อหลังกระเด็นลงน้ำแข็ง (แกนหลักของแรงดีด)
@@ -393,7 +430,8 @@ function snapAfterTurn(engine, u) {
   }
   const { vx, vy } = flingVec(hit, Q);
   const big = engine.sizeOf(u) > 1;
-  const plan = big ? { path: [{ ...u.pos }], to: { ...u.pos }, crash: null } : planFling(engine, u, vx, vy);
+  const plan = big ? { path: [{ ...u.pos }], to: { ...u.pos }, crash: null, bounces: [], legs: [{ ...u.pos }], dir: { x: vx, y: vy } }
+    : planFling(engine, u, vx, vy, { walls: flingWalls(engine, u), skip: hit.map((h) => h.w) });
   const from = { ...u.pos };
   if (!big && (plan.to.x !== from.x || plan.to.y !== from.y)) {
     engine.ice.revealPushed(u);
@@ -401,14 +439,15 @@ function snapAfterTurn(engine, u) {
   }
   // Ice Spike (กฎผู้ใช้ 2026-12-09): กระเด็นลงน้ำแข็ง = ไถลต่อตามทิศกระเด็น
   if (!big && (vx || vy) && u.alive && u.pos && (u.pos.x !== from.x || u.pos.y !== from.y)) {
-    const dir = slideDir(vx, vy);
+    const dir = slideDir(plan.dir.x, plan.dir.y); // ทิศหลังเด้งครั้งสุดท้าย
     engine.ice.forcedSlides([{ id: u.id, via: { ...plan.to }, to: { ...plan.to }, dir }], owner);
   }
-  const flingMs = T.snap + T.flingBase + T.flingTile * Math.max(0, plan.path.length - 1);
-  setFlings(engine, owner, [{ id: u.id, from, to: { ...u.pos }, path: plan.path, delay: T.snap }]);
+  const flingMs = T.snap + T.flingBase * Math.max(1, plan.legs.length - 1) + T.flingTile * Math.max(0, plan.path.length - 1);
+  setFlings(engine, owner, [{ id: u.id, from, to: { ...u.pos }, path: plan.path, legs: plan.legs, delay: T.snap }]);
   engine.boardFx("kyoFx", {
     kind: "snap", owners: [...new Set(hit.map((h) => h.o.id))], wires: hit.map(({ o, w }) => pubWire(o, w)), id: u.id, at: from, to: { ...u.pos },
     path: plan.path, crash: plan.crash, vec: { x: vx, y: vy },
+    bounces: plan.bounces.map((b) => ({ at: b.at, el: b.el, wire: (() => { const o = engine.players[b.owner]; const w = o && o.kyo && o.kyo.wires.find((x) => x.id === b.id); return w ? pubWire(o, w) : null; })() })),
   });
   engine.sfx(SFX.snap);
   if (enemy) {
@@ -418,13 +457,15 @@ function snapAfterTurn(engine, u) {
       busyRun(() => {
         engine.withElement(els[0] || null, () => engine.dealMixed(u, FLING.dmg));
         for (const e of els.slice(1)) if (u.alive && u.pos) engine.elementApply(u, e, owner);
+        // เด้งในลวดล้อม: เด้งละ 1 พร้อมธาตุของเส้นที่ชน (ผู้ใช้ 2026-12-09)
+        for (const b of plan.bounces) { if (!u.alive || !u.pos) break; engine.withElement(b.el && ELS.includes(b.el) ? b.el : null, () => engine.dealMixed(u, FLING.bounce)); }
         if (plan.crash && !plan.crash.id && u.alive) engine.dealMixed(u, FLING.crash); // ชนสิ่งกีดขวาง
       });
       bump(engine, owner, u, plan.crash);
       if (u.alive && u.hp <= 0) engine.instantDeath(u);
       if (!u.alive) u.pos = null;
     });
-    engine.log(`🕸️ ลวดดีด ${u.name} กระเด็น ${Math.max(0, plan.path.length - 1)} ช่อง${plan.crash ? " ชน!" : ""}`);
+    engine.log(`🕸️ ลวดดีด ${u.name} กระเด็น ${Math.max(0, plan.path.length - 1)} ช่อง${plan.bounces.length ? ` เด้งในลวด ${plan.bounces.length} ครั้ง` : ""}${plan.crash ? " ชน!" : ""}`);
     // สายลับแรงค์ S+: ดีดศัตรู = ฟื้นพลังชีวิต 1 · อุ้งเท้าปีศาจคืน 1 ครั้ง · แต้มสกิล +1 (ต่อเจ้าของลวดแต่ละคน)
     for (const o of new Set(hit.map((h) => h.o))) spyRank(engine, o);
   } else {

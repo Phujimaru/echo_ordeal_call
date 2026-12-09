@@ -141,7 +141,7 @@ function stretchOf(kyo, units) {
     const side = ux * (C.y - w.a.y) - uy * (C.x - w.a.x), t = ux * (C.x - w.a.x) + uy * (C.y - w.a.y);
     if (Math.sign(side) === -r.side && Math.abs(side) > 0.04 && t > 0.05 && t < L - 0.05) bends.set(`${r.owner}:${r.id}`, C);
   }
-  return bends.size ? { bends, C, land: okPt(sx.land) ? sx.land : null, crash: okPt(sx.crash) ? sx.crash : null } : null;
+  return bends.size ? { bends, C, land: okPt(sx.land) ? sx.land : null, crash: okPt(sx.crash) ? sx.crash : null, legs: Array.isArray(sx.legs) ? sx.legs.filter(okPt) : [] } : null;
 }
 // ช่องที่จะกระเด็นไป: เส้นประโค้งจากหมาก → วงที่ช่องลง (ชน = ประกายแดงที่ช่องชน)
 function drawLanding(g, sx, now, lowQ) {
@@ -151,7 +151,18 @@ function drawLanding(g, sx, now, lowQ) {
   const moved = Math.hypot(L.x - sx.C.x, L.y - sx.C.y) > 0.3;
   const pulse = REDUCED ? 0.5 : 0.5 + 0.5 * Math.sin(now / 200);
   g.save(); g.lineCap = "round";
-  if (moved) {
+  if (moved && sx.legs.length > 2) {
+    // ลวดล้อม: เส้นประหักเลี้ยวตามจุดเด้ง (หมาก → เด้ง… → ช่องลง) + วงเล็กที่จุดเด้ง
+    const pts = [[cx, cy], ...sx.legs.slice(1).map((p) => P(p.x + 0.5, p.y + 0.5, 0.05))];
+    if (Math.hypot(pts[pts.length - 1][0] - lx, pts[pts.length - 1][1] - ly) > 1) pts.push([lx, ly]); // ไถลน้ำแข็งต่อ
+    g.setLineDash([s * 0.14, s * 0.1]); g.lineDashOffset = REDUCED ? 0 : -now / 30;
+    for (const [col, lw] of [["rgba(18,26,44,.55)", Math.max(2.5, s * 0.055)], ["rgba(240,248,255,.95)", Math.max(1.4, s * 0.03)]]) {
+      g.strokeStyle = col; g.lineWidth = lw; g.beginPath();
+      pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke();
+    }
+    g.setLineDash([]);
+    for (const [x, y] of pts.slice(1, -1)) { g.strokeStyle = "rgba(255,190,120,.95)"; g.lineWidth = Math.max(1.2, s * 0.025); g.beginPath(); g.arc(x, y, s * 0.12, 0, TAU); g.stroke(); }
+  } else if (moved) {
     const mx = (cx + lx) / 2, my = (cy + ly) / 2 - s * 0.45;
     g.setLineDash([s * 0.14, s * 0.1]); g.lineDashOffset = REDUCED ? 0 : -now / 30;
     g.strokeStyle = "rgba(18,26,44,.55)"; g.lineWidth = Math.max(2.5, s * 0.055);
@@ -275,6 +286,16 @@ function snapFx(g, e, t, lowQ) {
     e.path.forEach((p, i) => { const [x, y] = P(p.x + 0.5, p.y + 0.5, 0.05); if (i) g.lineTo(x, y); else g.moveTo(x, y); });
     g.stroke(); g.setLineDash([]);
   }
+  // ลวดล้อม: จุดเด้ง — ประกาย + ลวดเส้นที่ชนสั่น ตามลำดับเวลาที่กระเด็นผ่าน
+  const bn = Array.isArray(e.bounces) ? e.bounces : [];
+  bn.forEach((b, i) => {
+    if (!okPt(b.at)) return;
+    const t0 = SN * 0.55 + ((i + 1) / (bn.length + 1)) * (1 - SN * 0.55) * 0.85, u = clamp01((t - t0) / 0.18);
+    if (u <= 0 || u >= 1) return;
+    const rgb = b.el && EL_RGB[b.el] ? EL_RGB[b.el] : "235,245,255", [bx, by, bs] = P(b.at.x, b.at.y, H);
+    if (b.wire && okPt(b.wire.a) && okPt(b.wire.b)) wobbleWire(g, b.wire.a, b.wire.b, REDUCED ? 0 : Math.sin(u * Math.PI * 5) * 0.4 * (1 - u), rgb, 0.95, bs);
+    if (!lowQ) additive(g, () => { glowDot(g, bx, by, bs * 0.45, rgb, 0.85 * (1 - u)); sparks(g, bx, by, bs, rgb, u, 9, i * 7 + 3); });
+  });
   if (e.crash && okPt(e.crash) && t > 0.75) {
     const u = clamp01((t - 0.75) / 0.25), [cx, cy, s] = P(e.crash.x + 0.5, e.crash.y + 0.5, 0.4);
     additive(g, () => { glowDot(g, cx, cy, s * 0.6, "255,220,160", 0.8 * (1 - u)); sparks(g, cx, cy, s, "255,230,180", u, 9, 3); });
@@ -808,6 +829,8 @@ export function kyoEventFx(ev) {
   if (!kind) return out;
   out.fx.push({ ...ev, kind });
   if (ev.kind === "snap" && ev.crash) out.shake.push(KYO_T.snap + 200);
+  // ลวดล้อม: ฉากดีดยาวขึ้นตามจำนวนเด้ง
+  if (ev.kind === "snap" && Array.isArray(ev.bounces) && ev.bounces.length) out.fx[0].dur = KYO_FX_DUR.kyoSnap + 320 * ev.bounces.length;
   // ลวดติดธาตุ: ป้ายธาตุวาดใน chargeFx เอง (เลิกใช้อีโมจิลอย — แสดงอีโมจิบน canvas ครั้งแรกทำเฟรมค้างบน Windows)
   if (ev.kind === "react") out.shake.push(200 + (ev.step | 0) * 240);
   if (ev.kind === "gatherHit") out.shake.push(60, 260, 520);

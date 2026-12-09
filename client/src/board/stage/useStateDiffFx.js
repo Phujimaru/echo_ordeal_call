@@ -155,10 +155,16 @@ export default function useStateDiffFx(ctx) {
         if (!m || !m.from || !m.to || !nextPos[m.id]) continue;
         dashMoved.add(m.id);
         if (samePos(m.from, m.to)) continue;
-        const D = Math.hypot(m.to.x - m.from.x, m.to.y - m.from.y);
-        const ms = m.drag ? KYO_T.drag : 260 + D * 75;
         setHold((h) => ({ ...h, [m.id]: { x: m.from.x, y: m.from.y } }));
-        later(Math.max(0, m.delay | 0), () => setAnimQ((q) => [...q, { kind: "fling", id: m.id, from: { x: m.from.x, y: m.from.y }, to: { x: m.to.x, y: m.to.y }, ms, releaseHold: true, seq: ++fxSeq.current }]));
+        // ลวดล้อม: เด้งไปมาในลวด = กระเด็นต่อกันหลายช่วงตามจุดเด้ง (m.legs) · ช่วงกลางค้างตัวไว้ปลายช่วงจนช่วงถัดไปเล่น
+        const pts = Array.isArray(m.legs) && m.legs.length > 1 ? m.legs.map((p) => ({ x: p.x, y: p.y })) : [{ x: m.from.x, y: m.from.y }];
+        if (!samePos(pts[pts.length - 1], m.to)) pts.push({ x: m.to.x, y: m.to.y });
+        const id = m.id;
+        later(Math.max(0, m.delay | 0), () => setAnimQ((q) => [...q, ...pts.slice(1).map((to, i) => {
+          const from = pts[i], D = Math.hypot(to.x - from.x, to.y - from.y), last = i === pts.length - 2;
+          const ms = m.drag ? KYO_T.drag : (pts.length > 2 ? 200 : 260) + D * 75;
+          return { kind: "fling", id, from, to, ms, releaseHold: last, ...(last ? {} : { then: () => setHold((h) => ({ ...h, [id]: { x: to.x, y: to.y } })) }), seq: ++fxSeq.current };
+        })]));
       }
     }
     for (const [id, to] of Object.entries(dashSkip.current)) {

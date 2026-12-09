@@ -178,6 +178,37 @@ test('ลวดยืดตามหมาก: คนที่กำลังเ
   assert.deepEqual(P.E.pos, sx.land, 'ช่องในพรีวิว = ช่องที่ถูกดีดไปจริง');
 });
 
+test('ลวดล้อม: กระเด็นชนลวดเส้นอื่น = เด้งกลับ (แรงไม่ลด) จนระยะหมด · เด้งละ 1 · ลวดไม่สึก · พรีวิวตรงกับจริง (ผู้ใช้ 2026-12-09)', () => {
+  const P = setup([['K', 'kyoichiro_yozakura', 4, 7], ['E', 'dummy', 6, 6]]);
+  const top = (wireH('K', 6, 5), P.K.kyo.wires[0]);
+  const bot = (wireH('K', 6, 8), P.K.kyo.wires[1]);
+  engine.setActor('E');
+  P.E.kyoFrom = { x: 6, y: 6, round: engine.roundNumber }; // เริ่มตาในกรง
+  P.E.pos = { x: 6, y: 12 }; // ฝ่าเส้นล่างลึก 4 → ระยะดีด 8
+  const sx = require('../../server/view').buildStateFor('K').board.kyo.stretch;
+  assert.equal(sx.bounces, 1, 'พรีวิวบอกจำนวนเด้ง');
+  assert.deepEqual(sx.land, { x: 6, y: 6 });
+  assert.ok(sx.legs.length >= 3, 'จุดหักเลี้ยว: เริ่ม → เด้ง → จบ');
+  engine.finishActor(); engine.clearPhaseTimer();
+  assert.deepEqual(P.E.pos, { x: 6, y: 6 }, 'ข้ามเส้นล่าง (ลวดที่ดีด) → ชนเส้นบนเด้งลง → หยุดในกรง');
+  assert.equal(vit(P.E), 8, 'ดีด 1 + เด้ง 1');
+  assert.equal(top.hits | 0, 0, 'ลวดไม่สึก');
+  assert.equal(bot.hits | 0, 0);
+  assert.equal(P.K.kyo.wires.length, 2);
+});
+
+test('ลวดล้อม: เด้งชนลวดธาตุ = ดาเมจเด้งเป็นธาตุของเส้นนั้น', () => {
+  const P = setup([['K', 'kyoichiro_yozakura', 4, 7], ['E', 'dummy', 6, 6]]);
+  wireH('K', 6, 5);
+  wireH('K', 6, 8);
+  P.K.kyo.wires[0].el = 'fire';
+  engine.setActor('E');
+  P.E.kyoFrom = { x: 6, y: 6, round: engine.roundNumber };
+  P.E.pos = { x: 6, y: 12 };
+  engine.finishActor(); engine.clearPhaseTimer();
+  assert.ok(P.E.statuses.elFire > 0, 'เด้งชนลวดไฟ = ติดคราบไฟ');
+});
+
 test('ลวดดีด: หลบ = ลวดดีดกลับเฉยๆ ไม่พาใคร · ไม่ได้สายลับ', () => {
   const P = setup([['K', 'kyoichiro_yozakura', 1, 7], ['E', 'dummy', 6, 4]]);
   wireH('K', 3, 5);
