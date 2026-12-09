@@ -104,7 +104,7 @@ test('อุ้งเท้าปีศาจ: 8 ทิศ 2 ช่อง · น
   assert.deepEqual(P.K.pos, { x: 8, y: 7 }, 'ครบ 2 เทิร์นพุ่งได้อีก');
 });
 
-test('ไยแมงมุมเหล็ก: ลวดยาวถึงขอบ/สิ่งกีดขวาง · ผ่านคน · 2 ครั้งต่อเทิร์น · สูงสุด 6 เส้น', () => {
+test('ไยแมงมุมเหล็ก: ลวดยาวถึงขอบ/สิ่งกีดขวาง · ผ่านคน · 3 ครั้งต่อเทิร์น · สูงสุด 6 เส้น', () => {
   const P = setup([['K', 'kyoichiro_yozakura', 6, 8], ['E', 'dummy', 3, 5]]);
   wireH('K', 6, 5);
   const w = P.K.kyo.wires[0];
@@ -115,7 +115,9 @@ test('ไยแมงมุมเหล็ก: ลวดยาวถึงขอ
   const d = P.K.kyo.wires[1];
   assert.ok(d && d.tiles.length < 14, 'ทแยงหยุดที่หิน');
   wireH('K', 6, 8);
-  assert.equal(P.K.kyo.wires.length, 2, '2 ครั้งต่อเทิร์น');
+  assert.equal(P.K.kyo.wires.length, 3, 'เส้นที่ 3 ในเทิร์นเดียววางได้');
+  wireH('K', 6, 2);
+  assert.equal(P.K.kyo.wires.length, 3, '3 ครั้งต่อเทิร์น (ผู้ใช้ 2026-12-09 — เดิม 2) · ครั้งที่ 4 วางไม่ได้');
   assert.ok(!P.K.skillUsedRound, 'ไม่กินโควตา');
   const aims = [[7, 6], [8, 6], [8, 4], [5, 7], [4, 6]];
   aims.forEach(([ax, ay], i) => { engine.setRoundNumber(2 + i); engine.setActor('K'); engine.useSkill('K', 'secondary', [], { tiles: [{ x: 6, y: 5 }, { x: ax, y: ay }], tile: { x: 6, y: 5 } }); });

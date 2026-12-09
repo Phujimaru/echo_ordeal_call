@@ -45,7 +45,7 @@ const VIDEO = {
 const CUT = { start: "kyoUltStart", hit: "kyoUltHit", fistStart: "kyoFistStart", fistHit: "kyoFistHit" };
 const SFX = { dash: "kyo_dash", place: "kyo_place", snap: "kyo_snap", cut: "kyo_cut", gather: "kyo_ult_gather", ultHit: "kyo_ult_hit", slash: "kyo_slash", infuse: "kyo_infuse" };
 const DASH = { charges: 3, cd: 2, len: 2, name: "อุ้งเท้าปีศาจ" };
-const WIRE = { max: 6, turns: 5, hp: 2, range: 4, perTurn: 2, name: "ไยแมงมุมเหล็ก" };
+const WIRE = { max: 6, turns: 5, hp: 2, range: 4, perTurn: 3, name: "ไยแมงมุมเหล็ก" };
 const FLING = { dmg: 1, crash: 2, bump: 1, name: "ลวดดีด" }; // crash = ชนสิ่งกีดขวาง · bump = ชนคน (คนละ 1 — ผู้ใช้ 2026-12-09)
 const ULT = { name: "ได้เวลาเลิกงานสักที", perWire: 1 };
 // ท่าไม้ตาย 2 แบบ (ผู้ใช้ 2026-12-09): รวบ (เลือกจุดรวบ) · หมัดลวด (รวบลวดทุกเส้นเข้ามือแล้วต่อยทิศทาง 5×3 ทันที · ศัตรูเท่านั้น · ลวดละ 1 ตามลำดับเส้นพร้อมธาตุของเส้น)
