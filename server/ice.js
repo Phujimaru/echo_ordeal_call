@@ -339,6 +339,8 @@ function resolveEntry(p, dir, ctx) {
   const n = s.tiles.length;
   ctx.events.push({ kind: "slide", id: p.id, path: s.tiles.map((t) => ({ x: t.x, y: t.y })), n, ...(pierce ? { pierce: true } : {}) });
   if (hook && hook.onSlide) combat.withEffectSource(p, () => hook.onSlide(engine, p, n, ctx));
+  // ฮุค broadcast onUnitSlid(engine, ผู้ไถล, ช่องที่ไถลผ่าน, ctx) — ของบนพื้นของตัวละครรับการไถลผ่าน (ลวดของเคียวอิจิโร่: ไถลชนของ Ice Spike = ฟันลวด)
+  if (n > 0) combat.broadcastHook("onUnitSlid", engine, p, s.tiles.map((t) => ({ x: t.x, y: t.y })), ctx);
   for (const q of s.passed || []) {
     if (!p.alive || ctx.haltBy === p.id) return; // ถูกปัดป้องแล้วไถลสะท้อนกลับ (Ice Spike) = ขาไปหยุด
     const u = match.players[q.id];

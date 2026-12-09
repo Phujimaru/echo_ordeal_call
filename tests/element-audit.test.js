@@ -107,6 +107,7 @@ test('ทุกตัวละครที่เล่นได้อยู่�
     'midoriya_izuku',
     'chaika', // ไจกะ ทราบัน: ยิงธรรมดาปกติ · กระสุน Ripper มืด / Blinder แสง / Boiler ไฟ→น้ำ / Slugger หิน / Commander ลม / Intruder พิษ / Locator ปกติ — tests/characters/chaika.test.js
     'bamboo_kim', // Bamboo-hatted Kim: ปกติทั้งตัว (ผู้ใช้เลือก 2026-12-03 · GRID_PLAN §7.47)
+    'kyoichiro_yozakura', // เคียวอิจิโร่: ตี/สกิลไม่มีธาตุ · ธาตุมากับลวด (ติดจากสกิล/ดูดคราบ/คลัง) — tests/characters/kyoichiro_yozakura.test.js
     'naruhodo_ryuichi']); // นารุโฮโดะ: ปกติทุกการกระทำ (สัญญา naruhodo-contract.md) // มิโดริยะ: ลม→คราบไฟฟ้า ระหว่าง Full Cowl — tests/characters/midoriya_izuku.test.js
   const playable = Object.values(CHAR_BY_ID).filter((c) => !c.hidden && !c.summonOnly && !c.npc).map((c) => c.id);
   const missing = playable.filter((id) => !covered.has(id));

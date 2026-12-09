@@ -634,6 +634,20 @@ module.exports = {
     const set = new Set(tiles.map((t) => K(t.x, t.y)));
     for (const { w, o } of allWires(engine)) if (foeOf(engine, o, p) && w.tiles.some((t) => set.has(K(t.x, t.y)))) hitWire(engine, o, w, p);
   },
+  // ไถลผ่านลวด (server/ice.js broadcast onUnitSlid): ศัตรูที่ไถลเป็นการโจมตี (ไถลชน — Ice Spike/ไม้ถูพื้น) = ฟันลวดเส้นละ 1 ครั้ง · ธาตุของผู้ไถลติดลวด
+  onUnitSlid(engine, p, tiles) {
+    if (!p || !tiles || !tiles.length || !owners(engine).length) return;
+    const hook = require("./index")[p.characterId];
+    if (!hook || !hook.slideStrike) return;
+    const set = new Set(tiles.map((t) => K(t.x, t.y)));
+    const el = El().attackElementOf(p) || El().skillElementOf(p, "basic") || null;
+    for (const { w, o } of allWires(engine)) {
+      if (!foeOf(engine, o, p) || !w.tiles.some((t) => set.has(K(t.x, t.y)))) continue;
+      engine.boardFx("kyoFx", { kind: "strikeWire", owner: o.id, by: p.id, at: { x: w.tiles.find((t) => set.has(K(t.x, t.y))).x + 0.5, y: w.tiles.find((t) => set.has(K(t.x, t.y))).y + 0.5 }, wire: pubWire(o, w) });
+      if (el) wireTakeElement(engine, o, w, el, p);
+      hitWire(engine, o, w, p);
+    }
+  },
   // ดาเมจที่มีธาตุลงที่คนบนช่องลวด (server/element.js afterHit → broadcast onElementHit)
   onElementHit(engine, t, el, source) {
     if (busy || !t || !t.pos || !el || !owners(engine).length) return;

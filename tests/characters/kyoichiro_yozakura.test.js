@@ -300,3 +300,15 @@ test('ลวดหมดอายุ 5 เทิร์น', () => {
   hook.onEndTurn(engine);
   assert.equal(P.K.kyo.wires.length, 0);
 });
+
+test('Ice Spike ไถลผ่านลวด = ฟันลวด 1 ครั้ง + ลวดติดน้ำแข็ง · คนที่ไถลแบบไม่ใช่การโจมตีไม่นับ', () => {
+  const P = setup([['K', 'kyoichiro_yozakura', 1, 7], ['I', 'ice_spike', 3, 4], ['D', 'dummy', 9, 4]]);
+  wireH('K', 3, 5);
+  const w = P.K.kyo.wires[0];
+  const hook = require('../../characters/index').kyoichiro_yozakura;
+  hook.onUnitSlid(engine, P.D, [{ x: 4, y: 5 }]);
+  assert.equal(w.hits | 0, 0, 'ดัมมี่ไถลไม่ใช่การโจมตี');
+  hook.onUnitSlid(engine, P.I, [{ x: 3, y: 5 }, { x: 3, y: 6 }]);
+  assert.equal(w.hits, 1, 'Ice Spike ฟันลวด');
+  assert.equal(w.el, 'ice', 'ลวดติดน้ำแข็ง');
+});
