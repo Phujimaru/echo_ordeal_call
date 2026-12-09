@@ -892,6 +892,18 @@ function playQueued(group, name, opts) {
 //  เสียงที่ server ส่งตอนคิดผล (ปฏิกิริยาธาตุ/สถานะ/ตีโดน) มักมาถึงก่อนหรือระหว่างคลิป → กันที่นี่ที่เดียว
 //  opts.duringClip = ข้ามด่าน (ไม่มีใครใช้ตอนนี้)
 const clipGate = (opts) => activeClips.size > 0 && !(opts && opts.duringClip);
+// มีคลิปวีดีโอเล่นอยู่ในเครื่องนี้ไหม
+export const clipPlaying = () => activeClips.size > 0;
+// เล่นเสียงเมื่อคลิปวีดีโอจบแล้วจริงในเครื่องนี้ (คลิปฝั่งผู้เล่นมักจบช้ากว่า server นิดหน่อย — โหลดวีดีโอ) · รอสูงสุด maxMs
+//  เคียวอิจิโร่: เสียงดึงลวด/ลวดบาดของท่าไม้ตาย ส่งมาทันทีหลังคลิปเริ่ม/คลิปโดนจบฝั่ง server
+export function playSfxAfterClip(name, maxMs = 4000) {
+  const t0 = Date.now();
+  const tryPlay = () => {
+    if (activeClips.size > 0 && Date.now() - t0 < maxMs) { setTimeout(tryPlay, 120); return; }
+    playSfx(name);
+  };
+  tryPlay();
+}
 export function playSfx(name, opts) {
   if (clipGate(opts)) return null;
   const pre = typeof name === "string" && Object.keys(SFX_QUEUED).find((g) => name.startsWith(g));

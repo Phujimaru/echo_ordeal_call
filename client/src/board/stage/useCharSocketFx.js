@@ -9,7 +9,7 @@
 import { useEffect } from "react";
 import * as Rules from "../boardRules";
 import { socket } from "../../socket";
-import { playSfx } from "../../audio";
+import { clipPlaying, playSfx, playSfxAfterClip } from "../../audio";
 import { shadowEventFx } from "../shadowFx";
 import { gyroEventFx } from "../gyroFx";
 import { diegoEventFx } from "../diegoFx";
@@ -288,8 +288,13 @@ export default function useCharSocketFx(ctx) {
   // เคียวอิจิโร่ โยซากุระ: socket "kyoFx" { kind, owner, wire(s), ... } → kyoFx.js (GRID_PLAN §7.49) · เสียงมาจาก server
   useEffect(() => {
     const at = (ms, fn) => (ms > 0 ? timers.current.push(setTimeout(fn, ms)) : fn());
-    const onKyo = (ev) => {
+    const onKyo = (ev, t0 = Date.now()) => {
       if (!ev || typeof ev !== "object") return;
+      // ฉากรวบลวดมาทันทีหลังคลิปจบฝั่ง server — คลิปฝั่งนี้ยังเล่นอยู่ = รอให้จบก่อน (ไม่งั้นฉากไปเล่นใต้วีดีโอ · สูงสุด 4 วิ)
+      if ((ev.kind === "gather" || ev.kind === "gatherHit") && clipPlaying() && Date.now() - t0 < 4000) { timers.current.push(setTimeout(() => onKyo(ev, t0), 120)); return; }
+      // ท่าไม้ตาย: เสียงดึงลวด/ลวดบาดเล่นฝั่งนี้หลังคลิปจบจริง (server ไม่ส่ง sfx — ส่งตอนคลิปฝั่งผู้เล่นยังเล่นอยู่ = ถูกปิดเสียง)
+      if (ev.kind === "gather") playSfxAfterClip("kyo_ult_gather");
+      if (ev.kind === "gatherHit") playSfxAfterClip("kyo_ult_hit");
       const out = kyoEventFx(ev);
       if (!out.fx.length) return;
       pushFx(out.fx);

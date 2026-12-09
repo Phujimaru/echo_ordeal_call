@@ -453,7 +453,7 @@ function gatherRun(engine, o, snapshot, caught) {
   if (!o.alive || !o.pos) { s.wires = []; return; }
   s.wires = [];
   engine.boardFx("kyoFx", { kind: "gather", owner: o.id, at: ctr(o, engine), wires: snapshot, ids: caught.map((c) => c.u.id) });
-  engine.sfx(SFX.gather);
+  // เสียงดึงลวด: client เล่นเองหลังคลิปเริ่มจบจริง (useCharSocketFx — playSfxAfterClip)
   // ลาก (หลังฉากดึงลวด): ตัวเล็กเข้าช่องว่างรอบตัว ใกล้ → ไกล
   engine.skillBeat(T.gather / 1000, () => {
     const small = caught.filter((c) => c.u.alive && c.u.pos && engine.sizeOf(c.u) <= 1)
@@ -492,7 +492,7 @@ function strikeCaught(engine, o, caught, clip) {
     }
   }));
   engine.boardFx("kyoFx", { kind: "gatherHit", owner: o.id, at: o.pos ? ctr(o, engine) : null, ids: caught.filter((c) => c.enemy).map((c) => c.u.id), pts });
-  engine.sfx(SFX.ultHit); // หลังคลิปโดนจบแล้ว (ไม่ซ้อนคลิป) · ไม่มีคลิป (ไม่มีศัตรูโดน) = ฉากกระแทกเฉยๆ
+  // เสียงลวดบาด: client เล่นเองหลังคลิปโดนจบจริง (useCharSocketFx — playSfxAfterClip)
   void clip;
 }
 
