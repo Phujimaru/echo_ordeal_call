@@ -138,8 +138,9 @@ function stretchOf(kyo, units) {
     const w = byKey.get(`${r.owner}:${r.id}`);
     if (!w || !okPt(w.a) || !okPt(w.b)) continue;
     const dx = w.b.x - w.a.x, dy = w.b.y - w.a.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
-    const side = ux * (C.y - w.a.y) - uy * (C.x - w.a.x), t = ux * (C.x - w.a.x) + uy * (C.y - w.a.y);
-    if (Math.sign(side) === -r.side && Math.abs(side) > 0.04 && t > 0.05 && t < L - 0.05) bends.set(`${r.owner}:${r.id}`, C);
+    const side = ux * (C.y - w.a.y) - uy * (C.x - w.a.x);
+    // ไม่เช็คว่ายืนตรงช่วงลวด: ฝ่าแล้วยืนเลยปลายเส้น (ลวดสั้น/X) ก็ต้องเห็นลวดยืด — server บอกแล้วว่าเส้นนี้ทำงาน
+    if (Math.sign(side) === -r.side && Math.abs(side) > 0.04) bends.set(`${r.owner}:${r.id}`, C);
   }
   return bends.size ? { bends, C, land: okPt(sx.land) ? sx.land : null, crash: okPt(sx.crash) ? sx.crash : null, legs: Array.isArray(sx.legs) ? sx.legs.filter(okPt) : [] } : null;
 }
@@ -194,7 +195,8 @@ export function drawKyoWires(g, kyo, fx, now, lowQ, units) {
     if ((e.kind === "kyoSnap" || e.kind === "kyoGather" || e.kind === "kyoFist") && Array.isArray(e.wires)) for (const w of e.wires) busy.add(`${w.owner}:${w.id}`);
     if ((e.kind === "kyoPlace" || e.kind === "kyoCut") && e.wire) busy.add(`${e.wire.owner}:${e.wire.id}`);
   }
-  const sx = busy.size ? null : stretchOf(kyo, units);
+  const snapping = (fx || []).some((e) => e && (e.kind === "kyoSnap" || e.kind === "kyoGather" || e.kind === "kyoFist"));
+  const sx = snapping ? null : stretchOf(kyo, units); // ฉากขึง/ขาดของเส้นอื่นไม่ทำให้เส้นที่ฝ่าอยู่หยุดยืด
   for (const w of kyo.wires || []) {
     const k = `${w.owner}:${w.id}`;
     if (!okPt(w.a) || !okPt(w.b) || busy.has(k)) continue;

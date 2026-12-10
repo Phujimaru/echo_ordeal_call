@@ -59,7 +59,7 @@ const ULT_FORMS = {
 };
 const ultForm = (opts) => (opts && opts.form === "fist" ? "fist" : "gather");
 const BANK_MAX = 4;
-const ON_LINE = 0.25; // |ระยะตั้งฉาก| น้อยกว่านี้ = ยืนบนเส้น (ไม่นับว่าอยู่ฝั่งไหน)
+const ON_LINE = 0.05; // |ระยะตั้งฉาก| น้อยกว่านี้ = ยืนบนเส้นพอดี (เดิม 0.25 — ลวดเฉียงที่ฝ่าตื้นๆ ถูกนับเป็น "บนเส้น" แล้วไม่ดีด · ผู้ใช้ 2026-12-10)
 const STEP = 0.05;
 const ELS = ["fire", "ice", "bolt", "water", "plant", "poison", "light", "dark"]; // ธาตุที่ลวดถือได้ (ติดคราบได้)
 const EL_ICON = { fire: "🔥", ice: "❄️", bolt: "⚡", water: "💧", plant: "🌿", poison: "☠️", light: "✨", dark: "🌑", wind: "🌪️", rock: "🪨" };
@@ -255,6 +255,7 @@ function dash(engine, p, tile) {
   const i = s.dash.findIndex((r) => engine.roundNumber >= r);
   if (i < 0) return;
   s.dash[i] = engine.roundNumber + DASH.cd + 1;
+  syncTrail(engine, p); // ปิดทางที่เดินก่อนพุ่ง (นับฝ่าลวดตามทางจริง)
   const from = { ...p.pos };
   const path = [from];
   const steps = Math.max(Math.abs(opt.x - from.x), Math.abs(opt.y - from.y));
@@ -281,6 +282,9 @@ function placeWire(engine, p, center, aim) {
   if (!g) return false;
   const w = { id: ++s.seq, ...g, el: null, hits: 0, left: WIRE.turns };
   s.wires.push(w);
+  // ขึงระหว่างตาเดินของใคร = นับการฝ่าเส้นนี้ตั้งแต่ช่องที่คนนั้นยืนอยู่ตอนขึง (ไม่ใช่ตั้งแต่ต้นตา)
+  const actor = engine.players[engine.actorId], T0 = actor && actor.pos ? syncTrail(engine, actor) : null;
+  if (T0) (T0.born = T0.born || {})[wkey(p, w)] = { ...actor.pos };
   while (s.wires.length > WIRE.max) dropWire(engine, p, s.wires[0], "old");
   if (s.wireRound !== engine.roundNumber) { s.wireRound = engine.roundNumber; s.wireUses = 0; }
   s.wireUses++;
@@ -313,7 +317,7 @@ function planFling(engine, u, vx, vy, opts = {}) {
   let dx = L ? vx / L : 0, dy = L ? vy / L : 0;
   const path = [{ ...u.pos }], legs = [{ ...u.pos }], bounces = [];
   let crash = null;
-  if (L >= 0.5) {
+  if (L > 0.05) {
     let rem = L, guard = 0;
     while (rem > 1e-6 && guard++ < 5000) {
       const step = Math.min(STEP, rem);
@@ -329,8 +333,7 @@ function planFling(engine, u, vx, vy, opts = {}) {
         dx -= 2 * dot * nx; dy -= 2 * dot * ny;
         rem -= step;
         bounces.push({ owner: wall.o.id, id: wall.w.id, el: wall.w.el || null, at: { x: px, y: py } });
-        const last = path[path.length - 1], lg = legs[legs.length - 1];
-        if (lg.x !== last.x || lg.y !== last.y) legs.push({ ...last });
+        legs.push({ x: px - 0.5, y: py - 0.5 }); // จุดเด้งจริงบนลวด (ทศนิยม — หมากไม่วาดล้ำเส้น)
         continue;
       }
       if (wall) break; // เด้งครบเพดาน = หยุดที่ลวด
@@ -345,32 +348,163 @@ function planFling(engine, u, vx, vy, opts = {}) {
       path.push({ x, y });
     }
   }
+  // ช่องที่ลงต้องอยู่ฝั่งเดียวกับจุดที่หยุดจริงของลวดทุกเส้น (ลวดเฉียงตัดผ่านช่อง: จุดหยุดอยู่ในกรง แต่กลางช่องอยู่นอกกรง = หลุด)
+  const land = settle({ px, py }, path[path.length - 1], walls, opts.home || [], crash, (x, y) => Board.inBounds(map, x, y) && !Board.isObstacle(map, x, y, blocked) && !Board.unitAt(units, x, y));
+  const end = path[path.length - 1];
+  if (land.x !== end.x || land.y !== end.y) path.push(land);
   const to = path[path.length - 1], lg = legs[legs.length - 1];
   if (lg.x !== to.x || lg.y !== to.y) legs.push({ ...to });
   return { path, to, crash, bounces, legs, dir: { x: dx, y: dy } };
 }
+const inSpan = (w, X) => { const t = alongOf(w, X); return t >= w.ta - 0.3 && t <= w.tb + 0.3; };
+// เลือกช่องลง: ใกล้จุดหยุด (F) ที่สุดที่กลางช่องอยู่ถูกฝั่งของลวด · home = ลวดที่ดีด (ต้องกลับฝั่งเริ่ม ถ้าไม่ได้ชนอะไรหยุดก่อน)
+function settle({ px, py }, tile, walls, home, crash, free) {
+  const F = { x: px, y: py };
+  const want = [];
+  for (const { w } of walls) {
+    const h = home.find((x) => x.w === w), sf = sideOf(w, F);
+    const side = h && !crash ? h.side : Math.abs(sf) > 1e-6 ? Math.sign(sf) : 0;
+    const force = !!h && !crash; // ลวดที่ดีด = ต้องกลับฝั่งเริ่มเสมอ แม้ยืนเลยปลายลวด
+    if (side && (force || inSpan(w, F))) want.push({ w, side, force });
+  }
+  const bad = (t) => { const c = { x: t.x + 0.5, y: t.y + 0.5 }; let n = 0; for (const { w, side, force } of want) { const sc = sideOf(w, c); if (!force && !inSpan(w, c)) continue; if (Math.abs(sc) < ON_LINE) n += 0.5; else if (Math.sign(sc) !== side) n += 1; } return n; };
+  let best = tile, bn = bad(tile), bd = 0;
+  if (!bn) return { ...tile };
+  // เดินถึงจากจุดหยุดตรงๆ (ไม่ทะลุหิน/คน)
+  const open = (t) => { for (let i = 1; i <= 10; i++) if (!free(Math.floor(px + (t.x + 0.5 - px) * (i / 10)), Math.floor(py + (t.y + 0.5 - py) * (i / 10)))) return false; return true; };
+  for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+    const t = { x: Math.floor(px) + dx, y: Math.floor(py) + dy };
+    if ((t.x === tile.x && t.y === tile.y) || !free(t.x, t.y) || !open(t)) continue;
+    const n = bad(t), d = Math.hypot(t.x + 0.5 - px, t.y + 0.5 - py);
+    if (n < bn || (n === bn && best !== tile && d < bd)) { best = t; bn = n; bd = d; }
+  }
+  return { x: best.x, y: best.y };
+}
 // ลวดที่เป็นกำแพงให้คนที่กระเด็น (ทุกเส้นที่มีผลกับคนนี้ตามโหมดของเจ้าของ)
 const flingWalls = (engine, u) => allWires(engine).filter(({ o }) => affects(engine, o, u));
-// ลวดที่ u ฝ่าอยู่ตอนนี้ (จากช่องเริ่มตาถึงช่องที่ยืน) — ใช้ทั้งตอนดีดจริงและพรีวิวลวดยืด (boardPublic stretch)
-//  ช่องเริ่มตาเดิน: จดไว้ตอนถึงตา (onUnitActorStart) · ไม่มี (เข้าตาทางอื่น) = ช่องเริ่มของตาเดินนี้ (action.eye — ก่อนพุ่ง/เดินต่อ · ไม่มี = from)
-function crossedNow(engine, u) {
-  const a = engine.action;
-  const mark = u.kyoFrom && u.kyoFrom.round === engine.roundNumber ? u.kyoFrom : a && engine.actorId === u.id ? (a.eye || a.from) : null;
-  if (!mark || !u.alive || !u.pos) return null;
-  const P = { x: mark.x + engine.sizeOf(u) / 2, y: mark.y + engine.sizeOf(u) / 2 }, Q = ctr(u, engine);
-  // เริ่มตาบนเส้นลวด (ลวดผ่านช่องที่ยืน) แล้วเดินออกพ้นเส้น = นับว่าฝ่า (ตรวจหาบั๊ก 2026-12-10 — เดิมยืนบนเส้น = เดินฝ่าได้ฟรีตลอด)
-  const offLine = (w) => Math.abs(sideOf(w, P)) < ON_LINE && Math.abs(sideOf(w, Q)) >= ON_LINE && alongOf(w, Q) >= w.ta - 0.3 && alongOf(w, Q) <= w.tb + 0.3;
-  const hit = allWires(engine).filter(({ w, o }) => affects(engine, o, u) && (crosses(w, P, Q) || offLine(w)));
-  return hit.length ? { P, Q, hit } : null;
-}
-// แรงตั้งฉากรวม: แต่ละเส้นดีดกลับฝั่งเริ่ม ไกล 2 × ระยะที่ฝ่าลึก
-function flingVec(hit, Q) {
-  let vx = 0, vy = 0;
-  for (const { w } of hit) {
-    const sq = sideOf(w, Q), nx = -w.uy, ny = w.ux; // sideOf = n·(X−O) โดย n = (−uy, ux)
-    vx += -nx * 2 * sq; vy += -ny * 2 * sq;
+// ---------- ทางที่เดินจริงในตานี้ (ผู้ใช้ 2026-12-10 "วางลวดเป็น X แล้วบางเส้นไม่ทำงาน") ----------
+//  เดิมดูแค่เส้นตรงจากช่องเริ่มถึงช่องจบ → ลวดสั้น/เดินอ้อมหลุด · ตอนนี้นับตามทางที่เดินจริง
+//  u.kyoFrom = { x, y, round, pts (ทางที่ปิดไปแล้ว — ก่อนพุ่ง/เดินต่อ), base (ช่องเริ่มของการเดินชุดปัจจุบัน), snap (ทางของชุดนี้), born { ลวดที่ขึงระหว่างตานี้: ช่องที่ยืนตอนขึง } }
+const wkey = (o, w) => `${o.id}:${w.id}`;
+const same = (a, b) => !!a && !!b && a.x === b.x && a.y === b.y;
+function syncTrail(engine, u) {
+  const a = engine.action, acting = a && engine.actorId === u.id;
+  let T = u.kyoFrom;
+  if (!T || T.round !== engine.roundNumber) {
+    const mark = acting ? (a.eye || a.from) : null;
+    if (!mark) return null;
+    T = u.kyoFrom = { x: mark.x, y: mark.y, round: engine.roundNumber };
   }
-  return { vx, vy };
+  if (!T.pts) { T.pts = [{ x: T.x, y: T.y }]; T.snap = []; T.base = acting && a.from ? { ...a.from } : null; }
+  if (acting && a.from && u.pos) {
+    if (!same(T.base, a.from)) { T.pts.push(...T.snap, { ...a.from }); T.base = { ...a.from }; T.snap = []; } // นับเดินใหม่ (พุ่ง/เดินต่อ) = ปิดทางชุดเดิม
+    T.snap = a.moved && Array.isArray(a.trail) ? a.trail.map((t) => ({ x: t.x, y: t.y })) : [];
+  }
+  return T;
+}
+// จุดที่ผ่านทั้งหมด (ช่อง) — ตั้งแต่เริ่มตา / ตั้งแต่ขึงลวดเส้นนี้ (ขึงระหว่างตาตัวเอง) ถึงช่องที่ยืน
+function trailOf(engine, u, key) {
+  const T = syncTrail(engine, u);
+  if (!T || !u.pos) return null;
+  const all = [...T.pts, ...T.snap, { ...u.pos }].filter((p, i, l) => !i || !same(p, l[i - 1]));
+  const b = T.born && T.born[key];
+  if (!b) return all;
+  let i = -1;
+  all.forEach((p, k) => { if (same(p, b)) i = k; });
+  return i >= 0 ? all.slice(i) : [b, { ...u.pos }]; // ย้อนการเดินหลังขึง = นับตรงจากช่องที่ขึง
+}
+// ฝ่าลวด w ไหม (ข้ามเส้นเป็นจำนวนคี่ครั้งตามทาง pts · จบพ้นเส้น) → ฝั่งเริ่ม (1 | -1) | 0 = ไม่ฝ่า
+//  on = ฝั่งที่เดินมาก่อนหยุดบนเส้นพอดีเมื่อตาก่อน (ไม่มี = ลวดถูกขึงทับตัว → เดินออกฝั่งไหนก็ถูกดึงกลับ)
+function crossSide(w, pts, on) {
+  const Q = pts[pts.length - 1], sQ = sideOf(w, Q);
+  if (Math.abs(sQ) < ON_LINE) return 0;
+  let last = null, mid = null, flips = 0;
+  const s0 = sideOf(w, pts[0]);
+  if (Math.abs(s0) < ON_LINE && inSpan(w, pts[0])) {
+    if (!on) return -Math.sign(sQ);
+    last = { sg: on, p: pts[0] };
+    mid = pts[0];
+  }
+  let home = last ? last.sg : 0;
+  for (const p of pts) {
+    const sd = sideOf(w, p);
+    if (Math.abs(sd) < ON_LINE) { mid = p; continue; }
+    const sg = Math.sign(sd);
+    if (!home) home = sg;
+    if (last && sg !== last.sg) {
+      let t;
+      if (mid) t = alongOf(w, mid);
+      else { const sa = sideOf(w, last.p), ta = alongOf(w, last.p); t = ta + (alongOf(w, p) - ta) * (sa / (sa - sd)); }
+      if (t >= w.ta - 0.3 && t <= w.tb + 0.3) flips++;
+    }
+    last = { sg, p }; mid = null;
+  }
+  return flips % 2 ? home : 0;
+}
+// ลวดที่ u ฝ่าอยู่ตอนนี้ — ใช้ทั้งตอนดีดจริงและพรีวิวลวดยืด (boardPublic stretch) → { P (จุดเริ่ม), Q (จุดที่ยืน), hit: [{ w, o, side }] } | null
+function crossedNow(engine, u) {
+  if (!u.alive || !u.pos) return null;
+  const n = engine.sizeOf(u) / 2, Q = ctr(u, engine);
+  const start = trailOf(engine, u);
+  if (!start) return null;
+  const on = u.kyoOn && u.kyoOn.x === start[0].x && u.kyoOn.y === start[0].y ? u.kyoOn.sides : {};
+  const hit = [];
+  for (const { w, o } of allWires(engine)) {
+    if (!affects(engine, o, u)) continue;
+    const key = wkey(o, w);
+    const pts = trailOf(engine, u, key).map((p) => ({ x: p.x + n, y: p.y + n }));
+    const side = crossSide(w, pts, on[key] || 0);
+    if (side) hit.push({ w, o, side });
+  }
+  return hit.length ? { P: { x: start[0].x + n, y: start[0].y + n }, Q, hit } : null;
+}
+// หยุดบนเส้นพอดี = จำฝั่งที่มา (เดินกลับฝั่งเดิมตาหน้า = ไม่ถูกดีด · เดินทะลุ = ถูกดีดกลับ)
+function rememberOnLine(engine, u, start) {
+  const sides = {};
+  if (u.pos && start) {
+    const n = engine.sizeOf(u) / 2, C = ctr(u, engine), old = u.kyoOn && same(u.kyoOn, start[0]) ? u.kyoOn.sides : {};
+    for (const { w, o } of allWires(engine)) {
+      if (Math.abs(sideOf(w, C)) >= ON_LINE || !inSpan(w, C)) continue;
+      const off = [...start].reverse().map((p) => sideOf(w, { x: p.x + n, y: p.y + n })).find((v) => Math.abs(v) >= ON_LINE);
+      const sg = off ? Math.sign(off) : old[wkey(o, w)] || 0;
+      if (sg) sides[wkey(o, w)] = sg;
+    }
+  }
+  u.kyoOn = Object.keys(sides).length ? { x: u.pos.x, y: u.pos.y, sides } : null;
+}
+// แรงดีด: แรงตั้งฉากของทุกเส้นรวมกัน (เส้นละ 2 × ระยะที่ฝ่าลึก) — แล้วทำให้ "ทุกเส้นที่ฝ่าได้ทำงานครบ":
+//  · เส้นไขว้ที่แรงหักล้างกัน (X มุมแคบ) = เอียงทิศเข้าหาจุดเริ่มจนทุกเส้นพากลับฝั่งเริ่มได้ · แรงไม่พอพ้นเส้นไหน = เพิ่มจนพ้น
+//  → ตัวเลือกทิศเรียงจากแรงรวมเดิม → ชี้กลับจุดเริ่ม [{ vx, vy }]
+function flingVecs(hit, P, Q) {
+  const m = hit.map(({ w, side }) => ({ x: -w.uy * side, y: w.ux * side, d: Math.abs(sideOf(w, Q)) }));
+  const V = m.reduce((v, k) => ({ x: v.x + k.x * 2 * k.d, y: v.y + k.y * 2 * k.d }), { x: 0, y: 0 });
+  const unit = (v) => { const L = Math.hypot(v.x, v.y); return L > 1e-6 ? { x: v.x / L, y: v.y / L } : null; };
+  const v0 = unit(V), s0 = unit({ x: P.x - Q.x, y: P.y - Q.y }) || unit(m.reduce((v, k) => ({ x: v.x + k.x, y: v.y + k.y }), { x: 0, y: 0 }));
+  const dirs = [];
+  for (const k of [0, 0.25, 0.5, 1, 2, 4]) { const d = v0 && s0 ? unit({ x: v0.x + s0.x * k, y: v0.y + s0.y * k }) : v0; if (d) dirs.push(d); }
+  if (s0) dirs.push(s0);
+  const all = dirs.map((d) => {
+    const r = m.map((k) => d.x * k.x + d.y * k.y);
+    const need = Math.max(...m.map((k, i) => (r[i] > 0.02 ? (k.d + 0.35) / r[i] : 0)));
+    const L = Math.min(24, Math.max(Math.hypot(V.x, V.y), need));
+    return { vx: d.x * L, vy: d.y * L, low: Math.min(...r) };
+  });
+  const good = all.filter((v) => v.low >= 0.1);
+  return good.length ? good : [...all].sort((a, b) => b.low - a.low).slice(0, 1);
+}
+// แผนดีดจริง: ลองทิศตามลำดับ — เอาอันแรกที่พากลับฝั่งเริ่มครบทุกเส้น (ชนหิน/คนกลางทาง = ยอมรับ ชนจริง)
+function flingPlan(engine, u, c) {
+  const vecs = flingVecs(c.hit, c.P, c.Q);
+  if (engine.sizeOf(u) > 1) return { path: [{ ...u.pos }], to: { ...u.pos }, crash: null, bounces: [], legs: [{ ...u.pos }], dir: { x: vecs[0].vx, y: vecs[0].vy }, vec: vecs[0] };
+  const walls = flingWalls(engine, u);
+  let first = null;
+  for (const v of vecs) {
+    const plan = { ...planFling(engine, u, v.vx, v.vy, { walls, skip: c.hit.map((h) => h.w), home: c.hit }), vec: v };
+    first = first || plan;
+    const C = { x: plan.to.x + 0.5, y: plan.to.y + 0.5 };
+    if (plan.crash || c.hit.every((h) => Math.sign(sideOf(h.w, C)) === h.side)) return plan;
+  }
+  return first;
 }
 // พรีวิวลวดยืดของคนที่กำลังเดิน (ผู้ใช้ 2026-12-09 "ลวดไม่ยืดตามหมาก เดาการดีดไม่ได้"):
 //  ลวดที่ฝ่าอยู่ (+ ฝั่งเริ่ม เพื่อให้ client งอลวดเฉพาะตอนหมากข้ามเส้นจริงระหว่างเดิน) + ช่องที่จะกระเด็นไปถ้าจบตาตรงนี้ (ไม่นับหลบ)
@@ -380,9 +514,7 @@ function stretchPreview(engine) {
   if (!u || !u.alive || !u.pos) return null;
   const c = crossedNow(engine, u);
   if (!c) return null;
-  const { vx, vy } = flingVec(c.hit, c.Q);
-  const plan = engine.sizeOf(u) > 1 ? { to: { ...u.pos }, crash: null, legs: [], bounces: [], dir: { x: vx, y: vy } }
-    : planFling(engine, u, vx, vy, { walls: flingWalls(engine, u), skip: c.hit.map((h) => h.w) });
+  const plan = flingPlan(engine, u, c);
   // Ice Spike (กฎผู้ใช้ 2026-12-09): กระเด็นลงน้ำแข็ง = ไถลต่อ → ช่องที่หยุดจริง (สูตรเดียวกับ ice.forcedSlides → resolveEntry)
   let land = { ...plan.to }, slid = false;
   const map = engine.boardMap();
@@ -396,7 +528,7 @@ function stretchPreview(engine) {
   }
   return {
     id: u.id,
-    wires: c.hit.map(({ o, w }) => ({ owner: o.id, id: w.id, side: Math.sign(sideOf(w, c.P)) || -Math.sign(sideOf(w, c.Q)) })), // เริ่มบนเส้น = ฝั่งตรงข้ามช่องที่ยืนตอนนี้
+    wires: c.hit.map(({ o, w, side }) => ({ owner: o.id, id: w.id, side })),
     land, slid, crash: plan.crash ? { x: plan.crash.x, y: plan.crash.y } : null,
     legs: plan.legs, bounces: plan.bounces.length, // จุดหักเลี้ยวตอนเด้งในลวด (client วาดเส้นประตามจุดเหล่านี้)
   };
@@ -411,10 +543,12 @@ function slideDir(vx, vy) {
 }
 // จบตาเดินของ u: ลวดที่ u ฝ่า (จากช่องเริ่มตาถึงช่องจบตา) ดีดกลับ → วินาทีพักฉาก
 function snapAfterTurn(engine, u) {
-  const c = crossedNow(engine, u);
+  const c = crossedNow(engine, u), walked = trailOf(engine, u);
+  rememberOnLine(engine, u, walked);
   u.kyoFrom = null;
   if (!c) return 0;
-  const { Q, hit } = c;
+  u.kyoOn = null;
+  const { hit } = c;
   // ลวดหลายเจ้าของ (ตรวจหาบั๊ก 2026-12-10): ศัตรูของเจ้าของคนใดคนหนึ่ง = เสียหาย/ทอยหลบ · สายลับเฉพาะเจ้าของที่ u เป็นศัตรู (ไม่ขึ้นกับลำดับผู้เล่น)
   const foeOwners = [...new Set(hit.map((h) => h.o))].filter((o) => foeOf(engine, o, u));
   const owner = foeOwners[0] || hit[0].o;
@@ -437,10 +571,9 @@ function snapAfterTurn(engine, u) {
     engine.sfx(SFX.snap);
     return T.snap / 1000;
   }
-  const { vx, vy } = flingVec(hit, Q);
   const big = engine.sizeOf(u) > 1;
-  const plan = big ? { path: [{ ...u.pos }], to: { ...u.pos }, crash: null, bounces: [], legs: [{ ...u.pos }], dir: { x: vx, y: vy } }
-    : planFling(engine, u, vx, vy, { walls: flingWalls(engine, u), skip: hit.map((h) => h.w) });
+  const plan = flingPlan(engine, u, c);
+  const { vx, vy } = plan.vec;
   const from = { ...u.pos };
   if (!big && (plan.to.x !== from.x || plan.to.y !== from.y)) {
     engine.ice.revealPushed(u);
@@ -825,10 +958,12 @@ module.exports = {
   attackSound(p) { return isKyo(p) ? SFX.slash : undefined; },
 
   // ---------- เดิน/จบตา: ลวดดีด ----------
+  onUnitWalked(engine, u) { if (u && u.alive && u.pos && u.id === engine.actorId && owners(engine).length) syncTrail(engine, u); },
   // จดช่องเริ่มตาทุกตา (ตรวจหาบั๊ก 2026-12-10: เดิมจดเฉพาะตอนมีลวดอยู่แล้ว — เคียวอิจิโร่พุ่งก่อนขึงลวดเส้นแรกในตาจึงไม่นับ)
   onUnitActorStart(engine, u) {
     if (!u || !u.pos) { if (u) u.kyoFrom = null; return; }
     u.kyoFrom = { x: u.pos.x, y: u.pos.y, round: engine.roundNumber };
+    if (u.kyoOn && !same(u.kyoOn, u.pos)) u.kyoOn = null;
   },
   afterActorEnd(engine, p) {
     if (!p || !owners(engine).length) return 0;
@@ -846,7 +981,7 @@ module.exports = {
     }
   },
   onDeath(engine, p) { if (p && p.kyo && p.kyo.wires) p.kyo.wires = []; },
-  onBoardPlaced(engine) { for (const p of Object.values(engine.players)) if (p.kyo) { p.kyo.wires = []; p.kyo.flings = null; } },
+  onBoardPlaced(engine) { for (const p of Object.values(engine.players)) p.kyoOn = p.kyoFrom = null; for (const p of Object.values(engine.players)) if (p.kyo) { p.kyo.wires = []; p.kyo.flings = null; } },
 
   // ---------- ธาตุลงบนลวด ----------
   // สกิล: ช่องในพื้นที่ (server/skills.js broadcast onSkillTiles) — ศัตรูใช้สกิลโจมตีพื้นที่ที่คลุมลวด = ตีลวด 1 ครั้ง
