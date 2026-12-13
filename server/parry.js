@@ -68,6 +68,9 @@ function randomCard(rng = Math.random) {
 function canParry(target, attacker, value) {
   if (!target || !target.alive || !target.pos || !attacker || target.id === attacker.id) return null;
   if (combat.sameTeam(target, attacker)) return null;
+  // สตั้น / ถูกหยุดเวลา (timeStop.freeze — ทุกคนยกเว้นผู้หยุด) = ปัดไม่ได้ (ผู้ใช้ 2026-12-14)
+  if (((target.statuses && target.statuses.stun) || 0) > 0) return null;
+  if (match.timeFreeze && match.timeFreeze.by !== target.id) return null;
   const h = cardDeck.holderOf(target);
   if (!h || !cardDeck.holdsCards(h) || h.connected === false) return null;
   // takeCard === false = เทสต์/ไม่มีคนกด (แบบเดียวกับ askTakeCard — startMatch ตั้ง true ให้ผู้เล่นจริงเสมอ)

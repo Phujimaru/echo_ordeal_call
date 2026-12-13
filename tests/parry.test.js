@@ -340,3 +340,34 @@ test('ถูกปัดสำเร็จ: สกิลที่ไม่มี
   require('../server/phases/action').finishActor();
   assert.notEqual(match.actorId, 'C', 'ถูกปัด = ไม่เข้าเดินต่อ (canto) จบตาเลย');
 });
+
+test('ติดสตั้น / ถูกหยุดเวลา = ปัดไม่ได้ (ไม่ถาม · โดนตามปกติ) — ผู้ใช้ 2026-12-14', () => {
+  const TS = require('../server/timeStop');
+  // สตั้น
+  let s = setup();
+  s.A.cards = [c(3)]; s.B.cards = [c(9, 'green')];
+  s.B.statuses.stun = 1;
+  engine.setActor('A');
+  let hp = s.B.hp;
+  engine.attackTarget('A', 'B', 0);
+  assert.equal(match.parryAsk, null, 'สตั้น = ไม่เปิดหน้าต่างปัด');
+  assert.ok(s.B.hp < hp, 'โดนดาเมจ');
+  assert.deepEqual(s.B.cards, [c(9, 'green')], 'การ์ดอยู่ครบ');
+  // ถูกหยุดเวลา (A เป็นผู้หยุด)
+  s = setup();
+  s.A.cards = [c(3)]; s.B.cards = [c(9, 'green')];
+  engine.setActor('A');
+  TS.freeze('A');
+  try {
+    assert.equal(Parry.canParry(s.B, s.A, 3), null, 'ถูกหยุดเวลา = ปัดไม่ได้');
+    assert.ok(Parry.canParry(s.A, s.B, 3), 'ผู้หยุดเวลายังปัดได้');
+    engine.attackTarget('A', 'B', 0);
+    assert.equal(match.parryAsk, null, 'ไม่เปิดหน้าต่างปัด');
+  } finally { match.timeFreeze = null; }
+  // หายสตั้นแล้ว = ปัดได้ตามเดิม
+  s = setup();
+  s.A.cards = [c(3)]; s.B.cards = [c(9, 'green')];
+  engine.setActor('A');
+  engine.attackTarget('A', 'B', 0);
+  assert.ok(match.parryAsk, 'ไม่สตั้น = ถามปัด');
+});
