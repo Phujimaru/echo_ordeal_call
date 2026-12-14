@@ -216,7 +216,7 @@ export default function useCharSocketFx(ctx) {
     const onKurumi = (ev) => {
       const out = kurumiEventFx(ev, { posOf: chaikaPos });
       const at = (ms, fn) => (ms > 0 ? timers.current.push(setTimeout(fn, ms)) : fn());
-      if (out.fx.length) pushFx(out.fx);
+      for (const f of out.fx) at(f.delay | 0, () => pushFx([{ ...f, delay: undefined }])); // Tet: นัดที่สองเลื่อนเวลา
       for (const [name, ms] of out.sfx) at(ms, () => playSfx(name));
       if (!lowQ) for (const ms of out.shake) at(ms, () => setShake((n) => n + 1));
     };

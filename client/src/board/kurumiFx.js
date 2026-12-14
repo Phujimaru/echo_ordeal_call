@@ -121,44 +121,155 @@ function impact(g, x, y, s, q, seed, lowQ, dodge, numeral) {
   }
 }
 
-// ---------- ตีปกติ ----------
-function shotFx(g, e, now, p, seed, lowQ) {
-  const A = bodyAt(e.x, e.y, e.size || 1);
-  const B = bodyAt(e.to.x, e.to.y, e.toSize || 1);
-  const hitP = KURUMI_HIT_P[e.kind] || 0.36;
-  // ปากกระบอก: หน้าปัดเล็กหมุนที่ปลายแขน
-  if (p < hitP + 0.1) {
-    const q = clamp01(p / (hitP + 0.1));
-    dial(g, A.bx, A.hy, A.s * 0.32, (1 - q) * 0.9, { rot: q * 3, hand: q * TAU * 2, w: Math.max(1, A.s * 0.02) });
-    if (!lowQ && p < 0.12) glow(g, A.bx, A.hy, A.s * 0.35, RED, 1 - p / 0.12);
+// ---------- กระสุน (ตีปกติ + นัดซาฟคิเอล) — ผู้ใช้ 2026-12-14: แบบเดิมไม่ผ่าน ----------
+//  ตามคุรุมิในเรื่อง: หน้าปัดซาฟคิเอลโผล่ข้างหลัง → เลขของนัดสว่าง เงาแดงไหลจากเลขเข้าปากกระบอก → ยิง:
+//  ไฟปากกระบอก (ดาวแฉกแดง-ขาว + วงระเบิด + ควันดำ) → กระสุนแกนดำ เกลียวแดงพันสองเส้น หางเงา → ปะทะ: เงาดำแตกกระจาย + วงหน้าปัด + รอยร้าวแดง + เลขโรมันลอยขึ้น
+//  ยิงใส่ตัวเอง (Aleph/Hei/Dalet/Het/Tet ฯลฯ — ท่าประจำตัว): จ่อขมับ ไฟปากกระบอกข้างหัว + วงคลื่นแดงรอบตัว + เลขเหนือหัว
+const ROMAN = ["XII", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
+const NUM_ANGLE = (n) => { const i = ROMAN.indexOf(n); return i < 0 ? -Math.PI / 2 : (i / 12) * TAU - Math.PI / 2; };
+function star(g, x, y, r, rot, a, rgb = RED) {
+  if (a <= 0 || r <= 0) return;
+  g.save(); g.translate(x, y); g.rotate(rot);
+  g.fillStyle = rgba(rgb, a);
+  g.beginPath();
+  for (let i = 0; i < 8; i++) { const rr = i % 2 ? r * 0.18 : r; const an = (i / 8) * TAU; g.lineTo(Math.cos(an) * rr, Math.sin(an) * rr * 0.7); }
+  g.closePath(); g.fill();
+  g.fillStyle = rgba(PALE, a);
+  g.beginPath();
+  for (let i = 0; i < 8; i++) { const rr = i % 2 ? r * 0.08 : r * 0.45; const an = (i / 8) * TAU; g.lineTo(Math.cos(an) * rr, Math.sin(an) * rr * 0.7); }
+  g.closePath(); g.fill();
+  g.restore();
+}
+function smoke(g, x, y, s, q, seed, a) {
+  for (let i = 0; i < 6; i++) {
+    const h = hash(seed + i * 5.3), h2 = hash(seed + i * 9.1);
+    const px = x + (h - 0.5) * s * 0.5 * (0.4 + q), py = y - s * 0.35 * q * (0.5 + h2);
+    const r = s * (0.08 + 0.14 * q) * (0.7 + h2 * 0.6);
+    const gr = g.createRadialGradient(px, py, 0, px, py, r);
+    gr.addColorStop(0, rgba(INK, a * (1 - q) * 0.75)); gr.addColorStop(1, rgba(INK, 0));
+    g.fillStyle = gr; g.beginPath(); g.arc(px, py, r, 0, TAU); g.fill();
   }
-  if (p < hitP) bullet(g, A.bx, A.hy, B.bx, B.hy, easeIn(p / hitP), A.s, 1, lowQ);
-  else impact(g, B.bx, B.hy, B.s, clamp01((p - hitP) / (1 - hitP)), seed, lowQ, e.dodge, null);
+}
+// หน้าปัดเรียกข้างหลังผู้ยิง (ตั้งตรง) · numeral = เลขที่สว่าง
+function summonDial(g, A, q, a, numeral, lowQ) {
+  if (a <= 0) return;
+  const r = A.s * (0.55 + 0.12 * easeOut(q));
+  const cx = A.bx, cy = A.hy - A.s * 0.15;
+  dial(g, cx, cy, r, a * 0.85, { flat: 1, rot: 0, hand: NUM_ANGLE(numeral) + q * 0.4, w: Math.max(1, A.s * 0.022), numeral: !lowQ });
+  if (numeral) {
+    const an = NUM_ANGLE(numeral);
+    const nx = cx + Math.cos(an) * r * 1.13, ny = cy + Math.sin(an) * r * 1.13;
+    glow(g, nx, ny, A.s * 0.22, RED, a);
+  }
+}
+// เงาแดงไหลจากเลขเข้าปากกระบอก
+function siphon(g, from, to, q, a, s) {
+  for (let i = 0; i < 5; i++) {
+    const t = clamp01(q * 1.4 - i * 0.12);
+    if (t <= 0 || t >= 1) continue;
+    const x = from[0] + (to[0] - from[0]) * t + Math.sin(t * 9 + i) * s * 0.05;
+    const y = from[1] + (to[1] - from[1]) * t + Math.cos(t * 7 + i) * s * 0.05;
+    glow(g, x, y, s * 0.07, RED, a * (1 - t * 0.5), "255,150,160");
+  }
+}
+// กระสุน + เกลียวแดง + หางเงา
+function bulletPath(g, ax, ay, bx, by, t, s, a, lowQ, seed) {
+  const hx = ax + (bx - ax) * t, hy = ay + (by - ay) * t;
+  const dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+  const t0 = Math.max(0, t - 0.45);
+  // หางเงาดำ
+  const grad = g.createLinearGradient(ax + dx * t0, ay + dy * t0, hx, hy);
+  grad.addColorStop(0, rgba(INK, 0)); grad.addColorStop(1, rgba(INK, a * 0.8));
+  g.strokeStyle = grad; g.lineCap = "round"; g.lineWidth = Math.max(3, s * 0.11);
+  g.beginPath(); g.moveTo(ax + dx * t0, ay + dy * t0); g.lineTo(hx, hy); g.stroke();
+  // เกลียวแดงสองเส้น
+  if (!lowQ) for (const ph of [0, Math.PI]) {
+    g.strokeStyle = rgba(RED, a * 0.95); g.lineWidth = Math.max(1.5, s * 0.03);
+    g.beginPath();
+    for (let k = 0; k <= 16; k++) {
+      const tt = t0 + (t - t0) * (k / 16);
+      const amp = s * 0.09 * (k / 16);
+      const w = Math.sin(tt * L / (s * 0.18) + ph + seed) * amp;
+      const x = ax + dx * tt + nx * w, y = ay + dy * tt + ny * w;
+      if (k === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+  }
+  glow(g, hx, hy, s * 0.26, RED, a, "255,200,205");
+  g.fillStyle = rgba(INK, a); g.beginPath(); g.arc(hx, hy, Math.max(2.5, s * 0.055), 0, TAU); g.fill();
+  g.strokeStyle = rgba(RED, a); g.lineWidth = Math.max(1, s * 0.015); g.stroke();
+}
+// ปะทะ: เงาแตก + วงหน้าปัดพื้น + รอยร้าวแดง + เลขลอย
+function burst(g, B, q, seed, lowQ, dodge, numeral) {
+  const a = 1 - q;
+  if (!lowQ) glow(g, B.bx, B.hy, B.s * (0.35 + 0.55 * easeOut(q)), dodge ? BRASS : BLOOD, a * 0.8, dodge ? PALE : "255,90,110");
+  star(g, B.bx, B.hy, B.s * 0.55 * (1 - q * 0.6), seed, q < 0.35 ? 1 - q / 0.35 : 0);
+  dial(g, B.bx, B.by, B.s * (0.3 + 0.6 * easeOut(q)), a, { flat: 0.42, rot: q * 2, hand: -Math.PI / 2 - q * TAU * 2, w: Math.max(1, B.s * 0.03), rgb: dodge ? BRASS : RED });
+  if (!dodge) {
+    // รอยร้าวแดงแตกออกจากจุดปะทะ
+    for (let i = 0; i < (lowQ ? 4 : 7); i++) {
+      const an = hash(seed + i * 2.7) * TAU, len = B.s * (0.3 + 0.5 * hash(seed + i * 4.1)) * easeOut(Math.min(1, q * 3));
+      g.strokeStyle = rgba(i % 2 ? RED : PALE, a); g.lineWidth = Math.max(1, B.s * 0.02);
+      g.beginPath(); g.moveTo(B.bx, B.hy);
+      g.lineTo(B.bx + Math.cos(an) * len * 0.5 + Math.sin(i) * B.s * 0.05, B.hy + Math.sin(an) * len * 0.35);
+      g.lineTo(B.bx + Math.cos(an) * len, B.hy + Math.sin(an) * len * 0.6);
+      g.stroke();
+    }
+    shards(g, B.bx, B.hy, B.s * 1.1, lowQ ? 6 : 16, seed, q, 1);
+  }
+  if (numeral) {
+    const k = easeOut(clamp01(q * 1.5));
+    g.save();
+    g.font = `700 ${Math.round(B.s * (0.38 + 0.1 * k))}px Cinzel, Georgia, serif`;
+    g.textAlign = "center"; g.textBaseline = "middle";
+    g.lineWidth = Math.max(3, B.s * 0.05); g.strokeStyle = rgba(INK, a);
+    g.strokeText(numeral, B.bx, B.hy - B.s * (0.7 + 0.3 * k));
+    g.fillStyle = rgba(RED, a);
+    g.fillText(numeral, B.bx, B.hy - B.s * (0.7 + 0.3 * k));
+    g.restore();
+  }
+}
+// นัดเดียว (ตีปกติ / ซาฟคิเอลหนึ่งเป้า) · CH = สัดส่วนเรียกหน้าปัด · FI = จังหวะยิง · HI = ปะทะ
+function oneShot(g, e, p, seed, lowQ, { numeral = null, CH = 0.18, HI = 0.42, dialOn = true } = {}) {
+  const A = bodyAt(e.x, e.y, e.size || 1), B = bodyAt(e.to.x, e.to.y, e.toSize || 1);
+  const self = Math.abs(A.bx - B.bx) < 1 && Math.abs(A.by - B.by) < 1;
+  const dir = Math.sign(B.bx - A.bx) || 1;
+  const M = self ? [A.bx + A.s * 0.18, A.hy - A.s * 0.42] : [A.bx + dir * A.s * 0.28, A.hy - A.s * 0.05]; // ปากกระบอก (จ่อขมับเมื่อยิงตัวเอง)
+  if (dialOn) {
+    const dq = clamp01(p / CH);
+    const da = p < HI ? Math.min(1, dq * 1.4) : 1 - clamp01((p - HI) / 0.25);
+    summonDial(g, A, dq, da, numeral, lowQ);
+    if (numeral && p < CH + 0.05) {
+      const r = A.s * 0.6, an = NUM_ANGLE(numeral);
+      siphon(g, [A.bx + Math.cos(an) * r * 1.13, A.hy - A.s * 0.15 + Math.sin(an) * r * 1.13], M, dq, 1, A.s);
+    }
+  }
+  // ไฟปากกระบอก + ควัน
+  const fq = clamp01((p - CH) / 0.12);
+  if (p >= CH && fq < 1) { star(g, M[0], M[1], A.s * 0.45 * (1 - fq * 0.5), seed, 1 - fq); if (!lowQ) glow(g, M[0], M[1], A.s * 0.4, RED, 1 - fq, "255,240,220"); }
+  if (p >= CH) smoke(g, M[0], M[1], A.s, clamp01((p - CH) / 0.6), seed, 1);
+  if (self) {
+    // ยิงตัวเอง: วงคลื่นแดงรอบตัว
+    if (p >= CH) {
+      const q = clamp01((p - CH) / (1 - CH));
+      dial(g, A.bx, A.hy - A.s * 0.1, A.s * (0.4 + 0.6 * easeOut(q)), 1 - q, { flat: 1, rot: q * 3, hand: -q * TAU * 3, w: Math.max(1, A.s * 0.03) });
+      dial(g, A.bx, A.by, A.s * (0.35 + 0.6 * easeOut(q)), 1 - q, { flat: 0.42, ticks: false, hand: q * TAU, w: Math.max(1, A.s * 0.025) });
+      if (numeral) burst(g, { ...A, hy: A.hy - A.s * 0.2 }, q, seed, lowQ, false, numeral);
+    }
+    return;
+  }
+  if (p >= CH && p < HI) bulletPath(g, M[0], M[1], B.bx, B.hy, easeIn((p - CH) / (HI - CH)), A.s, 1, lowQ, seed);
+  if (p >= HI) burst(g, B, clamp01((p - HI) / (1 - HI)), seed, lowQ, e.dodge, numeral);
+}
+function shotFx(g, e, now, p, seed, lowQ) {
+  oneShot(g, e, p, seed, lowQ, { numeral: null, CH: 0.12, HI: KURUMI_HIT_P.kurumiShot, dialOn: !lowQ });
+}
+// ---------- นัดซาฟคิเอล (เป้าละ 1 fx · Tet = 2 fx เลื่อนเวลา) ----------
+function fireFx(g, e, now, p, seed, lowQ) {
+  if (!e.to) return;
+  oneShot(g, e, p, seed, lowQ, { numeral: e.n || null, CH: 0.26, HI: 0.48 });
 }
 
-// ---------- นัดซาฟคิเอล ----------
-function fireFx(g, e, now, p, seed, lowQ) {
-  const A = bodyAt(e.x, e.y, e.size || 1);
-  const pts = Array.isArray(e.pts) ? e.pts : [];
-  const hitP = 0.38;
-  // วงหน้าปัดใต้เท้าคุรุมิ (เรียกซาฟคิเอล)
-  const q0 = clamp01(p / 0.5);
-  dial(g, A.bx, A.by, A.s * (0.55 + 0.2 * easeOut(q0)), (1 - easeIn(p)) * 0.95, { flat: 0.42, rot: -p * 2.5, hand: -Math.PI / 2 + p * TAU * 2, w: Math.max(1, A.s * 0.025), numeral: !lowQ });
-  if (!lowQ) glow(g, A.bx, A.hy, A.s * 0.5, BLOOD, (1 - p) * 0.45, RED);
-  for (const [i, B0] of pts.entries()) {
-    const B = bodyAt(B0.x, B0.y, B0.size || 1);
-    const self = Math.abs(B.bx - A.bx) < 1 && Math.abs(B.by - A.by) < 1;
-    if (self) {
-      // ยิงใส่ตัวเอง: หน้าปัดแนวตั้งล้อมตัวหมุนเข้าหา
-      const q = clamp01((p - 0.15) / 0.85);
-      dial(g, B.bx, B.hy, B.s * (0.75 - 0.25 * easeOut(q)), 1 - q, { flat: 1, rot: q * 4, hand: -q * TAU * 3, w: Math.max(1, B.s * 0.03), numeral: !lowQ });
-      if (q > 0.5) impact(g, B.bx, B.hy, B.s, (q - 0.5) * 2, seed + i, lowQ, false, e.n);
-      continue;
-    }
-    if (p < hitP) bullet(g, A.bx, A.hy, B.bx, B.hy, easeIn(p / hitP), A.s, 1, lowQ);
-    else impact(g, B.bx, B.hy, B.s, clamp01((p - hitP) / (1 - hitP)), seed + i, lowQ, B0.dodge, e.n);
-  }
-}
 // ---------- Het: เงาอดีตก่อตัว ----------
 function hetFx(g, e, now, p, seed, lowQ) {
   for (const [i, c] of (e.pts || []).entries()) {
@@ -245,11 +356,20 @@ export function kurumiEventFx(ev, ctx = {}) {
   const ok = (t) => !!t && Number.isFinite(t.x) && Number.isFinite(t.y);
   if (ev.kind === "fire") {
     const me = posOf(ev.id) || (ok(ev.at) ? { ...ev.at, size: 1 } : null);
-    if (!me || ev.clip) return out; // Yud Aleph / Yud Bet: ฉากหมุนเวลาเต็มจอแทน
-    const pts = (ev.to || []).map((id) => posOf(id)).filter(ok);
-    out.fx.push({ kind: "kurumiFire", x: me.x, y: me.y, size: me.size || 1, pts, n: ev.n || "" });
-    out.sfx.push(["kurumi_tick", Math.round(KURUMI_FX_DUR.kurumiFire * 0.38)]);
-    out.shake.push(Math.round(KURUMI_FX_DUR.kurumiFire * 0.38));
+    if (!me || ev.clip) return out; // Yud Aleph / Yud Bet: ฉากลูกโลกเต็มจอแทน
+    // เป้าละ 1 นัด (Tet = 2 นัด ยิงทีละนัด รวมนัดจ่อขมับตัวเอง) · ไม่มีเป้า (Yud) = นัดขึ้นฟ้าเหนือตัว
+    const tos = (ev.to || []).map((id) => posOf(id)).filter(ok);
+    const list = tos.length ? tos : [{ x: me.x, y: me.y, size: me.size || 1 }];
+    const dur = KURUMI_FX_DUR.kurumiFire, GAP = 520;
+    list.forEach((t, i) => {
+      const d = i * GAP;
+      out.fx.push({ kind: "kurumiFire", x: me.x, y: me.y, size: me.size || 1, to: { x: t.x, y: t.y }, toSize: t.size || 1, n: ev.n || "", delay: d || undefined });
+      // เสียงยิงมาก่อนเสียงอื่นทุกนัด (ผู้ใช้ 2026-12-14) — ตรงจังหวะไฟปากกระบอก · ติ๊กนาฬิกาตอนปะทะ
+      out.sfx.push(["kurumi_shot", d + Math.round(dur * 0.26)]);
+      out.sfx.push(["kurumi_tick", d + Math.round(dur * 0.48)]);
+      out.shake.push(d + Math.round(dur * 0.48));
+    });
+    out.sfx.push(["kurumi_zafkiel_voice", Math.round(dur * 0.26) + 650]); // เสียงเปิดซาฟคิเอลหลังเสียงยิงนัดแรก
   } else if (ev.kind === "het") {
     const pts = (ev.clones || []).map((c) => (ok(c.at) ? { x: c.at.x, y: c.at.y, size: 1 } : null)).filter(Boolean);
     if (pts.length) { out.fx.push({ kind: "kurumiHet", x: pts[0].x, y: pts[0].y, pts }); out.sfx.push(["kurumi_tick", 0]); }

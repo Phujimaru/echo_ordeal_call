@@ -75,6 +75,7 @@ function canParry(target, attacker, value) {
   if (combat.firstHook("parryLocked", require("./engine").engine, target)) return null;
   const h = cardDeck.holderOf(target);
   if (!h || !cardDeck.holdsCards(h) || h.connected === false) return null;
+  if (h.summon) return null; // ยูนิตที่ถือมือเอง (ร่างแยก Het) ไม่มีคนตอบหน้าปัด = ปัดไม่ได้
   // takeCard === false = เทสต์/ไม่มีคนกด (แบบเดียวกับ askTakeCard — startMatch ตั้ง true ให้ผู้เล่นจริงเสมอ)
   if (h.takeCard === false) return null;
   // แสดงหน้าปัดป้องเสมอ ยกเว้น ไม่มีไพ่ในมือ / แต้มในมือรวม 1 (ใบ 1 ใบเดียว — ปัดอะไรไม่ได้) — ผู้ใช้ 2026-12-07

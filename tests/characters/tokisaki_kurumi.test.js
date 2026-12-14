@@ -294,3 +294,30 @@ test("ลบสกิลติดตัว = ใช้ซาฟคิเอล�
   zaf("hei", ["a"]);
   assert.ok(!(p.statuses.kuHei > 0));
 });
+test("VIII Het: ร่างแยกถือมือในอดีตเอง — มือว่าง = ตีไม่ได้ · ร่างหลักได้การ์ด = ร่างแยกได้ด้วย", () => {
+  const { p } = setup();
+  p.cards = [{ value: 3, color: "red" }];
+  nextRound();
+  p.cards = [];
+  nextRound();
+  zaf("het", ["a"]);
+  const clones = Object.values(engine.players).filter((u) => u.summon && u.summon.kind === "kurumiHet");
+  assert.equal(clones.length, 2);
+  for (const c of clones) assert.ok(Array.isArray(c.cards));
+  const empty = clones.find((c) => c.cards.length === 0);
+  assert.ok(empty, "ร่างจากเทิร์นที่มือว่าง");
+  assert.equal(deck.needsCardToStrike(empty), true, "ร่างแยกต้องใช้การ์ดตี");
+  const before = clones.map((c) => c.cards.length);
+  // ร่างหลักรับการ์ดตอนจบตา (deck.endOfOwnTurn) → ร่างแยกได้คนละ 1 ใบ
+  p.cards = [];
+  deck.endOfOwnTurn(p, true);
+  clones.forEach((c, i) => assert.equal(c.cards.length, before[i] + 1));
+});
+test("VIII Het ใส่ศัตรู: ศัตรูได้ร่างแยกของตัวเอง (ศัตรูคุม)", () => {
+  const { t } = setup();
+  nextRound(); nextRound();
+  zaf("het", ["b"]);
+  const clones = Object.values(engine.players).filter((u) => u.summon && u.summon.kind === "kurumiHet");
+  assert.equal(clones.length, 2);
+  for (const c of clones) assert.equal(c.summon.ownerId, t.id);
+});

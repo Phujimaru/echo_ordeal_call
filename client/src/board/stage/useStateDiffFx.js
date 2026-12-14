@@ -267,6 +267,9 @@ export default function useStateDiffFx(ctx) {
       if (rockHit) pushFx([{ kind: "lawRockBreak", tiles: [{ x: spikeT.x, y: spikeT.y }], hold: HIT, dur: HIT + 800, why: "hit" }]);
       // ไจกะ กระสุนบรรจุ (chaika* ยกเว้นนัดธรรมดา): เสียงปล่อยกระสุนตอนฉากเริ่ม · เสียงปะทะ (byAttackSound) ตามจังหวะปะทะปกติ
       if (style && style.startsWith("chaika") && style !== "chaikaShot") later(ZOOM_IN, () => playSfx("chaika_shot"));
+      // คุรุมิ: เสียงยิงตรงไฟปากกระบอก (ก่อนเสียงอื่น — ผู้ใช้ 2026-12-14) · ปะทะ = ติ๊กนาฬิกาแทนเสียงตี
+      const kuShot = style === "kurumiShot";
+      if (kuShot) later(ZOOM_IN + 120, () => playSfx(a.byAttackSound || "kurumi_shot")); // 0.12 ของฉากยิง 1 วิ (kurumiFx shotFx CH)
       if (style) later(ZOOM_IN, () => pushFx([{ kind: style, x: fromPos.x, y: fromPos.y, size: a.bySize || 1, to: { x: tPos.x, y: tPos.y }, toSize: sizeOfP(byId[a.targetId]), color: a.byColor, lane: Array.isArray(a.byLane) ? a.byLane : null, by: a.byId, tid: a.targetId, dodge: !!a.dodge }]));
       // Zoltraak ของเฟิร์น: เสียงร่าย/ชาร์จเริ่มพร้อมวงเวท · เสียงระเบิดในไฟล์ (1.5 วิ) ตรงจังหวะปะทะ
       const fernZ = style === "fernZoltraak" || style === "fernZoltraakMax";
@@ -294,7 +297,8 @@ export default function useStateDiffFx(ctx) {
         if (!lowQ && fromPos && autoCam.current) setCinema({ a: fromPos, b: tPos, z: 2 }); // Eos: ไม่ซูมเข้าฉากตี
         if ((melee || kzLunge) && !lowQ) later(ZOOM_IN, () => setAnimQ((q) => [...q, { kind: "lunge", id: a.byId, from: fromPos, to: tPos, hitId: a.targetId, seq: ++fxSeq.current }]));
         later(HIT, () => {
-          if ((!myth || saber) && !fernZ) playSfx(a.byAttackSound || "attack");
+          if (kuShot) playSfx("kurumi_tick");
+          else if ((!myth || saber) && !fernZ) playSfx(a.byAttackSound || "attack");
           // เสียงต่อท้ายเสียงตี (โซระ Fire Frame: ไฟลุก) · หลบพ้น = ไม่เล่น
           if (a.byTailSound && a.byTailSound.key && !a.dodge) later(Math.max(0, +a.byTailSound.after || 0), () => playSfx(a.byTailSound.key));
           // เซลินติดคริ: ดอกทอง + มงกุฎเล็กเหนือเป้า + เสียงประกาย (ซ้อนเสียงอาวุธ)

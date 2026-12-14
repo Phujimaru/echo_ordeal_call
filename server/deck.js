@@ -154,20 +154,28 @@ function speedOf(p) {
 //  ผู้ถือการ์ด
 // ============================================================
 // ผู้ถือมือของยูนิตนี้: ระบบคู่ = เจ้าของ · ยูนิตที่ถูกเรียก = ไม่มี (ไม่ถือการ์ด)
+//  summon.ownHand = ยูนิตที่ถือมือของตัวเอง (ร่างแยกจากอดีต Het ของคุรุมิ — มือในอดีต · หมด = ตีไม่ได้ · ผู้ใช้ 2026-12-14)
 function holderOf(u) {
-  if (!u || u.summon) return null;
+  if (u && u.summon) return u.summon.ownHand ? u : null;
+  if (!u) return null;
   const o = Duo.ownerOf(u);
   return o && !o.summon ? o : null;
 }
 // การ์ดเข้ามือ 1 ใบ (ไม่ใช่การ์ดพิเศษ) → ฮุค onCardReceived(engine, ผู้ถือ, card) ของตัวละครผู้ถือ (Ophy: ใบละวัตถุดิบ 1 ชิ้น)
 function received(p, card) {
   if (!p || !card || card.special) return;
+  // ร่างแยกที่ถือมือเอง (Het ของคุรุมิ) ได้การ์ดเลขด้วย 1 ใบทุกครั้งที่ร่างหลักได้ (ผู้ใช้ 2026-12-14)
+  if (!p.summon) for (const u of Object.values(match.players)) {
+    if (!u.summon || !u.summon.ownHand || !u.alive || u.summon.ownerId !== p.id) continue;
+    const c = drawFromCentralDeck((x) => x && !x.special);
+    if (c) { u.cards.push(c); match.lastLog.push(`🃏 ${u.name} รับการ์ดตามร่างหลัก`); }
+  }
   const h = CHAR_HOOKS[p.characterId];
   if (h && typeof h.onCardReceived === "function") combat.runHook(h, "onCardReceived", require("./engine").engine, p, card);
 }
 // ฮุค noCards(p) → true = ไม่ถือการ์ดเลย (Master · โจชัวร่างนกฟีนิกซ์)
 function holdsCards(p) {
-  if (!p || p.summon || Duo.isPartner(p)) return false;
+  if (!p || (p.summon && !p.summon.ownHand) || Duo.isPartner(p)) return false;
   const h = CHAR_HOOKS[p.characterId];
   return !(h && typeof h.noCards === "function" && combat.runHook(h, "noCards", p));
 }

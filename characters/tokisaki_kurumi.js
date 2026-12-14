@@ -60,7 +60,7 @@ const ZAFKIEL = [
   { key: "hei", n: "V", name: "Hei", th: "เฮย์", area: TGT({ self: true }), desc: `พลังโจมตี +${HEI_ATK} (${HEI_ATK_TURNS} เทิร์น) · หลบได้แน่นอน 1 ครั้ง (${HEI_DODGE_TURNS} เทิร์น) · 1 คนในระยะ ${RANGE} (รวมตัวเอง)` },
   { key: "vav", n: "VI", name: "Vav", th: "วาว", area: TGT({ self: true, hostile: true }), desc: `เป้ากลับเป็นสภาพเมื่อ 1 เทิร์นก่อนทั้งหมด (เลือด เกราะ สถานะ ไอเทม แต้ม ตำแหน่ง) · ท่าสวนกลับที่ยังไม่มีในตอนนั้นใช้ไม่ได้ · 1 คนในระยะ ${RANGE}` },
   { key: "zayin", n: "VII", name: "Zayin", th: "ซายิน", area: TGT({ hostile: true }), desc: `หยุดเวลาเป้าเทิร์นนี้: เดินลำดับท้ายสุด · ปัดป้องการโจมตีครั้งถัดไปไม่ได้ (ถูกโจมตีแล้วหลุด แต่ยังเดินท้ายสุด) · 1 คนในระยะ ${RANGE}` },
-  { key: "het", n: "VIII", name: "Het", th: "เฮท", area: TGT({ self: true }), desc: `เรียกร่างแยกจากอดีต 2 ตัว (สภาพเมื่อ 1 และ 2 เทิร์นก่อน · เลือด/เกราะครึ่งหนึ่ง · คงสถานะเดิม) · เดินต่อจากร่างหลักทีละตัว · อยู่ ${HET_TURNS} เทิร์น · ตัวเองหรือเพื่อนในระยะ ${RANGE}` },
+  { key: "het", n: "VIII", name: "Het", th: "เฮท", area: TGT({ self: true, hostile: true }), desc: `เรียกร่างแยกจากอดีตของเป้า 2 ตัว (สภาพเมื่อ 1 และ 2 เทิร์นก่อน · เลือด/เกราะครึ่งหนึ่ง · คงสถานะและมือการ์ดเดิม) · เจ้าของร่างคุม เดินต่อจากร่างหลักทีละตัว · อยู่ ${HET_TURNS} เทิร์น · 1 คนในระยะ ${RANGE} (รวมตัวเอง · ศัตรูหลบได้)` },
   { key: "tet", n: "IX", name: "Tet", th: "เทท", area: TGT({ self: true, hostile: true, count: 2 }), desc: `เชื่อม 2 เป้า (เป็นตัวเองได้): ใครเสียหายเท่าไร อีกคนเสียเท่ากัน · 1 เทิร์น · ระยะ ${RANGE}` },
   { key: "yud", n: "X", name: "Yud", th: "ยุด", area: { kind: "self" }, desc: `เรียกคนที่ตกรอบกลับมาข้างตัว 1 เทิร์น (เลือด ${YUD_HP} · เกราะ ${YUD_ARMOR} · แต้มสกิล ${YUD_SP}) · ตีคุรุมิไม่ได้ · ศัตรูที่เรียกมา (โหมดทีม) คุรุมิคุม · จบเทิร์นถัดไปตายอีกครั้ง` },
   { key: "yudAleph", n: "XI", name: "Yud Aleph", th: "ยุด อเลฟ", area: { kind: "self" }, desc: `ทั้งโลกเดินหน้า ${TIME_JUMP} เทิร์นทันที: สถานะ/ดาเมจต่อเนื่องลงครบ · บัฟ/ดีบัฟหมดตามเวลา · คูลดาวน์ ร้าน กลางวัน/กลางคืน เดินหน้า · คูลดาวน์ ${BIG_CD} เทิร์น` },
@@ -186,8 +186,11 @@ function hetClones(engine, p, t) {
       characterId: kurumiClone ? ID : "summon",
       name: `${t.name} (อดีต ${back})`, img: kurumiClone ? IMG.clone : (t.img || null), look: kurumiClone ? null : t.id,
       until: r + HET_TURNS - 1, pos: { x: near.x, y: near.y },
-      data: { skills: kurumiClone, het: true, back, by: p.id },
+      data: { skills: kurumiClone, het: true, back, by: p.id, ownHand: true },
     });
+    // มือการ์ดแยกของร่างแยก = มือในอดีต (ผู้ใช้ 2026-12-14) — ตีต้องใช้การ์ด · หมดมือ = ตีไม่ได้ · ไม่รับการ์ดใหม่
+    const hand = (Array.isArray(past.cards) ? past.cards : []).filter((x) => x && !x.special).map((x) => ({ value: x.value, color: x.color }));
+    Object.defineProperty(c, "cards", { value: hand, writable: true, enumerable: true, configurable: true });
     c.statuses = structuredClone(past.statuses || {});
     c.statusAmt = structuredClone(past.statusAmt || {});
     if (kurumiClone) c.kurumi = past.kurumi ? structuredClone(past.kurumi) : fresh();
@@ -379,7 +382,7 @@ module.exports = {
     if (p.summon && CLONE_BANNED.has(key)) return false;
     if ((key === "yudAleph" || key === "yudBet") && (s.cds[key] || 0) > r) return false;
     const ts = (targets || []).map((id) => engine.players[id]).filter(Boolean);
-    if (key === "het") return ts.length === 1 && (ts[0].id === p.id || engine.sameTeam(p, ts[0])) && !ts[0].summon;
+    if (key === "het") return ts.length === 1 && !ts[0].summon; // ใครก็ได้ (ผู้ใช้ 2026-12-14: ยิงศัตรูได้ — ศัตรูคุมร่างแยกของตัวเอง)
     if (key === "tet") return ts.length === 2 && ts[0].id !== ts[1].id;
     if (key === "zayin" || key === "bet") return ts.length === 1 && ts[0].id !== p.id;
     if (key === "yud") {
@@ -400,7 +403,7 @@ module.exports = {
     const big = key === "yudAleph" || key === "yudBet";
     // เสียงเปิดซาฟคิเอล — นัดที่มีคลิป (Yud Aleph/Bet) ไม่มีเสียงตัดหน้า (กฎผู้ใช้ 2026-11-03)
     //  เสียงโจมตีปกติ (ไฟล์ผู้ใช้) เล่นทุกครั้งที่ยิง รวมนัดซาฟคิเอล (ผู้ใช้ 2026-12-14) — คิวต่อจากเสียงเปิด (client SFX_QUEUED "kurumi_")
-    if (!big) { engine.sfx(SFX.zafkiel); engine.sfx(SFX.shot); }
+    //  เสียงยิง/เปิดซาฟคิเอล/ติ๊ก เล่นฝั่ง client ตามจังหวะไฟปากกระบอกของแต่ละนัด (kurumiFx.js kurumiEventFx — เสียงยิงก่อนเสียงอื่น · ผู้ใช้ 2026-12-14)
     boardFx(engine, "fire", { id: p.id, bullet: key, n: z.n, to: ts.map((t) => t.id), at: p.pos ? { ...p.pos } : null, clip: big });
     const hit = [];
     const flash = (msg) => engine.log(`🕰️ ${p.name} ซาฟคิเอล ${z.n} ${z.name} — ${msg}`);
@@ -467,6 +470,7 @@ module.exports = {
       }
     } else if (key === "het") {
       const t = ts[0];
+      if (!lands(engine, p, t, z)) { flash(`${t.name} หลบได้`); return ` — ${z.n} ${z.name}`; }
       const made = hetClones(engine, p, t);
       hit.push(t.id);
       flash(`ร่างแยกจากอดีตของ ${t.name} ${made.length} ตัว`);
