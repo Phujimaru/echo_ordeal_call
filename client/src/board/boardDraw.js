@@ -42,6 +42,7 @@ import { JOSHUA_FX_DUR, isJoshuaFx, joshuaFx } from "./joshuaFx";
 import { OPHY_FX_DUR, isOphyFx, ophyFx, ophyGroundItems } from "./ophyFx";
 import { coinBagItems } from "./coinFx";
 import { CHAIKA_FX_DUR, chaikaFx, isChaikaFx } from "./chaikaFx";
+import { KURUMI_FX_DUR, isKurumiFx, kurumiFx } from "./kurumiFx";
 import { NARU_FX_DUR, drawNaruSight, isNaruFx, naruhodoFx } from "./naruhodoFx";
 import { DINO_FX_DUR, isDinoFx, dinoFx } from "./dinoFx";
 import { MASTER_FX_DUR, isMasterFx, masterFx, drawElemFields } from "./masterFx";
@@ -81,7 +82,7 @@ export const FX_DUR = {
   emote: 2600, teamPing: 3200,
   slash: 420, float: 1300, burst: 560, parry: 900, beam: BEAM_T.charge + BEAM_T.extend + BEAM_T.hold + BEAM_T.fade + 40, quake: 2200, grow: GROW_MS, smash: SMASH_MS,
   mythSlash: SORA_T.slash2 + SL_LIFE + 40, soraBoom: SORA_T.boom, deathBoom: DEATH_BOOM_MS, ...STYLE_MS, ...ICE_FX_DUR, ...SH_FX_DUR,
-  ...CLOCK_FX_DUR, ...SHIP_FX_DUR, ...ROLAND_FX_DUR, ...KIM_FX_DUR, ...MUIMI_FX_DUR, ...KYO_FX_DUR, ...GYRO_FX_DUR, ...DIEGO_FX_DUR, ...FERN_FX_DUR, ...CELINE_FX_DUR, ...KAZUMA_FX_DUR, ...LAW_FX_DUR, ...DIVINE_FX_DUR, ...GIO_FX_DUR, ...DIO_FX_DUR, ...MIDORIYA_FX_DUR, ...JOSHUA_FX_DUR, ...OPHY_FX_DUR, ...NARU_FX_DUR, ...DINO_FX_DUR, ...MASTER_FX_DUR, ...ELEM_FX_DUR,
+  ...CLOCK_FX_DUR, ...SHIP_FX_DUR, ...ROLAND_FX_DUR, ...KIM_FX_DUR, ...MUIMI_FX_DUR, ...KYO_FX_DUR, ...GYRO_FX_DUR, ...DIEGO_FX_DUR, ...FERN_FX_DUR, ...CELINE_FX_DUR, ...KAZUMA_FX_DUR, ...LAW_FX_DUR, ...DIVINE_FX_DUR, ...GIO_FX_DUR, ...DIO_FX_DUR, ...MIDORIYA_FX_DUR, ...JOSHUA_FX_DUR, ...OPHY_FX_DUR, ...NARU_FX_DUR, ...DINO_FX_DUR, ...MASTER_FX_DUR, ...ELEM_FX_DUR, ...KURUMI_FX_DUR,
 };
 
 
@@ -398,6 +399,7 @@ export function drawFrame(g, st, now) {
     else if (isOphyFx(e.kind)) ophyFx(g, e, now, lowQ, units); // Ophy นักเล่นแร่แปรธาตุ (ophyFx.js)
     else if (isMidoriyaFx(e.kind)) midoriyaFx(g, e, now, lowQ); // มิโดริยะ อิซึคุ (midoriyaFx.js)
     else if (isChaikaFx(e.kind)) chaikaFx(g, e, now, lowQ); // ไจกะ ทราบัน (chaikaFx.js)
+    else if (isKurumiFx(e.kind)) kurumiFx(g, e, now, lowQ); // โทคิซากิ คุรุมิ (kurumiFx.js)
     else if (isNaruFx(e.kind)) naruhodoFx(g, e, now, lowQ); // นารุโฮโดะ ริวอิจิ (naruhodoFx.js)
     else if (isDinoFx(e.kind)) dinoFx(g, e, now, lowQ); // ดิเอโก้ อสูรกายดึกดำบรรพ์ (dinoFx.js)
     else if (isMasterFx(e.kind)) masterFx(g, e, now, lowQ); // Master (masterFx.js)

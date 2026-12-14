@@ -1,0 +1,296 @@
+// โทคิซากิ คุรุมิ (characters/tokisaki_kurumi.js · GRID_PLAN §7.50) — กระสุน 7+3 · ซาฟคิเอล 12 นัด · บันทึกย้อนหลัง (server/timeLedger.js)
+const test = require("node:test");
+const assert = require("node:assert");
+const { engine } = require("../../server.js");
+const match = require("../../server/match");
+const ku = require("../../characters/tokisaki_kurumi");
+const cut = require("../../server/cutscene");
+const combat = require("../../server/combat");
+const Ledger = require("../../server/timeLedger");
+const deck = require("../../server/deck");
+const action = require("../../server/phases/action");
+
+let realQueue, realFlash, realRandom, realPause, realEnginePause;
+const clips = [];
+test.before(() => {
+  realPause = cut.pausePlayingForCutscene;
+  cut.pausePlayingForCutscene = () => {};
+  realEnginePause = engine.pausePlayingForCutscene;
+  engine.pausePlayingForCutscene = () => {};
+  realQueue = engine.queueCutscene;
+  realFlash = engine.skillFlash;
+  engine.queueCutscene = (p, key) => clips.push(key);
+  engine.skillFlash = () => {};
+  realRandom = Math.random;
+});
+test.after(() => { cut.pausePlayingForCutscene = realPause; engine.pausePlayingForCutscene = realEnginePause; engine.queueCutscene = realQueue; engine.skillFlash = realFlash; Math.random = realRandom; });
+test.afterEach(() => {
+  engine.clearPhaseTimer(); Math.random = realRandom; engine.setGameMode("ffa");
+  match.cutsceneQueue.length = 0; match.afterCutscene = []; match.skillBeats = []; match.flowWanted = false; match.flowAbort = false;
+  clips.length = 0;
+  Ledger.clear();
+});
+
+function clear(cx, cy, r = 10) {
+  const map = engine.boardMap();
+  for (let y = cy - r; y <= cy + r; y++) for (let x = cx - r; x <= cx + r; x++) {
+    delete map.terrain[`${x},${y}`];
+    if (map.special) delete map.special[`${x},${y}`];
+  }
+}
+function setup({ points = 8 } = {}) {
+  for (const k of Object.keys(engine.players)) delete engine.players[k];
+  const mk = (id, characterId) => {
+    engine.players[id] = {
+      id, name: id, characterId, avatar: 0, ready: true, skillPoints: 0, alive: true, statuses: {}, statusAmt: {},
+      cards: [{ value: 1, color: "red" }, { value: 1, color: "blue" }], takeCard: false, inventory: [], cutsceneShown: {}, gold: 0, img: "",
+    };
+    return engine.players[id];
+  };
+  mk("a", "tokisaki_kurumi");
+  mk("b", "dummy");
+  mk("c", "dummy");
+  engine.startMatch(); require("../cardHelper").stockHands();
+  engine.clearPhaseTimer();
+  const p = engine.players.a, t = engine.players.b, u = engine.players.c;
+  p.skillPoints = points;
+  p.pos = { x: 6, y: 6 };
+  t.pos = { x: 9, y: 6 };
+  u.pos = { x: 6, y: 9 };
+  for (const o of [t, u]) { o.hp = 20; o.armor = 0; }
+  clear(8, 8, 10);
+  engine.setActor("a");
+  Math.random = () => 0.99; // ไม่หลบ/ไม่คริ
+  return { p, t, u };
+}
+// จำลองต้นเทิร์นถัดไป: จดภาพ (แบบ dealRound) แล้วขึ้นเลขเทิร์น
+function nextRound() {
+  Ledger.capture();
+  match.roundNumber++;
+  for (const q of Object.values(engine.players)) q.skillUsedRound = false;
+  engine.setActor("a");
+}
+function runFlow() {
+  for (let i = 0; i < 20; i++) {
+    const after = match.afterCutscene.splice(0);
+    const beats = match.skillBeats.splice(0);
+    if (!after.length && !beats.length) return;
+    for (const fn of after) combat.withEffectSource(engine.players.a, fn);
+    for (const b of beats) combat.withEffectSource(engine.players.a, b.fn);
+  }
+}
+const zaf = (key, targets = []) => engine.useSkill("a", "secondary", targets, { form: key });
+const ready = (p) => { const r = match.roundNumber; return { n: p.kurumi.normal.filter((v) => v <= r).length, s: p.kurumi.special.filter((v) => v <= r).length }; };
+
+// ---------------- ข้อมูล ----------------
+test("ข้อมูล: พิเศษ · unique · ฝันร้าย · ยิงระยะ 1–5 · ธาตุมืด", () => {
+  const { CHAR_BY_ID } = require("../../characters");
+  const ch = CHAR_BY_ID.tokisaki_kurumi;
+  assert.equal(ch.difficulty, "special");
+  assert.equal(ch.unique, true);
+  assert.deepEqual(ch.range, [1, 5]);
+  assert.equal(require("../../characters/_race").raceOf("tokisaki_kurumi"), "nightmare");
+  const { p } = setup();
+  assert.equal(ku.attackElement(engine, p), "dark");
+  assert.equal(ku.ZAFKIEL.length, 12);
+});
+
+// ---------------- กระสุน ----------------
+test("ตีปกติใช้นัดปกติ 1 · คริใช้ 2 · ไม่ติดคริ = คริสะสม +10% · ติดคริ = รีเซ็ท", () => {
+  const { p, t } = setup();
+  engine.attackTarget("a", "b"); engine.clearPhaseTimer();
+  assert.deepEqual(ready(p), { n: 6, s: 3 });
+  assert.equal(p.kurumi.crit, 10);
+  ku.onStrikeResolved(engine, p, t, { crit: true });
+  assert.deepEqual(ready(p), { n: 4, s: 3 });
+  assert.equal(p.kurumi.crit, 0);
+});
+test("นัดปกติหมด = ใช้นัดพิเศษ · หมดทั้งหมด = ตีไม่ได้ · เหลือนัดเดียว = คริไม่ติด", () => {
+  const { p, t } = setup();
+  p.kurumi.normal = p.kurumi.normal.map(() => 99);
+  ku.onStrikeResolved(engine, p, t, { crit: false });
+  assert.deepEqual(ready(p), { n: 0, s: 2 });
+  ku.onStrikeResolved(engine, p, t, { crit: false });
+  assert.ok(ku.critPct(p) < 0, "เหลือนัดเดียว คริไม่ติด");
+  p.kurumi.special = p.kurumi.special.map(() => 99);
+  assert.deepEqual(ku.range(p), [1, 0], "หมดทั้งหมด = ตีไม่ได้");
+});
+test("ตีปกติลดคูลดาวน์นัดพิเศษที่รอนานสุด 1 · นัดปกติคืนใน 2 เทิร์น", () => {
+  const { p, t } = setup();
+  const r = match.roundNumber;
+  p.kurumi.special = [r + 3, r + 2, 0];
+  ku.onStrikeResolved(engine, p, t, { crit: false });
+  assert.deepEqual(p.kurumi.special, [r + 3, r + 1, 0]);
+  assert.equal(p.kurumi.normal.filter((v) => v === r + 2).length, 1);
+});
+test("เติมกระสุน: นัดปกติ 1 แต้ม · นัดพิเศษ 3 แต้ม เทิร์นละ 1 นัด · นอกตาไม่ได้", () => {
+  const { p } = setup({ points: 8 });
+  const r = match.roundNumber;
+  p.kurumi.normal[0] = r + 2;
+  p.kurumi.special = [r + 3, r + 3, 0];
+  assert.ok(ku.charAction(engine, p, "kurumi:refill", { tile: { x: 0, y: 0 } }));
+  assert.equal(p.skillPoints, 7);
+  assert.ok(ku.charAction(engine, p, "kurumi:refill", { tile: { x: 1, y: 0 } }));
+  assert.equal(p.skillPoints, 4);
+  assert.equal(ku.charAction(engine, p, "kurumi:refill", { tile: { x: 1, y: 1 } }), false, "นัดพิเศษเทิร์นละ 1");
+  engine.setActor("b");
+  p.kurumi.normal[1] = r + 2;
+  assert.equal(ku.charAction(engine, p, "kurumi:refill", { tile: { x: 0, y: 1 } }), false);
+});
+
+// ---------------- ซาฟคิเอล ----------------
+test("ซาฟคิเอลใช้นัดพิเศษ 1 · 1 ครั้งต่อตาเดิน · นัดพิเศษหมด = ใช้ไม่ได้ · นอกระยะ 5 ไม่เสียนัด", () => {
+  const { p, t } = setup();
+  t.pos = { x: 12, y: 6 }; // ห่าง 6
+  zaf("hei", ["b"]);
+  assert.equal(ready(p).s, 3, "นอกระยะ");
+  t.pos = { x: 11, y: 6 }; // ห่าง 5
+  zaf("hei", ["b"]);
+  assert.equal(ready(p).s, 2);
+  zaf("hei", ["a"]);
+  assert.equal(ready(p).s, 2, "ใช้ได้ 1 ครั้งต่อตา");
+  p.skillUsedRound = false;
+  p.kurumi.special = [99, 99, 99];
+  zaf("hei", ["a"]);
+  assert.ok(!(p.statuses.kuHei > 0));
+});
+test("I Aleph: ความเร็ว +3 และช่องเดิน +1 เริ่มเทิร์นถัดไป 2 เทิร์น (ไม่แตะไพ่ · เกิน 21 ได้)", () => {
+  const { t } = setup();
+  t.cards = [{ value: 10, color: "red" }, { value: 10, color: "blue" }];
+  const shift = () => combat.sumHook("speedShift", engine, t);
+  zaf("aleph", ["b"]);
+  assert.equal(shift(), 0, "เทิร์นนี้ยังไม่มีผล");
+  engine.endTurn(); engine.clearPhaseTimer(); nextRound();
+  assert.equal(shift(), 3);
+  assert.equal(t.cards.length, 2, "ไม่แตะไพ่");
+  t.cards = [{ value: 10, color: "red" }, { value: 10, color: "blue" }, { value: 1, color: "green" }];
+  assert.ok(deck.speedOf(t) >= 24, "เกิน 21 ได้");
+  engine.setActor("b");
+  assert.equal(action.movOf(t), 5);
+  engine.endTurn(); engine.clearPhaseTimer(); nextRound();
+  assert.equal(shift(), 3, "เทิร์นที่ 2 ยังมีผล");
+  engine.endTurn(); engine.clearPhaseTimer(); nextRound();
+  assert.equal(shift(), 0, "หมดหลัง 2 เทิร์น");
+});
+test("II Bet: ความเร็ว −3 / ช่องเดิน −1 ต่ำสุด 0 · ศัตรูหลบได้", () => {
+  const { t } = setup();
+  t.cards = [{ value: 2, color: "red" }];
+  Math.random = () => 0; // หลบ? — ไม่มีหลบหลีก = ไม่หลบ
+  zaf("bet", ["b"]);
+  nextRound();
+  assert.equal(deck.speedOf(t), 0);
+});
+test("III Gimmel: ดาเมจต่อเนื่องลงพร้อมกันรวมไม่เกิน 6 ครั้ง", () => {
+  const { t } = setup();
+  t.hp = 20; t.armor = 0;
+  t.statuses.hburn = 4; t.statuses.hbleed = 4; t.statuses.poison = 3;
+  zaf("gimmel", ["b"]);
+  assert.equal(t.hp, 14);
+});
+test("IV Dalet: ย้อนทุกอย่างกลับเป็นต้นเทิร์นนี้ (เลือด เกราะ สถานะ ตำแหน่ง)", () => {
+  const { t } = setup();
+  t.hp = 10; t.armor = 3; t.statuses = {};
+  nextRound();
+  t.hp = 4; t.armor = 0; t.statuses.hburn = 3; t.pos = { x: 10, y: 6 };
+  zaf("dalet", ["b"]);
+  assert.equal(t.hp, 10); assert.equal(t.armor, 3);
+  assert.ok(!t.statuses.hburn);
+  assert.deepEqual(t.pos, { x: 9, y: 6 });
+});
+test("V Hei: พลังโจมตี +2 · หลบแน่นอน 1 ครั้ง", () => {
+  const { p } = setup();
+  zaf("hei", ["a"]);
+  assert.equal(p.statusAmt.might, 2);
+  assert.ok(ku.grantedDodge(engine, p));
+  assert.equal(ku.grantedDodge(engine, p), null, "ครั้งเดียว");
+});
+test("VI Vav: เป้ากลับเป็นสภาพเมื่อ 1 เทิร์นก่อน · ช่องเดิมมีหนามน้ำแข็ง = ลงช่องว่างใกล้สุด (Ice Spike)", () => {
+  const { t } = setup();
+  t.hp = 10; t.inventory = [{ uid: "x1", type: "potion" }];
+  nextRound(); // ภาพเทิร์น 1 = ต้นเทิร์นก่อนหน้า
+  nextRound();
+  t.hp = 4; t.inventory = []; t.pos = { x: 10, y: 7 };
+  engine.ice.placeSpike(9, 6, "zz");
+  zaf("vav", ["b"]);
+  assert.equal(t.hp, 10);
+  assert.equal(t.inventory.length, 1);
+  assert.notDeepEqual(t.pos, { x: 9, y: 6 }, "ไม่ลงบนหนาม");
+  assert.ok(Math.abs(t.pos.x - 9) + Math.abs(t.pos.y - 6) <= 2);
+});
+test("VII Zayin: ศัตรูที่ยังไม่เดินไปท้ายแถว · ปัดป้องครั้งถัดไปไม่ได้แล้วหลุด", () => {
+  const { t } = setup();
+  match.turnOrder = ["a", "b", "c"]; match.actorIndex = 0;
+  zaf("zayin", ["b"]);
+  assert.deepEqual(match.turnOrder, ["a", "c", "b"]);
+  assert.ok(ku.parryLocked(engine, t));
+  assert.ok(!ku.parryLocked(engine, t), "ครั้งที่สองปัดได้");
+});
+test("VIII Het: ร่างแยก 2 ตัว เลือด/เกราะครึ่ง · หายหลัง 3 เทิร์น · ร่างแยกคุรุมิใช้ Het ไม่ได้", () => {
+  const { p } = setup();
+  p.hp = 10; p.armor = 4;
+  nextRound(); nextRound();
+  zaf("het", ["a"]);
+  const clones = Object.values(engine.players).filter((u) => u.summon && u.summon.kind === "kurumiHet");
+  assert.equal(clones.length, 2);
+  assert.equal(clones[0].hp, 5); assert.equal(clones[0].armor, 2);
+  const c = clones[0];
+  assert.equal(ku.canUseSkill(engine, c, "secondary", ["a"], { form: "het" }), false);
+  for (let i = 0; i < 3; i++) { ku.onEndTurn(engine); match.roundNumber++; }
+  assert.ok(!c.alive);
+});
+test("IX Tet: เชื่อม 2 เป้า — ใครเสียหาย อีกคนเสียเท่ากัน", () => {
+  const { t, u } = setup();
+  t.hp = 10; u.hp = 10; t.armor = 0; u.armor = 0;
+  u.pos = { x: 6, y: 9 };
+  zaf("tet", ["b", "c"]);
+  engine.dealMixed(t, 3);
+  assert.equal(t.hp, 7); assert.equal(u.hp, 7);
+});
+test("X Yud: เรียกคนตายกลับมา (เลือด 3 เกราะ 2 แต้ม 8) · ตีคุรุมิไม่ได้ · จบเทิร์นถัดไปตายอีกครั้ง", () => {
+  const { p, t } = setup();
+  engine.instantDeath(t); t.pos = null;
+  assert.ok(!t.alive);
+  zaf(`yud:b`);
+  assert.ok(t.alive);
+  assert.equal(t.hp, 3); assert.equal(t.armor, 2); assert.equal(t.skillPoints, 8);
+  assert.ok(ku.blocksAttack(engine, p, t));
+  ku.onEndTurn(engine);
+  assert.ok(t.alive, "ยังอยู่เทิร์นนี้");
+  match.roundNumber++;
+  ku.onEndTurn(engine);
+  assert.ok(!t.alive);
+});
+test("XI Yud Aleph: ทั้งโลกเดินหน้า 5 เทิร์น — ดาเมจต่อเนื่องลง · สถานะหมดตามเวลา · คูลดาวน์ 10", () => {
+  const { p, t } = setup();
+  const r = match.roundNumber;
+  t.hp = 20; t.armor = 0; t.statuses.hburn = 3; t.statuses.might = 2;
+  zaf("yudAleph");
+  assert.deepEqual(clips, [ku.CUT.zafkiel]);
+  runFlow();
+  assert.equal(match.roundNumber, r + 5);
+  assert.equal(t.hp, 17);
+  assert.ok(!t.statuses.might);
+  assert.equal(p.kurumi.cds.yudAleph, r + 5 + 10);
+  assert.ok(match.kurumiMusic && match.kurumiMusic.until > Date.now(), "เพลงย้อน/ไปข้างหน้าเริ่ม");
+});
+test("XII Yud Bet: ทั้งเกมย้อน 5 เทิร์น — คนตายกลับมา · คูลดาวน์ 10 ไม่ย้อน", () => {
+  const { p, t } = setup();
+  for (let i = 0; i < 6; i++) nextRound();
+  const r = match.roundNumber;
+  engine.instantDeath(t); t.pos = null;
+  p.skillUsedRound = false;
+  const realDeal = require("../../server/phases/draw").dealRound;
+  zaf("yudBet");
+  runFlow();
+  assert.equal(match.roundNumber, r - 5 - 1, "ภาพก่อนเริ่มเทิร์นปลายทาง (dealRound จะเริ่มเทิร์นนั้นต่อ)");
+  assert.ok(engine.players.b.alive);
+  assert.equal(engine.players.a.kurumi.cds.yudBet, r - 5 + 10);
+  assert.ok(match.flowAbort);
+  void realDeal;
+});
+test("ลบสกิลติดตัว = ใช้ซาฟคิเอลไม่ได้", () => {
+  const { p } = setup();
+  p.statuses.noPassive = 2;
+  zaf("hei", ["a"]);
+  assert.ok(!(p.statuses.kuHei > 0));
+});

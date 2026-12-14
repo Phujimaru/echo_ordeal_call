@@ -73,4 +73,5 @@ export const RACE_TABLE = [
   { key: "beast", label: "สัตว์อสูร", weak: ["fire", "poison"], resist: ["wind", "rock"] },
   { key: "spirit", label: "ภูต", weak: ["wind", "rock"], resist: ["water", "ice"] },
   { key: "dragon", label: "มังกร", weak: ["ice", "rock"], resist: ["fire", "bolt"] },
+  { key: "nightmare", label: "ฝันร้าย", weak: ["light", "bolt"], resist: ["dark", "poison"] },
 ];

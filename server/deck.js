@@ -145,7 +145,9 @@ function speedOf(p) {
   if (!p) return 0;
   // + ยาเร่ง (ร้านยา: เทิร์นถัดจากที่ดื่ม +HASTE_SPEED)สายฟ้า (server/charms.js)
   const haste = p.hasteRound === match.roundNumber ? HASTE_SPEED : 0;
-  return cardPointsOf(p) + haste;
+  // + ฮุค broadcast speedShift(engine, p) → แต้มทิพ ± (คุรุมิ: Aleph +3 / Bet −3 — ไม่แตะไพ่ · เกิน 21 ได้ · ต่ำสุด 0)
+  const shift = combat.sumHook("speedShift", require("./engine").engine, p);
+  return Math.max(0, cardPointsOf(p) + haste + shift);
 }
 
 // ============================================================

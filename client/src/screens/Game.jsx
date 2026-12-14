@@ -55,6 +55,8 @@ import DiaryBook, { DiaryCenter } from "./hud/DiaryBook";
 import { BladeRouzerSlot, EvolutionScene, BladeRouzerPanel } from "./hud/BladeRouzer";
 import { KyoRack } from "./hud/KyoRack";
 import ChaikaCrate, { ChaikaCoffinSlot } from "./hud/ChaikaCrate";
+import KurumiDial from "./hud/KurumiDial";
+import KurumiTimeScene from "./game/KurumiTimeScene";
 import { rosterOf, rosterAlive, sameSide, sideAlive, unitsOfSide } from "../duo";
 import { requestAttention } from "../attention";
 import { clickSound, uiSound, playSfx, stopSfx, sfxPlayId, suspendMusic, startLoopSfx, stopLoopSfx, pauseLoopSfx, resumeLoopSfx } from "../audio";
@@ -1100,14 +1102,27 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
             const diary = ch?.basic?.book ? (
               <DiaryCenter skill={ch.basic} disabled={hudMode !== "turn" || slotOff("basic")} cooldown={giftCd("basic")} onOpen={() => requestSkillUse("basic", ch.basic, "พื้นฐาน", ch.basic.cost)} />
             ) : null;
+            // คุรุมิ: หน้าปัดซาฟคิเอลอยู่กลาง HUD แทนช่องสกิลหกเหลี่ยม (hud/KurumiDial.jsx · ผู้ใช้ 2026-12-14)
+            const dial = me.kurumi ? (
+              <KurumiDial
+                kurumi={me.kurumi} choices={ch?.secondary?.choices || null} isOk={choiceOk} points={me.skillPoints}
+                disabled={hudMode !== "turn" || slotOff("secondary")}
+                sel={pickReq && pickReq.kind === "skill" && pickReq.tier === "secondary" && pickReq.form ? String(pickReq.form).split(":")[0] : null}
+                onPick={(c, deadId) => pickChoice("secondary", deadId ? { ...c, key: `yud:${deadId}` } : c)}
+                onRefill={(kind, i) => socket.emit("charAction", { key: "kurumi:refill", tile: { x: kind === "s" ? 1 : 0, y: i } })}
+              />
+            ) : null;
+            if (dial) return dock ? <div className="hd-pair">{dial}{dock}</div> : dial;
             if (diary && dock) return <div className="hd-pair">{diary}{dock}</div>;
             return diary || dock || <span />;
           })()}
           // ตาแทรก รอเดี๋ยว!!! ของนารุโฮโดะ (state.holdIt): แถบ 待った! วางแทนแถวสกิล/คำสั่ง — เหลือปุ่มกระเป๋า
           right={hudMode === "turn" && !state.holdIt ? (
             <HudCommand
-              skills={
-                <>
+              skills={me.kurumi
+                // คุรุมิ: ไม่มีช่องสกิล — หน้าปัดซาฟคิเอลอยู่กลาง HUD (center ด้านบน)
+                ? null
+                : <>
                   {ch?.basic && !ch.basic.book && <SkillSlot variant="hud" label="พื้นฐาน" tier="basic" skill={ch?.basic} points={me.skillPoints} rangeLabel={areaText(ch?.basic?.area)} card={strikeTier("basic")} disabled={slotOff("basic")} onUse={requestSkillUse} cooldown={giftCd("basic")} ammo={isMuimi ? me.muimiEmergencyUses : me.inui?.opened ? me.inui.ammo : me.kyo ? me.kyo.dashReady : undefined} />}
                   {me.kazuma
                     ? <BladeRouzerSlot kazuma={me.kazuma} skill={ch?.secondary} disabled={slotOff("secondary")} onOpen={() => requestSkillUse("secondary", ch?.secondary, "รอง", ch?.secondary?.cost)} />
@@ -1213,6 +1228,8 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
           onPick={(c) => emitSkill({ tier: "secondary", form: c.key })}
         />
       )}
+      {/* คุรุมิ: ฉากหมุนเวลา Yud Aleph / Yud Bet (ทุกคนเห็น · หลังคลิปซาฟคิเอล) */}
+      {vp.w >= 768 && phase !== "CUTSCENE" && <KurumiTimeScene scene={state.kurumiTime} lowQ={lowQ} />}
       {crateOpen && me?.chaika && myTurn && !canto && vp.w >= 768 && (
         <ChaikaCrate
           chaika={me.chaika}

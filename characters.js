@@ -1193,6 +1193,38 @@ const CHARACTERS = [
       effect: null,
     },
   },
+  {
+    // ---------- โทคิซากิ คุรุมิ (โลกเบื้องหลัง) — พิเศษ · ฝันร้าย · unique — ดู characters/tokisaki_kurumi.js (GRID_PLAN §7.50 · สเปกผู้ใช้ 2026-12-14) ----------
+    //  เลือด 10 / เกราะ 5 / พลังโจมตี 1 (ค่าพื้นฐาน) · เดิน 4 · ยิงปกติ 1 คนระยะ 1–5 · ธาตุมืด · ซาฟคิเอล = ช่องสกิลรองหลายตัวเลือก (หน้าปัดนาฬิกา)
+    id: "tokisaki_kurumi",
+    gender: "f",
+    name: "โทคิซากิ คุรุมิ",
+    avatar: 0,
+    difficulty: "special",
+    unique: true, // เลือกได้แค่ 1 คนต่อเกม (ผู้ใช้ 2026-12-14)
+    img: "/characters/tokisaki_kurumi/kurumi.jpg",
+    mov: 4,
+    range: [1, 5],
+    passive: {
+      name: "ซาฟคิเอล",
+      desc: "ดึงพลังนาฬิกา 12 เลข: ยิงนัดพิเศษ 1 นัดต่อครั้ง (1 ครั้งต่อตาเดิน · ระยะ 5 · ศัตรูหลบได้) — I Aleph เร่ง · II Bet หน่วง · III Gimmel ดาเมจต่อเนื่องลงพร้อมกัน · IV Dalet ย้อนต้นเทิร์น · V Hei พลังโจมตี+หลบ · VI Vav ย้อน 1 เทิร์น · VII Zayin หยุดเวลา · VIII Het ร่างแยกจากอดีต · IX Tet เชื่อมความเสียหาย · X Yud เรียกคนตาย · XI Yud Aleph เดินหน้า 5 เทิร์น · XII Yud Bet ย้อน 5 เทิร์น",
+    },
+    passive2: {
+      name: "กระสุนแห่งกาลเวลา",
+      desc: "กระสุน 10 นัด: นัดปกติ 7 (คูลดาวน์ 2 เทิร์น) · นัดพิเศษ 3 (คูลดาวน์ 3 เทิร์น) · ตีปกติใช้นัดปกติ 1 (คริใช้ 2 · ไม่พอใช้นัดพิเศษ · หมด = ตีไม่ได้) · ตีไม่ติดคริ คริสะสม +10% · ตีปกติลดคูลดาวน์นัดพิเศษที่รอนานสุด 1 · เติมด้วยแต้มสกิล: นัดปกติ 1 · นัดพิเศษ 3 (เทิร์นละ 1)",
+    },
+    basic: null,
+    secondary: {
+      name: "ซาฟคิเอล",
+      desc: "เลือกเลข 1–12 บนหน้าปัด · ใช้นัดพิเศษ 1 นัด",
+      area: { kind: "self" },
+      cost: 0,
+      img: "/characters/tokisaki_kurumi/zafkiel.webp",
+      instant: true,
+      effect: null, // จัดการใน characters/tokisaki_kurumi.js
+    },
+    ultimate: null,
+  },
 ];
 
 const CHAR_BY_ID = Object.fromEntries(CHARACTERS.map((c) => [c.id, c]));

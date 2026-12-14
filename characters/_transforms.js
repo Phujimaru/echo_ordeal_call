@@ -20,6 +20,7 @@ const arm = require("./armstrong"); // อาร์มสตรอง: ทุก
 const joshua = require("./joshua_rosfield"); // โจชัว รอสฟิลด์: สวมร่างนกเพลิง ทุกครั้งที่กด (ผู้ใช้ 2026-11-23)
 const midoriya = require("./midoriya_izuku"); // มิโดริยะ อิซึคุ: Smash 4 แบบทุกครั้ง · 1,000,000% ครั้งแรกของแมตช์
 const dino = require("./diego_dino"); // ดิเอโก้ อสูรกายดึกดำบรรพ์: ทุกคลิปทุกครั้ง (GRID_PLAN §7.36)
+const kurumi = require("./tokisaki_kurumi"); // คุรุมิ: คลิปเรียกซาฟคิเอลก่อนย้อน/เดินหน้าเวลาทุกครั้ง (ผู้ใช้ 2026-12-14)
 const chaika = require("./chaika"); // ไจกะ: ตั้งปืน + start ของกระสุน = ครั้งแรกของเกม · shoot ทุกครั้งที่ยิง · hit ทุกครั้งที่โดน (ผู้ใช้ 2026-12-03)
 
 module.exports = function buildTransforms() {
@@ -123,5 +124,7 @@ module.exports = function buildTransforms() {
       const title = chaika.BULLETS[b].name;
       return [chaika.CUT[k], { img: chaika.BULLETS[b].god ? chaika.IMG.secondaryGod : chaika.IMG.secondary, video: chaika.VIDEO[k], title, label: part === "hit" ? "โดน" : "ยิง", seconds: chaika.CLIP_SEC[k], music: null, afterReveal: false, noIntro: part !== "start" }];
     })),
+    // โทคิซากิ คุรุมิ (GRID_PLAN §7.50) — คลิปผู้ใช้ 4.7 วิ (เสียงในคลิป) ก่อนฉากหมุนเวลา Yud Aleph / Yud Bet ทุกครั้ง
+    [kurumi.CUT.zafkiel]: { img: kurumi.IMG.dial, video: "/characters/tokisaki_kurumi/zafkiel.mp4", title: "ซาฟคิเอล", label: "โทคิซากิ คุรุมิ", seconds: 5, music: null, afterReveal: false, noIntro: true },
   };
 };

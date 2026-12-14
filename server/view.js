@@ -189,6 +189,7 @@ function buildStateInner(viewerId) {
     cycleFlip: match.gameState === "ORDER" && !!match.orderCycleFlip, // เทิร์นนี้กลางวัน/กลางคืนสลับ → ฉากลำดับเดินรอฉากกลางวัน/กลางคืน (board/BoardStage.jsx)
     // การเดินทาง (ffa/duo/trio): ภูมิภาค + กลางวัน/กลางคืน + คำอธิบายผลสนาม + ฉากแผนที่ที่กำลังพักเกมรอ
     journey: Journey.publicInfo(engine, match.journeyScene),
+    kurumiTime: match.kurumiTime || null, // ฉากหมุนเวลาของคุรุมิ (Yud Aleph / Yud Bet) { seq, mode, from, to, by, secs } — client KurumiTimeScene เล่นต่อ seq
     // หยุดเวลา (server/timeStop.js): ใครหยุดอยู่ — กระดานโทนซีเปีย · เลือด/สถานะของคนอื่นค้างค่าตอนเริ่มหยุด
     timeFreeze: TimeStop.frozen() ? { by: TimeStop.frozen().by } : null,
     clockUp: ClockUp.publicInfo(), // ช่วง Clock Up: สมาชิก (เวลา/การตี/Clock Over) + ชนกัน QTE กดรัว — client วาดเงาไล่ตาม + หน้าต่างกดรัว
@@ -427,6 +428,7 @@ function buildStateInner(viewerId) {
         roland: hook && hook.rolandState ? hook.rolandState(engine, p) : undefined, // โรลันด์: Emotion / Furioso charge / BS Page ที่เหลือ
         kazuma: hook && hook.kazumaState ? hook.kazumaState(engine, p) : undefined, // คาซุมะ: ร่าง / กองการ์ด / ท่าที่เซ็ต / เลือกได้อีก / ผล Rouze ที่รอตี / METAL — GRID_PLAN §7.19
         chaika: hook && hook.chaikaState ? hook.chaikaState(engine, p, mine) : undefined, // ไจกะ: ตั้งปืน/กระสุนที่บรรจุ (ทุกคน) · ลังเพลิง/นัดสำรอง/จ่ายด้วยเลือด (เจ้าตัว) — GRID_PLAN §7.48
+        kurumi: hook && hook.kurumiState ? hook.kurumiState(engine, p, mine) : undefined, // คุรุมิ: กระสุน 7+3 / คูลดาวน์ / คริสะสม (เจ้าตัว) — หน้าปัดซาฟคิเอล GRID_PLAN §7.50
         ophy: hook && hook.ophyState ? hook.ophyState(engine, p, mine) : undefined, // Ophy: ยา 4 ขวดถัดไป/วัตถุดิบที่ตก/ช่องพลังงาน (ทุกคน) · กระเป๋าวิเศษทั้งใบ (เจ้าตัว) — GRID_PLAN §7.43
         law: hook && hook.lawState ? hook.lawState(engine, p) : undefined, // ลอว์: Room / ตีได้อีก / สกิลรองที่เหลือ / คูลดาวน์ / ท่าไม้ตายที่รอตี / Counter Shock — GRID_PLAN §7.20
         strikeArea: hook && hook.strikeArea ? !!hook.strikeArea(p) || undefined : undefined, // ตีปกติโดนศัตรูทุกตัวในระยะตีรอบตัว (ยังไม่มีตัวไหนใช้ — action.laneVictims)

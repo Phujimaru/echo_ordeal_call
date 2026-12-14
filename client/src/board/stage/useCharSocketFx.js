@@ -20,6 +20,7 @@ import { MIDORIYA_T, smashDur } from "../midoriyaFx";
 import { HELL_T, JOSHUA_FX_DUR, JOSHUA_T } from "../joshuaFx";
 import { ophyEventFx } from "../ophyFx";
 import { chaikaEventFx } from "../chaikaFx";
+import { kurumiEventFx } from "../kurumiFx";
 import { MASTER_T, masterPose } from "../masterFx";
 import { DINO_T } from "../dinoFx";
 import { P as projectTile, LW, LH } from "../boardGeo";
@@ -211,6 +212,15 @@ export default function useCharSocketFx(ctx) {
       if (!lowQ) for (const ms of out.shake) at(ms, () => setShake((n) => n + 1));
     };
     socket.on("chaikaFx", onChaika);
+    // โทคิซากิ คุรุมิ (kurumiFx.js): นัดซาฟคิเอล / ร่างแยก Het / Yud เรียกคนตาย — โทนดำ-แดง
+    const onKurumi = (ev) => {
+      const out = kurumiEventFx(ev, { posOf: chaikaPos });
+      const at = (ms, fn) => (ms > 0 ? timers.current.push(setTimeout(fn, ms)) : fn());
+      if (out.fx.length) pushFx(out.fx);
+      for (const [name, ms] of out.sfx) at(ms, () => playSfx(name));
+      if (!lowQ) for (const ms of out.shake) at(ms, () => setShake((n) => n + 1));
+    };
+    socket.on("kurumiFx", onKurumi);
     hitFx.current.joshuaFx = onJoshua; // ลุกไหม้สวนกลับระหว่างตีปกติ: engine.boardFxAtHit — เล่นตรงจังหวะปะทะ
     const okT = (t) => !!t && Number.isFinite(t.x) && Number.isFinite(t.y);
     // อาร์มสตรอง (characters/armstrong.js): ไปคุยกับรากมะม่วง — ระเบิดปิดจบหลังคลิปปิดท้าย (คลิปจบแล้ว = เสียงไม่ซ้อนวีดีโอ)
@@ -242,7 +252,7 @@ export default function useCharSocketFx(ctx) {
       }
     };
     socket.on("dinoFx", onDino);
-    return () => { socket.off("diegoFx", onDiego); socket.off("dioFx", onDio); socket.off("clockFx", onClock); socket.off("shipFx", onShip); socket.off("midoriyaFx", onMidoriya); socket.off("joshuaFx", onJoshua); socket.off("ophyFx", onOphy); socket.off("chaikaFx", onChaika); socket.off("armFx", onArm); socket.off("dinoFx", onDino); socket.off("clockWalk", onClockWalk); };
+    return () => { socket.off("diegoFx", onDiego); socket.off("dioFx", onDio); socket.off("clockFx", onClock); socket.off("shipFx", onShip); socket.off("midoriyaFx", onMidoriya); socket.off("joshuaFx", onJoshua); socket.off("ophyFx", onOphy); socket.off("chaikaFx", onChaika); socket.off("kurumiFx", onKurumi); socket.off("armFx", onArm); socket.off("dinoFx", onDino); socket.off("clockWalk", onClockWalk); };
   }, [pushFx, look, lowQ]);
 
   // องค์หญิงดอกไม้ เซลิน: socket "celineFx" { kind, id, color, ... } → celineFx.js (GRID_PLAN §7.15 · contract §5) · เสียงมาจาก server (ผลติดหลังตี = ev.sound เล่นที่นี่)

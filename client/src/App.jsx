@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { publishTick, getTickSeconds } from "./tickStore";
 import { socket, connectData } from "./socket";
-import { playMusic, playSfx, stopMusic, resetMusicPositions, prewarmSfx, installClickSound, installHoverSound, setAmbient } from "./audio";
+import { playMusic, playSfx, stopMusic, resetMusicPositions, prewarmSfx, installClickSound, installHoverSound, setAmbient, onceMusicEnded, onOnceMusicEnd } from "./audio";
 import { musicForState, createPhaseSoundTracker, isMatchPhase } from "./audioPolicy";
 import Setup from "./screens/Setup";
 import CharacterSelect from "./screens/CharacterSelect";
@@ -299,7 +299,11 @@ export default function App() {
   const cycle = stage === "connected" && state
     ? (fodlanNow ? `f${fodlanNow.stage}-${fodlanNow.weather ? "wx" : ""}` : journeyNow ? `${journeyNow.area}-${journeyNow.night ? "night" : "day"}` : state.cycle) // ด่าน Fodlan/Nautilus ในการเดินทาง: เพลงตามด่าน/สภาพอากาศ
     : null;
-  const skillMusic = stage === "connected" && state ? state.skillMusic : null;
+  // เพลงที่เล่นครั้งเดียวจนจบ (ONCE_MUSIC — คุรุมิ: เพลงย้อน/ไปข้างหน้าเวลา) จบแล้ว = ไม่นับเป็นเพลงสกิล → เพลงปกติกลับมา
+  const [onceTick, setOnceTick] = useState(0);
+  useEffect(() => onOnceMusicEnd(() => setOnceTick((n) => n + 1)), []);
+  const onceOver = stage === "connected" && state && onceMusicEnded(state.skillMusic, state.skillMusicSeq);
+  const skillMusic = stage === "connected" && state && !onceOver ? state.skillMusic : null;
   const skillMusicSeq = stage === "connected" && state ? state.skillMusicSeq : 0;
   const introOn = !!intro; // ฉากเปิดแมตช์ (รวมช่วงดิ่ง) ยังเป็นเพลงห้องรอ
   // Fodlan: ฉากเปิดแมตช์มาถึงแผนที่ทวีปแล้ว → เพลงฉากแผนที่ (ล้างเมื่อฉากเปิดแมตช์จบ)
@@ -370,7 +374,7 @@ export default function App() {
     // โหมดประหยัด (patch 2.0.6): ข้ามวีดีโอคัตซีน — ระหว่างรอคนอื่นดูวีดีโอ เพลงเล่นต่อตามปกติ
     // 5.1: เข้าห้องแล้ว (ตั้งแต่หน้าเลือกลำดับ) เปลี่ยนเป็นเพลงห้องรอ lobby5 ทันที — main5 อยู่แค่ใน launcher · ฉากเปิดตัว + ซูมเข้าโลก ยังเป็น lobby5 (intro)
     {
-      const track = musicForState(stage === "connected" ? state : null, {
+      const track = musicForState(stage === "connected" ? (onceOver ? { ...state, skillMusic: null } : state) : null, {
         lowQ, cycleSeq: cycleSeq.current, attackSeq: attackSeq.current, intro: introOn,
       });
       if (track.name) playMusic(track.name, track.seq);
@@ -390,7 +394,7 @@ export default function App() {
     if (sounds.attack && !(state?.board && window.innerWidth >= 768)) {
       playSfx(state?.attack?.byAttackSound || "attack");
     }
-  }, [stage, phase, cycle, skillMusic, skillMusicSeq, lowQ, state?.cutscene?.id, state?.attack?.id, state?.roundNumber, journeyNow?.scene?.active, journeyNow?.scene?.seq, fodlanNow?.scene?.active, introOn]);
+  }, [stage, phase, cycle, skillMusic, skillMusicSeq, onceTick, lowQ, state?.cutscene?.id, state?.attack?.id, state?.roundNumber, journeyNow?.scene?.active, journeyNow?.scene?.seq, fodlanNow?.scene?.active, introOn]);
 
   const goCharacter = (n, pos, col) => {
     setName(n);

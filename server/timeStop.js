@@ -17,6 +17,7 @@ Object.assign(module.exports, {
   guard, mark, clearMark, check, checkHit, checkSure, catchInterrupt, isInterrupt,
   queueExtra, takeExtra, extraKind, interrupt, denyPress,
   freeze, unfreeze, frozen, holdsDeath, frozenView,
+  snapshot, restore, // จุดย้อนทั้งแมตช์ — ใช้ร่วมกับ server/timeLedger.js (คุรุมิ: ซาฟคิเอล Yud Bet ย้อนทั้งเกม)
 });
 
 const CHAR_HOOKS = require("../characters/index");

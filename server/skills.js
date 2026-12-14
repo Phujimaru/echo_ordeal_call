@@ -56,7 +56,7 @@ function runSkill(id, tier, targets, opts = {}) {
   const rawTargets = targets; // ระบบปัดป้อง: รันสกิลใหม่ด้วยค่าที่ client ส่งมาเดิม
   if (!match.effectSourceId && p) return combat.withEffectSource(p, () => runSkill(id, tier, targets, opts));
   if (!p || !p.alive) return;
-  if (p.summon) return; // ยูนิตที่ถูกเรียก (ร่างแยก — server/summon.js) ใช้สกิลไม่ได้
+  if (p.summon && !p.summon.skills) return; // ยูนิตที่ถูกเรียก (ร่างแยก — server/summon.js) ใช้สกิลไม่ได้ · summon.skills = ใช้ได้ (ร่างแยกคุรุมิจาก Het: ซาฟคิเอล)
   if (!["basic", "secondary", "ultimate"].includes(tier)) return;
   const ch = CHAR_BY_ID[p.characterId];
   const skill = ch && ch[tier];

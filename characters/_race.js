@@ -16,11 +16,12 @@ const RACES = [
   { key: "beast", label: "สัตว์อสูร" },
   { key: "spirit", label: "ภูต" },
   { key: "dragon", label: "มังกร" },
+  { key: "nightmare", label: "ฝันร้าย" }, // เผ่าที่ 9 (ผู้ใช้ 2026-12-14 — โทคิซากิ คุรุมิ)
 ];
 
 const RACE_OF = {
   // ผู้ใช้กำหนด
-  ophy: "human", ice_spike: "spirit", echo: "divine", bamboo_kim: "human", chaika: "human",
+  ophy: "human", ice_spike: "spirit", echo: "divine", bamboo_kim: "human", chaika: "human", tokisaki_kurumi: "nightmare",
   // มนุษย์
   muimi: "human",
   gyro_zeppeli: "human", diego_alt: "human", kate: "human", emiliko: "human", fern: "human",
@@ -53,6 +54,7 @@ const RACE_ELEMENTS = {
   beast: { weak: ["fire", "poison"], resist: ["wind", "rock"] },
   spirit: { weak: ["wind", "rock"], resist: ["water", "ice"] },
   dragon: { weak: ["ice", "rock"], resist: ["fire", "bolt"] },
+  nightmare: { weak: ["light", "bolt"], resist: ["dark", "poison"] }, // ฝันร้าย (ผู้ใช้ 2026-12-14): แพ้ แสง/สายฟ้า · ต้าน มืด/พิษ
 };
 
 module.exports = { RACES, RACE_OF, raceOf, RACE_ELEMENTS };

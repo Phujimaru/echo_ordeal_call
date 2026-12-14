@@ -83,6 +83,8 @@ function pausePlayingForCutscene(after, opts = {}) {
     runSkillFlow(resume);
   });
   function resume() {
+    // ผลของฉากเปลี่ยนเส้นเวลาทั้งเกมแล้ว (คุรุมิ: Yud Bet ย้อนทั้งเกม → เริ่มเทิร์นใหม่เอง) = ไม่กลับเข้าตาเดิม
+    if (match.flowAbort) { match.flowAbort = false; return; }
     if (inAction) {
       // ศัตรูหมดแล้ว (เช่นคลื่นดาบ/ระเบิดฆ่าคนสุดท้าย) = จบเกมทันที
       if (endTurnPhase.gameOver()) return;

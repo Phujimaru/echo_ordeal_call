@@ -30,6 +30,7 @@ function dealRound() {
   timers.clearPhaseTimer();
   // Fodlan: เหตุการณ์ต้นเทิร์นของด่าน (ฟ้าผ่า · ห่าธนู · ไฟมังกร · ซึนามิ …) — มีฉาก = พักเกมแล้วกลับมาที่นี่อีกรอบ
   if (Fodlan.preRound(dealRound)) return;
+  require("../timeLedger").capture(); // ภาพต้นเทิร์นก่อนผลใดๆ (คุรุมิ: ซาฟคิเอล Vav/Het/Yud Bet — server/timeLedger.js)
   match.roundNumber++;
   require("../soloDummy").ensure(); // เล่นคนเดียว (ทดสอบ): หุ่นยืนเฉย 1 ตัว (server/soloDummy.js)
   // ระบบการ์ดใหม่ (server/deck.js): กองกลาง + กองทิ้งอยู่ทั้งแมตช์ (สับใหม่ตอนเริ่มแมตช์ใน lobby.startMatch) — ไม่มีกอง = สร้างให้ (เทสต์/โหมดที่เรียก dealRound ตรงๆ)

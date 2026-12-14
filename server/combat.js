@@ -9,7 +9,7 @@ Object.assign(module.exports, {
   damageSoft, dealDirect, dealArmorOnly, dealMixed,
   addSkill, applyEffect, firePassive, skillByStatus, voidUltimateOnBust,
   resetRoundDisplay, resetCombat, respawnReset,
-  runHook, broadcastHook, damageCapOf, skillGainBlocked, notifyAttacked, attackBlocked,
+  runHook, broadcastHook, sumHook, damageCapOf, skillGainBlocked, notifyAttacked, attackBlocked,
   reflectOf, statusReflected, firstHook, auraCritOf,
 });
 
@@ -224,6 +224,19 @@ function runHook(mod, name, ...args) {
 }
 // เรียกฮุค name ของทุกตัวละครตามลำดับ CHAR_HOOKS.MODULES (characters/index.js) — ฮุคเช็คเองว่าเกี่ยวกับตัวเองไหม
 //  ฟังก์ชันเดียวกันเรียกครั้งเดียว (เคท & เอมิลิโกะใช้ฮุคร่วมกัน)
+// ผลรวมตัวเลขที่ฮุค name ของทุกตัวละครคืน (ไม่ใช่ตัวเลข = 0) — คุรุมิ: แต้มทิพ speedShift / ช่องเดิน movShift (Aleph/Bet)
+function sumHook(name, ...args) {
+  let n = 0;
+  const called = new Set();
+  for (const mod of CHAR_HOOKS.MODULES) {
+    const fn = mod[name];
+    if (typeof fn !== "function" || called.has(fn)) continue;
+    called.add(fn);
+    const r = runHook(mod, name, ...args);
+    if (Number.isFinite(r)) n += r;
+  }
+  return n;
+}
 function broadcastHook(name, ...args) {
   const called = new Set();
   for (const mod of CHAR_HOOKS.MODULES) {
@@ -362,6 +375,8 @@ function tookDamage(p) {
     //  (วาเลนไทน์: สกิลติดตัว แต้มสกิล +1 ต่อการโจมตี 1 ครั้ง — แยกครั้งด้วย match.cmdSeq)
     broadcastHook("onDamageDealt", engine, src, p);
   }
+  // ฮุค broadcast onUnitDamaged(engine, p): p เสียหายจริง 1 หน่วยจากทุกทาง (รวมสถานะ/ไม่มีต้นตอ) — คุรุมิ: Tet เชื่อมความเสียหาย
+  broadcastHook("onUnitDamaged", engine, p);
 }
 // ไม่มีอะไรจากคนอื่นแตะได้ (ดาเมจ/ดีบัฟ) — ฮุค untouchable(engine, p) ของตัวละคร (ยูนะ: เงาของเสียง)
 function untouchable(p) {

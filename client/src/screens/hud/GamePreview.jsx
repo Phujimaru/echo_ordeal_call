@@ -88,6 +88,19 @@ function echoDemoPatch(state) {
   return { ...state, players };
 }
 
+// ?demo=kurumi = ตัวเราเป็นคุรุมิ — หน้าปัดซาฟคิเอลแทนช่องสกิล (hud/KurumiDial.jsx · ดูดีไซน์ก่อนลงโค้ดตัวละคร)
+function kurumiDemoPatch(state) {
+  if (NARU_Q.get("demo") !== "kurumi" || !state || !state.players) return state;
+  const meId = state.youId;
+  const players = state.players.map((p) => (p.id === meId ? { ...p, skillPoints: 5, maxSkill: 8,
+    character: { ...(p.character || {}), name: "โทคิซากิ คุรุมิ", basic: null, secondary: null, ultimate: null },
+    kurumi: { normal: [0, 0, 0, 0, 0, 2, 1], special: [0, 0, 3], cds: { yudAleph: 7, het: 2 }, crit: 20, sel: NARU_Q.get("sel") || undefined, hover: NARU_Q.get("tip") != null ? Number(NARU_Q.get("tip")) : undefined } } : p));
+  // &kt=rewind|forward = ฉากหมุนเวลา (KurumiTimeScene) · เทิร์น 7 → 2 / 7 → 12
+  const kt = NARU_Q.get("kt");
+  const kurumiTime = kt ? { seq: 1, mode: kt, from: 7, to: kt === "rewind" ? 2 : 12, by: meId, secs: 7.5 } : null;
+  return { ...state, players, kurumiTime };
+}
+
 // ?demo=echo: ตั้งเวลานับถอยหลังให้เห็นตัวเลขจริง (?tick=N · ค่าเริ่ม 24)
 if (typeof location !== "undefined" && NARU_Q.get("demo") === "echo") import("../../tickStore").then((m) => setTimeout(() => m.publishTick(Number(NARU_Q.get("tick")) || 24), 300));
 
@@ -172,7 +185,7 @@ export default function GamePreview() {
 
   return (
     <>
-      <Game key={remount} state={echoDemoPatch(naruPatch(state))} lowQ={opts.lowQ} skillConfirmOn />
+      <Game key={remount} state={kurumiDemoPatch(echoDemoPatch(naruPatch(state)))} lowQ={opts.lowQ} skillConfirmOn />
       {showBar && (
         <div style={BAR}>
           <button type="button" style={HEAD} onClick={() => setOpen((v) => !v)}>

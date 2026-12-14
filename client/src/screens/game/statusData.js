@@ -57,6 +57,12 @@ const STATUS_INFO = {
   noPassive: { icon: "🚫", label: "ลบสกิลติดตัว", cls: "bg-echo-hp", desc: "สกิลติดตัวไม่ทำงาน" },
   chaikaBlind: { icon: "✨", label: "The Blinder", cls: "bg-echo-hp", desc: "มองไม่เห็นไจกะและทีม" },
   chaikaDelay: { icon: "🔇", label: "The Silencer", cls: "bg-slate-500", desc: "ความเสียหายที่ได้รับเทิร์นนี้ไปลงต้นเทิร์นหน้า" },
+  // โทคิซากิ คุรุมิ (ซาฟคิเอล — characters/tokisaki_kurumi.js)
+  kuAleph: { icon: "⏩", label: "Aleph", cls: "bg-rose-700", desc: "แต้มทิพ +3 (ความเร็ว) · ช่องเดิน +1 · มีผลตั้งแต่เทิร์นถัดไป 2 เทิร์น" },
+  kuBet: { icon: "⏪", label: "Bet", cls: "bg-echo-hp", desc: "แต้มทิพ −3 (ความเร็ว) · ช่องเดิน −1 · มีผลตั้งแต่เทิร์นถัดไป 2 เทิร์น" },
+  kuHei: { icon: "🕰️", label: "Hei", cls: "bg-rose-700", desc: "หลบการโจมตีได้แน่นอน 1 ครั้ง" },
+  kuZayin: { icon: "⏸️", label: "Zayin", cls: "bg-echo-hp", desc: "หยุดเวลา: เดินท้ายสุดเทิร์นนี้ · ปัดป้องการโจมตีครั้งถัดไปไม่ได้" },
+  kuTet: { icon: "⛓️", label: "Tet", cls: "bg-rose-900", desc: "เชื่อมความเสียหายกับอีกคน — ใครเสียเท่าไร อีกคนเสียเท่ากัน" },
   manaLeech: { icon: "🩸", label: "ดูดซับเวท", cls: "bg-echo-magenta", desc: "ใช้สกิลหรือได้แต้มสกิล มีโอกาส 35% ถูกขโมยแต้มสกิล 1" },
   manaRupture: { icon: "💥", label: "ระเบิดมานา", cls: "bg-echo-hp", desc: "ครบ 2 เทิร์นแล้วระเบิด แต้มสกิลยิ่งน้อยยิ่งเสียหายมาก" },
   drunk: { icon: "🍷", label: "มึนเมา", cls: "bg-echo-magenta", desc: "ใช้สกิลหรือจั่วไพ่มีโอกาสติดห้ามจั่ว ห้ามสกิล หรือสตั้น" },

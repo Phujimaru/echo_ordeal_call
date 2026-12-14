@@ -30,6 +30,7 @@ const RACE_GROUPS = [
   { key: "machine", label: "เครื่องจักร", color: "#8a6a3c", order: ["foxy"] },
   { key: "beast", label: "สัตว์อสูร", color: "#c0392b", order: [] },
   { key: "dragon", label: "มังกร", color: "#2e7d4b", order: ["diego_dino"] },
+  { key: "nightmare", label: "ฝันร้าย", color: "#b3122e", order: ["tokisaki_kurumi"] }, // ผู้ใช้ 2026-12-14
 ];
 // ตัวที่ยังไม่มีเผ่า (ข้อมูลใหม่) — รวมไว้หมวดสุดท้าย
 const OTHER_GROUP = { key: "_other", label: "อื่นๆ", color: "#8BA3C2", order: [] };

@@ -222,6 +222,12 @@ const FILES = {
   kim_skill: "/characters/bamboo_kim/skill.mp3",
   kim_counter: "/characters/bamboo_kim/counter.mp3",
   kim_theme: "/characters/bamboo_kim/theme.mp3",
+  // โทคิซากิ คุรุมิ (GRID_PLAN §7.50 · ไฟล์ผู้ใช้): เพลงระหว่างย้อน/ไปข้างหน้าเวลา (state.skillMusic · เล่นครั้งเดียวจนจบ ONCE_MUSIC · loudnorm -14 LUFS)
+  kurumi_time: "/characters/tokisaki_kurumi/kurumi_time.mp3",
+  // เสียงผู้ใช้: ยิง (ทุกครั้งที่ยิง รวมนัดซาฟคิเอล) · เปิดซาฟคิเอล · ถูกโจมตี (เสียงพากย์)
+  ...Object.fromEntries(["shot", "zafkiel_voice", "struck"].map((k) => [`kurumi_${k}`, `/characters/tokisaki_kurumi/sfx/kurumi_${k}.mp3`])),
+  // เสียงนาฬิกาเสริม (ดู characters/tokisaki_kurumi/sfx — ที่มาในคอมเมนต์ CREDITS ของไฟล์ characters/tokisaki_kurumi.js)
+  ...Object.fromEntries(["tick", "refill", "bell", "rewind", "forward"].map((k) => [`kurumi_${k}`, `/characters/tokisaki_kurumi/sfx/kurumi_${k}.mp3`])),
   // เสียงเสริมจาก Mixkit (Free License — ผู้ใช้อนุญาตให้โหลด 2026-12-03): พุ่ง "Fast whoosh transition" #1490 · ชักดาบ "Quick saber cut" #2158 ·
   //  แทงหมุด "Knife fast hit" #2184 ×3 · เฉือนเนื้อ "Sword gore slash hit" #2796 · ผ่าอัฐิ "Heavy sword hit" #2794 + "Gore video game blood splash" #263 ·
   //  เหรียญ "Fluttering coin" #3183 · ลูกเต๋า = "Wood hard hit" #2182 ซ้อน 5 ครั้งไล่ระดับ (loudnorm −15)
@@ -674,7 +680,9 @@ function getMusic(name) {
       intro.addEventListener("ended", toLoop);
       musicCache[name] = intro;
     } else {
-      musicCache[name] = musicTrack(name, FILES[name], true, 0);
+      musicCache[name] = musicTrack(name, FILES[name], !ONCE_MUSIC.has(name), 0);
+      // เพลงเล่นครั้งเดียว (ONCE_MUSIC): จบแล้วจดว่า seq นี้เล่นจบ → App กลับไปเพลงปกติ (ไม่วน · ไม่เริ่มใหม่จนกว่า seq เปลี่ยน)
+      if (ONCE_MUSIC.has(name)) musicCache[name].addEventListener("ended", () => { onceDone[name] = musicSeq[name]; for (const fn of onceListeners) fn(name); });
     }
   }
   musicCache[name].volume = trackVolume(name);
@@ -749,8 +757,15 @@ export function suspendMusic() {
 
 // seq: identity ของการเปิดเพลงสกิล — เปิดท่าใหม่/คนใหม่ทับเพลงเดิม = seq ใหม่ -> เริ่มจากต้น
 // เพลงทั่วไป (main_home) ไม่ส่ง seq -> เล่นต่อจากจุดเดิม (เฉพาะในแมตช์)
+// เพลงที่เล่นครั้งเดียวจนจบ ไม่วน (คุรุมิ: เพลงย้อน/ไปข้างหน้าเวลา — ผู้ใช้ 2026-12-14) · จบแล้ว onceMusicEnded = true จน seq ใหม่
+const ONCE_MUSIC = new Set(["kurumi_time"]);
+const onceDone = {};
+const onceListeners = new Set();
+export function onceMusicEnded(name, seq) { return !!name && ONCE_MUSIC.has(name) && onceDone[name] != null && onceDone[name] === seq; }
+export function onOnceMusicEnd(fn) { onceListeners.add(fn); return () => onceListeners.delete(fn); }
 export function playMusic(name, seq) {
   if (!FILES[name]) return;
+  if (ONCE_MUSIC.has(name) && seq != null && onceDone[name] === seq) return; // เล่นจบไปแล้ว — ไม่เริ่มซ้ำ
   let a = getMusic(name);
   // สลับเพลงภายในกลุ่มเดียวกัน (MUSIC_POSITION_GROUPS): จำตำแหน่งเพลงเดิมไว้เล่นต่อ
   const group = MUSIC_POSITION_GROUPS[name];
@@ -868,7 +883,7 @@ export function prewarmMusic(name) {
 // คืน element ที่เล่นอยู่ ให้ผู้เรียกหยุดเองได้ (เช่น เพลงประกอบคัตซีนที่ต้องหยุดตอนฉากจบ)
 //  opts.gain = คูณความดังเพิ่ม (เช่น เสียงร่ายที่ต้องอยู่ใต้เพลง) · ระหว่างเพลงเด่น (FEATURED_MUSIC) เอฟเฟกต์เบาลงเอง (ยกเว้นเสียงคลิก)
 // เสียงที่ต้องเล่นต่อคิว (ขึ้นต้นด้วยคีย์นี้ = คิวเดียวกัน): เสียงใหม่รอเสียงก่อนหน้าในคิวจบก่อน (คาซุมะ: รูดการ์ดหลายใบติดกัน)
-const SFX_QUEUED = { kazuma_card_: "kazuma", kazuma_lightning_: "kazuma" }; // คีย์ขึ้นต้น → คิว (การ์ด → ชื่อท่า เล่นต่อกัน)
+const SFX_QUEUED = { kazuma_card_: "kazuma", kazuma_lightning_: "kazuma", kurumi_zafkiel_voice: "kurumi", kurumi_shot: "kurumi" }; // คีย์ขึ้นต้น → คิว (การ์ด → ชื่อท่า เล่นต่อกัน)
 const sfxQueues = new Map(); // คิว -> { busy: element ที่เล่นอยู่ | null, waiting: [ชื่อ] }
 function playQueued(group, name, opts) {
   const q = sfxQueues.get(group) || { busy: null, waiting: [] };

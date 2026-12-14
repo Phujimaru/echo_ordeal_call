@@ -257,7 +257,8 @@ function movOf(p) {
     : Math.max(0, baseMovOf(p) - Ice.slowAmt(p) - (walksThrough(p) ? 0 : movPenalty(p, a)) + fod);
   // รองเท้าวายุ (ไอเทมร้านค้า): ระยะเดินตานี้ +a.movBonus — บวกหลังหักโทษ (ใช้ตอนไม่มีระยะเลยก็ยังเดินได้ตามรองเท้า)
   // เครื่องรางนักเดินทาง (server/charms.js): ระยะเดิน +1 ถาวร — บวกหลังหักโทษเหมือนรองเท้า
-  const total = n + ((a && a.movBonus) || 0) + require("../charms").movBonus(p);
+  // ฮุค broadcast movShift(engine, p) → ช่องเดิน ± (คุรุมิ: Aleph +1 / Bet −1) · ต่ำสุด 0
+  const total = Math.max(0, n + ((a && a.movBonus) || 0) + require("../charms").movBonus(p) + combat.sumHook("movShift", engine, p));
   return a && a.movLeft != null ? Math.min(total, a.movLeft) : total;
 }
 // โทษระยะเดินจากของบนกระดานของคนอื่น (ฮุค broadcast movPenalty(engine, p, from) → จำนวน · ดิเอโก้: เริ่มตาเดินบนน้ำมัน −1)

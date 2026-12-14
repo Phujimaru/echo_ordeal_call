@@ -20,7 +20,7 @@ function useMouse() {
   return m;
 }
 
-const RACE = { human: "มนุษย์", demon: "ปีศาจ", undead: "อันเดด", divine: "เทพ", machine: "เครื่องจักร", beast: "สัตว์อสูร", spirit: "ภูต", dragon: "มังกร" };
+const RACE = { human: "มนุษย์", demon: "ปีศาจ", undead: "อันเดด", divine: "เทพ", machine: "เครื่องจักร", beast: "สัตว์อสูร", spirit: "ภูต", dragon: "มังกร", nightmare: "ฝันร้าย" };
 
 function Bar({ v, max, kind }) {
   const pct = max > 0 ? Math.max(0, Math.min(100, (v / max) * 100)) : 0;

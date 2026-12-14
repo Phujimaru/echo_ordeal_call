@@ -1,0 +1,122 @@
+/* โทคิซากิ คุรุมิ — หน้าปัดซาฟคิเอล (KurumiDial.jsx)
+   ธีมตามภาพอ้างอิงผู้ใช้: ทองเหลืองเขียวมะกอก · หน้าปัดครีม · เลขโรมันหมึกดำ · เฟืองทองเหลือง · วงพู่กันเทา
+   สีคุรุมิ = แดงเลือดนก (เข็ม/เลขที่เลือก/นัดพิเศษ) · ขยับด้วย transform เท่านั้น · เคารพ prefers-reduced-motion */
+
+.kd {
+  position: relative; flex: none;
+  width: 300px; height: 300px; margin-bottom: 28px;
+  translate: 110px 0; /* กึ่งกลางช่องว่างระหว่างแผงตัวเรากับปุ่มโจมตี (ผู้ใช้ 2026-12-14: ชิดซ้ายไป) */
+  --kd-red: #b3122e; --kd-ink: #2a2316;
+}
+.kd-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.35)); }
+
+.kd-swirl path { fill: none; stroke-linecap: round; }
+.kd-swirl .md { stroke: #c4c4c0; }
+.kd-swirl .dk { stroke: #8c8c88; }
+.kd-swirl .lt { stroke: #ebebe7; }
+
+.kd-rim { fill: none; stroke: #2c2a17; stroke-width: 2.5; }
+.kd-rim-in { fill: none; stroke: #4a4524; stroke-width: 3; }
+.kd-tick { stroke: #4b3f22; stroke-width: 1; }
+.kd-tick.big { stroke: #2a2316; stroke-width: 2.2; }
+.kd-ring-line { fill: none; stroke: #7c6b3c; stroke-width: 1.5; }
+
+.kd-gear { animation: kd-spin linear infinite; }
+.kd-gear-body { fill: url(#kd-gearfill); stroke: #3d3418; stroke-width: 0.9; }
+.kd-gear-web { fill: rgba(40, 33, 14, 0.38); }
+.kd-gear-spoke { stroke: #c9b670; stroke-width: 2.6; stroke-linecap: round; }
+.kd-gear-hub { fill: #2a2412; stroke: #d6c483; stroke-width: 1.4; }
+@keyframes kd-spin { to { transform: rotate(360deg); } }
+
+/* วงกระสุน */
+.kd-shell { fill: #6b5f3a; stroke: #1e1a0e; stroke-width: 0.9; }
+.kd-tip { fill: #3a3320; }
+.kd-sock[data-ready="true"][data-kind="n"] .kd-shell { fill: #d8bf6a; }
+.kd-sock[data-ready="true"][data-kind="n"] .kd-tip { fill: #f3e1a0; }
+.kd-sock[data-ready="true"][data-kind="s"] .kd-shell { fill: #c9a24a; }
+.kd-sock[data-ready="true"][data-kind="s"] .kd-tip { fill: var(--kd-red); }
+.kd-sock[data-ready="false"] .kd-shell { fill: #1d1a10; stroke: #b9a56b; stroke-width: 1.4; stroke-dasharray: 3 2.2; }
+.kd-sock[data-kind="s"][data-ready="false"] .kd-shell { stroke: #d2475f; }
+.kd-sock-cd { fill: #f2e8c8; font: 700 12px/1 "Chakra Petch", Kanit, sans-serif; }
+
+/* เข็ม */
+.kd-hand { transition: transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.kd-hand-body { fill: var(--kd-red); stroke: #3a0610; stroke-width: 1; }
+.kd-hand-eye { fill: #f2e8c8; stroke: #3a0610; stroke-width: 1.4; }
+.kd-pin { fill: #2a2412; stroke: #d6c483; stroke-width: 2; }
+.kd-pin-in { fill: var(--kd-red); }
+
+/* เลขโรมัน */
+.kd-num {
+  position: absolute; z-index: 2;
+  width: 40px; height: 32px; transform: translate(-50%, -50%);
+  display: grid; place-items: center;
+  border: 0; padding: 0; border-radius: 16px; background: none; cursor: pointer;
+  color: var(--kd-ink);
+  font: 700 19px/1 "Cinzel", "Times New Roman", Georgia, serif; letter-spacing: -0.02em;
+  transition: transform 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+.kd-num[data-len="4"] { font-size: 16px; }
+.kd-num:hover:not([data-off="true"]), .kd-num:focus-visible { transform: translate(-50%, -50%) scale(1.18); color: var(--kd-red); outline: none; }
+.kd-num[data-sel="true"] { color: #f6ecd0; background: var(--kd-red); box-shadow: 0 2px 0 #3a0610; transform: translate(-50%, -50%) scale(1.12); }
+.kd-num[data-off="true"] { cursor: not-allowed; }
+/* คูลดาวน์สกิล = เลขเทิร์นสีแดงแทนที่เลขโรมัน บนพื้นจาง (ต่างจากกระสุนที่เป็นปลอกกลวง) */
+.kd-num[data-cd="true"] { background: rgba(42, 35, 22, 0.13); }
+.kd-num-cd { color: var(--kd-red); font: 700 21px/1 "Chakra Petch", Kanit, sans-serif; }
+
+/* ช่องรอคืน = ปุ่มเติม */
+.kd-refill {
+  position: absolute; z-index: 2;
+  width: 24px; height: 24px; transform: translate(-50%, -50%);
+  border: 0; padding: 0; border-radius: 50%; background: none; cursor: pointer;
+}
+.kd-refill[data-ok="true"]:hover { box-shadow: 0 0 0 2px #e8c86a; }
+.kd-refill:disabled { cursor: not-allowed; }
+
+/* ตัวนับ */
+.kd-count {
+  position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%);
+  display: flex; gap: 6px; white-space: nowrap;
+}
+.kd-c {
+  display: flex; align-items: center; gap: 5px; height: 24px; padding: 0 10px; border-radius: 12px;
+  background: #1d1a10; color: #f2e8c8; box-shadow: 0 0 0 1.5px #8a7c45, 0 3px 0 rgba(0, 0, 0, 0.4);
+  font: 700 14px/1 "Chakra Petch", Kanit, sans-serif;
+}
+.kd-c small { font-size: 11px; opacity: 0.65; }
+.kd-c i { width: 6px; height: 13px; border-radius: 3px; background: #d8bf6a; }
+.kd-c.s i { background: linear-gradient(180deg, var(--kd-red) 0 40%, #c9a24a 40%); }
+.kd-c.crit { color: #ffd27a; }
+
+/* คำอธิบายตอนชี้ */
+.kd-tipbox {
+  position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translateX(-50%); z-index: 5;
+  width: 300px; padding: 10px 14px; border-radius: 14px;
+  background: #1d1a10; color: #f2e8c8; box-shadow: 0 0 0 1.5px #8a7c45, 0 5px 0 rgba(0, 0, 0, 0.45);
+  font-family: Kanit, sans-serif; pointer-events: none;
+}
+.kd-tip-h { display: flex; align-items: baseline; gap: 8px; }
+.kd-tip-h b { font: 700 18px/1 "Cinzel", Georgia, serif; color: #e8c86a; }
+.kd-tip-h span { font: 700 16px/1 "Chakra Petch", Kanit, sans-serif; }
+.kd-tip-h em { font-style: normal; font-size: 13px; opacity: 0.7; }
+.kd-tip-h strong { margin-left: auto; font-size: 12px; color: #ff8c9e; }
+.kd-tip-d { margin-top: 5px; font-size: 14px; line-height: 1.35; }
+
+.kd[data-off="true"] .kd-svg { filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.35)) saturate(0.4) brightness(0.8); }
+
+@media (prefers-reduced-motion: reduce) {
+  .kd-gear { animation: none; }
+  .kd-hand { transition: none; }
+}
+
+/* X Yud: เลือกคนที่ตกรอบ (มากกว่า 1 คน) */
+.kd-yud {
+  position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translateX(-50%); z-index: 6;
+  display: flex; flex-direction: column; gap: 6px; min-width: 200px; padding: 10px; border-radius: 14px;
+  background: #1d1a10; box-shadow: 0 0 0 1.5px #8a7c45, 0 5px 0 rgba(0, 0, 0, 0.45);
+}
+.kd-yud-row {
+  height: 36px; padding: 0 14px; border: 0; border-radius: 18px; cursor: pointer; text-align: left;
+  background: #2a2316; color: #f2e8c8; font: 600 16px/1 Kanit, sans-serif;
+}
+.kd-yud-row:hover, .kd-yud-row:focus-visible { background: var(--kd-red); color: #fff; outline: none; }
