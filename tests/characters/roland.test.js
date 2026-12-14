@@ -54,8 +54,8 @@ test("ค่าพื้นฐานและการ์ดเริ่มเ�
   const { r } = setup();
   assert.strictEqual(roland.HP, 10);
   assert.strictEqual(roland.ARMOR, 5);
-  assert.strictEqual(engine.maxHpOf(r), 13, "10 + โบนัสหมวดยาก");
-  assert.strictEqual(engine.maxArmorOf(r), 7);
+  assert.strictEqual(engine.maxHpOf(r), 10, "ตามสเปก ไม่บวกโบนัสกลาง");
+  assert.strictEqual(engine.maxArmorOf(r), 5);
   assert.strictEqual(engine.maxSkillOf(r), 5);
   r.roland.started = false; r.roland.hand = [];
   roland.onRoundStartTick(engine, r);
@@ -418,7 +418,7 @@ test("Emotion skill: Urging ราคา 3 · หัก Emotion · บัฟถ�
   engine.useSkill(R, "secondary", [], { form: "urging" });
   assert.strictEqual(r.skillPoints, 2);
   assert.strictEqual(s.emotion, 2);
-  assert.strictEqual(engine.maxHpOf(r), 14);
+  assert.strictEqual(engine.maxHpOf(r), 11);
   assert.ok(require("../../characters/_universal_status").NO_TICK_STATUS.has("rolandUrging"));
   r.skillUsedRound = false;
   engine.useSkill(R, "secondary", [], { form: "lies" });
@@ -431,7 +431,7 @@ test("Emotion skill: Urging ราคา 3 · หัก Emotion · บัฟถ�
   assert.strictEqual(s.emotion, 2, "แบบเดิมเลือกซ้ำได้");
   assert.strictEqual(s.egos.urging, 2);
   assert.strictEqual(r.statuses.rolandUrging, 2);
-  assert.strictEqual(engine.maxHpOf(r), 15);
+  assert.strictEqual(engine.maxHpOf(r), 12);
   assert.strictEqual(roland.mov(r), mov + 1);
   engine.setRoundNumber(round + 10);
   r.skillUsedRound = false; r.skillPoints = 5;
@@ -440,10 +440,10 @@ test("Emotion skill: Urging ราคา 3 · หัก Emotion · บัฟถ�
   roland.onEndTurn(engine);
   assert.ok(s.egos.urging, "ไม่หมดเอง");
   r.statuses.rolandUrging = 0;
-  r.hp = 15;
+  r.hp = 12;
   roland.onEndTurn(engine);
   assert.ok(!s.egos.urging && s.egos.lies);
-  assert.strictEqual(r.hp, 13);
+  assert.strictEqual(r.hp, 10, "บัฟหมด = เลือดกลับไม่เกิน 10");
 });
 
 test("Scars ซ้อน 2 ชั้น: ลดดาเมจ 2", () => {
