@@ -90,10 +90,10 @@ const STATUS_INFO = {
   rolandFervent: { icon: "🫀", label: "Fervent Beats", cls: "bg-rose-500", desc: "พลังโจมตีพื้นฐานเพิ่ม 3 เป็นอมตะ ครบเวลาตายทันที" },
   rolandUrging:  { icon: "❤️", label: "Urging", cls: "bg-rose-300 text-gray-900", desc: "พลังชีวิตสูงสุดเพิ่ม 1 ระยะเดินเพิ่ม 1" },
   rolandScars:   { icon: "🩹", label: "Scars", cls: "bg-amber-200 text-gray-900", desc: "ความเสียหายที่ได้รับลด 1 ถูกโจมตีมีโอกาส 20% ไม่เสียหาย" },
-  rolandKiss:    { icon: "❄️", label: "A Kiss", cls: "bg-sky-200 text-gray-900", desc: "สร้างความเสียหายแล้วเป้าได้เศษน้ำแข็ง 1 ชิ้น" },
+  rolandKiss:    { icon: "❄️", label: "A Kiss", cls: "bg-sky-200 text-gray-900", desc: "สร้างความเสียหายแล้วเป้าได้เศษน้ำแข็ง 1 ชิ้น ครบ 4 ชิ้นสตั้นและเสียดาเมจจริง 2" },
   rolandLies:    { icon: "🎞️", label: "Lies", cls: "bg-slate-300 text-gray-900", desc: "ราคาการ์ดอาวุธสุ่มใหม่ 0 ถึง 4 ทุกเทิร์น" },
   rolandCrystal: { icon: "⚔️", label: "Crystal Atelier", cls: "bg-slate-200 text-gray-900", desc: "ถูกตีปกติแล้วสวนกลับรอบตัว 3×3 ดาเมจ 1" },
-  rolandIce:     { icon: "🧊", label: "เศษน้ำแข็ง", cls: "bg-sky-300 text-gray-900", desc: "ครบ 5 ชิ้น สตั้นเทิร์นถัดไปและเสียดาเมจ 1" },
+  rolandIce:     { icon: "🧊", label: "เศษน้ำแข็ง", cls: "bg-sky-300 text-gray-900", desc: "ครบ 4 ชิ้น สตั้นเทิร์นถัดไปและเสียดาเมจจริง 2" },
   // เคนซากิ คาซุมะ (เทิร์นที่เหลือ — ครั้งที่กันได้อยู่ในป้าย kazumaMetal ของบล็อกคาซุมะ)
   kazumaMetal:    { icon: "🛡️", label: "METAL", cls: "bg-slate-300 text-gray-900", desc: "กันการโจมตีของศัตรูทั้งก้อนตามจำนวนครั้งที่เหลือ จนจบเทิร์น" },
   // Echo
@@ -197,7 +197,7 @@ export function statusEntries(p, full) {
   // โรลันด์: Emotion · Furioso charge · หลบหลีกจาก Crystal Atelier
   if (p.roland) {
     const r = p.roland;
-    out.push({ key: "rolandEmotion", v: 1, icon: "💠", label: `Emotion ${r.emotion}/${r.emotionMax}`, cls: "bg-slate-200 text-gray-900", desc: `สร้างความเสียหาย ${r.hits}/${r.hitsMax}` });
+    out.push({ key: "rolandEmotion", v: 1, icon: "💠", label: `Emotion Lv ${r.emotion}/${r.emotionMax}`, cls: "bg-slate-200 text-gray-900", desc: `Emotion Gauge ${r.gauge}/${r.gaugeMax}` });
     out.push({ key: "rolandCharge", v: 1, icon: "⚫", label: `Furioso ${r.charge}/${r.chargeMax}`, cls: r.charge >= r.chargeMax ? "bg-white text-gray-900" : "bg-slate-700", desc: "การ์ดอาวุธคนละแบบ" });
     if (r.ultCd > 0) out.push({ key: "rolandUltCd", v: r.ultCd, turns: true, icon: "⏳", label: "Furioso", cls: "bg-white/20", desc: "รอให้ครบเทิร์น" });
     if (r.crystalDodge > 0) out.push({ key: "rolandDodge", v: r.crystalDodge, icon: "💨", label: "หลบหลีก", cls: "bg-slate-200 text-gray-900", desc: "หลบการโจมตี 1 ครั้ง" });

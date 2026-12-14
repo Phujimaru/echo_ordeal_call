@@ -44,28 +44,34 @@ test.beforeEach(() => { Math.random = () => 0.99; });
 test.afterEach(() => { Math.random = realRandom; engine.setGameMode('ffa'); engine.setCycleShift(0); engine.setRoundNumber(1); engine.clearPhaseTimer(); });
 
 // ---------- โรลันด์ — Black Silence ----------
-test('โรลันด์: ติดลบสกิลติดตัว = สร้างความเสียหายไม่นับ Emotion · ไม่จั่วต้นเทิร์น · ไอเทมเติมแต้มได้', () => {
+test('โรลันด์: ติดลบสกิลติดตัว = การ์ดไม่ให้ Emotion Gauge · ไม่ทอย Roll & Roll · ไม่ฟื้นแต้ม/ไม่จั่วต้นเทิร์น · ไอเทมเติมแต้มได้', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'] });
   const P = setup([['R', 'roland', 4, 7], ['D', 'dummy', 5, 7]]);
   const s = P.R.roland;
-  s.started = true; s.hand = [];
-  seal(P.R);
-  for (let i = 0; i < 4; i++) roland.onStrikeResolved(engine, P.R, P.D, { dmg: 1 }, {});
-  assert.equal(s.hits, 0);
-  assert.equal(s.emotion, 0);
-  roland.onRoundStartTick(engine, P.R);
-  assert.equal(s.hand.length, 0, 'ไม่จั่ว 1 ใบต้นเทิร์น');
-  s.bonusDraw = 1;
-  roland.onRoundStartTick(engine, P.R);
-  assert.equal(s.hand.length, 1, 'จั่วเพิ่มจากการ์ดยังได้');
-  assert.equal(roland.blocksSkillGain(P.R, 'item'), false);
+  const realDie = roland.RNG.die;
+  roland.RNG.die = () => 2; // ทอยได้ = เกราะ +1
+  try {
+    s.started = true; s.hand = [{ uid: 'y1', k: 'durandal' }, { uid: 'y2', k: 'durandal' }];
+    seal(P.R);
+    P.R.armor = 0; P.R.skillPoints = 0;
+    roland.applyInstantSkill(engine, P.R, 'basic', ['D'], { form: 'y1' });
+    assert.equal(s.gauge, 0);
+    roland.onRoundStartTick(engine, P.R);
+    assert.equal(s.hand.length, 1, 'ไม่จั่ว 1 ใบต้นเทิร์น');
+    assert.equal(P.R.skillPoints, 0, 'ไม่ฟื้นแต้มต้นเทิร์น');
+    s.bonusDraw = 1;
+    roland.onRoundStartTick(engine, P.R);
+    assert.equal(s.hand.length, 2, 'จั่วเพิ่มจากการ์ดยังได้');
+    assert.equal(roland.blocksSkillGain(P.R, 'item'), false);
 
-  unseal(P.R);
-  s.hand = [];
-  for (let i = 0; i < 4; i++) roland.onStrikeResolved(engine, P.R, P.D, { dmg: 1 }, {});
-  assert.equal(s.emotion, 1);
-  roland.onRoundStartTick(engine, P.R);
-  assert.equal(s.hand.length, 1);
-  assert.equal(roland.blocksSkillGain(P.R, 'item'), true);
+    unseal(P.R);
+    const armor = P.R.armor;
+    roland.applyInstantSkill(engine, P.R, 'basic', ['D'], { form: 'y2' });
+    assert.equal(s.gauge, 2);
+    assert.equal(P.R.armor, armor + 1, 'Roll & Roll ทำงาน');
+    assert.equal(roland.blocksSkillGain(P.R, 'item'), true);
+  } finally { roland.RNG.die = realDie; }
+  for (let i = 0; i < 50; i++) t.mock.timers.tick(100);
 });
 
 test('โรลันด์: ติดลบสกิลติดตัว = ใช้การ์ดแบบใหม่ไม่เพิ่ม Furioso charge', (t) => {

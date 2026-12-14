@@ -107,6 +107,7 @@ export default function useStateDiffFx(ctx) {
         if (pts.length > 1) {
           dashSkip.current[id] = end;
           anims.push({ kind: "move", id, path: pts, stepMs: ROLAND_FX.dashStep, seq: ++fxSeq.current });
+          setFaces((f) => ({ ...f, [id]: { x: Math.sign(end.x - s0.x), y: Math.sign(end.y - s0.y) } }));
         }
         look(end);
       } else if (s0) {

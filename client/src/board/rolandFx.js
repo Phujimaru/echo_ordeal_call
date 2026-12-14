@@ -5,7 +5,7 @@
 //  เหตุการณ์ (socket "rolandFx" → rolandEventFx → { fx, look, shake, later }):
 //   swing (ง้างอาวุธตามการ์ด — ปะทะตรงกับ BEAT.swing ของ server) · impact (รอยอาวุธบนเป้า + เลขดาเมจ)
 //   emotion (วงซ้อนสีขาว) · ready (Furioso พร้อม: รอยดำแตกรอบตัว) · ego (หน้า EGO วาบ) ·
-//   shard (เกล็ดน้ำแข็ง) · shatter (น้ำแข็งแตก) · fervent (หัวใจหยุดเต้น) · draw = เสียงเฉพาะเจ้าของ (ไม่มีภาพ)
+//   shard (เกล็ดน้ำแข็ง) · shatter (น้ำแข็งแตก) · fervent (หัวใจหยุดเต้น) · draw = เสียงเฉพาะเจ้าของ (ไม่มีภาพ) · dice = เลขลูกเต๋า Roll & Roll
 //  ท่าทางตามอาวุธ: thrust (หอก/ปืน) · sweep (ฟันโค้ง) · smash (ทุบ) · cross (ไขว้) — รูปอาวุธอ่านจากภาพการ์ด
 //  lowQ = ตัดอนุภาคครึ่งหนึ่ง
 // ============================================================
@@ -170,15 +170,28 @@ function eventFx(g, e, now, lowQ) {
 export function rolandFx(g, e, now, lowQ) { eventFx(g, e, now, lowQ); }
 
 export function rolandEventFx(ev, ctx = {}) {
-  const out = { fx: [], look: [], shake: [], later: [], sound: null };
+  const out = { fx: [], look: [], shake: [], later: [], sound: null, face: null };
   if (!ev || typeof ev.kind !== "string") return out;
   if (ev.kind === "draw") { out.sound = "roland_draw"; return out; }
+  // Roll & Roll: เลขลูกเต๋าลอยเหนือตัว (ไม่มีเสียงแยก — เสียงคลิก/ทอยเล่นตอนใช้สกิลอยู่แล้ว)
+  if (ev.kind === "dice") {
+    if (okT(ev.at)) out.fx.push({ kind: "float", x: ev.at.x, y: ev.at.y, text: `🎲${ev.n | 0}`, size: 28 });
+    return out;
+  }
   const kind = EVENT_FX[ev.kind];
   if (!kind) return out;
   const sizeOf = ctx.sizeOf || (() => 1);
   const f = { kind, id: ev.id, at: ev.at, size: ev.size || 1, color: ev.color };
   for (const k of ["weapon", "to", "targetId", "dodge", "ego", "n"]) if (ev[k] !== undefined) f[k] = ev[k];
   if (ev.targetId != null) f.tsize = sizeOf(ev.targetId) || 1;
+  // ภาพท่าตีบนกระดาน (standeeFx): ง้าง + ปะทะ ของการ์ด/Furioso · หันหน้าเข้าหาเป้า
+  if ((ev.kind === "swing" || ev.kind === "impact") && ev.id != null) {
+    f.atkIds = [ev.id];
+    if (okT(ev.at) && okT(ev.to)) {
+      const dx = ev.to.x - ev.at.x, dy = ev.to.y - ev.at.y;
+      if (dx || dy) out.face = [ev.id, Math.abs(dx) >= Math.abs(dy) ? { x: Math.sign(dx), y: 0 } : { x: 0, y: Math.sign(dy) }];
+    }
+  }
   if (ev.kind === "swing" && okT(ev.to)) out.look.push([ev.to, 0]);
   if (ev.kind === "impact" && okT(ev.to)) {
     out.look.push([ev.to, 0]);
