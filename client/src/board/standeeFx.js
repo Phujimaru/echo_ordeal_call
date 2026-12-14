@@ -52,7 +52,7 @@ export function standeePose(u, now, moving) {
 }
 // จุดยึดเท้าตามแนวนอนของภาพยืน (สัดส่วนความกว้างภาพ · ปกติ 0.5 = กลางภาพ) — ภาพที่ตัวไม่อยู่กลาง (ปืนยาวยื่นออกข้าง)
 //  ไจกะ: ตัว+โลงศพอยู่ซ้ายของภาพ ลำกล้องยาวไปทางขวา (ผู้ใช้สั่ง 2026-12-03 ให้ตัวตรงฐาน)
-const STANDEE_ANCHOR = { "/characters/chaika/chaika_model.webp": 0.27, "/characters/muimi/muimi.webp": 0.71, "/characters/muimi/muimi_model_ub.webp": 0.34, "/characters/kyoichiro_yozakura/kyoichiro_model.webp": 0.63 }; // เคียวอิจิโร่: ท่าเอนตัว เท้าอยู่ราว 63% ของภาพ (ลวดวงรอบตัวทำภาพกว้าง — ผู้ใช้สั่ง 2026-12-09 ให้ตรงฐาน) // มุยมิ: ตัวอยู่เยื้อง (ดาบยื่นออกข้าง)
+const STANDEE_ANCHOR = { "/characters/chaika/chaika_model.webp": 0.27, "/characters/muimi/muimi.webp": 0.71, "/characters/muimi/muimi_model_ub.webp": 0.34, "/characters/kyoichiro_yozakura/kyoichiro_model.webp": 0.63, "/characters/ice_spike/ice_spike_model2.webp": 0.475 }; // Ice Spike: ภาพใหม่ผู้ใช้ 2026-12-14 (ตัวอยู่ 47.5% ของภาพ — วัดจากพิกเซลทึบ) // เคียวอิจิโร่: ท่าเอนตัว เท้าอยู่ราว 63% ของภาพ (ลวดวงรอบตัวทำภาพกว้าง — ผู้ใช้สั่ง 2026-12-09 ให้ตรงฐาน) // มุยมิ: ตัวอยู่เยื้อง (ดาบยื่นออกข้าง)
 // ขนาดภาพยืนเฉพาะตัว (คูณความสูง) — ว่าง = ทุกตัวขนาดมาตรฐาน (เคียวอิจิโร่เคยขยาย 1.25 → ผู้ใช้สั่ง 2026-12-09 ลดกลับมาตรฐาน)
 const STANDEE_SIZE = {};
 export function drawStandee(g, u, now, wx, wy, liftZ = 0) {

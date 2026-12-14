@@ -71,6 +71,7 @@ import { SummaryTiers } from "./game/SummaryTiers";
 import { TeamBadge, Portrait, LifeBar, MobileOpponent } from "./game/PlayerBits";
 import { ModalMounts, JourneyInfoModal, ShopHerald } from "./game/GameModals";
 import { QtePanel, BoardTimer, DeckPile, DeckLedgerModal, FlyingCardsLayer } from "./game/BoardBits";
+import SkillMusicToggle from "./hud/SkillMusicToggle";
 
 // ระยะเวลาของแต่ละฉากประกาศ (มิลลิวินาที) — ต้องยาวพอให้อนิเมชันใน css เล่นจบ
 //  ไม่งั้นฉากจะถูกถอดออกกลางคัน แล้วฉากถัดไปในคิวจะเด้งมาทับตอนอันเก่ายังจางไม่หมด
@@ -1304,6 +1305,8 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
       {/* ดิโอ บรันโด: แถบ Time Meter/BloodStack · ปุ่มแทรกตา · ดวล Last Stand */}
       {me?.dio && !hudAway && <DioGauge dio={me.dio} />}
       {/* Bamboo-hatted Kim: Poise · เหรียญ · Mark */}
+      {/* ปุ่มปิดเพลงเฉพาะตัวที่วนซ้ำ (เพลง 1vs1 ของคิม) — ขึ้นเฉพาะตอนเพลงนั้นเล่น · ปิดฝั่งเครื่องนี้เท่านั้น */}
+      <SkillMusicToggle music={state.skillMusic} />
       {/* โรลันด์: แถบ EGO Page — Emotion + บัฟที่เลือกแล้ว (×ซ้อน) */}
       {me?.roland && !hudAway && <RolandEgo roland={me.roland} lowQ={lowQ} />}
       {/* นารุโฮโดะ ริวอิจิ: แฟ้มหลักฐาน · ปุ่ม รอเดี๋ยว!!! · ตาแทรก · ข้อแก้ตัว 📍 (hud/NaruhodoHud.jsx) */}

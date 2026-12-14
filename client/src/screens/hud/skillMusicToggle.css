@@ -1,0 +1,18 @@
+/* ปุ่มปิดเพลงเฉพาะตัว (SkillMusicToggle.jsx) — วงกลมใต้ปุ่มเสียงมุมขวาบน · กระจกขาวแบบ volume.css · โหมดมืดใช้ --oc-* */
+.smt {
+  position: fixed; top: 66px; right: 16px; z-index: 69; width: 40px; height: 40px; border-radius: 999px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  background: rgba(255, 255, 255, 0.88); border: 1px solid rgba(61, 139, 217, 0.4);
+  box-shadow: 0 8px 22px -12px rgba(10, 24, 48, 0.55);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  transition: background 0.2s, border-color 0.2s, transform 0.15s;
+}
+.smt:hover { background: #fff; border-color: var(--oc-azure, #3d8bd9); }
+.smt:active { transform: translateY(1px); }
+.smt:focus-visible { outline: 2px solid var(--oc-azure, #3d8bd9); outline-offset: 2px; }
+.smt svg { width: 20px; height: 20px; overflow: visible; }
+.smt-note { fill: var(--oc-ink, #1c3f6e); }
+.smt-x { stroke: #c0392b; stroke-width: 2.2; stroke-linecap: round; }
+.smt.is-off .smt-note { opacity: 0.45; }
+:root[data-ui="dark"] .smt { background: rgba(18, 24, 38, 0.88); border-color: rgba(110, 170, 255, 0.45); }
+:root[data-ui="dark"] .smt-note { fill: #e6eefc; }

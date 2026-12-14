@@ -17,7 +17,7 @@ export function standeeOf(p) {
   if (p.kyo) return p.kyo.standee || null; // เคียวอิจิโร่: ตัวเต็มถือลวด (ผู้ใช้เลือก 2026-12-09) · Echo สวมร่าง = null (คงภาพ Echo)
   if (p.kurumi) return p.kurumi.standee || null; // โทคิซากิ คุรุมิ: ตัวเต็ม (ร่างแยก Het = ท่ายกกระโปรง — ผู้ใช้ส่ง 2026-12-14)
   if (p.muimi) return p.muimi.standee || null; // มุยมิ: ตัวเต็ม (ปกติ / ดาบสะบั้นที่แท้จริง — ผู้ใช้สั่ง 2026-12-06)
-  if ((p.characterId || (p.character && p.character.id)) === "ice_spike") return "/characters/ice_spike/ice_spike_model.webp"; // Ice Spike: ภาพตัดพื้นหลัง (AI rembg u2net — ผู้ใช้ขอ 2026-12-08)
+  if ((p.characterId || (p.character && p.character.id)) === "ice_spike") return "/characters/ice_spike/ice_spike_model2.webp"; // Ice Spike: ภาพตัวเต็ม (ผู้ใช้ส่งใหม่ 2026-12-14 — ภาพเดิม 2026-12-08 สำรองใน C:\Echo-media-backup)
   return null;
 }
 // แผ่นเฟรม (คิม): จำนวนเฟรมในภาพเดียว — ฉากนิ่งใช้เฟรมแรก

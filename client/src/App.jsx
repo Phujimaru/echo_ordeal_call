@@ -3,6 +3,7 @@ import { publishTick, getTickSeconds } from "./tickStore";
 import { socket, connectData } from "./socket";
 import { playMusic, playSfx, stopMusic, resetMusicPositions, prewarmSfx, installClickSound, installHoverSound, setAmbient, onceMusicEnded, onOnceMusicEnd } from "./audio";
 import { musicForState, createPhaseSoundTracker, isMatchPhase } from "./audioPolicy";
+import { useMutedSkillMusic, isSkillMusicMuted } from "./skillMusicMute";
 import Setup from "./screens/Setup";
 import CharacterSelect from "./screens/CharacterSelect";
 import Lobby from "./screens/Lobby";
@@ -303,7 +304,10 @@ export default function App() {
   const [onceTick, setOnceTick] = useState(0);
   useEffect(() => onOnceMusicEnd(() => setOnceTick((n) => n + 1)), []);
   const onceOver = stage === "connected" && state && onceMusicEnded(state.skillMusic, state.skillMusicSeq);
-  const skillMusic = stage === "connected" && state && !onceOver ? state.skillMusic : null;
+  // เพลงเฉพาะตัวที่ผู้เล่นกดปิดไว้ (skillMusicMute.js — เพลง 1vs1 ของคิม) = เหมือนไม่มีเพลงท่า → เพลงสนามปกติ
+  const mutedSkillMusic = useMutedSkillMusic();
+  const skillMusicOn = stage === "connected" && state && !onceOver ? state.skillMusic : null;
+  const skillMusic = skillMusicOn && mutedSkillMusic && isSkillMusicMuted(skillMusicOn) ? null : skillMusicOn;
   const skillMusicSeq = stage === "connected" && state ? state.skillMusicSeq : 0;
   const introOn = !!intro; // ฉากเปิดแมตช์ (รวมช่วงดิ่ง) ยังเป็นเพลงห้องรอ
   // Fodlan: ฉากเปิดแมตช์มาถึงแผนที่ทวีปแล้ว → เพลงฉากแผนที่ (ล้างเมื่อฉากเปิดแมตช์จบ)
@@ -334,12 +338,12 @@ export default function App() {
     if (!eosPickRef.current) eosPickRef.current = eosMusicPicker();
     const { key, recheckMs } = eosPickRef.current(state, Date.now());
     const cs = phase === "CUTSCENE" ? state.cutscene : null;
-    const blocked = introOn || !!state.skillMusic || !!(cs && (!lowQ || cs.announce));
+    const blocked = introOn || !!skillMusic || !!(cs && (!lowQ || cs.announce));
     ea.setMusic(blocked ? null : key);
     if (!recheckMs) return;
     const t = setTimeout(() => setEosMusicTick((n) => n + 1), recheckMs);
     return () => clearTimeout(t);
-  }, [eosOn, state, phase, introOn, lowQ, eosMusicTick]);
+  }, [eosOn, state, phase, introOn, lowQ, eosMusicTick, skillMusic]);
   useEffect(() => {
     const fa = fodlanAudio();
     if (!fdStage) { fa.stop(1.5); return; }
@@ -374,7 +378,8 @@ export default function App() {
     // โหมดประหยัด (patch 2.0.6): ข้ามวีดีโอคัตซีน — ระหว่างรอคนอื่นดูวีดีโอ เพลงเล่นต่อตามปกติ
     // 5.1: เข้าห้องแล้ว (ตั้งแต่หน้าเลือกลำดับ) เปลี่ยนเป็นเพลงห้องรอ lobby5 ทันที — main5 อยู่แค่ใน launcher · ฉากเปิดตัว + ซูมเข้าโลก ยังเป็น lobby5 (intro)
     {
-      const track = musicForState(stage === "connected" ? (onceOver ? { ...state, skillMusic: null } : state) : null, {
+      const musicState = stage !== "connected" ? null : onceOver ? { ...state, skillMusic: null } : skillMusic === state?.skillMusic ? state : { ...state, skillMusic: null, skillMusicSeq: 0 };
+      const track = musicForState(musicState, {
         lowQ, cycleSeq: cycleSeq.current, attackSeq: attackSeq.current, intro: introOn,
       });
       if (track.name) playMusic(track.name, track.seq);
