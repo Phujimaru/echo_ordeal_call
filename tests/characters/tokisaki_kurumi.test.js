@@ -397,3 +397,11 @@ test("XI Yud Aleph ข้ามเส้นเปลี่ยนภูมิภ�
   runFlow();
   assert.equal(match.journeyArea, area);
 });
+test("VIII Het: เจ้าของร่างแยกตาย (คนที่ถูกยิง Het ใส่) = ร่างแยกหายพร้อมเจ้าของ", () => {
+  setup(); const P = engine.players;
+  zaf("het", ["b"]);
+  const mine = () => Object.values(engine.players).filter((u) => u.summon && u.summon.kind === "kurumiHet" && u.alive && u.summon.ownerId === "b");
+  assert.equal(mine().length, 2);
+  engine.instantDeath(P.b);
+  assert.equal(mine().length, 0);
+});

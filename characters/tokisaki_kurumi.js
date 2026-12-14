@@ -656,8 +656,9 @@ module.exports = {
     for (const t of Object.values(engine.players)) if (t.kuTetWith && !((t.statuses && t.statuses.kuTet) || 0)) t.kuTetWith = null;
   },
   onDeath(engine, p) {
-    if (!isMain(p)) return;
-    // คุรุมิตกรอบ: ร่างแยกของเธอหาย (คนที่ยืมเวลามาอยู่ต่อจนหมดเวลาของตัวเอง)
+    if (!p || p.summon) return;
+    // เจ้าของร่างแยก Het ตาย (คุรุมิเอง หรือคนที่ถูกยิง Het ใส่) = ร่างแยกของคนนั้นหายพร้อมกัน (ผู้ใช้ 2026-12-14)
+    //  คนที่ยืมเวลามา (Yud) อยู่ต่อจนหมดเวลาของตัวเอง
     for (const c of clonesOf(engine, p.id)) engine.summon.remove(c);
   },
 
