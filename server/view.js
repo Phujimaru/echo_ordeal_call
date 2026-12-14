@@ -507,7 +507,7 @@ function unseenPub(o, p) {
     gyro: o.gyro ? { balls: o.gyro.balls, hand: null, golden: null, mounted: null, horseHp: null, horseCd: null, empowered: false, ultCd: null } : undefined,
     diego: undefined, celine: undefined, kazuma: undefined, law: undefined, giorno: undefined,
     // Ophy: วัตถุดิบที่ตก/ช่องพลังงานยังเห็น (อยู่บนพื้น) · ลำดับยาบนหัว/สถานะซ่อน
-    ophy: o.ophy ? { queue: [], drops: o.ophy.drops, nodes: o.ophy.nodes } : undefined, morph: undefined, chaika: undefined,
+    ophy: o.ophy ? { queue: [], drops: o.ophy.drops, nodes: o.ophy.nodes } : undefined, morph: undefined, chaika: undefined, kurumi: undefined,
     // เฟิร์น: คนที่มองไม่เห็นไม่รู้อะไรเลย (ไม่บอกว่าซ่อนเร้นอยู่ · ตัวนับ/คูลดาวน์ว่าง)
     fern: o.fern ? { conceal: false, count: null, need: null, empowered: false, boost: false, shieldCd: null, basicCd: null, boostCd: null, concealCd: null } : undefined,
     joshua: undefined, // โจชัว: มองไม่เห็น = ไม่รู้ร่างนกเพลิง/คูลดาวน์

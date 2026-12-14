@@ -518,6 +518,8 @@ module.exports = {
       normal: s.normal.map((v) => leftOf(v, r)), special: s.special.map((v) => leftOf(v, r)),
       cds: { yudAleph: leftOf(s.cds.yudAleph || 0, r), yudBet: leftOf(s.cds.yudBet || 0, r) },
       crit: mine ? s.crit || 0 : undefined, refilled: s.refillRound === r, clone: !!p.summon,
+      // ภาพตัวเต็มแทนหมาก (ผู้ใช้ 2026-12-14): ร่างหลัก = ท่าต่อสู้ · ร่างแยก Het = ท่ายกกระโปรง · Echo สวมร่าง = null (คงภาพ Echo)
+      standee: p.summon ? IMG.clone : require("./index").echo.baseId(p) === "echo" ? null : IMG.model,
     };
   },
 
