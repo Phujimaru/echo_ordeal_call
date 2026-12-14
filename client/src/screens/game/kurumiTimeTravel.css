@@ -49,3 +49,4 @@
 .kut-area i { font-style: normal; color: #ff2a46; }
 
 @media (prefers-reduced-motion: reduce) { .kut-sweep i, .kut-turn-n { animation: none; } }
+.kut.ocd-p2 .kut-globe { filter: invert(1) grayscale(1) contrast(1.7) sepia(1) saturate(9) hue-rotate(-48deg) brightness(0.55); } /* ดิ่งลงใกล้ผิวโลก: ไม่ให้วาบขาว */

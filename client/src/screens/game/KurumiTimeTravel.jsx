@@ -26,7 +26,7 @@ import "../../oc/intro/dive.css";
 import "./kurumiTimeTravel.css";
 
 const T = { back: 0.14, spin: 0.62, aim: 0.74, dive: 0.76, crash: 0.88 };
-const TURNS = 2.25;   // รอบที่โลกหมุนระหว่างย้อน/เดินหน้า
+const TURNS = 2;      // รอบที่โลกหมุนระหว่างย้อน/เดินหน้า — ต้องเป็นจำนวนเต็ม (เศษรอบ = ภูมิภาคปลายทางค้างอยู่ขอบโลกตอนดิ่ง)
 const N = 120, RAD = 8;
 const RED = 0xe0122f, DEEP = 0x5a0010;
 let lastSeq = 0; // seq ที่เล่นแล้ว (ข้าม remount)
