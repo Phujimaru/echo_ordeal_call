@@ -153,7 +153,7 @@ function dealRound() {
     if (!dotShrug(p, "shock")) tickShock(engine, p);
     // ระบบการ์ดใหม่: มือสะสมข้ามเทิร์น · ไพ่แตกเทิร์นก่อน = ได้การ์ดใหม่ 1 ใบ + สตันเทิร์นนี้ (บล็อกสตั้นด้านล่างบันทึกให้)
     if (cardHolder) dealHand(p);
-    else { p.locked = true; p.busted = false; p.colorTrigger = { red: 0, blue: 0, green: 0, yellow: 0 }; if (!Duo.isPartner(p)) { p.statusAmt.cardAtkBonus = 0; p.cards = []; } }
+    else { p.locked = true; p.busted = false; p.colorTrigger = { red: 0, blue: 0, green: 0, yellow: 0 }; if (!Duo.isPartner(p) && !(p.summon && p.summon.ownHand)) { p.statusAmt.cardAtkBonus = 0; p.cards = []; } } // ร่างแยกถือมือเอง (Het ของคุรุมิ) = มือค้างข้ามเทิร์น (ผู้ใช้ 2026-12-14: การ์ดร่างแยกหมดเร็วผิดปกติ)
     p.result = null;
 
     // หลับไหล (สถานะพื้นฐาน): ออกการกระทำใดๆ ไม่ได้ทั้งเทิร์น

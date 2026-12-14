@@ -361,3 +361,16 @@ test("XII Yud Bet หลังเดินหน้าเวลา: เทิร
   zaf("yudBet"); runFlow();
   assert.equal(match.roundNumber, r1 - 1, "ภาพของเทิร์น " + r1 + " (ก่อน dealRound)");
 });
+
+test("VIII Het: มือการ์ดของร่างแยกค้างข้ามเทิร์น (ต้นเทิร์นไม่ล้างมือ) · ไม่ตี = ไม่เสียการ์ด", () => {
+  const { p } = setup();
+  p.cards = [{ value: 3, color: "red" }, { value: 4, color: "blue" }];
+  nextRound(); nextRound();
+  zaf("het", ["a"]);
+  const c = Object.values(engine.players).find((u) => u.summon && u.summon.kind === "kurumiHet" && u.cards.length);
+  assert.ok(c, "มีร่างแยกที่มีการ์ด");
+  const n = c.cards.length;
+  engine.endTurn(); engine.clearPhaseTimer();
+  require("../../server/phases/draw").dealRound(); engine.clearPhaseTimer();
+  assert.ok(c.cards.length >= n, "ต้นเทิร์นใหม่ไม่ล้างมือร่างแยก");
+});
