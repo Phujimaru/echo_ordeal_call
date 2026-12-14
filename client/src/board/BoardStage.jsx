@@ -898,6 +898,8 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
   const units = useMemo(() => state.players.filter((p) => p.alive && p.pos && !p.ride).map((p) => {
     const at = iceHold[p.id] || hold[p.id] || p.pos;
     const mk = !!p.masked; // "มืดบอด": ขาวล้วน ไม่มีชื่อ/รูป/แถบเลือด
+    // ร่างแยกจากอดีต (Het ของคุรุมิ — summon.look = เจ้าของ): ภาพตัวเต็ม/ท่าทางเดียวกับเจ้าของ (ผู้ใช้ 2026-12-14: ร่างแยกออกมาเป็นหมาก)
+    const lookSrc = !mk && p.summon && p.summon.kind === "kurumiHet" && p.summon.look ? state.players.find((o) => o.id === p.summon.look) || p : p;
     const other = dimOf(p) !== myDim; // คนละชั้นมิติ (server/dimension.js) = ภาพโปร่ง (ghostDim) · กดไม่ได้
     return {
       ...(other ? { alpha: GHOST_ALPHA, ghostDim: true } : null),
@@ -929,11 +931,11 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
       diego: !mk && p.diego ? { mounted: !!p.diego.mounted, horseHp: p.diego.horseHp } : null,
       jbird: !mk && p.joshua && p.joshua.bird ? { down: !!p.joshua.down } : null, // (hatch = ระหว่างระเบิดเพลิง/คลิป ยังวาดหมากเดิม) // โจชัว ร่างนกฟีนิกซ์: นกเพลิงกระพือปีก 3×3 (joshuaFx.drawPhoenixBird)
       // ไก่ / นก (น้ำยาแปลงร่างของ Ophy — ใครก็ติดได้ · server/morph.js) ทับทุกภาพ · Ophy เอง = ภาพตัวเต็มแทนหมาก
-      standee: standeeOf(p), // ภาพตัวเต็มแทนหมาก (board/standeeOf.js — ใช้ร่วมกับฉากต้านพลัง)
+      standee: mk ? null : standeeOf(lookSrc), // ภาพตัวเต็มแทนหมาก (board/standeeOf.js — ใช้ร่วมกับฉากต้านพลัง)
       // ภาพยืน + ท่าทาง (standeeFx.drawStandee): Bamboo-hatted Kim (แผ่นเฟรม frames × fps) · โรลันด์ (ภาพเดี่ยว หันซ้าย · จุดเท้าต่อท่า)
       //  ท่า: หลบ / โดนตี / ตี / เดิน-พุ่ง · ข้อมูลมาจาก server (kimState / rolandState) — ไม่มี standee = หมากหกเหลี่ยม
       standeeAnim: (() => {
-        const sa = mk ? null : p.kim && p.kim.standee ? p.kim : p.roland && p.roland.standee ? p.roland : null;
+        const sa = mk ? null : lookSrc.kim && lookSrc.kim.standee ? lookSrc.kim : lookSrc.roland && lookSrc.roland.standee ? lookSrc.roland : null;
         return sa ? { frames: sa.frames | 0, fps: sa.fps | 0, poses: sa.poses || null, scale: Number(sa.scale) || 1, faceLeft: !!sa.faceLeft, anchors: sa.anchors || null, feet: sa.feet || null } : null;
       })(),
       // ดิเอโก้ อสูรกายดึกดำบรรพ์ (dinoFx.js): ร่าง/ความบ้าคลั่ง · ไวรัสบนตัว (ใครก็ติดได้) · กำลังถูกควบคุมร่าง (server/possess.js)
