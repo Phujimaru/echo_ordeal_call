@@ -691,7 +691,7 @@ const CHARACTERS = [
   },
   {
     // ---------- โรลันด์ (Black Silence) — ยาก — ดู characters/roland.js (GRID_PLAN §7.25) ----------
-    //  พลังชีวิต 6 / เกราะ 4 / แต้มสกิล 5 · สนาม Eos 8 (maxHp/maxArmor/maxSkill ในโมดูล) · พลังโจมตี 0 (attackBaseOverride)
+    //  พลังชีวิต 10 / เกราะ 5 / แต้มสกิล 5 (+Emotion Level) · สนาม Eos 8 (maxHp/maxArmor/maxSkill ในโมดูล) · พลังโจมตี 0 (attackBaseOverride)
     id: "roland",
     gender: "m", // เพศ (characters/_gender.js — ข้อมูลเท่านั้น)
     name: "โรลันด์",
@@ -703,7 +703,7 @@ const CHARACTERS = [
     range: [1, 1],
     passive: {
       name: "Black Silence",
-      desc: "พลังชีวิต 6 · เกราะ 4 · แต้มสกิลสูงสุด 5 (สนาม Eos 8) · พลังโจมตี 0 · ไอเทมเติมแต้มสกิลไม่ได้ · เริ่มเกมได้การ์ดอาวุธ 3 ใบ · ต้นเทิร์นจั่ว 1 ใบ · จั่วไม่ซ้ำแบบในมือ · สร้างความเสียหายครบ 4 ครั้ง Emotion +1 แต้มสกิล +1 และพลังชีวิต +1 · ใช้การ์ดแบบที่ยังไม่เคยใช้ Furioso charge +1 (ครบ 9 แบบ · ใช้ท่าไม้ตายแล้วนับใหม่)",
+      desc: "พลังชีวิต 10 · เกราะ 5 · แต้มสกิลสูงสุด 5 (สนาม Eos 8) · พลังโจมตี 0 · ไอเทมเติมแต้มสกิลไม่ได้ · เริ่มเกมได้การ์ดอาวุธ 3 ใบ · ต้นเทิร์นจั่ว 1 ใบ · จั่วไม่ซ้ำแบบในมือ · ต้นเทิร์นฟื้นแต้มสกิล +1 ต่อความจุทุก 4 (มากสุด 2) · ใช้การ์ดแบบที่ยังไม่เคยใช้ Furioso charge +1 (ครบ 9 แบบ · ใช้ท่าไม้ตายแล้วนับใหม่) · Deep of Emotion: การ์ดให้ Emotion Gauge เต็ม 6 = Emotion Level +1 · Level ขึ้น = แต้มสกิลสูงสุด +1 (มากสุด 4 ครั้ง) · Roll & Roll: ใช้สกิลทอย d6 — 4–6 แต้มสกิล +1 · 1–3 เกราะ +1 · ออก 1 หรือ 6 โอกาส 20% ได้ BS Page เพิ่ม 1 ครั้ง",
     },
     basic: {
       name: "BS Page",
@@ -716,7 +716,7 @@ const CHARACTERS = [
     },
     secondary: {
       name: "Emotion skill",
-      desc: "เลือกบัฟ 3 เทิร์น · ใช้แต้มสกิลและ Emotion · คูลดาวน์รวม 5 เทิร์น",
+      desc: "เลือกบัฟถาวร · ใช้แต้มสกิลและ Emotion Level · คูลดาวน์รวม 5 เทิร์น",
       area: { kind: "self" },
       cost: 2,
       img: "/characters/roland/ego_page.webp",
@@ -725,7 +725,7 @@ const CHARACTERS = [
     },
     ultimate: {
       name: "Furioso",
-      desc: "ต้องมี Furioso charge 9 · คูลดาวน์ 4 เทิร์น · เลือกทิศ แนว 4×1 พุ่งหาศัตรูคนแรก · ดาเมจ 4 · เลือดไหล 2 · เปราะบาง 1 นาน 2 เทิร์น",
+      desc: "ต้องมี Furioso charge 9 · คูลดาวน์ 4 เทิร์น · เลือกทิศ แนว 4×1 พุ่งหาศัตรูคนแรก · ดาเมจ 5 · เลือดไหล 2 · เปราะบาง 1 นาน 2 เทิร์น",
       area: { kind: "line", len: 4, width: 1, hostile: true },
       cost: 3,
       img: "/characters/roland/furioso.webp",

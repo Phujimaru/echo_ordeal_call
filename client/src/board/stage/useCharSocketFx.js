@@ -344,6 +344,7 @@ export default function useCharSocketFx(ctx) {
     const onRoland = (ev) => {
       const out = rolandEventFx(ev, { sizeOf });
       if (out.sound) playSfx(out.sound);
+      if (out.face) setFaces((f) => ({ ...f, [out.face[0]]: out.face[1] })); // หันเข้าหาเป้า (สไปรต์ standeeFx)
       if (out.fx.length) pushFx(z(out.fx));
       for (const [pos, ms] of out.look) at(ms, () => look(pos));
       if (!lowQ) for (const ms of out.shake) at(ms, () => setShake((n) => n + 1));

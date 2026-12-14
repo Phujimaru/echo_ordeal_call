@@ -1076,7 +1076,14 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 - **เหตุการณ์เฉพาะเจ้าของ**: `engine.boardFxTo([id], "rolandFx", { kind: "draw" })` (เสียงจั่วการ์ด)
 - **ท่าพุ่ง**: `engine.setDash({ id, path, dir, style: "roland" })` → BoardStage เลื่อนตัวตามเส้นทาง · ผลลงใน `skillBeat`
 - **สวนกลับเป็นกรอบรอบตัว** (Crystal Atelier): `counterAnyRange` เช็คว่าช่องใดของผู้ตีห่างไม่เกิน 1 ทั้งแกน x/y จากช่องใดของโรลันด์ (`inRing` — นับแนวทแยง · ใช้ `Board.wdx` รองรับตัวใหญ่)
-- **เศษน้ำแข็ง** `rolandIce` = สแตกไม่ลดเทิร์น (`NO_TICK_STATUS` + `PERMANENT_STATUS_KEYS`)
+- **เศษน้ำแข็ง** `rolandIce` = สแตกไม่ลดเทิร์น (`NO_TICK_STATUS` + `PERMANENT_STATUS_KEYS`) · ครบ 4 = สตั้น + `dealDirect` 2 (ดาเมจจริง)
+- **ความจุแต้มสกิลโตตามสถานะตัวเอง** (2026-12-14): ฮุค `maxSkill(p)` อ่าน `p.roland.capUps` (นับครั้งที่ Emotion Level ขึ้น · มากสุด 4 · ใช้ Level จ่ายบัฟแล้วไม่ลด) · ฟื้นต้นเทิร์นใน `onRoundStartTick` = `floor(maxSkillOf/4)` มากสุด 2
+- **ทอยลูกเต๋าทุกครั้งที่ใช้สกิล** (Roll & Roll): ใน `applyInstantSkill` ก่อนแยก tier (แต้มถูกหักแล้ว) · สุ่มผ่าน `roland.RNG.die/pct` ให้เทสต์แทนได้ (`die` คืน 0 = ไม่ทอย) · ได้ BS Page เพิ่มเก็บใน `pageBonus/pageBonusRound` (หมดเมื่อขึ้นเทิร์นใหม่) · เลขลูกเต๋าขึ้นเป็น float ผ่าน `rolandFx` kind `dice`
+- **ท่าพุ่งชนหนามน้ำแข็ง**: `planDash` คืน `spiked` → Crystal ไม่มีเป้าเรียก `engine.ice.dashBump` · Old Boys/Furioso ต้องมีเป้า (หนามบัง = กดไม่ได้)
+- **สไปรต์ท่าทางบนกระดาน (ระบบกลาง — เดิมของคิม · ขยาย 2026-12-14)**: server ส่ง `{ standee, poses: { move, atk, dodge, hit }, scale, faceLeft, anchors, feet, frames, fps }` ในข้อมูลตัวละคร (`kimState`/`rolandState`) → `BoardStage` ทำ `standeeAnim` · `standeeOf` คืนภาพยืน
+  · เลือกท่า `standeeFx.standeePose`: หลบ (`dodgeT` — BoardCanvas จดเมื่อมี float ข้อความ "หลบ" บนช่องของตัว) > โดนตี (`hitT`) > ตี (`atkT` จาก fx ที่มี `atkIds` หรือตัวเลื่อนจากช่อง ox/oy) > เดิน/พุ่ง > ยืน · เวลาค้างท่า `STANDEE_POSE_MS`
+  · `anchors[ท่า]` = จุดเท้าแนวนอน (สัดส่วนความกว้าง) · `feet[ท่า]` = จุดเท้าแนวตั้ง (ส่วนที่ต่ำกว่าเท้า เช่น ดาบ ห้อยใต้จุดยืน) — **ต้องวัดจากพิกเซลทึบทุกภาพ** ไม่งั้นตัวกระโดดตอนสลับท่า · ภาพท่าใช้สเกลพิกเซลเดียวกับภาพยืน
+  · `faceLeft` = ภาพต้นฉบับหันซ้าย · หันหน้า: ตามทางเลื่อนบนจอ + `u.face` (BoardStage faces — ตีเป้า/พุ่ง/ก้าวสุดท้าย) ที่เปลี่ยนล่าสุด · ภาพท่ายังโหลดไม่เสร็จ = ใช้ภาพยืน
 
 ## 44. หยุดเวลาซ้อน / แทรกตากลางตาคนอื่น / ฉากรอผู้เล่นตัดสิน (ดิโอ บรันโด — `characters/dio_brando.js` · GRID_PLAN §7.26)
 

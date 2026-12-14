@@ -185,6 +185,8 @@ export default function BoardCanvas(props) {
       glides: new Map(),     // id → { key, t0 } เดินคู่ขนาน (ช่วง Clock Up — prop glides)
       fxSeen: new Set(), fxRef: undefined, fxActive: [],
       hitT: new Map(),       // id → เวลาโดนตี (สั่น/แฟลช)
+      dodgeT: new Map(),     // id → เวลาขึ้นคำว่า "หลบ" บนตัว (ภาพท่าหลบ — standeeFx)
+      atkT: new Map(),       // id → เวลาเริ่มท่าตีของสกิลที่ไม่ขยับตัว (fx.atkIds — ภาพท่าตี standeeFx)
       grow: new Map(),       // id → { t0, from, to } กำลังเปลี่ยนขนาด (Echo ขยายร่าง)
       hover: null, hoverUnit: null, boxes: [], view: null, base: null, lastDraw: 0, lastT: 0,
       boards: new Map(),     // key → ชั้นกระดานอบแล้ว (เก็บไม่เกิน 6 — ปกติ/มุมใกล้)
@@ -630,6 +632,12 @@ export default function BoardCanvas(props) {
           if (f.kind === "grow" && f.id != null) st.grow.set(f.id, { t0: now, from: f.from | 0, to: f.to | 0 });
           // ปะทะที่บอกเป้าเอง (hitIds: ทุกคนที่โดนในแนว) = สั่น/แฟลชพร้อมกัน
           if (Array.isArray(f.hitIds)) for (const id of f.hitIds) st.hitT.set(id, now + (f.hitDelay | 0));
+          if (Array.isArray(f.atkIds)) for (const id of f.atkIds) st.atkT.set(id, now);
+          // คำว่า "หลบ" ลอยบนตัว (ตีปกติ/ตีสวน/สกิลทุกตัวใช้ข้อความนี้) = ตัวที่ช่องนั้นหลบ
+          if (f.kind === "float" && f.text === "หลบ" && Number.isFinite(f.x) && Number.isFinite(f.y)) {
+            const du = units.find((u) => onBody(u, Math.round(f.x), Math.round(f.y)) && u.alive !== false);
+            if (du) st.dodgeT.set(du.id, now);
+          }
           if (f.kind === "smash") item.dur = smashDur(f.tiles);
           // Return to Zero ของโจรุโน่: จำหน้าตาผู้โจมตีไว้วาดภาพติดตา
           if (f.kind === "gioRewind") {
@@ -709,6 +717,7 @@ export default function BoardCanvas(props) {
           isMe: !!u.isMe, ally: !!u.ally && !u.isMe, isActor: !!u.isActor, tag: u.masked ? null : u.tag, reticle, alpha, cloak: !!u.cloak && !lowQ, aura: u.aura || null, clockTrail: u.clockTrail || false, rider: u.rider || null, gyro: u.gyro || null, diego: dgo, standee: u.standee || null, standeeAnim: u.standeeAnim || null, dash: !!(u.standeeAnim && an && !an.invalid && !an.missing && !an.done && an.obj.id === u.id && an.obj.kind === "move" && an.obj.stepMs > 0 && an.obj.stepMs < STEP_MS), jbird: u.jbird || null, master: u.master || null, giorno: u.giorno || null, elem: u.elem || null, dio: u.dio || null,  dstat: u.dstat || null, dino: u.dino || null, dvirus: u.dvirus || 0, possessed: !!u.possessed, naru: u.naru || null, ophy: u.ophy || null, lowQ,
           masked: !!u.masked, corpse: !!u.corpse, // มืดบอด = ขาวล้วน · ร่างของตัวที่ล้ม (ระบบคู่)
           hitT: st.hitT.get(u.id) || 0,
+          dodgeT: st.dodgeT.get(u.id) || 0, atkT: st.atkT.get(u.id) || 0,
           size: us, art: u.art || null, face: u.face || null,
           ghostDim: !!u.ghostDim, summon: u.summon || null,
           grow: (() => { const gr = st.grow.get(u.id); if (gr && now - gr.t0 > GROW_MS) { st.grow.delete(u.id); return null; } return gr || null; })(),

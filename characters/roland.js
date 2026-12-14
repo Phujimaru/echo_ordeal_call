@@ -2,13 +2,15 @@
 //  Roland (Black Silence) — ยาก · unique · id "roland"
 //  สเปกผู้ใช้ C:\Users\LOQ\Downloads\Roland.txt · กติกาที่ตัดสินแล้ว GRID_PLAN §7.25 · ระบบกลาง GAME_SYSTEM §43
 //
-//  พลังชีวิต 6 / เกราะ 4 · แต้มสกิล 0/5 (สนาม Eos 0/8 — ผู้ใช้ปรับ 2026-11-18) · เดิน 4 · พลังโจมตี 0 · ตีปกติประชิด
+//  สเปกใหม่ผู้ใช้ 2026-12-14: พลังชีวิต 10 / เกราะ 5 · แต้มสกิล 0/5 (สนาม Eos 0/8 — ผู้ใช้ปรับ 2026-11-18) · เดิน 4 · พลังโจมตี 0 · ตีปกติประชิด
 //  Black Silence (ติดตัว): ไอเทมเติมแต้มสกิลไม่ได้ · เริ่มเกมได้การ์ดอาวุธ 3 ใบ · ต้นเทิร์นจั่ว 1 ใบ · การ์ดในมือไม่หมดอายุ (ผู้ใช้ปรับ 2026-11-05)
-//    จั่วไม่ซ้ำแบบที่อยู่ในมือ (ผู้ใช้ปรับ 2026-11-18) · เลือกแบบที่ยังไม่ได้ใช้ในรอบ Furioso นี้ก่อน · สร้างความเสียหายครบ 4 ครั้ง = Emotion +1 + แต้มสกิล +1 + พลังชีวิต +1 (นับทีละฮิต · ตีสวน/ตีปกติด้วย)
-//    ใช้การ์ดแบบที่ยังไม่เคยใช้ = Furioso charge +1 (ครบ 9 แบบ = ท่าไม้ตายพร้อม · ใช้แล้วนับใหม่)
+//    จั่วไม่ซ้ำแบบที่อยู่ในมือ (ผู้ใช้ปรับ 2026-11-18) · เลือกแบบที่ยังไม่ได้ใช้ในรอบ Furioso นี้ก่อน
+//    ต้นเทิร์นฟื้นแต้มสกิล +1 ต่อความจุทุก 4 หน่วย (มากสุด 2) · ใช้การ์ดแบบที่ยังไม่เคยใช้ = Furioso charge +1 (ครบ 9 แบบ = ท่าไม้ตายพร้อม · ใช้แล้วนับใหม่)
+//  Deep of Emotion (ติดตัว): การ์ดให้ Emotion Gauge · เต็ม 6 = Emotion Level +1 แล้วเกจกลับ 0 · Level ขึ้นแต่ละครั้ง ความจุแต้มสกิล +1 (มากสุด 4 ครั้ง)
+//  Roll & Roll (ติดตัว): ใช้สกิลทุกครั้งทอย d6 — 4–6 แต้มสกิล +1 · 1–3 เกราะ +1 · ออก 1 หรือ 6 มีโอกาส 20% ได้ BS Page เพิ่ม 1 ครั้งในเทิร์นนั้น
 //  BS Page (พื้นฐาน): เลือกการ์ดในมือ (เก็บได้มากสุด 6 ใบ · จั่วเกินไม่ได้) · 2 ครั้งต่อเทิร์น (สนาม Eos 5 ครั้ง) · ไม่กินโควตา · ใช้ได้แม้ติดห้ามสกิล (ฮุค ignoresNoSkill)
 //    ดาเมจการ์ด = ค่าบนการ์ด + พลังโจมตี/เสริมพลัง (attack.skillStrike opts.bonus) · ไม่จบตา · เดินต่อไม่ได้
-//  Emotion skill (รอง): คูลดาวน์รวม 5 เทิร์น · ใช้แล้วหัก Emotion · บัฟถาวร (ผู้ใช้ปรับ 2026-11-15) — Fervent Beats ครบ 5 เทิร์นตายทันที
+//  Emotion skill (รอง): คูลดาวน์รวม 5 เทิร์น · ใช้แล้วหัก Emotion Level (ความจุแต้มสกิลที่ได้ไปแล้วไม่ลด — Claude ตัดสิน) · บัฟถาวร (ผู้ใช้ปรับ 2026-11-15) — Fervent Beats ครบ 3 เทิร์นตายทันที
 //    ถือบัฟได้หลายแบบ · เลือกแบบเดิมซ้ำได้ ผลซ้อนกัน (ผู้ใช้ตัดสิน 2026-11-15) · Fervent ซ้ำ = พลังโจมตีซ้อน นับเวลาตายเดิมต่อ (Claude ตัดสิน)
 //  Furioso (ท่าไม้ตาย · คูลดาวน์ 4 เทิร์น): แนว 4×1 พุ่งชนศัตรูคนแรก · คลิปลงเมื่อไม่หลบ (เสียงคลิกงดตามกฎห้ามเสียงซ้อนวีดีโอ)
 //
@@ -25,6 +27,16 @@ const IMG = {
   base: `${DIR}/roland.webp`, page: `${DIR}/bs_page.webp`, ego: `${DIR}/ego_page.webp`, furioso: `${DIR}/furioso.webp`,
   card: (k) => `${DIR}/cards/${k}.webp`,
   buff: (k) => `${DIR}/ego_${k}.webp`,
+  // สไปรต์บนกระดาน (ผู้ใช้ส่ง 2026-12-14 — RolandCombat Idle/Move/Slash/Evade/Damaged) · ภาพหันซ้าย
+  sprite: { idle: `${DIR}/sprite_idle.webp`, move: `${DIR}/sprite_move.webp`, atk: `${DIR}/sprite_slash.webp`, dodge: `${DIR}/sprite_evade.webp`, hit: `${DIR}/sprite_damaged.webp` },
+};
+// จุดเท้าของแต่ละภาพ (วัดจากพิกเซลทึบ 2026-12-14): anchors = แนวนอน (สัดส่วนความกว้าง) · feet = แนวตั้ง (สัดส่วนความสูง — ท่าหลบดาบยื่นต่ำกว่าเท้า)
+//  ยืน: ขาซ้าย x≈42/152 · เดิน: เท้าหลัง x≈28/185 · ฟัน: กลางสองเท้า x≈66/185 · หลบ: กลางสองเท้า x≈64/105 เท้าที่ y≈134/184 · โดนตี: เท้า x≈106/133
+//  scale = ขนาดบนกระดาน (เท่าคิม)
+const SPRITE = {
+  scale: 0.8, faceLeft: true,
+  anchors: { idle: 0.28, move: 0.17, atk: 0.36, dodge: 0.6, hit: 0.79 },
+  feet: { dodge: 0.73 },
 };
 const VIDEO = { furioso: `${DIR}/furioso.mp4` };
 const CUT = { furioso: "rolandFurioso" };
@@ -33,49 +45,52 @@ const SFX = {
   click: "roland_click", emotion: "roland_emotion", ready: "roland_ready", shard: "roland_shard", shatter: "roland_shatter",
   heart: "roland_heart", death: "roland_death", atk: (k) => `roland_atk_${k}`,
 };
-const HP = 6, ARMOR = 4, MAX_SKILL = 5, EOS_MAX_SKILL = 8, MOV = 4;
-const START_CARDS = 3, HAND_MAX = 6, PAGES_PER_TURN = 2, EOS_PAGES_PER_TURN = 5, EMOTION_MAX = 5, HITS_PER_EMOTION = 4, CARD_KINDS = 9;
-const EGO_SHARED_CD = 5, FERVENT_TURNS = 5, FERVENT_ATK = 3, SCARS_REDUCE = 1, SCARS_PCT = 20, SHARD_MAX = 5, SHARD_DMG = 1;
-const LIES_MAX = 4, OLD_BOYS_SP = 3, MOOK_SP = 3, COUNTER_RING = 1, COUNTER_DMG = 1; // สวนกลับ: กรอบ 3×3 รอบตัว (ห่างไม่เกิน 1 ทั้งแกน x และ y)
-const FURIOSO = { cost: 3, cd: 4, len: 4, dmg: 4, bleed: 2, fragile: 1, fragileTurns: 2 };
+const HP = 10, ARMOR = 5, MAX_SKILL = 5, EOS_MAX_SKILL = 8, MOV = 4;
+const START_CARDS = 3, HAND_MAX = 6, PAGES_PER_TURN = 2, EOS_PAGES_PER_TURN = 5, EMOTION_MAX = 5, GAUGE_MAX = 6, CAP_UPS_MAX = 4, CARD_KINDS = 9;
+const EGO_SHARED_CD = 5, FERVENT_TURNS = 3, FERVENT_ATK = 3, SCARS_REDUCE = 1, SCARS_PCT = 20, SHARD_MAX = 4, SHARD_DMG = 2;
+const REGEN_PER = 4, REGEN_MAX = 2, DICE_PAGE_PCT = 20; // ฟื้นแต้มสกิลต้นเทิร์น (ทุก 4 ความจุ +1 · มากสุด 2) · Roll & Roll
+const LIES_MAX = 4, OLD_BOYS_SP = 2, MOOK_SP = 3, COUNTER_RING = 1, COUNTER_DMG = 1; // สวนกลับ: กรอบ 3×3 รอบตัว (ห่างไม่เกิน 1 ทั้งแกน x และ y)
+const FURIOSO = { cost: 3, cd: 4, len: 4, dmg: 5, bleed: 2, fragile: 1, fragileTurns: 2 };
 const SHARD = "rolandIce";      // สแตกบนเป้า (ไม่ลดเทิร์น — NO_TICK_STATUS)
 const CRYSTAL = "rolandCrystal"; // ป้ายหลบ + สวนกลับ (ลดเองตอนจบเทิร์น)
 // server พัก (skillBeat) ให้ภาพง้าง + เสียงคลิกจบหัวก่อนผลลง · ตรงกับ ROLAND_FX ใน rolandFx.js
 const BEAT = { swing: 0.45, dashStep: 0.09, after: 0.4 };
 
 const near = { kind: "target", range: 1, hostile: true };
-const line2 = { kind: "line", len: 2, width: 1, hostile: true };
+const line = (len) => ({ kind: "line", len, width: 1, hostile: true });
+// gauge = Emotion Gauge ที่ได้ทุกครั้งที่ใช้การ์ด (แม้เป้าหลบ)
 const CARDS = {
-  allas: { name: "Allas Workshop", cost: 2, area: near, desc: "1 คนรอบตัว · ดาเมจ 1 · อ่อนแอ 1 ในเทิร์นถัดไป" },
-  zelkova: { name: "Zelkova Workshop", cost: 0, area: near, desc: "1 คนรอบตัว · ดาเมจ 1 · ต้นเทิร์นถัดไปจั่วเพิ่ม 1 ใบ" },
-  oldboys: { name: "Old Boys Workshop", cost: 1, area: near, desc: "1 คนรอบตัว · ดาเมจ 1 · เกราะ +1 · ต้นเทิร์นถัดไปจั่วเพิ่ม 1 ใบ · แต้มสกิล +3" },
-  mook: { name: "Mook Workshop", cost: 2, area: line2, desc: "เลือกทิศ แนว 2×1 ทุกคน · ดาเมจ 1 + ทะลุเกราะคงที่ 1 · ต้นเทิร์นถัดไปจั่วเพิ่ม 1 ใบ · สร้างความเสียหายได้ แต้มสกิล +3" },
-  ranga: { name: "Ranga Workshop", cost: 0, area: near, desc: "1 คนรอบตัว · ดาเมจ 1 · เลือดไหล 1" },
-  wheels: { name: "Wheels Industry", cost: 4, area: line2, desc: "เลือกทิศ แนว 2×1 ทุกคน · ดาเมจ 1 · คนใกล้สุดสตั้น 1 เทิร์น · เกราะ +1" },
-  crystal: { name: "Crystal Atelier", cost: 3, area: { kind: "line", len: 3, width: 1, hostile: true }, desc: "เลือกทิศ แนว 3×1 พุ่งหาคนแรก · ดาเมจ 1 สองครั้ง · ไม่มีเป้าก็ใช้ได้ · หลบหลีก 1 ครั้ง · ถูกตีปกติสวนกลับรอบตัว 3×3 ดาเมจ 1 (จนจบเทิร์น)" },
-  logic: { name: "Atelier Logic", cost: 2, area: { kind: "line", len: 3, width: 1, hostile: true }, desc: "เลือกทิศ แนว 3×1 ศัตรูคนแรก · ดาเมจ 2 · เป้าประชิดถูกผลัก 1 ช่อง" },
-  durandal: { name: "Durandal", cost: 2, area: near, desc: "1 คนรอบตัว · ดาเมจ 1 สองครั้ง" },
+  allas: { name: "Allas Workshop", cost: 2, gauge: 1, area: near, desc: "1 คนรอบตัว · ดาเมจ 1 · อ่อนแอ 1 ในเทิร์นถัดไป · Emotion Gauge +1" },
+  zelkova: { name: "Zelkova Workshop", cost: 0, gauge: 1, area: near, desc: "1 คนรอบตัว · ดาเมจ 1 · ต้นเทิร์นถัดไปจั่วเพิ่ม 1 ใบ · Emotion Gauge +1" },
+  oldboys: { name: "Old Boys Workshop", cost: 1, gauge: 1, area: line(3), desc: "เลือกทิศ แนว 3×1 พุ่งหาคนแรก · ดาเมจ 1 · เกราะ +1 · ต้นเทิร์นถัดไปจั่วเพิ่ม 1 ใบ · แต้มสกิล +2 · Emotion Gauge +1" },
+  mook: { name: "Mook Workshop", cost: 2, gauge: 1, area: line(2), desc: "เลือกทิศ แนว 2×1 ศัตรูคนแรก · ดาเมจ 1 + ทะลุเกราะ 1 · ต้นเทิร์นถัดไปจั่วเพิ่ม 1 ใบ · แต้มสกิล +3 · Emotion Gauge +1" },
+  ranga: { name: "Ranga Workshop", cost: 0, gauge: 1, area: near, desc: "1 คนรอบตัว · ดาเมจ 1 · เลือดไหล 1 · Emotion Gauge +1" },
+  wheels: { name: "Wheels Industry", cost: 4, gauge: 2, area: line(2), desc: "เลือกทิศ แนว 2×1 ทุกคน · ดาเมจ 2 · คนใกล้สุดสตั้น 1 เทิร์น · เกราะ +1 · Emotion Gauge +2" },
+  crystal: { name: "Crystal Atelier", cost: 3, gauge: 2, area: line(4), desc: "เลือกทิศ แนว 4×1 พุ่งหาคนแรก · ดาเมจ 1 สองครั้ง · ไม่มีเป้าก็ใช้ได้ · หลบหลีก 1 ครั้ง · ถูกตีปกติสวนกลับรอบตัว 3×3 ดาเมจ 1 (จนจบเทิร์น) · Emotion Gauge +2" },
+  logic: { name: "Atelier Logic", cost: 2, gauge: 2, area: line(3), desc: "เลือกทิศ แนว 3×1 ศัตรูคนแรก · ดาเมจ 2 · เป้าประชิดถูกผลัก 1 ช่อง · Emotion Gauge +2" },
+  durandal: { name: "Durandal", cost: 2, gauge: 2, area: near, desc: "1 คนรอบตัว · ดาเมจ 1 สองครั้ง · Emotion Gauge +2" },
 };
 const CARD_KEYS = Object.keys(CARDS);
 const EGO = {
-  fervent: { name: "Fervent Beats", cost: 2, emotion: 5, status: "rolandFervent", desc: "พลังโจมตีพื้นฐาน +3 · อมตะ · ครบ 5 เทิร์นตายทันที" },
-  urging: { name: "Urging", cost: 2, emotion: 1, status: "rolandUrging", desc: "พลังชีวิตสูงสุด +1 · ฟื้นพลังชีวิต 1 · ระยะเดิน +1" },
+  fervent: { name: "Fervent Beats", cost: 3, emotion: 5, status: "rolandFervent", desc: "พลังโจมตีพื้นฐาน +3 · อมตะ · ครบ 3 เทิร์นตายทันที" },
+  urging: { name: "Urging", cost: 3, emotion: 1, status: "rolandUrging", desc: "พลังชีวิตสูงสุด +1 · ฟื้นพลังชีวิต 1 · ระยะเดิน +1" },
   scars: { name: "Scars", cost: 2, emotion: 3, status: "rolandScars", desc: "ความเสียหายที่ได้รับ −1 · ถูกโจมตี 20% ไม่เสียหาย" },
-  kiss: { name: "A Kiss", cost: 2, emotion: 3, status: "rolandKiss", desc: "สร้างความเสียหาย = เศษน้ำแข็ง 1 ชิ้น · ครบ 5 ชิ้น สตั้นเทิร์นถัดไป + ดาเมจ 1" },
+  kiss: { name: "A Kiss", cost: 2, emotion: 3, status: "rolandKiss", desc: "สร้างความเสียหาย = เศษน้ำแข็ง 1 ชิ้น · ครบ 4 ชิ้น สตั้นเทิร์นถัดไป + ดาเมจจริง 2" },
   lies: { name: "Lies", cost: 2, emotion: 2, status: "rolandLies", desc: "ราคาการ์ดอาวุธสุ่มใหม่ 0–4 ทุกเทิร์น" },
 };
 const EGO_KEYS = Object.keys(EGO);
 
 const isRoland = (p) => !!p && p.characterId === ID && !p.summon;
 const inEos = () => require("../server/pveMode").isEos(); // ปรับเฉพาะสนาม Eos (ผู้ใช้ 2026-11-18): แต้มสกิล 0/8 · BS Page 5 ครั้งต่อเทิร์น
-const pagesMax = () => (inEos() ? EOS_PAGES_PER_TURN : PAGES_PER_TURN);
+// BS Page ต่อเทิร์น + ที่ได้จาก Roll & Roll ในเทิร์นนั้น
+const pagesMax = (s) => (inEos() ? EOS_PAGES_PER_TURN : PAGES_PER_TURN) + (s && s.pageBonusRound === eng().roundNumber ? s.pageBonus : 0);
 function eng() { return require("../server/engine").engine; }
 const Board = () => require("../server/board");
 const LINE = () => Board().LINE_DIRS;
 function fresh() {
   return {
     started: false, seq: 0, hand: [], used: [], bonusDraw: 0, pageRound: 0, pages: 0,
-    hits: 0, emotion: 0, ultReady: 0, egoReady: 0, egos: {}, egoAt: {}, lies: null,
+    gauge: 0, emotion: 0, capUps: 0, pageBonus: 0, pageBonusRound: 0, ultReady: 0, egoReady: 0, egos: {}, egoAt: {}, lies: null,
     crystalAt: 0, crystalDodge: 0, countering: false,
   };
 }
@@ -125,21 +140,35 @@ function gainSp(engine, p, n, why) {
   engine.addSkill(p, n, "roland");
   if ((p.skillPoints || 0) > before) engine.log(`🎲 ${p.name} ${why} — แต้มสกิล +${(p.skillPoints || 0) - before}`);
 }
-// สร้างความเสียหายครบ 4 ครั้ง: Emotion +1 · แต้มสกิล +1 · พลังชีวิต +1
-function countDamage(engine, p) {
-  if (PassiveSeal.sealed(p)) return; // ลบสกิลติดตัว (server/passiveSeal.js) — Black Silence ไม่นับ
+// Deep of Emotion: Emotion Gauge เต็ม 6 = Emotion Level +1 แล้วเกจกลับ 0 (ส่วนเกินหาย) · ขึ้น Level = ความจุแต้มสกิล +1 (มากสุด 4 ครั้ง)
+function addGauge(engine, p, n) {
+  if (!(n > 0) || PassiveSeal.sealed(p)) return; // ลบสกิลติดตัว (server/passiveSeal.js) — ไม่ได้เกจ
   const s = st(p);
-  s.hits += 1;
-  if (s.hits < HITS_PER_EMOTION) return;
-  s.hits = 0;
-  if (s.emotion < EMOTION_MAX) {
-    s.emotion += 1;
-    fx(engine, p, "emotion", { emotion: s.emotion });
-    engine.sfx(SFX.emotion);
-    engine.log(`💠 ${p.name} Emotion ${s.emotion}/${EMOTION_MAX}`);
+  s.gauge += n;
+  if (s.gauge < GAUGE_MAX) return;
+  s.gauge = 0;
+  if (s.emotion >= EMOTION_MAX) return;
+  s.emotion += 1;
+  if (s.capUps < CAP_UPS_MAX) s.capUps += 1;
+  fx(engine, p, "emotion", { emotion: s.emotion });
+  engine.sfx(SFX.emotion);
+  engine.log(`💠 ${p.name} Emotion Level ${s.emotion}/${EMOTION_MAX}`);
+}
+// Roll & Roll: ทอย d6 ทุกครั้งที่ใช้สกิล (RNG แยกไว้ให้เทสต์แทนได้)
+const RNG = { die: () => 1 + Math.floor(Math.random() * 6), pct: () => Math.random() * 100 };
+function rollDie(engine, p) {
+  if (PassiveSeal.sealed(p)) return;
+  const s = st(p), d = RNG.die();
+  if (!(d >= 1 && d <= 6)) return; // เทสต์ปิดการทอยได้ (RNG.die คืน 0)
+  fx(engine, p, "dice", { n: d });
+  if (d >= 4) gainSp(engine, p, 1, `Roll & Roll ทอยได้ ${d}`);
+  else { engine.healArmor(p, 1); engine.log(`🎲 ${p.name} Roll & Roll ทอยได้ ${d} — เกราะ +1`); }
+  if ((d === 1 || d === 6) && RNG.pct() < DICE_PAGE_PCT) {
+    const r = engine.roundNumber;
+    if (s.pageBonusRound !== r) { s.pageBonusRound = r; s.pageBonus = 0; }
+    s.pageBonus += 1;
+    engine.log(`🎲 ${p.name} Roll & Roll — BS Page เพิ่ม 1 ครั้งในเทิร์นนี้`);
   }
-  gainSp(engine, p, 1, "Black Silence");
-  engine.healHp(p, 1);
 }
 function markUsed(engine, p, k) {
   const s = st(p);
@@ -165,15 +194,14 @@ function addShard(engine, p, t) {
   const at = t.pos ? { ...t.pos } : null;
   engine.applyDebuff(t, "stun", null, nextTurnSpan(engine, t));
   t.wasAttacked = true;
-  engine.withEffectSource(p, () => { engine.dealMixed(t, SHARD_DMG); engine.resolveDamageAftermath(t); });
+  engine.withEffectSource(p, () => { engine.dealDirect(t, SHARD_DMG); engine.resolveDamageAftermath(t); }); // ดาเมจจริง = ไม่ผ่านเกราะ
   if (at) fx(engine, p, "shatter", { to: at });
   engine.sfx(SFX.shatter);
-  engine.log(`❄️ ${t.name} เศษน้ำแข็งครบ ${SHARD_MAX} ชิ้น — สตั้น + ดาเมจ ${SHARD_DMG}`);
+  engine.log(`❄️ ${t.name} เศษน้ำแข็งครบ ${SHARD_MAX} ชิ้น — สตั้น + ดาเมจจริง ${SHARD_DMG}`);
   if (!t.alive) { t.pos = null; engine.log(`💀 ${t.name} เลือดจริงหมด ตกรอบ!`); }
 }
-// สร้างความเสียหายได้ (ไม่นับ 0): นับ Emotion · เศษน้ำแข็ง
+// สร้างความเสียหายได้ (ไม่นับ 0): เศษน้ำแข็ง (A Kiss)
 function onDealt(engine, p, t) {
-  countDamage(engine, p);
   for (let i = stacks(p, "kiss"); i > 0; i--) addShard(engine, p, t);
 }
 // 1 ฮิต → { dealt, dodge } · ex.sure = ด่านหลบผ่านมาแล้ว (Furioso ทอยก่อนคลิป)
@@ -196,11 +224,11 @@ function push(engine, p, t, dir) {
   engine.ice.flush(ctx);
   return engine.ice.fxSeconds(ctx);
 }
-// พุ่งตามแนว: หยุดหน้าศัตรูคนแรก · ชนสิ่งกีดขวาง/ร้าน/พวกเดียวกัน = ไม่มีเป้า
+// พุ่งตามแนว: หยุดหน้าศัตรูคนแรก · ชนสิ่งกีดขวาง/ร้าน/พวกเดียวกัน = ไม่มีเป้า · spiked = หยุดเพราะหนามน้ำแข็ง (Ice Spike — dashBump)
 function planDash(engine, p, dir, len) {
   const passed = [];
   for (const t of engine.chargeTiles(p, dir, len)) {
-    if (t.obstacle || t.shop) break;
+    if (t.obstacle || t.shop) return { passed, hit: null, stopAt: null, spiked: !!t.obstacle && engine.ice.isSpikeKind(t.obstacle) };
     const o = t.unitId ? engine.players[t.unitId] : null;
     if (o) return o.alive && !engine.sameTeam(p, o) ? { passed, hit: o, stopAt: t } : { passed, hit: null, stopAt: null };
     passed.push(t);
@@ -220,7 +248,8 @@ const foes = (engine, p, targets) => (targets || []).map((id) => engine.players[
 const single = (engine, p, targets) => foes(engine, p, targets)[0] || null;
 // Atelier Logic: ศัตรูคนแรกในแนว (ใกล้ตัวสุด)
 const firstFoe = (engine, p, targets) => foes(engine, p, targets).sort((a, b) => Board().dist(Board().boxOf(p), Board().boxOf(a)) - Board().dist(Board().boxOf(p), Board().boxOf(b)))[0] || null;
-const sweeps = (k) => k === "wheels" || k === "mook"; // แนว 2×1 โดนทุกคนในแนว
+const sweeps = (k) => k === "wheels"; // แนว 2×1 โดนทุกคนในแนว
+const dashes = (k) => k === "crystal" || k === "oldboys"; // พุ่งตามแนวหาคนแรก
 // Mook: ทะลุเกราะ 1 → ดาเมจที่ลงจริง
 function pierceHit(engine, t) {
   const before = vit(t);
@@ -236,6 +265,7 @@ function playCard(engine, p, card, targets, opts) {
   if (s.pageRound !== r) { s.pageRound = r; s.pages = 0; }
   s.pages += 1;
   markUsed(engine, p, k);
+  addGauge(engine, p, c.gauge);
   const swing = (extra) => fx(engine, p, "swing", { weapon: k, ...extra });
   const beat = (sec, fn) => engine.skillBeat(sec, () => engine.withEffectSource(p, () => {
     if (!p.alive) return;
@@ -248,36 +278,38 @@ function playCard(engine, p, card, targets, opts) {
     const closest = [...hitList].sort((a, b) => dist(a) - dist(b))[0];
     swing({ dir: opts.dir, to: closest && closest.pos ? { ...closest.pos } : null });
     beat(BEAT.swing, () => {
-      let dealt = 0;
       for (const t of hitList) {
         if (!t.alive) continue;
         const at = t.pos ? { ...t.pos } : null;
-        const res = hit(engine, p, t, 1, c.name);
-        if (k === "mook" && !res.dodge && t.alive) res.dealt += pierceHit(engine, t);
-        dealt += res.dealt;
+        const res = hit(engine, p, t, 2, c.name);
         if (at) impact(engine, p, k, t, at, res);
-        if (k === "wheels" && t === closest && !res.dodge && t.alive) engine.applyDebuff(t, "stun", null, nextTurnSpan(engine, t));
+        if (t === closest && !res.dodge && t.alive) engine.applyDebuff(t, "stun", null, nextTurnSpan(engine, t));
       }
-      if (k === "mook") s.bonusDraw += 1;
-      if (k === "mook" && dealt > 0) gainSp(engine, p, MOOK_SP, c.name);
-      if (k === "wheels") engine.healArmor(p, 1);
+      engine.healArmor(p, 1);
       engine.skillBeat(BEAT.after, () => {});
     });
     return;
   }
-  if (k === "crystal") {
+  if (dashes(k)) {
     const plan = planDash(engine, p, opts.dir, c.area.len);
-    p.statuses[CRYSTAL] = 1;
-    s.crystalDodge = 1;
-    s.crystalAt = engine.severStamp();
+    if (k === "crystal") {
+      p.statuses[CRYSTAL] = 1;
+      s.crystalDodge = 1;
+      s.crystalAt = engine.severStamp();
+    } else { // Old Boys: เกราะ +1 · จั่วเพิ่มต้นเทิร์นถัดไป · แต้มสกิล +2 ทันที (แม้เป้าหลบ)
+      engine.healArmor(p, 1);
+      s.bonusDraw += 1;
+      gainSp(engine, p, OLD_BOYS_SP, c.name);
+    }
     const from = { ...p.pos };
     const dash = dashTo(engine, p, opts.dir, plan.passed);
     const t = plan.hit;
     const [ddx, ddy] = LINE()[opts.dir];
     const end = plan.stopAt || plan.passed[plan.passed.length - 1] || from;
     swing({ dir: opts.dir, to: t ? { x: end.x, y: end.y } : { x: Board().wx(end.x + ddx), y: end.y + ddy } }); // ไม่มีเป้า = ฟันไปข้างหน้า
-    if (!t) { // ไม่มีเป้า: พุ่งสุดแนว (ชนสิ่งกีดขวาง/พวกเดียวกันหยุด) · ได้หลบ + สวนกลับ
+    if (!t) { // Crystal ไม่มีเป้า: พุ่งสุดแนว (ชนสิ่งกีดขวาง/พวกเดียวกันหยุด) · ได้หลบ + สวนกลับ
       require("../server/skills").hitArea(p, plan.passed, []);
+      if (plan.spiked) engine.ice.dashBump(p, { x: ddx, y: ddy }); // พุ่งไปหยุดติดหนามน้ำแข็ง = หนามทำงาน
       engine.skillBeat(BEAT.swing + dash + BEAT.after, () => {});
       return;
     }
@@ -285,13 +317,13 @@ function playCard(engine, p, card, targets, opts) {
       require("../server/skills").hitArea(p, [...plan.passed, plan.stopAt], [t.id]);
       const at = t.pos ? { ...t.pos } : null;
       const a = hit(engine, p, t, 1, c.name);
-      const b = hit(engine, p, t, 1, c.name);
+      const b = k === "crystal" ? hit(engine, p, t, 1, c.name) : { dealt: 0, dodge: a.dodge }; // Crystal ตี 2 ครั้ง · Old Boys ครั้งเดียว
       if (at) impact(engine, p, k, t, at, { dealt: a.dealt + b.dealt, dodge: a.dodge && b.dodge });
       engine.skillBeat(BEAT.after, () => {});
     });
     return;
   }
-  const t = k === "logic" ? firstFoe(engine, p, targets) : single(engine, p, targets);
+  const t = k === "logic" || k === "mook" ? firstFoe(engine, p, targets) : single(engine, p, targets);
   const to = t && t.pos ? { ...t.pos } : null;
   swing({ targetId: t.id, to });
   beat(BEAT.swing, () => {
@@ -302,6 +334,7 @@ function playCard(engine, p, card, targets, opts) {
     let total = 0, dodged = true;
     for (let i = 0; i < hits; i++) {
       const res = hit(engine, p, t, dmg, c.name);
+      if (k === "mook" && !res.dodge && t.alive) res.dealt += pierceHit(engine, t); // โบนัสทะลุเกราะ 1
       total += res.dealt;
       if (!res.dodge) dodged = false;
     }
@@ -311,9 +344,8 @@ function playCard(engine, p, card, targets, opts) {
       if (k === "allas") engine.applyDebuff(t, "weak", 1, 1 + (engine.hasActed(t.id) ? 1 : 0));
       if (k === "ranga") engine.applyBleed(t, 1);
     }
-    if (k === "zelkova" || k === "oldboys") s.bonusDraw += 1;
-    // Old Boys (ผู้ใช้ปรับ 2026-11-18): ประชิด 1 คน · เกราะ +1 · จั่วเพิ่มต้นเทิร์นถัดไป · แต้มสกิล +3 ทันที (ไม่ต้องรอสร้างความเสียหาย)
-    if (k === "oldboys") { engine.healArmor(p, 1); gainSp(engine, p, OLD_BOYS_SP, c.name); }
+    if (k === "zelkova" || k === "mook") s.bonusDraw += 1;
+    if (k === "mook") gainSp(engine, p, MOOK_SP, c.name); // แต้มสกิล +3 ทุกครั้งที่ใช้ (สเปก 2026-12-14 ไม่มีเงื่อนไข)
     if (k === "logic" && !dodged && t.alive && t.pos && Board().dist(Board().boxOf(p), Board().boxOf(t)) === 1) {
       hold += push(engine, p, t, { x: LINE()[opts.dir][0], y: LINE()[opts.dir][1] });
     }
@@ -396,7 +428,7 @@ function endEgo(engine, p, k) {
 }
 
 function cardChoices(p, r) {
-  const s = st(p), full = pagesUsed(s, r) >= pagesMax();
+  const s = st(p), full = pagesUsed(s, r) >= pagesMax(s);
   return s.hand.map((c) => {
     const d = CARDS[c.k], cost = require("../server/skills").skillCostOf(p, "basic", 0, { form: c.uid });
     return {
@@ -420,14 +452,14 @@ module.exports = {
   id: ID,
   // ธาตุ (server/element.js · GRID_PLAN §8.7.1): ระหว่าง Emotion A Kiss ทุกความเสียหาย = เศษน้ำแข็ง ❄️
   defaultElement(engine, p) { return egoOn(p, "kiss") ? "ice" : null; },
-  IMG, VIDEO, CUT, FX, SFX, CARDS, CARD_KEYS, EGO, EGO_KEYS, HP, ARMOR, MAX_SKILL, EOS_MAX_SKILL, MOV, START_CARDS, HAND_MAX, PAGES_PER_TURN, EOS_PAGES_PER_TURN, EMOTION_MAX,
-  HITS_PER_EMOTION, CARD_KINDS, EGO_SHARED_CD, FERVENT_TURNS, OLD_BOYS_SP, FERVENT_ATK, SHARD, SHARD_MAX, CRYSTAL, COUNTER_RING, FURIOSO,
+  IMG, SPRITE, VIDEO, CUT, FX, SFX, CARDS, CARD_KEYS, EGO, EGO_KEYS, HP, ARMOR, MAX_SKILL, EOS_MAX_SKILL, MOV, START_CARDS, HAND_MAX, PAGES_PER_TURN, EOS_PAGES_PER_TURN, EMOTION_MAX,
+  GAUGE_MAX, CAP_UPS_MAX, REGEN_PER, REGEN_MAX, DICE_PAGE_PCT, RNG, SHARD_DMG, CARD_KINDS, EGO_SHARED_CD, FERVENT_TURNS, OLD_BOYS_SP, FERVENT_ATK, SHARD, SHARD_MAX, CRYSTAL, COUNTER_RING, FURIOSO,
   isRoland,
 
   resetCombat(p) { p.roland = isRoland(p) ? fresh() : null; },
   maxHp(p) { return HP + stacks(p, "urging"); },
   maxArmor() { return ARMOR; },
-  maxSkill() { return inEos() ? EOS_MAX_SKILL : MAX_SKILL; },
+  maxSkill(p) { return (inEos() ? EOS_MAX_SKILL : MAX_SKILL) + Math.min(CAP_UPS_MAX, (p && p.roland && p.roland.capUps) || 0); },
   mov(p) { return isRoland(p) ? MOV + stacks(p, "urging") : null; },
   blocksSkillGain(p, src) { return isRoland(p) && src === "item" && PassiveSeal.on(p); }, // ลบสกิลติดตัว = ข้อเสียหายด้วย
   attackBaseOverride(engine, attacker) { return FERVENT_ATK * stacks(attacker, "fervent"); },
@@ -439,6 +471,10 @@ module.exports = {
     // ลบสกิลติดตัว: ไม่จั่วจาก Black Silence (เริ่มเกม 3 ใบ / ต้นเทิร์น 1 ใบ) · จั่วเพิ่มจากการ์ด (Zelkova ฯลฯ) ยังได้
     const sealed = PassiveSeal.sealed(p);
     const n = sealed ? (s.started ? s.bonusDraw : 0) : s.started ? 1 + s.bonusDraw : START_CARDS;
+    if (!sealed && s.started) { // ฟื้นแต้มสกิล +1 ต่อความจุทุก 4 หน่วย (มากสุด 2) — เริ่มเกมยังไม่ฟื้น
+      const regen = Math.min(REGEN_MAX, Math.floor(engine.maxSkillOf(p) / REGEN_PER));
+      if (regen > 0) gainSp(engine, p, regen, "Black Silence");
+    }
     if (!sealed) s.started = true;
     s.bonusDraw = 0;
     for (let i = 0; i < n; i++) drawOne(s);
@@ -531,9 +567,10 @@ module.exports = {
     if (!p.pos) return false;
     if (tier === "basic") {
       const c = cardOf(s, opts.form);
-      if (!c || pagesUsed(s, r) >= pagesMax()) return false;
+      if (!c || pagesUsed(s, r) >= pagesMax(s)) return false;
       if (c.k === "crystal") return !!LINE()[opts.dir];
-      if (c.k === "logic") return !!LINE()[opts.dir] && !!firstFoe(engine, p, targets);
+      if (c.k === "oldboys") return !!LINE()[opts.dir] && !!planDash(engine, p, opts.dir, CARDS.oldboys.area.len).hit;
+      if (c.k === "logic" || c.k === "mook") return !!LINE()[opts.dir] && !!firstFoe(engine, p, targets);
       if (sweeps(c.k)) return foes(engine, p, targets).length > 0;
       return !!single(engine, p, targets);
     }
@@ -546,11 +583,12 @@ module.exports = {
     if (!isRoland(p)) return false;
     if (tier === "ultimate") return true;
     const c = tier === "basic" ? cardOf(st(p), opts.form) : null;
-    return !!c && c.k === "crystal";
+    return !!c && dashes(c.k);
   },
   applyInstantSkill(engine, p, tier, targets, opts = {}) {
     if (!isRoland(p)) return "";
     const s = st(p);
+    rollDie(engine, p); // Roll & Roll — ทุกสกิล (หักแต้มไปแล้ว)
     if (tier === "basic") {
       const c = cardOf(s, opts.form);
       playCard(engine, p, c, [...(targets || [])], opts);
@@ -578,18 +616,21 @@ module.exports = {
     if (!isRoland(p)) return undefined;
     const s = st(p);
     return {
-      emotion: s.emotion, emotionMax: EMOTION_MAX, ultCd: cdLeft(s.ultReady, engine.roundNumber), hits: s.hits, hitsMax: HITS_PER_EMOTION, charge: chargeOf(s), chargeMax: CARD_KINDS,
-      pagesLeft: Math.max(0, pagesMax() - pagesUsed(s, engine.roundNumber)), pagesMax: pagesMax(), crystalDodge: crystalOn(p) ? s.crystalDodge : 0,
+      emotion: s.emotion, emotionMax: EMOTION_MAX, ultCd: cdLeft(s.ultReady, engine.roundNumber), gauge: s.gauge, gaugeMax: GAUGE_MAX, charge: chargeOf(s), chargeMax: CARD_KINDS,
+      pagesLeft: Math.max(0, pagesMax(s) - pagesUsed(s, engine.roundNumber)), pagesMax: pagesMax(s), crystalDodge: crystalOn(p) ? s.crystalDodge : 0,
       // แถบ EGO Page (client/src/screens/hud/RolandHud.jsx): ทุกแบบตามลำดับ · n = จำนวนซ้อน · turns = Fervent เหลือกี่เทิร์น
       egos: EGO_KEYS.map((k) => ({ k, name: EGO[k].name, img: IMG.buff(k), n: stacks(p, k), turns: k === "fervent" && stacks(p, k) ? p.statuses[EGO[k].status] || 0 : 0 })),
       egoCd: cdLeft(s.egoReady, engine.roundNumber),
+      // ภาพตัวเต็มแทนหมาก + ท่าทาง (client/src/board/standeeFx.js) — Echo สวมร่างไม่ถึงตรงนี้ (isRoland) จึงคงภาพ Echo
+      standee: IMG.sprite.idle, scale: SPRITE.scale, faceLeft: SPRITE.faceLeft, anchors: SPRITE.anchors, feet: SPRITE.feet,
+      poses: { move: IMG.sprite.move, atk: IMG.sprite.atk, dodge: IMG.sprite.dodge, hit: IMG.sprite.hit },
     };
   },
   skillLocks(engine, p) {
     if (!isRoland(p)) return undefined;
     const s = st(p), r = engine.roundNumber;
     return {
-      basic: { locked: pagesUsed(s, r) >= pagesMax() || !s.hand.length, free: true, ignoresNoSkill: true },
+      basic: { locked: pagesUsed(s, r) >= pagesMax(s) || !s.hand.length, free: true, ignoresNoSkill: true },
       secondary: { locked: !EGO_KEYS.some((k) => !egoBlock(p, k, r)) },
       ultimate: { cd: cdLeft(s.ultReady, r), locked: chargeOf(s) < CARD_KINDS },
     };

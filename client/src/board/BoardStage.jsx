@@ -930,8 +930,12 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
       jbird: !mk && p.joshua && p.joshua.bird ? { down: !!p.joshua.down } : null, // (hatch = ระหว่างระเบิดเพลิง/คลิป ยังวาดหมากเดิม) // โจชัว ร่างนกฟีนิกซ์: นกเพลิงกระพือปีก 3×3 (joshuaFx.drawPhoenixBird)
       // ไก่ / นก (น้ำยาแปลงร่างของ Ophy — ใครก็ติดได้ · server/morph.js) ทับทุกภาพ · Ophy เอง = ภาพตัวเต็มแทนหมาก
       standee: standeeOf(p), // ภาพตัวเต็มแทนหมาก (board/standeeOf.js — ใช้ร่วมกับฉากต้านพลัง)
-      // Bamboo-hatted Kim: ภาพยืนเป็นแผ่นเฟรม (frames × fps) · ท่าโดนตี / พุ่งตี / เดิน สลับภาพ (freddyFx.drawStandee)
-      standeeAnim: !mk && p.kim && p.kim.standee ? { frames: p.kim.frames | 0, fps: p.kim.fps | 0, poses: p.kim.poses || null, scale: Number(p.kim.scale) || 1 } : null,
+      // ภาพยืน + ท่าทาง (standeeFx.drawStandee): Bamboo-hatted Kim (แผ่นเฟรม frames × fps) · โรลันด์ (ภาพเดี่ยว หันซ้าย · จุดเท้าต่อท่า)
+      //  ท่า: หลบ / โดนตี / ตี / เดิน-พุ่ง · ข้อมูลมาจาก server (kimState / rolandState) — ไม่มี standee = หมากหกเหลี่ยม
+      standeeAnim: (() => {
+        const sa = mk ? null : p.kim && p.kim.standee ? p.kim : p.roland && p.roland.standee ? p.roland : null;
+        return sa ? { frames: sa.frames | 0, fps: sa.fps | 0, poses: sa.poses || null, scale: Number(sa.scale) || 1, faceLeft: !!sa.faceLeft, anchors: sa.anchors || null, feet: sa.feet || null } : null;
+      })(),
       // ดิเอโก้ อสูรกายดึกดำบรรพ์ (dinoFx.js): ร่าง/ความบ้าคลั่ง · ไวรัสบนตัว (ใครก็ติดได้) · กำลังถูกควบคุมร่าง (server/possess.js)
       dino: !mk && p.dino ? { form: p.dino.form, frenzy: p.dino.frenzy | 0 } : null,
       // Ophy (ophyFx.js ophyUnitFront): ยา 4 ขวดถัดไปเหนือหัว (ทุกคนเห็น) · Lock in · calculated
