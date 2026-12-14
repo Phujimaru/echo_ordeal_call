@@ -270,7 +270,7 @@ test("XI Yud Aleph: ทั้งโลกเดินหน้า 5 เทิร
   assert.equal(match.roundNumber, r + 5);
   assert.equal(t.hp, 17);
   assert.ok(!t.statuses.might);
-  assert.equal(p.kurumi.cds.yudAleph, r + 5 + 10);
+  assert.equal(p.kurumi.cds.yudAleph, 10);
   assert.ok(match.kurumiMusic && match.kurumiMusic.until > Date.now(), "เพลงย้อน/ไปข้างหน้าเริ่ม");
 });
 test("XII Yud Bet: ทั้งเกมย้อน 5 เทิร์น — คนตายกลับมา · คูลดาวน์ 10 ไม่ย้อน", () => {
@@ -284,7 +284,7 @@ test("XII Yud Bet: ทั้งเกมย้อน 5 เทิร์น — �
   runFlow();
   assert.equal(match.roundNumber, r - 5 - 1, "ภาพก่อนเริ่มเทิร์นปลายทาง (dealRound จะเริ่มเทิร์นนั้นต่อ)");
   assert.ok(engine.players.b.alive);
-  assert.equal(engine.players.a.kurumi.cds.yudBet, r - 5 + 10);
+  assert.equal(engine.players.a.kurumi.cds.yudBet, 10);
   assert.ok(match.flowAbort);
   void realDeal;
 });
@@ -320,4 +320,44 @@ test("VIII Het ใส่ศัตรู: ศัตรูได้ร่างแ
   const clones = Object.values(engine.players).filter((u) => u.summon && u.summon.kind === "kurumiHet");
   assert.equal(clones.length, 2);
   for (const c of clones) assert.equal(c.summon.ownerId, t.id);
+});
+
+test("XI/XII: คูลดาวน์นับเฉพาะเทิร์นที่เล่นจริง — เดินหน้า/ย้อนเวลาไม่ลดคูลดาวน์อีกนัด · เดินหน้า = ทุกคนได้เหรียญ/แต้มของ 5 เทิร์น", () => {
+  const { p, t } = setup({ points: 0 });
+  p.kurumi.cds.yudBet = 10;
+  const gold0 = p.gold || 0, tGold0 = t.gold || 0, sp0 = p.skillPoints;
+  zaf("yudAleph");
+  runFlow();
+  assert.equal(p.kurumi.cds.yudBet, 10, "XII ไม่ลดตามการเดินหน้า");
+  assert.equal(p.kurumi.cds.yudAleph, 10);
+  assert.equal((p.gold || 0) - gold0, 10, "เหรียญ 2 × 5 เทิร์น");
+  assert.equal((t.gold || 0) - tGold0, 10);
+  assert.ok(p.skillPoints >= sp0 + 5, "แต้มสกิลของ 5 เทิร์น");
+  engine.endTurn(); engine.clearPhaseTimer();
+  assert.equal(p.kurumi.cds.yudBet, 9, "จบเทิร์นจริง = ลด 1");
+  assert.equal(p.kurumi.cds.yudAleph, 9);
+});
+
+test("XI Yud Aleph: เติมนัดพิเศษไปแล้วเทิร์นนี้ เดินหน้าเวลาแล้วยังเติมซ้ำไม่ได้ · ใช้สกิลไปแล้วยังใช้ซ้ำไม่ได้", () => {
+  const { p } = setup({ points: 8 });
+  const r = match.roundNumber;
+  p.kurumi.special = [r + 9, r + 9, 0];
+  assert.ok(ku.charAction(engine, p, "kurumi:refill", { tile: { x: 1, y: 0 } }));
+  zaf("yudAleph");
+  runFlow();
+  p.kurumi.special = [match.roundNumber + 3, 0, 0];
+  assert.equal(ku.charAction(engine, p, "kurumi:refill", { tile: { x: 1, y: 0 } }), false);
+  zaf("hei", ["a"]);
+  assert.ok(!(p.statuses.kuHei > 0), "โควตาสกิลเทิร์นนี้ใช้ไปแล้ว");
+});
+
+test("XII Yud Bet หลังเดินหน้าเวลา: เทิร์นปลายทางถูกข้ามไป = ย้อนไปภาพจริงล่าสุดก่อนหน้า (ไม่ใช่ต้นเทิร์นปัจจุบัน)", () => {
+  const { p } = setup();
+  nextRound(); // ภาพเทิร์น 1
+  const r1 = match.roundNumber;
+  zaf("yudAleph"); runFlow(); // ข้ามไป +5 (ไม่มีภาพของเทิร์นที่ข้าม)
+  nextRound(); // ภาพเทิร์นปัจจุบัน
+  p.skillUsedRound = false;
+  zaf("yudBet"); runFlow();
+  assert.equal(match.roundNumber, r1 - 1, "ภาพของเทิร์น " + r1 + " (ก่อน dealRound)");
 });

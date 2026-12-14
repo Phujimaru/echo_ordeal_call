@@ -35,6 +35,7 @@ const HEI_ATK = 2, HEI_ATK_TURNS = 3, HEI_DODGE_TURNS = 2;
 const HET_TURNS = 3;
 const YUD_HP = 3, YUD_ARMOR = 2, YUD_SP = 8;
 const TIME_JUMP = 5;
+const GOLD_PER_TURN = 2; // Yud Aleph: เหรียญต่อเทิร์นที่ข้าม = GOLD_ORDER_NORMAL (server/constants.js — require ตอนโหลดไม่ได้ เพราะวนกลับมาที่นี่)
 const SHOT_SEC = 1.3;        // จังหวะกระสุนพุ่งถึงเป้าก่อนผลลง
 const TIME_SCENE_SEC = 9;    // ฉากเปลี่ยนเส้นเวลาบนลูกโลก (Yud Aleph / Yud Bet) — client KurumiTimeTravel (ผู้ใช้ 2026-12-14: ให้เห็นโลกหมุนย้อน/เส้นไหลย้อน)
 const TIME_APPLY_SEC = 4.5;  // จังหวะที่โลกเปลี่ยนจริง — ระหว่างลูกโลกบังกระดาน (กระดานลงใหม่ตอนท้ายฉากจึงเห็นผลแล้ว)
@@ -63,7 +64,7 @@ const ZAFKIEL = [
   { key: "het", n: "VIII", name: "Het", th: "เฮท", area: TGT({ self: true, hostile: true }), desc: `เรียกร่างแยกจากอดีตของเป้า 2 ตัว (สภาพเมื่อ 1 และ 2 เทิร์นก่อน · เลือด/เกราะครึ่งหนึ่ง · คงสถานะและมือการ์ดเดิม) · เจ้าของร่างคุม เดินต่อจากร่างหลักทีละตัว · อยู่ ${HET_TURNS} เทิร์น · 1 คนในระยะ ${RANGE} (รวมตัวเอง · ศัตรูหลบได้)` },
   { key: "tet", n: "IX", name: "Tet", th: "เทท", area: TGT({ self: true, hostile: true, count: 2 }), desc: `เชื่อม 2 เป้า (เป็นตัวเองได้): ใครเสียหายเท่าไร อีกคนเสียเท่ากัน · 1 เทิร์น · ระยะ ${RANGE}` },
   { key: "yud", n: "X", name: "Yud", th: "ยุด", area: { kind: "self" }, desc: `เรียกคนที่ตกรอบกลับมาข้างตัว 1 เทิร์น (เลือด ${YUD_HP} · เกราะ ${YUD_ARMOR} · แต้มสกิล ${YUD_SP}) · ตีคุรุมิไม่ได้ · ศัตรูที่เรียกมา (โหมดทีม) คุรุมิคุม · จบเทิร์นถัดไปตายอีกครั้ง` },
-  { key: "yudAleph", n: "XI", name: "Yud Aleph", th: "ยุด อเลฟ", area: { kind: "self" }, desc: `ทั้งโลกเดินหน้า ${TIME_JUMP} เทิร์นทันที: สถานะ/ดาเมจต่อเนื่องลงครบ · บัฟ/ดีบัฟหมดตามเวลา · คูลดาวน์ ร้าน กลางวัน/กลางคืน เดินหน้า · คูลดาวน์ ${BIG_CD} เทิร์น` },
+  { key: "yudAleph", n: "XI", name: "Yud Aleph", th: "ยุด อเลฟ", area: { kind: "self" }, desc: `ทั้งโลกเดินหน้า ${TIME_JUMP} เทิร์นทันที: สถานะ/ดาเมจต่อเนื่องลงครบ · บัฟ/ดีบัฟหมดตามเวลา · ทุกคนได้เหรียญ ${GOLD_PER_TURN}/แต้มสกิลของทุกเทิร์นที่ข้าม · คูลดาวน์ ร้าน กลางวัน/กลางคืน เดินหน้า · คูลดาวน์ ${BIG_CD} เทิร์น (นับเทิร์นจริง)` },
   { key: "yudBet", n: "XII", name: "Yud Bet", th: "ยุด เบท", area: { kind: "self" }, desc: `ทั้งเกมย้อนกลับไป ${TIME_JUMP} เทิร์นก่อน (คนที่ตกรอบช่วงนั้นกลับมา) · คูลดาวน์ ${BIG_CD} เทิร์น (ไม่ย้อน)` },
 ];
 const BY_KEY = Object.fromEntries(ZAFKIEL.map((z) => [z.key, z]));
@@ -87,7 +88,8 @@ const isFoe = (engine, p, t) => !!t && t.id !== p.id && !engine.sameTeam(p, t);
 function fresh() {
   return {
     normal: Array(NORMAL_N).fill(0), special: Array(SPECIAL_N).fill(0), // เลขเทิร์นที่นัดพร้อม (0 = พร้อม)
-    cds: { yudAleph: 0, yudBet: 0 }, crit: 0, refillRound: -1, // เทิร์นที่เติมนัดพิเศษไปแล้ว
+    cds: { yudAleph: 0, yudBet: 0 }, // เทิร์นที่เหลือ (นับเฉพาะเทิร์นที่เล่นจริง — onEndTurn · ไม่เลื่อนตามการย้อน/เดินหน้าเวลา · ผู้ใช้ 2026-12-14)
+    crit: 0, refillRound: -1, // เทิร์นที่เติมนัดพิเศษไปแล้ว
   };
 }
 function st(p) { if (!p.kurumi) p.kurumi = fresh(); return p.kurumi; }
@@ -247,6 +249,7 @@ function fixRoundFields(engine, oldR, newR) {
       if (!/Round$/.test(k) || k === "roundStartHp") continue;
       if (p[k] === oldR) p[k] = newR;
     }
+    if (p.kurumi && p.kurumi.refillRound === oldR) p.kurumi.refillRound = newR; // เติมนัดพิเศษไปแล้วเทิร์นนี้ = ยังนับว่าเติมแล้ว
   }
 }
 function advanceWorld(engine, n) {
@@ -267,6 +270,12 @@ function advanceWorld(engine, n) {
       }
       if ((t.tempHp || 0) > 0) { t.tempHpTurns--; if (t.tempHpTurns <= 0) { t.tempHp = 0; t.tempHpTurns = 0; } }
     }
+    // รายได้ของเทิร์นที่ข้ามไป (ผู้ใช้ 2026-12-14: เดินหน้าแล้วต้องได้เงิน): เหรียญลำดับปกติ + แต้มสกิลจบเทิร์น ต่อฝ่าย
+    for (const h of require("../server/duo").cardHolders()) {
+      require("../server/shop").addGold(h, GOLD_PER_TURN);
+      const hk = require("./index")[h.characterId];
+      engine.addSkill(require("../server/duo").cardUnit(h), hk && hk.skillRegen ? hk.skillRegen(h) : 1);
+    }
     Ice.onEndTurn();
     Soot.onEndTurn();
     M.roundNumber++;
@@ -278,8 +287,12 @@ function advanceWorld(engine, n) {
   }
 }
 // ภาพที่ Yud Bet จะย้อนไปถึง (เทิร์นแรกที่มีบันทึก ≥ to)
+//  ไม่มีภาพของเทิร์นนั้น (ถูกข้ามด้วย Yud Aleph / ต้นเกม) = ภาพจริงล่าสุดก่อนหน้า · ไม่มีเลย = ภาพเก่าสุดที่มี
 function rewindEntry(to) {
-  return Ledger().entryAt(to) || Ledger().entryAt(Math.min(...Ledger().rounds().filter((x) => x >= to)));
+  const rs = Ledger().rounds();
+  const before = rs.filter((x) => x <= to);
+  const pick = before.length ? Math.max(...before) : rs.length ? Math.min(...rs) : null;
+  return pick == null ? null : Ledger().entryAt(pick);
 }
 function timeScene(engine, p, mode, from, to) {
   const M = match();
@@ -309,7 +322,7 @@ function choicesOf(engine, p) {
   const special = readyN(s.special, r);
   const dead = deadList(engine, p);
   return ZAFKIEL.map((z) => {
-    const cd = z.key === "yudAleph" || z.key === "yudBet" ? leftOf(s.cds[z.key] || 0, r) : 0;
+    const cd = z.key === "yudAleph" || z.key === "yudBet" ? Math.max(0, s.cds[z.key] || 0) : 0;
     const banned = p.summon && CLONE_BANNED.has(z.key);
     const locked = !passiveOn(p) || !special || cd > 0 || banned || (z.key === "yud" && !dead.length);
     return {
@@ -380,7 +393,7 @@ module.exports = {
     const s = st(p), r = roundOf(engine);
     if (!readyN(s.special, r)) return false;
     if (p.summon && CLONE_BANNED.has(key)) return false;
-    if ((key === "yudAleph" || key === "yudBet") && (s.cds[key] || 0) > r) return false;
+    if ((key === "yudAleph" || key === "yudBet") && (s.cds[key] || 0) > 0) return false;
     const ts = (targets || []).map((id) => engine.players[id]).filter(Boolean);
     if (key === "het") return ts.length === 1 && !ts[0].summon; // ใครก็ได้ (ผู้ใช้ 2026-12-14: ยิงศัตรูได้ — ศัตรูคุมร่างแยกของตัวเอง)
     if (key === "tet") return ts.length === 2 && ts[0].id !== ts[1].id;
@@ -500,7 +513,7 @@ module.exports = {
       engine.skillBeat(TIME_APPLY_SEC, () => {
         if (forward) {
           advanceWorld(engine, TIME_JUMP);
-          st(p).cds.yudAleph = roundOf(engine) + BIG_CD;
+          st(p).cds.yudAleph = BIG_CD;
           engine.log(`🕰️ ${p.name} ซาฟคิเอล XI Yud Aleph — เวลาทั้งโลกเดินหน้า ${TIME_JUMP} เทิร์น (เทิร์น ${r} → ${roundOf(engine)})`);
           engine.skillBeat(TIME_SCENE_SEC - TIME_APPLY_SEC, () => { match().kurumiTime = null; });
         } else {
@@ -520,7 +533,7 @@ module.exports = {
     const s = st(p), r = roundOf(engine);
     return {
       normal: s.normal.map((v) => leftOf(v, r)), special: s.special.map((v) => leftOf(v, r)),
-      cds: { yudAleph: leftOf(s.cds.yudAleph || 0, r), yudBet: leftOf(s.cds.yudBet || 0, r) },
+      cds: { yudAleph: Math.max(0, s.cds.yudAleph || 0), yudBet: Math.max(0, s.cds.yudBet || 0) },
       crit: mine ? s.crit || 0 : undefined, refilled: s.refillRound === r, clone: !!p.summon,
       // ภาพตัวเต็มแทนหมาก (ผู้ใช้ 2026-12-14): ร่างหลัก = ท่าต่อสู้ · ร่างแยก Het = ท่ายกกระโปรง · Echo สวมร่าง = null (คงภาพ Echo)
       standee: p.summon ? IMG.clone : require("./index").echo.baseId(p) === "echo" ? null : IMG.model,
@@ -602,6 +615,10 @@ module.exports = {
   // ---------- จบเทิร์น: ร่างแยกหมดเวลา · คนที่ยืมเวลามาตายอีกครั้ง ----------
   onEndTurn(engine) {
     const r = roundOf(engine);
+    for (const u of Object.values(engine.players)) {
+      if (!isKurumi(u) || !u.kurumi) continue;
+      for (const k of ["yudAleph", "yudBet"]) if ((u.kurumi.cds[k] || 0) > 0) u.kurumi.cds[k]--;
+    }
     for (const c of clonesOf(engine)) if (c.summon.until != null && r >= c.summon.until) engine.summon.remove(c);
     for (const d of Object.values(engine.players)) if (d.kuYud && r >= d.kuYud.until) yudDie(engine, d);
     for (const t of Object.values(engine.players)) if (t.kuTetWith && !((t.statuses && t.statuses.kuTet) || 0)) t.kuTetWith = null;
@@ -641,12 +658,16 @@ function rewindWorld(engine, p, to, waitSec = 0.4) {
   const from = roundOf(engine);
   if (!e) { engine.log(`🕰️ ${p.name} Yud Bet — ไม่มีอดีตให้ย้อน`); return; }
   const timeSeq = M.kurumiTimeSeq, music = M.kurumiMusic, scene = M.kurumiTime;
+  // คูลดาวน์ XI/XII ของคุรุมิทุกตัวไม่ย้อน (นับเฉพาะเทิร์นที่เล่นจริง)
+  const keepCds = {};
+  for (const u of Object.values(M.players)) if (isKurumi(u) && !u.summon && u.kurumi) keepCds[u.id] = { ...u.kurumi.cds };
   // ยูนิตที่ถูกเรียกหายหมด (ระเบียนร่างแยกมี getter ร่วมกับเจ้าของ — ย้อนตรงๆ ไม่ได้)
   for (const u of Object.values(M.players)) if (u.summon) delete M.players[u.id];
   TimeStop().restore(structuredClone(e.snap));
   M.kurumiTimeSeq = timeSeq; M.kurumiMusic = music; M.kurumiTime = scene;
   // คูลดาวน์ Yud Bet ไม่ย้อน: ${BIG_CD} เทิร์นนับจากเทิร์นที่ย้อนไปถึง
-  if (M.players[p.id] && isKurumi(M.players[p.id])) st(M.players[p.id]).cds.yudBet = e.round + BIG_CD;
+  for (const [id, cds] of Object.entries(keepCds)) if (M.players[id] && isKurumi(M.players[id])) st(M.players[id]).cds = cds;
+  if (M.players[p.id] && isKurumi(M.players[p.id])) st(M.players[p.id]).cds.yudBet = BIG_CD;
   engine.log(`🕰️ ${p.name} ย้อนจากเทิร์น ${from}`);
   require("../server/possess").clearAll();
   engine.log(`🕰️ ${p.name} ซาฟคิเอล XII Yud Bet — ทั้งโลกย้อนกลับไปเทิร์น ${e.round}`);
