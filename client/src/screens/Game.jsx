@@ -200,7 +200,9 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
   const summaryLosers = rankedTiers.slice(1).flatMap((t) => t.players);
   const done = hand && (hand.locked || !handAlive);
   // ---------- ระบบการ์ดใหม่: ใบที่เลือกทิ้งตอนโจมตี/ใช้สกิลที่ทำความเสียหาย (ค่าเริ่ม = ใบแต้มน้อยสุด · มือเปลี่ยน = เลือกใหม่เอง) ----------
-  const [cardSel, setCardSel] = useHandSelection(hand?.cards);
+  // ร่างแยกที่ถือมือเอง (Het ของคุรุมิ — summon.ownHand): คุมอยู่ = มือการ์ดบน HUD เป็นมือของร่างแยก (เลือกใบ/ตีใช้มือนี้)
+  const handCards = me?.summon?.ownHand ? me.cards || [] : hand?.cards;
+  const [cardSel, setCardSel] = useHandSelection(handCards);
   const ch = me?.character;
   const meStatuses = me ? statusEntries(me) : []; // รายการสถานะของตัวเอง — ใช้ในกล่อง "สถานะ" ของแผง HUD (เรียงลงล่างเรื่อยๆ ตามลำดับที่ติด)
   // ---------- ระบบกระดาน (GRID_PLAN.md): ตาเดินของเรา · ร้านบนแผนที่ · กระเป๋า ----------
@@ -268,8 +270,8 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
     return () => window.removeEventListener("keydown", on);
   }, [colorPick]);
   // มือว่าง = โจมตี/สกิลที่ทิ้งการ์ดไม่ได้ (ยูนิตที่ถูกเรียก/ผู้ไม่ถือการ์ดไม่ต้องทิ้ง)
-  const needsCard = !!hand && hand.holdsCards !== false && !me?.summon;
-  const handEmpty = needsCard && !(Array.isArray(hand?.cards) ? hand.cards.length : hand?.cardCount || 0);
+  const needsCard = !!hand && hand.holdsCards !== false && (!me?.summon || !!me.summon.ownHand);
+  const handEmpty = needsCard && !(Array.isArray(handCards) ? handCards.length : hand?.cardCount || 0);
   const strikeTier = (tier) => !!hand?.strikeTiers?.[tier] && needsCard;
   const teamMode = state.gameMode === "duo" || state.gameMode === "trio" || state.gameMode === "eos"; // eos = PVE ทุกคนทีมเดียว
   // ยืนติดร้าน (ระยะ 1) — ตัวใหญ่ (Echo / ร่างใหญ่ของไรโด ฮิคารุ) นับจากขอบตัวทุกช่อง ตรงกับ server Board.nearShop(boxOf)
@@ -920,7 +922,7 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
   // มือการ์ด (ระบบการ์ดใหม่) — HUD เดิมวางกลางล่าง · สกิน P5 วางในแผงที่กางจากปุ่มการ์ดหกเหลี่ยมขอบซ้าย
   const dockEl = hand && hand.holdsCards !== false ? (
     <HandDock
-      cards={hand.cards}
+      cards={handCards}
       speed={hand.speed != null ? hand.speed : hand.score}
       bustNext={!!hand.bustNext}
       jokerNext={!!hand.jokerNext}

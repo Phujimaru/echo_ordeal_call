@@ -175,7 +175,7 @@ function hetClones(engine, p, t) {
   const rangeOf = Action().rangeOf(t);
   const mov = Action().baseMovOf(t);
   for (const back of [1, 2]) {
-    const past = Ledger().playerAt(t.id, r - back) || structuredClone({ hp: t.hp, armor: t.armor, statuses: t.statuses, statusAmt: t.statusAmt || {}, kurumi: t.kurumi });
+    const past = Ledger().playerAt(t.id, r - back) || structuredClone({ hp: t.hp, armor: t.armor, statuses: t.statuses, statusAmt: t.statusAmt || {}, kurumi: t.kurumi, cards: t.cards || [] }); // ยังไม่มีบันทึก (ต้นเกม) = สภาพตอนนี้
     const near = engine.nearFreeTile(t.pos, null);
     if (!near) break;
     const kurumiClone = isKurumi(t);
