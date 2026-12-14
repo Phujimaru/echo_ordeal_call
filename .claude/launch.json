@@ -4,8 +4,36 @@
     {
       "name": "client-kurumi",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "client", "run", "dev", "--", "--port", "5311", "--strictPort", "--host", "127.0.0.1"],
-      "port": 5311
+      "runtimeArgs": [
+        "--prefix",
+        "client",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5311",
+        "--strictPort",
+        "--host",
+        "127.0.0.1"
+      ],
+      "port": 5311,
+      "env": {
+        "ECHO_SERVER_PORT": "3111"
+      }
+    },
+    {
+      "name": "server-kurumi",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "server.js"
+      ],
+      "port": 3111,
+      "env": {
+        "PORT": "3111",
+        "ECHO_DEV_RICH": "1",
+        "ECHO_DEV_ACTION_TIME": "600",
+        "JOURNEY_START_SECONDS": "0"
+      }
     },
     {
       "name": "client",

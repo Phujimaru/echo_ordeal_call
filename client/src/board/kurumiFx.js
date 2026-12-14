@@ -21,7 +21,7 @@ const RED = "214,18,48", BLOOD = "120,0,18", DEEP = "40,0,8", INK = "8,2,4", BRA
 
 export const KURUMI_MS = { kurumiShot: 1000 };
 export const KURUMI_HIT_P = { kurumiShot: 0.36 };
-export const KURUMI_FX_DUR = { ...KURUMI_MS, kurumiFire: 1700, kurumiHet: 1700, kurumiYud: 2000 };
+export const KURUMI_FX_DUR = { ...KURUMI_MS, kurumiFire: 1700, kurumiHet: 1700, kurumiYud: 2000, kurumiTrail: 1800 };
 export const isKurumiFx = (kind) => typeof kind === "string" && kind in KURUMI_FX_DUR;
 
 function bodyAt(x, y, n = 1) {
@@ -194,6 +194,36 @@ function yudFx(g, e, now, p, seed, lowQ) {
   if (q > 0.35) impact(g, B.bx, B.hy, B.s, (q - 0.35) / 0.65, seed + 3, lowQ, false, "X");
 }
 
+// ---------- ย้อนเวลา: เส้นแดงไหลจากตำแหน่งก่อนย้อน (x, y) กลับไปตำแหน่งในอดีต (to) ----------
+//  เงาร่างที่จุดเดิมจางหาย · เส้นประไหลตามทิศย้อน · หัวดาวหางวิ่งไปถึงตัวที่ยืนอยู่ตอนนี้ · วงหน้าปัดกระแทกตอนถึง
+function trailFx(g, e, now, p, seed, lowQ) {
+  const A = bodyAt(e.x, e.y, e.size || 1), B = bodyAt(e.to.x, e.to.y, e.size || 1);
+  const run = easeInOut(clamp01(p / 0.62));
+  const fade = 1 - clamp01((p - 0.7) / 0.3);
+  // เงาร่างเดิม
+  g.save();
+  g.globalAlpha = 0.6 * (1 - clamp01(p / 0.5));
+  g.fillStyle = rgba(RED, 1);
+  g.beginPath(); g.ellipse(A.bx, A.hy, A.s * 0.26, A.s * 0.42, 0, 0, TAU); g.fill();
+  g.restore();
+  // เส้นทาง (เส้นประไหล)
+  const hx = A.bx + (B.bx - A.bx) * run, hy = A.hy + (B.hy - A.hy) * run;
+  g.save();
+  g.lineCap = "round";
+  g.strokeStyle = rgba(BLOOD, 0.75 * fade); g.lineWidth = Math.max(4, A.s * 0.2);
+  g.beginPath(); g.moveTo(A.bx, A.hy); g.lineTo(hx, hy); g.stroke();
+  g.setLineDash([A.s * 0.16, A.s * 0.12]);
+  g.lineDashOffset = -now * 0.06;
+  g.strokeStyle = rgba(RED, fade); g.lineWidth = Math.max(2, A.s * 0.07);
+  g.beginPath(); g.moveTo(A.bx, A.hy); g.lineTo(hx, hy); g.stroke();
+  g.restore();
+  if (!lowQ) glow(g, hx, hy, A.s * 0.3, RED, fade * (p < 0.62 ? 1 : 0.4));
+  g.fillStyle = rgba(INK, fade); g.beginPath(); g.arc(hx, hy, Math.max(2, A.s * 0.05), 0, TAU); g.fill();
+  // ถึงตัว: วงหน้าปัด
+  if (p > 0.55) dial(g, B.bx, B.by, B.s * (0.3 + 0.45 * easeOut(clamp01((p - 0.55) / 0.45))), 1 - clamp01((p - 0.55) / 0.45), { flat: 0.42, rot: -p * 3, hand: -p * TAU * 2, w: Math.max(1, B.s * 0.025) });
+}
+const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+
 export function kurumiFx(g, e, now, lowQ) {
   const dur = e.dur || KURUMI_FX_DUR[e.kind];
   const p = (now - e.t0) / dur;
@@ -203,6 +233,7 @@ export function kurumiFx(g, e, now, lowQ) {
   else if (e.kind === "kurumiFire") fireFx(g, e, now, p, seed, lowQ);
   else if (e.kind === "kurumiHet") hetFx(g, e, now, p, seed, lowQ);
   else if (e.kind === "kurumiYud") yudFx(g, e, now, p, seed, lowQ);
+  else if (e.kind === "kurumiTrail" && e.to) trailFx(g, e, now, p, seed, lowQ);
 }
 
 // socket "kurumiFx" → { fx, sfx, shake } · ctx.posOf(id) → { x, y, size } | null

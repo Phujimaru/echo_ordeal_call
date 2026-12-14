@@ -56,7 +56,7 @@ import { BladeRouzerSlot, EvolutionScene, BladeRouzerPanel } from "./hud/BladeRo
 import { KyoRack } from "./hud/KyoRack";
 import ChaikaCrate, { ChaikaCoffinSlot } from "./hud/ChaikaCrate";
 import KurumiDial from "./hud/KurumiDial";
-import KurumiTimeScene from "./game/KurumiTimeScene";
+import KurumiTimeTravel from "./game/KurumiTimeTravel";
 import { rosterOf, rosterAlive, sameSide, sideAlive, unitsOfSide } from "../duo";
 import { requestAttention } from "../attention";
 import { clickSound, uiSound, playSfx, stopSfx, sfxPlayId, suspendMusic, startLoopSfx, stopLoopSfx, pauseLoopSfx, resumeLoopSfx } from "../audio";
@@ -1228,8 +1228,8 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
           onPick={(c) => emitSkill({ tier: "secondary", form: c.key })}
         />
       )}
-      {/* คุรุมิ: ฉากหมุนเวลา Yud Aleph / Yud Bet (ทุกคนเห็น · หลังคลิปซาฟคิเอล) */}
-      {vp.w >= 768 && phase !== "CUTSCENE" && <KurumiTimeScene scene={state.kurumiTime} lowQ={lowQ} />}
+      {/* คุรุมิ: ฉากเปลี่ยนเส้นเวลาบนลูกโลก Yud Aleph / Yud Bet (ทุกคนเห็น · หลังคลิปซาฟคิเอล) */}
+      {vp.w >= 768 && phase !== "CUTSCENE" && <KurumiTimeTravel scene={state.kurumiTime} lowQ={lowQ} />}
       {crateOpen && me?.chaika && myTurn && !canto && vp.w >= 768 && (
         <ChaikaCrate
           chaika={me.chaika}

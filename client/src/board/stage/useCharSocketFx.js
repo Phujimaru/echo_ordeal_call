@@ -221,6 +221,15 @@ export default function useCharSocketFx(ctx) {
       if (!lowQ) for (const ms of out.shake) at(ms, () => setShake((n) => n + 1));
     };
     socket.on("kurumiFx", onKurumi);
+    // คุรุมิ ย้อนเวลา: หลังกระดานลงใหม่ (KurumiTimeTravel) เส้นแดงของทุกคนไหลจากตำแหน่งก่อนย้อนกลับไปตำแหน่งในอดีต
+    const onTrails = (e) => {
+      const moves = (e.detail && e.detail.moves) || [];
+      const fx = moves.filter((m) => m && m.from && m.to).map((m, i) => ({ kind: "kurumiTrail", x: m.from.x, y: m.from.y, to: { x: m.to.x, y: m.to.y }, size: m.size || 1, delay: i * 70, back: !!(e.detail && e.detail.back) }));
+      const at = (ms, fn) => (ms > 0 ? timers.current.push(setTimeout(fn, ms)) : fn());
+      for (const f of fx) at(f.delay, () => pushFx([{ ...f, delay: undefined }]));
+      if (fx.length) playSfx("kurumi_rewind");
+    };
+    window.addEventListener("kurumi-trails", onTrails);
     hitFx.current.joshuaFx = onJoshua; // ลุกไหม้สวนกลับระหว่างตีปกติ: engine.boardFxAtHit — เล่นตรงจังหวะปะทะ
     const okT = (t) => !!t && Number.isFinite(t.x) && Number.isFinite(t.y);
     // อาร์มสตรอง (characters/armstrong.js): ไปคุยกับรากมะม่วง — ระเบิดปิดจบหลังคลิปปิดท้าย (คลิปจบแล้ว = เสียงไม่ซ้อนวีดีโอ)
@@ -252,7 +261,7 @@ export default function useCharSocketFx(ctx) {
       }
     };
     socket.on("dinoFx", onDino);
-    return () => { socket.off("diegoFx", onDiego); socket.off("dioFx", onDio); socket.off("clockFx", onClock); socket.off("shipFx", onShip); socket.off("midoriyaFx", onMidoriya); socket.off("joshuaFx", onJoshua); socket.off("ophyFx", onOphy); socket.off("chaikaFx", onChaika); socket.off("kurumiFx", onKurumi); socket.off("armFx", onArm); socket.off("dinoFx", onDino); socket.off("clockWalk", onClockWalk); };
+    return () => { socket.off("diegoFx", onDiego); socket.off("dioFx", onDio); socket.off("clockFx", onClock); socket.off("shipFx", onShip); socket.off("midoriyaFx", onMidoriya); socket.off("joshuaFx", onJoshua); socket.off("ophyFx", onOphy); socket.off("chaikaFx", onChaika); socket.off("kurumiFx", onKurumi); window.removeEventListener("kurumi-trails", onTrails); socket.off("armFx", onArm); socket.off("dinoFx", onDino); socket.off("clockWalk", onClockWalk); };
   }, [pushFx, look, lowQ]);
 
   // องค์หญิงดอกไม้ เซลิน: socket "celineFx" { kind, id, color, ... } → celineFx.js (GRID_PLAN §7.15 · contract §5) · เสียงมาจาก server (ผลติดหลังตี = ev.sound เล่นที่นี่)

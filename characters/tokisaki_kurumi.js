@@ -36,7 +36,8 @@ const HET_TURNS = 3;
 const YUD_HP = 3, YUD_ARMOR = 2, YUD_SP = 8;
 const TIME_JUMP = 5;
 const SHOT_SEC = 1.3;        // จังหวะกระสุนพุ่งถึงเป้าก่อนผลลง
-const TIME_SCENE_SEC = 7.5;  // ฉากหมุนเวลา (Yud Aleph / Yud Bet) — client time scene
+const TIME_SCENE_SEC = 9;    // ฉากเปลี่ยนเส้นเวลาบนลูกโลก (Yud Aleph / Yud Bet) — client KurumiTimeTravel (ผู้ใช้ 2026-12-14: ให้เห็นโลกหมุนย้อน/เส้นไหลย้อน)
+const TIME_APPLY_SEC = 4.5;  // จังหวะที่โลกเปลี่ยนจริง — ระหว่างลูกโลกบังกระดาน (กระดานลงใหม่ตอนท้ายฉากจึงเห็นผลแล้ว)
 const MUSIC_SEC = 135.7;     // เพลงผู้ใช้ "เพลงเล่นระหว่างการย้อนและไปข้างหน้า" (เล่นครั้งเดียวจนจบ)
 
 const IMG = {
@@ -273,9 +274,29 @@ function advanceWorld(engine, n) {
     if (!t.alive) t.pos = null;
   }
 }
+// ภาพที่ Yud Bet จะย้อนไปถึง (เทิร์นแรกที่มีบันทึก ≥ to)
+function rewindEntry(to) {
+  return Ledger().entryAt(to) || Ledger().entryAt(Math.min(...Ledger().rounds().filter((x) => x >= to)));
+}
 function timeScene(engine, p, mode, from, to) {
   const M = match();
-  M.kurumiTime = { seq: (M.kurumiTimeSeq = (M.kurumiTimeSeq || 0) + 1), mode, from, to, by: p.id, secs: TIME_SCENE_SEC };
+  // ภูมิภาคต้น/ปลาย + ทางที่ทุกคนไหลกลับ (ย้อน: ตำแหน่งตอนนี้ → ตำแหน่งในภาพอดีต) — ให้ client วาดโลกหมุน/เส้นหด/เส้นบนกระดาน
+  let toArea = M.journeyArea || 1, moves = [], toRound = to;
+  if (mode === "rewind") {
+    const e = rewindEntry(to);
+    if (e) {
+      toRound = e.round;
+      toArea = e.snap.m.journeyArea || toArea;
+      for (const [id, past] of Object.entries(e.snap.players)) {
+        const u = M.players[id];
+        if (!u || u.summon || !past.pos || !past.alive) continue;
+        const now = u.alive && u.pos ? u.pos : null;
+        if (now && toArea === (M.journeyArea || 1) && now.x === past.pos.x && now.y === past.pos.y) continue;
+        if (now && toArea === (M.journeyArea || 1)) moves.push({ id, from: { ...now }, to: { ...past.pos } });
+      }
+    }
+  }
+  M.kurumiTime = { seq: (M.kurumiTimeSeq = (M.kurumiTimeSeq || 0) + 1), mode, from, to: toRound, by: p.id, secs: TIME_SCENE_SEC, fromArea: M.journeyArea || 1, toArea, moves };
   M.kurumiMusic = { seq: M.kurumiTime.seq, until: Date.now() + MUSIC_SEC * 1000 };
 }
 
@@ -471,15 +492,16 @@ module.exports = {
       const to = forward ? r + TIME_JUMP : Math.max(1, r - TIME_JUMP);
       engine.queueCutscene(p, CUT.zafkiel);
       engine.deferAfterCutscene(() => { timeScene(engine, p, forward ? "forward" : "rewind", r, to); engine.broadcastState(); });
-      engine.skillBeat(TIME_SCENE_SEC, () => {
+      // โลกเปลี่ยนกลางฉาก (ลูกโลกบังกระดานอยู่) → ที่เหลือของฉาก = กระดานลงใหม่พร้อมผล
+      engine.skillBeat(TIME_APPLY_SEC, () => {
         if (forward) {
           advanceWorld(engine, TIME_JUMP);
           st(p).cds.yudAleph = roundOf(engine) + BIG_CD;
           engine.log(`🕰️ ${p.name} ซาฟคิเอล XI Yud Aleph — เวลาทั้งโลกเดินหน้า ${TIME_JUMP} เทิร์น (เทิร์น ${r} → ${roundOf(engine)})`);
+          engine.skillBeat(TIME_SCENE_SEC - TIME_APPLY_SEC, () => { match().kurumiTime = null; });
         } else {
-          rewindWorld(engine, p, to);
+          rewindWorld(engine, p, to, TIME_SCENE_SEC - TIME_APPLY_SEC);
         }
-        match().kurumiTime = null; // ฉากเล่นจบฝั่ง client ตามเวลาของตัวเอง (ไม่ให้เล่นซ้ำตอน remount/เชื่อมต่อใหม่)
       });
       flash(forward ? "เวลาทั้งโลกกำลังเดินหน้า" : "เวลาทั้งโลกกำลังย้อนกลับ");
     }
@@ -607,9 +629,9 @@ module.exports = {
 
 // ---------- Yud Bet: ย้อนทั้งแมตช์ ----------
 //  ภาพของเทิร์น to (TimeLedger — จดก่อน roundNumber++) → restore → เริ่มเทิร์น to ใหม่ (dealRound) · ตาเดิมไม่กลับมา (match.flowAbort)
-function rewindWorld(engine, p, to) {
+function rewindWorld(engine, p, to, waitSec = 0.4) {
   const M = match();
-  const e = Ledger().entryAt(to) || Ledger().entryAt(Math.min(...Ledger().rounds().filter((x) => x >= to)));
+  const e = rewindEntry(to);
   const from = roundOf(engine);
   if (!e) { engine.log(`🕰️ ${p.name} Yud Bet — ไม่มีอดีตให้ย้อน`); return; }
   const timeSeq = M.kurumiTimeSeq, music = M.kurumiMusic, scene = M.kurumiTime;
@@ -626,7 +648,7 @@ function rewindWorld(engine, p, to) {
   M.gameState = "TRANSITION";
   const timers = require("../server/timers"); // เรียกผ่านโมดูล (เทสต์แทนตัวจับเวลาได้)
   timers.clearPhaseTimer();
-  timers.startPhaseTimer(0.4, () => require("../server/phases/draw").dealRound()); // ตัวจับเวลาของเฟส (ล้างได้ · ไม่ค้างในเทสต์)
+  timers.startPhaseTimer(Math.max(0.4, waitSec), () => { match().kurumiTime = null; require("../server/phases/draw").dealRound(); }); // รอฉากลูกโลกจบก่อนเริ่มเทิร์น · ตัวจับเวลาของเฟส (ล้างได้ · ไม่ค้างในเทสต์)
 }
 module.exports.rewindWorld = rewindWorld;
 module.exports.advanceWorld = advanceWorld;

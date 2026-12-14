@@ -1,0 +1,51 @@
+/* โทคิซากิ คุรุมิ — ฉากเปลี่ยนเส้นเวลาบนลูกโลก (KurumiTimeTravel.jsx) · ดำ-แดง · ใช้โครง .ocd ของฉากเปลี่ยนภูมิภาค (dive.css) */
+.ocd.kut { z-index: 9000; } /* เหนือ HUD ทุกชั้น */
+.kut .kut-bg { background: radial-gradient(110% 85% at 50% 48%, #2a0007 0%, #12000a 48%, #000 100%); }
+.kut .kut-bg::before { opacity: 0; }
+/* ลูกโลกดำ เส้นแดงเรือง: กลับสีโลกสีหิมะ (ขาว → ดำ) แล้วย้อมเส้นที่เหลือเป็นแดง · เส้นทางแดงของฉาก (กลับสีเป็นฟ้า → เทา → แดงสด) */
+.kut .kut-globe { filter: invert(1) grayscale(1) contrast(1.7) sepia(1) saturate(9) hue-rotate(-48deg) brightness(0.95); }
+.kut.is-lowq .kut-globe { filter: invert(1) grayscale(1) sepia(1) saturate(8) hue-rotate(-48deg); }
+/* ชน/เผย: แฟลชแดง · คลื่นแดง · แถบชื่อภูมิภาคดำ */
+.kut .ocd-flash { background: radial-gradient(circle at 50% 50%, #ff5a6e 0%, #8a0014 50%, #0a0003 100%); }
+.kut .ocd-shock i { border-color: #ff2a46; box-shadow: 0 0 24px rgba(255, 30, 60, 0.55), inset 0 0 24px rgba(255, 30, 60, 0.3); }
+.kut .ocd-shock .r2 { border-color: #7a0010; box-shadow: 0 0 24px rgba(122, 0, 16, 0.6); }
+.kut .ocd-shock .r3 { border-color: #ffb3bd; }
+.kut .ocd-shock::after { background: linear-gradient(90deg, transparent, #e0122f 30%, #fff 50%, #e0122f 70%, transparent); box-shadow: 0 0 20px 4px rgba(224, 18, 47, 0.5); }
+.kut .ocd-banner { background: linear-gradient(90deg, transparent, rgba(10, 0, 3, 0.9) 28%, rgba(10, 0, 3, 0.9) 72%, transparent); }
+.kut .ocd-banner::before, .kut .ocd-banner::after { background: linear-gradient(90deg, transparent, #e0122f, transparent); }
+.kut .ocd-banner-k { color: #ff9aa6; }
+.kut .ocd-banner-k b { color: #ff2a46; }
+.kut .ocd-banner-name { color: #fff; }
+.kut .ocd-streaks i { background: linear-gradient(90deg, rgba(224, 18, 47, 0), rgba(255, 70, 90, 0.9)); }
+
+/* ม่านเวลา: แถบแดงบางพาดผ่าน (ย้อน = ขวา→ซ้าย) */
+.kut-sweep { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.kut-sweep i {
+  position: absolute; top: calc(var(--i) * 11.5% - 4%); left: -30%; width: 30%; height: 2px;
+  background: linear-gradient(90deg, rgba(224, 18, 47, 0), rgba(255, 60, 80, 0.85), rgba(255, 220, 225, 0.9));
+  animation: kut-sweep 0.9s linear infinite; animation-delay: calc(var(--i) * -0.13s);
+  will-change: transform;
+}
+.kut[data-mode="rewind"] .kut-sweep i { background: linear-gradient(270deg, rgba(224, 18, 47, 0), rgba(255, 60, 80, 0.85), rgba(255, 220, 225, 0.9)); animation-direction: reverse; }
+@keyframes kut-sweep { from { transform: translateX(0); } to { transform: translateX(460%); } }
+
+/* เลขเทิร์น */
+.kut-hud { position: absolute; left: 0; right: 0; top: 6vh; display: flex; flex-direction: column; align-items: center; gap: 1vh; pointer-events: none; }
+.kut-numeral { display: flex; align-items: baseline; gap: 1.2vmin; color: #ffd6db; }
+.kut-numeral b { font: 700 clamp(26px, 4vmin, 44px) / 1 "Cinzel", serif; color: #ff2a46; }
+.kut-numeral span { font: 700 clamp(18px, 2.6vmin, 30px) / 1 "Cinzel", serif; letter-spacing: 0.22em; }
+.kut-turn { display: flex; align-items: baseline; gap: 1.4vmin; }
+.kut-turn-k { color: rgba(255, 140, 150, 0.9); font: 700 clamp(16px, 2.2vmin, 26px) / 1 Kanit, sans-serif; letter-spacing: 0.3em; }
+.kut-turn-n {
+  display: inline-block; min-width: 2ch; text-align: center;
+  color: #fff; font: 800 clamp(64px, 11vmin, 130px) / 0.9 "Cinzel", "Chakra Petch", serif;
+  text-shadow: 0 0 1.6vmin rgba(255, 30, 60, 0.95), 0 0 5vmin rgba(140, 0, 20, 0.9);
+  animation: kut-up 0.36s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.kut-turn-n[data-dir="down"] { animation-name: kut-down; }
+@keyframes kut-up { from { opacity: 0; transform: translateY(45%) scale(1.3); } to { opacity: 1; transform: none; } }
+@keyframes kut-down { from { opacity: 0; transform: translateY(-45%) scale(1.3); } to { opacity: 1; transform: none; } }
+.kut-area { display: flex; align-items: center; gap: 1.4vmin; color: #ffd6db; font: 700 clamp(18px, 2.6vmin, 30px) / 1 "Cinzel", serif; }
+.kut-area i { font-style: normal; color: #ff2a46; }
+
+@media (prefers-reduced-motion: reduce) { .kut-sweep i, .kut-turn-n { animation: none; } }
