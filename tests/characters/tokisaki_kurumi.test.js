@@ -374,3 +374,26 @@ test("VIII Het: มือการ์ดของร่างแยกค้า�
   require("../../server/phases/draw").dealRound(); engine.clearPhaseTimer();
   assert.ok(c.cards.length >= n, "ต้นเทิร์นใหม่ไม่ล้างมือร่างแยก");
 });
+test("XI Yud Aleph ข้ามเส้นเปลี่ยนภูมิภาค (ทุก 6 เทิร์น) = สุ่มภูมิภาคใหม่ + วางแผนที่ใหม่ · ไม่ข้าม = ภูมิภาคเดิม", () => {
+  const { p } = setup();
+  engine.setJourneyArea(1);
+  match.legStart = 1;
+  match.journeyRoute = [1];
+  match.roundNumber = 3; // ปลายภูมิภาคแรก = จบเทิร์น 6 → อยู่ในช่วง 3..7
+  zaf("yudAleph");
+  assert.notEqual(match.kurumiTime.toArea, 1, "ฉากรู้ปลายทางใหม่ตั้งแต่เริ่ม");
+  const want = match.kurumiTime.toArea;
+  runFlow();
+  assert.equal(match.roundNumber, 8);
+  assert.equal(match.journeyArea, want);
+  assert.equal(match.board.area, want);
+  assert.ok(p.pos, "ได้จุดเกิดบนแผนที่ใหม่");
+  // ไม่ข้ามเส้น: เทิร์น 7 → 12 (ปลายภูมิภาคถัดไป = จบเทิร์น 12 · ช่วง 7..11 ไม่ถึง)
+  p.skillUsedRound = false;
+  p.kurumi.cds.yudAleph = 0;
+  match.roundNumber = 7;
+  const area = match.journeyArea;
+  zaf("yudAleph");
+  runFlow();
+  assert.equal(match.journeyArea, area);
+});

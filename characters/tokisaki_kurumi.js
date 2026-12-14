@@ -130,6 +130,7 @@ function lands(engine, p, t, z) {
 
 // ---------- ดาเมจต่อเนื่องลงพร้อมกัน (Gimmel · Yud Aleph) ----------
 //  คืนจำนวนครั้งที่ลง · max = เพดานรวม (Infinity = ลงครบทุกสถานะ)
+//  once = เดินหน้าเวลา (Yud Aleph): ลงสถานะละ 1 ครั้งต่อเทิร์นที่ข้าม · พิษร้ายไม่หักเทิร์นที่นี่ (advanceWorld หักพร้อมสถานะอื่นแล้ว)
 function burstDots(engine, t, max = GIMMEL_MAX, once = false) {
   const U = Universal();
   const Element = require("../server/element");
@@ -143,7 +144,7 @@ function burstDots(engine, t, max = GIMMEL_MAX, once = false) {
     if (on("frostbite") && n < max) { Element.tickFrost(engine, t); n++; any = true; }
     if (on("poison") && n < max) {
       U.tickPoison(engine, t); n++; any = true;
-      if (t.statuses.poison > 0) { t.statuses.poison--; if (t.statuses.poison <= 0) delete t.statuses.poison; }
+      if (!once && t.statuses.poison > 0) { t.statuses.poison--; if (t.statuses.poison <= 0) delete t.statuses.poison; }
     }
     if (!any || once) break;
   }
@@ -158,7 +159,8 @@ const KEEP_FIELDS = new Set(["id", "name", "socketId", "connected", "sessionToke
 function rewindOne(engine, t, past) {
   const at = past.pos ? { ...past.pos } : null;
   for (const [k, v] of Object.entries(past)) {
-    if (KEEP_FIELDS.has(k)) continue;
+    // ตัวนับประจำเทิร์น (…Round — รับการ์ดแล้ว/ตีแล้ว/ใช้สกิลแล้วเทิร์นนี้) คงค่าปัจจุบัน: ย้อนแล้วต้องไม่ได้ทำซ้ำในเทิร์นเดียว
+    if (KEEP_FIELDS.has(k) || /Round$/.test(k)) continue;
     try { t[k] = v; } catch (_) { /* getter-only (ร่างแยก) */ }
   }
   t.pos = null;
@@ -168,6 +170,9 @@ function rewindOne(engine, t, past) {
   t.pos = to ? { x: to.x, y: to.y } : at;
   t.hp = Math.min(t.hp, engine.maxHpOf(t));
   if (!(t.hp > 0)) t.hp = 1;
+  // ย้อนคนที่กำลังเดินอยู่ (คุรุมิยิงตัวเอง): จุดเริ่มตา = ช่องใหม่ (ปุ่มย้อนการเดินไม่พากลับช่องก่อนย้อนเวลา)
+  const M = match();
+  if (M.actorId === t.id && M.action && t.pos) { M.action.from = { ...t.pos }; M.action.path = []; M.action.moved = 0; }
 }
 
 // ---------- ร่างแยก Het ----------
@@ -281,6 +286,23 @@ function advanceWorld(engine, n) {
     M.roundNumber++;
   }
   fixRoundFields(engine, from, M.roundNumber);
+  // เปลี่ยนภูมิภาคที่ข้ามไป (สุ่มไว้ตอนเริ่มฉาก — timeScene) · แบบเดียวกับ endTurn.maybeJourneyAdvance แต่ไม่มีฉากของตัวเอง (ฉากลูกโลกของคุรุมิแทน)
+  const jr = M.kurumiJourney;
+  M.kurumiJourney = null;
+  if (jr && jr.to) {
+    const J = require("./_journey");
+    const Fodlan = require("../server/fodlan");
+    const fromArea = J.areaNow(engine);
+    M.journeyArea = jr.to;
+    (M.journeyRoute ||= []).push(jr.to);
+    Fodlan.leaveRegion();
+    Action().placeOnBoard(jr.to);
+    Fodlan.enterRegion(jr.to);
+    // ตาเดินที่ค้างอยู่: จุดเริ่มตา = ช่องเกิดใหม่ (ย้อนการเดินไม่พาไปพิกัดของแผนที่เดิม)
+    const actor = M.players[M.actorId];
+    if (M.action && actor && actor.pos) { M.action.from = { ...actor.pos }; M.action.path = []; M.action.moved = 0; }
+    engine.log(`🗺️ เวลาเดินหน้า — ${J.nameOf(fromArea)} → ${J.nameOf(jr.to)}`);
+  }
   for (const t of Object.values(M.players)) {
     if (t.alive && t.hp <= 0) engine.instantDeath(t);
     if (!t.alive) t.pos = null;
@@ -298,6 +320,16 @@ function timeScene(engine, p, mode, from, to) {
   const M = match();
   // ภูมิภาคต้น/ปลาย + ทางที่ทุกคนไหลกลับ (ย้อน: ตำแหน่งตอนนี้ → ตำแหน่งในภาพอดีต) — ให้ client วาดโลกหมุน/เส้นหด/เส้นบนกระดาน
   let toArea = M.journeyArea || 1, moves = [], toRound = to;
+  // เดินหน้า: ข้ามเส้นเปลี่ยนภูมิภาค (ทุก 6 เทิร์น) = สุ่มภูมิภาคใหม่ตอนนี้ ให้ฉากลูกโลกบินไปลงที่นั่น (ผู้ใช้ 2026-12-14: ไปอนาคตแล้วไม่สุ่มด่าน)
+  M.kurumiJourney = null;
+  if (mode === "forward") {
+    const J = require("./_journey");
+    if (J.active(engine) && [...Array(TIME_JUMP).keys()].some((i) => J.legEnds(from + i, M.legStart))) {
+      const next = J.pickNextArea(J.areaNow(engine));
+      M.kurumiJourney = { to: next };
+      toArea = next;
+    }
+  }
   if (mode === "rewind") {
     const e = rewindEntry(to);
     if (e) {
