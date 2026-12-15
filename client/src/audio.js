@@ -551,10 +551,12 @@ const MUSIC_TRACK_SCALE = {
   // เพลงศาลของนารุโฮโดะ: ผู้ใช้ขอให้ดังกว่าเพลงต่อสู้ (2026-11-20 · ไฟล์ −12 LUFS แล้ว) — ดันเกือบเต็มหลอด (0.75 × 1.3 ≈ 0.98)
   ...Object.fromEntries(["trial", "think", "cornered", "trouble", "victory", "pursuit"].flatMap((k) => [[`naru_${k}`, 1.3], [`naru_bgm_${k}`, 1.3]])),
   naru_bgm_objection: 1.3,
+  // คุรุมิ เพลงย้อน/ไปข้างหน้าเวลา: ผู้ใช้ว่าเบามาก (2026-12-15) — ไฟล์กลับไปใช้ความดังต้นฉบับ (-10.6 LUFS เดิมกดเหลือ -14.8) + ดันหลอดเพิ่ม
+  kurumi_time: 1.6,
 };
 // เพลงเด่น: ระหว่างเล่น เพลงนี้ไม่ถูกหรี่โดยลูปเสียงเฉพาะกิจ และเอฟเฟกต์/ลูปเสียงทุกตัวเบาลงเหลือค่านี้ (หยุดเพลงเมื่อไหร่กลับปกติเอง)
 //  เพลงพื้นหลังภูมิภาคไม่ซ้อนอยู่แล้ว (เล่นได้ทีละเพลง — stopMusicExcept)
-const FEATURED_MUSIC = { kate_storm: 0.55, joshua_phoenix_theme: 1 }; // โจชัว: เพลงนกไฟไม่ถูกลูปไฟ+ปีกกดเหลือ 25% (ผู้ใช้: เพลงเบาไป)
+const FEATURED_MUSIC = { kate_storm: 0.55, joshua_phoenix_theme: 1, kurumi_time: 1 }; // โจชัว: เพลงนกไฟไม่ถูกลูปไฟ+ปีกกดเหลือ 25% (ผู้ใช้: เพลงเบาไป)
 function sfxDuck() {
   const d = currentMusic && !musicSuspensions.size ? FEATURED_MUSIC[currentMusic] : undefined;
   return d ?? 1;
