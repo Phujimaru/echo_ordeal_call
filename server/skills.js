@@ -117,12 +117,14 @@ function runSkill(id, tier, targets, opts = {}) {
   // ระบบปัดป้องด้วยแต้มการ์ด (server/parry.js): เป้าศัตรูที่มีการ์ดแต้มสูงกว่า + หลบไม่พ้น = หน้าต่างถามปัดก่อนหักแต้ม
   //  ตัดสินแล้วรันสกิลนี้ใหม่ (opts.parryDone { parried, keepCard }) — เป้าที่ปัดได้ไม่โดนผล (attack.skillDodge) · ทุกเป้าปัดได้ = ไม่ทิ้งการ์ด
   // ผู้ใช้ไม่ถือการ์ด (บอส Master) ก็ถามปัด — แต้มลับสุ่ม (Parry.attackCardOf · ผู้ใช้ 2026-12-07)
-  const parryable = strikeCard || (!cardDeck.needsCardToStrike(p) && cardDeck.isStrikeSkill(p, tier, opts, targets));
+  //  ฮุค parrySkill(p, tier, opts) → true = สกิลนี้ไม่ใช้การ์ดแต่เป้าศัตรูปัดได้ (แต้มลับสุ่ม — คุรุมิ: Bet/Gimmel/Dalet/Vav/Zayin/Tet)
+  const noCard = !strikeCard && !!(hook && hook.parrySkill && hook.parrySkill(p, tier, opts));
+  const parryable = strikeCard || noCard || (!cardDeck.needsCardToStrike(p) && cardDeck.isStrikeSkill(p, tier, opts, targets));
   // พื้นที่ทั้งกระดาน (field · hostile — Master: Smite) = ถามศัตรูทุกคนบนกระดาน (client ส่งเป้ามาไม่ครบ)
   const askIds = area && area.kind === "field" && area.hostile
     ? Object.values(match.players).filter((u) => u.alive && u.pos && u.id !== p.id && !combat.sameTeam(p, u)).map((u) => u.id)
     : targets;
-  if (parryable && !opts.parryDone && require("./parry").askSkill(p, tier, askIds, opts, skill.name, (res) => {
+  if (parryable && !opts.parryDone && require("./parry").askSkill(p, tier, askIds, noCard ? { ...opts, noCard: true } : opts, skill.name, (res) => {
     useSkill(id, tier, rawTargets, { ...opts, parryDone: res });
     if (match.gameState === "ACTION" && !match.phaseTimerId) action.resumeAction(); // เวลาตาเดินที่เหลือ (ไม่มีฉากต่อ)
     else view.broadcastState();

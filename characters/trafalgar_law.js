@@ -92,7 +92,7 @@ const BEAT = {
   throwFly: 0.8, throwHit: 0.4, shamble: 1.1, shambleDone: 0.4, ultArm: 0.6, ultHit: 1.0, squeeze: 0.6, shock: 0.6, revived: 0.5,
 };
 
-const isLaw = (p) => !!p && p.characterId === ID && !p.summon;
+const isLaw = (p) => !!p && p.characterId === ID && (!p.summon || p.summon.full);
 // ฮุคที่ไม่ได้รับ engine อ่านเลขเทิร์นจาก engine กลาง (require ตอนเรียก — กันวน)
 function eng() { return require("../server/engine").engine; }
 function fresh() {
@@ -854,7 +854,7 @@ module.exports = {
     // เจ้าของหัวใจตาย = หัวใจสลาย
     for (const o of Object.values(engine.players)) {
       if (!isLaw(o)) continue;
-      for (const h of heartsOf(o)) if (h.targetId === dead.id || o === dead) removeHeart(engine, o, h, "dead");
+      for (const h of heartsOf(o)) if (h.targetId === dead.id || (o === dead && !dead.summon)) removeHeart(engine, o, h, "dead");
     }
     if (!isLaw(dead)) return;
     const s = st(dead);

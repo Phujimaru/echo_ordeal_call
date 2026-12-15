@@ -65,7 +65,7 @@ const ULT = { cost: 6, cd: 3, per: 20, max: 6, ms: 10000, root: 1, decay: 3 };
 const SMOKE = { sp: 2, cd: 2 };
 const DASH_PAUSE = 0.45;
 
-const isMe = (p) => !!p && p.characterId === ID && !p.summon;
+const isMe = (p) => !!p && p.characterId === ID && (!p.summon || p.summon.full);
 const round = () => matchOf().roundNumber || 0;
 const cdLeft = (ready, r) => Math.max(0, (ready || 0) - r);
 const passiveOn = (p) => PassiveSeal.on(p);

@@ -59,7 +59,7 @@ const SUMMONS = {
 };
 const WAVE = { 1: ["undead", "undead", "raider"], 2: ["blessed", "blessed", "crusader"] };
 
-const isMe = (p) => !!(p && p.characterId === ID && !p.summon);
+const isMe = (p) => !!(p && p.characterId === ID && (!p.summon || p.summon.full));
 const st = (p) => p.master || (p.master = fresh());
 function fresh() {
   return {

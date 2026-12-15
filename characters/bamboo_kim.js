@@ -74,7 +74,7 @@ const ULT = {
 const CELLS_5X5 = [];
 for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (dx || dy) CELLS_5X5.push([dx, dy]);
 
-const isMe = (p) => !!p && p.characterId === ID && !p.summon;
+const isMe = (p) => !!p && p.characterId === ID && (!p.summon || p.summon.full);
 const round = () => matchOf().roundNumber || 0;
 const cdLeft = (ready, r) => Math.max(0, (ready || 0) - r);
 const passiveOn = (p) => PassiveSeal.on(p);

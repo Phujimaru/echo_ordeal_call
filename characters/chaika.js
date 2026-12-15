@@ -129,7 +129,7 @@ const Element = () => lazy.el || (lazy.el = require("../server/element"));
 const Deck = () => lazy.deck || (lazy.deck = require("../server/deck"));
 const match = () => lazy.match || (lazy.match = require("../server/match"));
 
-const isChaika = (p) => !!p && p.characterId === ID && !p.summon;
+const isChaika = (p) => !!p && p.characterId === ID && (!p.summon || p.summon.full);
 const passiveOn = (p) => isChaika(p) && PassiveSeal.on(p);
 const roundOf = (engine) => engine.roundNumber || 0;
 // "N เทิร์น" ของสถานะที่ใส่ให้คนอื่น = นับแบบเกม: เป้าเดินไปแล้ว/กำลังเดินในเทิร์นนี้ = อยู่ถึงจบเทิร์นหน้า (แบบ Ophy · GRID_PLAN §7.4)
@@ -236,6 +236,8 @@ function hudFire(engine, p, tile, cardIndex, parryDone) {
   const b = k && BULLETS[k];
   if (!b || !b.hud) return false;
   if (b.hud === "tile" && (!tile || !hudTiles(engine, p).some((t) => t.x === tile.x && t.y === tile.y))) return false;
+  const Summon = require("../server/summon");
+  if (b.card && Summon.strikesOut(p)) return false; // ร่างแยกจากอดีต (คุรุมิ Het): ยิงกระสุนที่ใช้การ์ด = การตีปกติ ได้ครั้งเดียว
   if (b.card) {
     if (Deck().needsCardToStrike(p) && !((Deck().holderOf(p).cards || []).length)) return false;
     // ปัดป้องด้วยแต้มการ์ด (server/parry.js · ผู้ใช้แจ้ง 2026-12-07 "หลายตัวยังไม่ได้เช็ค"): กระสุนที่ทิ้งการ์ด (Buster) = ศัตรูในวงถามปัดก่อนยิง
@@ -250,6 +252,7 @@ function hudFire(engine, p, tile, cardIndex, parryDone) {
     }
     if (!(parryDone && parryDone.keepCard)) Deck().discardForAttack(p, Number.isInteger(cardIndex) ? cardIndex : undefined, "attack");
   }
+  if (b.card) Summon.useStrike(p);
   s.loaded = null;
   const keep = !!b.free;
   if (!keep) { p.didAttackRound = true; if (engine.action) engine.action.locked = true; }

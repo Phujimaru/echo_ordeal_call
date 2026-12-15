@@ -121,7 +121,7 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
   const isAllyHit = (p) => !!p && !!me && !!me.allyStrike && p.id !== me.id && !!p.pos && sameDim(p) && !isDoubleP(p) && !p.summon
     && (sameSide(p, me) || (teamMode && !!me.teamId && p.teamId === me.teamId));
   // ถูกล่อเป้า (โล่ผู้พิทักษ์ — server action.tauntOf): เล็งศัตรูได้เฉพาะตัวล่อ (ตีปกติ + สกิลเลือกเป้า)
-  const tauntOk = (p) => (!me || !Array.isArray(me.taunt) || !me.taunt.length || !isEnemy(p) || me.taunt.includes(p.id));
+  const tauntOk = (p) => !(me && Array.isArray(me.cantTarget) && p && me.cantTarget.includes(p.id)) && (!me || !Array.isArray(me.taunt) || !me.taunt.length || !isEnemy(p) || me.taunt.includes(p.id));
 
   const action = state.action;
   const myTurn = !!me && me.alive && !!me.pos && phase === "ACTION" && state.actorId === me.id && !!action;
@@ -132,7 +132,7 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
   //  ระบบการ์ดใหม่ (server/deck.js): ตีปกติทิ้งการ์ด 1 ใบ — มือของฝ่ายเราว่าง = ตีไม่ได้ (ยูนิตที่ถูกเรียก/ผู้ไม่ถือการ์ดไม่ต้องทิ้ง)
   const handP = state.players.find((p) => p.id === state.youId);
   const handless = !!me && !me.summon && !!handP && handP.holdsCards !== false && Array.isArray(handP.cards) && handP.cards.length === 0;
-  const strikeOff = myTurn && (!!action.canto || !!action.noStrike || handless);
+  const strikeOff = myTurn && (!!action.canto || !!action.noStrike || handless || me.summon?.strikes === 0); // ร่างแยก Het: ตีปกติครบแล้ว
   const masked = !!state.masked; // ผู้ชมติด "มืดบอด": หมากคนอื่นขาวล้วน · ไม่มีลำดับเดิน
 
   // ---------- โฮเวอร์ / ระยะอันตราย ----------

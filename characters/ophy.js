@@ -126,7 +126,7 @@ const SFX = {
   voiceBrew: ["ophy_haha1", "ophy_haha2"],
 };
 
-const isOphy = (p) => !!p && p.characterId === ID && !p.summon;
+const isOphy = (p) => !!p && p.characterId === ID && (!p.summon || p.summon.full);
 const passiveOn = (p) => isOphy(p) && PassiveSeal.on(p);
 const Element = () => require("../server/element");
 const Board = () => require("../server/board");
@@ -396,6 +396,8 @@ function doThrow(engine, p, tile, cardIndex, parryDone = null) {
   const s = st(p);
   const ts = throwState(engine, p);
   if (!ts.ok) return false;
+  const Summon = require("../server/summon");
+  if (Summon.strikesOut(p)) return false; // ร่างแยกจากอดีต (คุรุมิ Het): ยิงยา = การตีปกติ ได้ครั้งเดียว
   if (!throwTiles(engine, p).some((t) => t.x === tile.x && t.y === tile.y)) return false;
   const shot = nextShot(s);
   if (!shot) return false;
@@ -408,6 +410,7 @@ function doThrow(engine, p, tile, cardIndex, parryDone = null) {
       .filter((u) => u.alive && foe(engine, p, u) && !(engine.dim && engine.dim.same && !engine.dim.same(p, u))).map((u) => u.id);
     if (foes.length && Parry.askAction(p, foes, card, ` ${POTIONS[shot.k].name}`, (res) => doThrow(engine, p, tile, cardIndex, res))) return true;
   }
+  Summon.useStrike(p);
   consumeShot(s, shot);
   if (calc && ts.card && card) s.calc.card = card; // นัดแรกของชุด calculated: นัดต่อไปเทียบแต้มใบนี้
   if (ts.card && !(parryDone && parryDone.keepCard)) Deck().discardForAttack(p, Number.isInteger(cardIndex) ? cardIndex : undefined, "attack");

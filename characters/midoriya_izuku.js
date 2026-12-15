@@ -59,7 +59,7 @@ const MEND_MULT = 2;
 const T = { smash: 0.55, million: 1.6 };
 const BOUND = new Set(["kebread", "giornoArrow", "lawHeart"]); // ไอเทมประจำตัวละครอื่น — ปาไม่ได้
 
-const isMe = (p) => !!p && p.characterId === ID && !p.summon;
+const isMe = (p) => !!p && p.characterId === ID && (!p.summon || p.summon.full);
 const matchOf = () => require("../server/match");
 const round = () => matchOf().roundNumber || 0;
 const cdLeft = (ready, r) => Math.max(0, (ready || 0) - r);

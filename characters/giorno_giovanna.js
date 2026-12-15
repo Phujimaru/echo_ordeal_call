@@ -133,7 +133,7 @@ const DASH_STEP_SECONDS = 0.1;
 
 // skillPub ไม่ได้รับ engine — require ตอนเรียก (กัน require วน)
 const engineNow = () => require("../server/engine").engine;
-const isGio = (p) => !!p && p.characterId === ID && !p.summon;
+const isGio = (p) => !!p && p.characterId === ID && (!p.summon || p.summon.full);
 function fresh() {
   return {
     lifeRound: 0, lifeUses: 0,  // ชีวิตทดแทน: กดไปกี่ครั้งในเทิร์น lifeRound

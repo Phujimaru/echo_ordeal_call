@@ -74,7 +74,7 @@ const STAND_DESC = {
   muda: `เลือกทิศ แนว ${STAND_LEN}×1: ความเสียหาย ${STAND.muda.dmg} + ผุพัง ${STAND.muda.turns} เทิร์น (คูลดาวน์ ${STAND.muda.cd} เทิร์น)`,
 };
 
-const isDio = (p) => !!p && p.characterId === ID && !p.summon;
+const isDio = (p) => !!p && p.characterId === ID && (!p.summon || p.summon.full);
 const cdLeft = (ready, round) => Math.max(0, (ready || 0) - round);
 const foe = (engine, p, t) => !!t && t.alive && t.id !== p.id && !engine.sameTeam(p, t);
 function fresh() {

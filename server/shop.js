@@ -40,6 +40,7 @@ function goldCapOf(p) {
 // จุดเดียวที่ "ได้รับเหรียญ" ผ่าน — คืนจำนวนที่เข้ากระเป๋าจริงหลังตัดตามเพดาน
 function addGold(p, n) {
   if (!p || !(n > 0)) return 0;
+  if (p.summon && p.summon.full && require("./match").actorId !== p.id) return 0; // ร่างแยกเต็มตัว (คุรุมิ Het): ไม่ปั๊มเหรียญให้เจ้าของนอกตาตัวเอง
   const cap = goldCapOf(p);
   const before = p.gold || 0;
   if (before >= cap) return 0;

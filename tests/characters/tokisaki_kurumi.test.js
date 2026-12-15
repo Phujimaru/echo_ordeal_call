@@ -115,13 +115,13 @@ test("นัดปกติหมด = ใช้นัดพิเศษ · ห�
   p.kurumi.special = p.kurumi.special.map(() => 99);
   assert.deepEqual(ku.range(p), [1, 0], "หมดทั้งหมด = ตีไม่ได้");
 });
-test("ตีปกติลดคูลดาวน์นัดพิเศษที่รอนานสุด 1 · นัดปกติคืนใน 2 เทิร์น", () => {
+test("ตีปกติลดคูลดาวน์นัดพิเศษที่รอนานสุด 1 · นัดปกติคืนใน 4 เทิร์น", () => {
   const { p, t } = setup();
   const r = match.roundNumber;
   p.kurumi.special = [r + 3, r + 2, 0];
   ku.onStrikeResolved(engine, p, t, { crit: false });
   assert.deepEqual(p.kurumi.special, [r + 3, r + 1, 0]);
-  assert.equal(p.kurumi.normal.filter((v) => v === r + 2).length, 1);
+  assert.equal(p.kurumi.normal.filter((v) => v === r + 4).length, 1);
 });
 test("เติมกระสุน: นัดปกติ 1 แต้ม · นัดพิเศษ 3 แต้ม เทิร์นละ 1 นัด · นอกตาไม่ได้", () => {
   const { p } = setup({ points: 8 });
@@ -227,12 +227,12 @@ test("VII Zayin: ศัตรูที่ยังไม่เดินไปท
 });
 test("VIII Het: ร่างแยก 2 ตัว เลือด/เกราะครึ่ง · หายหลัง 3 เทิร์น · ร่างแยกคุรุมิใช้ Het ไม่ได้", () => {
   const { p } = setup();
-  p.hp = 10; p.armor = 4;
+  p.hp = 9; p.armor = 5;
   nextRound(); nextRound();
   zaf("het", ["a"]);
   const clones = Object.values(engine.players).filter((u) => u.summon && u.summon.kind === "kurumiHet");
   assert.equal(clones.length, 2);
-  assert.equal(clones[0].hp, 5); assert.equal(clones[0].armor, 2);
+  assert.equal(clones[0].hp, 4, "9 ÷ 2 ปัดลง"); assert.equal(clones[0].armor, 2, "5 ÷ 2 ปัดลง");
   const c = clones[0];
   assert.equal(ku.canUseSkill(engine, c, "secondary", ["a"], { form: "het" }), false);
   for (let i = 0; i < 3; i++) { ku.onEndTurn(engine); match.roundNumber++; }
@@ -404,4 +404,160 @@ test("VIII Het: เจ้าของร่างแยกตาย (คนท�
   assert.equal(mine().length, 2);
   engine.instantDeath(P.b);
   assert.equal(mine().length, 0);
+});
+
+// ---------------- เนิฟ/บัฟผู้ใช้ 2026-12-15 ----------------
+const hets = () => Object.values(engine.players).filter((u) => u.summon && u.summon.kind === "kurumiHet" && u.alive);
+test("คูลดาวน์กระสุน: นัดพิเศษ 5 เทิร์น · นัดปกติ 4 เทิร์น", () => {
+  const { p, t } = setup();
+  const r = match.roundNumber;
+  zaf("hei", ["a"]);
+  assert.equal(Math.max(...p.kurumi.special), r + 5);
+  ku.onStrikeResolved(engine, p, t, { crit: false });
+  assert.equal(Math.max(...p.kurumi.normal), r + 4);
+});
+test("VIII Het: ร่างแยกบนสนามรวมไม่เกิน 4 ตัว · ครบแล้วกดไม่ได้ (ไม่เสียกระสุน)", () => {
+  const { p } = setup();
+  nextRound(); nextRound();
+  zaf("het", ["a"]); p.skillUsedRound = false;
+  zaf("het", ["b"]); p.skillUsedRound = false;
+  assert.equal(hets().length, 4);
+  const s = ready(p).s;
+  zaf("het", ["c"]);
+  assert.equal(hets().length, 4);
+  assert.equal(ready(p).s, s);
+  engine.summon.remove(hets()[0]);
+  zaf("het", ["c"]);
+  assert.equal(hets().length, 4, "เหลือที่ว่าง 1 = ได้ตัวเดียว");
+});
+test("VI Vav: ยิงเป้าเดิมซ้ำในเทิร์นเดียวกัน = ย้อนลึกขึ้นนัดละ 1 เทิร์น · เทิร์นใหม่นับใหม่", () => {
+  const { p, t } = setup();
+  for (const hp of [10, 9, 8, 7, 6]) { t.hp = hp; nextRound(); } // เลือดต้นเทิร์น r-4..r
+  t.hp = 2;
+  for (const want of [7, 8, 9, 10]) {
+    p.skillUsedRound = false; p.kurumi.special = [0, 0, 0];
+    zaf("vav", ["b"]);
+    assert.equal(t.hp, want);
+  }
+  nextRound(); t.hp = 2; p.kurumi.special = [0, 0, 0];
+  zaf("vav", ["b"]);
+  assert.equal(t.hp, 6, "เทิร์นใหม่ = ย้อน 1 เทิร์น");
+});
+test("กระสุน Bet/Gimmel/Dalet/Vav/Zayin/Tet ศัตรูปัดป้องได้ (ปัดได้ = ไม่โดน + จบตา) · Aleph/Hei/Het ไม่ถามปัด · ไม่เสียการ์ดคุรุมิ", () => {
+  const Parry = require("../../server/parry");
+  const act = { bet: (t) => t.statuses.kuBet, gimmel: (t) => !t.statuses.hburn, dalet: (t) => t.hp !== 6, vav: (t) => t.hp !== 6, zayin: (t) => t.statuses.kuZayin, tet: (t) => t.statuses.kuTet };
+  for (const key of Object.keys(act)) {
+    const { p, t, u } = setup();
+    t.hp = 15; nextRound(); nextRound();
+    t.hp = 6; t.statuses = { hburn: 2 }; t.takeCard = true; u.takeCard = false; t.connected = true;
+    t.cards = [{ value: 10, color: "red" }, { value: 2, color: "blue" }];
+    p.cards = [{ value: 7, color: "green" }];
+    Math.random = () => 0.5;
+    zaf(key, key === "tet" ? ["b", "c"] : ["b"]);
+    assert.ok(match.parryAsk, `${key}: ถามปัด`);
+    assert.ok(match.parryAsk.value >= 1 && match.parryAsk.value <= 10);
+    match.parryAsk.value = 3;
+    Parry.answer("b", "b", 0);
+    assert.ok(!act[key](t), `${key}: ปัดได้แล้วยังโดน`);
+    assert.equal(t.cards.filter((c) => c.value === 10).length, 0, "ผู้ปัดเสียใบที่ใช้");
+    assert.ok(p.cards.some((c) => c.value === 7), "คุรุมิไม่เสียการ์ด");
+    assert.equal(ready(p).s, 2, `${key}: กระสุนถูกใช้ไปแล้ว`);
+    engine.clearPhaseTimer();
+  }
+  for (const key of ["aleph", "hei", "het"]) {
+    const { t } = setup(); t.takeCard = true; t.cards = [{ value: 10, color: "red" }];
+    zaf(key, ["b"]);
+    assert.ok(!match.parryAsk, `${key}: ไม่ถามปัด`);
+  }
+});
+test("XII Yud Bet: มือการ์ดย้อน แต่กองกลางนับต่อจากเดิม · การ์ดทั้งเกมครบ 43 ไม่ซ้ำ", () => {
+  const { p, t, u } = setup();
+  deck.resetMatchDeck();
+  for (const q of [p, t, u]) { q.cards = [deck.drawInitialCard(), deck.drawInitialCard()]; }
+  const hand = p.cards.map(deck.cardKey).sort();
+  nextRound();
+  for (let i = 0; i < 3; i++) { deck.discardCard(p, 0); p.cards.push(deck.drawInitialCard()); }
+  const central = match.centralDeck.map(deck.cardKey);
+  nextRound();
+  zaf("yudBet"); runFlow();
+  assert.deepEqual(p.cards.map(deck.cardKey).sort(), hand, "มือกลับเป็นของเดิม");
+  assert.ok(match.centralDeck.every((c) => central.includes(deck.cardKey(c))), "กองกลางไม่ได้ย้อน (ไม่มีใบที่จั่วไปแล้วกลับมา)");
+  assert.ok(match.centralDeck.length >= central.length - hand.length && match.centralDeck.length <= central.length);
+  const all = [...match.centralDeck, ...match.discardPile, ...p.cards, ...t.cards, ...u.cards].map(deck.cardKey);
+  assert.equal(all.length, 43); assert.equal(new Set(all).size, 43);
+});
+test("การ์ดร่างแยก: สำเนามือในอดีตไม่ลงกองทิ้ง · ใบที่จั่วจริงกลับกองทิ้งตอนร่างหาย", () => {
+  const { p } = setup();
+  p.cards = [{ value: 3, color: "red" }];
+  nextRound(); nextRound();
+  zaf("het", ["a"]);
+  const c = hets()[0];
+  const real = deck.drawInitialCard(); c.cards.push(real);
+  match.discardPile = [];
+  engine.summon.remove(c);
+  assert.deepEqual(match.discardPile.map(deck.cardKey), [deck.cardKey(real)]);
+});
+test("X Yud: คนที่ถูกฟื้น (ffa) ตี/เล็งสกิล/ทำร้าย/ใส่ดีบัฟคุรุมิและร่างแยกของเธอไม่ได้ · ตีคนอื่นได้", () => {
+  const { p, t, u } = setup();
+  nextRound(); nextRound();
+  zaf("het", ["a"]); p.skillUsedRound = false;
+  engine.instantDeath(t); t.pos = null;
+  zaf("yud:b");
+  assert.ok(t.alive);
+  t.cards = [{ value: 3, color: "red" }];
+  const clone = hets()[0];
+  t.pos = { x: 11, y: 11 }; p.pos = { x: 11, y: 12 }; clone.pos = { x: 10, y: 11 }; u.pos = { x: 12, y: 11 };
+  engine.setActor("b");
+  const hp = p.hp + p.armor, chp = clone.hp + clone.armor;
+  assert.equal(engine.attackTarget("b", "a"), false, "ตีคุรุมิ");
+  assert.equal(engine.attackTarget("b", clone.id), false, "ตีร่างแยกคุรุมิ");
+  assert.equal(action.resolveArea(t, { kind: "target", range: 5 }, ["a"]), null, "เล็งสกิล");
+  combat.withEffectSource(t, () => { engine.dealMixed(p, 3); engine.dealDirect(p, 2); engine.dealMixed(clone, 2); engine.applyDebuff(p, "stun", 1, 2); });
+  assert.equal(p.hp + p.armor, hp); assert.equal(clone.hp + clone.armor, chp);
+  assert.ok(!p.statuses.stun);
+  assert.deepEqual(engine.buildStateFor("b").players.find((q) => q.id === "b").cantTarget.sort(), ["a", ...hets().map((c) => c.id)].sort());
+  const uh = u.hp;
+  assert.ok(engine.attackTarget("b", "c"), "ตีคนอื่นได้"); engine.clearPhaseTimer();
+  assert.ok(u.hp < uh);
+});
+test("X Yud (โหมดทีม): ศัตรูที่ถูกฟื้น คุรุมิคุม · ตีคุรุมิ/ทีมคุรุมิไม่ได้ · ตีทีมเดิมของตัวเองได้", () => {
+  const { p, t, u } = setup();
+  engine.setGameMode("duo");
+  p.teamId = "t1"; t.teamId = "t2"; u.teamId = "t2";
+  engine.instantDeath(t); t.pos = null;
+  zaf("yud:b");
+  assert.ok(t.alive);
+  t.cards = [{ value: 3, color: "red" }];
+  t.pos = { x: 11, y: 11 }; p.pos = { x: 11, y: 12 }; u.pos = { x: 12, y: 11 };
+  engine.setActor("b");
+  const Duo = require("../../server/duo");
+  assert.equal(Duo.controlledId("a"), "b", "คุรุมิคุมตั้งแต่เทิร์นที่ฟื้น");
+  assert.notEqual(Duo.controlledId("b"), "b", "เจ้าตัวสั่งไม่ได้");
+  assert.equal(engine.attackTarget("b", "a"), false);
+  const uh = u.hp;
+  assert.ok(engine.attackTarget("b", "c"), "ตีเพื่อนทีมเดิมได้"); engine.clearPhaseTimer();
+  assert.ok(u.hp < uh);
+  engine.finishActor(); engine.clearPhaseTimer();
+  match.roundNumber++; engine.setActor("b");
+  assert.equal(Duo.controlledId("a"), "b", "เทิร์นถัดไปยังคุมอยู่");
+});
+test("ร่างแยกของ Ice Spike: ใช้สกิลวางหนามได้ · ไถลชนตอนเดินนับเป็นการตี 1 ครั้งของร่างแยก", () => {
+  const Summon = require("../../server/summon");
+  const { p, t } = setup();
+  t.characterId = "ice_spike"; require("../../characters/ice_spike").resetCombat(t);
+  nextRound(); nextRound();
+  zaf("het", ["b"]);
+  const c = hets()[0];
+  assert.equal(c.characterId, "ice_spike");
+  c.cards = [{ value: 3, color: "red" }];
+  engine.setActor(c.id);
+  t.skillPoints = 8;
+  clear(8, 8, 10);
+  engine.useSkill(c.id, "secondary", [], { tile: { x: c.pos.x, y: c.pos.y + 3 }, dir: "down" });
+  assert.ok(t.skillPoints < 8, "จ่ายแต้มร่วมกับเจ้าของ");
+  const ice = require("../../characters/ice_spike");
+  assert.equal(Summon.strikesOut(c), false);
+  ice.slideStrike(engine, c, p, 2, { walkBy: c.id });
+  assert.equal(Summon.strikesOut(c), true);
+  assert.deepEqual(ice.slideStrike(engine, c, p, 2, { walkBy: c.id }), { noHit: true });
 });

@@ -86,6 +86,7 @@ function pickable(engine, p, id) {
   const ch = CHAR_BY_ID[id];
   if (!ch || ch.hidden || id === ID || BLOCKED.has(id) || ch.duoOnly) return false;
   if (!hasKit(ch)) return false;
+  if (p.summon && ch.duo) return false; // ร่างแยกจากอดีตของ Echo (คุรุมิ Het): สวมตัวละครคู่ไม่ได้ (ร่างแยกมีคู่ของตัวเองไม่ได้)
   if (ch.unique && takenUnique(engine, p).has(id)) return false;
   return true;
 }

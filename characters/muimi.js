@@ -296,7 +296,7 @@ module.exports = {
   displayImg(p) { return towerActive(p) ? IMG.ultimate : null; },
   // ตัวเต็มบนกระดาน (view.js → players[].muimi · BoardStage standee) — ทุกคนเห็น
   muimiState(engine, p) {
-    if (!isMuimi(p) || p.summon) return undefined;
+    if (!isMuimi(p) || (p.summon && !p.summon.full)) return undefined;
     const tower = towerActive(p);
     return { standee: tower ? IMG.modelUb : IMG.model, tower, crush: tower ? p.muimiCrush || 0 : 0 };
   },

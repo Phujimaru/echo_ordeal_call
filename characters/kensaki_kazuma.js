@@ -148,7 +148,7 @@ const COMBOS = {
 const COMBO_KEYS = Object.keys(COMBOS);
 const LINE = Board.LINE_DIRS;
 
-const isKazuma = (p) => !!p && p.characterId === ID && !p.summon;
+const isKazuma = (p) => !!p && p.characterId === ID && (!p.summon || p.summon.full);
 const kingOn = (p) => isKazuma(p) && !!(p.kazuma && p.kazuma.king);
 const comboCap = (p, c) => COMBO_CAP[c] + (kingOn(p) ? KING.capUp : 0);
 // ฮุคที่ไม่ได้รับ engine อ่านเลขเทิร์นจาก engine กลาง (require ตอนเรียก — กันวน)

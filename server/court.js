@@ -64,7 +64,7 @@ function fresh() {
   return { evidence: [], seq: 0, holdReady: 0, noMoveNext: false, holdSever: 0, scout: null, scoutReady: 0, ultReady: 0, objection: null };
 }
 function st(p) { return p.naruhodo || (p.naruhodo = fresh()); }
-function isNaru(p) { return !!p && !p.summon && p.characterId === ID; }
+function isNaru(p) { return !!p && (!p.summon || p.summon.full) && p.characterId === ID; }
 function active() { return Object.values(match.players).some(isNaru); }
 function who(p) {
   if (!p) return "";

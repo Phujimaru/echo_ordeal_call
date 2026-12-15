@@ -120,7 +120,7 @@ const SKILLS = {
 };
 
 const K = Board.key;
-const isMe = (p) => !!p && p.characterId === ID && !p.summon;
+const isMe = (p) => !!p && p.characterId === ID && (!p.summon || p.summon.full);
 const cdLeft = (ready, round) => Math.max(0, (ready || 0) - round);
 const passiveOn = (p) => PassiveSeal.on(p);
 
@@ -616,7 +616,7 @@ module.exports = {
   // ตาเดินที่ถูกควบคุมจบ = หมดผล (ระบบกลาง server/possess.js)
   afterActorEnd(engine, u) {
     const e = Possess.entryOf(u);
-    if (!e || e.round !== engine.roundNumber) return;
+    if (!e || e.from != null || e.round !== engine.roundNumber) return; // from = การคุมของตัวละครอื่น (คุรุมิ Yud)
     Possess.clear(u.id);
     const by = engine.players[e.by];
     engine.log(`🦖 ${u.name} หลุดจากการควบคุม${by ? `ของ ${by.name}` : ""}`);

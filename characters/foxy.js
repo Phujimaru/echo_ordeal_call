@@ -48,7 +48,7 @@ const STEP_MS = 70; // เวลาต่อช่องของแอนิเ
 const DATA_STAGE = 12; // Nautilus ชั้น 6 (server/fodlan/nautilusLayer.js DATA_STAGE)
 
 function eng() { return require("../server/engine").engine; }
-const isFoxy = (p) => !!p && p.characterId === ID && !p.summon;
+const isFoxy = (p) => !!p && p.characterId === ID && (!p.summon || p.summon.full);
 const fresh = () => ({ brain: 0, dashReady: 0, skipRound: -1, stunNext: false, wasNight: false, stepKey: null, boardRound: -1, clipBrain: false });
 const st = (p) => p.foxy || (p.foxy = fresh());
 const foe = (engine, p, t) => !!t && t.alive && !!t.pos && t.id !== p.id && !engine.sameTeam(p, t);

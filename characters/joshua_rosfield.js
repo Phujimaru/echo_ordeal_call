@@ -60,7 +60,7 @@ const PHOENIX = { key: "joshuaPhoenix", turns: 3, retaliate: 1, burn: 2 };
 const PASSIVE2 = { name: "ลูกชายคนเล็ก รอสฟิลด์", reactHeal: 2, strikeBurn: 1 };
 const T = { cone: 0.55, ignite: 2.2 }; // cone = ไฟพุ่งถึงช่องแรก · ignite = ระเบิดเพลิง+จอมืดก่อนคลิปกำเนิดนกไฟ (วินาที) — client JOSHUA_T ต้องตรงกัน (ms)
 
-const isMe = (p) => !!p && p.characterId === ID && !p.summon;
+const isMe = (p) => !!p && p.characterId === ID && (!p.summon || p.summon.full);
 const matchOf = () => require("../server/match");
 const round = () => matchOf().roundNumber || 0;
 const cdLeft = (ready, r) => Math.max(0, (ready || 0) - r);

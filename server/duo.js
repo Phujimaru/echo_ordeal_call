@@ -64,7 +64,7 @@ function sideCount(list) {
 function turnUnits(p) {
   const units = unitsOf(p);
   const own = ownerOf(p);
-  return own ? [...units, ...Summon.controlledOf(own)] : units;
+  return own ? [...units, ...unitsOf(own).flatMap((u) => Summon.controlledOf(u))] : units; // ร่างแยกของตัวที่สอง (เอมิลิโกะ) ก็เดินในตานี้
 }
 
 // ---------- สร้าง/ลบคู่ ----------

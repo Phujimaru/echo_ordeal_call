@@ -142,7 +142,8 @@ function askSkill(p, tier, targets, opts, skillName, cont) {
   }
   if (Object.keys(dodge).length) match.parrySkillDodge = { a: p.id, map: dodge };
   if (!entries.length) return false;
-  const card = attackCardOf(p, opts && opts.cardIndex);
+  // opts.noCard = สกิลที่ปัดได้แต่ไม่ใช้การ์ด (ฮุค parrySkill — คุรุมิ: กระสุนซาฟคิเอล) → แต้มลับสุ่ม 1–10
+  const card = opts && opts.noCard ? randomCard() : attackCardOf(p, opts && opts.cardIndex);
   open({ kind: "skill", attackerId: p.id, card, value: card ? card.value : 0, tier, entries, enemyIds, cont });
   return true;
 }

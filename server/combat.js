@@ -517,6 +517,7 @@ function dealMixed(p, n, isNormalAttack) { // เกราะก่อนแล�
 const Element = () => require("./element");
 // src = แหล่งที่มาของการฟื้นพลังงาน ("item" / "passive" / "card") — ใส่เฉพาะช่องทาง "ฟื้นฟู" จริงๆ
 function addSkill(p, n, src) {
+  if (p.summon && p.summon.full && n > 0 && match.actorId !== p.id) return; // ร่างแยกเต็มตัวใช้แต้มร่วมกับเจ้าของ — ผลอัตโนมัตินอกตาตัวเองไม่ปั๊มแต้ม (คุรุมิ Het)
   if (skillGainBlocked(p, src)) return; // ฮุค blocksSkillGain (เฟิร์น: Energy ฟื้นจากซ่อนเร้นมานาเท่านั้น)
   // ชะงัก (Universal): ฟื้นฟูแต้มสกิลไม่ได้ทุกช่องทาง ระหว่างติดสถานะนี้
   if (((p.statuses && p.statuses.stagger) || 0) > 0) return;

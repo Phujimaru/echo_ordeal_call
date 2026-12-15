@@ -224,6 +224,8 @@ function tauntOf(p) {
 }
 // เล็งเป้านี้ได้ไหมตามการล่อเป้า (เพื่อน/ตัวเอง = ได้เสมอ)
 function tauntAllows(p, t) {
+  // ฮุค broadcast cannotTarget(engine, p, t) → true = เล็งคนนี้ไม่ได้ (คุรุมิ Yud: คนที่ถูกเรียกกลับมาทำอะไรคุรุมิไม่ได้ — client: players[].cantTarget)
+  if (t && p && t.id !== p.id && combat.firstHook("cannotTarget", engine, p, t)) return false;
   if (!t || t.id === p.id || combat.sameTeam(p, t)) return true;
   const set = tauntOf(p);
   return !set || set.has(t.id);
@@ -320,6 +322,7 @@ function counters(p, card) {
 }
 // ระยะโจมตีปกติ [rmin, rmax] — ฮุค range(p) ของตัวละครแทนได้ (โซระ: ปืน)
 function rangeOf(p) {
+  if (Summon.strikesOut(p)) return [1, 0]; // ร่างแยกตีครบแล้ว (summon.strikes)
   if (p.summon && Array.isArray(p.summon.range)) return p.summon.range; // ยูนิตที่ถูกเรียก (server/summon.js)
   return Fodlan.rangeMod(p, baseRangeOf(p)); // Eos: Bow of the Clever +2
 }
@@ -373,6 +376,7 @@ function strikeRay(p) {
 // เป้าอยู่ในระยะตีปกติจากช่องที่ยืนไหม (แนวตรง = ต้องอยู่ในแนว · ปกติ = ระยะแมนฮัตตัน)
 function canStrike(p, target) {
   if (!p || !p.pos || !target || !target.pos) return false;
+  if (Summon.strikesOut(p)) return false; // ร่างแยกตีครบแล้ว (summon.strikes)
   if (!tauntAllows(p, target)) return false; // ถูกล่อเป้า: ตีได้เฉพาะตัวล่อ
   // ฮุค strikeAllows(p, target) → false = ตีเป้านี้ไม่ได้ (ลอว์: ตัวเองและเป้าต้องอยู่ใน Room — client ใช้ players[].strikeZone คัดเหมือนกัน)
   const zoneHook = CHAR_HOOKS[p.characterId];
@@ -813,11 +817,12 @@ function runExtras() {
 //  ex.resume = ตาของคนที่ถูกแทรก (counter) — จบตาพิเศษแล้วกลับไปเล่นต่อ (resumeFrom) แทนการเลื่อนคิว
 function startExtra(ex) {
   const p = match.players[ex.id];
-  if (!p || !p.alive || !p.pos || stuck(p) || p.duoWith || p.duoOf || p.summon) {
+  if (!p || !p.alive || !p.pos || stuck(p) || p.duoWith || p.duoOf || (p.summon && !(p.summon.full && p.summon.controlled))) {
     if (ex.resume) { resumeFrom(ex.resume); return true; }
     return false;
   }
-  match.duo = null;
+  // ร่างแยกเต็มตัว (summon.full — คุรุมิ Het): ตาพิเศษของร่างแยกตัวเดียว เจ้าของคุม (Duo.controlledId อ่าน match.duo)
+  match.duo = p.summon ? { ownerId: Duo.sideKey(p), acts: {}, done: Object.fromEntries(Duo.turnUnits(match.players[Duo.sideKey(p)]).map((u) => [u.id, true])) } : null;
   match.actorId = p.id;
   match.action = { from: { ...p.pos }, moved: false, locked: false, extra: ex.kind, resume: ex.resume || null };
   match.gameState = "ACTION";
@@ -1289,10 +1294,12 @@ function setAutoTakeCard(id, on) {
 function strikeTarget(id, targetId) {
   const p = match.players[id];
   if (match.action && match.action.noStrike) return false; // lockStrike (ขนมปังของเอมิลิโกะ)
+  if (Summon.strikesOut(p)) return false; // ร่างแยกตีครบแล้ว (summon.strikes)
   // ตีจบแล้ว (ก่อนจบตา): ฮุค afterStrike — เอมิลิโกะ: เครื่องดูดฝุ่นหัก 1 ครั้ง
   const done = () => {
     if (runWantedFlow(done)) return; // ฉากที่ขอไว้ระหว่างตี (ดิโอ: Last Stand)
     const hook = CHAR_HOOKS[p.characterId];
+    Summon.useStrike(p); // ร่างแยก: นับครั้งตี (หลบ/ปัดก็นับ)
     if (hook && hook.afterStrike) combat.withEffectSource(p, () => hook.afterStrike(engine, p));
     // Clock Up (server/clockUp.js): สมาชิกตียังไม่ครบ = เดินใหม่เต็มระยะแล้วกลับเข้าตา · ครบ = Clock Over
     const cu = ClockUp.afterStrike(p);
@@ -1305,7 +1312,7 @@ function strikeTarget(id, targetId) {
     if (cu === false) { finishActor(); return; }
     // ฮุค extraStrike(engine, p) → true = ตีครั้งนี้ไม่จบตา (ใช้ครั้งที่ตุนไว้ — เฟิร์น: ร่ายต่อเนื่อง) → กลับเข้าตาเดินด้วยเวลาที่เหลือ
     //  (เดินยังล็อก · รอ/หมดเวลา = จบตาตามปกติ)
-    if (p.alive && p.pos && match.action && match.actorId === p.id && match.gameState !== "GAMEOVER" && hook && hook.extraStrike
+    if (p.alive && p.pos && match.action && match.actorId === p.id && match.gameState !== "GAMEOVER" && !Summon.strikesOut(p) && hook && hook.extraStrike
       && combat.withEffectSource(p, () => combat.runHook(hook, "extraStrike", engine, p))) {
       if (endTurnPhase.gameOver()) return;
       Ice.flushBursts();

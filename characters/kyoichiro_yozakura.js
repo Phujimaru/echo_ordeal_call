@@ -69,7 +69,7 @@ const T = { dashStep: 85, snap: 520, flingBase: 300, flingTile: 75, gather: 1400
 
 function eng() { return require("../server/engine").engine; }
 function El() { return require("../server/element"); }
-const isKyo = (p) => !!p && p.characterId === ID && !p.summon;
+const isKyo = (p) => !!p && p.characterId === ID && (!p.summon || p.summon.full);
 const fresh = () => ({ mode: "trap", wires: [], seq: 0, bank: [], dash: [0, 0, 0], wireRound: -1, wireUses: 0, flings: null, flingSeq: 0 });
 const st = (p) => p.kyo || (p.kyo = fresh());
 const foeOf = (engine, owner, u) => !!u && u.id !== owner.id && !engine.sameTeam(owner, u);

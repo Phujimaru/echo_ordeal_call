@@ -2,7 +2,7 @@
 //  โทคิซากิ คุรุมิ (โลกเบื้องหลัง) — ฝันร้าย · พิเศษ · unique · id "tokisaki_kurumi" · สเปกผู้ใช้ 2026-12-14 (GRID_PLAN §7.50 · GAME_SYSTEM §74)
 //
 //  ค่าพื้นฐาน: เลือด 10 · เกราะ 5 · พลังโจมตี 1 · เดิน 4 · ยิงปกติ 1 คนระยะ 1–5 · ธาตุมืด 🌑 ทุกนัดที่ยิงใส่ศัตรู
-//  กระสุน 10 นัด: นัดปกติ 7 (คูลดาวน์นัดละ 2 เทิร์น) + นัดพิเศษ 3 (คูลดาวน์นัดละ 3 เทิร์น)
+//  กระสุน 10 นัด: นัดปกติ 7 (คูลดาวน์นัดละ 4 เทิร์น) + นัดพิเศษ 3 (คูลดาวน์นัดละ 5 เทิร์น)
 //   · ตีปกติใช้นัดปกติ 1 · ติดคริใช้ 2 · ไม่พอ = หยิบนัดพิเศษแทน · ไม่มีกระสุน = ตีไม่ได้ · เหลือนัดเดียว = คริไม่ติด
 //   · ตีไม่ติดคริ = คริสะสม +10% (ข้ามเทิร์น) · ติดคริ = กลับเป็น 0 · ตีปกติ 1 ครั้ง = คูลดาวน์นัดพิเศษที่รอนานสุด −1
 //   · เติมด้วยแต้มสกิลในตาตัวเอง (ปุ่มบนหน้าปัด): นัดปกติ 1 แต้ม/นัด · นัดพิเศษ 3 แต้ม (เทิร์นละ 1 นัด)
@@ -12,7 +12,7 @@
 //
 //  Claude ตัดสินเอง (บอกผู้ใช้แล้ว): "1 เทิร์นที่แล้ว" = สภาพตอนเริ่มเทิร์นก่อนหน้า (server/timeLedger.js) ·
 //   Vav ย้อนคุรุมิเอง = ไม่ย้อนกระสุน/คูลดาวน์ของเธอ · ช่องเดิมมีคนอยู่ = ช่องว่างที่ใกล้สุด ·
-//   ร่างแยก Het ของตัวละครอื่น = เดิน+ตีได้ ใช้สกิลไม่ได้ (ระบบร่างแยกกลาง) · ร่างแยกคุรุมิใช้ซาฟคิเอลได้ (ยกเว้น Het / Yud Aleph / Yud Bet) ·
+//   ร่างแยก Het ใช้สกิลได้ทุกตัวละคร (ผู้ใช้ 2026-12-15 · characters/_pastClone.js) แต้มสกิลร่วมกับเจ้าของ · ร่างแยกคุรุมิใช้ซาฟคิเอลได้ (ยกเว้น Het / Yud Aleph / Yud Bet) ·
 //   ร่างแยกไม่ต้องใช้การ์ดตอนตี (แบบยูนิตที่ถูกเรียกทุกตัว) · คนที่ Yud เรียกมาอยู่ถึงจบเทิร์นถัดไป แล้วตายอีกครั้ง (ข้ามจุติ) ·
 //   Yud Bet ย้อนทั้งแมตช์ยกเว้นยูนิตที่ถูกเรียก (หายหมด) · ลบสกิลติดตัว = ใช้ซาฟคิเอลไม่ได้ + คริไม่สะสม
 // ============================================================
@@ -26,13 +26,15 @@ const ID = "tokisaki_kurumi";
 const DIR = "/characters/tokisaki_kurumi";
 const RANGE = 5;
 const NORMAL_N = 7, SPECIAL_N = 3;
-const NORMAL_CD = 2, SPECIAL_CD = 3, BIG_CD = 10;
+const NORMAL_CD = 4, SPECIAL_CD = 5, BIG_CD = 10; // เนิฟผู้ใช้ 2026-12-15 (เดิม 2 / 3)
 const CRIT_STEP = 10;
 const REFILL_NORMAL = 1, REFILL_SPECIAL = 3;
 const PTS = 3, MOV = 1, BUFF_TURNS = 2;
 const GIMMEL_MAX = 6;
 const HEI_ATK = 2, HEI_ATK_TURNS = 3, HEI_DODGE_TURNS = 2;
 const HET_TURNS = 3;
+const HET_MAX = 4;      // ร่างแยกบนสนามรวมทุกเจ้าของไม่เกิน 4 ตัว (เนิฟผู้ใช้ 2026-12-15)
+const HET_STRIKES = 1;  // ตีปกติได้ 1 ครั้งตลอดอายุร่าง — ไม่ใช้ก็เก็บไว้ได้จนร่างหาย (เนิฟผู้ใช้ 2026-12-15)
 const YUD_HP = 3, YUD_ARMOR = 2, YUD_SP = 8;
 const TIME_JUMP = 5;
 const GOLD_PER_TURN = 2; // Yud Aleph: เหรียญต่อเทิร์นที่ข้าม = GOLD_ORDER_NORMAL (server/constants.js — require ตอนโหลดไม่ได้ เพราะวนกลับมาที่นี่)
@@ -59,15 +61,16 @@ const ZAFKIEL = [
   { key: "gimmel", n: "III", name: "Gimmel", th: "กิมเมล", area: TGT({ self: true, hostile: true }), desc: `ดาเมจต่อเนื่องทุกสถานะของเป้า (ลุกไหม้ เลือดไหล น้ำแข็งกัด พิษร้าย) ลงพร้อมกันทันที รวมไม่เกิน ${GIMMEL_MAX} ครั้ง · 1 คนในระยะ ${RANGE}` },
   { key: "dalet", n: "IV", name: "Dalet", th: "ดาเลธ", area: TGT({ self: true, hostile: true }), desc: `เป้ากลับเป็นสภาพตอนต้นเทิร์นนี้ทั้งหมด (เลือด เกราะ สถานะ ไอเทม แต้ม ตำแหน่ง) · 1 คนในระยะ ${RANGE} (รวมตัวเอง)` },
   { key: "hei", n: "V", name: "Hei", th: "เฮย์", area: TGT({ self: true }), desc: `พลังโจมตี +${HEI_ATK} (${HEI_ATK_TURNS} เทิร์น) · หลบได้แน่นอน 1 ครั้ง (${HEI_DODGE_TURNS} เทิร์น) · 1 คนในระยะ ${RANGE} (รวมตัวเอง)` },
-  { key: "vav", n: "VI", name: "Vav", th: "วาว", area: TGT({ self: true, hostile: true }), desc: `เป้ากลับเป็นสภาพเมื่อ 1 เทิร์นก่อนทั้งหมด (เลือด เกราะ สถานะ ไอเทม แต้ม ตำแหน่ง) · ท่าสวนกลับที่ยังไม่มีในตอนนั้นใช้ไม่ได้ · 1 คนในระยะ ${RANGE}` },
+  { key: "vav", n: "VI", name: "Vav", th: "วาว", area: TGT({ self: true, hostile: true }), desc: `เป้ากลับเป็นสภาพเมื่อ 1 เทิร์นก่อนทั้งหมด (เลือด เกราะ สถานะ ไอเทม แต้ม ตำแหน่ง) · ยิงเป้าเดิมซ้ำในเทิร์นเดียวกัน ย้อนลึกขึ้นนัดละ 1 เทิร์น · ท่าสวนกลับที่ยังไม่มีในตอนนั้นใช้ไม่ได้ · 1 คนในระยะ ${RANGE}` },
   { key: "zayin", n: "VII", name: "Zayin", th: "ซายิน", area: TGT({ hostile: true }), desc: `หยุดเวลาเป้าเทิร์นนี้: เดินลำดับท้ายสุด · ปัดป้องการโจมตีครั้งถัดไปไม่ได้ (ถูกโจมตีแล้วหลุด แต่ยังเดินท้ายสุด) · 1 คนในระยะ ${RANGE}` },
-  { key: "het", n: "VIII", name: "Het", th: "เฮท", area: TGT({ self: true, hostile: true }), desc: `เรียกร่างแยกจากอดีตของเป้า 2 ตัว (สภาพเมื่อ 1 และ 2 เทิร์นก่อน · เลือด/เกราะครึ่งหนึ่ง · คงสถานะและมือการ์ดเดิม) · เจ้าของร่างคุม เดินต่อจากร่างหลักทีละตัว · อยู่ ${HET_TURNS} เทิร์น · 1 คนในระยะ ${RANGE} (รวมตัวเอง · ศัตรูหลบได้)` },
+  { key: "het", n: "VIII", name: "Het", th: "เฮท", area: TGT({ self: true, hostile: true }), desc: `เรียกร่างแยกจากอดีตของเป้า 2 ตัว (สภาพเมื่อ 1 และ 2 เทิร์นก่อน · เลือด/เกราะครึ่งหนึ่ง ปัดลง · คงสถานะและมือการ์ดเดิม) · ใช้สกิลได้ · ตีปกติได้ ${HET_STRIKES} ครั้ง (เก็บไว้ได้จนร่างหาย) · บนสนามไม่เกิน ${HET_MAX} ตัว · เจ้าของร่างคุม เดินต่อจากร่างหลักทีละตัว · อยู่ ${HET_TURNS} เทิร์น · 1 คนในระยะ ${RANGE} (รวมตัวเอง · ศัตรูหลบได้)` },
   { key: "tet", n: "IX", name: "Tet", th: "เทท", area: TGT({ self: true, hostile: true, count: 2 }), desc: `เชื่อม 2 เป้า (เป็นตัวเองได้): ใครเสียหายเท่าไร อีกคนเสียเท่ากัน · 1 เทิร์น · ระยะ ${RANGE}` },
-  { key: "yud", n: "X", name: "Yud", th: "ยุด", area: { kind: "self" }, desc: `เรียกคนที่ตกรอบกลับมาข้างตัว 1 เทิร์น (เลือด ${YUD_HP} · เกราะ ${YUD_ARMOR} · แต้มสกิล ${YUD_SP}) · ตีคุรุมิไม่ได้ · ศัตรูที่เรียกมา (โหมดทีม) คุรุมิคุม · จบเทิร์นถัดไปตายอีกครั้ง` },
+  { key: "yud", n: "X", name: "Yud", th: "ยุด", area: { kind: "self" }, desc: `เรียกคนที่ตกรอบกลับมาข้างตัว 1 เทิร์น (เลือด ${YUD_HP} · เกราะ ${YUD_ARMOR} · แต้มสกิล ${YUD_SP}) · ทำอะไรคุรุมิไม่ได้ · ศัตรูที่เรียกมา (โหมดทีม) คุรุมิคุม · จบเทิร์นถัดไปตายอีกครั้ง` },
   { key: "yudAleph", n: "XI", name: "Yud Aleph", th: "ยุด อเลฟ", area: { kind: "self" }, desc: `ทั้งโลกเดินหน้า ${TIME_JUMP} เทิร์นทันที: สถานะ/ดาเมจต่อเนื่องลงครบ · บัฟ/ดีบัฟหมดตามเวลา · ทุกคนได้เหรียญ ${GOLD_PER_TURN}/แต้มสกิลของทุกเทิร์นที่ข้าม · คูลดาวน์ ร้าน กลางวัน/กลางคืน เดินหน้า · คูลดาวน์ ${BIG_CD} เทิร์น (นับเทิร์นจริง)` },
   { key: "yudBet", n: "XII", name: "Yud Bet", th: "ยุด เบท", area: { kind: "self" }, desc: `ทั้งเกมย้อนกลับไป ${TIME_JUMP} เทิร์นก่อน (คนที่ตกรอบช่วงนั้นกลับมา) · คูลดาวน์ ${BIG_CD} เทิร์น (ไม่ย้อน)` },
 ];
 const BY_KEY = Object.fromEntries(ZAFKIEL.map((z) => [z.key, z]));
+const PARRY_BULLETS = new Set(["bet", "gimmel", "dalet", "vav", "zayin", "tet"]); // ศัตรูปัดป้องได้ (ผู้ใช้ 2026-12-15) — ไม่ใช้การ์ด = แต้มลับสุ่ม
 const CLONE_BANNED = new Set(["het", "yudAleph", "yudBet"]); // ร่างแยกคุรุมิใช้ไม่ได้
 
 // ---------- โมดูลที่ require ตอนเรียก (กัน require วน) ----------
@@ -154,7 +157,7 @@ function burstDots(engine, t, max = GIMMEL_MAX, once = false) {
 }
 
 // ---------- ย้อนระเบียนผู้เล่นคนเดียว (Vav) ----------
-const KEEP_FIELDS = new Set(["id", "name", "socketId", "connected", "sessionToken", "teamId", "teamConfirmed", "position", "customColor",
+const KEEP_FIELDS = new Set(["kuVav", "id", "name", "socketId", "connected", "sessionToken", "teamId", "teamConfirmed", "position", "customColor",
   "avatar", "summon", "cutsceneShown", "skillUsedRound", "ready", "modeVote", "kurumi", "alive", "result", "takeCard", "statsKey"]);
 function rewindOne(engine, t, past) {
   const at = past.pos ? { ...past.pos } : null;
@@ -170,6 +173,7 @@ function rewindOne(engine, t, past) {
   t.pos = to ? { x: to.x, y: to.y } : at;
   t.hp = Math.min(t.hp, engine.maxHpOf(t));
   if (!(t.hp > 0)) t.hp = 1;
+  Deck().reconcile(); // มือย้อนกลับ แต่กองกลางนับต่อจากเดิม (ผู้ใช้ 2026-12-15)
   // ย้อนคนที่กำลังเดินอยู่ (คุรุมิยิงตัวเอง): จุดเริ่มตา = ช่องใหม่ (ปุ่มย้อนการเดินไม่พากลับช่องก่อนย้อนเวลา)
   const M = match();
   if (M.actorId === t.id && M.action && t.pos) { M.action.from = { ...t.pos }; M.action.path = []; M.action.moved = 0; }
@@ -179,24 +183,24 @@ function rewindOne(engine, t, past) {
 function hetClones(engine, p, t) {
   const r = roundOf(engine);
   const made = [];
-  const rangeOf = Action().rangeOf(t);
-  const mov = Action().baseMovOf(t);
   for (const back of [1, 2]) {
-    const past = Ledger().playerAt(t.id, r - back) || structuredClone({ hp: t.hp, armor: t.armor, statuses: t.statuses, statusAmt: t.statusAmt || {}, kurumi: t.kurumi, cards: t.cards || [] }); // ยังไม่มีบันทึก (ต้นเกม) = สภาพตอนนี้
+    if (clonesOf(engine).length >= HET_MAX) break;
+    const past = pastOf(t.id, r - back) || structuredClone({ hp: t.hp, armor: t.armor, statuses: t.statuses, statusAmt: t.statusAmt || {}, kurumi: t.kurumi, cards: t.cards || [] }); // ยังไม่มีบันทึก (ต้นเกม) = สภาพตอนนี้
     const near = engine.nearFreeTile(t.pos, null);
     if (!near) break;
     const kurumiClone = isKurumi(t);
     const c = engine.summon.spawn(t, {
       kind: "kurumiHet", controlled: true,
-      hp: Math.max(1, Math.ceil((past.hp || 1) / 2)), armor: Math.floor((past.armor || 0) / 2),
-      mov, range: kurumiClone ? undefined : Array.isArray(rangeOf) ? rangeOf : [1, 1], // ร่างแยกคุรุมิ: ระยะตามกระสุนของร่างแยก (ฮุค range)
-      characterId: kurumiClone ? ID : "summon",
+      hp: Math.max(1, Math.floor((past.hp || 1) / 2)), // หารครึ่งปัดลง (ผู้ใช้ 2026-12-15) · ต่ำสุด 1
+      armor: Math.floor((past.armor || 0) / 2),
+      characterId: past.characterId || t.characterId, // ตัวละครเต็มตัว: สกิล/ระยะ/ระยะเดินจากฮุคของตัวละครนั้น (ผู้ใช้ 2026-12-15 — เดิมเดิน+ตีอย่างเดียว)
       name: `${t.name} (อดีต ${back})`, img: kurumiClone ? IMG.clone : (t.img || null), look: kurumiClone ? null : t.id,
       until: r + HET_TURNS - 1, pos: { x: near.x, y: near.y },
-      data: { skills: kurumiClone, het: true, back, by: p.id, ownHand: true },
+      data: { skills: true, full: true, strikes: HET_STRIKES, het: true, back, by: p.id, ownHand: true },
     });
-    // มือการ์ดแยกของร่างแยก = มือในอดีต (ผู้ใช้ 2026-12-14) — ตีต้องใช้การ์ด · หมดมือ = ตีไม่ได้ · ไม่รับการ์ดใหม่
-    const hand = (Array.isArray(past.cards) ? past.cards : []).filter((x) => x && !x.special).map((x) => ({ value: x.value, color: x.color }));
+    // มือการ์ดแยกของร่างแยก = มือในอดีต (ผู้ใช้ 2026-12-14) — ตีต้องใช้การ์ด · หมดมือ = ตีไม่ได้ · copy = สำเนา ไม่ลงกองทิ้ง
+    const hand = (Array.isArray(past.cards) ? past.cards : []).filter((x) => x && !x.special).map((x) => ({ value: x.value, color: x.color, copy: true }));
+    require("./_pastClone").copyPast(c, past); // สถานะเฉพาะตัว (คูลดาวน์/กระสุน/ร่าง) ตามภาพในอดีต
     Object.defineProperty(c, "cards", { value: hand, writable: true, enumerable: true, configurable: true });
     c.statuses = structuredClone(past.statuses || {});
     c.statusAmt = structuredClone(past.statusAmt || {});
@@ -204,6 +208,13 @@ function hetClones(engine, p, t) {
     made.push(c);
   }
   return made;
+}
+// ภาพของผู้เล่นตอนเริ่มเทิร์น round — เทิร์นนั้นไม่มีบันทึก (ถูกข้ามด้วย Yud Aleph) = ภาพล่าสุดก่อนหน้า · oldest = ไม่มีก็ใช้ภาพเก่าสุด
+function pastOf(id, round, oldest = false) {
+  const rs = Ledger().rounds().filter((x) => Ledger().playerAt(id, x));
+  const before = rs.filter((x) => x <= round);
+  const pick = before.length ? Math.max(...before) : oldest && rs.length ? Math.min(...rs) : null;
+  return pick == null ? null : Ledger().playerAt(id, pick);
 }
 function clonesOf(engine, ownerId) {
   return Object.values(engine.players).filter((u) => u.summon && u.alive && u.summon.kind === "kurumiHet" && (!ownerId || u.summon.ownerId === ownerId));
@@ -215,6 +226,14 @@ function tetPartner(engine, p) {
   if (!p || !((p.statuses && p.statuses.kuTet) || 0) || !p.kuTetWith) return null;
   const o = engine.players[p.kuTetWith];
   return o && o.alive && o.kuTetWith === p.id && ((o.statuses.kuTet || 0) > 0) ? o : null;
+}
+
+// src (หรือเจ้าของของร่างแยก src) ถูกคุรุมิเรียกกลับมาด้วย Yud และ t เป็นคุรุมิคนนั้น/ร่างแยกของเธอ
+function yudOwned(src, t) {
+  if (!src || !t || !isKurumi(t)) return false;
+  const own = (u) => (u.summon ? match().players[u.summon.ownerId] || u : u);
+  const s = own(src), k = own(t);
+  return !!(s.kuYud && s.kuYud.by === k.id);
 }
 
 // ---------- Yud เรียกคนตาย ----------
@@ -233,7 +252,7 @@ function revive(engine, p, d) {
   d.kuYud = { by: p.id, until: r + 1, at: engine.severStamp() };
   Deck().ensureHand(d);
   // ศัตรูที่เรียกมาในโหมดทีม = คุรุมิคุม (server/possess.js — เป้าเป็นฝ่ายผู้คุมจนตายอีกครั้ง)
-  if (engine.teamModeActive() && !engine.sameTeam(p, d)) require("../server/possess").mark(d, p, r + 1);
+  if (engine.teamModeActive() && !engine.sameTeam(p, d)) require("../server/possess").mark(d, p, r + 1, r); // ตั้งแต่ตาแรกหลังฟื้น
   engine.joinOrder(d.id);
   return true;
 }
@@ -356,7 +375,7 @@ function choicesOf(engine, p) {
   return ZAFKIEL.map((z) => {
     const cd = z.key === "yudAleph" || z.key === "yudBet" ? Math.max(0, s.cds[z.key] || 0) : 0;
     const banned = p.summon && CLONE_BANNED.has(z.key);
-    const locked = !passiveOn(p) || !special || cd > 0 || banned || (z.key === "yud" && !dead.length);
+    const locked = !passiveOn(p) || !special || cd > 0 || banned || (z.key === "yud" && !dead.length) || (z.key === "het" && clonesOf(engine).length >= HET_MAX);
     return {
       key: z.key, n: z.n, name: z.name, th: z.th, desc: z.desc, area: z.area, cost: 0, cd, locked, free: false,
       ...(z.key === "yud" ? { dead: dead.map((d) => ({ id: d.id, name: d.name })) } : {}),
@@ -427,7 +446,7 @@ module.exports = {
     if (p.summon && CLONE_BANNED.has(key)) return false;
     if ((key === "yudAleph" || key === "yudBet") && (s.cds[key] || 0) > 0) return false;
     const ts = (targets || []).map((id) => engine.players[id]).filter(Boolean);
-    if (key === "het") return ts.length === 1 && !ts[0].summon; // ใครก็ได้ (ผู้ใช้ 2026-12-14: ยิงศัตรูได้ — ศัตรูคุมร่างแยกของตัวเอง)
+    if (key === "het") return ts.length === 1 && !ts[0].summon && clonesOf(engine).length < HET_MAX; // ใครก็ได้ (ผู้ใช้ 2026-12-14: ยิงศัตรูได้ — ศัตรูคุมร่างแยกของตัวเอง)
     if (key === "tet") return ts.length === 2 && ts[0].id !== ts[1].id;
     if (key === "zayin" || key === "bet") return ts.length === 1 && ts[0].id !== p.id;
     if (key === "yud") {
@@ -495,11 +514,14 @@ module.exports = {
     } else if (key === "vav") {
       for (const t of ts) {
         if (!lands(engine, p, t, z)) continue;
-        const past = Ledger().playerAt(t.id, r - 1);
-        if (!past || t.summon) { flash(`${t.name} ไม่มีอดีตให้ย้อน`); continue; }
+        // ยิงซ้ำเป้าเดิมในเทิร์นเดียวกัน (ร่างหลัก + ร่างแยก) = ย้อนลึกขึ้นนัดละ 1 เทิร์น (ผู้ใช้ 2026-12-15)
+        const n = t.kuVav && t.kuVav.round === r ? t.kuVav.n + 1 : 1;
+        const past = t.summon ? null : pastOf(t.id, r - n, n > 1);
+        if (!past) { flash(`${t.name} ไม่มีอดีตให้ย้อน`); continue; }
         rewindOne(engine, t, past);
+        t.kuVav = { round: r, n };
         hit.push(t.id);
-        flash(`${t.name} ย้อนกลับไปเมื่อ 1 เทิร์นก่อน`);
+        flash(`${t.name} ย้อนกลับไปเมื่อ ${n} เทิร์นก่อน`);
       }
     } else if (key === "zayin") {
       for (const t of ts) {
@@ -556,6 +578,7 @@ module.exports = {
     }
     return ` — ${z.n} ${z.name}`;
   },
+  parrySkill(p, tier, opts) { return isKurumi(p) && tier === "secondary" && PARRY_BULLETS.has(formKey(opts && opts.form)); },
   skillLocks(engine, p) {
     if (!isKurumi(p)) return null;
     return { secondary: { cd: 0, locked: !passiveOn(p) || !readyN(st(p).special, roundOf(engine)) } };
@@ -632,7 +655,9 @@ module.exports = {
       if (o.alive && o.hp <= 0) { engine.instantDeath(o); if (!o.alive) o.pos = null; }
     } finally { sharing = false; }
   },
-  // คนที่ Yud เรียกมาตีคุรุมิไม่ได้ (ทั้งก้อน = 0)
+  // คนที่ Yud เรียกมา: เล็ง/ทำร้าย/ใส่ดีบัฟคุรุมิ (และร่างแยกของเธอ) ไม่ได้ทุกทาง · ตีคนอื่นได้ตามปกติ (ผู้ใช้ 2026-12-15)
+  cannotTarget(engine, p, t) { return yudOwned(p, t); },
+  untouchable(engine, p) { return yudOwned(match().effectSourceId && engine.players[match().effectSourceId], p); },
   blocksAttack(engine, p, attacker) {
     if (!isKurumi(p) || !attacker || !attacker.kuYud || attacker.kuYud.by !== p.id) return null;
     return { name: "Yud (ยุด)", img: IMG.dial };
@@ -690,6 +715,7 @@ function rewindWorld(engine, p, to, waitSec = 0.4) {
   const e = rewindEntry(to);
   const from = roundOf(engine);
   if (!e) { engine.log(`🕰️ ${p.name} Yud Bet — ไม่มีอดีตให้ย้อน`); return; }
+  const deckNow = { centralDeck: M.centralDeck, discardPile: M.discardPile }; // กองกลางไม่ย้อน — นับต่อจากตอนนี้ (ผู้ใช้ 2026-12-15)
   const timeSeq = M.kurumiTimeSeq, music = M.kurumiMusic, scene = M.kurumiTime;
   // คูลดาวน์ XI/XII ของคุรุมิทุกตัวไม่ย้อน (นับเฉพาะเทิร์นที่เล่นจริง)
   const keepCds = {};
@@ -697,6 +723,8 @@ function rewindWorld(engine, p, to, waitSec = 0.4) {
   // ยูนิตที่ถูกเรียกหายหมด (ระเบียนร่างแยกมี getter ร่วมกับเจ้าของ — ย้อนตรงๆ ไม่ได้)
   for (const u of Object.values(M.players)) if (u.summon) delete M.players[u.id];
   TimeStop().restore(structuredClone(e.snap));
+  Object.assign(M, deckNow);
+  Deck().reconcile();
   M.kurumiTimeSeq = timeSeq; M.kurumiMusic = music; M.kurumiTime = scene;
   // คูลดาวน์ Yud Bet ไม่ย้อน: ${BIG_CD} เทิร์นนับจากเทิร์นที่ย้อนไปถึง
   for (const [id, cds] of Object.entries(keepCds)) if (M.players[id] && isKurumi(M.players[id])) st(M.players[id]).cds = cds;

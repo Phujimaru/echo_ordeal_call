@@ -14,7 +14,7 @@
 //  เปลี่ยนแผนที่ (placeOnBoard) / กลับห้องรอ (Duo.teardown) = ลบหมด
 // ============================================================
 Object.assign(module.exports, {
-  isSummon, spawn, remove, removeAll, sweep, ofOwner, controlledOf, onDeath, ownerLeft,
+  isSummon, spawn, remove, removeAll, sweep, ofOwner, controlledOf, onDeath, ownerLeft, strikesOut, useStrike,
 });
 
 const match = require("./match");
@@ -78,10 +78,23 @@ function spawn(owner, o = {}) {
 // เอาออกจากกระดานเงียบๆ (หมดเวลา/ชนแล้วสลาย/เจ้าของตาย) — ไม่ยิงฮุคตาย · ระเบียนถูกลบตอน sweep
 function remove(p) {
   if (!p || !p.summon) return;
+  if (p.alive) leaveFull(p);
   p.alive = false; p.hp = 0; p.result = "dead"; p.locked = true; p.pos = null;
 }
+// ร่างแยกเต็มตัว (summon.full — คุรุมิ Het · characters/_pastClone.js) หาย/ตาย: ฮุค onDeath ของตัวละครนั้นเองเก็บกวาดของบนกระดาน (ลวด/ลูกเหล็ก/Room …)
+//  · การ์ดที่จั่วจากกองกลางกลับกองทิ้ง (สำเนามือในอดีตไม่ลงกอง)
+function leaveFull(p) {
+  if (!p.summon.full) return;
+  const hook = require("../characters/index")[p.characterId];
+  if (hook && hook.onDeath) require("./combat").runHook(hook, "onDeath", require("./engine").engine, p);
+  if (p.summon.ownHand && Array.isArray(p.cards)) { require("./deck").toDiscard(p.cards); p.cards = []; }
+}
+// ตีปกติของร่างแยก: summon.strikes = จำนวนครั้งที่เหลือทั้งอายุร่าง (null/ไม่ตั้ง = ไม่จำกัด · Het = 1 — ผู้ใช้ 2026-12-15)
+function strikesOut(p) { return !!(p && p.summon && Number.isFinite(p.summon.strikes) && p.summon.strikes <= 0); }
+function useStrike(p) { if (p && p.summon && Number.isFinite(p.summon.strikes) && p.summon.strikes > 0) p.summon.strikes--; }
 // ถูกฆ่า (combat.instantDeath) → ฮุค onSummonDeath(engine, เจ้าของ, p) ของโมดูลเจ้าของ (ก่อนล้าง pos — ฮุคอ่านช่องที่ตายได้)
 function onDeath(p) {
+  leaveFull(p);
   p.hp = 0; p.alive = false; p.result = "dead"; p.locked = true;
   require("./phases/action").watchActorDeath(p); // ยูนิตที่คุมอยู่ตายในตาตัวเอง = จบตา
   const CHAR_HOOKS = require("../characters/index"); // require ตอนเรียก — กัน require วน

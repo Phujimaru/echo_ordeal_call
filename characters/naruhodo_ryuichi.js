@@ -24,7 +24,7 @@ const SCOUT = { cd: 2 };
 const ULT = { get cd() { return require("../server/court").RULES.ultCd; } }; // คูลดาวน์นับหลังคดีจบ (2026-11-21: 2)
 
 const C = () => require("../server/court");
-const isMe = (p) => !!p && !p.summon && p.characterId === ID;
+const isMe = (p) => !!p && (!p.summon || p.summon.full) && p.characterId === ID;
 const cdLeft = (ready, r) => Math.max(0, (ready || 0) - r);
 const st = (p) => C().st(p);
 const foe = (engine, p, t) => !!t && t.alive && t.id !== p.id && !engine.sameTeam(p, t);

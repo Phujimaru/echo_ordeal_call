@@ -143,7 +143,7 @@ const ICON_OF = { heal: "heal", wall: "wall", swap: "swap", bloom: "bloom" };
 const ORIENTS = { h: [WALL_LEN, 1], v: [1, WALL_LEN] };
 const PUSH_DIRS = { h: ["up", "down"], v: ["left", "right"] };
 
-const isCeline = (p) => !!p && p.characterId === ID && !p.summon;
+const isCeline = (p) => !!p && p.characterId === ID && (!p.summon || p.summon.full);
 // ฮุคที่ไม่ได้รับ engine อ่านเลขเทิร์นจาก engine กลาง (require ตอนเรียก — กันวน)
 function eng() { return require("../server/engine").engine; }
 function fresh() {

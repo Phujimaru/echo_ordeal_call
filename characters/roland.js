@@ -80,7 +80,7 @@ const EGO = {
 };
 const EGO_KEYS = Object.keys(EGO);
 
-const isRoland = (p) => !!p && p.characterId === ID && !p.summon;
+const isRoland = (p) => !!p && p.characterId === ID && (!p.summon || p.summon.full);
 const inEos = () => require("../server/pveMode").isEos(); // ปรับเฉพาะสนาม Eos (ผู้ใช้ 2026-11-18): แต้มสกิล 0/8 · BS Page 5 ครั้งต่อเทิร์น
 // BS Page ต่อเทิร์น + ที่ได้จาก Roll & Roll ในเทิร์นนั้น
 const pagesMax = (s) => (inEos() ? EOS_PAGES_PER_TURN : PAGES_PER_TURN) + (s && s.pageBonusRound === eng().roundNumber ? s.pageBonus : 0);

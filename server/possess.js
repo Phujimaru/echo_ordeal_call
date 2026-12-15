@@ -15,7 +15,7 @@ function entryOf(u) { return u && match.possess ? match.possess[u.id] || null : 
 // ผลยังใช้ได้ (ผู้คุม/เป้ายังอยู่ · เทิร์นตรง)
 function live(u) {
   const e = entryOf(u);
-  if (!e || !u.alive || e.round !== match.roundNumber) return null;
+  if (!e || !u.alive || match.roundNumber > e.round || match.roundNumber < (e.from == null ? e.round : e.from)) return null;
   const by = match.players[e.by];
   return by && by.alive ? e : null;
 }
@@ -26,8 +26,8 @@ function actorEntry() {
   return a && acting(a) ? live(a) : null;
 }
 
-// ตั้งผล: ตาเดินของ t ในเทิร์น round ให้ by คุม
-function mark(t, by, round) { table()[t.id] = { by: by.id, round }; }
+// ตั้งผล: ตาเดินของ t ในเทิร์น round ให้ by คุม · from = คุมทุกตาตั้งแต่เทิร์นนี้ถึง round (คุรุมิ Yud: เทิร์นที่ฟื้น + เทิร์นถัดไป — ไม่หมดเมื่อจบตาแรก)
+function mark(t, by, round, from) { table()[t.id] = from == null ? { by: by.id, round } : { by: by.id, round, from }; }
 function clear(id) { if (match.possess) delete match.possess[id]; }
 function clearAll() { match.possess = {}; }
 // เทิร์นที่ผ่านไปแล้ว = หมดผล (ตาของเป้าถูกข้าม/สตั้น)

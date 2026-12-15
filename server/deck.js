@@ -11,7 +11,7 @@ Object.assign(module.exports, {
   fortuneTargetList, scoreCap, scoreOf, bustedOf, speedOf,
   holderOf, holdsCards, canTake, takeCard, resolveHand, discardCard, discardForAttack, needsCardToStrike, turnCardOf, flushTurnCard,
   useColorSet, setOptions, endOfOwnTurn, roundStartFor, onEndTurn, dealStartHand, ensureHand, clearHand,
-  cardSetsOf, syncCardAtk, dropHand, isStrikeSkill, skillNeedsCard, toDiscard,
+  cardSetsOf, syncCardAtk, dropHand, isStrikeSkill, skillNeedsCard, toDiscard, reconcile,
 });
 
 const match = require("./match");
@@ -65,7 +65,7 @@ function bare(c) {
 }
 function toDiscard(cards) {
   if (!Array.isArray(match.discardPile)) match.discardPile = [];
-  for (const c of cards) if (c) match.discardPile.push(bare(c));
+  for (const c of cards) if (c && !c.copy) match.discardPile.push(bare(c)); // c.copy = สำเนามือในอดีต (ร่างแยก Het) — ไม่ใช่การ์ดของกองนี้
   refillIfOnlySpecials();
 }
 // การ์ดพิเศษทำงานแล้ว: สอดกลับกองกลางตำแหน่งสุ่ม
@@ -88,6 +88,24 @@ function refillIfOnlySpecials() {
   if (!Array.isArray(match.centralDeck)) match.centralDeck = [];
   if (match.centralDeck.some((c) => c && !c.special)) return false;
   return refillFromDiscard();
+}
+// หลังมือของใครถูกย้อนเวลา (คุรุมิ: Yud Bet / Vav / Dalet): กองกลางนับต่อจากตอนนี้ ไม่ย้อน (ผู้ใช้ 2026-12-15)
+//  การ์ดที่กลับมาอยู่ในมือ = เอาออกจากกองทิ้งก่อน แล้วค่อยกองกลาง · การ์ดที่ไม่อยู่ที่ไหนเลย = ลงกองทิ้ง → ครบ 43 ใบ สับกลับได้ตามปกติ
+function reconcile() {
+  if (!Array.isArray(match.centralDeck)) match.centralDeck = [];
+  if (!Array.isArray(match.discardPile)) match.discardPile = [];
+  const keyOf = (c) => cardKey(bare(c));
+  const held = new Set();
+  for (const p of Object.values(match.players)) {
+    if (Duo.isPartner(p) || (p.summon && !p.summon.ownHand) || !Array.isArray(p.cards)) continue;
+    for (const c of p.cards) if (c && !c.copy) held.add(keyOf(c));
+  }
+  const seen = new Set(held);
+  const keepNew = (c) => { const k = keyOf(c); if (seen.has(k)) return false; seen.add(k); return true; };
+  match.centralDeck = match.centralDeck.filter(keepNew);
+  match.discardPile = match.discardPile.filter(keepNew);
+  for (const c of canonicalDeckCards()) if (!seen.has(cardKey(c))) (c.special ? match.centralDeck : match.discardPile).push(c);
+  refillIfOnlySpecials();
 }
 // สุ่มดึง 1 ใบออกจากกองกลาง โดยเลือกจาก index ที่ผ่าน predicate (คืน null ถ้าไม่มีใบให้จั่วแม้สับกองทิ้งแล้ว)
 function drawFromCentralDeck(predicate) {
@@ -166,7 +184,7 @@ function received(p, card) {
   if (!p || !card || card.special) return;
   // ร่างแยกที่ถือมือเอง (Het ของคุรุมิ) ได้การ์ดเลขด้วย 1 ใบทุกครั้งที่ร่างหลักได้ (ผู้ใช้ 2026-12-14)
   if (!p.summon) for (const u of Object.values(match.players)) {
-    if (!u.summon || !u.summon.ownHand || !u.alive || u.summon.ownerId !== p.id) continue;
+    if (!u.summon || !u.summon.ownHand || !u.alive || u.summon.side !== p.id) continue;
     const c = drawFromCentralDeck((x) => x && !x.special);
     if (c) { u.cards.push(c); match.lastLog.push(`🃏 ${u.name} รับการ์ดตามร่างหลัก`); }
   }
