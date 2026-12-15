@@ -19,7 +19,7 @@ Object.assign(module.exports, {
 
 const match = require("./match");
 
-const CONTROL_SECONDS = 20; // เวลาคุมต่อร่างแยก (GRID_PLAN §7.13 — Claude ตัดสิน)
+const CONTROL_SECONDS = 30; // เวลาคุมต่อร่างแยก (ผู้ใช้ 2026-12-15: 20 → 30 วิ)
 const EMPTY = { skillPoints: () => 0, gold: () => 0, inventory: () => [], cards: () => [] };
 const SHARED = ["skillPoints", "gold", "inventory", "cards"]; // แบบเดียวกับระบบคู่ (server/duo.js)
 Object.assign(module.exports, { CONTROL_SECONDS });
