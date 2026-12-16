@@ -10,7 +10,6 @@ Object.assign(module.exports, {
 
 const { POSITION_COLORS } = require("../characters");
 const Journey = require("../characters/_journey");
-const CHAR_HOOKS = require("../characters/index");
 const {
   JOURNEY_START_SECONDS, FODLAN_START_SECONDS, EOS_START_SECONDS, RESERVATION_TTL_MS, TEAM_IDS, START_GOLD,
 } = require("./constants");
@@ -336,7 +335,7 @@ function startMatch() {
   match.turnCards = {}; match.parryEnds = null;
   match.parryAsk = null; match.parryShield = null; match.parryDodge = null; match.parrySkillDodge = null; match.strikeCard = null; // หน้าต่างปัดค้างจากแมตช์ก่อน = แมตช์ใหม่ตี/ใช้สกิลไม่ได้เลย (เทสต์รวม 2026-12-09)
   match.dash = null;
-  match.clockUp = null; match.extraTurns = []; match.timeFreeze = null; match.tsSnap = null; match.flowWanted = false; match.flowHandoff = null; // หยุดเวลา (server/timeStop.js)
+  match.extraTurns = []; match.timeFreeze = null; match.tsSnap = null; match.flowWanted = false; match.flowHandoff = null; // หยุดเวลา (server/timeStop.js)
   // การเดินทาง: ฉากแผนที่ "การเดินทางเริ่มต้นขึ้น" ต่อท้ายฉากเปิดตัวผู้เล่น — พักรวมทั้งสองฉาก
   //  (client นับเวลาฉากแผนที่จาก timeLeft ของเฟสนี้ จึงจบพร้อมกันทุกเครื่องแม้ฉากเปิดตัวของแต่ละคนจะช้าเร็วต่างกัน)
   const journeyStart = (Journey.active(engine) || Fodlan.inWorld()) && JOURNEY_START_SECONDS > 0;

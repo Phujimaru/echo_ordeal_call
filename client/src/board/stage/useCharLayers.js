@@ -8,7 +8,7 @@ import { useMemo } from "react";
 import { key, sizeOfP } from "./stageRules";
 
 export default function useCharLayers(ctx) {
-  const { celFlora, dirPick, hover, pickInfo, sameDim, spikeList, state, wallHold, wallOrient, wallPlan } = ctx;
+  const { celFlora, dirPick, hover, pickInfo, spikeList, state, wallHold, wallOrient, wallPlan } = ctx;
   // เฟิร์น: Zoltraak ครั้งที่ 6 พร้อม (p.fern.empowered) / เพิ่มระยะรออยู่ (p.fern.boost) — แสงที่ปลายคทา (fernFx.js drawFernAir)
   //  เห็นเฉพาะตอนมีตำแหน่งบนกระดาน · ระหว่างซ่อนเร้นไม่วาด
   const fernSig = JSON.stringify(state.players.filter((p) => p.alive && p.pos && p.fern && !p.fern.conceal && (p.fern.empowered || p.fern.boost))
@@ -33,7 +33,7 @@ export default function useCharLayers(ctx) {
   });
   const diegoGround = useMemo(() => { const d = JSON.parse(diegoSig); return d.oil.length || d.fire.length || d.ash.length || d.nets.length ? d : null; }, [diegoSig]);
   // เซลิน (celineFx.js): พุ่มดอกไม้ · ราชาดอกไม้ (p.celine.king > 0 — มงกุฎ/กลีบโคจร) · กำแพงค้างถึงจังหวะปะทะ · พรีวิวกำแพงตอนเลือกช่อง
-  const kingSig = JSON.stringify(state.players.filter((p) => p.alive && p.pos && p.celine && p.celine.king > 0 && sameDim(p))
+  const kingSig = JSON.stringify(state.players.filter((p) => p.alive && p.pos && p.celine && p.celine.king > 0)
     .map((p) => ({ id: p.id, x: p.pos.x, y: p.pos.y, size: sizeOfP(p) })));
   const wallPreview = useMemo(() => {
     if (!pickInfo || !pickInfo.wall) return null;
@@ -46,7 +46,7 @@ export default function useCharLayers(ctx) {
   const lArr = (k) => (lBoard && Array.isArray(lBoard[k]) ? lBoard[k] : []);
   const lawSig = JSON.stringify({
     rooms: lArr("rooms"), objects: lArr("objects"), marks: lArr("marks"), hearts: lArr("hearts"),
-    armed: state.players.filter((p) => p.alive && p.pos && p.law && p.law.armed && sameDim(p)).map((p) => ({ id: p.id, kind: typeof p.law.armed === "string" ? p.law.armed : p.law.armed.kind })),
+    armed: state.players.filter((p) => p.alive && p.pos && p.law && p.law.armed).map((p) => ({ id: p.id, kind: typeof p.law.armed === "string" ? p.law.armed : p.law.armed.kind })),
     rocks: spikeList.filter((s) => s.look === "lawRock").map((s) => `${s.x},${s.y}`),
     present: state.players.some((p) => p.character && p.character.id === "trafalgar_law"), // มีลอว์ในเกม = อุ่นเครื่องการ์ดจอไว้ก่อน (lawFx prewarm)
   });

@@ -60,11 +60,11 @@ test('applySpellburden: ต้านสถานะผิดปกติกั�
 
 test('setTurnsNoRefresh: ตั้งเวลาเฉพาะตอนสถานะยังไม่ติด', () => {
   const p = mkPlayer();
-  universal.setTurnsNoRefresh(p, 'manaLeech', 5);
-  assert.equal(p.statuses.manaLeech, 5);
-  p.statuses.manaLeech = 1;
-  universal.setTurnsNoRefresh(p, 'manaLeech', 5);
-  assert.equal(p.statuses.manaLeech, 1, 'ไม่ต่ออายุ');
+  universal.setTurnsNoRefresh(p, 'decay', 5);
+  assert.equal(p.statuses.decay, 5);
+  p.statuses.decay = 1;
+  universal.setTurnsNoRefresh(p, 'decay', 5);
+  assert.equal(p.statuses.decay, 1, 'ไม่ต่ออายุ');
 });
 
 test('เพดานราคาสกิล: ภาระเวทเต็ม 2 ดันราคาท่าไม้ตาย cost 8 ไม่ขึ้น', () => {

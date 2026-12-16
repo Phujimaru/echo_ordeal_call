@@ -3,7 +3,6 @@ process.env.JOURNEY_START_SECONDS = '0';
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { engine } = require('../server.js');
-const ClockUp = require('../server/clockUp');
 const Ice = require('../server/ice.js');
 const ice = require('../characters/ice_spike.js');
 
@@ -35,7 +34,6 @@ const saved = {
   triggerCutscene: engine.triggerCutscene, queueCutscene: engine.queueCutscene, skillFlash: engine.skillFlash,
   notifyTransform: engine.notifyTransform, sfx: engine.sfx, boardFx: engine.boardFx,
 };
-const realActive = ClockUp.activeMember;
 test.before(() => {
   engine.triggerCutscene = () => {};
   engine.queueCutscene = () => {};
@@ -45,7 +43,7 @@ test.before(() => {
   engine.boardFx = () => {};
 });
 test.after(() => { Object.assign(engine, saved); for (const id of Object.keys(engine.players)) delete engine.players[id]; });
-test.afterEach(() => { ClockUp.activeMember = realActive; engine.clockUp.activeMember = realActive; ClockUp.reset(); engine.setGameMode('ffa'); engine.clearPhaseTimer(); });
+test.afterEach(() => { engine.setGameMode('ffa'); engine.clearPhaseTimer(); });
 
 // ---------- Ice Spike ----------
 test('Ice Spike ติดตัว 1: ลบสกิลติดตัว → เดินไม่วางธารน้ำแข็ง (คุม: วาง)', () => {

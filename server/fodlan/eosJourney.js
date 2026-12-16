@@ -225,7 +225,6 @@ function tombNear(ctx, s, p) {
 }
 function hasArm(s, p) { const q = p4State(s), a = p && q.arms[p.id]; return !!a; }
 const ARMIGER = { atk: 2, turns: 3, heal: 3 };
-const armigerOn = (ctx, s) => (p4State(s).armiger ?? -1) >= ctx.match.roundNumber;
 const armRec = (s, p) => (p ? p4State(s).arms[p.id] || null : null);
 function openTomb(ctx, s, p) {
   const q = p4State(s), i = tombNear(ctx, s, p);

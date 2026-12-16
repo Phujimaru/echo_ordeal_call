@@ -10,7 +10,6 @@ const match = require("./match");
 const endTurnPhase = require("./phases/endTurn");
 const action = require("./phases/action");
 const combat = require("./combat");
-const draw = require("./phases/draw");
 const lobby = require("./lobby");
 const summary = require("./phases/summary");
 const timers = require("./timers");
@@ -69,7 +68,7 @@ function notifyTransform(p, key, onlyFor) {
   io.emit("transformNotice", payload);
 }
 // พักเฟสปัจจุบันไว้ เล่น cutscene ให้จบ แล้วกลับมาเฟสเดิมด้วยเวลาที่เหลือ
-//  ช่วงจั่วไพ่ (PLAYING) หรือ ตาเดิน (ACTION — สกิล/ไอเทมที่มีคลิปในตาของตัวเอง)
+//  ปกติเรียกในตาเดิน (ACTION — สกิล/ไอเทมที่มีคลิปในตาของตัวเอง) · นอกตาเดิน = จบฉากแล้วไปต่อตามลำดับเดิน
 // after (ไม่บังคับ): งานที่ต้องทำ "หลังวีดีโอจบ" ก่อนกลับเข้าเฟสจั่วไพ่
 //  ที่ต้องเล่นวีดีโอก่อนแล้วค่อยให้ผลเสียหาย/สถานะโผล่บนกระดาน (ไม่ใช่ลดเลือดไปตั้งแต่ก่อนวีดีโอเล่น)
 // opts.endTurn: ฉากจบแล้วจบตาเดินเลย ไม่กลับเข้าตา (สกิลที่ฮุค endsTurn — ท่าไม้ตายมุยมิ)
@@ -104,10 +103,11 @@ function pausePlayingForCutscene(after, opts = {}) {
       view.broadcastState();
       return;
     }
-    match.gameState = "PLAYING";
-    timers.startPhaseTimer(remain, summary.resolveRound);
-    view.broadcastState();
-    draw.checkAllLocked();
+    // นอกตาเดิน: ไม่มีเวลาที่เหลือให้กลับ — จบตาของคนที่ค้างอยู่ / ไปคนถัดไป / จัดลำดับเดินของเทิร์นนี้
+    if (match.gameState === "GAMEOVER") return;
+    if (match.action && match.players[match.actorId]) action.finishActor();
+    else if (match.turnOrder.length) action.nextActor();
+    else summary.resolveRound();
   }
 }
 // ฉากต่อเนื่องของสกิล — ไล่ทำจนไม่มีอะไรค้าง แล้วเรียก onDone:

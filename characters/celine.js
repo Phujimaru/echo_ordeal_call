@@ -191,14 +191,6 @@ function healCrit(engine, p) {
 }
 const LINE = Board.LINE_DIRS;
 const dirVec = (d) => (LINE[d] ? { x: LINE[d][0], y: LINE[d][1] } : null);
-// ทิศผลักออกจากเซลิน (แกนที่ห่างมากกว่า · เท่ากัน = แกนตั้ง) — ตัวใหญ่วัดจากกลางตัว
-function awayDir(engine, from, t) {
-  const s = engine.sizeOf(t);
-  const cx = t.pos.x + (s - 1) / 2 - from.x, cy = t.pos.y + (s - 1) / 2 - from.y;
-  if (Math.abs(cy) >= Math.abs(cx) && cy !== 0) return { x: 0, y: Math.sign(cy) };
-  if (cx !== 0) return { x: Math.sign(cx), y: 0 };
-  return { x: 0, y: 1 };
-}
 const mounted = (engine, u) => !!(u && (u.mountId || engine.ride.riderOf(u)));
 // ย้ายได้ด้วยคฑาแห่งการเคลื่อนย้าย: ยังอยู่บนกระดาน · ตัว 1×1 · ไม่ได้ขี่/ถูกขี่
 const movable = (engine, u) => !!u && u.alive && !!u.pos && engine.sizeOf(u) <= 1 && !mounted(engine, u);

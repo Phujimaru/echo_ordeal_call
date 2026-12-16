@@ -374,7 +374,6 @@ function landPotion(engine, p, k, tile, { counter = false } = {}) {
   engine.withEffectSource(p, () => {
     for (const u of unitsOn(engine, tiles)) {
       if (!u.alive) continue;
-      if (foe(engine, p, u) && engine.dim && engine.dim.same && !engine.dim.same(p, u)) continue;
       if (foe(engine, p, u) && engine.skillDodge(p, u, ` ${POTIONS[k].name}`)) { dodged.push(u.id); continue; }
       hits.push(u.id);
       potionOn(engine, p, u, k, "throw");
@@ -407,7 +406,7 @@ function doThrow(engine, p, tile, cardIndex, parryDone = null) {
   if (!parryDone) {
     Parry.reset();
     const foes = unitsOn(engine, boxTiles(engine, tile.x, tile.y, THROW_SIZE))
-      .filter((u) => u.alive && foe(engine, p, u) && !(engine.dim && engine.dim.same && !engine.dim.same(p, u))).map((u) => u.id);
+      .filter((u) => u.alive && foe(engine, p, u)).map((u) => u.id);
     if (foes.length && Parry.askAction(p, foes, card, ` ${POTIONS[shot.k].name}`, (res) => doThrow(engine, p, tile, cardIndex, res))) return true;
   }
   Summon.useStrike(p);

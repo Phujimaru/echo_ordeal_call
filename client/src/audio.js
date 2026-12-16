@@ -414,8 +414,6 @@ const FILES = {
   ...Object.fromEntries(["melee", "slash", "wave", "revive", "roar", "death", "shockwave", "thunder", "raider", "meteor", "choir", "summon", "swing", "stomp"].map((k) => [`master_${k}`, `/characters/master/master_${k}.m4a`])),
   master_phase1: "/characters/master/phase1.ogg",
   master_phase2: "/characters/master/phase2.ogg",
-  // ช่วง Clock Up ชนกัน (server/clockUp.js startDuel): เสียงปะทะสังเคราะห์ ffmpeg — ไฟล์เดิมของไรเดอร์ ZECT (ถอดตัวละคร 2026-12-04 · เสียงนี้ยังใช้)
-  zect_parry: "/characters/zect/parry.m4a",
   kazuma_king: "/characters/kensaki_kazuma/kazuma_king_theme.mp3", // Round ZERO ～BLADE BRAVE (ไฟล์จากผู้ใช้) เล่นตลอดร่างคิง
   ...Object.fromEntries(["loop", "scan", "absorb", "evolution"].map((k) => [`kazuma_king_${k}`, `/characters/kensaki_kazuma/sfx/king/kazuma_king_${k}.m4a`])),
   // ทราฟาก้า ลอว์ (GRID_PLAN §7.20) — ไฟล์จากผู้ใช้ (เสียงเปิด/ปิด ROOM ต่อกันในไฟล์เดียว · ตัดที่ 4.995 วิ) -16 LUFS

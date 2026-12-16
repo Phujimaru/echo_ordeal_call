@@ -58,7 +58,6 @@ test('team mode blocks teammate damage and harmful statuses at engine gates', ()
     engine.dealMixed(friend, 5);
     engine.dealDirect(friend, 5);
     engine.dealArmorOnly(friend, 5);
-    engine.damageSoft(friend);
     engine.loseHp(friend);
     engine.loseArmor(friend);
     engine.instantDeath(friend);

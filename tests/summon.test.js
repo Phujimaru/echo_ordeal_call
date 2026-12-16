@@ -1,4 +1,4 @@
-// ระบบกลาง: ชั้นมิติ (server/dimension.js) · ยูนิตที่ถูกเรียก (server/summon.js) · เดินทะลุ (Board ghost) · target รูปเฉพาะ (cells)
+// ระบบกลาง: ยูนิตที่ถูกเรียก (server/summon.js) · เดินทะลุ (Board ghost) · target รูปเฉพาะ (cells)
 //  · ฮุค afterActorEnd (พักฉากแล้วไม่ลงผลจบตาซ้ำ) — GAME_SYSTEM §25 · GRID_PLAN §7.13
 process.env.JOURNEY_START_SECONDS = '0';
 const test = require('node:test');
@@ -43,22 +43,6 @@ test('Board ghost: เดินทะลุสิ่งกีดขวาง/ค
   const edge = Board.reachable(map, { id: 'A', x: 0, y: 0 }, 2, [], { ghost: true });
   assert.ok([...edge.values()].every((n) => n.x >= 0 && n.y >= 0), 'ไม่ออกนอกกระดาน');
   assert.equal(Board.trailCost(map, { id: 'A', x: 3, y: 2 }, [{ x: 3, y: 2 }, { x: 3, y: 3 }, { x: 3, y: 4 }], units, { ghost: true }), 2);
-});
-
-test('ชั้นมิติ: boardUnits แยกชั้น · tileFree ตามชั้นของ selfId · leave = ช่องว่างใกล้สุดบนกระดานหลัก · resolveArea target ข้ามชั้นไม่ได้', () => {
-  const P = setup([['A', 'dummy', 2, 7], ['B', 'dummy', 3, 7], ['C', 'dummy', 10, 7]]);
-  engine.dim.enter(P.B, 'par:test:1');
-  assert.deepEqual(engine.boardUnits('A').map((u) => u.id).sort(), ['A', 'C']);
-  assert.deepEqual(engine.boardUnits('B').map((u) => u.id), ['B']);
-  assert.equal(engine.boardUnits('*').length, 3);
-  assert.equal(engine.tileFree(3, 7, 'A'), true, 'คนคนละชั้นไม่ขวาง');
-  assert.equal(engine.tileFree(3, 7, 'B'), true);
-  P.A.pos = { x: 3, y: 7 };
-  assert.equal(action.resolveArea(P.A, { kind: 'target', range: 3 }, ['B']), null, 'เล็งข้ามชั้นไม่ได้');
-  const out = engine.dim.leave(P.B);
-  assert.equal(P.B.dim, null);
-  assert.ok(out.moved, 'ช่องเดิมมีคนบนกระดานหลัก = ย้าย');
-  assert.equal(Board.dist(P.B.pos, { x: 3, y: 7 }), 1);
 });
 
 test('target รูปเฉพาะ: area.cells นับจากช่องผู้ใช้ แทนระยะ', () => {
@@ -114,20 +98,6 @@ test('afterActorEnd: คืนวินาที = ค้างฉาก ATTACKI
     assert.equal(P.A.hp, 4, 'ผลของช่องไม่ลงซ้ำ');
     assert.notEqual(engine.actorId, 'A');
   } finally { mod.afterActorEnd = real; }
-});
-
-test('ชั้นมิติ: คนละชั้นมองไม่เห็นกัน (ไม่ส่งตำแหน่ง) · มิติเดินทะลุ (หลบสายตา) เห็นทุกคน — ผู้ใช้สั่ง 2026-10-21', () => {
-  const P = setup([['A', 'dummy', 2, 7], ['B', 'dummy', 6, 7]]);
-  engine.dim.enter(P.B, 'par:x:1');
-  assert.equal(engine.hiddenFrom(P.A, P.B), true);
-  assert.equal(engine.buildStateFor('A').players.find((p) => p.id === 'B').pos, null, 'คนข้างนอกไม่เห็นอีกมิติ');
-  assert.equal(engine.buildStateFor('B').players.find((p) => p.id === 'A').pos, null, 'คนข้างในก็ไม่เห็นข้างนอก');
-  engine.dim.enter(P.A, 'par:x:1');
-  assert.deepEqual(engine.buildStateFor('A').players.find((p) => p.id === 'B').pos, { x: 6, y: 7 }, 'ชั้นเดียวกันเห็น');
-  engine.dim.enter(P.A, 'veil:A', { ghost: true });
-  engine.dim.enter(P.B, null);
-  assert.equal(engine.hiddenFrom(P.A, P.B), false, 'มองจากมิติหลบสายตาเห็นกระดานหลัก');
-  assert.equal(engine.hiddenFrom(P.B, P.A), true, 'กระดานหลักไม่เห็นคนในมิติหลบสายตา');
 });
 
 test('ร่างแยก (คุมได้): ซื้อของเข้ากระเป๋า/ใช้เหรียญของเจ้าของ · ตัวเหมือนซื้อไม่ได้ · สายตาระยะใกล้ (summon.sight) เห็นคนในพุ่ม', () => {

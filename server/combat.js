@@ -6,8 +6,8 @@ Object.assign(module.exports, {
   applySpellburden, alivePlayers,
   maxArmorOf, instantDeath,
   resolveDamageAftermath, healOverflow, loseHp, loseArmor,
-  damageSoft, dealDirect, dealArmorOnly, dealMixed,
-  addSkill, applyEffect, firePassive, skillByStatus, voidUltimateOnBust,
+  dealDirect, dealArmorOnly, dealMixed,
+  addSkill,
   resetRoundDisplay, resetCombat, respawnReset,
   runHook, broadcastHook, sumHook, damageCapOf, skillGainBlocked, notifyAttacked, attackBlocked,
   reflectOf, statusReflected, firstHook, auraCritOf,
@@ -24,11 +24,9 @@ const match = require("./match");
 const { engine } = require("./engine");
 const cardDeck = require("./deck");
 const lobby = require("./lobby");
-const qteSystem = require("./qte");
 const Duo = require("./duo");
 const Ride = require("./ride");
 const TimeStop = require("./timeStop");
-const Dim = require("./dimension");
 const Summon = require("./summon");
 
 // ตัวละครเจ้าของค่าสถานะพื้นฐาน (เลือด/เกราะ/แต้มสกิลสูงสุด) — เจ้าหญิง Echo ตอนเปลี่ยนสกิลยังใช้ของ Echo (characters/echo.js)
@@ -137,7 +135,6 @@ function applyBuff(p, key, amount, turns) {
 function applyDebuff(p, key, amount, turns) {
   if (noStatus(p)) return false;
   if (friendlyEffectBlocked(p)) return false;
-  if (Dim.blocks(p)) return false; // ชั้นมิติ (server/dimension.js): ต้นตออยู่คนละชั้น = ไม่ติด
   if (untouchable(p)) return false; // ฮุค untouchable (ยูนะ: เงาของเสียง) — ไม่มีอะไรติดจากคนอื่น
   if (statusReflected(p, (src) => applyDebuff(src, key, amount, turns))) return false; // สะท้อน (โจรุโน่: ต้นตอแห่งชีวิต)
   if (Element().typeBlocks(p, key)) return false; // ประเภทตัวละคร (Holy: ไม่ติดอ่อนแอ/เชื่องช้า · Zombie: ไม่ติดพิษร้าย — server/element.js)
@@ -308,8 +305,7 @@ function instantDeath(p, force) {
   p.hp = 0; p.alive = false; p.result = "dead"; p.locked = true;
   Ride.onDeath(p); // ขี่ผู้เล่นอื่น (server/ride.js): ตัวที่ขี่ตาย = ทิ้งศพที่ช่องของตัวที่ถูกขี่ · ตัวที่ถูกขี่ตาย = คนขี่ร่วง
   Duo.onDeath(p); // ระบบคู่ / ศพค้าง (ยูนะ): ล้มแล้วทิ้งร่างไว้ (ไม่มีใครเก็บร่าง = ร่างหาย) · ยังจั่วไพ่ได้ถ้าอีกตัวรอด
-  if (Duo.isOwner(p) && Duo.sideAlive(p)) { p.result = null; p.locked = match.gameState !== "PLAYING"; }
-  qteSystem.clearQte(p); // ตกรอบแล้ว QTE ที่ค้างอยู่ต้องหายไปด้วย (ไม่งั้นค้างข้ามการชุบชีวิต/ย้อนเวลา)
+  if (Duo.isOwner(p) && Duo.sideAlive(p)) { p.result = null; }
   // นักบินปริศนา: คนในสนามเหลือน้อยกว่าเงื่อนไข = ปรากฏตัว · ยูนะ: ตายเองแล้วศพทุกศพหาย · p = คนที่ตาย
   broadcastHook("onDeath", engine, p);
   require("./phases/action").watchActorDeath(p); // ตายในตาตัวเอง = จบตา (ไม่รอเวลาหมด)
@@ -406,18 +402,8 @@ function layerAbsorb(p) {
 function stageAbsorb(p) {
   return !!(p && p.alive && require("./fodlan").absorbDamage(p));
 }
-// ดาเมจแพ้จั่ว/ไพ่แตก 1 หน่วย: โล่ -> เกราะ -> เลือด
-function damageSoft(p) {
-  if (!p.alive || friendlyEffectBlocked(p)) return;
-  if (p.shield > 0) { p.shield--; return; }
-  if (layerAbsorb(p)) return;
-  if (p.armor > 0) loseArmor(p);
-  else loseHp(p);
-}
 // kind = ช่องทางที่เรียกมา ("direct"/"armor"/"mixed") — ส่งต่อให้ hook ของตัวละครที่อยากรู้ช่องทาง
 function adjustIncomingDamage(p, n, isNormalAttack, kind) {
-  // ชั้นมิติ (server/dimension.js): ต้นตออยู่คนละชั้นกับเป้า = ไม่มีผล (ผลสนามที่ไม่มีต้นตอยังโดน)
-  if (n > 0 && Dim.blocks(p)) return 0;
   // ตั้งรับด้วยการหยุดเวลา (ฮุค counterArmed — ดิเอโก้: เดอะเวิลด์) = ตัดการกระทำของผู้โจมตีทั้งก้อน (server/timeStop.js)
   if (n > 0) TimeStop.check(p, n);
   // ศัตรูทำให้เสียหาย = ถูกโจมตี (ฮุค onAttacked) · การโจมตีครั้งนี้ถูกกันทั้งก้อน (ฮุค blocksAttack — เฟิร์น: ผู้เชี่ยวชาญเวทมนต์พื้นฐาน) = 0
@@ -532,53 +518,7 @@ function skillGainBlocked(p, src) {
   const hook = p && CHAR_HOOKS[p.characterId];
   return !!(hook && hook.blocksSkillGain && hook.blocksSkillGain(p, src));
 }
-function applyEffect(p, effect) {
-  if (!effect) return;
-  if (Array.isArray(effect)) return effect.forEach((e) => applyOne(p, e));
-  applyOne(p, effect);
-}
-function applyOne(p, e) {
-  switch (e.type) {
-    case "heal": healHp(p, e.amount); break;
-    case "armor": healArmor(p, e.amount); break;
-    case "points": addSkill(p, e.amount, "passive"); break;
-    case "shield": p.shield += e.amount || 1; break;
-    case "draw": for (let i = 0; i < (e.amount || 1); i++) { const c = cardDeck.drawCardFor(p); if (c) { p.cards.push(c); cardDeck.onCardDrawn(p, c); } } break;
-    case "redraw": {
-      p.cards = [];
-      for (let i = 0; i < 2; i++) { const c = cardDeck.drawCardFor(p); if (c) { p.cards.push(c); cardDeck.onCardDrawn(p, c); } }
-      break;
-    }
-    case "status": p.statuses[e.status] = e.turns || 1; break;
-  }
-}
-function firePassive(p, trigger) {
-  const ch = CHAR_BY_ID[p.characterId];
-  if (ch && ch.passive && ch.passive.trigger === trigger) applyEffect(p, ch.passive.effect);
-}
-// หาข้อมูลสกิล (ชื่อ+รูป) จาก status ที่กำลังมีผล — ใช้โชว์ตอนอนิเมชันโจมตี ว่าดาเมจ/การป้องกันมาจากสกิลไหนของใคร
-function skillByStatus(p, status) {
-  const ch = CHAR_BY_ID[p.characterId];
-  if (!ch) return null;
-  for (const tier of ["basic", "secondary", "ultimate"]) {
-    const s = ch[tier];
-    if (s && s.effect && !Array.isArray(s.effect) && s.effect.type === "status" && s.effect.status === status) {
-      return { name: s.name, img: s.img || null, by: p.name, color: lobby.colorOf(p) };
-    }
-  }
-  return null;
-}
 
-// ไพ่แตกก่อนเปิดไพ่ = ท่าไม้ตายที่เพิ่งกดในเทิร์นนี้ใช้งานไม่ได้ (แต้มสกิลที่จ่ายไปเสียฟรี)
-function voidUltimateOnBust(p) {
-  for (const key of Object.keys(TRANSFORMS)) {
-    if (!TRANSFORMS[key].afterReveal) continue; // เฉพาะท่าไม้ตายที่ทำงานหลังเปิดไพ่
-    if ((p.statuses[key] || 0) > 0 && !p.seen[key]) {
-      delete p.statuses[key];
-      match.lastLog.push(`💥 ${p.name} ไพ่แตก! ท่าไม้ตาย ${TRANSFORMS[key].title} ใช้งานไม่ได้ — แต้มสกิลเสียฟรี`);
-    }
-  }
-}
 
 function resetRoundDisplay(p) {
   p.dmgHp = 0; p.dmgArmor = 0; p.gainedSkill = 0;

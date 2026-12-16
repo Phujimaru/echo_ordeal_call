@@ -12,8 +12,6 @@ export const samePos = (a, b) => !!a && !!b && a.x === b.x && a.y === b.y;
 export const sizeOfP = (p) => Math.max(1, (p && p.size) | 0);
 export const boxOfP = (p) => (p && p.pos ? { x: p.pos.x, y: p.pos.y, size: sizeOfP(p) } : null);
 export const onBody = (p, t) => !!p && !!p.pos && !!t && Rules.covers(boxOfP(p), t.x, t.y);
-// ชั้นมิติ / ยูนิตที่ถูกเรียก (วาเลนไทน์ · GRID_PLAN §7.13): dim null = กระดานหลัก · "veil:" = หลบสายตา · "par:" = กระดานคู่ขนาน
-export const dimOf = (p) => (p && p.dim) || null;
 export const isDoubleP = (p) => !!(p && p.summon && p.summon.kind === "double");
 // บินได้ (โล่บินได้ของบานาจ — server action.flies): เดินทะลุแบบ ghost · ไม่ขวางทางใคร
 export const fliesP = (p) => !!(p && p.flies);
@@ -25,7 +23,6 @@ export function leashReach(reach, leash, start) {
   return out;
 }
 export const teamOfP = (p) => (isDoubleP(p) ? null : (p && p.teamId) || null); // ตัวเหมือน = ไม่มีทีม (เดินผ่านไม่ได้ · ตีได้ทุกคน)
-export const GHOST_ALPHA = 0.38; // คนคนละชั้นมิติ
 // เดินทะลุ (หลบสายตา): boardRules รองรับ opts.ghost แล้วหรือยัง (ทดลองเดินทะลุหินบนกระดาน 3×1)
 //  ยังไม่รองรับ = ใช้แผนที่โล่ง (ไม่มีสิ่งกีดขวาง/ช่องพิเศษ/ร้าน/ร่าง) แทน — เหลือแค่ขอบกระดานเหมือนกัน
 export const GHOST_RULES = (() => {

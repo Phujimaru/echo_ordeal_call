@@ -38,7 +38,6 @@ const HET_STRIKES = 1;  // ตีปกติได้ 1 ครั้งตล�
 const YUD_HP = 3, YUD_ARMOR = 2, YUD_SP = 8;
 const TIME_JUMP = 5;
 const GOLD_PER_TURN = 2; // Yud Aleph: เหรียญต่อเทิร์นที่ข้าม = GOLD_ORDER_NORMAL (server/constants.js — require ตอนโหลดไม่ได้ เพราะวนกลับมาที่นี่)
-const SHOT_SEC = 1.3;        // จังหวะกระสุนพุ่งถึงเป้าก่อนผลลง
 const TIME_SCENE_SEC = 9;    // ฉากเปลี่ยนเส้นเวลาบนลูกโลก (Yud Aleph / Yud Bet) — client KurumiTimeTravel (ผู้ใช้ 2026-12-14: ให้เห็นโลกหมุนย้อน/เส้นไหลย้อน)
 const TIME_APPLY_SEC = 4.5;  // จังหวะที่โลกเปลี่ยนจริง — ระหว่างลูกโลกบังกระดาน (กระดานลงใหม่ตอนท้ายฉากจึงเห็นผลแล้ว)
 const MUSIC_SEC = 135.7;     // เพลงผู้ใช้ "เพลงเล่นระหว่างการย้อนและไปข้างหน้า" (เล่นครั้งเดียวจนจบ)
@@ -83,7 +82,6 @@ const Universal = () => lazy.uni || (lazy.uni = require("./_universal_status"));
 const Deck = () => lazy.deck || (lazy.deck = require("../server/deck"));
 
 const isKurumi = (p) => !!p && p.characterId === ID;
-const isMain = (p) => isKurumi(p) && !p.summon;
 const passiveOn = (p) => isKurumi(p) && PassiveSeal.on(p);
 const roundOf = (engine) => engine.roundNumber || 0;
 const isFoe = (engine, p, t) => !!t && t.id !== p.id && !engine.sameTeam(p, t);

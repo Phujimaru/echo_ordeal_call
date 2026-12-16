@@ -33,7 +33,6 @@ const MOB_OWNER = { id: "eos", name: "Eos", position: 0, customColor: null, team
 const SEIZE_SECS = 1.4;
 const REVIVE_TURNS = 3;       // ตายแล้วฟื้นหลัง 3 เทิร์น
 const SIGHT_EXTRA = 4;        // เห็นผู้เล่นอื่นในระยะเดิน + 4 ช่อง
-const MOB_WALK_MS = 1000; // (เดิม) ช่วงมอนเดินพร้อมกัน — ตอนนี้ใช้ MOB_SEQ (ทีละตัว) แทน
 // ตามอนทีละตัว (ผู้ใช้ 2026-11-14 "ทำให้มอนขยับแบบเดียวกัน กล้องคงไว้ตามเดิม"):
 //  ตามลำดับที่ server คิด แต่ละตัว = เดินทีละช่อง (step ms/ช่อง) แล้วพุ่งตี (hit ms) — ตัวถัดไปรอ · รวมยาวเกิน max = เร่งทั้งชุด (ช้าสุด ×minK)
 const MOB_SEQ = { step: 130, hit: 560, gap: 60, max: 7000, minK: 0.3 };

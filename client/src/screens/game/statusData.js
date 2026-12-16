@@ -35,8 +35,6 @@ const STATUS_INFO = {
   poison:    { icon: "🧪", label: "พิษร้าย", cls: "bg-echo-magenta", desc: "ต้นเทิร์นเสียพลังชีวิต 1 เกราะรับก่อน และพลังโจมตีลดลง 1 ตลอดที่ติด" },
   shock:     { icon: "⚡", label: "ช็อต", cls: "bg-echo-ice text-gray-900", desc: "ต้นเทิร์นมีโอกาส 15% ติดสตั้น 1 เทิร์น" },
   curse:     { icon: "🕸️", label: "คำสาป", cls: "bg-echo-magenta", desc: "ใช้สกิลสำเร็จแล้วเสียพลังชีวิต 1 เกราะรับก่อน เทิร์นละครั้ง" },
-  energy:    { icon: "🥤", label: "ชูกำลัง", cls: "bg-echo-cyan text-gray-900", desc: "ต้นเทิร์นได้แต้มสกิล 1 แต่เสียพลังชีวิต 1 เกราะรับก่อน ไม่ถึงตาย" },
-  promo:     { icon: "📢", label: "เปิดแต้ม", cls: "bg-echo-ice text-gray-900", desc: "ทุกคนเห็นแต้มไพ่ของคุณ" },
   nohealing: { icon: "☠️", label: "ไร้ทางเยียวยา", cls: "bg-echo-hp", desc: "ฟื้นพลังชีวิตไม่ได้" },
   // ---------- สถานะพื้นฐาน universal (patch 2.0.8) ----------
   freecast:  { icon: "👸", label: "การ์ดราชินี", cls: "bg-echo-ice text-gray-900", desc: "ใช้สกิลครั้งถัดไปไม่เสียแต้มสกิล แต้มสกิลไม่พอก็ใช้ได้" },
@@ -63,9 +61,6 @@ const STATUS_INFO = {
   kuHei: { icon: "🕰️", label: "Hei", cls: "bg-rose-700", desc: "หลบการโจมตีได้แน่นอน 1 ครั้ง" },
   kuZayin: { icon: "⏸️", label: "Zayin", cls: "bg-echo-hp", desc: "หยุดเวลา: เดินท้ายสุดเทิร์นนี้ · ปัดป้องการโจมตีครั้งถัดไปไม่ได้" },
   kuTet: { icon: "⛓️", label: "Tet", cls: "bg-rose-900", desc: "เชื่อมความเสียหายกับอีกคน — ใครเสียเท่าไร อีกคนเสียเท่ากัน" },
-  manaLeech: { icon: "🩸", label: "ดูดซับเวท", cls: "bg-echo-magenta", desc: "ใช้สกิลหรือได้แต้มสกิล มีโอกาส 35% ถูกขโมยแต้มสกิล 1" },
-  manaRupture: { icon: "💥", label: "ระเบิดมานา", cls: "bg-echo-hp", desc: "ครบ 2 เทิร์นแล้วระเบิด แต้มสกิลยิ่งน้อยยิ่งเสียหายมาก" },
-  drunk: { icon: "🍷", label: "มึนเมา", cls: "bg-echo-magenta", desc: "ใช้สกิลหรือจั่วไพ่มีโอกาสติดห้ามจั่ว ห้ามสกิล หรือสตั้น" },
   resist:    { icon: "🛡️", label: "ต้านผิดปกติ", cls: "bg-echo-ice text-gray-900", desc: "กันดีบัฟใหม่ไม่ให้ติด แต่ไม่ล้างดีบัฟที่ติดอยู่แล้ว" },
   guard:     { icon: "💗", label: "คุ้มครอง", cls: "bg-echo-armor", desc: "ดาเมจที่ได้รับจากการถูกโจมตีลดลงตามจำนวนที่ระบุ" },
   fortune:   { icon: "🍀", label: "โชคลาภ", cls: "bg-echo-ice text-gray-900", desc: "รับการ์ดครั้งถัดไปได้ใบที่ทำให้แต้มรวมเป็น 19 ถึง 21 แล้วใช้ไป 1 หน่วย" },
@@ -80,7 +75,6 @@ const STATUS_INFO = {
   spRegen:   { icon: "🔷", label: "ฟื้นพลัง", cls: "bg-echo-armor", desc: "ต้นเทิร์นแต้มสกิล +1 ต่อขั้น" },
   iceSurge:  { icon: "🌨️", label: "Ice Surge", cls: "bg-echo-ice text-gray-900", desc: "ธารน้ำแข็งและหนามน้ำแข็งระยะทั้งสนาม · หนามใช้แต้มลดลง 1 ไม่จำกัดครั้ง" },
   blind:     { icon: "🕶️", label: "ตาบอด", cls: "bg-echo-hp", desc: "การ์ดในมือเป็นการ์ดคว่ำ (ไม่เห็นสี/แต้ม แต่ยังเลือกตีและปัดได้) · มองไม่เห็นแต้ม พลังชีวิต และเกราะของทุกคน รวมถึงของตัวเอง" },
-  oblada:   { icon: "🎵", label: "สิ่งแปลกปลอม", cls: "bg-echo-hp", desc: "เสียพลังชีวิต 1 ทุก 2 เทิร์น เกราะรับก่อน" },
   // Ice Spike
   slow:          { icon: "❄️", label: "เชื่องช้า", cls: "bg-echo-ice text-gray-900", desc: "ระยะเดิน −1" },
   // เคท & เอมิลิโกะ

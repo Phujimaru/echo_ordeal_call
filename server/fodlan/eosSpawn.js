@@ -57,13 +57,6 @@ const TRAIT = { bombDmg: 3, healAmt: 2, healReach: 2, sniperRange: 3, sniperDmg:
 function pickTrait(ctx, s) {
   return MBS.pickDaemon(ctx, s, HH.H()); // ระเบิด/หมอ + 8 แบบใหม่ (eosMobs — โอกาสตามความยาก)
 }
-function pickTraitOld(ctx, s) {
-  if ((s.nightNo || 0) < 2) return null;
-  const r = ctx.rng();
-  if (r < 0.18) return "bomber";
-  if (r < 0.3 && mobsOf(ctx, "daemon").filter((m) => m.summon.trait === "healer").length < TRAIT.healerMax) return "healer";
-  return null;
-}
 function traitStats(st, trait) {
   const nx = MBS.stats(st, trait);
   if (nx) return nx;

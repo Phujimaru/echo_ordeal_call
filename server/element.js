@@ -25,7 +25,7 @@
 // export ฟังก์ชันก่อน require (hoist) · ค่าคงที่ export ท้ายไฟล์
 Object.assign(module.exports, {
   current, withElement, withChainBlock, capture, auraOf, floraAura, terrainAura, terrainAt, clearAura, afterHit, seedTouch, apply, react, windBurst, tickFrost, pub,
-  attackElementOf, skillElementOf, lastReaction, takeReaction, beginSkillTiles, endSkillTiles,
+  attackElementOf, skillElementOf, takeReaction, beginSkillTiles, endSkillTiles,
   tickFields, resetFields, fieldsPub, typeOf, typeBlocks, typeAdjust, withReaction,
   withRing, reactShift, auraTurnsFor, seedsPub, tickSeeds, addSeed, seedTileHit, seedSpots, seedOf, strikeSeed, igniteFlowers, tickFlowerFire,
 });
@@ -171,7 +171,6 @@ function canTake(t, source, force) {
 }
 
 // ---------- ป้ายปฏิกิริยาล่าสุดของการตี (ฉากตีปกติอ่านไปทำป้าย) ----------
-function lastReaction() { return match.elemLast || null; }
 function takeReaction() { const r = match.elemLast || null; match.elemLast = null; return r; }
 
 // ท่อดาเมจที่ดาเมจเหลือ 0 (กันได้ทั้งก้อน/เพดาน): ไม่ติดคราบ แต่ไฟ/สายฟ้ายังจุดเมล็ดรอบตัวเป้า (ผู้ใช้ 2026-12-09 "อะไรก็ตามต้องทำปฏิกิริยาได้")
@@ -936,33 +935,6 @@ function tickFlowerFire() {
   fx("elemField", { kind: "flowerFire", id: `ff${match.roundNumber || 0}-${lit[0].k}`, at: { x: lit[0].x, y: lit[0].y }, tiles: lit.map((l) => ({ x: l.x, y: l.y })), ids: hit.map((u) => u.id) });
   // ไฟลามถึงช่องที่มีเมล็ด = เบ่งบานเพลิง (ผู้ใช้ 2026-12-09 — ไฟทุกแบบจุดเมล็ดได้) · ต้นตอ = คนจุดไฟ
   for (const l of lit) seedTileHit([l], "fire", match.players[l.by] || null);
-}
-// (เลิกใช้ 2026-12-08 — เคยไหม้ทั้งผืนในครั้งเดียว) เก็บไว้ให้เทสต์เดิมอ้างอิง
-function burnFlowers(t, source, skip) {
-  const Flora = require("./flora");
-  const start = Board.footprint(t.pos.x, t.pos.y, action().sizeOf(t)).filter((c) => Flora.at(c.x, c.y));
-  const tiles = [], hit = [];
-  if (!start.length) return { tiles, hit };
-  const seen = new Set(start.map((c) => Board.key(c.x, c.y)));
-  const q = [...start];
-  while (q.length) {
-    const c = q.shift();
-    tiles.push({ x: c.x, y: c.y });
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      const n = { x: c.x + dx, y: c.y + dy }, k = Board.key(n.x, n.y);
-      if (seen.has(k) || !Flora.at(n.x, n.y)) continue;
-      seen.add(k); q.push(n);
-    }
-  }
-  const Status = require("../characters/_universal_status");
-  const onTile = new Set(tiles.map((c) => Board.key(c.x, c.y)));
-  for (const u of Object.values(match.players)) {
-    if (!u.alive || !u.pos || skip.has(u.id) || !canTake(u, source)) continue;
-    if (!Board.footprint(u.pos.x, u.pos.y, action().sizeOf(u)).some((c) => onTile.has(Board.key(c.x, c.y)))) continue;
-    if (Status.applyBurn(u, FLOWER_BURN)) hit.push(u);
-  }
-  for (const c of tiles) Flora.clear(Board.key(c.x, c.y));
-  return { tiles, hit };
 }
 
 // ============================================================

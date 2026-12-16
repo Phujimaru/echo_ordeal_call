@@ -38,7 +38,7 @@ import { rosterAlive, sameSide, sideAlive, sideOf } from "../duo";
 import { announceArenaLand, noteArenaShown, onArenaLandRequest, onArenaLeaveRequest, shouldLandOnMount } from "../journey/arena/arenaLandBus";
 import KateStorm from "../oc/intro/KateStorm";
 import "./boardStage.css";
-import { key, samePos, sizeOfP, boxOfP, onBody, dimOf, isDoubleP, fliesP, leashReach, teamOfP, GHOST_ALPHA, reachOf, stepOf, EOS_MOB_RANGE, threatOf, BIG_ART, dirToward, screenDir, HEX_PTS, ICE_DIRS, squareKeys } from "./stage/stageRules";
+import { key, samePos, sizeOfP, boxOfP, onBody, isDoubleP, fliesP, leashReach, teamOfP, reachOf, stepOf, EOS_MOB_RANGE, threatOf, BIG_ART, dirToward, screenDir, HEX_PTS, ICE_DIRS, squareKeys } from "./stage/stageRules";
 import { AttackTags, UpNext } from "./stage/StageBits";
 import useStateDiffFx from "./stage/useStateDiffFx";
 import useBoardEventFx from "./stage/useBoardEventFx";
@@ -86,11 +86,9 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
   const byId = useMemo(() => Object.fromEntries(state.players.map((p) => [p.id, p])), [state.players]);
   // ชั้นมิติ (วาเลนไทน์ · GRID_PLAN §7.13): ชั้นของเรา = dim ของตัวที่คุม · คนคนละชั้น = ภาพโปร่ง กดไม่ได้
   //  ไม่นับในระยะเดิน/ชนตอนวางแผนเดิน/ระยะอันตราย/เป้าตี/เป้าสกิล/คาดการณ์
-  const myDim = dimOf(me);
-  const sameDim = useCallback((p) => !!p && dimOf(p) === myDim, [myDim]);
   const ruleUnits = useMemo(
-    () => state.players.filter((p) => p.alive && p.pos && dimOf(p) === myDim && !fliesP(p)).map((p) => ({ id: p.id, x: p.pos.x, y: p.pos.y, alive: true, teamId: teamOfP(p), size: sizeOfP(p) })),
-    [state.players, myDim],
+    () => state.players.filter((p) => p.alive && p.pos && !fliesP(p)).map((p) => ({ id: p.id, x: p.pos.x, y: p.pos.y, alive: true, teamId: teamOfP(p), size: sizeOfP(p) })),
+    [state.players],
   );
   const isAlly = useCallback((a, b) => teamMode && !!a.teamId && a.teamId === b.teamId, [teamMode]);
   const unitOf = (p) => (p && p.pos ? { id: p.id, x: p.pos.x, y: p.pos.y, alive: true, teamId: teamOfP(p), size: sizeOfP(p) } : null);
@@ -115,10 +113,10 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
   };
   const strikeTiles = (p, x, y, range) => (p && p.strikeRay ? rayAll(p, x, y) : p && p.lane ? Rules.laneTiles(map, x, y, sizeOfP(p), range) : Rules.tilesInRange(map, x, y, range, sizeOfP(p)));
   // ตัวที่เหมือนกัน (summon double) = ฝ่ายกลาง: ทุกคนในชั้นเดียวกันตีได้ (ไม่ใช่เพื่อนใคร)
-  const isEnemy = (p) => !!p && !!me && p.id !== me.id && sameDim(p)
+  const isEnemy = (p) => !!p && !!me && p.id !== me.id
     && (isDoubleP(p) || (!sameSide(p, me) && !(teamMode && me.teamId && p.teamId === me.teamId)));
   // ตีปกติใส่เพื่อนร่วมทีมได้ (me.allyStrike — โจรุโน่: ฟื้นพลังชีวิต · server action.strikeAlly)
-  const isAllyHit = (p) => !!p && !!me && !!me.allyStrike && p.id !== me.id && !!p.pos && sameDim(p) && !isDoubleP(p) && !p.summon
+  const isAllyHit = (p) => !!p && !!me && !!me.allyStrike && p.id !== me.id && !!p.pos && !isDoubleP(p) && !p.summon
     && (sameSide(p, me) || (teamMode && !!me.teamId && p.teamId === me.teamId));
   // ถูกล่อเป้า (โล่ผู้พิทักษ์ — server action.tauntOf): เล็งศัตรูได้เฉพาะตัวล่อ (ตีปกติ + สกิลเลือกเป้า)
   const tauntOk = (p) => !(me && Array.isArray(me.cantTarget) && p && me.cantTarget.includes(p.id)) && (!me || !Array.isArray(me.taunt) || !me.taunt.length || !isEnemy(p) || me.taunt.includes(p.id));
@@ -218,7 +216,7 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [rotate, state.world]);
-  const hoverUnit = hover ? state.players.find((p) => p.alive && onBody(p, hover) && sameDim(p)) : null; // คนคนละชั้น = ชี้ไม่ติด
+  const hoverUnit = hover ? state.players.find((p) => p.alive && onBody(p, hover)) : null;
   // หนามน้ำแข็ง (Ice Spike): ทุกคนตีได้ — หน่วยเทียม (ชี้ = แผนเดินเข้าไปตี · คลิก = ตีเลย ไม่มีหน้าคาดการณ์)
   const board = state.board || null;
   const spikeList = useMemo(() => (board && Array.isArray(board.spikes)
@@ -440,7 +438,7 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
       const keys = new Set(tiles.map((t) => key(t.x, t.y)));
       if (pick.self) for (const t of Rules.footprint(me.pos.x, me.pos.y, sizeOfP(me))) keys.add(key(t.x, t.y));
       const inKeys = (p) => Rules.footprint(p.pos.x, p.pos.y, sizeOfP(p)).some((t) => keys.has(key(t.x, t.y)));
-      const valid = new Set(state.players.filter((p) => p.alive && p.pos && sameDim(p) && inKeys(p) && (!pick.allow || pick.allow(p)) && tauntOk(p)).map((p) => p.id));
+      const valid = new Set(state.players.filter((p) => p.alive && p.pos && inKeys(p) && (!pick.allow || pick.allow(p)) && tauntOk(p)).map((p) => p.id));
       return { skill: [...keys], valid };
     }
     if (pick.kind === "aoe") return { aoe: Rules.aoeTiles(map, me.pos.x, me.pos.y, pick.radius, sizeOfP(me), !!pick.square).map((t) => key(t.x, t.y)) };
@@ -500,7 +498,7 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
       return { tile: true, skill: valid, validSet: new Set(valid) };
     }
     return null;
-  }, [pick, me, map, hover, state.players, board, ruleUnits, blocked, corpses, sameDim, wallPlan, wallOrient]);
+  }, [pick, me, map, hover, state.players, board, ruleUnits, blocked, corpses, wallPlan, wallOrient]);
   // วางหนามทับคน: เลือกทิศผลัก (ลูกศร 4 ทิศรอบคนนั้น · ทิศที่ช่องปลายไม่ว่าง = กดไม่ได้)
   const pickSig = pick ? `${pick.kind}|${pick.label || ""}|${pick.place || ""}` : "";
   const [dirPick, setDirPick] = useState(null); // { sig, x, y, arrows: [{ x, y, dir, ok }], orient?, tiles? (กำแพง) }
@@ -632,7 +630,6 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
   // ---------- แอนิเมชัน: เดิน (จาก action.path) / ถอย (ฉากตี) ----------
   const [animQ, setAnimQ] = useState([]);
   const anim = animQ[0] || null;
-  const [glides, setGlides] = useState({}); // ช่วง Clock Up: id → { key, path, stepMs } เดินพร้อมกัน (socket "clockWalk")
   const [fx, setFx] = useState([]);
   const fxSeq = useRef(0);
   const pushFx = useCallback((list) => setFx((old) => [...old.slice(-30), ...list.map((f) => ({ ...f, key: ++fxSeq.current }))]), []);
@@ -700,7 +697,7 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
   const finishIceRef = useRef(null); // finishIce ล่าสุด (ประกาศทีหลัง — effect ด้านล่างเรียกผ่านตัวนี้)
   const prevBoard = useRef(state.board || null);
 
-  useStateDiffFx({ autoCam, byId, celineHitAt, dashHold, dashSkip, diegoDeferMs, eosFxSeq, finishIceRef, fxSeq, hitFx, iceRun, isShadowBusy, later, lawHitAt, look, lowQ, me, phase, prevBoard, prevPlayers, prevPos, prevVit, pushFx, seeded, seenAttack, seenDash, setAnimQ, setCinema, setDiegoGhosts, setFaces, setGhost, setGlides, setHold, setIceLv, setShake, setVitHold, setWallHold, state, wallClaim });
+  useStateDiffFx({ autoCam, byId, celineHitAt, dashHold, dashSkip, diegoDeferMs, eosFxSeq, finishIceRef, fxSeq, hitFx, iceRun, isShadowBusy, later, lawHitAt, look, lowQ, me, phase, prevBoard, prevPlayers, prevPos, prevVit, pushFx, seeded, seenAttack, seenDash, setAnimQ, setCinema, setDiegoGhosts, setFaces, setGhost, setHold, setIceLv, setShake, setVitHold, setWallHold, state, wallClaim });
 
   const boardRef = useRef(state.board);
   useLayoutEffect(() => { boardRef.current = state.board; });
@@ -711,12 +708,10 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
   //  เหตุการณ์อื่น = เกิดทันทีแล้วรอสั้นๆ (ค้างภาพตอนชนเต็ม/ฉากคุก) · จบทั้งชุด = ปล่อยภาพที่ค้างไว้ให้ตรง state ผลสุดท้าย
   const byIdRef = useRef(byId);
   useLayoutEffect(() => { byIdRef.current = byId; });
-  const myIdRef = useRef(null); // ตัวที่เราคุมอยู่ (onClockWalk: วิ่งจบแล้วส่งตีที่รอไว้)
   const pendingAttack = useRef(null); // เดินแล้วตีต่อ: เป้าที่รอตีหลังเดินถึงช่องยืน
-  useLayoutEffect(() => { myIdRef.current = me ? me.id : null; });
   useIceFx({ boardRef, byIdRef, finishIceRef, fxSeq, hitFx, iceRun, iceSeen, isShadowBusy, later, look, lowQ, prevPlayers, pushFx, setAnimQ, setFaces, setIceGhosts, setIceHold, setIceLv, setIceMask, setShake });
 
-  useCharSocketFx({ boardRef, byIdRef, celineHitAt, dashSkip, diegoDefer, hitFx, lawHitAt, look, lowQ, mapRef, myIdRef, pendingAttack, prevPlayers, pushFx, setDiegoGhosts, setFaces, setGlides, setShake, shadowBusy, timers, wallClaim });
+  useCharSocketFx({ boardRef, byIdRef, celineHitAt, diegoDefer, hitFx, lawHitAt, look, lowQ, mapRef, prevPlayers, pushFx, setDiegoGhosts, setFaces, setShake, shadowBusy, timers, wallClaim });
   // สนาม Eos (GRID_PLAN §8.6): กล้อง RTS — Space / ปุ่มเป้า = กลับมาที่ตัวเรา
   const eosRts = state.world === "eos";
   const [camHome, setCamHome] = useState(0);
@@ -900,9 +895,7 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
     const mk = !!p.masked; // "มืดบอด": ขาวล้วน ไม่มีชื่อ/รูป/แถบเลือด
     // ร่างแยกจากอดีต (Het ของคุรุมิ — summon.look = เจ้าของ): ภาพตัวเต็ม/ท่าทางเดียวกับเจ้าของ (ผู้ใช้ 2026-12-14: ร่างแยกออกมาเป็นหมาก)
     const lookSrc = !mk && p.summon && p.summon.kind === "kurumiHet" && p.summon.look ? state.players.find((o) => o.id === p.summon.look) || p : p;
-    const other = dimOf(p) !== myDim; // คนละชั้นมิติ (server/dimension.js) = ภาพโปร่ง (ghostDim) · กดไม่ได้
     return {
-      ...(other ? { alpha: GHOST_ALPHA, ghostDim: true } : null),
       // ยูนิตที่ถูกเรียก (วาเลนไทน์): ร่างแยก clone / ตัวที่เหมือนกัน double (look = id เป้าที่เลียนหน้าตา)
       summon: !mk && p.summon ? { kind: p.summon.kind, look: p.summon.look || null } : null,
       ...(carDrivers.has(p.id) ? { inCar: true } : null), // สนาม Eos: คนขับนั่งในรถ (boardDraw — ไม่มีฐาน/เสา รูปอยู่ในห้องโดยสาร)
@@ -922,8 +915,7 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
       offline: !mk && (() => { const ow = p.duoOf ? state.players.find((o) => o.id === p.duoOf) : p.summon ? state.players.find((o) => o.id === p.summon.ownerId) : p; return !!ow && ow.connected === false && !ow.summon; })(),
       // เคทยืนในม่านแดงของตัวเอง = ปีกเขม่ากางค้าง (มืดบอด = ไม่เห็น)
       wings: !mk && !!p.shadow && !!p.shadow.inStorm && (p.characterId || (p.character && p.character.id)) === "kate",
-      // ช่วง Clock Up (state.clockUp): ภาพค้างตามตัว (clockFx.js)
-      clockTrail: !!(state.clockUp && state.clockUp.members.some((m) => m.id === p.id && !m.over)),
+
       aura: !mk && p.muimi && p.muimi.tower ? "muimiTower" : !mk && p.joshua && p.joshua.phoenix > 0 ? "joshuaPhoenix" : p.midoriya && p.midoriya.cowl > 0 ? "midoriyaCowl" : p.kazuma && p.kazuma.king ? "kazumaKing" : null, // คาซุมะ King Form: ตราโพทอง
       // ไจโร: ม้าใต้หมาก (mounted) · ออร่าทอง/เกลียวทองคำ (empowered) · ม้าโดนตี = แวบ (horseHp ลด) — gyroFx.js (มืดบอด = ไม่เห็น)
       gyro: !mk && p.gyro ? { mounted: !!p.gyro.mounted, empowered: !!p.gyro.empowered, horseHp: p.gyro.horseHp } : null,
@@ -980,12 +972,12 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
       size: sizeOfP(t), art: (!t.masked && t.character && BIG_ART[t.character.id]) || null, face: faces[t.id] || null,
       hp: t.hp ?? 0, maxHp: t.maxHp ?? 0, armor: t.armor ?? 0, maxArmor: t.maxArmor ?? 0, isMe: false, isActor: false, teamId: t.teamId || null,
     }))),
-  [state.players, state.actorId, state.clockUp, me, myDim, naruScoutId, naruEv, hold, vitHold, threatIds, pickValid, ghost, faces, iceHold, iceGhosts, diegoGhosts, corpses, byId, riderOn, coopMode, carDrivers, state.world, vehicleBars]);
+  [state.players, state.actorId, me, naruScoutId, naruEv, hold, vitHold, threatIds, pickValid, ghost, faces, iceHold, iceGhosts, diegoGhosts, corpses, byId, riderOn, coopMode, carDrivers, state.world, vehicleBars]);
   // เคียวอิจิโร่: ลวดค้าง + พรีวิวตอนเล็ง (kyoFx.js drawKyoWires)
   //  stretch = ลวดยืดตามคนที่กำลังเดินฝ่า + ช่องที่จะกระเด็น (server stretchPreview)
   const kyoStretch = board && board.kyo ? board.kyo.stretch || null : null;
   const kyoProp = useMemo(() => (kyoWires.length || (wirePreview && wirePreview.a) ? { wires: kyoWires, preview: wirePreview && wirePreview.a ? wirePreview : null, stretch: kyoStretch } : null), [kyoWires, wirePreview, kyoStretch]);
-  const { ophyGround, ferns, gyroBalls, diegoGround, lawProp, celineProp } = useCharLayers({ celFlora, dirPick, hover, pickInfo, sameDim, spikeList, state, wallHold, wallOrient, wallPlan });
+  const { ophyGround, ferns, gyroBalls, diegoGround, lawProp, celineProp } = useCharLayers({ celFlora, dirPick, hover, pickInfo, spikeList, state, wallHold, wallOrient, wallPlan });
   // ---------- คลิก ----------
   const busy = !!anim;
   const onUnitClick = (id) => {
@@ -994,7 +986,6 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
     const p = byId[id];
     if (!p) return;
     // คนคนละชั้นมิติ = กดตัวไม่ได้ (คลิก = คลิกช่องใต้ภาพโปร่ง — ชั้นเราเดินไปยืนช่องนั้นได้)
-    if (!sameDim(p)) { const t = hover && onBody(p, hover) ? hover : p.pos; if (t) onTileClick(t.x, t.y); return; }
     if (pick) {
       if (pick.kind === "tile") { const t = hover && onBody(p, hover) ? hover : p.pos; pickTileAt(t.x, t.y); return; }
       if (pick.kind === "target" && pickInfo && pickInfo.valid.has(id)) pickTarget(id);
@@ -1255,7 +1246,7 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
     }
     y = Math.round(y);
     setTileTop((cur) => (cur === y ? cur : y));
-  }, [tileInfo, orderSig, orderLow, orderDx, state.actorId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [tileInfo, orderSig, orderLow, orderDx, state.actorId]);
 
   // สนาม Eos: แผงแต้ม/เสามุมขวาบน (EosScoreboard — พับ/กางได้) อยู่ที่เดียวกับคิวคนถัดไป → คิวลงไปอยู่ใต้แผง (ผู้ใช้แจ้ง 2026-11-12 ซ้อนบังกัน)
   const [queueTop, setQueueTop] = useState(0);
@@ -1292,7 +1283,6 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
         focus={focus}
         cinema={cinema}
         anim={anim}
-        glides={glides}
         fx={fx}
         ice={iceProp}
         storms={state.board ? state.board.storms : null}

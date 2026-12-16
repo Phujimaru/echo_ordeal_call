@@ -1176,7 +1176,6 @@ function canHold(p) {
   const s = st(p);
   if (round() < s.holdReady || (p.statuses.stun || 0) > 0 || ((p.statuses.sleep || 0) > 0 && !p.sleepFresh)) return false;
   if (match.gameState !== "ACTION" || !match.action || match.action.extra || match.court || match.holdIt || match.timeFreeze) return false;
-  if (require("./clockUp").active()) return false;
   const actor = match.players[match.actorId];
   if (!actor || actor.id === p.id || !actor.alive || !actor.pos || actor.summon) return false;
   if (lazy.combat().sameTeam(p, actor) || (require("./duo").sideKey(actor) || actor.id) === (require("./duo").sideKey(p) || p.id)) return false;

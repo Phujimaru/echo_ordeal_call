@@ -14,7 +14,6 @@ import { shadowEventFx } from "../shadowFx";
 import { gyroEventFx } from "../gyroFx";
 import { diegoEventFx } from "../diegoFx";
 import { dioEventFx } from "../dioFx";
-import { CLOCK_FX_DUR } from "../clockFx";
 import { SHIP_FX_DUR, shipFxSound } from "../shipFx";
 import { MIDORIYA_T, smashDur } from "../midoriyaFx";
 import { HELL_T, JOSHUA_FX_DUR, JOSHUA_T } from "../joshuaFx";
@@ -34,10 +33,9 @@ import { LAW_ON_HIT, lawEventFx } from "../lawFx";
 import { divineEventFx } from "../divineFx";
 import { NARU_EVENTS, NARU_STATE, naruEventFx } from "../naruhodoFx";
 import { key, sizeOfP, boxOfP } from "./stageRules";
-import { withCard } from "../../cardPick";
 
 export default function useCharSocketFx(ctx) {
-  const { boardRef, byIdRef, celineHitAt, dashSkip, diegoDefer, hitFx, lawHitAt, look, lowQ, mapRef, myIdRef, pendingAttack, prevPlayers, pushFx, setDiegoGhosts, setFaces, setGlides, setShake, shadowBusy, timers, wallClaim } = ctx;
+  const { boardRef, byIdRef, celineHitAt, diegoDefer, hitFx, lawHitAt, look, lowQ, mapRef, prevPlayers, pushFx, setDiegoGhosts, setFaces, setShake, shadowBusy, timers, wallClaim } = ctx;
   // ---------- เคท & เอมิลิโกะ: socket "shadowFx" (สัญญา .claude/plans/kate-emiliko-contract.md · ตัววาด shadowFx.js) ----------
   //  "storm" (ฉากท่าไม้ตายเคท) อยู่ที่อื่น — shadowEventFx ข้ามให้เอง
   useEffect(() => {
@@ -113,37 +111,8 @@ export default function useCharSocketFx(ctx) {
     };
     const onDiego = (ev) => playOut(diegoEventFx(ev, { posOf, sizeOf, idAt }));
     const onDio = (ev) => playOut(dioEventFx(ev, { posOf, sizeOf, idAt })); // ดิโอ บรันโด (dioFx.js) — ใช้ตัวรับเดียวกัน
-    // ช่วง Clock Up ชนกัน (server/clockUp.js startDuel — clockFx.js): จอสั่นทันทีพร้อมเสียงกระแทก แล้วสั่นซ้ำ
-    const onClock = (ev) => {
-      if (!ev || !ev.from || !ev.to || !(ev.kind in CLOCK_FX_DUR)) return;
-      pushFx([{ kind: ev.kind, x: ev.from.x, y: ev.from.y, to: { x: ev.to.x, y: ev.to.y } }]);
-      look({ x: Math.round((ev.from.x + ev.to.x) / 2), y: Math.round((ev.from.y + ev.to.y) / 2) });
-      if (!lowQ) { setShake((n) => n + 1); timers.current.push(setTimeout(() => setShake((n) => n + 1), 140)); }
-    };
-    // ช่วง Clock Up (server/clockUp.js walked): เดินเร็วตามเส้นทาง ทุกคนเห็นพร้อมกัน · มาก่อน state — state ที่ตามมาไม่ต้องเลื่อนซ้ำ (dashSkip)
-    const onClockWalk = (ev) => {
-      const path = ev && Array.isArray(ev.path) ? ev.path.filter((t) => t && Number.isFinite(t.x) && Number.isFinite(t.y)).map((t) => ({ x: t.x, y: t.y })) : [];
-      if (path.length < 2 || ev.id == null) return;
-      const end = path[path.length - 1], a = path[path.length - 2];
-      dashSkip.current[ev.id] = end;
-      const stepMs = ev.step > 0 ? ev.step : 70;
-      setGlides((g) => ({ ...g, [ev.id]: { key: ev.seq, path, stepMs } }));
-      setFaces((f) => ({ ...f, [ev.id]: { x: Math.sign(end.x - a.x), y: Math.sign(end.y - a.y) } }));
-      // เดินแล้วตีต่อในช่วง Clock Up: การเดินแบบนี้ไม่ผ่านคิวแอนิเมชัน (anim) — ตีที่รอไว้ต้องส่งเองตอนวิ่งถึง
-      //  (บัค 2026-11-11: กดตีเป้าที่ต้องเดินไปก่อน = เดินแล้วไม่ตี + กดตีซ้ำไม่ได้ทั้งช่วง — Start Up)
-      if (ev.id === myIdRef.current && pendingAttack.current) {
-        const pa = pendingAttack.current;
-        timers.current.push(setTimeout(() => {
-          if (pendingAttack.current !== pa) return;
-          pendingAttack.current = null;
-          socket.emit("attack", withCard({ targetId: pa }));
-        }, (path.length - 1) * stepMs + 60));
-      }
-    };
-    socket.on("clockWalk", onClockWalk);
     socket.on("diegoFx", onDiego);
     socket.on("dioFx", onDio);
-    socket.on("clockFx", onClock);
     // ด่าน Origin IV: ปืนใหญ่บนเรือ (server/originShip.js · shipFx.js) — กล้องหันไปปลายแนว + จอสั่นตอนระเบิด
     const onShip = (ev) => {
       if (!ev || !ev.from || !ev.to || !(ev.kind in SHIP_FX_DUR)) return;
@@ -261,7 +230,7 @@ export default function useCharSocketFx(ctx) {
       }
     };
     socket.on("dinoFx", onDino);
-    return () => { socket.off("diegoFx", onDiego); socket.off("dioFx", onDio); socket.off("clockFx", onClock); socket.off("shipFx", onShip); socket.off("midoriyaFx", onMidoriya); socket.off("joshuaFx", onJoshua); socket.off("ophyFx", onOphy); socket.off("chaikaFx", onChaika); socket.off("kurumiFx", onKurumi); window.removeEventListener("kurumi-trails", onTrails); socket.off("armFx", onArm); socket.off("dinoFx", onDino); socket.off("clockWalk", onClockWalk); };
+    return () => { socket.off("diegoFx", onDiego); socket.off("dioFx", onDio); socket.off("shipFx", onShip); socket.off("midoriyaFx", onMidoriya); socket.off("joshuaFx", onJoshua); socket.off("ophyFx", onOphy); socket.off("chaikaFx", onChaika); socket.off("kurumiFx", onKurumi); window.removeEventListener("kurumi-trails", onTrails); socket.off("armFx", onArm); socket.off("dinoFx", onDino); };
   }, [pushFx, look, lowQ]);
 
   // องค์หญิงดอกไม้ เซลิน: socket "celineFx" { kind, id, color, ... } → celineFx.js (GRID_PLAN §7.15 · contract §5) · เสียงมาจาก server (ผลติดหลังตี = ev.sound เล่นที่นี่)

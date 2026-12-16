@@ -23,7 +23,6 @@ import { DioGauge, DioInterrupt, LastStandDuel } from "./hud/DioHud";
 import { RolandEgo } from "./hud/RolandHud";
 import OphyPocket from "./hud/OphyPocket";
 import NaruhodoHud, { TradePanel } from "./hud/NaruhodoHud";
-import { ClockDuel } from "./hud/ClockUpHud";
 import ArmstrongMash from "./hud/ArmstrongMash";
 import { SelfHud, HudTopBar } from "./hud/SelfHud";
 import PersonaPanel from "./hud/PersonaPanel";
@@ -61,7 +60,7 @@ import { Cutscene, OverlayLayer } from "./game/GameScenes";
 import { GameBackground } from "./game/GameBackground";
 import { Portrait } from "./game/PlayerBits";
 import { ModalMounts, JourneyInfoModal, ShopHerald } from "./game/GameModals";
-import { QtePanel, BoardTimer, DeckPile, FlyingCardsLayer } from "./game/BoardBits";
+import { BoardTimer, DeckPile, FlyingCardsLayer } from "./game/BoardBits";
 import SkillMusicToggle from "./hud/SkillMusicToggle";
 
 // ระยะเวลาของแต่ละฉากประกาศ (มิลลิวินาที) — ต้องยาวพอให้อนิเมชันใน css เล่นจบ
@@ -209,7 +208,7 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
   // เสียงเตือนตอนหน้าต่างปัดป้องเปิด (ผู้ใช้ 2026-12-08: "ไม่มีแม้แต่เสียงเอฟเฟค")
   const parryUntil = state?.parryAsk?.until || 0;
   useEffect(() => { if (parryUntil) playSfx("ui_notify", { gain: 1 }); }, [parryUntil]);
-  const mashClock = useCallback(() => socket.emit("clockMash"), []); // Clock Up ชนกัน: กดรัว
+
   const mashArm = useCallback(() => socket.emit("armMash"), []); // อาร์มสตรอง: กดรัว
   // เอมิลิโกะเดินต่อหลังจบตา: ได้แค่เดิน/ย้อน/รอ (+ กระจกเงา)
   const canto = myTurn && !!state.action.canto;
@@ -266,16 +265,14 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
   //  target รูปเฉพาะ (area.cells — ไม่มี range) = ไม่มีป้ายระยะ
   const areaText = (a) => !a ? "" : a.label ? a.label : a.kind === "target" ? (a.range != null ? `ระยะ ${a.range}` : "") : a.kind === "aoe" ? (a.square ? `รอบตัว ${a.range * 2 + 1}×${a.range * 2 + 1}` : `รอบตัว ${a.range}`)
     : a.kind === "line" ? (a.arc ? `ครึ่งวง ${a.arc}` : a.cone ? `กรวย ${a.len}` : Array.isArray(a.boxes) ? "คลื่น 3 ทิศ" : Number.isFinite(a.fan) ? (a.fan > 0 ? `คลื่น 3 ทิศ ${a.len}` : `ทิศทาง ${a.len >= 26 ? "สุดแผนที่" : a.len}×${2 + 2 * (a.pad | 0)}`) : `ทิศทาง ${a.len}×${a.width}`) : a.kind === "tile" ? (a.band ? `แถบ ${a.band}` : a.range >= 26 ? "ทั้งสนาม" : `ระยะ ${a.range}`) : a.kind === "field" ? "ทั้งสนาม" : "";
-  // ชั้นมิติ (วาเลนไทน์ · GRID_PLAN §7.13): คนคนละชั้นกับตัวที่คุม = ไม่นับเป็นเป้า/คนในระยะ
-  const sameDim = (p) => !!p && (p.dim || null) === (me?.dim || null);
   // สกิลเลือกเป้าที่ไม่มีใครอยู่ในระยะ = กดไม่ได้ (เลือกตัวเองได้ = มีเป้าเสมอ)
   //  area.cells = ช่องตามรูปนับจากช่องของเรา: ต้องมีศัตรูยืนบนช่องนั้น
   const onCells = (p, cells) => cells.some(([dx, dy]) => Rules.covers(boxOfP(p), me.pos.x + dx, me.pos.y + dy));
   const noTargetInRange = (a) => !!a && a.kind === "target" && !a.self && !!me?.pos
-    && !state.players.some((p) => p.alive && p.pos && p.id !== me.id && sameDim(p)
+    && !state.players.some((p) => p.alive && p.pos && p.id !== me.id
       && (Array.isArray(a.cells) && a.cells.length ? enemyOf(p) && onCells(p, a.cells) : Rules.dist(boxOfP(p), boxOfP(me)) <= (a.range || 0)));
   // ตัวที่เหมือนกัน (summon double) = ฝ่ายกลาง: ทุกคนในชั้นเดียวกันตีได้
-  const enemyOf = (p) => !!me && p.id !== me.id && sameDim(p)
+  const enemyOf = (p) => !!me && p.id !== me.id
     && (p.summon?.kind === "double" || (!sameSide(p, me) && !(teamMode && me.teamId && p.teamId === me.teamId)));
   // ฉากบอกจำนวนเทิร์น -> เสียงเปลี่ยนช่วงเดียวกัน
   useEffect(() => {
@@ -438,7 +435,7 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
     emitSkill({ tier, form: c.key });
   };
   //  ถ้าผู้เล่นปิด "ยืนยันสกิล" จากหน้าโต๊ะรวมผู้เล่น -> ข้ามป๊อปอัป ใช้สกิลทันทีที่กดช่อง
-  const clockWorld = !!state.clockUp && !state.clockUp.paused; // ช่วง Clock Up (server/clockUp.js) — ตัวหยุดเวลาแทรก = ปิด
+
   // โจชัว รอสฟิลด์ ร่างนกเพลิง: เสียงไฟลุกวนเป็นพื้นหลัง (ทุกคนได้ยิน · ผู้ใช้ 2026-11-23) · คลิปเล่น = พัก (ห้ามซ้อนวีดีโอ) · ลูปของอินุอิมาก่อน
   //  ร่างนกฟีนิกซ์ (นกเพลิงอมตะ): ไฟลุก + ปีกกระพือ (joshua_bird_loop — ผู้ใช้สั่งให้ปีกซ้อนกับไฟ) มาก่อนเสียงไฟของท่าไม้ตาย
   const joshuaLoop = (state.players || []).some((p) => p.alive !== false && p.joshua?.bird) ? "joshua_bird_loop"
@@ -508,7 +505,7 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
       // area.count (เซลิน: จับคู่สลับ 2 คน) = เลือกให้ครบก่อนส่ง (onPick ได้ array) · เซลินสลับ/จับคู่ = ไม่ใช่ตัวเอง ไม่ใช่ตัว 2×2 ขึ้นไป
       const count = Math.max(1, a.count | 0);
       const small = ch?.id === "celine" && pickReq.form === "swap" ? { allow: (p) => (p.size || 1) <= 1 } : {}; // เคลื่อนย้าย: เลือก 2 คน (รวมตัวเองได้) ตัวเล็กเท่านั้น
-      if (a.kind === "target") boardPick = { kind: "target", range: [1, a.range || 0], self: !!a.self, count, ...(cells ? { cells, allow: a.self ? (p) => p.id === me.id || sameDim(p) : enemyOf } : {}), ...small, label, onPick: (id) => { emitSkill({ tier, targets: Array.isArray(id) ? id : [id], ...f }); done(); }, onCancel: done };
+      if (a.kind === "target") boardPick = { kind: "target", range: [1, a.range || 0], self: !!a.self, count, ...(cells ? { cells, allow: a.self ? () => true : enemyOf } : {}), ...small, label, onPick: (id) => { emitSkill({ tier, targets: Array.isArray(id) ? id : [id], ...f }); done(); }, onCancel: done };
       else if (a.kind === "aoe") boardPick = { kind: "aoe", radius: a.range || 0, square: !!a.square, label, onConfirm: () => { emitSkill({ tier, ...f }); done(); }, onCancel: done };
       else if (a.kind === "line") boardPick = { kind: "line", len: a.len || 1, width: a.width || 1, arc: a.arc || 0, cone: !!a.cone, fan: Number.isFinite(a.fan) ? a.fan : undefined, pad: a.pad | 0, boxes: Array.isArray(a.boxes) ? a.boxes : undefined, label, onPick: (dir) => { emitSkill({ tier, dir, ...f }); done(); }, onCancel: done };
       // เลือกช่องบนกระดาน (Ice Spike — วางน้ำแข็ง/หนาม/คุก) · dir = ทิศผลักเฉพาะวางหนามทับคน
@@ -664,9 +661,6 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
       ) : (
         <GameBackground cycle={state.cycle} round={state.roundNumber} lowQ={lowQ} journey={arenaJourney} />
       )}
-      {/* ช่วง Clock Up (server/clockUp.js): โลกสีซีด ขอบเบลอ */}
-      {clockWorld && <div className="clock-world" data-low={lowQ ? "true" : "false"} />}
-      {clockWorld && !lowQ && <div className="full-force-speed" />}
       {/* กองการ์ดกลาง: แถบสไลด์ขอบซ้ายกลางจอ — ค่าเริ่ม = หุบ (ผู้ใช้สั่ง 2026-10-09 · เกะกะจอ) · การ์ดยังบินออกจากตรงนี้ไปมือเรา */}
       {/*  สนาม Eos (ผู้ใช้สั่ง 2026-11-10 "รวมทั้ง 3 อันในอันเดียว สไลด์ออกมาแล้วกดได้"): ปุ่มแผนที่ + คู่มืออยู่ในถาดเดียวกับกองการ์ด */}
       {/* เหลือปุ่มหกเหลี่ยมอันเดียว — กด = เปิดสมุดการ์ดกองกลางทันที ไม่มีถาด · การ์ดบินออกจากปุ่มนี้ (ผู้ใช้ 2026-12-03) · Eos ยังใช้ถาด (มีปุ่มแผนที่/คู่มือ) */}
@@ -700,9 +694,6 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
       {state.world === "eos" && state.board && <EosScoreboard state={state} />}
       {state.world === "eos" && state.board && <EosPerks state={state} />}
       {state.world === "eos" && state.board && !eosSitOpen && <EosAlerts state={state} />}
-
-      {/* QTE — ลอยกลางจอ */}
-      {me?.qte && <QtePanel key={me.qte.idx} qte={me.qte} />}
 
       {/* แถบซ้ายบน: กลางวัน/คืน · รอบ · เวลา · ภูมิภาค */}
       {!fcOpen && !(state.board && phase === "ATTACKING") && <HudTopBar
@@ -965,8 +956,6 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
           movePicking={pickReq?.kind === "naruMove"} onPickMove={() => { clickSound(); setPickReq((r) => (r && r.kind === "naruMove" ? null : { kind: "naruMove" })); }} />
       )}
       {me?.dio && <DioInterrupt dio={me.dio} onPress={() => { clickSound(); socket.emit("charAction", { key: "dio:world" }); }} />}
-      {/* ช่วง Clock Up (server/clockUp.js): หมากชนกันกดรัว */}
-      <ClockDuel clock={state.clockUp || null} players={state.players} myId={me?.id} onMash={mashClock} />
       <LastStandDuel duel={state.dioDuel || null} players={state.players} onDraw={() => { clickSound(); socket.emit("dioDuel", { action: "draw" }); }} onStand={() => { clickSound(); socket.emit("dioDuel", { action: "stand" }); }} />
       {/* ฉากศาลของนารุโฮโดะ (state.court): ทุกคนในแมตช์เห็นพร้อมกัน — ทับกระดาน/HUD (portal ไป body: ปุ่มมุมขวาบน .ocv อยู่คนละ stacking context เคยลอยทับ) */}
       {state.court && CourtOverlay && createPortal(<Suspense fallback={null}><CourtOverlay state={state} me={state.youId} emit={(e, p) => socket.emit(e, p)} /></Suspense>, document.body)}

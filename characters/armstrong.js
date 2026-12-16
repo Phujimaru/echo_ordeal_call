@@ -98,7 +98,7 @@ function hostileSrc(engine, p) {
 }
 // คนที่ผลัดกดรัวได้ = ผู้เล่นจริง (ยูนิต AI / มอน = ไม่มี QTE ดาเมจลงปกติ)
 const humanSrc = (u) => !!u && !u.summon;
-const qteSafe = () => { const m = matchOf(); return !m.timeFreeze && !m.clockUp; };
+const qteSafe = () => { const m = matchOf(); return !m.timeFreeze; };
 
 // ---------- ฉากต่อเนื่อง ----------
 function queueFlow(engine, p) {

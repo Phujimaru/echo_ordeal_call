@@ -1,7 +1,7 @@
 // เฟสไพ่: แจกรอบใหม่, จั่ว, เปิดไพ่
 // export ก่อน require: ไฟล์ใน server/ require วนกันเอง — function declaration ถูก hoist จึงพร้อมใช้ตั้งแต่บรรทัดแรก
 Object.assign(module.exports, {
-  dealRound, hit, lock, checkAllLocked,
+  dealRound,
 });
 
 const { CHAR_BY_ID } = require("../../characters");
@@ -13,15 +13,12 @@ const Journey = require("../../characters/_journey");
 const match = require("../match");
 const { engine } = require("../engine");
 const combat = require("../combat");
-const cutscene = require("../cutscene");
 const dayNight = require("../dayNight");
 const endTurnPhase = require("./endTurn");
 const cardDeck = require("../deck");
-const qteSystem = require("../qte");
 const shop = require("../shop");
 const summary = require("./summary");
 const timers = require("../timers");
-const view = require("../view");
 const Duo = require("../duo");
 const Soot = require("../soot");
 const Fodlan = require("../fodlan");
@@ -93,36 +90,6 @@ function dealRound() {
     // ดาเมจต่อเทิร์น (DoT) ของสถานะต้นเทิร์น: match.dotTick = true ระหว่างนี้ (engine.dotTick — ดิโอ: กลางวัน/กลางคืนไม่มีผลกับ DoT)
     match.dotTick = true;
     try {
-    // ---------- สิ่งแปลกปลอม (oblada, สถานะ Universal): ดาเมจ 1 ทุก 2 เทิร์น — ทำงานตอนเวลาคงเหลือเป็นเลขคี่ ----------
-    {
-      const dotDmg = ((p.statuses.oblada || 0) > 0 && p.statuses.oblada % 2 === 1) ? 1 : 0;
-      if (dotDmg > 0) {
-        combat.dealMixed(p, dotDmg);
-        p.wasAttacked = true;
-        match.lastLog.push(`🌩️ ${p.name} ถูกสิ่งแปลกปลอมกัดกิน — รับความเสียหาย -${dotDmg}`);
-        if (p.alive && p.hp <= 0) {
-          combat.instantDeath(p);
-          if (!p.alive) { // ฟื้นได้ (อัฐิราชาของกิระ) = เล่นเทิร์นนี้ต่อตามปกติ
-            match.lastLog.push(`💀 ${p.name} เลือดจริงหมด ตกรอบ!`);
-            skipFallen(p, cardHolder);
-            continue;
-          }
-        }
-      }
-    }
-
-    // เครื่องดื่มชูกำลัง (energy, สถานะ Universal): เพิ่มแต้มสกิล 1 แต่เสียพลัง 1 หน่วยต่อเทิร์น
-    //  ความเสียหายธรรมดา (โดนโล่/เกราะก่อน ไม่เจาะเกราะ) และไม่ถึงตาย — เลือดค้างที่ 1
-    if ((p.statuses.energy || 0) > 0) {
-      combat.addSkill(p, 1, "item");
-      if (p.shield > 0 || p.armor > 0 || (p.tempHp || 0) > 0 || p.hp > 1) {
-        combat.damageSoft(p);
-        match.lastLog.push(`🥤 ${p.name} เครื่องดื่มชูกำลังออกฤทธิ์ — แต้มสกิล +1 เสียพลัง 1 หน่วย (เกราะก่อน)`);
-      } else {
-        match.lastLog.push(`🥤 ${p.name} เครื่องดื่มชูกำลังออกฤทธิ์ — แต้มสกิล +1 (พลังชีวิตเหลือ 1 จึงไม่ลด)`);
-      }
-    }
-
     // เกราะฟื้น 1 หน่วยทุก 2 เทิร์น (รอบเลขคู่) — เหมือนกันทั้งกลางวัน/กลางคืน (ยกเลิกโบนัสฟื้นทุกเทิร์นตอนกลางคืน patch 2.1.7)
     //  ผุพัง (สถานะ Universal): เกราะไม่ฟื้นระหว่างมีผล · การเดินทาง: ภูมิภาค 5-7 เกราะฟื้นทุกเทิร์น (Journey.armorRegenDue)
     //  ฮุค blocksArmorRegen(p) → true = เกราะไม่ฟื้น (ฮุคกลาง — ตอนนี้ยังไม่มีตัวละครใช้)
@@ -135,7 +102,6 @@ function dealRound() {
     if ((p.statuses.awaken || 0) > 0 && combat.healHp(p, 1) > 0) {
       match.lastLog.push(`⏰ ${p.name} การตื่นขึ้น — ฟื้นพลังชีวิต +1`);
     }
-    combat.firePassive(p, "roundStart");
 
     // ---------- ลุกไหม้ (hburn, สถานะ Universal): ดาเมจ 1/เทิร์น สะสมสูงสุด 6 — ย้าย body ไป characters/_universal_status.js แล้ว ----------
     // ฮุค dotShrug(engine, p, kind) → true = ต้นเทิร์นนี้ไม่ได้รับผลของสถานะนั้น (เวลาสถานะยังเดินตามปกติ)
@@ -237,7 +203,3 @@ function dealHand(p) {
   cardDeck.roundStartFor(p);
   cardDeck.syncCardAtk(p);
 }
-// ช่วงจั่วไพ่เลิกใช้แล้ว (ระบบการ์ดใหม่ 2026-12-03 — รับการ์ดตอนจบตาตัวเอง: server/deck.js endOfOwnTurn) · คงชื่อไว้ให้ socket/engine เดิม
-function hit() {}
-function lock() {}
-function checkAllLocked() {}

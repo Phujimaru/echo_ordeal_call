@@ -98,7 +98,6 @@ function warp(ctx, st, p) {
   return true;
 }
 // ---------- หมากข้อมูล + ล้อมกิน ----------
-const stoneKeys = (st) => new Set(S(st).stones.map((t) => K(t.x, t.y)));
 function layer(ctx, st, map) {
   const s = S(st);
   if (!s.stones.length) return map;

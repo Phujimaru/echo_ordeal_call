@@ -86,22 +86,6 @@ function shards(g, x, y, s, k, seed, q, a) {
     g.beginPath(); g.moveTo(px, py); g.lineTo(px - Math.cos(ang) * L, py - Math.sin(ang) * L * 0.55); g.stroke();
   }
 }
-// กระสุน: แกนดำ ขอบเรืองแดง หางควันดำ
-function bullet(g, ax, ay, bx, by, t, s, a, lowQ) {
-  const hx = ax + (bx - ax) * t, hy = ay + (by - ay) * t;
-  const tailT = Math.max(0, t - 0.28);
-  const tx = ax + (bx - ax) * tailT, ty = ay + (by - ay) * tailT;
-  const grad = g.createLinearGradient(tx, ty, hx, hy);
-  grad.addColorStop(0, rgba(INK, 0));
-  grad.addColorStop(0.6, rgba(BLOOD, a * 0.6));
-  grad.addColorStop(1, rgba(RED, a));
-  g.strokeStyle = grad; g.lineCap = "round"; g.lineWidth = Math.max(2, s * 0.09);
-  g.beginPath(); g.moveTo(tx, ty); g.lineTo(hx, hy); g.stroke();
-  g.strokeStyle = rgba(INK, a); g.lineWidth = Math.max(1, s * 0.035);
-  g.beginPath(); g.moveTo(tx + (hx - tx) * 0.5, ty + (hy - ty) * 0.5); g.lineTo(hx, hy); g.stroke();
-  if (!lowQ) glow(g, hx, hy, s * 0.22, RED, a * 0.9);
-  g.fillStyle = rgba(INK, a); g.beginPath(); g.arc(hx, hy, Math.max(2, s * 0.045), 0, TAU); g.fill();
-}
 // ปะทะ: วงหน้าปัดขยาย + คลื่นแดง + เศษ
 function impact(g, x, y, s, q, seed, lowQ, dodge, numeral) {
   const a = 1 - q;

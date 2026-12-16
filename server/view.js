@@ -36,9 +36,7 @@ const Soot = require("./soot");
 const skills = require("./skills");
 const Ride = require("./ride");
 const TimeStop = require("./timeStop");
-const ClockUp = require("./clockUp");
 const Fodlan = require("./fodlan");
-const Dim = require("./dimension");
 
 // รูปที่แสดงบนสนาม: ร่างของตัวละคร (hook displayImg) > ภาพประจำตัว
 function displayImg(p) {
@@ -53,9 +51,6 @@ function displayImg(p) {
 // เพลงสกิล: คนที่เปิดร่างล่าสุด — คืน { music, at } (at = ลำดับการเปิดร่าง ให้ client รู้ว่าเป็น "การเปิดครั้งใหม่"
 //  -> เพลงต้องเริ่มใหม่จากต้น)
 function activeSkillMusic() {
-  // ช่วง Clock Up ที่มีเพลงประจำช่วง (server/clockUp.js opts.music) — เล่นต่อเนื่องเมื่อมีคนเข้าร่วม
-  const clock = match.gameState !== "GAMEOVER" ? ClockUp.musicOf() : null;
-  if (clock) return clock;
   // มุยมิ: เพลงประจำท่าไม้ตายเล่นค้างตลอดช่วง “ดาบสะบั้น”
   let best = null;
   for (const p of combat.alivePlayers()) {
@@ -116,7 +111,7 @@ function forecastFor(viewer) {
   const out = {};
   const hook = CHAR_HOOKS[viewer.characterId];
   for (const t of combat.alivePlayers()) {
-    if (t.id === viewer.id || !t.pos || !Dim.same(viewer, t) || Visibility.hiddenFromUnit(viewer, t)) continue; // คนละชั้นมิติ = ไม่มีคาดการณ์
+    if (t.id === viewer.id || !t.pos || Visibility.hiddenFromUnit(viewer, t)) continue; // คนละชั้นมิติ = ไม่มีคาดการณ์
     if (combat.sameTeam(viewer, t)) {
       // ตีเพื่อนได้ (ฮุค allyHealOn — โจรุโน่): ฟื้นพลังชีวิตเท่าไร
       const heal = hook && hook.allyHealOn ? hook.allyHealOn(engine, viewer, t) : null;
@@ -150,11 +145,7 @@ function publicStatuses(p) {
   }
   return out;
 }
-// ช่วง Clock Up (server/clockUp.js): สมาชิกที่ไม่ได้ถือตาเห็นตาของตัวเอง (actorId/action/คาดการณ์/เวลา)
 function buildStateFor(viewerId) {
-  return ClockUp.asViewer(Duo.controlledId(viewerId) || viewerId, () => buildStateInner(viewerId));
-}
-function buildStateInner(viewerId) {
   const revealAll = !["LOBBY", "TEAM_MODE"].includes(match.gameState); // แต้มการ์ดเปิดให้เห็นตลอดแมตช์ (ไม่มีช่วงจั่วแล้ว)
   const nightNow = dayNight.isNightRound(match.roundNumber);
   const sm = activeSkillMusic();
@@ -189,7 +180,6 @@ function buildStateInner(viewerId) {
     kurumiTime: match.kurumiTime || null, // ฉากหมุนเวลาของคุรุมิ (Yud Aleph / Yud Bet) { seq, mode, from, to, by, secs } — client KurumiTimeScene เล่นต่อ seq
     // หยุดเวลา (server/timeStop.js): ใครหยุดอยู่ — กระดานโทนซีเปีย · เลือด/สถานะของคนอื่นค้างค่าตอนเริ่มหยุด
     timeFreeze: TimeStop.frozen() ? { by: TimeStop.frozen().by } : null,
-    clockUp: ClockUp.publicInfo(), // ช่วง Clock Up: สมาชิก (เวลา/การตี/Clock Over) + ชนกัน QTE กดรัว — client วาดเงาไล่ตาม + หน้าต่างกดรัว
     maxPlayers: MAX_PLAYERS,
     spectators: spectatorCount(), // จำนวนผู้ชม (ป้ายตาเปิดบนจอ)
     matchStats: match.gameState === "GAMEOVER" ? require("./matchStats").publicStats() : undefined, // สรุปผลแมตช์ (หน้าจบเกม)
@@ -245,8 +235,6 @@ function buildStateInner(viewerId) {
       const teamReveal = !!viewer && lobby.isAlly(viewer, p);
       // "ตาบอด" (สถานะ Universal patch 3.4): ผู้ที่ติดสถานะมองไม่เห็นอะไรเลย (บังเฉพาะผู้ชมคนที่ตาบอด)
       const blackout = !!viewer && blindActive(viewer);
-      // "เปิดแต้ม" (promo, สถานะ Universal): แต้มการ์ดของคนติดสถานะถูกเปิดเผยให้ทุกคนเห็น
-      const promoShow = (p.statuses.promo || 0) > 0;
       const ch = CHAR_BY_ID[p.characterId] || {};
       const hook = CHAR_HOOKS[p.characterId];
       // การมองเห็น: ผู้ชมคนนี้มองไม่เห็น p (ล่องหน/พุ่มหญ้า/ม่านแดง) = ไม่ส่งตำแหน่ง + ซ่อนข้อมูลอื่น (unseenPub)
@@ -298,8 +286,6 @@ function buildStateInner(viewerId) {
         //  corpse = ช่องร่างของตัวที่ล้มขณะอีกตัวยังอยู่ (ขวางช่อง เดินข้ามได้)
         //  ร่างแยก (ยูนิตที่ถูกเรียกแบบคุมได้ — server/summon.js) ได้ duoOf = เจ้าของ ให้ client ใช้กลไกระบบคู่ (ไม่นับในรายชื่อ · ตัวที่คุม)
         duoOf: p.duoOf || (p.summon && p.summon.controlled ? p.summon.ownerId : null),
-        // ชั้นมิติ (server/dimension.js): null = กระดานหลัก · คนคนละชั้นกับตัวที่คุม client วาดโปร่ง กดไม่ได้
-        dim: p.dim || null,
         // ยูนิตที่ถูกเรียก: { kind: "clone" | "double", ownerId, look?, targetId?, until? }
         summon: p.summon ? { kind: p.summon.kind, ownerId: p.summon.ownerId, look: p.summon.look || null, targetId: p.summon.targetId || null, until: p.summon.until == null ? null : p.summon.until, ownHand: !!p.summon.ownHand || undefined, strikes: Number.isFinite(p.summon.strikes) ? p.summon.strikes : undefined } : null,
         duoWith: p.duoWith || null,
@@ -320,7 +306,7 @@ function buildStateInner(viewerId) {
         fodlan: Fodlan.playerInfo(p), // Fodlan: ความอบอุ่น · ศิลาตรา · ชีพจรเทพ … (server/fodlan/stageN.js playerInfo)
         iceHurt: CHAR_HOOKS.ice_spike && CHAR_HOOKS.ice_spike.isIceSpike(p) ? (p.iceHurt || 0) : undefined, // Ice Spike: ดาเมจสะสม (ครบ 3 = ระเบิด)
         iceLv: CHAR_HOOKS.ice_spike && CHAR_HOOKS.ice_spike.isIceSpike(p) ? CHAR_HOOKS.ice_spike.eosInfo() || undefined : undefined, // Ice Spike ในสนาม Eos: LV ปัจจุบัน + ค่าตาม LV
-        busted: (show || promoShow || teamReveal) ? cardDeck.bustedOf(p) : false,
+        busted: (show || teamReveal) ? cardDeck.bustedOf(p) : false,
         result: p.result,
         cardCount: (p.cards || []).length,
         // ตาบอด (ผู้ใช้ 2026-12-09): มือตัวเองเห็นเป็นการ์ดคว่ำ — จำนวนใบ/ใบประจำตายังเห็น เลือกตี/ปัดได้ แต่ไม่เห็นสีและแต้ม
@@ -338,7 +324,7 @@ function buildStateInner(viewerId) {
         setOptions: mine ? (blackout ? [] : cardDeck.setOptions(p)) : undefined, // ตาบอด: ไม่บอกสีที่มี
         holdsCards: cardDeck.holdsCards(p),
         strikeTiers: mine ? { basic: cardDeck.isStrikeSkill(p, "basic"), secondary: cardDeck.isStrikeSkill(p, "secondary"), ultimate: cardDeck.isStrikeSkill(p, "ultimate") } : undefined, // สกิลช่องไหนต้องทิ้งการ์ด (characters/_strikeSkills.js)
-        score: blackout ? null : ((show || promoShow || teamReveal) ? cardDeck.scoreOf(p) : null),
+        score: blackout ? null : ((show || teamReveal) ? cardDeck.scoreOf(p) : null),
         // ตาบอด: null = ซ่อนทั้งแถบ
         hp: blackout ? null : p.hp,
         maxHp: blackout ? null : combat.maxHpOf(p),
@@ -347,12 +333,6 @@ function buildStateInner(viewerId) {
         shield: blackout ? null : p.shield,
         tempHp: p.tempHp || 0, // เลือดชั่วคราว (healOverflow)
         skillPoints: blackout ? -1 : p.skillPoints, // ตาบอด: ซ่อนแต้มสกิลของทุกคน (-1 = ซ่อน)
-        // QTE ที่กำลังเล่นอยู่ — ส่งให้ "เจ้าของคนเดียว" และส่งเฉพาะปุ่มตัวถัดไป
-        //  (ส่งลำดับทั้งชุดไปให้ = เห็นล่วงหน้าทั้งเพลง หมดความหมายของ QTE)
-        qte: mine && p.qte ? {
-          key: p.qte.keys[p.qte.idx], idx: p.qte.idx, total: p.qte.keys.length,
-          deadline: p.qte.deadline, perNoteMs: p.qte.perNoteMs,
-        } : undefined,
         maxSkill: combat.maxSkillOf(p),
         gold: p.gold || 0, // ร้านค้ามายา (patch 2.2 full): เหรียญสะสม — ทุกคนเห็นของกันและกันได้
         goldMax: shop.goldCapOf(p), // เพดานเหรียญรายบุคคล
@@ -450,7 +430,7 @@ function buildStateInner(viewerId) {
           return all.length ? all : undefined;
         })() : undefined,
         //  ระยะเดินเทิร์นนี้หักไพ่แตก −1 → ส่งค่าจริงเฉพาะคนที่เห็นแต้มอยู่แล้ว ไม่งั้นค่า mov บอกใบ้ว่าไพ่แตกตั้งแต่ช่วงจั่ว
-        mov: (show || promoShow || teamReveal) ? action.movOf(p) : action.baseMovOf(p),
+        mov: (show || teamReveal) ? action.movOf(p) : action.baseMovOf(p),
         baseMov: action.baseMovOf(p), range: action.rangeOf(p),
         strikeRay: action.strikeRay(p) || undefined, // ตีปกติเป็นแนวยิง { len, width, diag } (ไจกะ ตั้งปืน — Board.rayToward)
         strikeArc: action.strikeArc(p) || undefined, // กรวยของ strikeCone เป็นครึ่งวง (มุยมิ: ดาบสะบั้นที่แท้จริง)
@@ -573,7 +553,7 @@ function fxFor(viewer, event, payload) {
   return fxHidden(viewer, payload) ? null : payload;
 }
 function emitBoardFx(event, payload) {
-  if (!(Soot.active() || Dim.active()) || (event !== "iceFx" && event !== "shadowFx")) { io.emit(event, payload); return; } // ม่านแดง / ชั้นมิติ = ตัดเหตุการณ์ที่ผู้ชมมองไม่เห็น
+  if (!(Soot.active()) || (event !== "iceFx" && event !== "shadowFx")) { io.emit(event, payload); return; } // ม่านแดง / ชั้นมิติ = ตัดเหตุการณ์ที่ผู้ชมมองไม่เห็น
   for (const p of Object.values(match.players)) {
     if (p.duoOf || p.summon) continue;
     const out = fxFor(p, event, payload);
@@ -582,7 +562,7 @@ function emitBoardFx(event, payload) {
 }
 // ส่งเหตุการณ์ที่มีผู้กระทำ (ป้ายสกิล) — ผู้ชมที่มองไม่เห็นผู้กระทำ (อยู่ในม่านแดงคนละฝั่ง) ไม่ได้รับ
 function emitVisible(event, payload, actor) {
-  if (!(Soot.active() || Dim.active()) || !actor) { io.emit(event, payload); return; }
+  if (!(Soot.active()) || !actor) { io.emit(event, payload); return; }
   for (const p of Object.values(match.players)) {
     if (p.duoOf || p.summon) continue;
     if (Visibility.hiddenFrom(p, actor)) continue;

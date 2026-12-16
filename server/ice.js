@@ -816,7 +816,7 @@ function burstNow(p) {
   }
   const ctx = begin();
   ctx.events.push({ kind: "burst", id: p.id, x: p.pos.x, y: p.pos.y });
-  const near = Object.values(match.players).filter((o) => o.alive && o.pos && o.id !== p.id && !combat.sameTeam(p, o) && (o.dim || null) === (p.dim || null) // ชั้นมิติ (server/dimension.js): คนละชั้นไม่โดน
+  const near = Object.values(match.players).filter((o) => o.alive && o.pos && o.id !== p.id && !combat.sameTeam(p, o) // ชั้นมิติ (server/dimension.js): คนละชั้นไม่โดน
     && Board.dist(action.boxOf(o), { x: p.pos.x - 1, y: p.pos.y - 1, size: 3 }) === 0);
   combat.withEffectSource(p, () => {
     for (const o of near) {
@@ -848,7 +848,7 @@ function shockWave(src, center, o, ctx) {
   ctx.events.push(ev);
   const skip = new Set([src.id, ...(o.exclude || [])]);
   const near = Object.values(match.players).filter((u) => u.alive && u.pos && !skip.has(u.id) && !combat.sameTeam(src, u)
-    && (u.dim || null) === (src.dim || null) && far(u) <= o.range)
+    && far(u) <= o.range)
     .sort((a, b) => far(b) - far(a)); // ไกลก่อน — ผลักออกไม่ชนกันเอง
   const label = o.label || "Shock Wave";
   const mid = { x: box.x + (box.size - 1) / 2, y: box.y + (box.size - 1) / 2 };

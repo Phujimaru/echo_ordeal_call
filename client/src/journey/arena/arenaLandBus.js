@@ -9,7 +9,7 @@
 const requests = new Set();
 const lands = new Set();
 let landSeq = 0;
-let landAt = -1e9;
+
 let lastArea = 0;
 let lastSeenAt = -1e9;
 
@@ -39,7 +39,7 @@ export function onArenaLeaveRequest(fn) {
 
 export function announceArenaLand() {
   landSeq += 1;
-  landAt = performance.now();
+
   lands.forEach((fn) => fn(landSeq));
 }
 

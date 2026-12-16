@@ -22,15 +22,12 @@ const {
 const match = require("./match");
 const action = require("./phases/action");
 const attack = require("./phases/attack");
-const characterRules = require("./characterRules");
 const combat = require("./combat");
 const cutscene = require("./cutscene");
 const dayNight = require("./dayNight");
 const cardDeck = require("./deck");
-const draw = require("./phases/draw");
 const endTurnPhase = require("./phases/endTurn");
 const lobby = require("./lobby");
-const qteSystem = require("./qte");
 const shop = require("./shop");
 const skills = require("./skills");
 const timers = require("./timers");
@@ -42,8 +39,6 @@ const Sever = require("./sever");
 const Soot = require("./soot");
 const Ride = require("./ride");
 const TimeStop = require("./timeStop");
-const ClockUp = require("./clockUp");
-const Dim = require("./dimension");
 const Summon = require("./summon");
 const Visibility = require("./visibility");
 
@@ -73,12 +68,7 @@ Object.defineProperties(engine, Object.getOwnPropertyDescriptors({
   drawFromCentralDeck: cardDeck.drawFromCentralDeck, // ดึงการ์ดตามเงื่อนไข (predicate) ออกจากกองกลางจริง
   setCentralDeck(v) { match.centralDeck = v; },
   buildStateFor: view.buildStateFor, // เปิดให้เทสต์พิสูจน์ payload รายผู้ชมได้
-  voidUltimateOnBust: combat.voidUltimateOnBust,
   hasQueuedCutscene() { return match.cutsceneQueue.length > 0; },
-  startQte: qteSystem.startQte,           // ระบบ QTE กลาง (ดูหัวข้อ QTE ด้านบนของไฟล์)
-  clearQte: qteSystem.clearQte,
-  qteKey: qteSystem.qteKey,             // เปิดไว้ให้เทสต์กดปุ่มแทนผู้เล่นได้ (โค้ดจริงเรียกจาก socket handler)
-  qtePending: qteSystem.qtePending,
   get gameState() { return match.gameState; },
   setGameState(v) { match.gameState = v; },
   get cutsceneInfo() { return match.cutsceneInfo; },
@@ -142,8 +132,6 @@ Object.defineProperties(engine, Object.getOwnPropertyDescriptors({
   nearFreeTile: action.nearFreeTile, // ช่องว่างใกล้ pos ที่สุด (วงข้าวหลามตัดออกไป)
   boardBlocked: action.boardBlocked, // ช่องที่ยืน/ผ่านไม่ได้นอกจากสิ่งกีดขวาง (ร้านค้า/ร่าง · selfId = ม่านแดงที่ขัง)
   hopTiles: action.hopTiles,         // ร่างที่เดินข้ามได้ (Board.reachable opts.hop)
-  // ชั้นมิติ (server/dimension.js — วาเลนไทน์): p.dim · ชั้นเดียวกันไหม · เดินทะลุ · เข้า/ออก (ออก = ช่องว่างใกล้สุดบนกระดานหลัก)
-  dim: { layerOf: Dim.layerOf, same: Dim.same, ghost: Dim.ghost, enter: Dim.enter, leave: Dim.leave, membersOf: Dim.membersOf },
   // ยูนิตที่ถูกเรียก (server/summon.js — วาเลนไทน์): เรียก / เอาออกเงียบๆ / ของเจ้าของ / ตัวที่คุมได้
   summon: { spawn: Summon.spawn, remove: Summon.remove, ofOwner: Summon.ofOwner, controlledOf: Summon.controlledOf, CONTROL_SECONDS: Summon.CONTROL_SECONDS },
   get dotTick() { return !!match.dotTick; }, // ดาเมจต่อเทิร์น (DoT) ของสถานะต้นเทิร์นกำลังลง
@@ -213,12 +201,6 @@ Object.defineProperties(engine, Object.getOwnPropertyDescriptors({
     queueExtra: TimeStop.queueExtra, extraKind: TimeStop.extraKind,
     interrupt: TimeStop.interrupt, denyPress: TimeStop.denyPress, freeze: TimeStop.freeze, unfreeze: TimeStop.unfreeze, frozen: TimeStop.frozen,
   },
-  // Clock Up (server/clockUp.js — ระบบกลาง): ช่วงที่หลายคนขยับพร้อมกัน
-  clockUp: {
-    active: ClockUp.active, owns: ClockUp.owns, memberOf: ClockUp.memberOf, activeMember: ClockUp.activeMember,
-    start: ClockUp.start, canEnter: ClockUp.canEnter, enter: ClockUp.enter, claim: ClockUp.claim, countHit: ClockUp.countHit,
-    mash: ClockUp.mash, tick: ClockUp.tick,
-  },
   // การ์ดสกิลเด้งบนกระดาน (ไม่หยุดเกม) — payload.sound = คีย์ใน client/src/audio.js ให้เล่นพร้อมการ์ด
   skillFlash(payload) { io.emit("skillFlash", payload); },
   // เสียงสั้นๆ ที่ทุกคนได้ยิน (ไม่มีป้าย) — onlyFor (ไม่บังคับ): array ของ playerId ที่ได้ยิน
@@ -276,8 +258,6 @@ Object.defineProperties(engine, Object.getOwnPropertyDescriptors({
   buyShopItem: shop.buyShopItem,
   useInventoryItem: shop.useInventoryItem,
   useDrawItem: shop.useDrawItem,
-  hit: draw.hit,
-  lock: draw.lock, // เปิดไพ่ (เทสต์ใช้ตรวจผลไพ่ครบชุดตอนเปิดไพ่)
   // ร้านค้าบนแผนที่ (server/shop.js — หลายร้าน 2×2): match.shops
   get shops() { return match.shops || []; },
   // ทางเข้ากันได้ของร้านเดียวแบบเดิม (เทสต์เก่า) — ดู match.js
@@ -350,14 +330,13 @@ Object.defineProperties(engine, Object.getOwnPropertyDescriptors({
   dealDirect: combat.dealDirect,
   dealMixed: combat.dealMixed,
   dealArmorOnly: combat.dealArmorOnly,
-  damageSoft: combat.damageSoft,
   instantDeath: combat.instantDeath,
   displayImg: view.displayImg,
   resistActive,
   resolveDamageAftermath: combat.resolveDamageAftermath,
   bustedOf: cardDeck.bustedOf,
   scoreOf: cardDeck.scoreOf,
-  hasKillCapability: characterRules.hasKillCapability,
+
   queueCutscene: cutscene.queueCutscene,
   triggerCutscene: cutscene.triggerCutscene,
   notifyTransform: cutscene.notifyTransform,
@@ -382,5 +361,4 @@ Object.defineProperties(engine, Object.getOwnPropertyDescriptors({
   get timeLeft() { return match.timeLeft; },
   setTimeLeft(v) { match.timeLeft = Math.max(1, Number(v) || 1); },
   broadcastState: view.broadcastState,
-  checkAllLocked: draw.checkAllLocked,
 }));

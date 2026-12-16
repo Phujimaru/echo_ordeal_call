@@ -21,7 +21,6 @@ const action = require("./phases/action");
 const lobby = require("./lobby");
 const view = require("./view");
 const Visibility = require("./visibility");
-const timers = require("./timers");
 const Ice = require("./ice");
 const Voice = require("./voice");
 const TimeStop = require("./timeStop");
@@ -224,7 +223,6 @@ function runSkill(id, tier, targets, opts = {}) {
   const runDeferred = () => { for (const fn of deferred) combat.withEffectSource(p, fn); };
 
   require("./court").noteAct(p, tier, flashName, targets); // บันทึกเหตุการณ์ของศาลนารุโฮโดะ (มีนารุโฮโดะในแมตช์เท่านั้น)
-  combat.applyEffect(p, skill.effect);
 
   // สกิลช่วงจั่วการ์ด (instant): เด้งโชว์ทันทีบนกระดานของทุกคน ไม่ต้องรอเปิดไพ่/ไม่ตัดจอดำ
   // silentFlash: สกิลที่มีคลิป/การ์ดแจ้งเตือนของตัวเอง (ต้องเงียบระหว่างล่องหน) — ไม่ขึ้นป้ายกลาง ไม่บันทึก roundSkills

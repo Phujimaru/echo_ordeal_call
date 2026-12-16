@@ -9,7 +9,6 @@ import { dioUnitBack } from "./dioFx";
 import { gioUnitBack, gioUnitFront } from "./giornoFx";
 import { GYRO_RIDE_Z, gyroHorse, gyroUnitBack, gyroUnitFront } from "./gyroFx";
 import { DIEGO_RIDE_Z, diegoHorse, diegoUnitBack, diegoUnitFront } from "./diegoFx";
-import { clockGhosts, clockTrailClear } from "./clockFx";
 import { midoriyaAuraBack, midoriyaAuraFront } from "./midoriyaFx";
 import { muimiAuraBack, muimiAuraFront } from "./muimiFx";
 import { joshuaAuraBack, joshuaAuraFront, drawPhoenixBird } from "./joshuaFx";
@@ -277,15 +276,6 @@ function drawUnit(g, u, now, boxes) {
   if (u.giorno) gioUnitBack(g, u, now, wx, wy);
   if (u.elem) elemUnitBack(g, u, now, wx, wy); // คราบธาตุ (elementFx.js · GRID_PLAN §8.7): วงแสงใต้ฐาน + อนุภาคตามธาตุ
   if (u.dio) dioUnitBack(g, u, now, wx, wy); // ดิโอ (dioFx.js): ออร่าทองตอนหยุดเวลา · ออร่าแดงตอน BloodStack 6 ขึ้นไป
-  // ช่วง Clock Up: ภาพค้างไล่ตามตอนเคลื่อนไหว (clockFx.js)
-  if (u.clockTrail) {
-    for (const t of clockGhosts(u.id, now, wx, wy)) {
-      const [gx, gy, gs] = P(t.x, t.y);
-      g.globalAlpha = a * t.a;
-      unitHex(g, u, gx, gy - gs * 0.86 * K, gs * 0.4 * K);
-    }
-    g.globalAlpha = a;
-  } else clockTrailClear(u.id);
   // ฐานแบบที่นั่ง (ทรงกระบอก)
   if (u.inCar) { /* สนาม Eos: นั่งในรถ — ไม่มีฐานบนพื้น (รถวาดแทน · board/fodlan/stage6.js) */ }
   else {

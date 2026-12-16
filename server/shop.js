@@ -28,7 +28,6 @@ const { engine } = require("./engine");
 const action = require("./phases/action");
 const combat = require("./combat");
 const view = require("./view");
-const Dim = require("./dimension");
 
 // เพดานเหรียญรายบุคคล
 //  ฮุค goldCap(p) → เพดานเฉพาะตัว (กิลกาเมช: 999)
@@ -401,7 +400,7 @@ function tradeMate(p, mateId) {
   const m = match.players[mateId];
   if (!p || !m || p.id === m.id || !m.alive || !m.pos || !p.pos || m.summon) return null;
   if (Duo.sideKey(p) === Duo.sideKey(m)) return null; // สองตัวของระบบคู่ใช้กระเป๋าร่วมอยู่แล้ว
-  if (!engine.isAlly(p, m) || !Dim.same(p, m)) return null;
+  if (!engine.isAlly(p, m)) return null;
   return Board.dist(Board.boxOf(p), Board.boxOf(m)) === 1 ? m : null;
 }
 const tradable = (it) => !!it && !BOUND_ITEMS.includes(it.type);
@@ -709,7 +708,7 @@ function throwElemBomb(p, tile, element) {
     if (Board.inBounds(map, x, y)) tiles.push({ x, y });
   }
   const inBlast = (u) => Board.footprint(u.pos.x, u.pos.y, action.sizeOf(u)).some((c) => tiles.some((t) => t.x === c.x && t.y === c.y));
-  const foes = Object.values(match.players).filter((u) => u.alive && u.pos && u.id !== p.id && !combat.sameTeam(p, u) && !Dim.blocks(u) && inBlast(u));
+  const foes = Object.values(match.players).filter((u) => u.alive && u.pos && u.id !== p.id && !combat.sameTeam(p, u) && inBlast(u));
   const hits = foes.filter((u) => !require("./phases/attack").skillDodge(p, u, "ระเบิดธาตุ"));
   const info = Element.ELEMENTS[element];
   engine.boardFx("elemBomb", { by: p.id, from: { ...p.pos }, to: { x: tile.x, y: tile.y }, el: element, tiles, hits: hits.map((u) => u.id) });

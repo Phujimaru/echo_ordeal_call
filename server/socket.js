@@ -12,9 +12,7 @@ const { MAX_ARMOR, MAX_HP, MAX_PLAYERS, RECONNECT_GRACE_MS } = require("./consta
 const match = require("./match");
 const action = require("./phases/action");
 const combat = require("./combat");
-const draw = require("./phases/draw");
 const lobby = require("./lobby");
-const qteSystem = require("./qte");
 const shop = require("./shop");
 const skills = require("./skills");
 const timers = require("./timers");
@@ -24,7 +22,6 @@ const Summon = require("./summon");
 const Ride = require("./ride");
 const endTurnPhase = require("./phases/endTurn");
 const TimeStop = require("./timeStop");
-const ClockUp = require("./clockUp");
 const { engine } = require("./engine");
 const CharStats = require("./charStats");
 
@@ -104,7 +101,6 @@ function removeDisconnectedPlayer(playerId) {
     return;
   }
   if (match.gameState === 'ACTION' && (match.actorId === playerId || (match.duo && match.duo.ownerId === playerId))) action.removeFromOrder(playerId); // + ตาของร่างแยก
-  else if (match.gameState === 'PLAYING') { draw.checkAllLocked(); view.broadcastState(); }
   else view.broadcastState();
   view.broadcastPositions();
 }
@@ -155,8 +151,6 @@ function kickPlayer(targetId, byId = null) {
   } else if (match.gameState === 'ACTION' && (match.actorId === targetId || !match.players[match.actorId])) {
     match.duo = null;
     action.nextActor();
-  } else if (match.gameState === 'PLAYING') {
-    if (!endTurnPhase.gameOver()) draw.checkAllLocked();
   } else if (match.gameState === 'ACTION' || match.gameState === 'ORDER') {
     endTurnPhase.gameOver();
   }
@@ -190,7 +184,6 @@ function onPlayerEvent(socket, event, handler, limit = 20, windowMs = 1000) {
 function onUnitEvent(socket, event, handler, limit = 20, windowMs = 1000) {
   onPlayerEvent(socket, event, (playerId, payload) => {
     const id = Duo.controlledId(playerId);
-    ClockUp.claim(id); // ช่วง Clock Up (server/clockUp.js): สมาชิกที่ส่งคำสั่งได้ถือตา
     return TimeStop.guard(() => handler(id, payload));
   }, limit, windowMs);
 }
@@ -354,8 +347,6 @@ io.on('connection', (socket) => {
     for (const o of Object.values(match.players)) if (!o.summon && !o.duoOf && o.teamId === p.teamId) io.to(o.id).emit('teamPing', payload);
   }, 2, 1500);
 
-  onPlayerEvent(socket, 'hit', (id) => draw.hit(id), 8);
-  onPlayerEvent(socket, 'lock', (id) => draw.lock(id), 4);
   // ไอเทมช่วงจั่วไพ่ (ยาโชคลาภ / ยาเปลี่ยนสีการ์ด) — ผู้ถือไพ่ = เจ้าของ (ระบบคู่)
   onPlayerEvent(socket, 'useDrawItem', (id, { uid, cardIndex, color } = {}) => shop.useDrawItem(id, uid, { cardIndex, color }), 8);
   onUnitEvent(socket, 'useSkill', (id, { tier, targets, dir, form, tile, tiles, orient, cardIndex } = {}) => {
@@ -437,11 +428,7 @@ io.on('connection', (socket) => {
   onPlayerEvent(socket, 'holdIt', courtCmd((id) => { const p = match.players[id]; return combat.withEffectSource(p, () => Court.holdIt(id)); }), 4);
   onPlayerEvent(socket, 'holdItAct', courtCmd((id, { kind, tile, evId }) => combat.withEffectSource(match.players[id], () => Court.holdItAct(id, { kind, tile, evId }))), 6);
   onPlayerEvent(socket, 'holdItAlibi', courtCmd((id) => Court.holdItAlibi(Duo.controlledId(id))), 4);
-  // QTE กลาง — กดปุ่มทีละตัว · limit สูงกว่าปกติเผื่อกดรัวตอนตื่นเต้น
-  onPlayerEvent(socket, 'clockMash', (id) => ClockUp.mash(Duo.controlledId(id)), 40, 1000); // Clock Up ชนกัน: กดรัว
   onPlayerEvent(socket, 'armMash', (id) => CHAR_HOOKS.armstrong.mash(engine, id, Duo.controlledId(id)), 40, 1000); // อาร์มสตรอง: กดรัว (Space/คลิก)
-  onPlayerEvent(socket, 'qteKey', (id, { key } = {}) => qteSystem.qteKey(id, key), 40);
-  onPlayerEvent(socket, 'qteTimeout', (id) => qteSystem.qteTimeout(id), 10);
   onPlayerEvent(socket, 'backToLobby', () => { if (match.gameState === 'GAMEOVER') lobby.backToLobby(); }, 2);
   onPlayerEvent(socket, 'rematch', (id) => lobby.rematchVote(id), 4); // หน้าจบเกม: เล่นอีกรอบ (ครบทุกคน = เริ่มใหม่โหมดเดิม)
 
@@ -474,7 +461,6 @@ io.on('connection', (socket) => {
       // During a match the player is parked indefinitely and may reclaim this
       // exact character/session whenever they return. Lobby slots still expire.
       if (lobby.pregameStateActive()) scheduleDisconnectedRemoval(playerId);
-      else draw.checkAllLocked(); // ช่วงจั่วไพ่: ไม่ต้องรอคนที่หลุด (phases/draw.js)
       view.broadcastState();
     }
     view.broadcastPositions();

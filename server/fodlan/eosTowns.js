@@ -6,7 +6,6 @@
 //   Duscae      บ้านฟาร์ม (H): จ่าย 3 เหรียญ เรียกโชโกโบะที่ว่างมายืนข้างตัว
 //  สถานะ = s.tw · ใช้การโจมตีทุกอย่าง (ctx.useStrike)
 // ============================================================
-const lazyShop = () => require("../shop");
 const MAP = require("./map6");
 const listOf = (kind) => (MAP.map.terrain[kind] || []).map(([x, y]) => ({ x, y }));
 const SPOTS = { garage: listOf("fd_eos_garage"), diner: listOf("fd_eos_diner"), shrine: listOf("fd_eos_shrine"), ranch: listOf("fd_eos_ranch") };

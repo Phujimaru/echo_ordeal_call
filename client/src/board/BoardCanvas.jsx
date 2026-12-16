@@ -28,7 +28,6 @@
 //               | { kind: "lunge", id, from, to, hitId } (ง้าง → พุ่งเข้าหาเป้า → กลับที่เดิม · จังหวะชน = เป้า hitId สั่น)
 //               | { kind: "fling", id, from, to, ms? } (ถูกเหวี่ยงลอยโค้งไปตกที่ to — ไกลได้หลายช่อง · ลงพื้น = สั่น)
 //               — เปลี่ยนอ็อบเจกต์ = เล่นใหม่ · จบแล้วเรียก onAnimDone()
-//   glides      { [id]: { key, path, stepMs } } — เดินตามเส้นทางพร้อมกันได้หลายตัว (ช่วง Clock Up) · key ใหม่ = เล่นใหม่ · ไม่เรียก onAnimDone
 //   fx          [{ key, kind: "slash"|"burst"|"float", x, y, text?, color?, size? }] — เอฟเฟกต์ครั้งเดียว เล่นเมื่อเห็น key ใหม่
 //               | { key, kind: "beam", x, y (ช่องคนยิง), dir: "up"|"down"|"left"|"right", len, color } — ลำแสง Beam Magnum
 //                 เริ่มช่องติดคนยิงยาว len ช่อง (ตัดที่ขอบกระดาน) · ตัวที่ยืนในแนวสั่นตอนลำแสงถึง
@@ -52,7 +51,7 @@
 //   naruSight   { x, y, r } | null — นารุโฮโดะ: วงระยะเห็นเหตุการณ์ (naruhodoFx.js drawNaruSight · เฉพาะเจ้าตัว)
 //   law         { rooms, objects, marks, hearts, armed, rocks } | null — ทราฟาก้า ลอว์: Room (โดมเยื่อฟ้า · seq ใหม่ = ฉากกาง) / วัตถุลอย / ตัวที่ถูกมาร์ก = ร่างแยกชิ้นลอย (หมากวาดแบบ lawCut) /
 //               หัวใจ (เหนือหัวเหยื่อ + ลอยข้างลอว์) / ท่าไม้ตายที่รอตี · rocks = ["x,y"] terrain "icewall" ที่วาดเป็นหนามหิน (lawFx.js) · fx law*
-//               units[].ghostDim = อยู่คนละชั้นมิติกับเรา (ภาพโปร่งภาพเดียว · กดไม่ได้) · units[].summon = { kind: "clone"|"double" } (ตัวเหมือน = ตะเข็บ)
+
 //   storms      state.board.storms [{ x0, y0, x1, y1, owner, left }] — ม่านแดง (ระบำเขม่า · เคท) วาดค้าง/กลืนพื้นที่/จางหาย — sootStorm.js
 //  ขนาด: เต็มกล่องแม่ (ResizeObserver) · devicePixelRatio สูงสุด 2 (lowQ = 1)
 //  พิกัด DOM ↔ กระดาน ภายนอก: tileCenter(x, y, z) (ตรรกะ ณ กล้องที่วาดล่าสุด) → computeView(w, h, cam) — cam อยู่ภายในคอมโพเนนต์นี้
@@ -182,7 +181,6 @@ export default function BoardCanvas(props) {
       rotTarget: null, turn: 0, turnFrom: 0, turnTo: 0, turnT0: 0, // มุมมอง (หน่วย 90° ต่อเนื่อง)
       hlRef: undefined, hl: prepareHighlights(null),
       anim: null,            // { obj, t0, startX, startY, done, hit }
-      glides: new Map(),     // id → { key, t0 } เดินคู่ขนาน (ช่วง Clock Up — prop glides)
       fxSeen: new Set(), fxRef: undefined, fxActive: [],
       hitT: new Map(),       // id → เวลาโดนตี (สั่น/แฟลช)
       dodgeT: new Map(),     // id → เวลาขึ้นคำว่า "หลบ" บนตัว (ภาพท่าหลบ — standeeFx)
@@ -227,7 +225,7 @@ export default function BoardCanvas(props) {
       //  (ผู้ใช้ 2026-11-09 "เกมกระตุกตลอดเวลา": วาดทั้งกระดานใหม่ทุกเฟรมแม้ไม่มีอะไรเปลี่ยน — ลดงานครึ่งหนึ่งในเวลาส่วนใหญ่ของเกม)
       const hovKey = st.hover ? `${st.hover.x},${st.hover.y}` : "";
       const busyNow = p !== st.busyProps || hovKey !== st.busyHov || !!st.camAnim || !!st.drag || st.keys.size > 0
-        || st.fxActive.length > 0 || (st.anim && !st.anim.done) || st.turnFrom !== st.turnTo || !!p.cinema || !!(p.glides && Object.keys(p.glides).length);
+        || st.fxActive.length > 0 || (st.anim && !st.anim.done) || st.turnFrom !== st.turnTo || !!p.cinema;
       st.busyProps = p; st.busyHov = hovKey;
       if (busyNow) st.busyUntil = now + BUSY_HOLD;
       const idle = now > (st.busyUntil || 0);
@@ -667,14 +665,6 @@ export default function BoardCanvas(props) {
             if ((u.x === an.startX && u.y === an.startY) || (u.x === fin.x && u.y === fin.y)) { rx = fin.x; ry = fin.y; }
           }
         }
-        // เดินคู่ขนาน (ช่วง Clock Up — หลายคนเดินพร้อมกัน ไม่ต่อคิว anim): เล่นตามเส้นทางนับจากเวลาที่เห็น key ใหม่
-        const gl = p.glides && p.glides[u.id];
-        if (gl && Array.isArray(gl.path) && gl.path.length > 1 && !(an && !an.done && an.obj.id === u.id)) {
-          let rec = st.glides.get(u.id);
-          if (!rec || rec.key !== gl.key) { rec = { key: gl.key, t0: now + (gl.delay > 0 ? gl.delay : 0) }; st.glides.set(u.id, rec); } // delay = รอคิว (ค้างที่ช่องแรกจนถึงตา)
-          const gp = animPose({ kind: "move", path: gl.path, stepMs: gl.stepMs }, Math.max(0, now - rec.t0));
-          if (!gp.done) { rx = gp.x; ry = gp.y; ox = 0; oy = 0; }
-        }
         // ฉากของเคท & เอมิลิโกะ (บิน/ถูกดึง/พุ่ง/ฟื้น) ย้ายหมากเอง — ทับแอนิเมชันอื่น
         const sp = u.corpse ? null : shadowPose(st.fxActive, u.id, now);
         if (sp) { rx = sp.x; ry = sp.y; ox = 0; oy = 0; hz = sp.hz || 0; sq = sp.sq || 0; }
@@ -719,7 +709,7 @@ export default function BoardCanvas(props) {
           hitT: st.hitT.get(u.id) || 0,
           dodgeT: st.dodgeT.get(u.id) || 0, atkT: st.atkT.get(u.id) || 0,
           size: us, art: u.art || null, face: u.face || null,
-          ghostDim: !!u.ghostDim, summon: u.summon || null,
+          summon: u.summon || null,
           grow: (() => { const gr = st.grow.get(u.id); if (gr && now - gr.t0 > GROW_MS) { st.grow.delete(u.id); return null; } return gr || null; })(),
           hovered: !!hov && st.hoverUnit === u.id,
         });

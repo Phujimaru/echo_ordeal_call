@@ -37,11 +37,9 @@ const Soot = require("../soot");
 const Ride = require("../ride");
 const Voice = require("../voice");
 const TimeStop = require("../timeStop");
-const Dim = require("../dimension");
 const Summon = require("../summon");
 const UnitAi = { order: () => require("../unitAi").order(), isAi: (u) => require("../unitAi").isAi(u), start: (u) => require("../unitAi").start(u) }; // ตัวอัญเชิญที่ AI คุม (require ตอนเรียก — กัน require วน)
 const Fodlan = require("../fodlan");
-const ClockUp = require("../clockUp");
 
 // ---------- ตำแหน่งบนกระดาน ----------
 //  สิ่งกีดขวางที่ถูกพังในภูมิภาคนี้ (Echo ตัวใหญ่เดินพัง) = match.board.broken ["x,y"…] — เปลี่ยนภูมิภาคแล้วกลับมาครบ
@@ -145,13 +143,11 @@ function boxOf(p) {
   return Board.boxOf(p);
 }
 // ผู้เล่นที่ยังอยู่และยืนบนกระดาน ในรูปที่ board.js ใช้ ({ id, x, y, alive, teamId, size })
-//  ชั้นมิติ (server/dimension.js): เฉพาะคนชั้นเดียวกับ ref (playerId / ผู้เล่น) · ไม่ส่ง = ชั้นของต้นตอ (effectSource) → คนที่กำลังเดิน → กระดานหลัก
+//  ref (ไม่ใช้แล้ว — เดิมแยกชั้นมิติ): ชั้นของต้นตอ (effectSource) → คนที่กำลังเดิน → กระดานหลัก
 //  ref = "*" = ทุกชั้น (หาช่องตั้งร้านค้า)
 function boardUnits(ref) {
-  const all = ref === "*";
-  const layer = all ? null : Dim.refLayer(ref);
   return combat.alivePlayers()
-    .filter((p) => p.pos && (all || Dim.layerOf(p) === layer))
+    .filter((p) => p.pos)
     .map((p) => ({ id: p.id, x: p.pos.x, y: p.pos.y, alive: true, teamId: p.teamId || null, size: sizeOf(p) }));
 }
 // ช่องที่ยืน/เดินผ่าน/ถอยเข้าไม่ได้นอกจากสิ่งกีดขวางของแผนที่: แผงร้านค้ามายา (GRID_PLAN §8.1)
@@ -197,9 +193,9 @@ function flies(p) {
   const hook = p && CHAR_HOOKS[p.characterId];
   return !!(hook && hook.flies && hook.flies(p));
 }
-// เดินทะลุทุกอย่าง: ชั้นมิติหลบสายตา (Dim.ghost) หรือบินได้ — ไม่เหยียบน้ำแข็ง/กับดัก ไม่ชนใคร ไม่ได้ผลของช่อง
+// เดินทะลุทุกอย่าง: บินได้ — ไม่เหยียบน้ำแข็ง/กับดัก ไม่ชนใคร ไม่ได้ผลของช่อง
 function walksThrough(p) {
-  return Dim.ghost(p) || flies(p);
+  return flies(p);
 }
 // คนที่ขวางทางเดิน (boardUnits ตัดตัวที่บินได้ออก)
 function walkUnits(ref) {
@@ -250,8 +246,6 @@ function movOf(p) {
   if (p && combat.firstHook("movBlocked", engine, p)) return 0; // เดินไม่ได้จากผลของคนอื่น (โจรุโน่: ลอยบนต้นไม้)
   const a = match.action && match.actorId === p.id ? match.action : null;
   if (a && a.canto) return a.cantoMov || 0;
-  // ช่วง Clock Up: ทุกการเดินได้ระยะเต็มจากช่องที่ยืน — ไม่หักโทษ ไม่สะสมระยะที่ใช้ไป (ผู้ใช้สั่ง 2026-11-07: ต้อง 7 เสมอ)
-  if (ClockUp.owns() && ClockUp.activeMember(p)) return baseMovOf(p);
   // Fodlan: ผลของด่าน/สภาพอากาศ (ฝนฟ้าผ่า −1 — server/fodlan/stageN.js movMod)
   //  ฮุค movCutImmune (Ice Spike — ผู้ใช้สั่ง 2026-11-08): ไม่โดนผลลดระยะเดินทุกแบบ (ไพ่แตก/เชื่องช้า/โทษระยะเดิน/สภาพอากาศ) · ถูกตรึง/เดินไม่ได้ยังมีผล
   const fod = Fodlan.movMod(p);
@@ -275,20 +269,6 @@ function movPenalty(p, a) {
 // ระบบคู่: ตัวที่คุมอยู่ (p · ตา = match.action) เดินแล้วกำลังสลับออก (กระจกเงา — Duo.switchTo)
 //  → ตาที่เก็บไว้เริ่มใหม่จากช่องที่ยืน ด้วยระยะที่เหลือ (ผู้ใช้สั่ง 2026-10-18 — เดิมสลับออก = เดินต่อไม่ได้)
 //  ย้อนได้แค่ถึงช่องที่สลับออก · ไถล/ชนจนหลุดระยะ = เหลือ 0
-// ช่วง Clock Up: ตาเดินของสมาชิกเริ่มใหม่จากช่องที่ยืนเสมอ (ไม่ล็อกการเดิน ไม่ย้อนกลับจุดเริ่ม) — เรียกก่อน/หลังทุกการเดิน
-function clockFresh(p) {
-  const a = match.action;
-  if (!a || !p || !p.pos || match.actorId !== p.id || a.canto || a.noStrike) return;
-  if (!ClockUp.owns() || !ClockUp.activeMember(p) || (match.clockUp && match.clockUp.duel)) return;
-  a.from = { ...p.pos };
-  a.moved = false;
-  a.locked = false;
-  a.trail = null;
-  a.smashed = null;
-  a.iceUndo = null;
-  a.ambush = null;
-  delete a.movLeft;
-}
 function rebaseMove(p) {
   const a = match.action;
   if (!p || !p.pos || !a || !a.moved || match.actorId !== p.id) return;
@@ -457,7 +437,6 @@ function placeOnBoard(area) {
   require("../element").resetFields(); // หมอกพิษ / หลุมดำ หายเมื่อเปลี่ยนแผนที่
   Ride.clearAll(); // ขี่ผู้เล่นอื่น: เปลี่ยนภูมิภาค = ลงจากหลังทุกคน (ได้จุดเกิดของตัวเอง)
   Summon.removeAll({ keepOnMap: true }); // ยูนิตที่ถูกเรียก (server/summon.js) หายหมด — ยกเว้นตัวที่ตั้ง keepOnMap (ตัวอัญเชิญของ Master: เจ้าของวางใหม่ใน onBoardPlaced)
-  Dim.resetAll(); // ชั้นมิติ (server/dimension.js): ทุกคนกลับกระดานหลัก
   match.board = { area };
   Board.setWrap(0); // แผนที่ภูมิภาค/ด่านไม่ต่อวงรอบ (dist/covers ใช้ค่านี้)
   require("../coinBags").clear(); // ถุงเหรียญของภูมิภาคเดิมหาย
@@ -626,7 +605,6 @@ function resolveArea(p, area, targets, dir, tile) {
 function targetOk(p, area, range, t) {
   if (!t || !t.alive || !t.pos) return false;
   if (t.id === p.id) return !!area.self;
-  if (!Dim.same(p, t)) return false; // ชั้นมิติ: เล็งคนคนละชั้นไม่ได้
   if (Visibility.hiddenFromUnit(p, t)) return false;
   if (!tauntAllows(p, t)) return false; // ถูกล่อเป้า: เล็งศัตรูได้เฉพาะตัวล่อ
   if (Fodlan.shields(p, t)) return false; // สนาม Eos: โดมกำแพงเวท
@@ -767,9 +745,6 @@ function nextActor() {
     for (const u of units) if (stuck(u)) match.lastLog.push(`😵 ${u.name} ขยับไม่ได้ — ข้ามตาเดิน`);
     units = units.filter((u) => !stuck(u));
     // ฮุค skipsTurn(engine, u) → true = ข้ามตาเดินทั้งตา (โมดูลบันทึกเอง — ยูกิ มาโคโตะ: ยืนนิ่งระหว่างนับถอยหลังระเบิด)
-    // Clock Up (server/clockUp.js): แทรก/เข้าร่วมก่อนถึงคิว = เสียตาเดินปกติของเทิร์นนี้
-    for (const u of units) if (ClockUp.skipsRound(u)) match.lastLog.push(`⏱️ ${u.name} ใช้ตาเดินเทิร์นนี้ไปกับ Clock Up แล้ว`);
-    units = units.filter((u) => !ClockUp.skipsRound(u));
     units = units.filter((u) => {
       const skipHook = CHAR_HOOKS[u.characterId];
       return !(skipHook && skipHook.skipsTurn && combat.runHook(skipHook, "skipsTurn", engine, u));
@@ -826,7 +801,6 @@ function startExtra(ex) {
   match.actorId = p.id;
   match.action = { from: { ...p.pos }, moved: false, locked: false, extra: ex.kind, resume: ex.resume || null };
   match.gameState = "ACTION";
-  if (ex.kind === "clockUp") ClockUp.beginExtra(p); // Clock Up แทรกตา: ช่วงเริ่มพร้อมตาพิเศษ (นาฬิกาเดินทีละวิ)
   const secs = turnSecondsOf(p, actionSeconds());
   timers.startPhaseTimer(secs, actionTimeUp);
   TimeStop.mark(secs);
@@ -869,7 +843,7 @@ function removeFromOrder(playerId) {
 //  ยังไม่ถึงคิว = รอคิวเดิม · ไม่มีชื่อในลำดับ/เดินไปแล้ว = ต่อท้ายแถว (ย้ายออกจากที่เดิม — actorIndex เลื่อนตาม)
 function joinOrder(id) {
   const p = match.players[id];
-  if (!p || match.gameState === "PLAYING" || match.gameState === "ORDER") return; // ช่วงจั่ว/ลำดับเดิน = ได้คิวตามไพ่อยู่แล้ว
+  if (!p || match.gameState === "ORDER") return; // ลำดับเดิน = ได้คิวตามไพ่อยู่แล้ว
   const side = Duo.sideKey(p) || id;
   const idx = match.turnOrder.indexOf(side);
   if (idx > match.actorIndex) return;
@@ -883,7 +857,6 @@ function stuck(p) {
 }
 // หมดเวลาตาเดิน (ตัวจับเวลาของเฟส ACTION) — ระบบคู่: จบตาของทั้งฝ่ายทันที · ไม่ได้เดินต่อ (canto)
 function actionTimeUp() {
-  if (ClockUp.owns()) { ClockUp.tick(); return; } // ช่วง Clock Up: ครบ 1 วิ — ลดเวลาของสมาชิกทุกคน
   if (match.action) match.action.expired = true;
   finishActor();
 }
@@ -912,7 +885,6 @@ function canAct(p, { move = false } = {}) {
 //  kind = "shop" (เปิดร้าน/ซื้อของ) · ไม่ระบุ = ใช้สกิล/ไอเทม
 //  ฮุค keepsWalking(engine, p, kind) → true = ไม่หยุดเดิน: เดินต่อจากช่องที่ยืนด้วยระยะที่เหลือ (rebaseMove — คุซาคาเบะ ชินระ: ฉันนี่แหละฮีโร่)
 function lockMove(p, kind) {
-  if (ClockUp.owns() && ClockUp.activeMember(p)) return; // ช่วง Clock Up: ใช้สกิล/ไอเทมแล้วยังเดินได้เต็มระยะ
   if (!canAct(p)) return;
   const hook = CHAR_HOOKS[p.characterId];
   if (hook && hook.keepsWalking && combat.runHook(hook, "keepsWalking", engine, p, kind || null) && !match.action.canto && !match.action.noStrike) {
@@ -983,8 +955,6 @@ function moveTo(id, x, y, opts = {}) {
 function walkTo(id, x, y, { step = false, cardIndex } = {}) {
   if (match.parryAsk) return false; // กำลังรอเป้าปัดป้อง (server/parry.js — ไถลชนของ Ice Spike)
   const p = match.players[id];
-  // ช่วง Clock Up (เรียลไทม์): เดินต่อจากช่องที่ยืนด้วยระยะเต็มเสมอ — ไม่ย้อนกลับไปเริ่มที่จุดเริ่มตา (ภาพไม่วาร์ปกลับ)
-  if (canAct(p, { move: true })) clockFresh(p);
   if (!canAct(p, { move: true }) || match.action.locked) return false;
   if (!Number.isInteger(x) || !Number.isInteger(y)) return false;
   if (step && Board.dist(p.pos, { x, y }) !== 1) return false;
@@ -1011,7 +981,7 @@ function walkTo(id, x, y, { step = false, cardIndex } = {}) {
     return end.x === prev.x && end.y === prev.y ? null : [prev, { x: end.x, y: end.y }];
   };
   // น้ำแข็ง (GRID_PLAN §7.9): ช่องน้ำแข็งช่องแรกที่เดินเข้า = จุดเริ่มไถล — เดินจริงแค่ถึงช่องนั้น ที่เหลือคิดใหม่ด้วยตำแหน่งจริงของทุกคน
-  //  เดินทะลุ (ชั้นมิติ — Dim.ghost) ไม่เหยียบน้ำแข็ง/กับดัก ไม่ชนใคร
+  //  เดินทะลุ (บิน) ไม่เหยียบน้ำแข็ง/กับดัก ไม่ชนใคร
   const ghost = walksThrough(p);
   const swim = { swim: swims(p) }; // Orca Frame: พื้นเปียกไม่ไถล
   const entry = s <= 1 && !ghost ? path.findIndex((t, i) => i > 0 && Board.slickFor(map, t.x, t.y, swim)) : -1;
@@ -1034,7 +1004,6 @@ function walkTo(id, x, y, { step = false, cardIndex } = {}) {
     act.trail = walked;
     act.locked = true;
     combat.runHook(trap.mod, "springTrap", engine, p, trap.tile, trap.info);
-    clockFresh(p);
     view.broadcastState();
     return true;
   }
@@ -1054,7 +1023,6 @@ function walkTo(id, x, y, { step = false, cardIndex } = {}) {
     if (act.dismount && p.pos.x === act.from.x && p.pos.y === act.from.y) { p.mountId = act.dismount; act.dismount = null; } // ชนตั้งแต่ก้าวแรก = ยังอยู่บนหลัง
     Visibility.onBump(p, match.players[hidden.id]);
     trampleAlong(p, walked, act.path);
-    clockFresh(p);
     view.broadcastState();
     return true;
   }
@@ -1068,8 +1036,6 @@ function walkTo(id, x, y, { step = false, cardIndex } = {}) {
   if (entry <= 0) {
     afterWalk(p, walk, null, act.path, had.ice);
     trampleAlong(p, walk, act.path);
-    clockFresh(p);
-    if (ClockUp.owns() && ClockUp.walked(p, act.path)) return true; // Clock Up: ภาพเดินพร้อมกัน + เดินไปติดสมาชิกฝั่งตรงข้าม = ชนกันทันที
     view.broadcastState();
     return true;
   }
@@ -1110,7 +1076,7 @@ function slideFrom(p, walk, dir, had, cardIndex, parryDone) {
     timers.clearPhaseTimer();
     match.gameState = "ATTACKING";
     timers.startPhaseTimer(Ice.fxSeconds(ctx), finishActor);
-  } else clockFresh(p);
+  }
   view.broadcastState();
   return true;
 }
@@ -1301,15 +1267,6 @@ function strikeTarget(id, targetId) {
     const hook = CHAR_HOOKS[p.characterId];
     Summon.useStrike(p); // ร่างแยก: นับครั้งตี (หลบ/ปัดก็นับ)
     if (hook && hook.afterStrike) combat.withEffectSource(p, () => hook.afterStrike(engine, p));
-    // Clock Up (server/clockUp.js): สมาชิกตียังไม่ครบ = เดินใหม่เต็มระยะแล้วกลับเข้าตา · ครบ = Clock Over
-    const cu = ClockUp.afterStrike(p);
-    if (cu === true) {
-      if (endTurnPhase.gameOver()) return;
-      Ice.flushBursts();
-      resumeAction();
-      return;
-    }
-    if (cu === false) { finishActor(); return; }
     // ฮุค extraStrike(engine, p) → true = ตีครั้งนี้ไม่จบตา (ใช้ครั้งที่ตุนไว้ — เฟิร์น: ร่ายต่อเนื่อง) → กลับเข้าตาเดินด้วยเวลาที่เหลือ
     //  (เดินยังล็อก · รอ/หมดเวลา = จบตาตามปกติ)
     if (p.alive && p.pos && match.action && match.actorId === p.id && match.gameState !== "GAMEOVER" && !Summon.strikesOut(p) && hook && hook.extraStrike
@@ -1400,11 +1357,8 @@ function strikeTarget(id, targetId) {
   const target = match.players[targetId];
   if (!canAct(p) || !target || !target.alive || !target.pos || target.id === p.id) return false;
   if (combat.sameTeam(p, target)) return strikeAlly(p, target, done);
-  if (!Dim.same(p, target)) return false; // ชั้นมิติ (server/dimension.js): คนละชั้นตีกันไม่ได้
   if (Visibility.hiddenFromUnit(p, target)) return false; // มองไม่เห็น = ตีไม่ได้ (ม่านแดง: นับจากตาของตัวที่ตีเอง)
   if (!canStrike(p, target)) return false;
-  // Clock Up: สมาชิกที่ยังไม่จบตีกันเอง = หมากพุ่งชน → QTE กดรัว (server/clockUp.js)
-  if (ClockUp.duelWanted(p, target)) { Visibility.onHostileAct(p, "strike", target); return ClockUp.startDuel(p, target, done); }
   timers.clearPhaseTimer();
   match.action.locked = true;
   require("../court").noteAct(p, "attack", "ตีปกติ", [target.id]); // บันทึกเหตุการณ์ของศาลนารุโฮโดะ (มีนารุโฮโดะในแมตช์เท่านั้น)
@@ -1445,7 +1399,7 @@ function strikeTarget(id, targetId) {
 function strikeAlly(p, target, done) {
   const hook = CHAR_HOOKS[p.characterId];
   if (!hook || !hook.strikesAllies || !hook.strikesAllies(p) || !hook.allyStrike) return false;
-  if (!Dim.same(p, target) || Visibility.hiddenFromUnit(p, target) || !canStrike(p, target)) return false;
+  if (Visibility.hiddenFromUnit(p, target) || !canStrike(p, target)) return false;
   timers.clearPhaseTimer();
   match.action.locked = true;
   p.didAttackRound = true;
@@ -1498,8 +1452,6 @@ function finishActor() {
       combat.withEffectSource(p, () => combat.runHook(outroHook, "actorOutro", engine, p));
       if (match.cutsceneQueue.length && match.gameState !== "GAMEOVER") { require("../cutscene").runCutsceneQueue(finishActor); return; }
     }
-    // ช่วง Clock Up: จบเฉพาะสมาชิกคนนี้ — ส่งตาให้คนต่อไป · ทุกคนจบ = ช่วงจบแล้วกลับมาจบตาของเจ้าของตาที่นี่
-    if (ClockUp.owns() && ClockUp.memberFinish(p, expired)) return;
     if (!expired && match.parryEnds !== (p && p.id) && startCanto(p)) return; // ถูกปัดสำเร็จ = จบตา ไม่เดินต่อ
     // ตาเดินพิเศษ: ฮุค extraTurnOutro(engine, p, kind) → วินาทีพักฉากก่อนจบตาจริง (ดิเอโก้: เวลาเดินต่อ — ดาเมจที่ค้างลงพร้อมกัน) · ครั้งเดียวต่อตา
     if (p && match.action && match.action.extra && !match.action.outro) {

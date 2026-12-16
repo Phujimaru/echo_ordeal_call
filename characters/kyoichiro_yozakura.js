@@ -687,7 +687,6 @@ function sweepPlan(engine, o, tile) {
     const so = sideOf(w, O);
     for (const u of Object.values(engine.players)) {
       if (!u.alive || !u.pos || u.id === o.id || !affects(engine, o, u)) continue;
-      if (engine.dim && engine.dim.same && !engine.dim.same(o, u)) continue;
       const X = ctr(u, engine), su = sideOf(w, X), t = alongOf(w, X);
       if (t < w.ta - 0.5 || t > w.tb + 0.5) continue;
       const between = Math.abs(su) < 0.5 || (Math.sign(su) === Math.sign(so) && Math.abs(su) <= Math.abs(so) + 0.5);

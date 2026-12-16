@@ -73,7 +73,6 @@ export default function BagScreen({ me, players, myTurn, bagSlots = 5, draw = nu
 
   const adjacent = (a, b) => !!a?.pos && !!b?.pos && Math.abs(a.pos.x - b.pos.x) + Math.abs(a.pos.y - b.pos.y) === 1;
   // ชั้นมิติ (วาเลนไทน์): คนคนละชั้นกับเรา = ให้/แลกของไม่ได้
-  const sameDim = (p) => (p.dim || null) === (me?.dim || null);
   // ให้/แลกของ (โหมดร่วมมือ): เพื่อนร่วมทีมที่ยืนติดกัน · ของประจำตัวละครส่งต่อไม่ได้ (server/shop.js BOUND_ITEMS)
   const boxAdj = (a, b) => {
     if (!a?.pos || !b?.pos) return false;
@@ -82,7 +81,7 @@ export default function BagScreen({ me, players, myTurn, bagSlots = 5, draw = nu
     const dy = Math.max(0, a.pos.y - (b.pos.y + nb - 1), b.pos.y - (a.pos.y + na - 1));
     return dx + dy === 1;
   };
-  const mates = (players || []).filter((p) => p.alive && p.id !== me?.id && !p.summon && !sameSide(p, me) && sameDim(p)
+  const mates = (players || []).filter((p) => p.alive && p.id !== me?.id && !p.summon && !sameSide(p, me)
     && !!me?.teamId && p.teamId === me.teamId && boxAdj(me, p));
   const bound = (it) => !it || BOUND_ITEMS.includes(it.type);
 

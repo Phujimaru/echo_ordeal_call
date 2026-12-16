@@ -48,7 +48,6 @@ function spawn(owner, o = {}) {
     hp: o.hp || 1, armor: o.armor || 0, alive: true, shield: 0, statuses: {}, statusAmt: { cardAtkBonus: 0 },
     seen: {}, transformAt: 0, cutsceneShown: {}, skillUsedRound: false,
     tempHp: 0, tempHpTurns: 0, sleepFresh: false, pos: o.pos ? { ...o.pos } : null,
-    dim: o.dim || null, dimGhost: false,
     dmgHp: 0, dmgArmor: 0, gainedSkill: 0, wasAttacked: false, didAttackRound: false,
     boardSize: 1, exposedRound: 0, nightTaxTier: null, curseHitRound: 0,
     colorTrigger: { red: 0, blue: 0, green: 0, yellow: 0 },

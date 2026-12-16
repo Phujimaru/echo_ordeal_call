@@ -18,7 +18,6 @@ const { engine } = require("./engine");
 const combat = require("./combat");
 const Duo = require("./duo");
 const Soot = require("./soot");
-const Dim = require("./dimension");
 
 function hookOf(p) { return p ? CHAR_HOOKS[p.characterId] : null; }
 
@@ -78,7 +77,6 @@ function hiddenFromOne(viewer, target) {
   if (!viewer || !target || viewer.id === target.id) return false;
   if (match.gameState === "GAMEOVER") return false;
   if (!target.alive || !target.pos) return false;
-  if (Dim.unseen(viewer, target)) return true; // ชั้นมิติ: คนละมิติมองไม่เห็นกัน (เพื่อนร่วมทีมก็ไม่เห็น)
   if (combat.sameTeam(viewer, target)) return false;
   // ผลที่ทำให้ viewer มองไม่เห็นเป้าบางคน (ฮุค broadcast blindsViewer(engine, viewer, target) → true — ไจกะ: The Blinder มองไม่เห็นไจกะ+ทีม 2 เทิร์น)
   if (combat.firstHook("blindsViewer", engine, viewer, target)) return true;

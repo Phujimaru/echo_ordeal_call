@@ -51,8 +51,6 @@ function fresh() { return { mimic: null, readyAt: 0, mimicAt: 0, lastGift: null,
 function st(p) { return p.echoQ || (p.echoQ = fresh()); }
 const lazyCombat = () => require("../server/combat");
 const lazyHooks = () => require("./index");
-// เป็นสมาชิกช่วง Clock Up อยู่ (server/clockUp.js) — คืนร่างกลางช่วงไม่ได้ (ระบบช่วงผูกกับร่างไรเดอร์)
-const inClockUp = (p) => { try { return !!require("../server/clockUp").activeMember(p); } catch { return false; } };
 
 // ตัวละครที่ใช้ค่าสถานะพื้นฐาน (เลือด/เกราะ/แต้มสกิล/ระยะเดิน/ระยะตี) — ตอนสวมร่าง = ของร่างนั้น (ผู้ใช้สั่ง 2026-11-12)
 const statId = (p) => p && p.characterId;
@@ -310,7 +308,7 @@ module.exports = {
   // view.js: ปุ่มพิเศษบน HUD ตอนเปลี่ยนสกิล = ไดอารี่ (คืนร่าง)
   queenActions(engine, p) {
     if (!mimicking(p) || !p.alive) return [];
-    return [{ key: "echo:diary", icon: "📖", img: DIARY_IMG, name: CHAR_BY_ID[ID].basic.name, disabled: !engine.canAct(p) || inClockUp(p) }];
+    return [{ key: "echo:diary", icon: "📖", img: DIARY_IMG, name: CHAR_BY_ID[ID].basic.name, disabled: !engine.canAct(p) }];
   },
   // server/sever.js: ร่างที่สวมจากไดอารี่ = ผลสกิลที่ถูกตัดได้ → คืนร่าง + คูลดาวน์ตามปกติ
   //  at = ตอนสวมร่าง (เก่ากว่าผลที่ร่างนั้นเปิดทีหลังเสมอ — ตัดผลของร่างนั้นก่อน)
@@ -322,7 +320,6 @@ module.exports = {
   // socket charAction "echo:…" (ส่งตรงมาที่โมดูลนี้ไม่ว่าจะสวมร่างใครอยู่)
   queenAction(engine, p, key) {
     if (key !== "echo:diary" || !mimicking(p) || !p.alive || !engine.canAct(p)) return false;
-    if (inClockUp(p)) return false; // ช่วง Clock Up (server/clockUp.js) — สมาชิกต้องจบช่วงก่อน
     revert(engine, p);
     return true;
   },

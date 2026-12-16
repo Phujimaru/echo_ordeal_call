@@ -7,7 +7,7 @@
 Object.assign(module.exports, {
   cardPointsOf, spendCard,
   canonicalDeckCards, cardKey, buildCentralDeck, resetMatchDeck, drawFromCentralDeck, drawCardFor, drawInitialCard,
-  drawToScore, calculateScore, checkBlueTrigger, onCardDrawn, applyLockColorTriggers,
+  drawToScore, calculateScore, onCardDrawn,
   fortuneTargetList, scoreCap, scoreOf, bustedOf, speedOf,
   holderOf, holdsCards, canTake, takeCard, resolveHand, discardCard, discardForAttack, needsCardToStrike, turnCardOf, flushTurnCard,
   useColorSet, setOptions, endOfOwnTurn, roundStartFor, onEndTurn, dealStartHand, ensureHand, clearHand,
@@ -427,7 +427,7 @@ function spendCard(u, h, index) {
 let STRIKE_TABLE = null;
 function strikeTable() {
   if (STRIKE_TABLE) return STRIKE_TABLE;
-  try { STRIKE_TABLE = require("../characters/_strikeSkills"); } catch (e) { STRIKE_TABLE = {}; }
+  try { STRIKE_TABLE = require("../characters/_strikeSkills"); } catch (_e) { STRIKE_TABLE = {}; }
   return STRIKE_TABLE;
 }
 //  targets = รายชื่อเป้าที่สกิลจะโดนจริง (useSkill ส่งหลัง resolveArea · ไม่รู้ = undefined) — ตัวละครที่ความเสียหายติดเพดานใช้ตัดสิน (เวอจิล)
@@ -444,7 +444,6 @@ function skillNeedsCard(p, tier, opts, targets) {
 // ============================================================
 //  ชุดสีเดียวกัน 2 ใบ (ผู้ใช้ 2026-12-08 — เดิม 3)
 // ============================================================
-function countColor(p, color) { return (p.cards || []).filter((c) => c && c.color === color).length; }
 // ชุดสี (ผู้ใช้ 2026-12-08): ใช้ = การ์ด 2 ใบสีหายกลายเป็นการ์ดขาว (c.white · c.origColor สีเดิม) ค้างในมือ นับแต้ม/ตี/ปัดได้ เข้าชุดสีไม่ได้อีก
 //  บัฟเหลือง/แดงอยู่ครบเวลาของมันเอง ไม่ผูกกับการ์ดแล้ว — checkSets เหลือแค่ล้างป้ายเก่า (c.set) ของเกมที่ค้างจากเวอร์ชันก่อน
 function checkSets(p) {
@@ -603,9 +602,6 @@ function drawToScore(p, target) {
   }
   resolveHand(p);
 }
-// ช่วงจั่วเดิมเลิกใช้: ทริกเกอร์อัตโนมัติไม่มีแล้ว (ชุดสีกดเองผ่าน useColorSet)
-function checkBlueTrigger() {}
-function applyLockColorTriggers() {}
 function onCardDrawn(p, card) {
   if (card && card.special) { const i = p.cards.indexOf(card); if (i >= 0) p.cards.splice(i, 1); applySpecial(p, card); }
   else received(p, card);

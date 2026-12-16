@@ -21,7 +21,6 @@
 //  ทุกสกิลโดนทุกศัตรูในพื้นที่ · หลบได้ (skillStrike) · 2 สกิลต่อตาทั้ง 2 เฟส
 // ============================================================
 const Board = require("../server/board");
-const Element = () => require("../server/element"); // require ตอนเรียก — element.js อ่าน CHAR_HOOKS ตอนโหลด (ห้ามโหลดระหว่าง characters/index)
 const Status = require("./_universal_status");
 
 const ID = "master";
@@ -243,7 +242,7 @@ function freeNearSpawn(engine) {
 // ---------- ศัตรูในพื้นที่ ----------
 function foesOn(engine, p, tiles) {
   const set = new Set(tiles.map((t) => `${t.x},${t.y}`));
-  return Object.values(engine.players).filter((t) => t.alive && t.pos && t.id !== p.id && !engine.sameTeam(p, t) && engine.dim.same(p, t) &&
+  return Object.values(engine.players).filter((t) => t.alive && t.pos && t.id !== p.id && !engine.sameTeam(p, t) &&
     Board.footprint(t.pos.x, t.pos.y, engine.sizeOf(t)).some((c) => set.has(`${c.x},${c.y}`)));
 }
 function slamArea(p) {
@@ -328,7 +327,7 @@ function castSmite(engine, p) {
   const bolts = s.phase === 2 ? 2 : 1;
   engine.log(`🌩️ ${p.name} Smite${bolts > 1 ? " ×2" : ""}`);
   const strike = (i) => {
-    const foes = Object.values(engine.players).filter((t) => t.alive && t.pos && t.id !== p.id && !engine.sameTeam(p, t) && engine.dim.same(p, t));
+    const foes = Object.values(engine.players).filter((t) => t.alive && t.pos && t.id !== p.id && !engine.sameTeam(p, t));
     fx(engine, p, "smite", { ids: foes.map((t) => t.id), bolt: i, dark: s.phase === 2, secs: i ? T.smite2 : T.smite });
     engine.sfx(SFX.thunder);
     engine.skillBeat(i ? T.smite2 : T.smite, () => {

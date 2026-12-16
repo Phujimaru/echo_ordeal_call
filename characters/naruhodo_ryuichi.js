@@ -154,7 +154,6 @@ module.exports = {
       if (cdLeft(s.ultReady, r) > 0 || m.court || m.holdIt) return false;
       const f = engine.timeStop.frozen();
       if (f && f.by !== p.id) return false; // หยุดเวลาของคนอื่นอยู่
-      if (engine.clockUp.active()) return false;
       return true;
     }
     return false;

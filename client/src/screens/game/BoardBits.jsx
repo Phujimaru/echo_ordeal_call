@@ -4,59 +4,9 @@ import { useTick } from "../../tickStore";
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Card from "../../components/Card";
-import { socket } from "../../socket";
 import { uiSound } from "../../audio";
-import { P_DISPLAY } from "./gameHelpers";
 
 // ---------- QTE กลาง (server/qte.js) — เดสก์ท็อป: กด W/A/S/D ตามที่ขึ้น ----------
-//  server ส่งมาแค่ "ปุ่มตัวถัดไป" ตัวเดียว (ส่งทั้งชุด = เห็นล่วงหน้าทั้งเพลง หมดความหมาย)
-//  แถบเวลาวิ่งเองฝั่ง client เพื่อความลื่น แต่ผลตัดสินที่ server เสมอ (deadline เป็นเวลาของ server)
-//  หมดเวลาเมื่อไหร่ยิง qteTimeout ไปให้ server ตรวจซ้ำเอง — client โกงให้ผ่านไม่ได้
-export function QtePanel({ qte }) {
-  const [now, setNow] = useState(() => Date.now()); // lazy: Date.now() เป็น impure ห้ามเรียกตอน render
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 50);
-    return () => clearInterval(t);
-  }, []);
-  useEffect(() => {
-    const onKey = (e) => {
-      const k = (e.key || "").toLowerCase();
-      if (!["w", "a", "s", "d"].includes(k)) return;
-      e.preventDefault();
-      socket.emit("qteKey", { key: k });
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
-  // แจ้ง server เมื่อนับถอยหลังหมด (server ตรวจเวลาซ้ำอีกชั้นก่อนตัดสินว่าพลาด)
-  const expired = now > qte.deadline;
-  useEffect(() => {
-    if (expired) socket.emit("qteTimeout");
-  }, [expired]);
-
-  const left = Math.max(0, qte.deadline - now);
-  const pct = Math.max(0, Math.min(100, (left / qte.perNoteMs) * 100));
-  return (
-    <div className="absolute inset-x-0 top-[26%] z-50 flex flex-col items-center gap-2 pointer-events-none text-hard">
-      <div className="text-sm font-black bg-black/70 rounded-full px-4 py-1 border border-white/25">
-        🎸 บรรเลงให้ครบ — โน้ตที่ {qte.idx + 1}/{qte.total}
-      </div>
-      <div
-        className="grid place-items-center w-28 h-28 rounded-2xl border-4 bg-black/75"
-        style={{ borderColor: "var(--color-p-accent-bright)" }}
-      >
-        <span className="text-6xl font-black uppercase" style={{ fontFamily: P_DISPLAY }}>{qte.key}</span>
-      </div>
-      <div className="w-48 h-2 bg-black/60 rounded-full overflow-hidden border border-white/20">
-        <div
-          className="h-full transition-none"
-          style={{ width: `${pct}%`, background: pct < 35 ? "var(--color-echo-hp)" : "var(--color-p-accent-bright)" }}
-        />
-      </div>
-      <div className="text-xs opacity-75">กดผิดหรือกดไม่ทัน = แต้มเสียฟรี</div>
-    </div>
-  );
-}
 
 // ---------- กองการ์ดกลางจอ: การ์ดคว่ำซ้อนกันเล็กน้อย ไม่ต้องมีอาร์ตใหม่ ----------
 //  onClick (ถ้ามี) เปิดสมุดการ์ด (DeckLedgerModal) — ต้องเปิด pointer-events เฉพาะจุดนี้เอง เพราะ wrapper รอบนอก (โลโก้/กึ่งกลางจอ) เป็น pointer-events-none ทั้งแถบ

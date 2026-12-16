@@ -18,7 +18,6 @@ function setAiDelay(ms) { aiDelayMs = Math.max(0, ms | 0); }
 const action = () => require("./phases/action");
 const combat = () => require("./combat");
 const Visibility = () => require("./visibility");
-const Dim = () => require("./dimension");
 
 function isAi(u) { return !!(u && u.summon && u.summon.ai && u.alive); }
 // ยูนิต AI ที่ยังอยู่บนกระดาน ตามลำดับที่เกิด (เลขต่อท้าย id)
@@ -55,7 +54,7 @@ function planTurn(u) {
   const tiles = [...reach.values()].filter((t) => !occupied(t));
   if (!tiles.some((t) => t.x === u.pos.x && t.y === u.pos.y)) tiles.push({ x: u.pos.x, y: u.pos.y, d: 0 });
   const me = Board.boxOf(u);
-  const enemies = C.alivePlayers().filter((o) => o.pos && o.id !== u.id && !C.sameTeam(u, o) && Dim().same(u, o)
+  const enemies = C.alivePlayers().filter((o) => o.pos && o.id !== u.id && !C.sameTeam(u, o)
     && !Visibility().hiddenFromUnit(u, o) && A.tauntAllows(u, o));
   if (!enemies.length) return { to: null, targetId: null };
   const near = (e) => Board.dist(me, Board.boxOf(e));

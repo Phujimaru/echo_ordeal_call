@@ -201,7 +201,6 @@ const CAR_MOV = 3;
 const CAR_SEATS = 3;
 const CAR_OFF = ["fd_eos_forest", "fd_eos_shallow", "ice", "fd_eos_chocobo", "fd_eos_stable"];
 function carCells(a) { return [{ x: a.x, y: a.y }]; }
-const carKeys = (a) => new Set([K(a.x, a.y)]);
 function carOf(ctx, s, p) { return p && s ? s.cars.find((c) => c.driver === p.id) || null : null; }
 function driving(s, p) { return !!(s && p && s.cars.some((c) => c.driver === p.id)); }
 function canDrive(ctx, s, p) {

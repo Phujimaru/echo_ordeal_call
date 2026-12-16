@@ -24,7 +24,6 @@ const Ice = require("../ice");
 const Duo = require("../duo");
 const Soot = require("../soot");
 const Summon = require("../summon");
-const Board = require("../board");
 const Fodlan = require("../fodlan");
 const CharStats = require("../charStats");
 const { io } = require("../app");

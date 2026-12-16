@@ -11,7 +11,6 @@
 //   splitter ตัวแยกร่าง — ล้มแล้วแตกเป็นร่างเล็ก 2 ตัว (ร่างเล็กไม่แตกซ้ำ)
 //  สถานะ = s.mb (runes) · ฮุคจาก stage6: pick / stats / act / beforeAct / incoming / onDeath / afterSpawn / publicOf
 // ============================================================
-const lazySummon = () => require("../summon");
 
 const MB = {
   archer: { range: 4, scare: 2 },

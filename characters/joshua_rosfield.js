@@ -233,7 +233,7 @@ function kickHatch(engine, p) {
   setTimeout(() => {
     const m = matchOf();
     if (!p.joshua || !p.joshua.hatch || !m.skillBeats || !m.skillBeats.length) return;
-    if (m.gameState === "ACTION" || m.gameState === "PLAYING") engine.pausePlayingForCutscene();
+    if (m.gameState === "ACTION") engine.pausePlayingForCutscene();
   }, 30);
 }
 // เพลิงแห่งชีวิต: ฟื้นตัวเองเท่าแต้ม

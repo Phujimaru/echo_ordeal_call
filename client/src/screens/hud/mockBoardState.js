@@ -216,7 +216,7 @@ function forecastFor(s, viewerId) {
   if (!viewer || !viewer.alive || s.gameState !== "ACTION" || s.actorId !== viewer.id) return null;
   const out = {};
   for (const t of s.players) {
-    if (t.id === viewer.id || !t.alive || !t.pos || isAlly(s, viewer, t) || (t.dim || null) !== (viewer.dim || null)) continue;
+    if (t.id === viewer.id || !t.alive || !t.pos || isAlly(s, viewer, t)) continue;
     out[t.id] = { dmg: atkOf(viewer), back: atkOf(t) };
   }
   return out;
@@ -224,8 +224,8 @@ function forecastFor(s, viewerId) {
 
 // ref = คนที่เดิน: นับเฉพาะคนชั้นมิติเดียวกัน (วาเลนไทน์ — action.boardUnits)
 function units(s, ref) {
-  const dim = ref ? ref.dim || null : null;
-  return s.players.filter((p) => p.alive && p.pos && (p.dim || null) === dim)
+
+  return s.players.filter((p) => p.alive && p.pos)
     .map((p) => ({ id: p.id, x: p.pos.x, y: p.pos.y, alive: true, teamId: p.summon && p.summon.kind === "double" ? null : p.teamId || null }));
 }
 function shopTiles(sh) {

@@ -8,7 +8,7 @@ const SKIP = new Set([
   "id", "name", "socketId", "connected", "sessionToken", "teamId", "teamConfirmed", "position", "customColor", "avatar", "img", "ready", "rematch",
   "modeVote", "modeWorld", "autoTakeCard", "takeCard", "statsKey", "duoOf", "duoWith", "echoClone", "summon",
   "skillPoints", "gold", "inventory", "cards", "whistleReady", "charms",
-  "hp", "armor", "shield", "tempHp", "tempHpTurns", "alive", "result", "pos", "dim", "dimGhost", "boardSize", "corpse", "corpseKeeper", "mountId",
+  "hp", "armor", "shield", "tempHp", "tempHpTurns", "alive", "result", "pos", "boardSize", "corpse", "corpseKeeper", "mountId",
   "skillUsedRound", "didAttackRound", "wasAttacked", "taunt", "qte", "kuYud", "kuTetWith", "kuVav", "bustPending", "locked", "busted",
 ]);
 // สถานะเฉพาะตัวที่ผูกกับของบนกระดาน/ฉากที่ค้างอยู่ — ร่างแยกเริ่มแบบไม่มี (ของจริงยังเป็นของร่างหลัก ก๊อปมา = ของซ้ำสองชุด)

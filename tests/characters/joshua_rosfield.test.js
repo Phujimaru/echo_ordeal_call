@@ -371,13 +371,13 @@ test("ร่างนก: ศัตรูโจมตีใส่ = ผู้โ
   assert.equal(t.statuses.hburn, 1);
 });
 
-test("นกเพลิงอมตะ: ตายช่วงจั่วไพ่ (นอกตาเดิน) = สั่งเล่นฉากเกิดใหม่ทันที · ตัวยังไม่โตจนคลิปจบ", async () => {
+test("นกเพลิงอมตะ: ตายระหว่างตาเดิน = สั่งเล่นฉากเกิดใหม่ทันที · ตัวยังไม่โตจนคลิปจบ", async () => {
   const { p } = setup();
   const realPause = engine.pausePlayingForCutscene;
   let called = 0;
   engine.pausePlayingForCutscene = () => { called++; };
   try {
-    match.gameState = "PLAYING";
+    match.gameState = "ACTION";
     kill(p);
     assert.ok(p.alive && jo.birdOn(p));
     assert.equal(engine.sizeOf(p), 1, "ยังไม่โตก่อนคลิป");

@@ -23,7 +23,6 @@ const cutscene = require("./cutscene");
 const view = require("./view");
 const Visibility = require("./visibility");
 const Ice = require("./ice");
-const Dim = require("./dimension");
 const { applyBurn } = require("../characters/_universal_status");
 
 const WHISTLE = {
@@ -116,7 +115,7 @@ function blow(id) {
 // ---------- ผลของมนต์ ----------
 function enemiesOf(p) {
   return Object.values(match.players).filter((u) => u && u.alive && u.pos && u.id !== p.id
-    && !combat.sameTeam(p, u) && Dim.same(p, u));
+    && !combat.sameTeam(p, u));
 }
 // สถานะ N เทิร์นแบบ "เต็ม": เป้าที่เดินไปแล้ว/กำลังเดินในเทิร์นนี้ +1 (แบบตรึงของเกรย์)
 function debuffFor(t, key, turns) {
