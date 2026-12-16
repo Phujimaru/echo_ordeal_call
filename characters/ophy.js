@@ -452,6 +452,8 @@ function afterOwnAction(engine, p) {
 const lockOn = (p) => isOphy(p) && p.alive && !!st(p).lockIn;
 // Lock in โยนสวนได้ไม่เกิน LOCK_MAX ครั้งต่อเทิร์น (ผู้ใช้ 2026-12-03 · ข้อเสนอ Ophy ข้อ 3 ก)
 const LOCK_MAX = 2;
+// ตัวจับเวลาโยนสวน (ต่อ id) — ห้ามเก็บในตัวผู้เล่น: ภาพย้อนเวลา/ร่างแยก/Echo คัดลอกข้อมูลผู้เล่นทั้งก้อน (ตัวจับเวลาคัดลอกไม่ได้ = server error)
+const counterTimers = new Map();
 function queueCounter(engine, p, attacker) {
   const s = st(p);
   const key = `${attacker.id}:${engine.commandSeq || 0}:${engine.cmdSeq || 0}`;
@@ -462,11 +464,11 @@ function queueCounter(engine, p, attacker) {
   s.lockIn.uses += 1;
   s.lockIn.seen = key;
   s.counterQ.push(attacker.id);
-  if (!s.counterTimer) s.counterTimer = setImmediate(() => { s.counterTimer = null; flushCounters(engine, p); });
+  if (!counterTimers.has(p.id)) counterTimers.set(p.id, setImmediate(() => flushCounters(engine, p)));
 }
 function flushCounters(engine, p) {
   const s = st(p);
-  if (s.counterTimer) { clearImmediate(s.counterTimer); s.counterTimer = null; }
+  if (counterTimers.has(p.id)) { clearImmediate(counterTimers.get(p.id)); counterTimers.delete(p.id); }
   const list = s.counterQ.splice(0);
   let any = false;
   for (const id of list) {

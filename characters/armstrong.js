@@ -89,7 +89,7 @@ let QSEQ = 0;
 // ผู้ลงมือที่เป็นศัตรูในตาเดินของใครสักคน (ไม่ใช่ผลด่าน/สถานะ/ตัวเอง/เพื่อน)
 function inTurn() {
   const m = matchOf();
-  return !!m.actorId && ["ACTION", "ATTACKING", "CUTSCENE"].includes(m.gameState);
+  return !!m.mobPhase || (!!m.actorId && ["ACTION", "ATTACKING", "CUTSCENE"].includes(m.gameState)); // mobPhase = ตามอนสนาม Eos
 }
 function hostileSrc(engine, p) {
   if (!p || p._statusDamage || !inTurn()) return null;
@@ -452,11 +452,12 @@ module.exports = {
   attackSound(p) { return isMe(p) ? SFX.punch : undefined; },
 
   // ---------- จังหวะเทิร์น ----------
-  onEndTurn(engine) {
+  // ท่าสวนหมดตอนขึ้นเทิร์นใหม่ (ไม่ใช่ตอนจบเทิร์น) — เทิร์นสุดท้ายต้องคุ้มถึงตามอน Eos
+  onOrderBegin(engine) {
     for (const p of Object.values(engine.players)) {
       if (!isMe(p)) continue;
       const s = st(p);
-      if (s.stance && engine.roundNumber >= s.stance.until - 1) {
+      if (s.stance && engine.roundNumber >= s.stance.until) {
         engine.log(`👊 ${p.name} ${NAME.basic} — หมดเวลา`);
         s.stance = null;
       }

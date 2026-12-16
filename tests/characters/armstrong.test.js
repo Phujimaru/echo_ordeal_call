@@ -182,10 +182,11 @@ test("ขอสักหมัดเถอะ (ช่วยเหลือ): น
   u._statusDamage = false;
   assert.equal(u.hp, 47);
   assert.ok(st(p).stance);
-  arm.onEndTurn(engine);
-  assert.ok(st(p).stance);
   match.roundNumber++;
-  arm.onEndTurn(engine);
+  arm.onOrderBegin(engine);
+  assert.ok(st(p).stance, 'เทิร์นที่ 2 ยังอยู่');
+  match.roundNumber++;
+  arm.onOrderBegin(engine);
   assert.equal(st(p).stance, null);
 });
 

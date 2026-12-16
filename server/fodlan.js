@@ -131,6 +131,20 @@ function makeCtx() {
       ctx.settle(p);
       return dealt;
     },
+    // มอนสเตอร์ m ตี/ยิง/ปล่อยท่าใส่ t — ทางเดียวของทุกการโจมตีของมอน (ผู้ใช้แจ้ง 2026-12-17: ใน Eos สกิลตั้งรับ/หลบไม่ทำงาน)
+    //  ผ่านด่านเดียวกับถูกผู้เล่นโจมตี: ถูกโจมตี (onAttacked) → ทอยหลบ → กัน/สะท้อน → ดาเมจ · หลบพ้น = คืน 0 + ctx.dodged = true (ไม่ติดผลพ่วง)
+    mobHit(m, t, n, name = "การโจมตี") {
+      ctx.dodged = false;
+      if (!t || !t.alive || !(n > 0)) return 0;
+      // ช่วงตามอน: นับแยกเป็นการโจมตีทีละครั้ง (ผลแบบ "1 ครั้ง" ใช้กับมอนตัวเดียว) · นอกช่วง (ระเบิดตอนตาย) = อยู่ในคำสั่งของผู้เล่น
+      if (match.mobPhase) { match.cmdSeq = (match.cmdSeq || 0) + 1; match.commandSeq = (match.commandSeq || 0) + 1; }
+      return combat.withEffectSource(m, () => {
+        if (lazyRequire("./strike/dodge").skillDodge(m, t, name)) { ctx.dodged = true; return 0; }
+        // เสริมพลัง/อ่อนแอ/พิษร้ายของมอน · คุ้มครอง/ขัดแย้ง/เปราะบางของผู้โดน (สูตรเดียวกับการตีของผู้เล่น — strike/formula.js)
+        const F = lazyRequire("./strike/formula"), { might, weak } = F.outgoing(m);
+        return ctx.damage(t, F.incoming(t, Math.max(0, n + might - weak)).dmg);
+      });
+    },
     settle(p) {
       if (p && p.alive && p.hp <= 0) {
         combat.instantDeath(p);
@@ -391,10 +405,11 @@ function preRound(resume) {
   st.preRoundDone = turn;
   // Nautilus: เหตุการณ์ของชั้น + ทาลัสซา (ยิงท่าที่เตือน/ว่าย/โผล่/จากไป) รวมกัน ไม่เกิน 10 วินาที
   const secs = (Number(call("preRound", 0)) || 0) + (Number(ntCall("preRound", 0)) || 0);
-  if (!(secs > 0)) return false;
+  const flow = match.flowWanted || match.afterCutscene.length || match.skillBeats.length; // สวนกลับที่คิวไว้ระหว่างตามอน (คิม · อาร์มสตรอง)
+  if (!(secs > 0) && !flow) return false;
   match.cutsceneInfo = null;
   match.gameState = "CUTSCENE";
-  timers.startPhaseTimer(Math.min(10, secs), resume);
+  timers.startPhaseTimer(Math.min(10, Math.max(0.1, secs)), flow ? () => lazyRequire("./cutscene").runSkillFlow(resume) : resume);
   view.broadcastState();
   return true;
 }

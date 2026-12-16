@@ -882,7 +882,6 @@ module.exports = {
     for (const p of Object.values(engine.players)) {
       if (!isKazuma(p)) continue;
       const s = st(p);
-      if (!((p.statuses[METAL_STATUS] || 0) > 0)) s.metal = 0;
       if (p.alive && s.king) {
         s.kingLeft -= 1;
         if (s.kingLeft <= 0) kingTimeUp(engine, p);

@@ -7,7 +7,7 @@ Object.assign(module.exports, {
 
 const lazyRequire = require("../lazyRequire")(require);
 const CHAR_HOOKS = require("../../characters/index");
-const { NO_TICK_STATUS } = require("../../characters/_universal_status");
+const { NO_TICK_STATUS, BASIC_DEBUFF_CLEAR, SOFT_DEBUFF_STEP } = require("../../characters/_universal_status");
 const Journey = require("../../characters/_journey");
 const { JOURNEY_ADVANCE_SECONDS, FODLAN_ADVANCE_SECONDS, TRANSITION_TIME, TEAM_IDS } = require("../constants");
 const match = require("../match");
@@ -30,6 +30,7 @@ const CharStats = require("../charStats");
 const { io } = require("../app");
 
 const EOS_MOB_CONTROL = new Set(["stun", "sleep", "rooted", "slow"]); // = server/fodlan/stage6.js MOB_CONTROL
+const isDebuff = (k) => BASIC_DEBUFF_CLEAR.includes(k) || SOFT_DEBUFF_STEP.includes(k);
 function endTurn() {
   timers.clearPhaseTimer();
   match.actorId = null;
@@ -37,6 +38,7 @@ function endTurn() {
   // เลือด/เกราะก่อนผลจบเทิร์น (ดาเมจภูมิภาค/ด่าน/สภาพอากาศ/ออร่า) → draw.js ใช้เป็นค่าต้นเทิร์น (ไจกะ The Locator คืนดาเมจช่วงเปลี่ยนเทิร์นทั้งหมด — ผู้ใช้ 2026-12-04)
   for (const p of Object.values(match.players)) if (p.alive) { p.preEndHp = p.hp; p.preEndArmor = p.armor; }
 
+  const eosGrace = Fodlan.isEos() && Fodlan.active() ? {} : null; // ผลที่หมดเทิร์นนี้ แต่ตามอน Eos ยังไม่จบ (fodlan/eosMobTurn.js withGrace)
   for (const p of Object.values(match.players)) {
     for (const k of Object.keys(p.statuses || {})) {
       // สถานะที่ไม่ลดเทิร์นที่นี่ (NO_TICK_STATUS — characters/_universal_status.js):
@@ -48,6 +50,8 @@ function endTurn() {
       if (p.summon && p.summon.kind === "eosMob" && EOS_MOB_CONTROL.has(k)) continue;
       p.statuses[k]--;
       if (p.statuses[k] <= 0) {
+        // ผู้เล่น = เฉพาะผลดี · มอน = ดีบัฟทั้งหมด
+        if (eosGrace && (p.summon && p.summon.kind === "eosMob" ? isDebuff(k) : !isDebuff(k))) (eosGrace[p.id] ||= {})[k] = p.statusAmt ? p.statusAmt[k] : undefined;
         delete p.statuses[k];
         if (p.statusAmt) delete p.statusAmt[k]; // ล้างจำนวน (amount) ของสถานะพื้นฐานที่หมดอายุ (patch 2.0.8)
       }
@@ -62,6 +66,8 @@ function endTurn() {
     }
     p.armor = Math.min(p.armor, combat.maxArmorOf(p)); // กันเกราะเกินเพดาน
   }
+
+  match.eosGrace = eosGrace;
 
   // จบเทิร์นรอบนั้น +1 — ช่วงกลางวันได้แต้มสกิลเพิ่มอีก +1 (ระบบกลางวัน/กลางคืน)
   //  การเดินทาง: โบนัสนี้มาจากภูมิภาคแทน (1 กลางวัน = จบเทิร์นเลขคู่ · 7 = ทุกเทิร์น) — Journey.skillBonus

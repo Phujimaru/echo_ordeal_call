@@ -34,7 +34,7 @@ function entryAt(round) { return book.find((e) => e.round === round) || null; }
 function playerAt(id, round) {
   const e = entryAt(round);
   const s = e && e.snap.players[id];
-  return s ? structuredClone(s) : null;
+  return s ? lazyRequire("./timeStop").clonePlain(s) : null;
 }
 function rounds() { return book.map((e) => e.round); }
 function clear() { book = []; }

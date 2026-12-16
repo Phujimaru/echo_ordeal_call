@@ -90,7 +90,7 @@ function onDeath(ctx, s, H, m, by) {
   let hits = [];
   if (has(m, "volatile") && at) {
     const tiles = H.area3(at.x, at.y).filter((t) => ctx.Board.inBounds(ctx.map(), t.x, t.y));
-    for (const u of H.unitsOn(ctx, tiles)) { if (H.isMob(u) || !u.alive) continue; hits.push({ id: u.id, dmg: ctx.combat.withEffectSource(m, () => ctx.damage(u, EL.blastDmg)) }); }
+    for (const u of H.unitsOn(ctx, tiles)) { if (H.isMob(u) || !u.alive) continue; hits.push({ id: u.id, dmg: ctx.mobHit(m, u, EL.blastDmg) }); }
     ctx.fx("elite_blast", { id: m.id, x: at.x, y: at.y, tiles, hits });
     ctx.log(`💥 ${m.name}ระเบิดตอนล้ม!${hits.length ? ` โดน ${hits.length} ตัว` : ""}`);
   }

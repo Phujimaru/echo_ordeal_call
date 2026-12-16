@@ -171,7 +171,7 @@ function cleanseOne(engine, p) {
 
 // ---------- เหลือศัตรูคนเดียว ----------
 function enemiesLeft(engine, p) {
-  return Object.values(engine.players).filter((u) => u && u.alive && !u.summon && u.id !== p.id && !engine.sameTeam(p, u)).length;
+  return Object.values(engine.players).filter((u) => u && u.alive && (!u.summon || lazyRequire("../server/pveMode").isPveMob(u)) && u.id !== p.id && !engine.sameTeam(p, u)).length;
 }
 function lastStand(engine, p) { return isMe(p) && p.alive && passiveOn(p) && enemiesLeft(engine, p) === 1; }
 
@@ -299,7 +299,7 @@ const markPct = (p) => Math.min(ULT.markMax, st(p).poise * ULT.markPct);
 // ---------- ฟาดฟันลง (ตั้งท่า) ----------
 function inTurn() {
   const m = matchOf();
-  return !!m.actorId && ["ACTION", "ATTACKING", "CUTSCENE"].includes(m.gameState);
+  return !!m.mobPhase || (!!m.actorId && ["ACTION", "ATTACKING", "CUTSCENE"].includes(m.gameState)); // mobPhase = ตามอนสนาม Eos
 }
 // ตั้งท่าคุ้ม u อยู่ไหม และผู้โจมตีเป็นศัตรูของ Kim
 function guards(engine, q, u, attacker) {
@@ -559,7 +559,7 @@ module.exports = {
     for (const p of Object.values(engine.players)) {
       if (!isMe(p) || !p.kim) continue;
       const s = st(p);
-      if (s.mark && engine.roundNumber >= s.mark.until) s.mark = null;
+      if (s.mark && engine.roundNumber > s.mark.until) s.mark = null; // เทิร์นสุดท้ายคุ้มถึงตามอน Eos (หมดเองจาก markOn เมื่อขึ้นเทิร์นใหม่)
     }
   },
   onDeath(engine, dead) {

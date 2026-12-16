@@ -353,7 +353,7 @@ test('METAL: กันการโจมตีทั้งก้อน 1 คร�
   rouze();
   engine.endTurn();
   engine.clearPhaseTimer();
-  assert.equal(P2.K.kazuma.metal, 0);
+  assert.equal(kz.kazumaState(engine, P2.K).metal, 0, 'ป้ายหมด = กันไม่ได้แล้ว');
   assert.ok(!P2.K.statuses[kz.METAL_STATUS]);
 });
 

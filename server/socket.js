@@ -16,7 +16,6 @@ const combat = require("./combat");
 const lobby = require("./lobby");
 const shop = require("./shop");
 const skills = require("./skills");
-const timers = require("./timers");
 const view = require("./view");
 const Duo = require("./duo");
 const StateSync = require("./stateSync");
@@ -79,6 +78,13 @@ function scheduleDisconnectedRemoval(playerId) {
   disconnectTimers.set(playerId, setTimeout(() => removeDisconnectedPlayer(playerId), RECONNECT_GRACE_MS));
 }
 
+// ไม่เหลือผู้เล่นจริงในห้อง — ยูนิตของสนาม (วาฬทาลัสซา / มอนสเตอร์ Eos) ไม่นับ: นับแล้วห้องค้างที่แมตช์เก่า เข้าใหม่ไม่ได้
+function roomEmpty() { return !Object.values(match.players).some((u) => !u.summon); }
+function resetRoom() {
+  Summon.removeAll();
+  lobby.backToLobby(); // ผู้ชมกลับหน้าเลือกที่นั่งด้วย
+  view.broadcastPositions();
+}
 function removeDisconnectedPlayer(playerId) {
   const p = match.players[playerId];
   if (!p || p.connected) return;
@@ -89,13 +95,7 @@ function removeDisconnectedPlayer(playerId) {
   delete match.players[playerId];
   disconnectTimers.delete(playerId);
 
-  if (Object.keys(match.players).length === 0) {
-    match.gameState = 'LOBBY';
-    timers.clearPhaseTimer();
-    match.actorId = null;
-    view.broadcastPositions();
-    return;
-  }
+  if (roomEmpty()) { resetRoom(); return; }
   if (wasPregame) {
     lobby.resetPregameFlowToLobby();
     view.broadcastState();
@@ -143,11 +143,8 @@ function kickPlayer(targetId, byId = null) {
     if (match.duo && match.duo.ownerId === targetId) match.duo = null;
   }
   delete match.players[targetId];
-  const others = Object.keys(match.players);
-  if (!others.length) {
-    match.gameState = 'LOBBY';
-    timers.clearPhaseTimer();
-    match.actorId = null;
+  if (roomEmpty()) {
+    resetRoom();
   } else if (wasPregame) {
     lobby.resetPregameFlowToLobby();
   } else if (match.gameState === 'ACTION' && (match.actorId === targetId || !match.players[match.actorId])) {
@@ -477,4 +474,4 @@ io.on('connection', (socket) => {
   });
 });
 
-Object.assign(module.exports, { reservationTimers });
+Object.assign(module.exports, { reservationTimers, removeDisconnectedPlayer });

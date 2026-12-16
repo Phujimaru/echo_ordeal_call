@@ -539,6 +539,7 @@ module.exports = {
         const side = lazyRequire("../server/duo").sideKey(t) || t.id;
         const idx = M.turnOrder.indexOf(side);
         if (idx > M.actorIndex) { M.turnOrder.splice(idx, 1); M.turnOrder.push(side); }
+        if (lazyRequire("../server/pveMode").isPveMob(t)) t.summon.haltRound = r; // มอน Eos ไม่มีลำดับเดิน: หยุดเวลา = ข้ามตามอนของเทิร์นนี้
         hit.push(t.id);
         flash(`${t.name} เวลาหยุดนิ่ง — เดินท้ายสุด`);
       }
@@ -732,7 +733,10 @@ function rewindWorld(engine, p, to, waitSec = 0.4) {
   for (const u of Object.values(M.players)) if (isKurumi(u) && !u.summon && u.kurumi) keepCds[u.id] = { ...u.kurumi.cds };
   // ยูนิตที่ถูกเรียกหายหมด (ระเบียนร่างแยกมี getter ร่วมกับเจ้าของ — ย้อนตรงๆ ไม่ได้)
   for (const u of Object.values(M.players)) if (u.summon) delete M.players[u.id];
-  TimeStop().restore(structuredClone(e.snap));
+  const snap = TimeStop().clonePlain(e.snap);
+  // ยูนิตของสนาม (มอน Eos · วาฬ) ย้อนกลับมาด้วย — เดิมหายทั้งแผนที่
+  for (const [id, s] of Object.entries(snap.players)) if (s.summon && (s.summon.kind === "eosMob" || s.summon.whaleProxy)) M.players[id] = { connected: true, socketId: null, sessionToken: null, ...s };
+  TimeStop().restore(snap);
   Object.assign(M, deckNow);
   Deck().reconcile();
   M.kurumiTimeSeq = timeSeq; M.kurumiMusic = music; M.kurumiTime = scene;

@@ -485,8 +485,6 @@ module.exports = {
   onEndTurn(engine) {
     for (const p of Object.values(engine.players)) {
       if (!isRoland(p)) continue;
-      const s = st(p);
-      if (!crystalOn(p)) s.crystalDodge = 0;
       for (const k of egosHeld(p)) if (p.alive && !egoOn(p, k)) endEgo(engine, p, k);
     }
   },

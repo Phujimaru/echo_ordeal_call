@@ -11,6 +11,8 @@ try { ECHO_VERSION = JSON.parse(readFileSync(new URL("../desktop/package.json", 
 // ตอน build: ออกไฟล์ไปที่ dist/ ให้ server (Express) เสิร์ฟเอง
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // ECHO_PUBLIC_DIR = โฟลเดอร์สื่อ (เพลง/วีดีโอ/รูปไม่อยู่ใน git) — รันจาก worktree ให้ชี้ไป client/public ของโฟลเดอร์หลัก
+  publicDir: process.env.ECHO_PUBLIC_DIR || "public",
   define: { __ECHO_VERSION__: JSON.stringify(ECHO_VERSION) },
   server: {
     proxy: {

@@ -200,7 +200,8 @@ function landSmash(engine, p, key, f, item, ranked, foes, tiles, recoil, dir, v,
         hits.push({ id: t.id, dmg: res ? res.dmg : 0, dodge: !!(res && res.dodge) });
       });
       // ผลักไปจนถึงปลายระยะของท่า — ไกลสุดก่อน (คนหน้าไม่ชนคนหลังที่กำลังจะถูกผลัก)
-      const order = landed.map((t) => ({ t, along: rowOf(engine, p, t, v).along })).sort((a, b) => b.along - a.along);
+      // (คนที่โดนไปแล้วอาจตายจากปฏิกิริยาที่คนถัดไปลามมา)
+      const order = landed.filter((t) => t.alive && t.pos).map((t) => ({ t, along: rowOf(engine, p, t, v).along })).sort((a, b) => b.along - a.along);
       const ctx = engine.ice.begin();
       const bumped = [];
       for (const { t, along } of order) {

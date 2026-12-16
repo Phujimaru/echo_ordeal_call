@@ -507,7 +507,7 @@ function removeHeart(engine, p, item, why) {
   fx(engine, p, "heartGone", { targetId: item.targetId, why, ...(t && t.pos ? { to: { ...t.pos } } : {}) });
 }
 function takeHeart(engine, p, t) {
-  if (t.summon) return "Mess — ไม่มีหัวใจ";
+  if (t.summon && !lazyRequire("../server/pveMode").isPveMob(t)) return "Mess — ไม่มีหัวใจ"; // มอน Eos มีหัวใจ
   if (holdsHeart(engine, t.id)) return "Mess — หัวใจถูกดึงไปแล้ว";
   if (engine.bagFull(p)) return "Mess — กระเป๋าเต็ม";
   p.inventory = p.inventory || [];

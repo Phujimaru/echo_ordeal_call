@@ -67,7 +67,7 @@ function land(ctx, s, H, m, round) {
   sm.big = null;
   const dmg = b.kind === "beam" ? BIG.beamDmg : b.kind === "ring" ? BIG.ringDmg : b.kind === "dark" ? BIG.darkDmg : BIG.meteorDmg, hits = [];
   if (b.kind === "dark") sm.dark = { tiles: b.tiles, until: round + BIG.darkTurns };
-  for (const u of H.unitsOn(ctx, b.tiles)) { if (H.isMob(u) || !u.alive) continue; hits.push({ id: u.id, dmg: ctx.combat.withEffectSource(m, () => ctx.damage(u, dmg)) }); }
+  for (const u of H.unitsOn(ctx, b.tiles)) { if (H.isMob(u) || !u.alive) continue; hits.push({ id: u.id, dmg: ctx.mobHit(m, u, dmg) }); }
   ctx.fx("boss_big", { id: m.id, move: b.kind, x: m.pos.x, y: m.pos.y, tiles: b.tiles, dir: b.dir, centers: b.centers, hits });
   ctx.log(`👑 ${NAMES[b.kind]}!${hits.length ? ` โดน ${hits.length} คน` : " ไม่โดนใคร"}`);
   return true;

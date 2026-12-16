@@ -121,7 +121,7 @@ function act(ctx, s, H, m, all, round, out) {
   // น้ำตาสวรรค์ที่เตือนไว้ (แนว 9 ช่อง) ตกลงมา
   if (l.lines && round >= l.lines.at) {
     const hits = [];
-    for (const u of H.unitsOn(ctx, l.lines.tiles)) { if (H.isMob(u)) continue; const dealt = ctx.combat.withEffectSource(m, () => ctx.damage(u, LORD.lineDmg)); hits.push({ id: u.id, dmg: dealt }); }
+    for (const u of H.unitsOn(ctx, l.lines.tiles)) { if (H.isMob(u)) continue; const dealt = ctx.mobHit(m, u, LORD.lineDmg); hits.push({ id: u.id, dmg: dealt }); }
     ctx.fx("lament_tears", { id: m.id, tiles: l.lines.tiles, hits });
     ctx.log(`💧 น้ำตาสวรรค์ตกลงมา${hits.length ? ` โดน ${hits.length} คน` : ""}`);
     l.lines = null; out.big = true;
@@ -149,7 +149,7 @@ function act(ctx, s, H, m, all, round, out) {
   const near = targets.filter((p) => H.footOf(ctx, p).some((t) => H.manhattan(t, m.pos) <= LORD.reach));
   for (const v of near) {
     if (!v.alive) continue;
-    const dealt = ctx.combat.withEffectSource(m, () => ctx.damage(v, Math.max(1, (sm.atk | 0) + rg.atk)));
+    const dealt = ctx.mobHit(m, v, Math.max(1, (sm.atk | 0) + rg.atk));
     out.attacks.push({ id: m.id, type: "lament", x: m.pos.x, y: m.pos.y, target: v.id, dmg: dealt });
   }
   if (near.length) ctx.log(`💀 ผู้คร่ำครวญกวาดเคียว ${near.map((v) => v.name).join(", ")}`);

@@ -110,7 +110,7 @@ function kite(ctx, s, H, m, all, mov, lo, hi, acc) {
 const movOf = (ctx, m, extra = 0) => Math.max(1, (ctx.action.movOf(m) | 0) + extra);
 function shoot(ctx, m, t, dmg, kind, acc, H) {
   if (t.pos) H.faceTo(m.summon, t.pos.x - m.pos.x, t.pos.y - m.pos.y);
-  const dealt = ctx.combat.withEffectSource(m, () => ctx.damage(t, Math.max(1, dmg)));
+  const dealt = ctx.mobHit(m, t, Math.max(1, dmg));
   acc.shots.push({ id: m.id, kind, from: { ...m.pos }, to: { ...t.pos }, target: t.id, dmg: dealt });
   return dealt;
 }
@@ -145,7 +145,7 @@ function act(ctx, s, H, m, all, acc) {
     const t = ready(ctx, sm) ? weakest(all.filter(inR).filter((p) => !(p.statuses && p.statuses.rooted > 0))) || weakest(all.filter(inR)) : null;
     if (t) {
       const n = shoot(ctx, m, t, MB.weaver.dmg, "web", acc, H);
-      if (t.alive) { t.statuses.rooted = Math.max(t.statuses.rooted || 0, MB.weaver.root); }
+      if (t.alive && !ctx.dodged) { t.statuses.rooted = Math.max(t.statuses.rooted || 0, MB.weaver.root); }
       cool(ctx, sm, MB.weaver.cd);
       ctx.log(`🕸️ ${m.name}พ่นใยใส่ ${t.name} -${n} · ติดใยเดินไม่ได้ 1 เทิร์น`);
       return true;
@@ -164,7 +164,7 @@ function act(ctx, s, H, m, all, acc) {
       const from = { ...m.pos }, to = spots[0];
       m.pos = { ...to };
       H.faceTo(sm, t.pos.x - to.x, t.pos.y - to.y);
-      const dealt = ctx.combat.withEffectSource(m, () => ctx.damage(t, atk));
+      const dealt = ctx.mobHit(m, t, atk);
       acc.blinks.push({ id: m.id, from, to: { ...to }, target: t.id, dmg: dealt });
       acc.attacks.push({ id: m.id, type: H.mobType(m), x: to.x, y: to.y, target: t.id, dmg: dealt });
       cool(ctx, sm, MB.blinker.cd);
@@ -182,7 +182,7 @@ function act(ctx, s, H, m, all, acc) {
       const t = c.p, from = { ...t.pos };
       t.pos = { ...c.at };
       H.faceTo(sm, t.pos.x - m.pos.x, t.pos.y - m.pos.y);
-      const dealt = ctx.combat.withEffectSource(m, () => ctx.damage(t, MB.hooker.dmg));
+      const dealt = ctx.mobHit(m, t, MB.hooker.dmg);
       acc.pulls.push({ id: m.id, x: m.pos.x, y: m.pos.y, target: t.id, from, to: { ...c.at }, dmg: dealt });
       cool(ctx, sm, MB.hooker.cd);
       ctx.bump();
@@ -223,7 +223,7 @@ function beforeAct(ctx, s, H) {
     const hits = [];
     for (const u of H.unitsOn(ctx, tiles)) {
       if (H.isMob(u)) continue;
-      const dealt = ctx.combat.withEffectSource(by, () => ctx.damage(u, r.dmg));
+      const dealt = ctx.mobHit(by, u, r.dmg);
       hits.push({ id: u.id, dmg: dealt });
     }
     out.push({ ...r, tiles, hits });

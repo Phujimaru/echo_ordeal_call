@@ -17,7 +17,7 @@ Object.assign(module.exports, {
   guard, mark, clearMark, check, checkHit, checkSure, catchInterrupt, isInterrupt,
   queueExtra, takeExtra, extraKind, interrupt, denyPress,
   freeze, unfreeze, frozen, holdsDeath, frozenView,
-  snapshot, restore, // จุดย้อนทั้งแมตช์ — ใช้ร่วมกับ server/timeLedger.js (คุรุมิ: ซาฟคิเอล Yud Bet ย้อนทั้งเกม)
+  snapshot, restore, clonePlain, // จุดย้อนทั้งแมตช์ — ใช้ร่วมกับ server/timeLedger.js (คุรุมิ: ซาฟคิเอล Yud Bet ย้อนทั้งเกม)
 });
 
 const lazyRequire = require("./lazyRequire")(require);
@@ -48,11 +48,14 @@ function clonePlain(v) {
   if (v === null || typeof v !== "object") return v;
   try { return structuredClone(v); } catch { return cloneKeepingFns(v); }
 }
+//  อ็อบเจกต์พิเศษ (ตัวจับเวลา ฯลฯ) = คงตัวเดิม ไม่ไล่เข้าไปข้างใน (อ้างอิงวนกันเอง)
 function cloneKeepingFns(v) {
   if (v === null || typeof v !== "object") return v;
   if (Array.isArray(v)) return v.map(cloneKeepingFns);
   if (v instanceof Set) return new Set([...v].map(cloneKeepingFns));
   if (v instanceof Map) return new Map([...v].map(([k, x]) => [k, cloneKeepingFns(x)]));
+  const proto = Object.getPrototypeOf(v);
+  if (proto !== Object.prototype && proto !== null) return v;
   return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, cloneKeepingFns(x)]));
 }
 function snapshot() {

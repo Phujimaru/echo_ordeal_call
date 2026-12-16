@@ -241,7 +241,7 @@ function bossAct(ctx, s, m, all, round, out) {
   // ---- แผ่นดินแยกที่เตือนไว้ ----
   if (e.quake && e.quake.by === m.id && round >= e.quake.at) {
     const hits = [];
-    for (const u of PR.unitsOn(ctx, e.quake.tiles)) { if (isMob(u)) continue; const dealt = ctx.combat.withEffectSource(m, () => ctx.damage(u, BOSS_AI.quakeDmg)); hits.push({ id: u.id, dmg: dealt }); }
+    for (const u of PR.unitsOn(ctx, e.quake.tiles)) { if (isMob(u)) continue; const dealt = ctx.mobHit(m, u, BOSS_AI.quakeDmg); hits.push({ id: u.id, dmg: dealt }); }
     ctx.fx("boss_quake", { id: m.id, x: e.quake.x, y: e.quake.y, tiles: e.quake.tiles, hits });
     ctx.log(`👑 ราชาปีศาจทุบแผ่นดินแยก!${hits.length ? ` โดน ${hits.length} คน` : " ไม่โดนใคร"}`);
     e.quake = null; sm.quakeAt = round;
@@ -263,7 +263,7 @@ function bossAct(ctx, s, m, all, round, out) {
     for (let i = 0; i < 2 && SPN.mobRoom(ctx) > 0; i++) { const at = freeNear(ctx, s, m.pos.x, m.pos.y, 3); if (at) { const d = SPN.spawnMob(ctx, s, "daemon", at, st, { look: 1 + (++s.seq % 8), tier: s.nightNo || 1 }); spawned.push({ id: d.id, x: at.x, y: at.y }); } }
     if (spawned.length) ctx.fx("boss_roar", { id: m.id, x: m.pos.x, y: m.pos.y, spawned });
   }
-  const hit = (v, dmg, extra = {}) => { if (!v.alive) return; const dealt = ctx.combat.withEffectSource(m, () => ctx.damage(v, dmg)); out.attacks.push({ id: m.id, type: "boss", x: m.pos.x, y: m.pos.y, target: v.id, dmg: dealt, ...extra }); };
+  const hit = (v, dmg, extra = {}) => { if (!v.alive) return; const dealt = ctx.mobHit(m, v, dmg); out.attacks.push({ id: m.id, type: "boss", x: m.pos.x, y: m.pos.y, target: v.id, dmg: dealt, ...extra }); };
   const adj = () => all.filter((p) => p.alive && p.pos && footOf(ctx, p).some((tt) => manhattan(tt, m.pos) === 1));
   const mov = Math.max(0, (ctx.action.movOf(m) | 0) + (sm.enraged ? BOSS_AI.enrageMov : 0));
   let acted = false;

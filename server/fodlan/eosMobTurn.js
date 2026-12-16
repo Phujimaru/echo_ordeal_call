@@ -77,9 +77,54 @@ function mobTimeline(list, L, s) {
   for (const arr of Object.values(L)) for (const e of arr) if (e && e.at == null) e.at = 0;
   return Math.round(t);
 }
+//  ตามอนอยู่ต่อจากตาของผู้เล่นคนสุดท้าย แต่รันหลังจบเทิร์น (สถานะลดเทิร์นไปแล้ว) → ผลที่เพิ่งหมดเทิร์นนี้ยังคุ้ม/ยังติดจนมอนลงมือเสร็จ
+//   ผู้เล่น: ผลดี (หลบหลีก · คุ้มครอง · เสบียงฉุกเฉิน · METAL …) · มอน: ดีบัฟ (อ่อนแอ · ตาบอด …) — จดไว้ที่ phases/endTurn.js (match.eosGrace)
+function withGrace(ctx, fn) {
+  const M = ctx.match, held = [];
+  for (const [id, set] of Object.entries(M.eosGrace || {})) {
+    const p = M.players[id];
+    if (!p || !p.alive) continue;
+    for (const [k, amt] of Object.entries(set)) {
+      if (p.statuses[k] > 0) continue; // ได้ใหม่หลังจบเทิร์นแล้ว
+      p.statuses[k] = 1;
+      if (amt !== undefined) (p.statusAmt ||= {})[k] = amt;
+      held.push({ p, k });
+    }
+  }
+  M.eosGrace = null;
+  M.mobPhase = true;
+  try { return fn(); } finally {
+    M.mobPhase = false;
+    for (const { p, k } of held) {
+      if (!(p.statuses[k] > 0)) continue; // ใช้ผลไปแล้ว
+      p.statuses[k] -= 1; // ถูกใส่เพิ่มระหว่างตามอน = เหลือส่วนที่เพิ่ม
+      if (p.statuses[k] <= 0) { delete p.statuses[k]; if (p.statusAmt) delete p.statusAmt[k]; }
+    }
+  }
+}
+// ถูกดิเอโก้ไดโนเสาร์คุมร่าง (เข้าร่วมเผ่าพันธุ์ — summon.charm = { by, round }): ตานี้เดินไปตีมอนตัวอื่นที่ใกล้สุดแทน · ฆ่าได้ = ของดิเอโก้
+function charmedAct(ctx, s, m, acc) {
+  const by = ctx.match.players[m.summon.charm.by];
+  m.summon.charm = null;
+  const foes = mobsOf(ctx).filter((o) => o !== m && o.alive && o.pos);
+  if (!by || !foes.length) return true; // ไม่มีมอนตัวอื่น = ยืนเฉย
+  const r = MAI.stepMob(ctx, s, m, foes, [], Math.max(1, ctx.action.movOf(m) | 0));
+  if (r.to && (r.to.x !== m.pos.x || r.to.y !== m.pos.y)) {
+    acc.moves.push({ id: m.id, type: SPN.mobType(m), from: { ...m.pos }, to: { ...r.to }, path: r.path });
+    m.pos = { x: r.to.x, y: r.to.y };
+    ctx.bump();
+  }
+  const t = r.target || foes.find((o) => o.alive && o.pos && manhattan(o.pos, m.pos) === 1);
+  if (!t) return true;
+  RD.faceTo(m.summon, t.pos.x - m.pos.x, t.pos.y - m.pos.y);
+  const dealt = SPN.hurt(ctx, t, Math.max(1, m.summon.atk | 0), by);
+  acc.attacks.push({ id: m.id, type: SPN.mobType(m), x: m.pos.x, y: m.pos.y, target: t.id, dmg: dealt });
+  ctx.log(`🦖 ${m.name}เข้าร่วมเผ่าพันธุ์ — โจมตี ${t.name} -${dealt}`);
+  return true;
+}
 function actMonsters(ctx, s) {
   s.fight = { by: {}, defer: [] };
-  try { return actMonstersRaw(ctx, s); } finally { s.fight = null; }
+  try { return withGrace(ctx, () => actMonstersRaw(ctx, s)); } finally { s.fight = null; }
 }
 function actMonstersRaw(ctx, s) {
   const runeOut = MBS.beforeAct(ctx, s, HH.H()); // วงเวทที่วางไว้ตาก่อนระเบิด (นักเวทตายหมดแล้วก็ต้องล้างวง)
@@ -95,11 +140,12 @@ function actMonstersRaw(ctx, s) {
   const plan = MAI.raidPlan(ctx, s);
   const mu = MAI.musterTick(ctx, s, round), sieges = [];
   for (const m of list) {
-    if (!m.alive || !m.pos || MAI.stuckMob(m) || m.summon.born === round) continue;
+    if (!m.alive || !m.pos || MAI.stuckMob(m) || m.summon.born === round || m.summon.haltRound === ctx.match.roundNumber) continue; // haltRound = คุรุมิ Zayin
     const type = SPN.mobType(m), sm = m.summon;
     if (type === "nest" || type === "giant" || type === "gold") continue; // โชโกโบะทองวิ่งหนีเอง (eosPerks.goldTurn)
     // อากาศ → มอน (PVE รอบสี่): พายุทราย = ทหารเหล็กในทะเลทรายไม่เห็นใคร ขยับเมื่อมีคนใกล้ ≤ 3
     if (type === "magitek" && sandOn(ctx) && inDesert(m.pos.x, m.pos.y) && !heroes(ctx).some((p) => manhattan(p.pos, m.pos) <= PKS.WEATHER_MOB.sandSight)) continue; // รังอยู่กับที่ · ยักษ์หินเดินตามเส้นทาง (eosExtra.giantTurn)
+    if (sm.charm && sm.charm.round === ctx.match.roundNumber && charmedAct(ctx, s, m, acc)) continue;
     const all = SPN.prey(ctx, s, m);
     // ---- นิสัยพิเศษ ----
     if (MBS.isNew(sm.trait) && MBS.act(ctx, s, HH.H(), m, all, acc)) continue;
@@ -107,7 +153,7 @@ function actMonstersRaw(ctx, s) {
     if (sm.trait === "sniper") {
       const t = all.filter((p) => manhattan(p.pos, m.pos) <= SPN.TRAIT.sniperRange).sort((a, b) => manhattan(a.pos, m.pos) - manhattan(b.pos, m.pos))[0];
       if (t) {
-        const dealt = ctx.combat.withEffectSource(m, () => ctx.damage(t, Math.max(1, (sm.atk | 0) + (stormOn(ctx) ? PKS.WEATHER_MOB.stormMagitekAtk : 0))));
+        const dealt = ctx.mobHit(m, t, Math.max(1, (sm.atk | 0) + (stormOn(ctx) ? PKS.WEATHER_MOB.stormMagitekAtk : 0)));
         shots.push({ id: m.id, from: { ...m.pos }, to: { ...t.pos }, target: t.id, dmg: dealt });
         ctx.log(`🎯 ${m.name}ยิง ${t.name} -${dealt}`);
         continue;
@@ -185,7 +231,7 @@ function actMonstersRaw(ctx, s) {
     for (const v of victims) {
       if (!v.alive) continue;
       if (v.pos) RD.faceTo(sm, v.pos.x - m.pos.x, v.pos.y - m.pos.y); // หันหน้าเข้าหาคนที่ตี
-      const dealt = ctx.combat.withEffectSource(m, () => ctx.damage(v, atk));
+      const dealt = ctx.mobHit(m, v, atk);
       if (!acc.focus && type !== "beast" && v.alive) acc.focus = v.id; // ตัวอื่นรุมเป้านี้ต่อ
       attacks.push({ id: m.id, type, x: m.pos.x, y: m.pos.y, target: v.id, dmg: dealt });
       ctx.log(`${type === "beast" ? "🐗" : type === "magitek" ? "🤖" : "👹"} ${m.name}โจมตี ${v.name} -${dealt}`);
@@ -246,7 +292,7 @@ function bomberBlast(ctx, s, m, self) {
   m.summon.blasted = true;
   const at = { ...m.pos }, tiles = PR.area3(at.x, at.y).filter((tt) => ctx.Board.inBounds(ctx.map(), tt.x, tt.y));
   const hits = [];
-  for (const u of PR.unitsOn(ctx, tiles)) { if (isMob(u)) continue; const dealt = ctx.combat.withEffectSource(m, () => ctx.damage(u, SPN.TRAIT.bombDmg)); hits.push({ id: u.id, dmg: dealt }); }
+  for (const u of PR.unitsOn(ctx, tiles)) { if (isMob(u)) continue; const dealt = ctx.mobHit(m, u, SPN.TRAIT.bombDmg); hits.push({ id: u.id, dmg: dealt }); }
   const pl = s.pillars.find((o) => o.owner && manhattan(o, at) === 1);
   if (pl) WL.hitPillar(ctx, s, pl, m);
   if (self) lazySummon().remove(m);
