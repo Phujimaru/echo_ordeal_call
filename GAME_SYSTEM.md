@@ -45,25 +45,31 @@ tests/                           node --test (ไม่มี dep เพิ่�
 | `engine.js` | `engine` object |
 | `lobby.js` | สี/ตำแหน่ง/จองที่นั่ง, โหวตโหมด (`modeOptionsFor`, `voteGameMode`), จัดทีม, `checkLobbyReady`, `startSoloTest`, `startMatch`, `backToLobby`, `relayLobbyEmote`, `remainingTeamWinInfo` |
 | `timers.js` | `startPhaseTimer`/`clearPhaseTimer`, `cardPhaseSeconds` (= `CARD_TIME` เสมอ) |
-| `deck.js` | กองกลาง 43 ใบ, `drawFromCentralDeck`, `drawCardFor`, `drawInitialCard`, `calculateScore`, `scoreCap`, `scoreOf`, `bustedOf`, ทริกเกอร์สีการ์ด/การ์ดพิเศษ (`onCardDrawn`, `applyLockColorTriggers`) |
-| `combat.js` | `maxHpOf`/`maxArmorOf`/`maxSkillOf`, `healHp`/`healArmor`/`healOverflow`, `loseHp`/`loseArmor`, `damageSoft`, `dealDirect`/`dealMixed`/`dealArmorOnly`, `adjustIncomingDamage` (ภายใน), `instantDeath`, บัฟ/ดีบัฟ wrapper, `sameTeam`/`friendlyEffectBlocked`/`withEffectSource`, `addSkill`, `voidUltimateOnBust`, `resetCombat` |
+| `deck.js` | กองกลาง 43 ใบ, `drawFromCentralDeck`, `drawCardFor`, `drawInitialCard`, `calculateScore`, `scoreCap`, `scoreOf`, `bustedOf`, ทริกเกอร์สีการ์ด/การ์ดพิเศษ (`onCardDrawn`) |
+| `combat.js` | `maxHpOf`/`maxArmorOf`/`maxSkillOf`, `healHp`/`healArmor`, `loseHp`/`loseArmor`, `dealDirect`/`dealMixed`/`dealArmorOnly`, `adjustIncomingDamage` (ภายใน), `instantDeath`, บัฟ/ดีบัฟ wrapper, `sameTeam`/`friendlyEffectBlocked`/`withEffectSource`, `addSkill`, `voidUltimateOnBust`, `resetCombat` |
 | `skills.js` | `useSkill` — ด่านเช็ค/คิดราคา/หักแต้ม แล้วเรียก hook ของตัวละคร |
 | `shop.js` | เหรียญ (`addGold`), ร้านค้ามายาบนแผนที่ (`maybeMoveShop`/`relocateShop`, `openShop`, `refreshShopForJourney`, `buyShopItem`), กระเป๋า (`bagFull`, `dropItem`, `grantInventoryItem`), ไอเทม (`useInventoryItem`) |
 | `visibility.js` | **ใครมองเห็นใคร** (พุ่มหญ้า GRID_PLAN §3.3 + ล่องหนของตัวละคร §7.5): `hiddenFrom(viewer, target)`, `concealed`, `exposeBush`, `onHostileAct` (ตี/ยิง/ไอเทมใส่คนอื่น), `onAreaHit` (สกิล `area.hostile`), `onBump` (เดินชน), `filterLog` (+ `markTurn` ต้นตาเดิน: บรรทัดที่ฝ่ายผู้ตีก่อเองก่อนเป้าปรากฏตัว ฝ่ายนั้นยังเห็น), `hiddenFromUnit` (เล็งจากตาตัวที่ลงมือ — ม่านแดง) · ผู้ใช้: `view` (pos null/เส้นทาง/บันทึก/คาดการณ์ · มองไม่เห็น = `unseenPub` ซ่อนเลือด/เกราะ/แต้ม/สถานะ/ฟิลด์เฉพาะตัวด้วย), `action.moveTo` (หยุดก่อนชน), `action.attackTarget`/`resolveArea`, `whistle` (นกหวีด), `skills` |
 | `view.js` | `displayImg`, `buildStateFor`, `broadcastState`, `broadcastPositions`, `takenUniqueChars` (`activeSkillMusic` ภายใน) |
 | `cutscene.js` | `triggerCutscene`, `queueCutscene`, `notifyTransform`, `pausePlayingForCutscene`, `runCutsceneQueue` |
-| `qte.js` | QTE กลาง (`startQte`, `qteKey`, `qteTimeout`, `finishQte`, `qtePending`, `sweepQte`) |
 | `dayNight.js` | `isNightRound`, `morningBonusActive` |
 | `ice.js` | **น้ำแข็ง/หนามน้ำแข็ง/ไถล/ผลัก/เชื่องช้า** (§19 · Ice Spike + น้ำแข็งภูมิภาค VI): ชั้นที่สร้างระหว่างเกม (`layIce`/`undoLay`, `placeSpike`/`raiseSpike`/`lowerSpike`/`damageSpike`, `overlayOf`, `publicInfo`), `resolveEntry` (ไถล+ชน), `pushUnit`, `applySlow`, ตีหนาม (`attackSpike`, `hitSpikesInArea`), ระเบิดสะสมดาเมจ (`noteHurt`/`flushBursts`), หนามทั้งสนาม +1 Lv (`raiseAllSpikes`), `onEndTurn` |
-| `dimension.js` | **ชั้นมิติ** (§26): `layerOf`, `same`, `ghost`, `enter`, `leave` (กลับกระดานหลัก → ช่องว่างใกล้สุด), `resetAll`, `refLayer`, `blocks` (ต้นตอคนละชั้น), `membersOf` |
 | `summon.js` | **ยูนิตที่ถูกเรียก** (§26): `spawn`, `remove`, `removeAll`, `sweep`, `ofOwner`, `controlledOf`, `onDeath`, `CONTROL_SECONDS` |
-| `characterRules.js` | กติกากลางที่ระบบเรียกตรง: `hasKillCapability` (เนตรมณะ), `ultNameOfStatus` |
+| `stateSync.js` | ส่งสถานะเฉพาะส่วนที่เปลี่ยนต่อ socket (§75) |
+| `recover.js` | พาแมตช์ไปต่อเมื่อโค้ดโยน error หลังนาฬิกาถูกล้าง (§75) |
+| `lazyRequire.js` | `require` กลางฟังก์ชันแบบจำผล — ใช้แทน `require()` ทุกที่ที่ต้องโหลดตอนเรียก (ไฟล์ require วนกัน) |
 | `socket.js` | `io.on('connection')` + handler ทุก event (`safeOn`/`onPlayerEvent`), session/reconnect, `newPlayerRecord` |
-| `phases/draw.js` | `dealRound`, `hit`, `lock`, `checkAllLocked` |
+| `phases/draw.js` | `dealRound` (ต้นเทิร์น) |
 | `board.js` | **กระดาน (ฟังก์ชันล้วน)**: แผนที่ภูมิภาค I–VII (`MAPS`, `mapOf`) + ช่องพิเศษ (`TERRAIN_INFO`, `specialAt`, `moveCost`, `terrainEvade`, `terrainAtk`, `tileInfo`, `endTurnTile`), เดินแบบมีค่าเดิน/ทรายดูด/น้ำแข็ง (`reachable`/`pathTo`), ระยะ (`tilesInRange`/`aoeTiles`/`lineTiles`), `attackTargets`, `canCounter`, `pushback`, `threatZone`, `assignSpawns`, `pickShopSpot`, `nearShop` · **client ใช้สำเนาที่สร้างอัตโนมัติ** `client/src/board/boardRules.js` (`node scripts/gen-board-rules.js` — เทสต์ `board-rules-sync` ฟ้องถ้าไม่ตรง) |
-| `phases/summary.js` | `resolveRound` (เปิดไพ่), `afterResolve` (คัตซีนหลังเปิดไพ่ → `action.beginOrder`) |
+| `phases/summary.js` | `resolveRound` (คัตซีนที่ค้างจากต้นเทิร์น → `action.beginOrder`) |
 | `phases/action.js` | **ลำดับเดิน + ตาเดิน**: `placeOnBoard`, `turnOrderOf`, `beginOrder`, `nextActor`, `canAct`, `lockMove`, `lockStrike`, `moveTo`, `undoMove`, `attackTarget`, `waitAction`, `finishActor`, `movOf`/`baseMovOf`/`rangeOf` |
-| `phases/attack.js` | `attackableTargets`, `computeAttackBase`, `estimateAttackOn`, `strike` (ตี 1 ครั้ง), `boardAttack` (ตี → [สวน → ถอย เฉพาะเป้าที่มีสกิลสวน]), `doAttack` (ตี 1 ครั้งไม่มีกระดาน), `attackSoundOf` |
+| `phases/attack.js` | ทางเข้าเดียวของระบบโจมตี — ส่งต่อไปที่ `strike/` |
+| `strike/formula.js` | **สูตรพลังโจมตี (ที่เดียว)**: `computeAttackBase` → `settledBase` (ผกผัน) → `outgoing` (เสริมพลัง/อ่อนแอ) → `incoming` (คุ้มครอง/ขัดแย้ง/เปราะบาง) · คริ · ค่าคาดการณ์ `estimate*` |
+| `strike/dodge.js` | **ทอยหลบ (ที่เดียว)**: `chances` / `roll` · `skillDodge` (สกิล + ปัดป้อง) |
+| `strike/strike.js` | ลงผลการตี 1 ครั้ง: `strike` · `skillStrike` |
+| `strike/scene.js` | ฉากบนกระดาน: `boardAttack` · ตีสวน/ถอย · `strikeCard` · `doAttack` (ไม่มีกระดาน — เทสต์) |
+| `strike/objects.js` | ของบนกระดานที่ตีได้ (หนาม · ของด่าน · เมล็ด · ลวด) — ของชนิดใหม่ = เพิ่มแถวใน `KINDS` |
+| `strike/hold.js` | พักเสียง/เอฟเฟกต์ระหว่างคิดผลไว้ปล่อยตอนฉากเริ่ม (ไม่ซ้อนคลิป) |
 | `phases/endTurn.js` | `endTurn` + `gameOver()` (ตัดสินจบเกม) + `maybeJourneyAdvance()` (ฉากเปลี่ยนภูมิภาค — ใช้ภายในไฟล์) |
 
 **กติกาเวลาแก้โค้ดใน server/**
@@ -83,15 +89,13 @@ tests/                           node --test (ไม่มี dep เพิ่�
 ```
 LOBBY → TEAM_MODE → CUTSCENE (ฉากเปิดแมตช์ + การเดินทางเริ่ม) → (ต้นเทิร์น dealRound)
       → ORDER (ลำดับเดิน) → ACTION ⇄ ATTACKING / CUTSCENE (ตาเดินทีละคน) → TRANSITION (หรือ CUTSCENE ฉากเปลี่ยนภูมิภาค)
-      → (วน PLAYING) → GAMEOVER → LOBBY
+      → (วนเทิร์นใหม่) → GAMEOVER → LOBBY
 ```
 
 | state | ความหมาย | timer |
 |---|---|---|
 | `LOBBY` | ห้องรอ กดพร้อม — ทุกคนพร้อม (1 คนก็ได้ = เล่นทดสอบคนเดียว) → `enterModeSelect()` · ปุ่ม "เล่นคนเดียว" = socket `startGame` (`startSoloTest`) | – |
 | `TEAM_MODE` | โหวตโหมด ffa / duo / trio (ปุ่มเทาเมื่อจำนวนคนไม่ผ่าน `validGameMode`) · โหวตครบและมีอันดับหนึ่งเดี่ยว → `startTeamSetup` (ffa เข้า `startMatch` ทันที) · `modeBackToLobby` ถอยกลับห้องรอ | – |
-| `TEAM_SETUP` | ไม่ใช้แล้ว (2026-11-02) — duo/trio สุ่มทีมเอง (`randomTeams`) แล้ว `startMatch()` ทันที · โค้ดหน้าเลือกทีมยังอยู่ | – |
-| `PLAYING` | ~~เฟสจั่วไพ่~~ **เลิกใช้แล้ว** (ระบบการ์ดใหม่ 2026-12-03 — §4) · ต้นเทิร์นเข้า `ORDER` ทันที | – |
 | `CUTSCENE` | เล่นวีดีโอในคิว (พัก state เดิมไว้) **หรือ** พักเกมให้ client เล่นฉากที่ไม่มีคลิป (`cutsceneInfo = null`): ฉากเปิดแมตช์ `gameIntroHoldSeconds() + JOURNEY_START_SECONDS` · ฉากเปลี่ยนภูมิภาค `JOURNEY_ADVANCE_SECONDS` · ฉากโลกแตกของ Echo `REBIRTH_SECONDS` 18 (ในตาเดินของ Echo — จบฉากแล้ว `finishActor`) | ตาม `seconds` ของแต่ละคลิป/ฉาก |
 | `ORDER` | เปิดแต้มแล้วเรียงลำดับเดิน (`match.turnOrder`) · **เหรียญตามลำดับเดิน** (ผู้ใช้ 2026-12-07 · แทนทุกคน +1 จบเทิร์น): คนแรก 3 · ปกติ 2 · คนสุดท้าย/ไพ่แตก 1 (`GOLD_ORDER_*` · `beginOrder` · ฉากลำดับโชว์ `+N เหรียญ` — `BoardScenes`) · จบเทิร์นเหลือแค่โบนัสภูมิภาค (`Journey.goldBonus`) | `ORDER_TIME` 6.5s (`ORDER_TIME_MS` 6500) → `nextActor` |
 | `ACTION` | ตาเดินของ `match.actorId`: เดิน 1 ครั้ง (ย้อนได้) · สกิล/ไอเทม/ซื้อของ (ทำแล้วเดินไม่ได้อีก) · โจมตีหรือ "รอ" = จบตา | `ACTION_TIME` 60s → `finishActor` · คนถือตาตายกลางตา (ไม่มีฉากค้าง) = `watchActorDeath` จบตาทันที (combat.instantDeath / summon.onDeath เรียก) |
@@ -114,7 +118,7 @@ dealRound()            phases/draw.js    เริ่มรอบ: roundNumber++
                                          → หลับไหล → tickMend → สตั้น
                                          (ระบบการ์ดใหม่ §4: ไม่แจกไพ่ใหม่ — roundStartFor: ไพ่แตกเทิร์นก่อน = การ์ด 1 ใบ + สตัน)
                                          หลังลูป → resolveRound() ทันที (ไม่มีช่วงจั่ว)
-resolveRound()         phases/summary.js sweepQte() → runCutsceneQueue(action.beginOrder)
+resolveRound()         phases/summary.js runCutsceneQueue(action.beginOrder)
 beginOrder()           phases/action.js  turnOrderOf(): ความเร็วมากก่อน · เท่ากัน = การ์ดน้อยใบก่อน · ยังเท่าสุ่ม → คนแรกเหรียญ +1 → ORDER 6.5s → nextActor
 nextActor()            phases/action.js  คนถัดไปในแถว (ข้ามคนตาย/สตั้น/หลับ) → ACTION 60s · หมดแถว → endTurn()
    ↓ (คนที่กำลังเดินกด — ทุกอย่างเช็ค canAct(p))
@@ -170,16 +174,15 @@ endTurn()              phases/endTurn.js ลดเทิร์นสถานะ
 **โบนัสค่าสถานะทุกตัว** (ผู้ใช้สั่ง 2026-11-14 · `combat.js` `STAT_BONUS`/`STAT_BONUS_OF`): บวกท้ายค่าของฮุค `maxHp`/`maxArmor` — ปกติ พลังชีวิต +3 เกราะ +2 · เคท/เอมิลิโกะ +2/+2 คนละตัว · ไม่มีเกราะ (ดิโอ) พลังชีวิต +5 · ขี่ม้า (ไจโร/ดิเอโก้) พลังชีวิต +3 ส่วนเกราะ +2 ไปเป็นพลังชีวิตม้า (3 → 5) · ตาม `statId` (Echo สวมร่างได้โบนัสของร่างนั้น) · ยูนิตที่ถูกเรียกไม่ได้ · ตัวละครใหม่ได้ +3/+2 อัตโนมัติ (ไม่มีเกราะ/ขี่ม้า = เพิ่มเข้า `STAT_BONUS_OF`)
 
 **ลำดับการรับดาเมจ**: `shield` (กันครั้ง) → ชั้นของตัวละคร (ฮุค `absorbDamage` — ไจโร: ม้าวาลคิรี · §23) → `armor` (เกราะ) → `tempHp` (เลือดชั่วคราว) → `hp` (เลือดจริง) — hp ถึง 0 = ตกรอบ
-· ชั้นของตัวละครอยู่ใน `dealMixed` / `dealArmorOnly` / `damageSoft` · `dealDirect` (ทะลุเกราะ) ข้ามชั้นนี้
+· ชั้นของตัวละครอยู่ใน `dealMixed` / `dealArmorOnly` · `dealDirect` (ทะลุเกราะ) ข้ามชั้นนี้
 
 | ฟังก์ชัน | พฤติกรรม |
 |---|---|
-| `damageSoft(p)` | 1 หน่วยมาตรฐาน: shield → armor → hp (ใช้กับดาเมจแพ้จั่ว — **ไม่ผ่าน** `adjustIncomingDamage`) |
 | `dealMixed(p,n,isNormal)` | n หน่วย เกราะก่อนแล้วเลือด (ท่ามาตรฐานของสกิล/โจมตี) |
 | `dealDirect(p,n,isNormal)` | ทะลุเกราะ เข้าเลือดจริงตรงๆ (ยังกิน shield) |
 | `dealArmorOnly(p,n)` | กินเฉพาะเกราะ |
 | `loseHp(p)` / `loseArmor(p)` | primitive ระดับ 1 หน่วย (`loseHp` กิน `tempHp` ก่อน) — ห้ามแก้ `p.hp` ตรงๆ นอกจากนี้ |
-| `instantDeath(p, force)` | ตกรอบทันที · ล้าง QTE ที่ค้าง |
+| `instantDeath(p, force)` | ตกรอบทันที |
 
 `dealMixed`/`dealDirect`/`dealArmorOnly` ทุกตัวเช็ค `friendlyEffectBlocked` (ยิงพวกเดียวกันในโหมดทีม) ก่อน แล้วผ่าน
 `adjustIncomingDamage(p, n, isNormalAttack, kind)` → `CHAR_HOOKS[id].adjustIncomingDamage()` (ถ้ามี)
@@ -193,10 +196,10 @@ endTurn()              phases/endTurn.js ลดเทิร์นสถานะ
 → มีเทสต์แยกที่ [tests/computeAttackBase.test.js](tests/computeAttackBase.test.js)
 · `damageBonus` ต้องไม่แก้ state (เขียนลง `ctx` ได้ เช่น `ctx.muimiTowerAtk` ไว้ทำป้าย) — `estimateAttackOn` (`engine.attackPowerAgainst`) เรียกท่อเดียวกันเพื่อ "ประเมิน"
 
-**ลำดับใน `doAttack()`**: ตรวจเป้า → หลบหลีก `evade` (ข้ามถ้าผู้ตีติด `accurate`) → เนตรมณะ (สังหารทันที 20%) →
-`Journey.tryAttackMiss` (ป่าไม้ต้องสาป กลางวัน) → `computeAttackBase` → ผกผัน (`invert`) → `might` +n → `weak` + พิษร้าย −n →
-`guard` ของเป้า −n → `discord` +1 → `fragile` +n → คริติคอลของสนาม (`Journey.applyCrit`) → `dealMixed(target, dmg, true)` →
-`muimi.onAttackLanded` → `empower` หมดไป → ป้ายสกิล (`skills` แยกฝั่ง atk/def) → `ATTACKING`
+**ลำดับของการตี 1 ครั้ง** (`strike/strike.js resolveStrike`): แจ้ง `onAttacked` → ด่านไม่โดน (`dodge.roll`: หลบแน่นอน → หลบหลีก → หลบเฉพาะตัว → ช่องที่ยืน · ปัดด้วยการ์ด) →
+ถูกกันทั้งก้อนไหม (`combat.attackBlocked`) → ฮุค `beforeStrikeHit` → `Journey.tryAttackMiss` → คิดดาเมจ (`strikeDamage`: `computeAttackBase` → ผกผัน → เสริมพลัง/อ่อนแอ → คุ้มครอง/ขัดแย้ง/เปราะบาง → คริ → `strikeMult` → เพดาน) →
+ลงดาเมจพร้อมธาตุ (`landStrike`) → ผลหลังโดน (`onAttackLanded` → ป้าย `[{ name, img }]` · `onStrikeLanded` · เครื่องราง/อาวุธ Eos) → ป้ายฉากตี
+· **ถูกกันทั้งก้อน = ดาเมจ 0 และผลติดการตีทุกอย่างไม่ทำงาน** (2026-12-16)
 
 **ไม่มีดาเมจแพ้รอบแล้ว** — แต้มใช้จัดลำดับเดินเท่านั้น (GRID_PLAN §10)
 **ตีบนกระดาน** (`boardAttack`): `strike` (ท่อข้างบน — เลือดหมดตกรอบทันที) · **ระบบกลางไม่มีตีสวน** (ผู้ใช้ตัดสิน 2026-10-09 · GRID_PLAN §6) — ตีแล้วจบ ไม่สวน ไม่ถอย
@@ -284,19 +287,6 @@ cost = min(SKILL_COST_MAX /* 8 */,
 
 **โอเบรอน (ฤดูร้อน) (`oberon_summer` · กลาง)** — ถอดออกจากเกม 2026-12-07 พร้อมโหมดวอร์ติเกิร์น (ผู้ใช้สั่ง) · ฮุคเฉพาะ `atkBonus`/`atkFx` ที่ server เคยเรียกตรงถอดแล้ว · `cleanseLatestDebuff` / `engine.isAlly` ยังเป็นของกลาง
 
-**QTE (Quick Time Event) — ระบบกลาง (patch 3.0)** `server/qte.js` · **ตอนนี้ยังไม่มีตัวละครที่ใช้** (โครงพร้อมใช้)
-```
-startQte(p, { count, perNoteMs, tag })   สุ่มลำดับ w/a/s/d เก็บที่ p.qte  (engine.startQte)
-qteKey(id, key) / qteTimeout(id)         socket handler — ตรวจทั้ง "ตัวถูก" และ "มาทัน" ที่ server
-finishQte(p, ok) -> CHAR_HOOKS[tag].onQteDone(engine, p, ok, qte)
-qtePending() / sweepQte()                กันสรุปรอบ (checkAllLocked) + กวาดตอนหมดเฟส (resolveRound)
-```
-- **ไม่มี timer ฝั่ง server เลยโดยตั้งใจ** — `startPhaseTimer` มีตัวเดียวทั้งเกมและถูกล้างทุกครั้งที่เปลี่ยนเฟส
-  ส่วน `setTimeout` ต่อ QTE มีโอกาสค้างเมื่อผู้เล่นหลุด/จบเทิร์น/กลับล็อบบี้ → เก็บแค่ `deadline` (ms) แล้วตัดสินตอนคำตอบมาถึง
-- **คลิปผลลัพธ์ต้องสั่งเล่นที่ `finishQte()`** — `onQteDone` ของตัวละครแค่ `queueCutscene` ไว้ · `finishQte` เรียก `pausePlayingForCutscene()` ต่อท้ายเสมอเมื่ออยู่ใน PLAYING และมีของในคิว
-- **ไม่แช่คนอื่น**: คนอื่นจั่ว/เปิดไพ่ได้ตามปกติ แค่ยังไม่สรุปรอบให้ · หมดเฟสจั่วไพ่แล้วยังไม่จบ = `sweepQte()` ถือว่าพลาด
-- **กันโกง**: ลำดับปุ่มถูกสุ่มและเทียบที่ server · `buildStateFor` ส่งให้เจ้าของ **แค่ปุ่มตัวถัดไปตัวเดียว** · `qteTimeout` จาก client ถูกตรวจเวลาซ้ำก่อนเชื่อ
-- `instantDeath` ล้าง QTE ที่ค้างของคนที่ตกรอบ
 
 ---
 
@@ -585,11 +575,10 @@ module.exports = {
   damageBonus(engine, attacker, target, ctx) { return 0; },      // บวกพลังโจมตี (computeAttackBase) — ห้ามแก้ state
   attackBaseOverride(engine, attacker, target, ctx) { return 1; }, // แทนที่พลังโจมตีฐาน
   adjustIncomingDamage(engine, p, n, isNormalAttack, kind) { return n; }, // ปรับดาเมจขาเข้า (ไม่รวม damageSoft)
-  onQteDone(engine, p, ok, qte) {},                              // ผล QTE (tag = id ตัวละคร)
   skillPub(p, tier) { return null; },                            // ฟิลด์ที่ทับบนปุ่มสกิล (ชื่อ/รูปตามสถานะ) — buildStateFor
   range(p) { return null; }, mov(p) { return null; },            // ระยะตี/เดินตามสถานะ (null = ค่าใน characters.js)
   critPct(p) { return 0; },                                      // อัตราคริเฉพาะตัว (%) ของตีปกติ — รวมกับคริสนามแล้วทอยครั้งเดียว
-  attackSound(p) {}, attackBeam(p) { return 0; }, attackBeamTone(p) { return null; }, attackHitFx(p) { return null; },
+  attackSound(p) {}, attackHitFx(p) { return null; },
                                                                  // ฉากตีปกติ: เสียง · ลำแสง (ยาว/สี "blue") · เอฟเฟกต์ปะทะ ("mythSlash") → การ์ดฉากตี
   attackTailSound(p) { return null; },                           // เสียงต่อท้ายเสียงตี { key, after (ms หลังปะทะ) } → การ์ด byTailSound · หลบพ้นไม่เล่น (โซระ Fire Frame: ไฟลุก)
   attackFxNames(attacker, atkCtx) { return []; },                // ป้ายโบนัสใต้ฉากตี (อ่าน ctx ที่ damageBonus ใส่ไว้)
@@ -607,7 +596,6 @@ module.exports = {
                                                                  // ระบบไถล (server/ice.js §19): ไถลเสร็จ · ไถลชนศัตรู (ลงดาเมจเอง) · ชนหนามตัวเอง (คืนแต้มที่ได้)
   // hburnImmune / hburnHeals / hburnLabel · hbleedImmune / hbleedHeals / hbleedLabel / hbleedHarmless (ข้อ 7)
   // ---- ออร่า/ระบบกลางของยูนะ (§21) — ถูกถามกับ "ทุกคน" จากทุกโมดูล: ฮุคต้องเช็คเองว่าเกี่ยวกับใคร ----
-  auraAtk(engine, attacker) { return null; },        // { amount, name, img } พลังโจมตีจากออร่า (computeAttackBase · ป้ายฉากตี)
   auraAccurate(p) { return false; },                 // "แม่นยำ" จากออร่า (_universal_status.accurateActive — ลงทะเบียนใน characters/index.js)
   auraIncoming(engine, p, n) { return 0; },          // ส่วนต่างดาเมจที่ p ได้รับ (combat.adjustIncomingDamage — ทุกความเสียหาย หลังฮุคของเป้าเอง · ลดถึง 0 ได้)
   skillMusic(engine, p) { return null; },            // { music, at } เพลงสนามจากคนนี้ (view.activeSkillMusic — at มากสุดชนะ)
@@ -692,7 +680,7 @@ npm test    # node --test "tests/**/*.test.js"
 
 ## 17. หน้าจอกระดาน (client · จอคอม/แท็บเล็ต)
 
-มือถือ (`vp.w < 768`) ยังเป็นหน้าจอเดิม ไม่ทำต่อ (CLAUDE.md) — ทุกอย่างในหัวข้อนี้คือจอคอม
+ไม่มีหน้าจอมือถือแล้ว (ลบ 2026-12-16)
 ```
 screens/Game.jsx (GameBoard)   HUD ล่าง (SelfHud) · modal ร้าน/กระเป๋า/สถานะ · โหมดเลือกเป้า (pickReq → boardPick) · เงื่อนไขกดได้/ไม่ได้
   └ board/BoardStage.jsx      state → BoardCanvas · แถบลำดับเดิน · แบนเนอร์ ORDER · แผนเดินแล้วตี · หน้าต่างคาดการณ์ ·
@@ -885,12 +873,7 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 ## 26. ชั้นมิติ / ยูนิตที่ถูกเรียก / ฮุคหลังจบตา / target รูปเฉพาะ (วาเลนไทน์ — `characters/funny_valentine.js` · `server/dimension.js` · `server/summon.js` · GRID_PLAN §7.13)
 
 > ตัวละครต้นแบบของหัวข้อนี้ถอดออกจากเกม 2026-12-04 (ผู้ใช้สั่ง) — ฮุค/ระบบกลางด้านล่างยังอยู่ให้ตัวละครใหม่ใช้ · ตัวอย่างที่อ้างถึงตัวละครนั้นเป็นประวัติ
-- **ชั้นมิติ** (`server/dimension.js`): `p.dim` = `null` (กระดานหลัก) | สตริง (`"veil:<id>"` / `"par:<id>:<n>"`) — แยกเฉพาะตัวคน · แผนที่/สิ่งกีดขวาง/ของบนพื้น/ร้าน/ร่าง ใช้ร่วมทุกชั้น
-  · `action.boardUnits(ref)` = คนชั้นเดียวกับ `ref` (playerId / ผู้เล่น · ไม่ส่ง = ชั้นของ `effectSourceId` → `actorId` → หลัก · `"*"` = ทุกชั้น — หาช่องตั้งร้าน) → เดิน/ขวาง/สกิลพื้นที่/ผลัก/ไถล/ถอย แยกชั้นเอง · `tileFree(x, y, selfId)` / `nearFreeTile(pos, selfId)` นับตามชั้นของ selfId
-  · เล็งต้องชั้นเดียวกัน: `resolveArea` target · `attackTarget` · ตีสวน · ขี่ · คาดการณ์ผล (`forecastFor`)
-  · ตาข่ายกันเหนียว: `combat.adjustIncomingDamage` / `applyDebuff` — ต้นตอ (`effectSourceId`) คนละชั้นกับเป้า = ไม่มีผล · ไม่มีต้นตอ (ผลสนาม/ลุกไหม้ต่อเทิร์น) = ถึงทุกชั้น
-  · เดินทะลุ: `Dim.enter(p, dim, { ghost: true })` → `Board.reachable(..., { ghost: true })` (`reachableGhost` — ก้าวละ 1 เหลือแค่ขอบกระดาน · `trailCost`/`stepPath` รองรับ) · `walkTo` ไม่เหยียบน้ำแข็ง/กับดัก/ชนคนที่มองไม่เห็น · ไม่ได้ผลของช่องตอนจบตา · ไม่โดนโทษเดิน (`movPenalty`) · client ใช้ `boardRules.js` ชุดเดียวกัน
-  · ออก: `Dim.leave(p)` (ช่องเดิมไม่ว่างบนกระดานหลัก = `nearFreeTile`) · `placeOnBoard` = `Dim.resetAll()` · `engine.dim.{ layerOf, same, ghost, enter, leave, membersOf }` · state `players[].dim`
+- ~~ชั้นมิติ~~ ถอดออก 2026-12-16 (ไม่มีตัวละครใช้)
 - **ยูนิตที่ถูกเรียก** (`server/summon.js`): ระเบียนใน `match.players` id `<เจ้าของ>~s<n>` + `summon: { kind, ownerId, side, controlled, until, mov, range, maxHp, maxArmor, look, targetId, …data }`
   · `Duo.sideKey` = `summon.side` (คุมได้ = ฝ่ายเจ้าของ · ไม่คุม = id ตัวเอง → ศัตรูของทุกคน) · `baseMovOf`/`rangeOf`/`maxHpOf`/`maxArmorOf` อ่าน `summon.*` ก่อนฮุค
   · ไม่ถือไพ่ (`Duo.inGame` false · `dealRound` ไม่แจก · ไม่อยู่ใน `turnOrder` · ไม่ได้แต้ม/เหรียญจบเทิร์น) · ไม่มี socket (`broadcastState` / `emitBoardFx` / `emitVisible` / `seenBy` ข้าม) · ไม่นับฝ่าย/ผู้รอด (`Duo.sideCount` · `gameOver` · `aliveTeamIds`) · `filterLog` ไม่ตัดบันทึกตามชื่อยูนิต
@@ -1106,20 +1089,7 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 - **เสียงที่ต้องหยุดกลางคัน** `startLoopSfx` + `pauseLoopSfx` / `resumeLoopSfx` (`client/src/audio.js`) — หลบคลิปโดยเล่นต่อจากจุดเดิม
 - ตัวเลือกใน `SkillChoices` ฟิลด์ `worn` = กรอบทองแต่ยังกดซ้ำได้ (ถอด)
 
-## 46. ช่วง Clock Up — หลายคนขยับพร้อมกันแบบเรียลไทม์ (`server/clockUp.js` · อินุอิ ทาคุมิผู้ใช้ระบบนี้ถูกถอดออก 2026-12-08 — ผู้ใช้สั่งเก็บระบบไว้ ตอนนี้ไม่มีตัวละครเรียก · เทสต์ `tests/clock-up.test.js` · ระบบกลาง · ไรเดอร์ ZECT / คริซุงุที่เคยใช้ถอดออกจากเกม 2026-12-04)
-
-- **ช่วง = ตาเดินเดียวที่มีสมาชิกหลายคน** (`match.clockUp`): `engine.clockUp.start(p, { kind, secs, max, music })` ในตาที่ p ถือ · `engine.clockUp.enter(p, opts)` นอกตา = เข้าร่วม (`join`) หรือแทรกเป็นตาพิเศษ kind `"clockUp"` (`TimeStop.interrupt` → `startExtra` → `beginExtra`) · `canEnter(p)` ปิดเมื่อเวลาหยุด/ตาพิเศษอื่น (ดิโอ/ดิเอโก้) และบอส AI
-- **ถือตา**: socket `onUnitEvent` เรียก `ClockUp.claim(id)` ก่อนทุกคำสั่ง → สลับ `match.actorId/match.action` ไปหาสมาชิกคนนั้น (ตาของคนอื่นเก็บที่ `members[id].act` · เดินแล้วสลับออก = `rebaseMove`) · เทสต์เรียก `ClockUp.claim` เอง
-- **เวลา**: ระหว่างช่วง `timers.startPhaseTimer(…, actionTimeUp)` ถูกบังคับเป็น 1 วิ (`forceSecond`) → `actionTimeUp` ส่งต่อ `tick()` ลดเวลาทุกสมาชิกเฉพาะตอน ACTION · ทุกวิส่งแค่ `tick` (เวลาของผู้ชมแต่ละคน — `emitTicks`) state ตัวเต็มทุก `RESYNC_EVERY` วิ (ห้าม broadcast ทุกวิ = จอกระตุก) · `buildStateFor` ผ่าน `asViewer` = สมาชิกเห็น `actorId/action/timeLeft` ของตัวเอง
-- **เดิน**: `walkTo` ในช่วง = `rebaseMove` ก่อน (เดินต่อจากช่องที่ยืน ไม่ย้อน) → `ClockUp.walked(p, path)` ส่ง socket `clockWalk { id, path, step, seq }` (client `glides` ใน BoardCanvas — หลายตัวเดินพร้อมกัน ไม่ต่อคิว anim) แล้วเช็คชน
-- **นับการตี**: `strikeTarget` done → `afterStrike` (ยังไม่ครบ = `freshMove` + `resumeAction`) · ท่าไม้ตายที่ตีเป้า = `engine.clockUp.countHit(p)` + ฮุค `endsTurn` เมื่อครบ · ครบ/รอ/หมดเวลา = Clock Over (ฮุค `onClockDone(engine, p, why)`) → `memberFinish` ส่งตาให้คนต่อไป · ทุกคนจบ = ตาคืนเจ้าของแล้ว `finishActor` ตามปกติ (ตาพิเศษ → `resume`)
-- **เสียตาเดิน**: แทรก/เข้าร่วมก่อนถึงคิว → `p.clockSkipRound` → `nextActor` ข้าม (เดินไปแล้ว/กดในตาตัวเอง = ไม่เสีย)
-- **ชนกัน**: เดินไปติดสมาชิกฝั่งตรงข้ามที่ยังไม่จบ (หรือตีกันเอง) → `startDuel(p, t, done, leadMs)`: ATTACKING ทันที → รอหมากเดินถึง → เสียง `zect_parry` (ไฟล์เดิมใต้ `/characters/zect`) + boardFx `clockFx` `clockClash` (`board/clockFx.js`) → 0.65 วิ → `duel.open` หน้าต่างกดรัว 3 วิ (publicInfo เห็นเฉพาะตอนเปิด · mash นับเฉพาะตอนเปิด) · socket `clockMash` → `mash` · ผู้ชนะ `attack.boardAttack` 1 ครั้ง (นับเป็นการตีของผู้ชนะ) · เสมอไม่มีใครตี · `pushApart` แยกฝั่งละ 2 ช่อง · client `ClockDuel` (`hud/ClockUpHud.jsx`)
-- **client**: `state.clockUp` (`publicInfo`) → ภาพค้าง `clockTrail` (`clockFx.js clockGhosts`) · `.clock-world` สีซีด ขอบเบลอ + `.full-force-speed` เส้นความเร็ว · เพลงประจำช่วงจาก `opts.music` (`musicOf` ชนะทุกเพลงสกิล — Start Up ไม่มี) · ปุ่มนอกตา `ClockUpButton` (`charAction` `inui:startup`)
-
-- **ระยะเดิน (2026-11-07):** สมาชิกเดินได้ระยะเต็ม (`baseMovOf`) จากช่องที่ยืนทุกครั้ง ไม่หักโทษ/ไม่สะสม · สกิล/ไอเทม/ไถล/กับดักไม่ล็อกการเดิน (`action.clockFresh`, `lockMove` ข้าม)
-- **คนดู:** ผู้เล่นที่ไม่ได้อยู่ในช่วง (หรือ Clock Over แล้ว) เห็นเจ้าของตาถือตาตลอดช่วง (`asViewer`) — ไม่เห็นการสลับคนถือตา ป้าย "ตาของ…" ไม่เด้งซ้ำ
-- **มองไม่เห็น:** ฮุค `unseenLook` = หน้าตาที่คนมองไม่เห็นได้เห็น (เช่น เค็นโซแปลงร่างแล้ว)
+## 46. ~~ช่วง Clock Up~~ (ถอดออก 2026-12-16 — ไม่มีตัวละครใช้แล้ว)
 
 ## 47. เพศตัวละคร / กลางคืนบังคับ / บัฟค้างจากผู้สี (คุเรไน โอโตยะ — `characters/kurenai_otoya.js` · GRID_PLAN §7.29)
 
@@ -1231,7 +1201,6 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 
 > **เฟรดดี้ ฟาซแบร์ถูกถอดออกจากเกม 2026-12-08** (ผู้ใช้สั่ง) — มินิเกมประตู/เพลงเข้าใกล้หายไปด้วย · ภาพยืนบนกระดาน (`client/src/board/standeeFx.js` เดิม freddyFx.js) ฟ็อกซี่ยังใช้ · ด้านล่างเป็นบันทึกเดิม
 
-- **ฮุค `interceptStrike(engine, p, target)`** (`action.strikeTarget` หลังด่านระยะ/มองเห็น ก่อน `attack.boardAttack`) → `{ after }` = ฮุครับช่วงการตีครั้งนี้
   - ฮุคคิวฉากเอง (`engine.skillBeat(sec, fn, { open: true })` — ฉากรอผู้เล่นเลือก · ครบแล้ว `engine.releaseBeat()`) → server เล่น `runSkillFlow` จนจบแล้วเรียก `after()`
   - `after()` คืน `"strike"` = ตีลงต่อด้วยท่อปกติ (`boardAttack` เต็ม) โดย **ข้ามทุกด่านหลบ** (`match.strikeSure = ผู้ตี` → `attack.strikeBody` นับเหมือนแม่นยำ · ไม่ใช้กับตีสวน) · ตัวเลข = วินาทีพักฉาก ATTACKING แล้วจบตา
   - ด่านหลบที่ต้องทอยก่อนฉาก = `engine.skillDodge(p, target, "การโจมตี")` ในฮุค
@@ -1423,7 +1392,6 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 
 สนามกลืนกิน `server/oberonField.js` (area 90 · นาฬิกาโลกหยุด · สถานะ `twilight` · สกิลเน่าเปื่อย `skillRot` · ลอกคราบข้ามตัวละคร) **ถอดออกทั้งระบบ 2026-12-07** พร้อมโอเบรอนทั้งสองโหมด (ผู้ใช้สั่ง) — ที่ยังอยู่:
 - **หลับไหลตื่นเมื่อถูกตี — ทุกแหล่ง** (กฎผู้ใช้ 2026-11-27): `combat.tookDamage` ลบ `sleep` เมื่อเสียหาย ยกเว้นดาเมจจากสถานะ (`p._statusDamage`) · ปฏิกิริยาธาตุ (`match.reactEls`) ยังปลุก
-- **พิษกลับผล**: ฮุค `poisonInverts(p)` → true = `tickPoison` ฟื้นแทนเสีย · `poisonAtkPenalty` 0 (ตัวละครบวก +1 เองใน `damageBonus`) — ยังไม่มีตัวละครใช้
 
 ## ปืนใหญ่บนเรือ ด่าน Origin IV (server/originShip.js · 2026-12-03)
 - เรือ = ช่อง `wreck` 2×2 กลางด่าน IV (ช่องกีดขวางเท่าเดิม · client วาดเป็นเรือใบลำเดียว `boardProps.drawBigShip`)
@@ -1491,3 +1459,16 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 - `summon.strikes` = จำนวนตีปกติที่เหลือทั้งอายุยูนิต (`Summon.strikesOut / useStrike` — การโจมตีทางอื่นที่แทนตีปกติ เช่น ไถลชน/ยิงยา/ปุ่มยิง ต้องเรียกเอง)
 - ฮุค `parrySkill(p, tier, opts)` → true = สกิลที่ไม่ใช้การ์ดแต่ปัดได้ (แต้มลับสุ่ม) · broadcast `cannotTarget(engine, p, t)` → true = เล็ง/ตี t ไม่ได้ (client `cantTarget`) · `deck.reconcile()` หลังย้อนมือการ์ด · การ์ด `copy: true` ไม่ลงกองทิ้ง · `Possess.mark(t, by, round, from)` = คุมหลายตา
 - client: `audio.js ONCE_MUSIC` = เพลงเล่นครั้งเดียวไม่วน · `onceMusicEnded(name, seq)` / `onOnceMusicEnd(fn)` → App ถือว่าไม่มีเพลงสกิลเมื่อเล่นจบ · state `kurumiTime { seq, mode, from, to, secs }` + fromArea/toArea/moves → `KurumiTimeTravel` (ลูกโลกดำ-แดงหมุนย้อน/ไปข้างหน้า · ภูมิภาคเปลี่ยน = เส้นทางแดงหดไหลกลับ · ดิ่งลงผ่าน `requestArenaLeave/Land` · หลังลง window `kurumi-trails` → เส้นแดงไหลกลับตำแหน่งเดิม · server เปลี่ยนโลกกลางฉาก `TIME_APPLY_SEC` · dev `window.__kurumiScene(mode, { fromArea, toArea, moves })`) · socket `kurumiFx` (fire/het/yud) → `kurumiFx.js`
+
+## 75. โครงสร้างหลังจัดระเบียบ 2026-12-16 — สถานะแบบส่งส่วนต่าง · กู้แมตช์ · ด่านดีบัฟกลาง
+
+- **ส่งสถานะเฉพาะส่วนที่เปลี่ยน** (`server/stateSync.js` ↔ `client/src/stateSync.js`): เครื่องที่ส่ง `stateDelta` ตอนต่อ ได้ `state` เต็มก้อนครั้งแรก แล้วเป็น `statePatch { b, n, s, d, o, p }` · เลขไม่ต่อเนื่อง = ส่ง `stateResync` ขอเต็มก้อน · ไม่มีอะไรเปลี่ยน = ไม่ส่ง · ฝั่งหน้าจอยังฟัง `state` เหมือนเดิม — **ห้ามแก้ค่าใน state ฝั่ง client ตรงๆ** (ส่วนที่ไม่เปลี่ยนเป็นอ็อบเจกต์เดิมข้ามครั้ง)
+- **กู้แมตช์** (`server/recover.js afterError`): ตัวจับเวลา/คำสั่ง socket/uncaughtException ที่พังหลังนาฬิกาถูกล้าง → ล้างฉากที่ค้าง แล้วไปคนถัดไป/จัดลำดับเดิน · พังซ้ำเกิน 3 ครั้งในเทิร์นเดียว = ขึ้นเทิร์นใหม่ · error ยังออก log ครบ
+- **ดีบัฟจากภายนอกทุกชนิดผ่าน `combat.landDebuff(p, key, fn, none)`** (รวม `engine.applyBurn/applyBleed/applyPoison/applyShock`): เพื่อนร่วมทีม · แตะไม่ได้ (`untouchable`) · สะท้อน · ประเภทตัวละคร — ห้ามเรียก `Status.applyBurn` ฯลฯ ตรงๆ จากโค้ดตัวละคร ถ้าเป็นผลใส่คนอื่น
+- **ดาเมจต่อเทิร์นทุกชนิด = `Status.tickDot`** · log บอกดาเมจที่เสียจริง · **ช็อตนับที่ต้นเทิร์นหลังโรล** (อยู่ใน `NO_TICK_STATUS`) → "ช็อต N เทิร์น" โรลครบ N ครั้ง
+- **ความเสียหายหน่วง** (มุยมิ/ไจกะ): `auraIncoming` คิดทีละแหล่งจากค่าที่เหลือ · ตอนลงใช้ `engine.dealSettled(p, n, ทะลุเกราะ)` (ไม่ปรับซ้ำ)
+- **ฮุค `parryTargets(engine, p, tier, targets, opts)` → id**: ท่าที่โดนแค่คนแรกในแนว หรือโดนนอกพื้นที่ที่เล็ง ต้องบอกระบบปัดป้องว่าใครโดนจริง (ดิเอโก้ 2 แบบ · มุยมิ · ไจโร · คาซุมะ)
+- **ท่าพุ่ง/ผลักที่เขียนเอง**: หยุดเพราะของขวาง → `engine.ice.dashBump(ตัวที่ชน, ทิศ)` (เช็คเองว่าเป็นหนามน้ำแข็งไหม)
+- ฮุค `onRevived(engine, p)`: ถูกคนอื่นฟื้น → ตัวละครคืนร่างปกติเอง (โจชัว)
+- **ถอดออก (ไม่มีตัวละครใช้)**: Clock Up · ชั้นมิติ · QTE กดปุ่ม · เก็บศพ · ตีรอบตัว/กระจาย (`strikeRing`/`strikeArea`/`strikeSplash`) · ฮุค `auraAtk` `auraCrit` `auraAccurate` `killChance` `onInstaKill` `interceptStrike` `counterClip` `attackBeam` `strikeRepeat` `poisonInverts` `onQteDone` · สถานะ เนตรมณะ มึนเมา ดูดซับเวท ระเบิดมานา เปิดแต้ม ชูกำลัง สิ่งแปลกปลอม — ต้องใช้อีก = ดูโค้ดเดิมก่อน commit "ถอดระบบกลางที่ไม่มีตัวละครใช้แล้ว"
+- สถานะทั้งหมดที่มีตอนนี้: [STATUS_GUIDE.md](STATUS_GUIDE.md) (สร้างจากโค้ดด้วย `node scripts/status-guide.mjs`)

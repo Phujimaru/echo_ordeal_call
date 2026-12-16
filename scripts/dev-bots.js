@@ -14,7 +14,6 @@ const MODE = ["ffa", "duo", "trio"].includes(process.argv[4]) ? process.argv[4] 
 const WORLD = ["fodlan", "nautilus"].includes(process.argv[5]) ? process.argv[5] : "earth";
 const CHARS = ["muimi", "ice_spike", "ophy"];
 const COLORS = ["#C0392B", "#2E9E4B", "#E5B33B", "#9B4F96", "#E86A2B", "#1C3F6E"];
-const TEAMS = ["A", "B", "C"];
 const chance = (pct) => Math.random() * 100 < pct;
 const pickOne = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
@@ -22,7 +21,6 @@ function bot(i) {
   const name = `บอท ${i + 1}`;
   const s = io(URL, { transports: ["websocket"] });
   let acted = null; // กันสั่งซ้ำในตาเดิมระหว่างรอ state ใหม่
-  let drawing = false; // รอจั่ว/พอ อยู่ 1 คำสั่ง (state มาถี่ — ไม่งั้นจั่วรัว)
   let readySent = false;
   let tried = {}; // สิ่งที่ลองไปแล้วในตานี้ (กันวนซ้ำเมื่อ server ไม่รับคำสั่ง)
   let watchdog = null; // คำสั่งไม่ถูกรับ (ไม่มี state ใหม่) → "รอ" จบตา ไม่ให้ค้างจนหมดเวลา
@@ -36,15 +34,9 @@ function bot(i) {
     if (st.gameState === "LOBBY" && !me.ready && st.players.length >= N + 1 && !readySent) { readySent = true; s.emit("toggleReady"); }
     if (st.gameState === "LOBBY" && me.ready) readySent = false;
     if (st.gameState === "TEAM_MODE" && !me.modeVote) s.emit("selectGameMode", { mode: MODE, world: WORLD });
-    if (st.gameState === "TEAM_SETUP") {
-      const teamCount = MODE === "trio" ? Math.ceil((N + 1) / 3) : Math.ceil((N + 1) / 2);
-      if (!me.teamId) s.emit("chooseTeam", { teamId: TEAMS[(i + 1) % Math.max(1, teamCount)] });
-      else if (!me.teamConfirmed) s.emit("confirmTeam", { confirmed: true });
-    }
-    if (st.gameState === "PLAYING" && me.alive && !me.locked && !drawing) {
-      drawing = true;
-      setTimeout(() => { drawing = false; s.emit((me.score ?? 0) >= 16 || me.atCap ? "lock" : "hit"); }, 400 + Math.random() * 600);
-    }
+    // หน้าต่างถามรับการ์ด / ปัดป้อง
+    if (st.cardAsk && st.cardAsk.id === me.id) s.emit("answerTakeCard", { take: true });
+    if (st.parryAsk) for (const e of st.parryAsk.entries) if (e.holderId === me.id && !e.done) s.emit("answerParry", { targetId: e.targetId, cardIndex: null });
     if (st.gameState !== "ACTION" || st.actorId !== me.id) { clearTimeout(watchdog); if (st.gameState !== "ATTACKING") tried = {}; }
     if (st.gameState === "ACTION" && st.actorId === me.id && st.action && me.pos) {
       const stamp = [st.roundNumber, st.action.moved, st.action.locked, me.skillUsed, (me.inventory || []).length, me.gold, me.skillPoints].join(":");

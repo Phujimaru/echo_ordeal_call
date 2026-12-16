@@ -264,9 +264,16 @@ test('ฝนฟ้าผ่า: เดิน −1 · เตือนตอนพ
   assert.equal(st().warnFor, turnIn + 2);
   for (const w of warn) assert.ok(!Board.isObstacle(action.boardMap(), w.x, w.y), 'เตือนบนพื้นที่ยืนได้');
   // คนยืนบนช่องเตือน
-  place(p, warn[0].x, warn[0].y);
+  // ช่องพื้นธรรมดา — น้ำตื้นติดคราบน้ำ ฟ้าผ่าจะทำปฏิกิริยาเสียหายเพิ่ม (ไม่ใช่เรื่องของเทสต์นี้)
+  const dry = warn.find((w) => !Board.specialAt(action.boardMap(), w.x, w.y)) || warn[0];
+  place(p, dry.x, dry.y);
   const others = Object.values(match.players).filter((o) => o !== p);
-  others.forEach((o, i) => place(o, ...[[1, 13], [12, 13], [6, 13]][i]));
+  // ช่องที่ฟ้าไม่ผ่า (ช่องเตือนสุ่มทั้งกระดาน — ช่องตายตัวบางรอบไปตรงกับช่องเตือน)
+  const clear = [];
+  for (let y = 0; y < action.boardMap().rows; y++) for (let x = 0; x < action.boardMap().cols; x++) {
+    if (!Board.isObstacle(action.boardMap(), x, y) && !Board.specialAt(action.boardMap(), x, y) && warn.every((w) => Math.max(Math.abs(w.x - x), Math.abs(w.y - y)) > 1)) clear.push([x, y]);
+  }
+  others.forEach((o, i) => place(o, ...clear[i]));
   for (const o of others) assert.ok(!warn.some((w) => w.x === o.pos.x && w.y === o.pos.y));
   const before = total(p), others0 = others.map(total);
   match.roundNumber = turnIn + 1; // ต้นเทิร์นถัดจากเทิร์นแรกของพายุ

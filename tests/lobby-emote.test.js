@@ -23,7 +23,7 @@ function waitForEvent(socket, event, predicate = () => true, timeoutMs = 5000) {
 }
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 async function waitForHttp() {
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 300; i++) {
     try { const r = await fetch(url + '/version'); if (r.ok) return; } catch {}
     await delay(100);
   }

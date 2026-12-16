@@ -376,6 +376,7 @@ function resolvePending(ctx, w) {
     } else if (m.kind === "whirl") {
       out.centers = m.centers;
       for (const c of m.centers) for (const p of ctx.alive().filter((q) => q.pos && Math.abs(q.pos.x - c.x) <= 1 && Math.abs(q.pos.y - c.y) <= 1)) {
+        if (!p.pos) continue; // ตายไปแล้วระหว่างวง (ปฏิกิริยาน้ำของคนก่อนหน้าลามมาโดน)
         const core = p.pos.x === c.x && p.pos.y === c.y;
         if (hit(ctx, p, core ? DMG.whirlCore : DMG.whirlRing, m.kind)) { element(ctx, p, "water"); lazyRequire("./nautilusO2").drain(ctx, p, 1, "whirl"); out.hits.push(p.id); }
       }

@@ -91,7 +91,8 @@ function aimActive(p) {
 function twinReady(u, h) { return !!h && (sum(u, "twin") > 0 || sum(h, "twin") > 0) && h.twinRound !== match.roundNumber; }
 function useTwin(h) { if (h) h.twinRound = match.roundNumber; }
 // แต้มการ์ดพิเศษ (ไพ่ลับในแขนเสื้อ · deck.cardPointsOf — แต้มที่ใช้จัดลำดับเดิน · เพดาน deck.CARD_BONUS_CAP)
-function cardBonus(p) { return sum(p, "cards"); }
+//  ระบบคู่: ลำดับเดินคิดที่ผู้ถือการ์ด — ตัวไหนของฝ่ายสวมก็ได้ผล (ไม่ซ้อน)
+function cardBonus(p) { return p ? Math.max(0, ...lazyRequire("./duo").unitsOf(p).map((u) => sum(u, "cards"))) : 0; }
 // ความเสียหายที่ p ได้รับจากต้นตอศัตรู (combat.adjustIncomingDamage) — ไม่ใช่ดาเมจต่อเทิร์นจากสถานะ
 //  นักล่า: ผู้ทำเสียหายใส่เป้าที่พลังชีวิตไม่เกินครึ่ง +1 · โล่: ครั้งแรกของแต่ละเทิร์นที่โดนศัตรู −1 (ลดถึง 0 ได้)
 function adjustDamage(p, n) {

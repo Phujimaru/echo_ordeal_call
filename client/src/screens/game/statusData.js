@@ -46,7 +46,6 @@ const STATUS_INFO = {
   fragile:   { icon: "💔", label: "เปราะบาง", cls: "bg-echo-hp", desc: "ดาเมจที่คุณได้รับเพิ่มขึ้นตามจำนวนที่ระบุ" },
   // นารุโฮโดะ ริวอิจิ (GRID_PLAN §7.37): คัดค้านค้างจนจบตาเดิน · ถูกสืบสวน (เห็นทะลุ/คูลดาวน์)
   naruhodoObjected: { icon: "✋", label: "ถูกคัดค้าน", cls: "bg-red-600 text-white", desc: "ห้ามสกิล · ห้ามตีปกติ" },
-  naruhodoScouted:  { icon: "🔍", label: "ถูกสืบสวน", cls: "bg-amber-300 text-gray-900", desc: "นารุโฮโดะมองเห็นตัวนี้ทะลุล่องหน/พุ่มไม้ จนจบเทิร์นหน้า" },
   jutti:     { icon: "🪔", label: "จุติ", cls: "bg-amber-400 text-gray-900", desc: "ตายแล้วคืนชีพด้วยพลังชีวิต 1 ล้างดีบัฟทั้งหมด บัฟยังอยู่ (1 ครั้ง)" },
   might:     { icon: "💪", label: "เสริมพลัง", cls: "bg-echo-ice text-gray-900", desc: "ดาเมจที่คุณทำเพิ่มขึ้นตามจำนวนที่ระบุ" },
   spellflow: { icon: "🌀", label: "กระแสเวท", cls: "bg-echo-cyan text-gray-900", desc: "สกิลทุกช่องถูกลงตามจำนวนที่ระบุ" },
@@ -96,11 +95,9 @@ const STATUS_INFO = {
   // เคนซากิ คาซุมะ (เทิร์นที่เหลือ — ครั้งที่กันได้อยู่ในป้าย kazumaMetal ของบล็อกคาซุมะ)
   kazumaMetal:    { icon: "🛡️", label: "METAL", cls: "bg-slate-300 text-gray-900", desc: "กันการโจมตีของศัตรูทั้งก้อนตามจำนวนครั้งที่เหลือ จนจบเทิร์น" },
   // Echo
-  echoQueen:     { icon: "👑", label: "ราชินีแห่ง Echo", cls: "bg-echo-ice text-gray-900", desc: "ต้นเทิร์นขยายร่าง 1 ระดับ ล้างไม่ได้" },
-  echoOverwrite: { icon: "🔄", label: "Overwrite", cls: "bg-echo-ice text-gray-900", desc: "พลังโจมตีเพิ่มตามจำนวนที่ระบุ" },
   // ---------- สถานะ Universal (patch 2.2.1) ----------
   invert:     { icon: "🔄", label: "ผกผัน", cls: "bg-echo-hp", desc: "การฟื้นพลังชีวิตและเกราะกลายเป็นเสียแทน และพลังโจมตีที่เพิ่มกลายเป็นลดแทน" },
-  decay:      { icon: "🥀", label: "ผุพัง", cls: "bg-echo-hp", desc: "ฟื้นเกราะไม่ได้" },
+  decay:      { icon: "🥀", label: "ผุพัง", cls: "bg-echo-hp", desc: "เกราะไม่ฟื้นเองตอนต้นเทิร์น" },
 };
 // รวมสถานะทั้งหมดของผู้เล่นเป็นรายการเดียว — full = รวมของที่โชว์แยกที่อื่นด้วย (โล่/เลือดชั่วคราว)
 export function statusEntries(p, full) {

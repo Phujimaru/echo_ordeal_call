@@ -325,3 +325,17 @@ test('สกิลจริงโดนทาลัสซา: มีดของ
     assert.equal(Proxy.proxiesOf(match).length, body.length);
   } finally { Object.assign(engine, saved); engine.clearPhaseTimer(); }
 });
+
+test('น้ำวน: คนแรกทำปฏิกิริยาลามไปฆ่าคนถัดไปในวง = ไม่พัง และท่าที่เหลือยังเล่นครบ', () => {
+  setup(3);
+  const Element = require('../server/element.js');
+  const realApply = Element.apply;
+  surface(30);
+  P(0).pos = { x: 3, y: 5 }; P(1).pos = { x: 4, y: 5 }; P(2).pos = { x: 20, y: 12 };
+  W().pending = [{ kind: 'whirl', centers: [{ x: 3, y: 5 }], tiles: [{ x: 3, y: 5 }] }, { kind: 'tentacle', rows: [1], dir: 1, tiles: [] }];
+  Math.random = () => 0.99;
+  Element.apply = (p) => { if (p.id === 'p0') { P(1).alive = false; P(1).pos = null; } };
+  try { assert.doesNotThrow(() => Th.preRound(ctx())); } finally { Element.apply = realApply; Math.random = realRandom; }
+  assert.ok(fxOf('whale_whirl').length >= 1);
+  assert.ok(fxOf('whale_tentacle').length >= 1, 'ท่าหลังน้ำวนต้องยังเล่น');
+});

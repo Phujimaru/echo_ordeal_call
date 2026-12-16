@@ -22,5 +22,10 @@ export default defineConfig({
     // จน watcher โยน EBUSY แล้ว dev server ตายทั้งตัว
     watch: { ignored: ["**/public/**"] },
   },
-  build: { outDir: "dist", emptyOutDir: true },
+  build: {
+    outDir: "dist", emptyOutDir: true,
+    // ไลบรารีแยกก้อน: อัปเดตเกมแล้วเครื่องผู้เล่นใช้ก้อนเดิมจากแคชได้ (ไม่แยกโค้ดเกม — ลำดับ CSS ของธีมมืดต้องคงเดิม)
+    rollupOptions: { output: { manualChunks: { three: ["three"], vendor: ["react", "react-dom", "framer-motion", "socket.io-client"] } } },
+    chunkSizeWarningLimit: 3000,
+  },
 });

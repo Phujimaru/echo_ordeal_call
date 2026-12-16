@@ -17,7 +17,7 @@ async function withServer(port, extraEnv, fn) {
   if (!('ECHO_VERSION' in extraEnv)) delete env.ECHO_VERSION;
   const server = spawn(process.execPath, ['server.js'], { cwd: projectRoot, env, stdio: 'ignore' });
   try {
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 300; i++) {
       try {
         if ((await fetch(`http://127.0.0.1:${port}/version`)).ok) return await fn(`http://127.0.0.1:${port}`);
       } catch {}

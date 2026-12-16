@@ -29,7 +29,7 @@ function delay(ms) {
 }
 
 async function waitForHttp() {
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 300; i++) {
     try {
       const response = await fetch(url + '/version');
       if (response.ok) return;
@@ -51,7 +51,7 @@ async function connectClient() {
 test('authorizes game events, rate limits abuse, and reconnects the same player', { timeout: 15000 }, async () => {
   const server = spawn(process.execPath, ['server.js'], {
     cwd: projectRoot,
-    env: { ...process.env, PORT: String(port), RECONNECT_GRACE_MS: '100' },
+    env: { ...process.env, PORT: String(port), RECONNECT_GRACE_MS: '2000' },
     stdio: 'ignore',
   });
   const sockets = [];
@@ -110,7 +110,7 @@ test('authorizes game events, rate limits abuse, and reconnects the same player'
     assert.equal(firstMatchState.gameMode, 'ffa');
 
     reconnectClient.socket.disconnect();
-    await delay(250); // longer than lobby grace; active-match sessions must remain parked
+    await delay(2300); // longer than lobby grace; active-match sessions must remain parked
     const lateReconnectClient = await connectClient();
     sockets.push(lateReconnectClient.socket);
     const lateReconnected = waitForEvent(lateReconnectClient.socket, 'reconnected');

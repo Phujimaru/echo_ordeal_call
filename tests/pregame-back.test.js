@@ -27,7 +27,7 @@ function waitForEvent(socket, event, predicate = () => true, timeoutMs = 5000) {
 }
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 async function waitForHttp() {
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 300; i++) {
     try { const r = await fetch(url + '/version'); if (r.ok) return; } catch {}
     await delay(100);
   }
@@ -55,17 +55,18 @@ test('ย้อนกลับ: เลือกโหมด -> ห้องร�
   try {
     await waitForHttp();
     const names = ['Ann', 'Bee', 'Cat', 'Dee'];
+    let latest = null, allIn = null;
     for (let i = 0; i < names.length; i++) {
       const s = await connectClient();
       sockets.push(s);
+      // ฟังก่อนเข้าห้อง — state ที่ครบ 4 คนอาจมาถึงก่อน 'joined' ของคนสุดท้าย
+      if (i === 0) { s.on('state', (st) => { latest = st; }); allIn = waitForEvent(s, 'state', (st) => st.players.length === 4, 20000); }
       const joined = waitForEvent(s, 'joined');
       s.emit('join', { name: names[i], position: i + 1, characterId: 'muimi' });
       await joined;
     }
     const [a] = sockets;
-    let latest = null;
-    a.on('state', (s) => { latest = s; });
-    await waitForEvent(a, 'state', (s) => s.players.length === 4);
+    await allIn;
 
     // modeBackToLobby ในห้องรอ = ไม่มีผล
     a.emit('modeBackToLobby');

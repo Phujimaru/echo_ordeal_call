@@ -33,5 +33,5 @@
 
 - นกหวีดอัญเชิญมนต์อสูรเทพ (ช่องพิเศษที่ 6 ของกระเป๋าทุกคน · `server/whistle.js` · GAME_SYSTEM §39)
 - การเดินทาง 7 ภูมิภาค
-- ชั้นมิติ `server/dimension.js` · ยูนิตที่ถูกเรียก `server/summon.js` · ขี่ `server/ride.js` (รถสนาม Eos) — ต้นแบบเดิม (วาเลนไทน์/ยูนะ) ถอดออก 2026-12-04 แต่ระบบยังใช้ร่วม
+- ยูนิตที่ถูกเรียก `server/summon.js` · ขี่ `server/ride.js` (รถสนาม Eos) — ต้นแบบเดิม (วาเลนไทน์/ยูนะ) ถอดออก 2026-12-04 แต่ระบบยังใช้ร่วม
 - โหมดเหลือ ffa / duo / trio + **สนาม Eos = PVE ร่วมมือ (`gameMode "eos"` · มอนเป็นยูนิตที่ถูกเรียก · ระบบรอบสอง `server/fodlan/eosEvents.js` · รอบสาม `server/fodlan/eosExtra.js` · GRID_PLAN §8.6)**
