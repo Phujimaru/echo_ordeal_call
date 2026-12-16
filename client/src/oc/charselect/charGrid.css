@@ -125,11 +125,6 @@
   color: #fff; background: var(--csg-n); box-shadow: 8px 8px 0 var(--csg-p); /* เงาชื่อ = ม่วงเจ้าหญิง Echo */
   transform: rotate(-3deg) skewX(-10deg); transform-origin: 0 100%;
 }
-.csg-stats { margin: 4px 0 0; display: flex; gap: 6px; }
-.csg-stats > div { display: flex; align-items: baseline; gap: 6px; padding: 5px 12px 6px; background: var(--csg-plate); transform: skewX(-10deg); box-shadow: 3px 3px 0 var(--csg-b); }
-.csg-stats dt, .csg-stats dd { transform: skewX(10deg); }
-.csg-stats dt { font: 600 12px/1.2 var(--oc-f-ui); color: var(--csg-mute); }
-.csg-stats dd { margin: 0; font: italic 800 20px/1 var(--oc-f-ui); color: var(--csg-on); }
 
 .csg-modes { display: flex; gap: 8px; flex-wrap: wrap; }
 .csg-mode {

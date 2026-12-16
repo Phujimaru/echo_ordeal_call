@@ -41,12 +41,7 @@ export function mockMatch(def, others, r = Math.random) {
   return ev;
 }
 
-export function evidenceOf(events) {
-  return events.filter((e) => e.seen).slice(-RULES.maxEvidence).map((e) => ({ ...e, used: false }));
-}
-export const alibiOf = (events) => Math.min(RULES.maxAlibi, events.filter((e) => !e.seen).length);
 export const evName = (e) => (e.kind === "move" ? "รอยเท้า" : tg(e) ? `${e.skill} → ${tg(e)}` : e.skill);
-export const evSub = (e) => `${EV_TYPES[e.type].n} · เทิร์น ${rd(e)}`;
 
 // ประโยคทั้งหมดที่จำเลยพูดได้จากบันทึก (ตัดเรื่องที่ถูกพิสูจน์แล้ว)
 //  ประโยค = { key: "s<n>" (ใช้ส่ง socket), kind, text, m: { skill|target|turn } (สิ่งที่ประโยคโกหกปฏิเสธ) }

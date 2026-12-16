@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { publishTick, getTickSeconds } from "./tickStore";
 import { socket, connectData } from "./socket";
-import { playMusic, playSfx, stopMusic, resetMusicPositions, prewarmSfx, installClickSound, installHoverSound, setAmbient, onceMusicEnded, onOnceMusicEnd } from "./audio";
-import { musicForState, createPhaseSoundTracker, isMatchPhase } from "./audioPolicy";
+import { playMusic, stopMusic, resetMusicPositions, prewarmSfx, installClickSound, installHoverSound, setAmbient, onceMusicEnded, onOnceMusicEnd } from "./audio";
+import { musicForState, isMatchPhase } from "./audioPolicy";
 import { useMutedSkillMusic, isSkillMusicMuted } from "./skillMusicMute";
 import Setup from "./screens/Setup";
 import CharacterSelect from "./screens/CharacterSelect";
@@ -145,10 +145,10 @@ export default function App() {
     // (ต่างจากตอนกดยืนยันตัวละครที่ต้องรอ server ตอบแบบไม่รู้เวลาแน่นอน) ถ้าใช้ holdCover ที่นี่จะเจอบั๊กใหม่:
     // ม่านจะปล่อยเปิดทันทีตั้งแต่เฟรมแรก (เพราะ screenKey เปลี่ยนพร้อมกันในเรนเดอร์เดียวกันอยู่แล้ว)
     const onState = (s) => {
-      const matchStates = new Set(["PLAYING", "CUTSCENE", "ORDER", "ACTION", "ATTACKING", "TRANSITION", "GAMEOVER"]);
+      const matchStates = new Set(["CUTSCENE", "ORDER", "ACTION", "ATTACKING", "TRANSITION", "GAMEOVER"]);
       const wasInMatch = matchStates.has(prevGameStateRef.current);
       const nowInMatch = matchStates.has(s.gameState);
-      if (["LOBBY", "TEAM_MODE", "TEAM_SETUP"].includes(s.gameState)) {
+      if (["LOBBY", "TEAM_MODE"].includes(s.gameState)) {
         setTravel(null);
         setIntro(null);
         setShowIntro(false);
@@ -286,12 +286,9 @@ export default function App() {
   }, []);
 
   // ---------- เพลงพื้นหลัง + เสียงเปลี่ยนเทิร์น ----------
-  const soundTracker = useRef(createPhaseSoundTracker());
   const prevInMatch = useRef(false);
   const prevCycle = useRef(null); // ช่วงเวลาเดิม (day/night) — เปลี่ยนเมื่อไหร่ เพลงประจำช่วงต้องเริ่มใหม่จากต้น
   const cycleSeq = useRef(0);     // seq เพลงกลางวัน/กลางคืน: +1 ทุกครั้งที่สลับช่วงเวลา -> เริ่มเพลงใหม่
-  const attackSeq = useRef(0);    // seq เพลงช่วงโจมตี: +1 ทุกครั้งที่เข้าช่วงโจมตี -> เริ่มเพลงใหม่เสมอ
-  const prevAttackPhase = useRef(false);
   const phase = stage === "connected" && state ? state.gameState : null;
   // การเดินทาง: "ช่วงเวลา" = ภูมิภาค + กลางวัน/กลางคืน — เปลี่ยนภูมิภาคเมื่อไหร่เพลงประจำภูมิภาคเริ่มใหม่จากต้นเช่นกัน
   const journeyNow = stage === "connected" ? state?.journey : null;
@@ -369,18 +366,13 @@ export default function App() {
     }
     if (!inMatch) prevCycle.current = null;
 
-    // เข้าช่วงโจมตีรอบใหม่ -> ขยับ seq ให้เพลงช่วงโจมตีเริ่มจากต้นทุกครั้ง
-    const inAttackPhase = phase === "ATTACK" || phase === "ATTACKING";
-    if (inAttackPhase && !prevAttackPhase.current) attackSeq.current++;
-    prevAttackPhase.current = inAttackPhase;
-
     // เพลงพื้นหลัง: ที่เดียวสำหรับทุกโหมด
     // โหมดประหยัด (patch 2.0.6): ข้ามวีดีโอคัตซีน — ระหว่างรอคนอื่นดูวีดีโอ เพลงเล่นต่อตามปกติ
     // 5.1: เข้าห้องแล้ว (ตั้งแต่หน้าเลือกลำดับ) เปลี่ยนเป็นเพลงห้องรอ lobby5 ทันที — main5 อยู่แค่ใน launcher · ฉากเปิดตัว + ซูมเข้าโลก ยังเป็น lobby5 (intro)
     {
       const musicState = stage !== "connected" ? null : onceOver ? { ...state, skillMusic: null } : skillMusic === state?.skillMusic ? state : { ...state, skillMusic: null, skillMusicSeq: 0 };
       const track = musicForState(musicState, {
-        lowQ, cycleSeq: cycleSeq.current, attackSeq: attackSeq.current, intro: introOn,
+        lowQ, cycleSeq: cycleSeq.current, intro: introOn,
       });
       if (track.name) playMusic(track.name, track.seq);
       else stopMusic();
@@ -389,17 +381,7 @@ export default function App() {
       setAmbient(jn ? `amb_${jn[1]}_${jn[2]}` : null);
     }
 
-    // เปลี่ยนจาก "เลือกการ์ด" ไปสรุปผล -> เสียง trun_change (ยกเว้นเข้า cutscene)
-    const sounds = soundTracker.current(stage === "connected" ? state : null);
-    if (sounds.roundEnded) {
-      playSfx("trun_change");
-    }
-    // เข้าเฟสโจมตี -> เสียง attack (เสียงโจมตีเฉพาะตัวถ้ามี)
-    // ระบบกระดาน (จอคอม): BoardStage เล่นเสียงเองที่จังหวะปะทะของฉากตี — ที่นี่เล่นเฉพาะโหมดเดิม/มือถือ
-    if (sounds.attack && !(state?.board && window.innerWidth >= 768)) {
-      playSfx(state?.attack?.byAttackSound || "attack");
-    }
-  }, [stage, phase, cycle, skillMusic, skillMusicSeq, onceTick, lowQ, state?.cutscene?.id, state?.attack?.id, state?.roundNumber, journeyNow?.scene?.active, journeyNow?.scene?.seq, fodlanNow?.scene?.active, introOn]);
+  }, [stage, phase, cycle, skillMusic, skillMusicSeq, onceTick, lowQ, state?.cutscene?.id, journeyNow?.scene?.active, journeyNow?.scene?.seq, fodlanNow?.scene?.active, introOn]);
 
   const goCharacter = (n, pos, col) => {
     setName(n);
@@ -505,7 +487,7 @@ export default function App() {
       </OcScreen>
     );
     screenKey = "connecting";
-  } else if (["LOBBY", "TEAM_MODE", "TEAM_SETUP"].includes(state.gameState)) {
+  } else if (["LOBBY", "TEAM_MODE"].includes(state.gameState)) {
     screen = (
       <Lobby
         state={state}

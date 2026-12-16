@@ -43,7 +43,6 @@ const TK = { release: 70, hit: 300 };                   // มีด: ปล่�
 const TSH = { hit: 110 };                               // ปืน: กระสุนถึงเป้า
 export const TS = { beat: 300, ring0: 420, ring1: 1350, tick: 1760 }; // หยุดเวลา: หัวใจเต้น · วงเริ่ม · วงพ้นกระดาน · เข็มหยุด
 export const TR = { ring0: 80, ring1: 640, launch: 650, hit: 830 };  // เวลาเดินต่อ: วงเริ่มหด · หดถึงตัว · ของพุ่ง · ปะทะ
-export const DIEGO_RESUME_HIT = TR.hit;
 const PL = { wind: 260, knock: 230 };                   // กลอุบาย: ม้ายกขา · เป้ากระเด็น
 const NETTRAP = { show: 200, pull: 520 };               // ตาข่ายดัก: โผล่ · ดึงถึงกลาง
 const NET_MS = 650, ASH_MS = 1100, BURN_MS = 650, RELOAD_MS = 760, CUNNING_MS = 800, HORSE_MS = 900, PING_MS = 120, SPREAD_MS = 300;

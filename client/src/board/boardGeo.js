@@ -72,12 +72,6 @@ function fit() {
 // มุมกล้อง (องศา) — 32 = ปกติ · 90 = มองจากด้านบน
 export function setPitch(deg) { if (deg !== PITCH_DEG) { PITCH_DEG = deg; setTrig(); fit(); } }
 export const pitchOf = () => PITCH_DEG;
-// ขั้นซูมของกล้อง จากไกลไปใกล้: มองจากด้านบน (2) → ปกติ (0) → ใกล้ (1) · dir +1 = ใกล้ขึ้น · −1 = ไกลขึ้น
-export const ZOOM_ORDER = [2, 0, 1];
-export function nextZoom(cur, dir) {
-  const i = ZOOM_ORDER.indexOf(cur), j = Math.max(0, Math.min(ZOOM_ORDER.length - 1, (i < 0 ? 1 : i) + dir));
-  return ZOOM_ORDER[j];
-}
 // ขนาดกระดาน (ช่อง) — อ่านจากแผนที่ (map.cols × map.rows)
 export function setBoardSize(cols, rows) { if (cols !== BC || rows !== BR) { BC = cols; BR = rows; fit(); } }
 // มุมมอง: จำนวนรอบ 90° ตามเข็มนาฬิกา (ทศนิยมได้ = ระหว่างหมุน)

@@ -2,8 +2,8 @@
 // export ก่อน require: ไฟล์ใน server/ require วนกันเอง — function declaration ถูก hoist จึงพร้อมใช้ตั้งแต่บรรทัดแรก
 Object.assign(module.exports, {
   normalizeColor, colorOf, teamModeActive, isAlly, pregameStateActive, resetTeamAssignments,
-  resetModeVotes, resetPregameFlowToLobby, validGameMode, modeOptionsFor, currentTeamOptions, normWorld,
-  modeVoteSummary, voteGameMode, chooseTeam, confirmTeam, remainingTeamWinInfo, releaseReservation,
+  resetModeVotes, resetPregameFlowToLobby, validGameMode, modeOptionsFor, normWorld,
+  modeVoteSummary, voteGameMode, remainingTeamWinInfo, releaseReservation,
   reservePosition, positionsFor, positionUsedByOther, checkLobbyReady, startSoloTest, startMatch, backToLobby,
   relayLobbyEmote, modeSelectBackToLobby, rematchVote, ntWhaleOf,
 });
@@ -49,12 +49,11 @@ function isAlly(a, b) {
   return !!(teamModeActive() && a.teamId && b.teamId && a.teamId === b.teamId);
 }
 function pregameStateActive() {
-  return match.gameState === "LOBBY" || match.gameState === "TEAM_MODE" || match.gameState === "TEAM_SETUP";
+  return match.gameState === "LOBBY" || match.gameState === "TEAM_MODE";
 }
 function resetTeamAssignments(resetMode = false) {
   for (const p of Object.values(match.players)) {
     p.teamId = null;
-    p.teamConfirmed = false;
   }
   if (resetMode) {
     match.gameMode = "ffa";
@@ -105,9 +104,6 @@ const WORLDS = ["earth", "eos"]; // Fodlan / Nautilus รวมเข้า Orig
 function worldHasMode(world, mode) { return (world === "eos") === (mode === "eos"); } // Eos = eos (PVE) อย่างเดียว
 function normWorld(w) { return WORLDS.includes(w) ? w : "earth"; }
 const voteKey = (world, mode) => `${world}:${mode}`;
-function currentTeamOptions() {
-  return TEAM_IDS.slice(0, match.teamCount).map((id) => ({ id, label: `Team ${id}`, size: match.teamSize }));
-}
 function modeVoteSummary() {
   const list = Object.values(match.players);
   return WORLDS.flatMap((world) => modeOptionsFor(list.length, world).map((opt) => {
@@ -151,7 +147,7 @@ function voteGameMode(playerId, mode, world = "earth", diff = null, whale = null
     const ranked = Object.entries(counts).sort((a, b) => b[1] - a[1]);
     if (ranked[0] && (!ranked[1] || ranked[0][1] > ranked[1][1])) {
       const [w, m] = ranked[0][0].split(":");
-      startTeamSetup(m, w);
+      startMode(m, w);
       return;
     }
   }
@@ -172,7 +168,7 @@ function enterModeSelect() {
   match.gameState = "TEAM_MODE";
   view.broadcastState();
 }
-function startTeamSetup(mode, world = "earth") {
+function startMode(mode, world = "earth") {
   const count = Object.keys(match.players).length;
   if (!validGameMode(mode, count)) return;
   const eosDiff = eosDiffOf(Object.values(match.players)); // ก่อนล้างโหวต (resetModeVotes ล้าง p.eosDiff)
@@ -188,7 +184,7 @@ function startTeamSetup(mode, world = "earth") {
     match.gameMode = mode;
     match.teamSize = count;
     match.teamCount = 1;
-    for (const p of Object.values(match.players)) { p.teamId = TEAM_IDS[0]; p.teamConfirmed = true; }
+    for (const p of Object.values(match.players)) { p.teamId = TEAM_IDS[0]; }
     startMatch();
     return;
   }
@@ -211,34 +207,7 @@ function randomTeams(random = Math.random) {
   resetTeamAssignments(false);
   const list = Object.values(match.players);
   for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
-  list.forEach((p, i) => { p.teamId = TEAM_IDS[Math.floor(i / match.teamSize)]; p.teamConfirmed = true; });
-}
-function chooseTeam(playerId, teamId) {
-  if (match.gameState !== "TEAM_SETUP") return;
-  const p = match.players[playerId];
-  if (!p || p.teamConfirmed) return;
-  const id = String(teamId || "").toUpperCase();
-  if (!currentTeamOptions().some((t) => t.id === id)) return;
-  const members = Object.values(match.players).filter((o) => o.teamId === id && o.id !== p.id);
-  if (members.length + 1 > match.teamSize && p.teamId !== id) return;
-  p.teamId = id;
-  p.teamConfirmed = false;
-  view.broadcastState();
-}
-function confirmTeam(playerId, confirmed) {
-  if (match.gameState !== "TEAM_SETUP") return;
-  const p = match.players[playerId];
-  if (!p || !p.teamId) return;
-  p.teamConfirmed = !!confirmed;
-  view.broadcastState();
-  maybeStartTeamMatch();
-}
-function maybeStartTeamMatch() {
-  if (match.gameState !== "TEAM_SETUP" || !teamModeActive()) return;
-  const list = Object.values(match.players);
-  if (!validGameMode(match.gameMode, list.length)) return;
-  const fullTeams = currentTeamOptions().every((t) => list.filter((p) => p.teamId === t.id).length === match.teamSize);
-  if (fullTeams && list.every((p) => p.teamId && p.teamConfirmed)) startMatch();
+  list.forEach((p, i) => { p.teamId = TEAM_IDS[Math.floor(i / match.teamSize)]; });
 }
 function aliveTeamIds(list = combat.alivePlayers()) {
   return [...new Set(list.filter((p) => !p.summon).map((p) => p.teamId).filter(Boolean))]; // ยูนิตที่ถูกเรียกไม่นับ
@@ -422,7 +391,7 @@ function rematchVote(playerId) {
   const list = Object.values(match.players);
   if (!list.length || !validGameMode(mode, list.length) || !worldHasMode(normWorld(world), mode)) { view.broadcastState(); return; }
   for (const o of list) o.ready = true;
-  startTeamSetup(mode, world);
+  startMode(mode, world);
 }
 
 function backToLobby() {

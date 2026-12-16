@@ -50,13 +50,6 @@
 .ck-reserve:not(:disabled):hover { transform: translateY(-2px); }
 .ck-reserve-empty { width: 14px; height: 40px; border-radius: 7px; border: 1px dashed rgba(214, 178, 120, 0.35); }
 .ck-sp { font: 700 22px/1 "Cinzel", Georgia, serif; color: #9fd6ff; text-shadow: 0 0 10px rgba(80, 170, 255, 0.6); min-width: 52px; }
-.ck-blood {
-  width: 46px; height: 46px; border-radius: 50%; font-size: 22px;
-  background: radial-gradient(circle at 40% 35%, #3a1016, #12060a);
-  border: 1px solid rgba(200, 60, 70, 0.4); opacity: 0.6; transition: transform 0.15s, opacity 0.15s;
-}
-.ck-blood[data-on="true"] { opacity: 1; border-color: #ff4a5c; box-shadow: 0 0 16px rgba(255, 50, 70, 0.6), inset 0 0 10px rgba(255, 60, 80, 0.5); }
-.ck-blood:hover { transform: scale(1.06); }
 
 /* ===== โลงศพ ===== */
 .ck-case-row { display: flex; align-items: center; gap: 22px; }

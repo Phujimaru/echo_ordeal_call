@@ -1,79 +1,8 @@
 // ชิปสถานะ · หน้าต่างสถานะผู้เล่น · หน้าต่างข้อมูลตัวละคร
 //  แยกออกจาก screens/Game.jsx
 import { AvModal } from "../../components/avalon";
-import { statusEntries, STATUS_GRID_MAX, isPermanentTurnValue, isPermanentStatus, showStatusValue } from "./statusData";
+import { statusEntries, isPermanentTurnValue, isPermanentStatus, showStatusValue } from "./statusData";
 
-export function StatusChips({ p, left, compact, grid, max = 5 }) {
-  const items = statusEntries(p);
-  if (!items.length) return null;
-  if (grid) {
-    const cut = items.length > STATUS_GRID_MAX;
-    const shown = cut ? items.slice(0, STATUS_GRID_MAX - 1) : items;
-    return (
-      <div className="grid grid-cols-3 gap-1 mt-1 w-full">
-        {shown.map((it) => (
-          <span
-            key={it.key}
-            title={`${it.label}${it.amt > 0 ? ` +${it.amt}` : ""}${showStatusValue(it) ? ` x${it.v}` : ""}${it.desc ? ` — ${it.desc}` : ""}`}
-            className={`flex items-center gap-1 min-w-0 text-xs px-1.5 py-0.5 rounded-md font-bold border border-black/25 shadow ${it.cls}`}
-          >
-            <span className="shrink-0">{it.icon}</span>
-            <span className="truncate">{it.label}{it.amt > 0 ? ` +${it.amt}` : ""}</span>
-            {showStatusValue(it) && <span className="shrink-0 opacity-90">{it.v}</span>}
-          </span>
-        ))}
-        {cut && (
-          <span className="flex items-center justify-center text-xs px-1.5 py-0.5 rounded-md font-black bg-black/65 border border-white/25 text-white">
-            +{items.length - shown.length} แตะดูทั้งหมด
-          </span>
-        )}
-      </div>
-    );
-  }
-  const shown = compact ? items.slice(0, max) : items;
-  const overflow = compact ? items.length - shown.length : 0;
-  return (
-    <div className={`flex flex-wrap gap-1 ${left ? "justify-start" : "justify-center"} mt-1`}>
-      {shown.map((it) => {
-        // เลขจำนวนสถานะทับซ้อน — โชว์ทั้งโหมด compact (การ์ดผู้เล่นอื่น) ด้วย ไม่ใช่แค่แผงตัวเอง
-        //  เดิม compact = ไอคอนล้วน ผู้เล่นอื่นมองไม่เห็นว่าสถานะทับซ้อนกี่ชั้น ต้องแตะดูรายละเอียดถึงจะรู้
-        const num = it.amt > 0 ? it.amt : (showStatusValue(it) ? it.v : null);
-        return (
-          <span
-            key={it.key}
-            title={`${it.label}${it.amt > 0 ? ` +${it.amt}` : ""}${showStatusValue(it) ? ` x${it.v}` : ""}${it.desc ? ` — ${it.desc}` : ""}`}
-            className={
-              compact
-                ? `relative w-5 h-5 grid place-items-center text-[11px] rounded-[4px] font-bold border border-black/25 shadow shrink-0 ${it.cls}`
-                : `inline-flex items-center gap-1 text-xs px-1.5 py-0.5 rounded-md font-bold border border-black/25 shadow ${it.cls}`
-            }
-          >
-            {compact ? (
-              <>
-                {it.icon}
-                {num != null && (
-                  <span className="absolute -bottom-1 -right-1 text-[8px] font-black bg-black text-white rounded-full min-w-[12px] h-[12px] px-0.5 grid place-items-center leading-none border border-white/40">
-                    {num}
-                  </span>
-                )}
-              </>
-            ) : (
-              <><span>{it.icon}</span><span>{it.label}{it.amt > 0 ? ` +${it.amt}` : ""}{showStatusValue(it) ? ` ${it.v}` : ""}</span></>
-            )}
-          </span>
-        );
-      })}
-      {overflow > 0 && (
-        <span
-          className="w-5 h-5 grid place-items-center text-[10px] font-black rounded-[4px] bg-black/65 border border-white/25 text-white shrink-0"
-          title={`อีก ${overflow} สถานะ — แตะที่การ์ดเพื่อดูทั้งหมด`}
-        >
-          +{overflow}
-        </span>
-      )}
-    </div>
-  );
-}
 
 // ---------- หน้าต่างดูสถานะ + รายละเอียดสกิลของผู้เล่น (แตะการ์ดผู้เล่นคนไหนก็ได้ตอนไม่ได้เลือกเป้า) ----------
 //  patch 1.9.1: เพิ่มรายละเอียดสกิลตัวละครของฝั่งตรงข้ามให้กดดูได้จากหน้ากระดาน

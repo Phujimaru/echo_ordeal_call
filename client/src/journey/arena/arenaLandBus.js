@@ -43,20 +43,7 @@ export function announceArenaLand() {
   lands.forEach((fn) => fn(landSeq));
 }
 
-export function onArenaLand(fn) {
-  lands.add(fn);
-  return () => lands.delete(fn);
-}
-
-export function getArenaLandSeq() {
-  return landSeq;
-}
-
 /** วินาทีที่เหลือก่อนถึงจังหวะ `atSec` (นับจากเริ่มพุ่งลงล่าสุด) — เลยมาแล้ว (กระดาน mount ใหม่หลังคัตซีน) = null ไม่ต้องเล่นซ้ำ */
-export function arenaLandDelay(atSec) {
-  const left = atSec - (performance.now() - landAt) / 1000;
-  return left > -0.3 ? Math.max(0, left) : null;
-}
 
 /** สนาม mount: ควรพุ่งลงไหม (ไม่ใช่การกลับมาที่ภูมิภาคเดิมหลังคัตซีน) */
 export function shouldLandOnMount(area) {

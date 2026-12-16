@@ -204,7 +204,7 @@ function newPlayerRecord({ playerId, sessionToken, socketId, name, color, pos, c
     socketId,
     connected: true,
     ready: false, // ห้องรอ: ต้องกดพร้อมก่อนเกมถึงจะเริ่มได้ (ครบทุกคน = เริ่มอัตโนมัติ)
-    teamId: null, teamConfirmed: false, modeVote: null,
+    teamId: null, modeVote: null,
     name: (name || "ผู้เล่น").toString().slice(0, 20), // ชื่อผู้เล่นยาวสุด 20 ตัวอักษร (ผู้ใช้สั่ง 2026-10-28 — เดิม 12 · client Setup.jsx NAME_MAX)
     customColor: lobby.normalizeColor(color),
     position: pos, characterId: ch.id, avatar: ch.avatar, img: ch.img,
@@ -324,20 +324,8 @@ io.on('connection', (socket) => {
     if (match.gameState !== 'TEAM_MODE') return;
     lobby.voteGameMode(id, mode, world, diff, whale); // whale = Nautilus เปิด/ปิดทาลัสซา (§8.9)
   }, 4);
-  onPlayerEvent(socket, 'teamBackToMode', () => {
-    if (match.gameState !== 'TEAM_SETUP') return;
-    lobby.resetTeamAssignments(false);
-    lobby.resetModeVotes();
-    match.gameMode = 'pending';
-    match.teamSize = 1;
-    match.teamCount = 0;
-    match.gameState = 'TEAM_MODE';
-    view.broadcastState();
-  }, 4);
   // หน้าเลือกโหมด -> ย้อนกลับห้องรอ (ทุกคนยกเลิกพร้อม)
   onPlayerEvent(socket, 'modeBackToLobby', () => lobby.modeSelectBackToLobby(), 4);
-  onPlayerEvent(socket, 'chooseTeam', (id, { teamId } = {}) => lobby.chooseTeam(id, teamId), 8);
-  onPlayerEvent(socket, 'confirmTeam', (id, { confirmed } = {}) => lobby.confirmTeam(id, confirmed), 8);
   // ห้องรอ: กดพร้อม/ยกเลิกพร้อม — ครบทุกคน (อย่างน้อย 2 คน) เริ่มเกมอัตโนมัติ
   onPlayerEvent(socket, 'toggleReady', (playerId) => {
     if (!lobby.pregameStateActive()) return;

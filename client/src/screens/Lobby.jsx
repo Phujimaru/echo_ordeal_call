@@ -1,8 +1,8 @@
-// ห้องรอ ORDEAL CALL — หน้าเดียวครอบ 3 สถานะก่อนเริ่มเกม (ลูกโลกตัวเดียว เลื่อนตำแหน่งตามหน้า)
-//  LOBBY = ห้องรอ (oc/lobby/LobbyRoom) · TEAM_MODE = เลือกโหมดบนโลก (ModeVote) · TEAM_SETUP = จัดทีม (TeamSetup)
+// ห้องรอ ORDEAL CALL — หน้าเดียวครอบ 2 สถานะก่อนเริ่มเกม (ลูกโลกตัวเดียว เลื่อนตำแหน่งตามหน้า)
+//  LOBBY = ห้องรอ (oc/lobby/LobbyRoom) · TEAM_MODE = เลือกโหมดบนโลก (ModeVote)
 //  อีโมตปักบนโลกได้เฉพาะหน้าห้องรอ (server ส่งต่อ "lobbyEmote" ให้ทุกคนในห้อง) — หน้าเลือกโหมด/จัดทีมไม่มีอีโมต
 //  เปลี่ยนหน้า: ลูกโลกเลื่อนไปตำแหน่งใหม่ · UI หน้าเก่าค้างเป็นภาพจางหายไป (ViewLayer) · UI หน้าใหม่ลอยขึ้น (oc-enter)
-//  ปุ่มย้อนกลับถอยทีละขั้น: จัดทีม → เลือกโหมด (teamBackToMode) → ห้องรอ (modeBackToLobby) → เลือกตัว (onBack = ออกจากห้อง)
+//  ปุ่มย้อนกลับถอยทีละขั้น: เลือกโหมด → ห้องรอ (modeBackToLobby) → เลือกตัว (onBack = ออกจากห้อง)
 //  มาจากหน้าเลือกตัว: ภาพตัวละครบินลงตราของเรา (oc/lobby/heroArrival)
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import GlobeCanvas from "../globe/GlobeCanvas";
@@ -11,7 +11,6 @@ import { clickSound } from "../audio";
 import { useLobbyEmotes, sendEmote } from "../oc/lobby/emotes";
 import LobbyRoom from "../oc/lobby/LobbyRoom";
 import ModeVote from "../oc/lobby/ModeVote";
-import TeamSetup from "../oc/lobby/TeamSetup";
 import { useHeroArrival } from "../oc/lobby/heroArrival";
 import "../oc/lobby/lobby.css";
 
@@ -32,11 +31,6 @@ function useViewport() {
  *  modeWorld = สนามที่เลือกดู (null = ชั้นสนาม โลกกลางจอ) */
 function globeLayout(view, w, h, modeFocus, modeWorld) {
   const ppu = h / VIEW_H;
-  if (view === "TEAM_SETUP") {
-    // ขอบฟ้าโค้งท้ายจอ ใต้คอลัมน์ทีม
-    const s = 2.2;
-    return { x: 0, y: r3(-VIEW_H / 2 + 120 / ppu - s - 0.5), s }; // -0.5 = ชดเชยมุมมองกล้อง (ขอบโลกโผล่สูงกว่าที่คิด)
-  }
   if (view === "TEAM_MODE" && !modeWorld) {
     // ชั้นสนาม: โลกกลางจอเล็กลงนิด
     const r = Math.min(w * 0.22, (h - 260) * 0.42, 0.9 * ppu);
@@ -95,7 +89,7 @@ function ViewLayer({ ghostRef, children }) {
 }
 
 export default function Lobby({ state, onBack, lowQ, onToggleLowQ, skillConfirmOn = true, onToggleSkillConfirm }) {
-  const view = state.gameState === "TEAM_MODE" ? "TEAM_MODE" : state.gameState === "TEAM_SETUP" ? "TEAM_SETUP" : "LOBBY";
+  const view = state.gameState === "TEAM_MODE" ? "TEAM_MODE" : "LOBBY";
   const vp = useViewport();
   const [core, setCore] = useState(null);
   const [armedPick, setArmed] = useState(null);
@@ -143,10 +137,6 @@ export default function Lobby({ state, onBack, lowQ, onToggleLowQ, skillConfirmO
       {view === "TEAM_MODE" ? (
         <ViewLayer key="TEAM_MODE" ghostRef={ghostRef}>
           <ModeVote state={state} core={core} interceptRef={interceptRef} focus={modeFocus} onFocus={setModeFocus} world={modeWorld} onWorld={setModeWorld} />
-        </ViewLayer>
-      ) : view === "TEAM_SETUP" ? (
-        <ViewLayer key="TEAM_SETUP" ghostRef={ghostRef}>
-          <TeamSetup state={state} />
         </ViewLayer>
       ) : (
         <ViewLayer key="LOBBY" ghostRef={ghostRef}>

@@ -8,7 +8,7 @@ const match = {
 
   // ---------- สถานะเกมส่วนกลาง ----------
   players: {},
-  gameState: "LOBBY", // LOBBY | TEAM_MODE | TEAM_SETUP | PLAYING | CUTSCENE | ORDER | ACTION | ATTACKING | TRANSITION | GAMEOVER
+  gameState: "LOBBY", // LOBBY | TEAM_MODE | CUTSCENE | ORDER | ACTION | ATTACKING | TRANSITION | GAMEOVER
   gameMode: "ffa", // ffa | duo | trio | eos | pending
   world: "earth",  // สนาม: earth = การเดินทาง 7 ภูมิภาคบนโลก · fodlan = ทวีป Fodlan 5 ด่าน (GRID_PLAN §8.5) · eos = สนาม Eos (§8.6) · nautilus = ดิ่งใต้ทะเล 5 ชั้น (§8.9) — โหวตคู่กับโหมด
   nautilusWhale: null, // Nautilus (§8.9): ทาลัสซาเปิด (true) / ปิด (false) — โหวตตอนเลือกโหมด (lobby.ntWhaleOf) · โลกอื่น = null

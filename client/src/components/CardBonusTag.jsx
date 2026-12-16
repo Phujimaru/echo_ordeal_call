@@ -4,7 +4,6 @@ import { shopInfoOf } from "../data/shop";
 import "./cardBonusTag.css";
 
 export const CARD_BONUS_CAP = 24; // ตรงกับ server/deck.js CARD_BONUS_CAP
-export const CARD_BONUS_YELLOW = "#ffd23f";
 export function withCardBonus(total, bonus) { return bonus > 0 ? Math.min(CARD_BONUS_CAP, (Number(total) || 0) + bonus) : total; }
 
 export default function CardBonusTag({ bonus, size = "md" }) {

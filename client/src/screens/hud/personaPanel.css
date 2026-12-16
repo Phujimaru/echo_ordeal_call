@@ -111,13 +111,6 @@
 .p5-hp[data-wide="true"] .p5-hp-max { font-size: 17px; margin-left: 1px; }
 .p5[data-low="true"] .p5-hp-n { color: var(--hp); text-shadow: 4px 4px 0 var(--txt); animation: p5Shake .5s ease-in-out infinite; }
 @keyframes p5Shake { 0%, 100% { translate: 0 0; } 25% { translate: -2px 1px; } 75% { translate: 2px -1px; } }
-.p5-hpbar {
-  position: absolute; left: 226px; top: 226px; width: 200px; height: 13px; display: grid; gap: 3px;
-  grid-template-columns: repeat(var(--cells), minmax(0, 1fr)); transform: rotate(-4deg);
-}
-.p5-hpbar > span { background: var(--off); transform: skewX(-24deg); }
-.p5-hpbar > span[data-on="true"] { background: var(--bar-on); box-shadow: inset 0 -4px 0 var(--bar-in); }
-.p5-hpbar > span[data-temp="true"] { background: #ffd65a; }
 
 /* ---------- เกราะ ---------- */
 .p5-ar { position: absolute; left: 348px; top: 168px; display: flex; align-items: center; transform: rotate(-4deg); }

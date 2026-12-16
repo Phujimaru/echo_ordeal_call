@@ -7,7 +7,6 @@ import { useState } from "react";
 import { shopInfoOf } from "../../data/shop";
 
 // ---------- ตาของเรา: สกิล + ช่องคำสั่ง ----------
-const SWORD = <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 38 L34 14 L38 6 L30 10 L6 34" /><path d="M8 28 L20 40 M4 44 L10 38" /></svg>;
 const SHOP = <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 18 L10 8 H38 L42 18 Z" /><path d="M6 18 a6 5 0 0 0 12 0 a6 5 0 0 0 12 0 a6 5 0 0 0 12 0" /><path d="M10 23 V41 H38 V23" /><path d="M20 41 V31 H28 V41" /></svg>;
 // extra = ปุ่มพิเศษของตัวละคร (state.players[].actions จากฮุค hudActions — ไจโร: ขึ้น/ลงม้า) [{ key, icon, name, disabled, cd, row, onClick }]
 //  row เดียวกันติดกัน = แบ่งครึ่งปุ่มวางคู่กันในแถวเดียว (ลอว์: ตัด | ทิ้ง)

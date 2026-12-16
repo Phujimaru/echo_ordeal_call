@@ -111,9 +111,6 @@ export function preloadPortraits(urls, { front = false } = {}) {
 }
 
 /** ข้อมูลภาพของ url (ไม่เริ่มโหลด) — state: idle | queued | loading | ok | fail */
-export function peekPortrait(url) {
-  return entryOf(url);
-}
 
 /** ขอภาพ: เข้าคิวถ้ายังไม่โหลด · cb(entry) ถูกเรียกครั้งเดียวเมื่อเสร็จ (สำเร็จ/พลาด) — ถ้าเสร็จอยู่แล้วไม่เรียก ให้เช็ค portraitDone เอง */
 export function getPortrait(url, cb) {

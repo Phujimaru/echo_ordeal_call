@@ -185,7 +185,6 @@
 .ocl-modetag.focus .ocl-mt-ring { opacity: 0.9; animation: ocl-mt-spin 6s linear infinite; }
 .ocl-modetag.focus .ocl-mt-tail::after { animation: ocl-mt-pulse 1.4s ease-in-out infinite; }
 @keyframes ocl-mt-spin { to { transform: rotate(360deg); } }
-@keyframes ocl-mt-shine { 0% { left: -40%; } 60%, 100% { left: 120%; } }
 @keyframes ocl-mt-pulse { 50% { transform: rotate(45deg) scale(1.6); } }
 /* โหวตแล้ว: แคปซูลสีโหมด */
 .ocl-modetag.on { --pin-bg: var(--a); --pin-ink: #fff; --pin-edge: transparent; color: #fff; }
@@ -245,47 +244,11 @@
 .ocl-vote .ocl-vote-side.open { transform: translate(0, -50%); opacity: 1; visibility: visible; pointer-events: auto; transition-delay: 0.15s, 0.15s, 0s; }
 .ocl-votepanel { width: 100%; box-sizing: border-box; }
 .ocl-vp-head { display: flex; flex-direction: column; gap: 6px; }
-.ocl-vp-head .oc-muted { font-size: 14px; }
 .ocl-sec { display: flex; flex-direction: column; gap: 8px; }
 .ocl-seclabel { display: flex; align-items: center; gap: 10px; font: 600 12px/1 var(--oc-f-ui); color: var(--oc-ink-2); }
 .ocl-seclabel::after { content: ""; flex: 1; height: 1px; background: var(--oc-line); order: 1; }
 .ocl-seclabel span { order: 2; font-variant-numeric: tabular-nums; color: var(--oc-azure); }
-.ocl-route { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.ocl-route li { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center; padding: 6px 0; border-top: 1px dashed var(--oc-frost); font-size: 13.5px; }
-.ocl-route li:first-child { border-top: 0; }
-.ocl-route .n { font: 400 11px/1 var(--oc-f-logo); color: var(--oc-azure); letter-spacing: 0.06em; }
-.ocl-route .tt { font: 500 12px/1 var(--oc-f-ui); color: var(--oc-ink-2); font-variant-numeric: tabular-nums; }
-.ocl-route li.first { color: var(--oc-echo); font-weight: 500; }
 /* ---------- จัดทีม ---------- */
-.ocl-team-actions { position: absolute; top: 56px; right: var(--ocl-side); display: flex; gap: 10px; }
-.ocl-team-grid {
-  position: absolute; left: 6vw; right: 6vw; top: 0; bottom: 120px; margin-block: auto; height: fit-content; max-height: calc(100% - 300px);
-  display: flex; gap: 2vw; justify-content: center; align-items: flex-start; pointer-events: none !important;
-}
-.ocl-team { pointer-events: auto; flex: 1 1 0; max-width: 420px; min-width: 0; box-sizing: border-box; padding: 20px; gap: 14px; }
-.ocl-team.mine { border-color: var(--t); box-shadow: 0 0 0 1px var(--t), 0 24px 60px -30px rgba(28, 63, 110, 0.35); }
-.ocl-team-head { display: flex; align-items: flex-end; justify-content: space-between; padding-bottom: 10px; border-bottom: 2px solid var(--t); }
-.ocl-team-id { font: 400 36px/1 var(--oc-f-logo); color: var(--t); }
-.ocl-team-count { font: 600 13px/1 var(--oc-f-ui); color: var(--oc-ink-2); font-variant-numeric: tabular-nums; }
-.ocl-team-slots { list-style: none; margin: 0; padding: 0; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
-.ocl-slot {
-  position: relative; flex: none; height: 58px; display: grid; grid-template-columns: auto 1fr auto; gap: 10px;
-  align-items: center; padding: 8px 12px 8px 16px; background: #fff; border: 1px solid var(--oc-line); clip-path: var(--oc-cut);
-}
-.ocl-slot::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--c); }
-.ocl-slot b { font: 600 15px/1.2 var(--oc-f-ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ocl-slot-seat { font: 400 12px/1 var(--oc-f-logo); color: var(--c); }
-.ocl-slot-state { font: 600 12px/1 var(--oc-f-ui); padding: 5px 8px; border: 1px solid var(--oc-line); color: var(--oc-ink-3); }
-.ocl-slot[data-ready="true"] .ocl-slot-state { background: var(--oc-echo); border-color: var(--oc-echo); color: #fff; }
-.ocl-slot-empty { display: grid; place-items: center; grid-template-columns: 1fr; background: transparent; border: 1px dashed var(--oc-sky); clip-path: none; color: var(--oc-ink-3); font: 500 13px/1 var(--oc-f-ui); }
-.ocl-slot-empty::before { display: none; }
-.ocl-team-join { width: 100%; }
-.ocl-team-foot {
-  position: absolute; bottom: 92px; left: 0; right: 0; margin-inline: auto; width: max-content;
-  display: flex; align-items: baseline; gap: 12px; padding: 10px 18px;
-  background: var(--oc-glass); border: 1px solid var(--oc-line); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-}
-.ocl-team-foot b { font: 400 20px/1 var(--oc-f-logo); color: var(--oc-echo); font-variant-numeric: tabular-nums; }
 
 /* จอแคบ (แท็บเล็ต): แถบอีโมตเล็กลง */
 @media (max-width: 1280px) {
@@ -305,39 +268,8 @@
   --ocp-hex: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
   --ocp-tag: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
 }
-.ocp-hexb {
-  flex: none; display: grid; place-items: center; width: 26px; height: 30px; clip-path: var(--ocp-hex);
-  background: color-mix(in srgb, var(--c) 80%, #0b1a35); color: #fff; font: 400 10px/1 var(--oc-f-logo); letter-spacing: 0.02em;
-}
-.ocp-tag {
-  flex: none; padding: 5px 10px; clip-path: var(--ocp-tag);
-  font: 600 11.5px/1 var(--oc-f-ui); color: var(--oc-ink); background: var(--oc-frost); font-variant-numeric: tabular-nums;
-}
 
 /* ---------- เส้นทาง (Origin / Fodlan): จุดเริ่ม → สุ่ม → ตาราง ---------- */
-.ocl-journey { display: flex; flex-direction: column; gap: 8px; }
-.ocl-jr-start {
-  position: relative; display: flex; align-items: center; gap: 12px; padding: 9px 12px 9px 14px;
-  background: var(--ocp-plate); border: 1px solid var(--oc-line); clip-path: var(--ocp-cut);
-}
-.ocl-jr-start::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--c); }
-.ocl-jr-start .ocl-jr-badge { width: 32px; height: 36px; font-size: 12px; }
-.ocl-jr-start b { flex: 1; font: 600 16px/1.2 var(--oc-f-ui); color: var(--oc-ink); }
-.ocl-jr-badge {
-  flex: none; display: grid; place-items: center; width: 26px; height: 30px; clip-path: var(--ocp-hex);
-  background: color-mix(in srgb, var(--c) 80%, #0b1a35); color: #fff; font: 400 10px/1 var(--oc-f-logo); letter-spacing: 0.02em;
-}
-.ocl-jr-turns {
-  flex: none; padding: 6px 11px; clip-path: var(--ocp-tag);
-  font: 600 12px/1 var(--oc-f-ui); color: #fff; background: var(--oc-ink); font-variant-numeric: tabular-nums;
-}
-:root[data-ui="dark"] .ocl-jr-turns { color: #0d1a33; }
-.ocl-jr-split { display: flex; align-items: center; gap: 8px; font: 600 12px/1 var(--oc-f-ui); color: var(--oc-ink-2); }
-.ocl-jr-split::after { content: ""; flex: 1; height: 1px; background: var(--oc-line); order: 2; }
-.ocl-jr-dice { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--oc-azure); stroke-width: 1.8; }
-.ocl-jr-dice circle { fill: var(--oc-azure); stroke: none; }
-.ocl-jr-split > span:not(.ocl-jr-every) { color: var(--oc-azure); }
-.ocl-jr-every { order: 3; font-variant-numeric: tabular-nums; }
 .ocl-jr-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 6px; }
 .ocl-jr-tile {
   position: relative; display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 12px 6px 10px;
@@ -349,12 +281,6 @@
 .ocl-jr-name { font: 600 12.5px/1.2 var(--oc-f-ui); color: var(--oc-ink); text-align: center; white-space: nowrap; }
 
 /* ---------- ผลโหวต: แถบช่องละคน + แผ่นผู้เล่น ---------- */
-:is(.ocl-tl-bar i, .ocl-tl-vote)[data-mode="ffa"] { --a: #9b4f96; }
-:is(.ocl-tl-bar i, .ocl-tl-vote)[data-mode="duo"] { --a: #3d8bd9; }
-:is(.ocl-tl-bar i, .ocl-tl-vote)[data-mode="trio"] { --a: #1f8a6b; }
-.ocl-tl-bar { display: flex; gap: 3px; height: 5px; }
-.ocl-tl-bar i { flex: 1; background: var(--oc-frost); transform: skewX(-24deg); transition: background 0.3s; }
-.ocl-tl-bar i[data-mode] { background: var(--a); }
 .ocl-tally { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; max-height: 236px; overflow-y: auto; }
 .ocl-tally li {
   position: relative; display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 5px 10px 5px 12px; box-sizing: border-box;
@@ -368,7 +294,6 @@
 .ocl-tl-av b { position: relative; z-index: 1; font: 700 12px/1 var(--oc-f-ui); color: #fff; }
 .ocl-tl-av img { position: absolute; inset: 2px; width: calc(100% - 4px); height: calc(100% - 4px); clip-path: var(--ocp-hex); object-fit: cover; object-position: 50% 18%; z-index: 2; }
 .ocl-tally .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--oc-ink); font-weight: 600; }
-.ocl-tl-you { flex: none; padding: 4px 8px; clip-path: var(--ocp-tag); font: 600 10.5px/1 var(--oc-f-ui); color: #fff; background: var(--pc); }
 .ocl-tl-vote {
   flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px 5px 9px; clip-path: var(--ocp-tag);
   font: 600 12px/1 var(--oc-f-ui); color: #fff; background: var(--a);
@@ -402,25 +327,6 @@
 
 /* Nautilus (GRID_PLAN §8.9): หมุดสนาม + สวิตช์ทาลัสซา */
 .ocl-worldtag[data-world="nautilus"] { --a: #1fb8c4; }
-.ocl-ntwhale { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border-radius: 10px; cursor: pointer;
-  border: 1.5px solid var(--oc-line, rgba(127,127,127,.35)); background: transparent; color: inherit; font: inherit; text-align: left; }
-.ocl-ntwhale:hover { border-color: #1fb8c4; }
-.ocl-ntwhale b { flex: 1; }
-.ocl-ntw-ico { display: inline-flex; width: 26px; height: 26px; }
-.ocl-ntw-ico svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.ocl-ntw-knob { position: relative; width: 38px; height: 20px; border-radius: 999px; background: rgba(127,127,127,.35); transition: background .2s; flex: none; }
-.ocl-ntw-knob i { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .2s; }
-.ocl-ntwhale[data-on="true"] { border-color: #1fb8c4; background: rgba(31,184,196,.12); }
-.ocl-ntwhale[data-on="true"] .ocl-ntw-ico { color: #1fb8c4; }
-.ocl-ntwhale[data-on="true"] .ocl-ntw-knob { background: #1fb8c4; }
-.ocl-ntwhale[data-on="true"] .ocl-ntw-knob i { transform: translateX(18px); }
-.ocl-ntwhale[data-on="false"] .ocl-ntw-ico { opacity: .45; }
-.ocl-nt-layers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-.ocl-nt-layers li { display: flex; align-items: center; gap: 10px; padding: 5px 10px; border-radius: 8px; border-left: 3px solid var(--c); background: rgba(127,127,127,.06); }
-.ocl-nt-layers li b { flex: 1; font-weight: 600; font-size: 13px; }
-.ocl-nt-layers .ocl-jr-badge { width: 26px; height: 28px; font-size: 11px; }
-.ocl-nt-depth { font: 600 12px/1 var(--oc-f-ui); opacity: .75; white-space: nowrap; }
-.ocl-nt-depth small { margin-left: 2px; font-size: 10px; }
 
 /* ============================================================
    แผงโหวต — ออกแบบใหม่ (ผู้ใช้สั่ง 2026-12-06 · รอบ 2 "รก" → โล่งขึ้น)
@@ -440,10 +346,6 @@
 .ocl-votepanel .ocl-vp-head { flex-direction: row; align-items: flex-start; gap: 12px; }
 .ocl-vp-ttl { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .ocl-vp-ttl .oc-h2 { margin: 0; font-size: 30px; line-height: 1; color: var(--vp-ink); }
-.ocl-vp-size { display: flex; gap: 3px; color: var(--oc-azure); }
-.ocl-vp-size i { display: grid; }
-.ocl-vp-size svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
-.ocl-vp-size b { font: 400 10.5px/1 var(--oc-f-logo); letter-spacing: 0.14em; }
 .ocl-vp-world { flex: none; padding-top: 6px; font: 400 10.5px/1 var(--oc-f-logo); letter-spacing: 0.18em; text-transform: uppercase; color: var(--vp-sub); }
 
 /* ---------- ภูมิภาค: 3 แถว · วงเลข ---------- */

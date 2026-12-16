@@ -52,8 +52,6 @@
 }
 @keyframes arPop { 0% { transform: scaleY(0); opacity: 0; } 35% { opacity: 1; } 100% { transform: scaleY(1); opacity: 1; } }
 @keyframes arFadeIn { from { opacity: 0; } to { opacity: 1; } }
-@keyframes arParB { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-6px, -2px); } }
-@keyframes arParC { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-22px, -7px); } }
 
 .ar-dive { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .ar-dive-veil { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 50%, #ffffff 0%, #e8f2fb 45%, #bcd8f0 100%); animation: arVeil 1.6s ease-in both; }
@@ -116,8 +114,6 @@
 @keyframes arFloat { 0%, 100% { transform: translate(0, 0); } 33% { transform: translate(12px, -18px); } 66% { transform: translate(-10px, -8px); } }
 @keyframes arDrift { 0%, 100% { transform: translateX(-70px); } 50% { transform: translateX(70px); } }
 @keyframes arBlink { 0%, 86%, 100% { transform: scaleY(1); opacity: 1; } 90% { transform: scaleY(0.1); opacity: 1; } 94% { transform: scaleY(1); } }
-@keyframes arOrbitA { from { transform: rotate(0deg) translateX(110px) rotate(0deg); } to { transform: rotate(360deg) translateX(110px) rotate(-360deg); } }
-@keyframes arOrbitB { from { transform: rotate(360deg) translateX(80px) rotate(-360deg) scaleX(-1); } to { transform: rotate(0deg) translateX(80px) rotate(0deg) scaleX(-1); } }
 
 /* ---------- ประหยัดเครื่อง / ผู้ใช้ปิดการเคลื่อนไหว ---------- */
 .ar-lowq *, .ar-lowq { animation: none !important; }

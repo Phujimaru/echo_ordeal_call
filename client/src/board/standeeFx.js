@@ -16,7 +16,6 @@ function standeeImg(url) {
   const img = imgs[url];
   return img && img.complete && img.naturalWidth > 0 ? img : null;
 }
-export const preloadStandee = (url) => { standeeImg(url); };
 
 const track = new Map();
 // ทิศที่หัน (1 = ขวาจอ): เลื่อนบนจอ = หันตามทางเลื่อน · u.face เปลี่ยน (ตีเป้า/พุ่ง/ก้าวสุดท้าย — BoardStage faces) = หันตามนั้น

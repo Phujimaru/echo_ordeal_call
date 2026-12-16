@@ -177,9 +177,9 @@ test('every sound source scales by the same master curve', () => {
 
 // หลอดเสียงต้องกดโดนจริง — เคยสูงแค่ 4px จนผู้เล่นลากไม่ติด
 test('the volume slider has a usable hit area', () => {
-  const css = fs.readFileSync(require.resolve('../client/src/avalon-screens.css'), 'utf8');
-  const h = /\.av-slider\s*\{[^}]*height:\s*(\d+)px/.exec(css);
-  assert.ok(h, 'หา .av-slider ใน avalon-screens.css ไม่เจอ');
+  const css = fs.readFileSync(require.resolve('../client/src/oc/ui-extra/volume.css'), 'utf8');
+  const h = /\.ocv-slider\s*\{[^}]*height:\s*(\d+)px/.exec(css);
+  assert.ok(h, 'หา .ocv-slider ใน volume.css ไม่เจอ');
   assert.ok(Number(h[1]) >= 20, `หลอดเสียงสูงแค่ ${h && h[1]}px — ลากยาก`);
 });
 

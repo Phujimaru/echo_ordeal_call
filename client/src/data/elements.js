@@ -46,7 +46,6 @@ export const REACTIONS = [
   { key: "quicken", a: "plant", b: "bolt", name: "เร่งปฏิกิริยา", eff: ["ดาเมจ ", "+2", " ทันที · ติดสถานะ ", "2", " เทิร์น · โดน ⚡/🌿 ดาเมจเพิ่ม ", "2", " (ตีติดคริ = คูณคริ)"] },
   { key: "burning", a: "plant", b: "fire", name: "เผาไหม้", eff: ["ลุกไหม้ ", "2", " รอบตัว · พุ่มใต้เป้าติดไฟ ลามเทิร์นละ ", "1", " ช่อง (คนบนช่องลุกไหม้ ", "1", ")"] },
 ];
-export const REACTION_BY_KEY = Object.fromEntries(REACTIONS.map((r) => [r.key, r]));
 
 // ธาตุของสกิลบนหน้าเลือกตัว (ผู้ใช้สั่ง 2026-11-14 "แสดงแค่ไอคอนธาตุ · อันไหนไม่มีไม่ต้องใส่") — ตาม GRID_PLAN §8.7.1
 //  key = ช่องสกิลใน roster (passive…passive5 / basic / secondary / ultimate) · ไม่อยู่ในตาราง = ไม่มีธาตุ

@@ -43,28 +43,8 @@
 @keyframes hdWobble { 50% { transform: rotate(-12deg) scale(1.06); } }
 
 /* ---------- ปุ่ม รับ / ไม่รับ ---------- */
-.hd-take { position: relative; height: 36px; border: 0; padding: 0 10px 0 6px; display: flex; align-items: center; gap: 6px; cursor: pointer;
-  color: var(--ocw-ink, #1c3f6e); font: 700 17px/1 Kanit, sans-serif;
-  background: linear-gradient(90deg, var(--hd-acc, #3d8bd9) 0 5px, transparent 5px), var(--ocw-lattice), linear-gradient(115deg, #ffffff, #eef3f9);
-  box-shadow: inset 0 0 0 1px var(--ocw-line, rgba(127,184,230,.75));
-  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
-  transition: transform .15s, filter .15s; }
-.hd-take b { flex: 1; text-align: center; white-space: nowrap; }
-.hd-take-ico { width: 26px; height: 26px; flex: none; display: grid; place-items: center; }
-.hd-take-ico svg { width: 26px; height: 26px; overflow: visible; }
 .hd-ico-card { fill: #7fb8e6; stroke: #1f5fa5; stroke-width: 2; }
 .hd-ico-arrow { fill: none; stroke: #1f5fa5; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.hd-take[data-on="true"] { --hd-acc: #1f5fa5; color: #fff; background: linear-gradient(90deg, #1c3f6e 0 5px, transparent 5px), var(--ocw-lattice), linear-gradient(115deg, #7fc0f5, #3d8bd9 55%, #1f5fa5); box-shadow: inset 0 0 0 1px rgba(255,255,255,.55); }
-.hd-take[data-on="true"] .hd-ico-card { fill: #ffffff; stroke: #ffffff; }
-.hd-take[data-on="true"] .hd-ico-arrow { stroke: #f0c868; animation: hdDrop 1.4s ease-in-out infinite; }
-@keyframes hdDrop { 50% { transform: translateY(3px); } }
-.hd-take[data-on="false"] { --hd-acc: #a9bcd6; }
-.hd-take[data-on="false"] .hd-take-ico { opacity: .55; }
-.hd-take[data-on="false"] .hd-take-ico::after { content: ""; position: absolute; width: 26px; height: 3px; background: #d2455b; transform: rotate(-40deg); border-radius: 2px; }
-.hd-take-ico { position: relative; }
-.hd-take:hover:not(:disabled) { transform: translateY(-2px); filter: drop-shadow(0 0 8px rgba(127,184,230,.85)); }
-.hd-take:active:not(:disabled) { transform: scale(.97); }
-.hd-take:disabled { cursor: default; opacity: .55; filter: grayscale(.6); }
 .hd-take-done { position: absolute; right: 3px; top: 3px; width: 14px; height: 14px; border-radius: 50%; display: grid; place-items: center; font: 800 9px/1 sans-serif; font-style: normal; color: #fff; background: #2fa36b; }
 
 /* ---------- มือการ์ด (พัด) ---------- */
@@ -140,14 +120,11 @@
 .hd-act:disabled { opacity: .4; cursor: default; filter: grayscale(.6); }
 
 /* ---------- วางคู่สมุดไดอารี่ (เจ้าหญิง Echo) ---------- */
-.hd-pair { display: flex; align-items: flex-end; gap: 10px; }
 .hd[data-compact="true"] .hd-col-l { width: 112px; }
 .hd[data-compact="true"] .dd-dial.hd-dial { width: 112px; height: 112px; }
 
 /* ---------- โหมดมืด ---------- */
 :root[data-ui="dark"] .hd { filter: drop-shadow(0 8px 18px rgba(0,0,0,.45)); }
-:root[data-ui="dark"] .hd-take { background: linear-gradient(90deg, var(--hd-acc, #3d8bd9) 0 5px, transparent 5px), var(--ocw-lattice), linear-gradient(115deg, #1e3c6a, #132a4e); }
-:root[data-ui="dark"] .hd-take[data-on="true"] { background: linear-gradient(90deg, #8cc4f0 0 5px, transparent 5px), var(--ocw-lattice), linear-gradient(115deg, #3d8bd9, #1f5fa5 55%, #123c70); }
 :root[data-ui="dark"] .hd-ico-card { fill: #2c4c7d; stroke: #8cc4f0; }
 :root[data-ui="dark"] .hd-ico-arrow { stroke: #8cc4f0; }
 :root[data-ui="dark"] .hd-dial-tag { background: linear-gradient(160deg, #2c4c7d, #0f2140); box-shadow: inset 0 0 0 2px #7fb8e6; }
@@ -224,7 +201,7 @@
 @media (prefers-reduced-motion: reduce) {
   .hfx, .hfx *, .hfx-chip { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
   .hfx-glyph { animation: hfxFade var(--hfx-ms, 1s) linear both !important; }
-  .hd-dial-burst, .hd-set, .hd-card-in::after, .hd-dial .dd-num b, .hd-take .hd-ico-arrow, .hd-dial-tag { animation: none !important; }
+  .hd-dial-burst, .hd-set, .hd-card-in::after, .hd-dial .dd-num b, .hd-dial-tag { animation: none !important; }
   @keyframes hfxFade { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
 }
 

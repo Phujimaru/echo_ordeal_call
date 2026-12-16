@@ -41,7 +41,7 @@ import { MIDORIYA_FX_DUR, isMidoriyaFx, midoriyaFx } from "./midoriyaFx";
 import { JOSHUA_FX_DUR, isJoshuaFx, joshuaFx } from "./joshuaFx";
 import { OPHY_FX_DUR, isOphyFx, ophyFx, ophyGroundItems } from "./ophyFx";
 import { coinBagItems } from "./coinFx";
-import { CHAIKA_FX_DUR, chaikaFx, isChaikaFx } from "./chaikaFx";
+import { chaikaFx, isChaikaFx } from "./chaikaFx";
 import { KURUMI_FX_DUR, isKurumiFx, kurumiFx } from "./kurumiFx";
 import { NARU_FX_DUR, drawNaruSight, isNaruFx, naruhodoFx } from "./naruhodoFx";
 import { DINO_FX_DUR, isDinoFx, dinoFx } from "./dinoFx";

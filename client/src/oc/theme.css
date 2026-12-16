@@ -76,15 +76,8 @@
 .oc-h2 { font: 600 22px/1.2 var(--oc-f-ui); margin: 0; color: var(--oc-ink); text-wrap: balance; }
 .oc-label { font: 600 13px/1.2 var(--oc-f-ui); color: var(--oc-ink-2); }
 .oc-latin { letter-spacing: 0.14em; }
-.oc-muted { color: var(--oc-ink-2); }
-.oc-logo-text { font: 400 22px/1 var(--oc-f-logo); letter-spacing: 0.5em; color: var(--oc-ink); }
-.oc-logo-text span { color: var(--oc-azure); }
 
 /* โลโก้ ECHO เดิม (ไฟล์ 1920x1080 มีขอบขาวเยอะ) — ครอปเฉพาะตัวอักษรด้วย background */
-.oc-echo-logo {
-  background: url("/image/logo_current.webp") no-repeat 60% 50.7% / 105.3% auto;
-  width: min(560px, 80vw); aspect-ratio: 1824 / 356; mix-blend-mode: multiply;
-}
 
 /* ---------- แผงกระจกขาว (มีขีดมุม) ---------- */
 .oc-panel {
@@ -97,10 +90,6 @@
 .oc-panel::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
 
 /* แผงกระจกน้ำเงินเข้ม (ในเกม) */
-.oc-navy {
-  background: var(--oc-navy); border: 1px solid var(--oc-navy-line); color: var(--oc-navy-text);
-  clip-path: var(--oc-cut);
-}
 
 /* ---------- ปุ่ม ---------- */
 .oc-btn {
@@ -165,10 +154,6 @@
   width: 100%; box-sizing: border-box;
 }
 .oc-input:focus { outline: 2px solid var(--oc-azure); outline-offset: -1px; }
-
-.oc-chip { display: inline-flex; align-items: center; gap: 6px; font: 600 12px/1 var(--oc-f-ui); padding: 6px 8px; border: 1px solid var(--oc-line); color: var(--oc-ink-2); background: #fff; }
-.oc-chip.on { background: var(--oc-echo); border-color: var(--oc-echo); color: #fff; }
-.oc-diamond { width: 8px; height: 8px; transform: rotate(45deg); display: inline-block; flex: none; }
 
 /* ป้ายที่ลอยตามจุดบนลูกโลก (ตำแหน่งตั้งด้วย transform จาก JS) */
 .oc-tag {

@@ -81,7 +81,7 @@ function setup() {
     const id = o.id + SUFFIX;
     const mate = {
       id, duoOf: o.id, connected: true, ready: true, socketId: null, sessionToken: null,
-      teamId: o.teamId || null, teamConfirmed: true, modeVote: null,
+      teamId: o.teamId || null, modeVote: null,
       name: ch.name, customColor: o.customColor, position: o.position,
       characterId: ch.id, avatar: ch.avatar || 0, img: ch.img,
       locked: true, busted: false, result: null,

@@ -75,13 +75,7 @@
 
 /* ป้าย/ค้อน/ตะโกน */
 .chud { position: absolute; inset: 0; z-index: 11; pointer-events: none; }
-.ccrossbg { z-index: 5; animation: cfade 1.9s forwards; }
 @keyframes cfade { 0% { opacity: 0; } 15%, 75% { opacity: 1; } 100% { opacity: 0; } }
-.cbanner { position: absolute; left: 0; right: 0; top: 38%; z-index: 6; text-align: center; pointer-events: none; }
-.cbanner span { display: inline-block; font: 900 italic calc(var(--u) * 21) Kanit, sans-serif; letter-spacing: .04em; padding: 0 calc(var(--u) * 14); animation: cban 1.5s forwards; -webkit-text-stroke: calc(var(--u) * .9) #000; paint-order: stroke fill; }
-.cbanner.test span { color: #ffb54a; text-shadow: 0 calc(var(--u) * 1.5) 0 #6a2d00; }
-.cbanner.cross span { color: #5dff8a; text-shadow: 0 calc(var(--u) * 1.5) 0 #08451b; animation-duration: 1.9s; }
-@keyframes cban { 0% { transform: translateX(110vw); } 16%, 84% { transform: none; } 100% { transform: translateX(-110vw); } }
 .cgavel { z-index: 7; background: #000; }
 .cgflash { animation: cfade .38s forwards; mix-blend-mode: screen; }
 .cshout { position: absolute; inset: 0; z-index: 8; display: flex; align-items: center; justify-content: center; pointer-events: none; }

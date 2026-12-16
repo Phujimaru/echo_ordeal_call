@@ -12,7 +12,7 @@ const css = ["arena.css", "index.css"]
 // ฉากประกาศแต่ละอันกินจอเต็มใบ เดิมต่างคนต่างตั้งเวลาของตัวเอง จึงเล่นทับกันได้
 //  (ที่ชนบ่อยที่สุด: กลางวัน-กลางคืนสลับทุก 3 เทิร์น เด้งพร้อม "เริ่มจั่วการ์ด" ที่ต้นเทิร์นพอดี)
 //  ทั้งหมดต้องไหลผ่านคิวเดียว ซึ่งเล่นทีละอันเสมอ
-const SCENE_PREFIX = { cycle: "cs", draw: "dc", atk: "ac", shop: "shh" }; // ป้ายร้านค้าออกแบบใหม่ 2026-11-10 (ShopHerald .shh-*) · ฉากกลางวัน/กลางคืนใหม่ 2026-12-04 (CycleShift .cs-* ใน components/cycleShift.css)
+const SCENE_PREFIX = { cycle: "cs", shop: "shh" }; // ป้ายร้านค้าออกแบบใหม่ 2026-11-10 (ShopHerald .shh-*) · ฉากกลางวัน/กลางคืนใหม่ 2026-12-04 (CycleShift .cs-* ใน components/cycleShift.css)
 
 function sceneDurations() {
   const m = /const SCENE_MS = \{([^}]*)\}/.exec(game);
@@ -47,24 +47,14 @@ test("ทุกฉากประกาศเล่นผ่านคิวเ�
   }
 });
 
-test("แต่ละฉากถูกเรนเดอร์จากหัวคิวเท่านั้น และครบทั้งสองกระดาน", () => {
+test("แต่ละฉากถูกเรนเดอร์จากหัวคิวเท่านั้น", () => {
   const lines = game.split("\n");
-  const desktopAt = lines.findIndex((l) => l.includes("จอคอม/แท็บเล็ต: กระดานเดินได้"));
-  assert.ok(desktopAt > 0, "หาจุดเริ่มกระดานจอคอมไม่เจอ");
-  // ฉาก "atk" (เฟส ATTACK แบบเดิม) เหลือแค่โค้ดมือถือ — ระบบกระดานไม่มีเฟสนี้แล้ว
   // ฉาก shop เรนเดอร์ผ่าน shopShowing (= scene?.kind === "shop" และคิวไม่ถูกกั้น — ป้ายเข้าพื้นที่ Eos ขึ้นอยู่ = รอ)
   //  ฉากที่ถูกกั้นไม่วาดเลย (sceneOn — ผู้ใช้แจ้ง 2026-12-04 กลางวัน/กลางคืนซ้อนฉากลำดับเดิน)
   assert.match(game, /const sceneOn = scene && !sceneBlocked \? scene : null;/, "sceneOn = หัวคิวที่ไม่ถูกกั้น");
   assert.match(game, /const shopShowing = sceneOn\?\.kind === "shop";/, "shopShowing ต้องมาจากหัวคิว");
-  // ฉาก "draw" (ช่วงจั่วไพ่) เลิกใช้แล้ว — ระบบการ์ดใหม่ 2026-12-03 ไม่มีช่วงจั่ว: จอคอมไม่เรนเดอร์แล้ว (โค้ดมือถือเดิมปล่อยไว้ตามกฎโปรเจกต์)
-  const drawAt = lines.reduce((acc, l, i) => ((l.includes('scene?.kind === "draw"') || l.includes('sceneOn?.kind === "draw"')) ? [...acc, i] : acc), []);
-  assert.ok(drawAt.every((i) => i < desktopAt), 'จอคอมต้องไม่มีฉากช่วงจั่วไพ่แล้ว');
-  const MARK = { shop: "shopShowing && <ShopHerald" };
-  for (const kind of ["shop"]) {
-    const at = lines.reduce((acc, l, i) => (l.includes(MARK[kind]) ? [...acc, i] : acc), []);
-    assert.equal(at.length, 2, `ฉาก ${kind} ถูกเรนเดอร์ ${at.length} จุด (ต้องเป็น 2: มือถือ + จอคอม)`);
-    assert.ok(at.some((i) => i < desktopAt) && at.some((i) => i > desktopAt), `ฉาก ${kind} ขาดไปกระดานหนึ่ง`);
-  }
+  assert.ok(!/sceneOn?\?\.kind === "(draw|atk)"/.test(game), "ฉากช่วงจั่วไพ่/ช่วงโจมตีแบบเดิมถูกถอดแล้ว");
+  assert.equal(lines.filter((l) => l.includes("shopShowing && <ShopHerald")).length, 1, "ฉาก shop ต้องเรนเดอร์จุดเดียว");
 });
 
 test("เวลาในคิวยาวพอให้อนิเมชันของฉากนั้นเล่นจบ", () => {

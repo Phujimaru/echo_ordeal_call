@@ -122,7 +122,6 @@
 :root[data-hud="p5"] .dl-modal { background: color-mix(in srgb, var(--p5-ink) 70%, transparent); }
 :root[data-hud="p5"] .dl-panel { background: var(--p5-plate); color: var(--p5-on); border: 0; border-radius: 0; box-shadow: 10px 10px 0 var(--p5-sky); clip-path: none; }
 :root[data-hud="p5"] .dl-title { display: inline-block; padding: 2px 18px 4px; background: var(--p5-on); color: var(--p5-plate); transform: rotate(-3deg) skewX(-12deg); box-shadow: 4px 4px 0 var(--p5-sky); }
-:root[data-hud="p5"] .dl-sub { font-size: 0; margin-top: 10px; }
 :root[data-hud="p5"] .dl-n { font: italic 700 28px/1 "Chakra Petch", sans-serif; color: var(--p5-on); }
 :root[data-hud="p5"] .dl-close { border: 0; border-radius: 0; background: var(--p5-on); color: var(--p5-plate); padding: 6px 16px; transform: skewX(-12deg); box-shadow: 3px 3px 0 var(--p5-red); }
 :root[data-hud="p5"] .dl-close:hover { background: var(--p5-red); }

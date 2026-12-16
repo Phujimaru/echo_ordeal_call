@@ -20,5 +20,3 @@ export function standeeOf(p) {
   if ((p.characterId || (p.character && p.character.id)) === "ice_spike") return "/characters/ice_spike/ice_spike_model2.webp"; // Ice Spike: ภาพตัวเต็ม (ผู้ใช้ส่งใหม่ 2026-12-14 — ภาพเดิม 2026-12-08 สำรองใน C:\Echo-media-backup)
   return null;
 }
-// แผ่นเฟรม (คิม): จำนวนเฟรมในภาพเดียว — ฉากนิ่งใช้เฟรมแรก
-export const standeeFrames = (p) => (p && p.kim && p.kim.standee ? Math.max(1, p.kim.frames | 0) : 1);

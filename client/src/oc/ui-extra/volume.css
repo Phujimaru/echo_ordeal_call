@@ -79,19 +79,6 @@
   position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer;
 }
 
-.ocv-mute {
-  appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 12px; cursor: pointer;
-  font: 600 13px/1 var(--oc-f-ui); color: var(--oc-ink); background: #fff; border: 1px solid var(--oc-line);
-  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
-  transition: background 0.2s, color 0.2s, border-color 0.2s;
-}
-.ocv-mute .ocv-ico { width: 16px; height: 16px; }
-.ocv-mute:hover { background: var(--oc-paper); border-color: var(--oc-azure); }
-.ocv-mute:focus-visible { outline: 2px solid var(--oc-azure); outline-offset: 2px; }
-.ocv-mute.is-on { background: var(--oc-echo); border-color: var(--oc-echo); color: #fff; }
-.ocv-mute.is-on .ocv-ico-body { fill: #fff; }
-.ocv-mute.is-on .ocv-ico-x { stroke: #fff; }
-
 /* ---------- ปุ่ม/แผงเมนู (GameMenu.jsx · launcher) ---------- */
 .ocm-btn { padding: 0 14px 0 11px; }
 .ocm-btn-t { font: 600 14px/1 var(--oc-f-ui); color: var(--oc-ink); }
@@ -117,7 +104,6 @@
 @media (prefers-reduced-motion: reduce) { .ocv-panel { animation: none; } }
 
 /* ---------- ปุ่มโหมดมืด (กดสลับทันที · uiTheme.js) ---------- */
-.oct-btn { padding: 0 10px; }
 .oct-sun { fill: var(--oc-echo); }
 .oct-ray { fill: none; stroke: var(--oc-echo); stroke-width: 1.6; stroke-linecap: round; }
 .oct-moon { fill: var(--oc-azure); }

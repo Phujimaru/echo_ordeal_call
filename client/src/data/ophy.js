@@ -39,5 +39,4 @@ export const RECIPES = [
 const sig = (list) => [...list].sort().join("+");
 const BY_SIG = Object.fromEntries(RECIPES.map(([k, ing]) => [sig(ing), k]));
 export const recipeOf = (tokens) => (tokens && tokens.length === 3 ? BY_SIG[sig(tokens)] || null : null);
-export const tokenName = (t) => (t && t.startsWith("p:") ? (POTIONS[t.slice(2)] || {}).name : (MATS[t] || {}).name) || "";
 export const POT_STACK = 5, MAT_STACK = 15, ROW = 6;

@@ -14,10 +14,10 @@ import "./oc/rounded.css"; // หน้าก่อนเกมแบบมน (
 const ArenaPreview = import.meta.env.DEV && new URLSearchParams(location.search).has("arena")
   ? React.lazy(() => import("./journey/arena/ArenaPreview.jsx"))
   : null;
-// ?hud=1 = หน้าดูแผงตัวเรา (เฉพาะ dev) — ดู screens/hud/HudPreview.jsx · ?hud=1&game=1 = กระดานจริงด้วย state จำลอง
+// ?hud=1 = กระดานจริงด้วย state จำลอง (เฉพาะ dev) — ดู screens/hud/GamePreview.jsx
 const hudQ = new URLSearchParams(location.search);
 const HudPreview = import.meta.env.DEV && hudQ.has("hud")
-  ? React.lazy(() => (hudQ.get("game") === "1" ? import("./screens/hud/GamePreview.jsx") : import("./screens/hud/HudPreview.jsx")))
+  ? React.lazy(() => import("./screens/hud/GamePreview.jsx"))
   : null;
 
 // ?board=1 = หน้าดูกระดานเดินได้แบบ Fire Emblem (เฉพาะ dev) — ดู board/BoardPreview.jsx

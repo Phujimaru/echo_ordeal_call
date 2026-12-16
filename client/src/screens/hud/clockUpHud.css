@@ -35,7 +35,7 @@
 @keyframes zdFlash { from { transform: scale(.2); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
 @keyframes zdRing { from { transform: scale(.9); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .clockup-btn, .zd-root, .zd-a, .zd-b, .zd-side.win, .zd-count, .zd-flash, .zd-mash-ring { animation: none; }
+  .zd-root, .zd-a, .zd-b, .zd-side.win, .zd-count, .zd-flash, .zd-mash-ring { animation: none; }
 }
 
 /* ---------- ช่วง Clock Up: เส้นความเร็ว (ดีไซน์เดิม FULL FORCE ของ game_Echo) — เจาะกลางจอไม่บังกระดาน ---------- */

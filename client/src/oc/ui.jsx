@@ -27,14 +27,6 @@ export function OcButton({ variant = "", className = "", type = "button", childr
 }
 
 /** โลโก้ ECHO เดิม + ชื่อแพตช์ใต้โลโก้ */
-export function EchoLogo({ small = false, patch = false }) {
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: small ? 6 : 12, alignItems: small ? "flex-start" : "center" }}>
-      <div className="oc-echo-logo" role="img" aria-label="ECHO" style={small ? { width: "min(300px,70vw)" } : undefined} />
-      {patch && <p className="oc-logo-text" style={{ margin: 0, fontSize: small ? 14 : 22 }}>RISING <span>RESONANCE</span></p>}
-    </div>
-  );
-}
 
 // ลวดลายประจำหน้าก่อนเกม (ผู้ใช้ชอบ 2026-12-06 — แผงโหวต · แผงที่นั่ง · หน้าเลือกตัว): ประกายสี่แฉกแบบเจ้าหญิง Echo + เส้นไล่ฟ้า→ม่วงจางออก + จุดไข่ปลา
 export function EchoOrnament({ className = "" }) {

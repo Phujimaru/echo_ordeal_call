@@ -7,7 +7,7 @@
 // ============================================================
 import { useEffect, useRef, useState } from "react";
 import { socket } from "../socket";
-import { clickSound, uiSound } from "../audio";
+import { uiSound } from "../audio";
 import "./eosPerks.css";
 
 const RESULT_MS = 6000;

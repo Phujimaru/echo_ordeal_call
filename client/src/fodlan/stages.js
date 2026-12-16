@@ -31,6 +31,3 @@ export const FODLAN_GEO = { lon: 68, lat: -28 };
 
 // ความยาวฉาก (มิลลิวินาที) — ฉากเปิดแมตช์ (ต่อจากการ์ดผู้เล่น) / ฉากเปลี่ยนแผนที่กลางเกม
 export const FODLAN_INTRO_MS = 13000;
-export const FODLAN_TRAVEL_MS = 10000;
-// สัดส่วนเวลาของฉากเปลี่ยนแผนที่ (FodlanTravel.jsx + FodlanCine.jsx ใช้ร่วมกัน)
-export const FODLAN_TRAVEL_T = { route: 0.16, focus: 0.46, swoop: 0.5, stage: 0.62, title: 0.66 };

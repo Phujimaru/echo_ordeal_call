@@ -1,9 +1,9 @@
 // Shared music priorities for every mode.
 // ECHO 5.1: main5 เล่นเฉพาะใน launcher ของโปรแกรม · เข้าห้องแล้ว (เลือกลำดับ/ตัวละคร/ห้องรอ/โหวตโหมด/จัดทีม + ฉากเปิดตัวแมตช์) = lobby5 จนเข้าด่าน
-export function musicForState(state, { lowQ = false, cycleSeq = 0, attackSeq = 0, intro = false } = {}) {
+export function musicForState(state, { lowQ = false, cycleSeq = 0, intro = false } = {}) {
   const phase = state?.gameState;
   if (!phase) return { name: "lobby5" };
-  if (["LOBBY", "TEAM_MODE", "TEAM_SETUP"].includes(phase)) return { name: "lobby5" };
+  if (["LOBBY", "TEAM_MODE"].includes(phase)) return { name: "lobby5" };
   // Fodlan (GRID_PLAN §8.5): ฉากเปิดแมตช์ — การ์ด/ลูกโลกหมุนดิ่ง = เพลงห้องรอเดิม · เห็นแผนที่ทวีปแล้ว (fodlanMap) = เพลงฉากแผนที่ (ผู้ใช้สั่ง)
   // Nautilus (§8.9): ฉากเปิดยืมฉาก Fodlan แต่ไม่มีเพลงแผนที่ — ห้องรอเงียบลงตอนเห็นแผนที่ (ชั้น 1 ไม่มีเพลง)
   if (intro) return { name: state?.world === "eos" ? "eos_intro" : "lobby5" }; // Eos: ฉากเปิด = Somnus
@@ -39,27 +39,7 @@ export function musicForState(state, { lowQ = false, cycleSeq = 0, attackSeq = 0
 
 // เฟสที่นับว่า "อยู่ในแมตช์" — ข้ามขอบนี้เมื่อไหร่ App รีเซ็ตตำแหน่งเพลงทั้งหมด (เพลงเริ่มจากต้น)
 export function isMatchPhase(phase) {
-  return ["PLAYING", "ORDER", "ACTION", "ATTACKING", "TRANSITION", "CUTSCENE"].includes(phase);
-}
-
-// Cutscenes can sit between drawing and the turn order; attack IDs can change without a phase change.
-export function createPhaseSoundTracker() {
-  let drawing = false;
-  let lastSummary = null;
-  let lastAttack = null;
-  return (state) => {
-    const phase = state?.gameState;
-    if (!phase || ["LOBBY", "TEAM_MODE", "TEAM_SETUP", "GAMEOVER"].includes(phase)) {
-      drawing = false; lastSummary = null; lastAttack = null;
-    }
-    if (phase === "PLAYING") drawing = true;
-    // จบช่วงจั่ว = เข้า ORDER (แบนเนอร์ลำดับเดิน)
-    const roundEnded = phase === "ORDER" && drawing && lastSummary !== state.roundNumber;
-    if (roundEnded) { lastSummary = state.roundNumber; drawing = false; }
-    const attack = phase === "ATTACKING" && state.attack && state.attack.id !== lastAttack;
-    if (attack) lastAttack = state.attack.id;
-    return { roundEnded, attack: !!attack };
-  };
+  return ["ORDER", "ACTION", "ATTACKING", "TRANSITION", "CUTSCENE"].includes(phase);
 }
 
 // Nautilus (GRID_PLAN §8.9): เพลงตามชั้น — ด่าน 11 (ชั้นสุดท้าย) = nautilus_abyss เสมอ · ชั้น 7–10 = nautilus_whale เฉพาะตอนทาลัสซาอยู่ (board.whale · ปิดในโหวต = ไม่มี) · ไม่งั้นเงียบ

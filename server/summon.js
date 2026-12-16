@@ -41,7 +41,7 @@ function spawn(owner, o = {}) {
   const controlled = !!o.controlled;
   const rec = {
     id, connected: true, ready: true, socketId: null, sessionToken: null,
-    teamId: controlled ? owner.teamId || null : null, teamConfirmed: true, modeVote: null,
+    teamId: controlled ? owner.teamId || null : null, modeVote: null,
     name: o.name || owner.name, customColor: o.color || owner.customColor || null, position: owner.position,
     characterId: o.characterId || "summon", avatar: 0, img: o.img || null,
     locked: true, busted: false, result: null,

@@ -137,7 +137,6 @@ function imgOf(url) {
   const im = imgs[url];
   return im && im.complete && im.naturalWidth > 0 ? im : null;
 }
-export const preloadMaster = (urls) => { for (const u of urls || []) imgOf(u); };
 
 const track = new Map();
 function faceOf(u, sx, now) {

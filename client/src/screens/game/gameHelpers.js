@@ -1,14 +1,8 @@
 // ตัวช่วยของหน้าเกม (ไม่ใช่คอมโพเนนต์) — สีทีม ขนาดจอ เช็คเป้าหมาย จัดอันดับ การ์ดบิน
 //  แยกออกจาก screens/Game.jsx
 import { useCallback, useEffect, useRef, useState } from "react";
-import { socket } from "../../socket";
-import { withCard } from "../../cardPick";
 
 export const P_DISPLAY = "var(--font-p-display)";
-const TEAM_COLORS = { A: "#22d3ee", B: "#f97316", C: "#a3e635" };
-export function teamAccent(teamId) {
-  return TEAM_COLORS[teamId] || "var(--color-p-accent-bright)";
-}
 // ขนาดจอ (อัปเดตเมื่อหมุน/ย่อขยาย) — ใช้ย่อทั้งกระดานให้พอดีจอ รองรับมือถือแนวตั้ง
 export function useViewport() {
   const [vp, setVp] = useState(() => ({
@@ -33,28 +27,9 @@ export function useViewport() {
   return vp;
 }
 
-// เช็คว่าการ์ดคู่ต่อสู้คนนี้กดโจมตี/เลือกเป็นเป้าหมายได้ไหม — ใช้ร่วมกันทั้ง layout มือถือและจอใหญ่
-export function isTargetable(p, iAmAttacker, c) {
-  const friendly = c.teamModeActive && c.myTeamId && p.teamId === c.myTeamId;
-  const normalAttackTarget = iAmAttacker && !friendly;
-  return normalAttackTarget && p.alive;
-}
-// แตะ/คลิกการ์ดคู่ต่อสู้แล้วต้องทำอะไร — ไล่ตามโหมดเลือกเป้าหมายที่เปิดอยู่ ไม่มีเลยก็โจมตีปกติ
-export function resolveAttackPick(id, c) {
-  return socket.emit("attack", withCard({ targetId: id }));
-}
 
 // ชื่อเฟส (โชว์อนิเมชันตอนเปลี่ยนเฟส)
 
-// ฉากสรุปผล: จัดผู้เล่นเป็นชั้นตามแต้ม (ไพ่แตก = -1) — ชั้นบนสุด (แต้มดีที่สุด) คือ "ผู้ชนะ" (เสมอกันได้หลายคน)
-//  ชั้นที่เหลือทั้งหมดถือเป็น "ผู้แพ้" กลุ่มเดียวกัน ไม่แยกอันดับย่อย — ไม่พึ่ง isWinner/isLoser/winnerId เพราะแคบเกินไป (สุ่มมาแค่ 1 คน)
-export function rankTiers(players) {
-  const combatants = players.filter((p) => p.score != null);
-  if (!combatants.length) return [];
-  const val = (p) => (p.busted ? -1 : p.score);
-  const scores = [...new Set(combatants.map(val))].sort((a, b) => b - a);
-  return scores.map((v) => ({ score: v, players: combatants.filter((p) => val(p) === v) }));
-}
 
 // ---------- ตรวจจับการจั่วการ์ด (ตัวเอง+คนอื่น รองรับจั่วพร้อมกันหลายคน) แล้วสร้างแอนิเมชันบินจากกองกลางไปหามือ ----------
 //  เป็นแค่ overlay ตกแต่ง ไม่มีผลต่อ state จริงเลย — มือ/คะแนนจริงอัปเดตตาม state ทันทีเสมอไม่ต้องรอแอนิเมชันบินจบ
@@ -121,5 +96,3 @@ export function useCardFlights(state) {
   const removeFlight = (id) => setFlights((f) => f.filter((x) => x.id !== id));
   return { flights, removeFlight, deckRef, selfHandRef, registerOther, otherRefs };
 }
-// โหมดร่วมมือที่ผู้เล่นทุกคนอยู่ทีมเดียว — ป้าย "ทีม A" ไม่มีความหมาย (ผู้ใช้ 2026-11-15)
-export const COOP_ONE_TEAM = new Set(["eos"]);

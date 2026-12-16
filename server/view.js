@@ -155,9 +155,7 @@ function buildStateFor(viewerId) {
   return ClockUp.asViewer(Duo.controlledId(viewerId) || viewerId, () => buildStateInner(viewerId));
 }
 function buildStateInner(viewerId) {
-  // คัตซีนที่แทรกกลางช่วงจั่ว (ยังมีคนไม่กด "พอ") ยังห้ามเปิดแต้ม — คัตซีนหลังเปิดไพ่ทุกคนล็อกแล้ว
-  const drawingCutscene = match.gameState === "CUTSCENE" && Duo.cardHolders().some((p) => !p.locked);
-  const revealAll = !drawingCutscene && match.gameState !== "PLAYING" && match.gameState !== "LOBBY" && match.gameState !== "TEAM_MODE" && match.gameState !== "TEAM_SETUP";
+  const revealAll = !["LOBBY", "TEAM_MODE"].includes(match.gameState); // แต้มการ์ดเปิดให้เห็นตลอดแมตช์ (ไม่มีช่วงจั่วแล้ว)
   const nightNow = dayNight.isNightRound(match.roundNumber);
   const sm = activeSkillMusic();
   const viewer = match.players[viewerId];
@@ -178,7 +176,6 @@ function buildStateInner(viewerId) {
     fodlan: Fodlan.publicInfo(), // Fodlan: ด่าน/สภาพอากาศ/เทิร์นที่เหลือ/ฉากเข้า-เปลี่ยนแผนที่ — null = ไม่ได้อยู่ใน Fodlan
     teamSize: match.teamSize,
     teamCount: match.teamCount,
-    teamOptions: lobby.currentTeamOptions(),
     modeOptions: lobby.modeOptionsFor(),
     modeVotes: lobby.modeVoteSummary(),
     winningTeamId: match.winningTeamId,
@@ -313,7 +310,6 @@ function buildStateInner(viewerId) {
         position: p.position,
         color: lobby.colorOf(p),
         teamId: p.teamId || null,
-        teamConfirmed: !!p.teamConfirmed,
         // คูลดาวน์/ล็อกรายช่องของตัวละคร — client ใช้ทำปุ่มเทา + ตัวเลขคูลดาวน์
         skillLocks: (CHAR_HOOKS[p.characterId] && CHAR_HOOKS[p.characterId].skillLocks
           ? CHAR_HOOKS[p.characterId].skillLocks(engine, p, viewer) : undefined), // viewer = ผู้ชม (ดิเอโก้: ซ่อนคูลดาวน์เดอะเวิลด์จากศัตรู)
@@ -324,7 +320,6 @@ function buildStateInner(viewerId) {
         fodlan: Fodlan.playerInfo(p), // Fodlan: ความอบอุ่น · ศิลาตรา · ชีพจรเทพ … (server/fodlan/stageN.js playerInfo)
         iceHurt: CHAR_HOOKS.ice_spike && CHAR_HOOKS.ice_spike.isIceSpike(p) ? (p.iceHurt || 0) : undefined, // Ice Spike: ดาเมจสะสม (ครบ 3 = ระเบิด)
         iceLv: CHAR_HOOKS.ice_spike && CHAR_HOOKS.ice_spike.isIceSpike(p) ? CHAR_HOOKS.ice_spike.eosInfo() || undefined : undefined, // Ice Spike ในสนาม Eos: LV ปัจจุบัน + ค่าตาม LV
-        locked: p.locked,
         busted: (show || promoShow || teamReveal) ? cardDeck.bustedOf(p) : false,
         result: p.result,
         cardCount: (p.cards || []).length,

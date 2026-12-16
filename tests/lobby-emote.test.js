@@ -24,7 +24,7 @@ function waitForEvent(socket, event, predicate = () => true, timeoutMs = 5000) {
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 async function waitForHttp() {
   for (let i = 0; i < 40; i++) {
-    try { const r = await fetch(url); if (r.ok) return; } catch {}
+    try { const r = await fetch(url + '/version'); if (r.ok) return; } catch {}
     await delay(100);
   }
   throw new Error('Server did not become ready');
@@ -114,7 +114,7 @@ test('อีโมตห้องรอ: ส่งต่อให้ทุกค
     assert.equal(e2.playerId, st.players.find((p) => p.name === 'Bee').id);
 
     // เริ่มเกมแล้ว -> ไม่รับอีโมตอีก
-    const started = waitForEvent(a, 'state', (s) => !['LOBBY', 'TEAM_MODE', 'TEAM_SETUP'].includes(s.gameState));
+    const started = waitForEvent(a, 'state', (s) => !['LOBBY', 'TEAM_MODE'].includes(s.gameState));
     a.emit('selectGameMode', { mode: 'ffa' });
     b.emit('selectGameMode', { mode: 'ffa' });
     await started;

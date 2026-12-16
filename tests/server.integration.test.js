@@ -31,7 +31,7 @@ function delay(ms) {
 async function waitForHttp() {
   for (let i = 0; i < 40; i++) {
     try {
-      const response = await fetch(url);
+      const response = await fetch(url + '/version');
       if (response.ok) return;
     } catch {}
     await delay(100);

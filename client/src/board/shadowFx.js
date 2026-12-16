@@ -212,7 +212,6 @@ function wingsPlan(e) {
   const t1 = WG.sprout, t2 = t1 + WG.lift, t3 = t2 + WG.flyBase + WG.flyPer * d, t4 = t3 + WG.land;
   return { t1, t2, t3, t4, t5: t4 + WG.fade };
 }
-export const wingsDur = (from, to) => wingsPlan({ from, to }).t5;
 function katePose(e, t, pl) {
   const A = e.from, B = e.to;
   if (t < pl.t1) return { x: A.x, y: A.y, hz: 0, sq: 0.1 * Math.sin(seg(t, pl.t1 * 0.45, pl.t1) * Math.PI) };

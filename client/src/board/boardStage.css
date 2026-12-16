@@ -67,13 +67,6 @@
   background: rgba(16,34,66,.94); box-shadow: inset 0 0 0 1px rgba(160,200,255,.55); pointer-events: none;
 }
 .bs-cancel:hover { background: linear-gradient(115deg, #ef6a80, #d2455b 50%, #8e2238); }
-.bs-btn {
-  font: 600 14px var(--oc-f-body); color: #fff; cursor: pointer; padding: 4px 14px;
-  background: rgba(255,255,255,.08); border: 1px solid var(--oc-navy-line);
-}
-.bs-btn:hover { background: rgba(255,255,255,.16); }
-.bs-btn-gold { background: #f0c868; color: #12264a; border-color: #f0c868; }
-.bs-btn-gold:hover { background: #ffd98a; }
 
 /* ---------- มุมขวาบน (จัดใหม่ 2026-11-14 · แบบร่าง .claude/plans/element-ui.html — ผู้ใช้ยืนยัน) ----------
    แถวเดียวกับปุ่มระบบ (.ocv · VolumeControl วัดความกว้างตั้ง --ocv-w) · กลุ่มโค้ง · ปุ่มสูง 40 · ตามโหมดสว่าง/มืด */

@@ -10,7 +10,6 @@ export const NAUTILUS_GEO = { lon: -64, lat: -18 };
 export const NAUTILUS_COLOR = 0x1fb8c4; // ฟ้าอมเขียวน้ำลึก (หมุด)
 export const NAUTILUS_FIRST = 7;
 export const NAUTILUS_LAST = 12;
-export const NAUTILUS_DATA = 12; // ชั้น 6 ทะเลข้อมูลจินตภาพ — ชั้น 5 ครบ 3 เทิร์นแล้วกลายร่าง (ผู้ใช้ 2026-11-19)
 
 // amb = เสียงบรรยากาศ (fodlanAudio: คีย์ nt_… → /nautilus/sfx/…) · ambGain = คูณเพิ่ม (ไฟล์ทำที่ -16/-18 LUFS — ผู้ใช้: อย่าให้เสียงบรรยากาศเบาเกินไป 2026-11-19)
 // ชื่อชั้นภาษาไทยทั้งหมด (ผู้ใช้สั่ง 2026-11-19 "ชื่อด่านขอเป็นภาษาไทยดีๆ") · latin = ชื่อรอง "ชั้นที่ I–V" (เลขโรมัน — ผู้ใช้สั่ง)
@@ -25,8 +24,5 @@ export const NAUTILUS_LAYERS = [
 ];
 export const isNautilusStage = (s) => Number(s) >= NAUTILUS_FIRST && Number(s) <= NAUTILUS_LAST;
 export const nautilusLayer = (s) => NAUTILUS_LAYERS.find((l) => l.id === Number(s)) || NAUTILUS_LAYERS[0];
-// ฉากด่าน Fodlan ที่ยืมมาเล่นตอนเข้า/เปลี่ยนชั้น (ด่าน III ชายฝั่ง — ใกล้ทะเลที่สุด) จนกว่าขั้น 5 จะมีฉากของตัวเอง
-export const NAUTILUS_SCENE_STAGE = 3;
-export const NAUTILUS_SCENE_FROM = 1;
 
 // เพลง (ผู้ใช้สั่ง 2026-11-19): ชั้น 1–4 ไม่มีเพลง · ทาลัสซาอยู่ = nautilus_whale (ชั้น 1–4) · ชั้น 5 = nautilus_abyss ตลอด — ตัดสินที่ audioPolicy.nautilusMusic

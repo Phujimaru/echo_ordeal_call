@@ -267,7 +267,7 @@ test('เพลง (audioPolicy): ชั้น 7–10 เพลงประจ�
   const vm = require('node:vm');
   const policy = vm.createContext({});
   vm.runInContext(fs.readFileSync(require.resolve('../client/src/audioPolicy.js'), 'utf8').replace(/^export /gm, ''), policy);
-  const st = (stage, board = {}, extra = {}) => ({ gameState: 'PLAYING', world: 'nautilus', fodlan: { stage, board, whaleEnabled: true, ...extra } });
+  const st = (stage, board = {}, extra = {}) => ({ gameState: 'ACTION', world: 'nautilus', fodlan: { stage, board, whaleEnabled: true, ...extra } });
   for (const s of [7, 8, 9, 10]) {
     assert.equal(policy.musicForState(st(s)).name, `nautilus_layer_${s}`, `ชั้น ${s} เพลงประจำชั้น`);
     assert.equal(policy.musicForState(st(s, { whale: true })).name, 'nautilus_whale');
@@ -282,5 +282,5 @@ test('เพลง (audioPolicy): ชั้น 7–10 เพลงประจ�
   assert.equal(policy.musicForState(st(8, { scene: true }, { scene: { active: true } })).name, 'nautilus_layer_8', 'ฉากเปลี่ยนชั้นใช้เพลงชั้นปลายทาง ไม่ใช่เพลงแผนที่ Fodlan');
   assert.equal(policy.musicForState({ ...st(11), skillMusic: 'ult', skillMusicSeq: 2 }).name, 'ult');
   // Fodlan ไม่เปลี่ยน
-  assert.equal(policy.musicForState({ gameState: 'PLAYING', world: 'fodlan', fodlan: { stage: 2, board: {} } }).name, 'fodlan_2');
+  assert.equal(policy.musicForState({ gameState: 'ACTION', world: 'fodlan', fodlan: { stage: 2, board: {} } }).name, 'fodlan_2');
 });

@@ -30,7 +30,6 @@
 :root[data-ui="dark"] .hud-dock .hud-glass,
 :root[data-ui="dark"] .hud-top { box-shadow: 0 6px 18px rgba(0,0,0,.45); }
 :root[data-ui="dark"] .hud-top-region:hover .hud-top-name,
-:root[data-ui="dark"] .hud-name:hover,
 :root[data-ui="dark"] .hud-drawer-tab:hover,
 :root[data-ui="dark"] .hud-peek:hover,
 :root[data-ui="dark"] .deck-drawer-tab:hover { color: #8cc4f0; }
@@ -38,19 +37,13 @@
 :root[data-ui="dark"] .hud-top .bd-timer-arc { stroke: #7fb8e6; }
 :root[data-ui="dark"] .hud-top .bd-timer { --bd-timer-low: #ff8a9a; }
 :root[data-ui="dark"] .hud-top-div { background: rgba(127,184,230,.3); }
-:root[data-ui="dark"] .hud-prof-card .sr.sr-big .sr-off { background: rgba(255,255,255,.14); }
 :root[data-ui="dark"] .hud-sp-strip {
   background: var(--ocw-lattice), linear-gradient(90deg, #2c1a3c, #1c1030);
   border-color: rgba(201,154,214,.55);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
   color: #f3e0fa;
 }
-:root[data-ui="dark"] .hud-sp-label { color: #d7a8e6; }
-:root[data-ui="dark"] .hud-pips > span { background: rgba(255,255,255,.14); }
-:root[data-ui="dark"] .hud-sp-num { color: #f3e0fa; }
-:root[data-ui="dark"] .hud-sp-num > span { color: #c9a2d8; }
-:root[data-ui="dark"] .hud-res-strip,
-:root[data-ui="dark"] .hud-res-pack { background: var(--ocw-lattice), linear-gradient(90deg, #15305a, #0e2140); }
+:root[data-ui="dark"] .hud-res-strip { background: var(--ocw-lattice), linear-gradient(90deg, #15305a, #0e2140); }
 :root[data-ui="dark"] .hud-hexframe-dark { background: var(--ocw-d-deep); }
 :root[data-ui="dark"] .hud-hexframe-in { background: var(--ocw-d-hex); }
 :root[data-ui="dark"] .hud-skill-blank { color: rgba(232,240,250,.35); }
@@ -64,13 +57,6 @@
 :root[data-ui="dark"] .hud-skill-ammo-n { color: #6fe0c8; }
 :root[data-ui="dark"] .hud-skill[data-state="ready"] .hud-skill-hex::after { background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.35) 50%, transparent 65%); }
 /* เหรียญ + แท็บสถานะ + ถาดการ์ด */
-:root[data-ui="dark"] .hud-gold-chip { color: #f0c868; }
-:root[data-ui="dark"] .hud-gold-chip::before { background: var(--ocw-lattice), linear-gradient(90deg, #2e2410, #1c1608); border-color: rgba(214,166,58,.7); }
-:root[data-ui="dark"] .hud-gold-max,
-:root[data-ui="dark"] .hud-gold-num { color: #f0c868; }
-:root[data-ui="dark"] .hud-gold-chip[data-full="true"] .hud-gold-num > b { color: #ffd77a; }
-:root[data-ui="dark"] .hud-gold-float { color: #ffd77a; text-shadow: 0 1px 4px rgba(0,0,0,.8); }
-:root[data-ui="dark"] .hud-drawer-count { background: rgba(127,184,230,.2); }
 :root[data-ui="dark"] .deck-drawer { box-shadow: inset 0 0 0 1px var(--ocw-line), 0 10px 24px rgba(0,0,0,.45); }
 :root[data-ui="dark"] .deck-drawer-tab { border-left-color: rgba(127,184,230,.3); }
 :root[data-ui="dark"] .deck-drawer-ico { background: var(--ocw-d-deep); }
@@ -95,7 +81,6 @@
 :root[data-ui="dark"] .dd-num { color: #e8f0fa; }
 :root[data-ui="dark"] .dd-num span { color: #8cc4f0; }
 :root[data-ui="dark"] .dd-dial[data-bust="true"] .dd-num b { color: #ff8a9a; }
-:root[data-ui="dark"] .dd-btn { filter: drop-shadow(0 6px 14px rgba(0,0,0,.45)); }
 
 /* ---------- ปุ่มโจมตี ---------- */
 :root[data-ui="dark"] .atkb { color: #e8f0fa; filter: drop-shadow(0 6px 14px rgba(0,0,0,.5)); }
@@ -170,8 +155,7 @@
 :root[data-ui="dark"] .av-modal-white .av-chip { color: #e8f0fa; background: rgba(10,24,52,.85); border-color: rgba(127,184,230,.45); }
 :root[data-ui="dark"] .av-modal-white .av-btn-ghost { color: #e8f0fa; background: rgba(24,50,92,.85); border-color: rgba(127,184,230,.45); }
 :root[data-ui="dark"] .av-modal-white .av-btn-ghost:hover:not(:disabled) { color: #ffffff; background: #22426f; }
-:root[data-ui="dark"] .av-modal-white .text-white,
-:root[data-ui="dark"] .av-modal-white .text-echo-white { color: #e8f0fa; }
+:root[data-ui="dark"] .av-modal-white .text-white { color: #e8f0fa; }
 :root[data-ui="dark"] .av-modal-white .text-echo-ice,
 :root[data-ui="dark"] .av-modal-white .text-echo-cyan { color: #8cc4f0; }
 :root[data-ui="dark"] .av-modal-white .opacity-90,
@@ -275,9 +259,7 @@
 :root[data-ui="dark"] .ocv-pct,
 :root[data-ui="dark"] .ocv-ch-p { color: #e8f0fa; }
 :root[data-ui="dark"] .ocv-chs { border-top-color: rgba(255, 255, 255, 0.14); }
-:root[data-ui="dark"] .ocv-mute,
 :root[data-ui="dark"] .ocm-item { background: #18325c; border-color: rgba(127, 184, 230, 0.4); color: #e8f0fa; }
-:root[data-ui="dark"] .ocv-mute:hover,
 :root[data-ui="dark"] .ocm-item:hover { background: #21406f; }
 :root[data-ui="dark"] .ocm-item.is-danger { color: #ff8a9c; }
 :root[data-ui="dark"] .ocm-tag { background: transparent; }
@@ -323,9 +305,7 @@
 @keyframes ui-stars-twinkle { from { opacity: .35; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { :root[data-ui="dark"] .oc-screen:not(.is-shared)::after { animation: none; } }
 /* หัวข้อที่ลอยอยู่บนพื้นอวกาศ (ไม่อยู่ในแผงขาว) = ตัวอักษรสีอ่อน */
-:root[data-ui="dark"] :is(.seat-title, .ocl-title, .cs-top) :is(.oc-h1, .oc-h2),
 :root[data-ui="dark"] .oc-screen > .oc-h2 { color: #eaf2fc !important; }
-:root[data-ui="dark"] :is(.ocl-title, .cs-top) > .oc-label { color: #a9c2e2; }
 :root[data-ui="dark"] .oc-mark { color: #8fa9cc; }
 :root[data-ui="dark"] .oc-mark b { color: #7fb8e6; }
 :root[data-ui="dark"] .oc-tick { border-color: rgba(127, 184, 230, .55); }
@@ -343,10 +323,7 @@
   color: var(--oc-ink);
 }
 /* ตัวอักษรบนพื้นอวกาศ: ทุกหัวข้อ/ป้ายในจอ (ไม่ต้องไล่ทีละหน้า) */
-:root[data-ui="dark"] .oc-screen :is(.oc-h1, .oc-h2, .oc-label, .oc-muted) { color: var(--oc-ink); }
-:root[data-ui="dark"] .oc-screen :is(.oc-label, .oc-muted) { color: var(--oc-ink-2); }
 /* ปุ่ม/ช่องกรอก/ป้าย (theme.css) */
-:root[data-ui="dark"] .oc-screen :is(.oc-btn:not(.primary):not(.ghost):not(.oc-back), .oc-input, .oc-chip:not(.on)) { background: var(--ui-surf); }
 :root[data-ui="dark"] .oc-screen .oc-btn:not(.primary):not(.ghost):not(.oc-back):hover { background: var(--ui-surf-hi); }
 /* ปุ่มย้อนกลับ (theme.css .oc-back): กระจกกรมท่าลายหกเหลี่ยมเดียวกับปุ่มเมนู launcher โหมดมืด */
 :root[data-ui="dark"] .oc-btn.oc-back {
@@ -381,24 +358,8 @@
 :root[data-ui="dark"] .oc-screen .ocl-switch i::after { background: #e8f0fa; }
 :root[data-ui="dark"] .oc-screen :is(.ocl-emotes button:hover, .ocl-emotes button[aria-pressed="true"]) { background: var(--ui-surf-hi); }
 :root[data-ui="dark"] .oc-screen .ocl-dots i { box-shadow: 0 0 0 1.5px #0d1a33; }
-:root[data-ui="dark"] .oc-screen .ocl-slot { background: var(--ui-surf); }
-:root[data-ui="dark"] .oc-screen .ocl-slot[data-ready="true"] .ocl-slot-state { color: #fff; }
 /* เลือกตัวละคร (charselect.css) */
 :root[data-ui="dark"] .oc-screen .cs-me { --me-bg: linear-gradient(110deg, rgba(22, 46, 86, 0.95), rgba(10, 22, 44, 0.95)); --me-lat: rgba(127, 184, 230, 0.1); --me-ink: #eaf4ff; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5), 0 0 0 4px color-mix(in srgb, var(--pc) 18%, transparent); }
-:root[data-ui="dark"] .oc-screen .cs-chip:not(.on) { background: var(--ui-surf-a); }
-:root[data-ui="dark"] .oc-screen .cs-chip:not(.on):hover { background: color-mix(in srgb, var(--c) 22%, #13284a); }
-:root[data-ui="dark"] .oc-screen .cs-tip { background: #e8f0fa; color: #13284a; }
-:root[data-ui="dark"] .oc-screen .cs-fly-hex,
-:root[data-ui="dark"] .oc-screen .cs-node.empty::after,
-:root[data-ui="dark"] .oc-screen .cs-title-node::after { background: var(--ui-surf); }
-:root[data-ui="dark"] .oc-screen .cs-title-plate::before { background: linear-gradient(105deg, color-mix(in srgb, var(--g) 22%, #13284a) 0%, rgba(12, 25, 49, 0.94) 62%); }
-:root[data-ui="dark"] .oc-screen .cs-flag.bad { background: color-mix(in srgb, var(--oc-hp) 22%, #13284a); color: #ff8a9c; }
-:root[data-ui="dark"] .oc-screen .cs-sk-plate::before { background: rgba(12, 25, 49, 0.92); }
-:root[data-ui="dark"] .oc-screen .cs-sk.k-ult .cs-sk-plate::before { background: linear-gradient(100deg, color-mix(in srgb, var(--oc-echo) 30%, #13284a) 0%, rgba(12, 25, 49, 0.94) 60%); }
-:root[data-ui="dark"] .oc-screen :is(.cs-sk:hover, .cs-sk:focus-visible, .cs-sk.on) .cs-sk-plate::before { background: color-mix(in srgb, var(--k) 22%, #13284a); }
-:root[data-ui="dark"] .oc-screen .cs-modes { background: var(--ui-surf-a); }
-:root[data-ui="dark"] .oc-screen .cs-confirm-why { background: var(--ui-surf); color: #ff8a9c; }
-:root[data-ui="dark"] .oc-screen .cs-desc { background: rgba(12, 25, 49, 0.97); }
 /* แผงสถิติ */
 :root[data-ui="dark"] .oc-screen :is(.cst-x, .cst-chip:not(.on)) { background: var(--ui-surf); }
 :root[data-ui="dark"] .oc-screen .cst-chip:not(.on):hover { background: color-mix(in srgb, var(--c) 22%, #13284a); }
@@ -408,9 +369,6 @@
 :root[data-ui="dark"] .oc-screen .cst-tab-n { background: rgba(127, 184, 230, 0.18); }
 /* หัวข้อทับลูกโลก (ช่วงลูกโลกซูมออกตอนเปิดหน้า) ยังอ่านได้ */
 :root[data-ui="dark"] .oc-screen :is(.oc-h1, .oc-h2, .oc-mark) { text-shadow: 0 1px 2px rgba(2, 4, 10, 0.85), 0 0 12px rgba(2, 4, 10, 0.7); }
-:root[data-ui="dark"] .oc-screen :is(.oc-panel, .cst, .cs-desc) :is(.oc-h1, .oc-h2) { text-shadow: none; }
-:root[data-ui="dark"] .oc-screen .cs-sk.k-ult .cs-sk-n { color: #e3b6ee; }
-:root[data-ui="dark"] .oc-screen .cs-sk-k { color: color-mix(in srgb, var(--k) 45%, #e8f0fa); }
 :root[data-ui="dark"] .oc-screen .cst-row[data-bal="up"] { background: rgba(210, 69, 91, 0.16); }
 :root[data-ui="dark"] .oc-screen .cst-row[data-bal="down"] { background: rgba(61, 139, 217, 0.18); }
 :root[data-ui="dark"] .oc-screen .cst-flag.up, :root[data-ui="dark"] .oc-screen .cst-balbtn:not(.on) .up { color: #ff8a9c; }
@@ -498,12 +456,10 @@
    → คืนสถานะทุกตัวด้วยกฎมืดที่เจาะจงกว่า · ปุ่มที่กดไม่ได้ = เทาจางแบบเดียวกันทั้งสองโหมด
    ============================================================ */
 /* เม็ดแต้มสกิล / กระสุนสกิล / ช่องกระเป๋าบนปุ่มกระเป๋า: เม็ดเต็ม = สีสว่าง */
-:root[data-ui="dark"] .hud-pips > span[data-on="true"] { background: linear-gradient(180deg, #f3dcfb, #c08ee0); box-shadow: 0 0 6px rgba(201, 154, 214, 0.75); }
 :root[data-ui="dark"] .hud-skill-ammo > span[data-on="true"] { background: #6fe0c8; box-shadow: 0 0 5px rgba(111, 224, 200, 0.7); }
 :root[data-ui="dark"] .bb-pips i[data-on="true"] { background: linear-gradient(160deg, #a9d4f7, #3d8bd9); }
 :root[data-ui="dark"] .bb[data-full="true"] .bb-pips i[data-on="true"] { background: linear-gradient(160deg, #ff8a9a, #d2455b); }
 /* ปุ่มที่กดไม่ได้ (กดไปแล้ว / ไม่ใช่ตา) = เทาจาง — เหมือนโหมดสว่าง */
-:root[data-ui="dark"] .dd-btn:disabled { filter: grayscale(0.85) brightness(0.6); }
 :root[data-ui="dark"] .hc-btn:disabled { filter: grayscale(0.85); opacity: 0.5; }
 :root[data-ui="dark"] .atkb[data-off="true"] { filter: none; }
 /* ปุ่มที่เปิดค้าง / เลือกอยู่ */
@@ -511,9 +467,7 @@
 :root[data-ui="dark"] .bag-cl[data-on="true"] { background: #3a2050; box-shadow: inset 0 0 0 3px #c99ad6, 0 0 14px rgba(201, 154, 214, 0.5); transform: translateY(-2px); }
 :root[data-ui="dark"] .ocv-btn.is-open { border-color: var(--oc-echo-glow, #c99ad6); }
 :root[data-ui="dark"] .ocv-pct.is-muted { color: #7891b3; }
-:root[data-ui="dark"] .ocv-mute.is-on { background: var(--oc-echo); border-color: var(--oc-echo); color: #fff; }
 /* เหรียญลด = แดง · ละอองหน้าจบเกม 3 สี · ปุ่มสรุปที่เปิดอยู่ */
-:root[data-ui="dark"] .hud-gold-float[data-neg="true"] { color: #ff8f8f; }
 :root[data-ui="dark"] .vic-mote[data-tone="1"] { background: #7fb8e6; }
 :root[data-ui="dark"] .vic-mote[data-tone="2"] { background: #c99ad6; }
 :root[data-ui="dark"] .vic-sum-btn.is-on { background: #1f5fa5; box-shadow: inset 0 0 0 2px #a9d4f7; }

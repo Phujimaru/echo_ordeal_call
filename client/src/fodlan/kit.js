@@ -101,19 +101,6 @@ export const flameTex = (THREE) => canvasTex(THREE, "flame", 64, 128, (g, w, h) 
 });
 
 /** ป้ายตัวหนังสือลอย (Sprite) — ตัวเลขโรมันบนหมุด ฯลฯ */
-export function textSprite(THREE, text, { font = "700 96px Cinzel, serif", color = "#fff6dc", stroke = "rgba(60,30,8,.85)", w = 256, h = 128 } = {}) {
-  const c = document.createElement("canvas");
-  c.width = w; c.height = h;
-  const g = c.getContext("2d");
-  g.font = font; g.textAlign = "center"; g.textBaseline = "middle";
-  g.lineWidth = 10; g.strokeStyle = stroke; g.strokeText(text, w / 2, h / 2 + 4);
-  g.fillStyle = color; g.fillText(text, w / 2, h / 2 + 4);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false }));
-  s.scale.set(w / h, 1, 1);
-  return s;
-}
 
 // ---------- ท้องฟ้า ----------
 /** โดมท้องฟ้าไล่สี 3 ชั้น (ไม่โดนหมอก) — setColors() เปลี่ยนสีได้ทันที (ฟ้าแลบ) */

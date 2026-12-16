@@ -38,8 +38,6 @@ const ORIGIN_GEO = [
 export const ALL_AREAS = [...JOURNEY_AREAS.map((a, i) => ({ ...a, geo: ORIGIN_GEO[i] })), ...EXTRA_AREAS];
 const BY_ID = new Map(ALL_AREAS.map((a) => [a.id, a]));
 
-export const JOURNEY_AREA_COUNT = JOURNEY_AREAS.length;
-export const JOURNEY_TURNS_PER_AREA = 6;
 
 /** ภูมิภาคที่รู้จัก (Origin 1–7 · ด่านที่รวมเข้ามา 40+) — ไม่รู้จัก = 1 */
 export function clampJourneyArea(area) {
@@ -51,6 +49,5 @@ export function journeyArea(area) {
   return BY_ID.get(clampJourneyArea(area));
 }
 /** ภูมิภาค Origin เอง (มีฉากหลัง/สนามประลองของ Origin) */
-export const isOriginArea = (area) => Number(area) >= 1 && Number(area) <= JOURNEY_AREA_COUNT;
 /** { lon, lat } ของภูมิภาคบนลูกโลก */
 export const areaGeo = (area) => journeyArea(area).geo;

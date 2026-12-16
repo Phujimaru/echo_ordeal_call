@@ -536,8 +536,6 @@ export function registerSounds(map, gainsDb = {}) {
     if (Number.isFinite(db) && LOUDNESS_GAIN[path] == null) LOUDNESS_GAIN[path] = Math.min(1, Math.pow(10, db / 20));
   }
 }
-export function hasSound(name) { return !!FILES[name]; }
-export function soundPath(name) { const f = FILES[name]; return Array.isArray(f) ? f[0] : f || null; }
 export function soundGain(name) { return pathGain(FILES[name]); }
 const activeSfx = new Map();
 const musicSuspensions = new Set();

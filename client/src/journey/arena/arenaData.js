@@ -14,11 +14,7 @@ export const ARENA_STEM = 38;
 /** ย่อการ์ดผู้เล่นบนสนาม (คูณกับสเกลความลึก) ให้การ์ดใบติดกันไม่ทับกัน */
 export const ARENA_CARD_SCALE = 0.9;
 
-export const ARENA_AREA_MAX = 7;
 /** ภูมิภาคนี้มีสนาม 2.5D แล้วหรือยัง (ภูมิภาคที่ยังไม่ทำ = ใช้ฉากหลัง JourneyBackdrop เดิม) */
-export function hasArena(area) {
-  return !!AREAS[area];
-}
 
 /* ผู้เล่นอื่นนั่งครึ่งวงด้านไกล (กลางด้านบน = 270°) ห่างกันไม่เกิน 44° · ตัวเรา = 90° (ใกล้กล้อง) */
 export function seatAngles(n) {

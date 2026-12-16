@@ -711,7 +711,6 @@ function birdImg() {
   const im = birdImgs.img;
   return im && im.complete && im.naturalWidth > 0 ? im : null;
 }
-export const preloadPhoenixBird = () => { birdImg(); };
 // จุดหมุน (สัดส่วนของภาพ) — ลำตัว/ไหล่ของนกในภาพ
 const BODY = { x: 0.56, y: 0.36 };
 const FLAP_MS = 1100;

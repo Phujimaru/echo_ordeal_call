@@ -11,7 +11,6 @@
 import { P, depthOf, faceVisible, glow, hexPath, shadeHex, viewAxes } from "./boardGeo";
 
 const TAU = Math.PI * 2;
-export const SHOP_KINDS = ["apoth", "forge", "cara"];
 // ขนาดตามชนิด [w, h] — ตรงกับ server/shop.js SHOP_DIMS
 export const SHOP_DIMS = { apoth: [1, 1], forge: [1, 1], cara: [2, 1] };
 // ชื่อร้านตามชนิด (state.shops[i].kind)
@@ -24,7 +23,6 @@ export function shopDims(sh) {
   if (sh.size) return [Math.max(1, sh.size | 0), Math.max(1, sh.size | 0)];
   return SHOP_DIMS[sh.kind] || [1, 1];
 }
-export const shopSize = (sh) => Math.max(...shopDims(sh));
 // ช่อง (x, y) อยู่ในพื้นที่ร้านไหม (w×h จากมุมบนซ้าย)
 export function shopCovers(sh, x, y) {
   if (!sh || !Number.isFinite(sh.x) || !Number.isFinite(sh.y)) return false;

@@ -13,13 +13,6 @@
   90.4% { opacity: 1; }
   93% { opacity: 0; }
 }
-@keyframes ar7Flash {
-  0%, 88%, 100% { opacity: 0; }
-  88.6% { opacity: 1; }
-  89.4% { opacity: 0.2; }
-  90.4% { opacity: 0.8; }
-  94% { opacity: 0; }
-}
 @keyframes ar7RiseA {
   0% { transform: translate(0, 0); opacity: 0; }
   8% { opacity: 1; }
