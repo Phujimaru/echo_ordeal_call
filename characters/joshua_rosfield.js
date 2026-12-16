@@ -64,6 +64,7 @@ const isMe = (p) => !!p && p.characterId === ID && (!p.summon || p.summon.full);
 const matchOf = () => require("../server/match");
 const round = () => matchOf().roundNumber || 0;
 const cdLeft = (ready, r) => Math.max(0, (ready || 0) - r);
+let kindling = false;
 function fresh() { return { basicReady: 0, healReady: 0, phoenixSever: 0, hitKey: null, form: "human", guards: 0, down: null, hellReady: 0, birdAt: 0, hatch: false }; }
 function st(p) { return p.joshua || (p.joshua = fresh()); }
 const birdOn = (p) => isMe(p) && !!p.joshua && p.joshua.form === "bird";
@@ -459,8 +460,9 @@ module.exports = {
   // ร่างนกเพลิง: การกระทำของโจชัวทำให้เกิดปฏิกิริยา → ติดคราบไฟต่อทันที
   afterReaction(engine, t, info) {
     const src = info && info.source;
-    if (!phoenixOn(src) || !t || !t.alive || !t.pos) return;
-    engine.elementApply(t, "fire", src);
+    if (kindling || !phoenixOn(src) || !t || !t.alive || !t.pos) return;
+    kindling = true; // คราบไฟที่แถมอาจทำปฏิกิริยากับพุ่มใต้เป้าอีก — แถมครั้งเดียวต่อการกระทำ ไม่วนซ้ำ
+    try { engine.elementApply(t, "fire", src); } finally { kindling = false; }
   },
 
   // ลุกไหม้บนตัวโจชัว = ฟื้นแทนเสียหาย

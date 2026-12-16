@@ -140,6 +140,7 @@ test("audit: ตีปกติทุกกรณีกระสุน (เต�
   engine.attackTarget("a", "b"); drain("ตี 1"); sane("ตี 1");
   engine.setActor("a");
   P.a.kurumi.normal = P.a.kurumi.normal.map(() => 99);
+  P.a.cards = [{ value: 5, color: "red" }, { value: 4, color: "blue" }];
   engine.attackTarget("a", "b"); drain("ตี 2"); sane("ตี 2");
   assert.ok(P.a.kurumi.special.some((v) => v > match.roundNumber), "นัดปกติหมด = ใช้นัดพิเศษ");
   engine.setActor("a");

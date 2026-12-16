@@ -315,3 +315,14 @@ test('ฟื้นพลังชีวิตตอนเลือดเกิ�
   const hp = P.A.hp;
   assert.equal(combat.healHp(P.A, 2), 0); assert.equal(P.A.hp, hp);
 });
+
+test('โจชัวร่างนกเพลิงทำปฏิกิริยาไฟใส่คนบนพุ่มไม้ = ไม่วนซ้ำไม่จบ', () => {
+  const P = setup([['A', 'joshua_rosfield', 4, 7], ['B', 'celine', 5, 7], ['C', 'muimi', 12, 2]]);
+  P.A.statuses.joshuaPhoenix = 3;
+  const Flora = require('../server/flora.js'), real = Flora.plantUnder;
+  Flora.plantUnder = (p) => p && p.id === 'C';
+  const err = console.error; const errs = []; console.error = (...a) => errs.push(String(a[0]));
+  try { engine.withEffectSource(P.A, () => Element.apply(P.C, 'fire', P.A)); }
+  finally { Flora.plantUnder = real; console.error = err; }
+  assert.deepEqual(errs, []);
+});
