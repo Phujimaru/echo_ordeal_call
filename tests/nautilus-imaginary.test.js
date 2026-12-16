@@ -103,7 +103,12 @@ test('คุณสมบัติจินตภาพ: สุ่มต้นเ
     assert.notEqual(s().attr, prev);
     prev = s().attr; seen.add(prev);
   }
-  assert.equal(seen.size, 6);
+  assert.equal(seen.size, 5);
+  assert.ok(!seen.has('zeta'), 'ปลาวาฬปิด = ไม่สุ่ม ζ (ผลของ ζ อยู่ที่ปลาวาฬอย่างเดียว)');
+  match.nautilusWhale = true;
+  for (let i = 0; i < 30; i++) { match.roundNumber = 60 + i; Fodlan.preRound(); seen.add(s().attr); }
+  assert.ok(seen.has('zeta'), 'ปลาวาฬเปิด = มี ζ');
+  match.nautilusWhale = false;
   const p = P[0];
   s().attr = 'alpha'; assert.equal(Fodlan.atkBonus(p), 1); assert.equal(Fodlan.movMod(p), 0);
   s().attr = 'beta'; assert.equal(Fodlan.movMod(p), 2); assert.equal(Fodlan.atkBonus(p), 0);
@@ -220,7 +225,7 @@ test('ล้อมกินตอนจบตา: เดินไปปิดช
   assert.equal(P[1].hp, 17, 'ไม่กินซ้ำในเทิร์นเดียว');
 });
 
-test('เขียนทับคุณสมบัติ: ติดเรือ + เหรียญ 3 → เลือก 5 ตัว (ไม่ซ้ำเทิร์นนี้) · ปุ่มเรือซ่อน · เทิร์นหน้าเป็นตามที่เลือก · พัก 3', () => {
+test('เขียนทับคุณสมบัติ: ติดเรือ + เหรียญ 3 → เลือก 4 ตัว (ไม่ซ้ำเทิร์นนี้ · ปลาวาฬปิด = ไม่มี ζ) · ปุ่มเรือซ่อน · เทิร์นหน้าเป็นตามที่เลือก · พัก 3', () => {
   const P = setup();
   toLayer6();
   match.roundNumber = 28; Fodlan.preRound();
@@ -232,7 +237,7 @@ test('เขียนทับคุณสมบัติ: ติดเรือ
   assert.ok(keys(P[0]).includes('fd:im:rw'));
   assert.equal(Fodlan.charAction('p0', 'fd:im:rw', null), true);
   const k = keys(P[0]);
-  assert.deepEqual(k, ['fd:im:rw:beta', 'fd:im:rw:gamma', 'fd:im:rw:delta', 'fd:im:rw:epsilon', 'fd:im:rw:zeta', 'fd:im:rwx']);
+  assert.deepEqual(k, ['fd:im:rw:beta', 'fd:im:rw:gamma', 'fd:im:rw:delta', 'fd:im:rw:epsilon', 'fd:im:rwx']);
   assert.ok(Fodlan.hudActions(P[0]).every((a) => a.key === 'fd:im:rwx' || a.desc), 'ตัวเลือกมีคำอธิบายตอนชี้');
   assert.equal(Fodlan.charAction('p0', 'fd:im:rw:alpha', null), false, 'ซ้ำเทิร์นนี้ไม่ได้');
   assert.equal(Fodlan.charAction('p0', 'fd:im:rw:delta', null), true);

@@ -76,6 +76,12 @@ const NT_COMMON = [
   ["🥩", "เหยื่อล่อปลาวาฬ", "ซื้อจากร้านเรือ → ปาใส่ศัตรูในระยะ 4 ทาลัสซาจะเล็งคนนั้นก่อน"],
 ];
 
+// ปลาวาฬปิด: ข้อความของเรือที่ไม่พูดถึงทาลัสซา
+const WHALE_OFF_TEXT = {
+  "เรือ: ตอร์ปิโด": "คนละ 1 ลูกต่อชั้น · ยิงแนวตรงจากเรือ โดนตัวแรก ดาเมจ 3",
+  "เรือ: ออร์แกน": "คุ้มครอง 1 · พัก 4 เทิร์น",
+};
+
 export default function NautilusGuide({ state, onClose }) {
   useEffect(() => {
     const onKey = (e) => { if (e.key === "Escape") onClose(); };
@@ -96,8 +102,8 @@ export default function NautilusGuide({ state, onClose }) {
       <div className="eos-sit nt-panel" role="dialog" aria-label="ลูกเล่น" onClick={(e) => e.stopPropagation()}>
         <header><b>{fd.name || "Nautilus"}</b><span>ลูกเล่น</span><button type="button" aria-label="ปิด" onClick={onClose}>✕</button></header>
         <ul>
-          {list.map(row)}
-          {NT_COMMON.filter((r) => (whale || r[1] !== "เหยื่อล่อปลาวาฬ") && !(Number(fd.stage) === 12 && (r[1] === "ออกซิเจน" || r[1] === "เรือ: เติมออกซิเจน"))).map((r, i) => row(r, `c${i}`))}
+          {(whale ? list : list.filter((r) => r[1] !== "ทาลัสซาร่างข้อมูล").map((r) => (r[1] === "คุณสมบัติจินตภาพ" ? [r[0], r[1], r[2].split(" · ζ")[0]] : r))).map(row)}
+          {NT_COMMON.map((r) => (whale ? r : [r[0], r[1], WHALE_OFF_TEXT[r[1]] || r[2]])).filter((r) => (whale || r[1] !== "เหยื่อล่อปลาวาฬ") && !(Number(fd.stage) === 12 && (r[1] === "ออกซิเจน" || r[1] === "เรือ: เติมออกซิเจน"))).map((r, i) => row(r, `c${i}`))}
         </ul>
       </div>
     </div>

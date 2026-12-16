@@ -83,3 +83,13 @@ test('ผู้เล่นหลุดอยู่: ตาเดินเหล
   assert.ok(match.timeLeft <= 5);
   engine.clearPhaseTimer();
 });
+
+test('ไล่เจ้าของระหว่างตาของตัวอัญเชิญ = ตัวนั้นตายตาม แล้วข้ามไปคนถัดไป (เดิมเกมค้างอยู่ที่ศพจนหมดเวลา · 2026-12-17)', () => {
+  const [a, b] = setup(['muimi', 'fern', 'celine']);
+  engine.players.s1 = { ...structuredClone({ ...a, counterTimer: undefined }), id: 's1', name: 'ตัวอัญเชิญ', pos: { x: 6, y: 6 }, summon: { ownerId: b.id, kind: 'test' } };
+  toAction(['s1', 'p0', 'p2']);
+  if (match.actorId !== 's1') { match.actorId = 's1'; match.actorIndex = 0; }
+  assert.equal(kickPlayer('p1', 'p0'), true);
+  assert.ok(!match.players.s1 || !match.players.s1.alive, 'ตัวอัญเชิญหายตามเจ้าของ');
+  assert.notEqual(match.actorId, 's1');
+});

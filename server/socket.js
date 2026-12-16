@@ -147,7 +147,7 @@ function kickPlayer(targetId, byId = null) {
     resetRoom();
   } else if (wasPregame) {
     lobby.resetPregameFlowToLobby();
-  } else if (match.gameState === 'ACTION' && (match.actorId === targetId || !match.players[match.actorId])) {
+  } else if (match.gameState === 'ACTION' && (match.actorId === targetId || !match.players[match.actorId] || !match.players[match.actorId].alive)) { // + ตาของตัวที่เขาอัญเชิญ (ตายตามไปแล้ว)
     match.duo = null;
     action.nextActor();
   } else if (match.gameState === 'ACTION' || match.gameState === 'ORDER') {

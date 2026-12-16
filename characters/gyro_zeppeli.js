@@ -315,7 +315,7 @@ function settleBall(engine, p, t) {
   const b = st(p).balls.find((x) => x.stick === t.id);
   if (!b) return null;
   delete b.stick;
-  if (t.alive && t.pos) { const at = landTile(engine, p, t); b.x = at.x; b.y = at.y; }
+  if (p.pos && t.alive && t.pos) { const at = landTile(engine, p, t); b.x = at.x; b.y = at.y; }
   return b;
 }
 function knockOne(engine, p, t, pend) {

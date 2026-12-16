@@ -31,6 +31,8 @@ const kit = () => lazyRequire("./ntKit");
 
 const fresh = () => ({ attr: null, prev: null, warped: {}, next: null, nextBy: null, rwCd: 0, pick: {}, stones: [], captured: {} });
 const S = (st) => (st ? (st.nt12 ||= fresh()) : fresh());
+// ปลาวาฬปิด (ค่าเริ่มต้นตั้งแต่ 2026-12-17) = ไม่มี ζ: ผลของ ζ อยู่ที่ทาลัสซาอย่างเดียว สุ่ม/เขียนทับได้ = เทิร์นว่างเปล่า
+const attrsIn = (ctx) => (lazyRequire("./thalassa").enabled(ctx.match) ? ATTRS : ATTRS.filter((a) => a !== "zeta"));
 const attrOf = (st) => S(st).attr;
 
 function enter(ctx, st) {
@@ -39,7 +41,7 @@ function enter(ctx, st) {
 // ต้นเทิร์น: สุ่มคุณสมบัติจินตภาพของเทิร์นนี้
 function preRound(ctx, st) {
   const s = S(st);
-  const pool = ATTRS.filter((a) => a !== s.attr);
+  const pool = attrsIn(ctx).filter((a) => a !== s.attr);
   s.prev = s.attr;
   const forced = s.next && ATTRS.includes(s.next) ? s.next : null;
   s.attr = forced || pool[Math.floor(ctx.rng() * pool.length) % pool.length];
@@ -162,7 +164,7 @@ const nearShip = (ctx, p) => { try { return lazyRequire("./nautilusShip").near(c
 const rwCdLeft = (ctx, st) => Math.max(0, S(st).rwCd - ctx.match.roundNumber);
 function rewrite(ctx, st, p, attr) {
   const s = S(st);
-  if (!ATTRS.includes(attr) || attr === s.attr || !nearShip(ctx, p) || !canStrike(ctx, p) || rwCdLeft(ctx, st) || (p.gold || 0) < RW_COST) return false;
+  if (!attrsIn(ctx).includes(attr) || attr === s.attr || !nearShip(ctx, p) || !canStrike(ctx, p) || rwCdLeft(ctx, st) || (p.gold || 0) < RW_COST) return false;
   p.gold -= RW_COST;
   s.next = attr; s.nextBy = p.id; s.rwCd = ctx.match.roundNumber + RW_CD;
   delete s.pick[p.id];
@@ -179,7 +181,7 @@ function hudActions(ctx, st, p) {
   const can = canStrike(ctx, p);
   if (s.pick[p.id] && nearShip(ctx, p) && can) {
     // 5 ตัวเลือก (ไม่รวมคุณสมบัติเทิร์นนี้) + ยกเลิก = 6 ปุ่มพอดีตาราง HUD (EXTRA_MAX) · ปุ่มเรือซ่อนระหว่างเลือก (nautilus.hudActions)
-    for (const a of ATTRS.filter((x) => x !== s.attr)) out.push({ key: `fd:im:rw:${a}`, icon: ATTR_INFO[a].sym, name: ATTR_INFO[a].sym, desc: ATTR_INFO[a].desc });
+    for (const a of attrsIn(ctx).filter((x) => x !== s.attr)) out.push({ key: `fd:im:rw:${a}`, icon: ATTR_INFO[a].sym, name: ATTR_INFO[a].sym, desc: ATTR_INFO[a].desc });
     out.push({ key: "fd:im:rwx", icon: "✕", name: "ยกเลิก" });
     return out;
   }

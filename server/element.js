@@ -216,7 +216,10 @@ function apply(t, el, source, opts = {}) {
     return crystallize(t, have, source);
   }
   // ธาตุพืช: ไฟ/สายฟ้าลงข้างเมล็ดพืช = เบ่งบานเพลิง/สะพรั่ง · เป้าที่เร่งปฏิกิริยาอยู่โดนสายฟ้า/พืช = ทวีกระแส/แผ่ขยาย (ไม่ติดคราบ)
-  if ((el === "bolt" || el === "plant") && quickened(t)) return catalyze(t, el, source);
+  if ((el === "bolt" || el === "plant") && quickened(t)) {
+    if (catalyzed(t)) { fx("elemTouch", { id: t.id, el }); return null; } // ได้โบนัสไปแล้วตานี้
+    return catalyze(t, el, source);
+  }
   const real = auraOf(t), flora = floraAura(t);
   let have = real || flora;
   // บัค 2026-12-08 "เมล็ดไม่เกิด": ศัตรูบนพุ่มที่ติดคราบธาตุเดียวกับที่โดนอยู่แล้ว (เช่นโดนน้ำซ้ำ) เดิมแค่รีเฟรชคราบ
@@ -605,7 +608,7 @@ function addField(kind, t, source, turns, a, b) {
   match.elemFields.push(f);
   return f;
 }
-function resetFields() { match.elemFields = []; match.elemSeeds = []; }
+function resetFields() { match.elemFields = []; match.elemSeeds = []; match.elemSeedHits = null; }
 function fieldsPub() {
   return (match.elemFields || []).map((f) => ({ id: f.id, kind: f.kind, x: f.box.x, y: f.box.y, turns: f.turns,
     r: f.kind === "fog" ? FOG_RADIUS : HOLE_RADIUS }));
@@ -710,14 +713,19 @@ function holeBlast(f, src) {
 // ============================================================
 const SEED_TURNS = 3, SEED_PER_BLOOM = 2, SEED_MAX = 5, SEED_DMG = 2, SEED_R = 1, SEED_TRIGGER = 2;
 const BURGEON_DMG = 2, BURGEON_R = 2, HYPER_DMG = 2, HYPER_RANGE = 5; // เบ่งบานเพลิง/สะพรั่ง 3 → 2 (ผู้ใช้ 2026-12-10)
+const SEED_HIT_CAP = 2; // คนหนึ่งเสียหายจากเมล็ดได้ไม่เกิน 2 ลูกต่อตา (แบบ Genshin — เดิม 5 ลูก = 10 ดาเมจใส่ทุกคนที่ยืนติดกัน · ผู้ใช้ 2026-12-17)
 const QUICKEN_TURNS = 2, CATALYZE_BONUS = 2;
 const BURNING_BURN = 2, FLOWER_BURN = 1;
 
+// ทวีกระแส/แผ่ขยาย: คนหนึ่งโดนได้ 1 ครั้งต่อตา — สถานะเร่งปฏิกิริยาไม่ถูกใช้หมดเหมือนคราบ เดิมทุกการโจมตีในตาเดียวได้โบนัสซ้ำไม่จำกัด (2026-12-17)
+const catKey = () => `${match.roundNumber || 0}:${match.actorId || ""}`;
+const catalyzed = (t) => !(t.summon && (t.summon.kind === "eosMob" || t.summon.whaleProxy)) && !!t.elemCat && t.elemCat === catKey();
 const quickened = (t) => !!(t && t.statuses && (t.statuses.quicken || 0) > 0);
 // ทวีกระแส (⚡) / แผ่ขยาย (🌿): ดาเมจเพิ่มบนเป้าที่เร่งปฏิกิริยาอยู่
 function catalyze(t, el, source) {
   const key = el === "bolt" ? "aggravate" : "spread_plant";
   const name = el === "bolt" ? "ทวีกระแส" : "แผ่ขยาย";
+  t.elemCat = catKey();
   const before = hpArm(t);
   const crit = match.elemCritMult > 1 ? match.elemCritMult : 1; // ตีปกติที่ติดคริ = โบนัสคูณคริด้วย (ผู้ใช้ 2026-12-08)
   withReaction(el, "plant", () => withElement(null, () => {
@@ -773,6 +781,16 @@ function addSeed(t, source, at = null) {
   }
   return seed;
 }
+// เพดานเมล็ดต่อคน: ทุกลูกยังแตกพร้อมกัน แต่นับดาเมจใส่คนเดิมไม่เกิน SEED_HIT_CAP ลูกใน "ตา" เดียวกัน
+//  ตา = ตาของคนที่กำลังเล่น (ตี + สกิล + เมล็ดล้น 5 รวมกัน) · แตกเองต้นเทิร์น = อีกหน้าต่างหนึ่ง · มอนสเตอร์/ปลาวาฬของสนามไม่มีเพดาน
+let seedTick = false;
+function seedHits() {
+  const key = `${match.roundNumber || 0}:${seedTick ? "tick" : match.actorId || ""}`;
+  if (!match.elemSeedHits || match.elemSeedHits.key !== key) match.elemSeedHits = { key, n: {} };
+  return match.elemSeedHits.n;
+}
+const seedCapped = (u) => !(u.summon && (u.summon.kind === "eosMob" || u.summon.whaleProxy)) && (seedHits()[u.id] || 0) >= SEED_HIT_CAP;
+const countSeedHit = (u) => { const n = seedHits(); n[u.id] = (n[u.id] || 0) + 1; };
 const seedBox = (s) => ({ x: s.x, y: s.y, size: 1 });
 // ทุกคน (รวมพวกเดียวกัน/คนสร้าง) ในรัศมี r รอบเมล็ด
 const allAround = (s, r) => Object.values(match.players).filter((u) => u.alive && u.pos && !(u.summon && u.summon.noStatus) &&
@@ -787,7 +805,8 @@ function seedBlast(s, kind, by = null) {
       // ตัวเอง/เพื่อนร่วมทีมของต้นตอ = ครึ่งเดียว ปัดลง (ผู้ใช้ 2026-12-08)
       const own = !!src && (u.id === src.id || combat().sameTeam(src, u));
       const n = own ? Math.floor(dmg / 2) : dmg;
-      if (n <= 0) continue;
+      if (n <= 0 || seedCapped(u)) continue;
+      countSeedHit(u);
       const before = hpArm(u);
       const land = () => { combat().dealMixed(u, n); killCheck(u, null); };
       if (own && u.id !== src.id) combat().withEffectSource(null, land); // เพื่อนร่วมทีม: ท่อดาเมจกันยิงเพื่อนตามต้นตอ — ลงแบบไม่มีต้นตอ
@@ -802,14 +821,15 @@ function seedBlast(s, kind, by = null) {
   fx("elemSeed", { kind, id: s.id, at: { x: s.x, y: s.y }, r, hits });
   sfx(kind === "burgeon" ? "burgeon" : "seed_burst");
 }
-// เบ่งบานสะพรั่ง: เมล็ดพุ่งใส่ศัตรูของผู้จุดที่ใกล้สุด (ระยะ ≤ 5 นับแบบ Manhattan)
+// เบ่งบานสะพรั่ง: เมล็ดพุ่งใส่ศัตรูของผู้จุดที่ใกล้สุด (ระยะ ≤ 5 นับแบบ Manhattan) · คนที่ครบเพดานแล้ว = พุ่งหาคนถัดไป
 function hyperbloom(s, by) {
   const dist = (u) => Math.abs(u.pos.x - s.x) + Math.abs(u.pos.y - s.y);
-  const foes = Object.values(match.players).filter((u) => u.alive && u.pos && canTake(u, by) && dist(u) <= HYPER_RANGE)
+  const foes = Object.values(match.players).filter((u) => u.alive && u.pos && canTake(u, by) && dist(u) <= HYPER_RANGE && !seedCapped(u))
     .sort((a, b) => dist(a) - dist(b));
   const tgt = foes[0] || null;
   let d = 0;
   if (tgt) {
+    countSeedHit(tgt);
     const run = () => withReaction("plant", "bolt", () => withElement(null, () => {
       const before = hpArm(tgt);
       combat().dealMixed(tgt, HYPER_DMG);
@@ -851,7 +871,8 @@ function tickSeeds() {
   const keep = [], pop = [];
   for (const s of list) { s.turns -= 1; (s.turns > 0 ? keep : pop).push(s); }
   match.elemSeeds = keep;
-  for (const s of pop) seedBlast(s, "burst");
+  seedTick = true;
+  try { for (const s of pop) seedBlast(s, "burst"); } finally { seedTick = false; }
 }
 // ตีปกติใส่เมล็ด ("seed:<id>" — ผู้ใช้ 2026-12-08: ตีใส่เมล็ดได้ ไม่ต้องพึ่งสกิลหมู่)
 //  ระยะเหมือนตีคน · ไฟ = เบ่งบานเพลิง · สายฟ้า = เบ่งบานสะพรั่ง · ธาตุอื่น/ไม่มีธาตุ = เมล็ดแตกทันที (ตามกติกาแตกเอง) → วินาทีของฉาก | false
@@ -991,5 +1012,5 @@ function typeAdjust(p, n) {
 Object.assign(module.exports, {
   ELEMENTS, AURA_KEYS, REACTIONS, ORDER, AURA_TURNS, FROST_TURNS, ROOT_TURNS,
   REACT_LOCK, TYPE_RULES, TYPE_IMMUNE, TYPE_NAMES, CLASSIC,
-  SEED_TURNS, SEED_MAX, SEED_TRIGGER, SEED_DMG, BURGEON_DMG, BURGEON_R, HYPER_DMG, HYPER_RANGE, QUICKEN_TURNS, CATALYZE_BONUS, BURNING_BURN, FLOWER_BURN,
+  SEED_TURNS, SEED_MAX, SEED_TRIGGER, SEED_DMG, SEED_HIT_CAP, BURGEON_DMG, BURGEON_R, HYPER_DMG, HYPER_RANGE, QUICKEN_TURNS, CATALYZE_BONUS, BURNING_BURN, FLOWER_BURN,
 });

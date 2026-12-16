@@ -104,7 +104,7 @@ test('เบ่งบานสะพรั่ง: สายฟ้าลงคน
   assert.equal(P.C.hp, 10);
 });
 
-test('เร่งปฏิกิริยา 🌿⚡ → ตอนเกิด +2 ทันที · สายฟ้า = ทวีกระแส +2 · พืช = แผ่ขยาย +2 · ใช้ได้หลายครั้ง · ไม่ติดคราบ · หมดเวลา = ไม่มีผล', () => {
+test('เร่งปฏิกิริยา 🌿⚡ → ตอนเกิด +2 ทันที · สายฟ้า = ทวีกระแส +2 · พืช = แผ่ขยาย +2 · ใช้ได้ทุกตา · ไม่ติดคราบ · หมดเวลา = ไม่มีผล', () => {
   const P = setup([['A', 2, 7], ['B', 3, 7]]);
   El.apply(P.B, 'plant', P.A);
   const q = El.apply(P.B, 'bolt', P.A);
@@ -113,6 +113,7 @@ test('เร่งปฏิกิริยา 🌿⚡ → ตอนเกิด 
   assert.equal(P.B.statuses.quicken, 2);
   assert.equal(El.apply(P.B, 'bolt', P.A).key, 'aggravate');
   assert.equal(P.B.hp, 6);
+  match.actorId = 'ตาถัดไป'; // คนละ 1 ครั้งต่อตา
   assert.equal(El.apply(P.B, 'plant', P.A).key, 'spread_plant');
   assert.equal(P.B.hp, 4);
   assert.equal(El.auraOf(P.B), null, 'ไม่ติดคราบ');
@@ -249,4 +250,52 @@ test('เมล็ด: ดาเมจถูกกันเหลือ 0 ก็
   match.board.flora[Board.key(8, 8)].fire = true; match.board.flora[Board.key(8, 8)].fireBy = 'A';
   El.tickFlowerFire();
   assert.equal(El.seedsPub().length, 0, 'ไฟลามถึงเมล็ด = แตก');
+});
+
+// ---------- เพดานต่อคน (ผู้ใช้ 2026-12-17: 5 ลูกฆ่าผู้เล่นที่ยืนติดกันได้) ----------
+const C2 = require('../server/combat');
+const five = (P) => [[5, 7], [5, 8], [4, 6], [5, 6], [3, 8]].forEach(([x, y]) => El.addSeed(P.B, P.A, { x, y }));
+
+test('เพดานเมล็ด: 5 ลูกแตกพร้อมกันใส่คนยืนติดกัน (รวม Ice Spike) = คนละไม่เกิน 2 ลูก · ตาถัดไปนับใหม่', () => {
+  const P = setup([['A', 1, 7], ['B', 4, 7], ['C', 4, 8]]);
+  P.C.characterId = 'ice_spike'; match.actorId = 'A';
+  P.A.pos = { x: 9, y: 8 };
+  five(P);
+  C2.withEffectSource(P.A, () => El.apply(P.B, 'fire', P.A));
+  assert.equal(match.elemSeeds.length, 0, 'ทุกลูกยังแตกพร้อมกัน');
+  assert.equal(P.B.hp, 10 - 2 * El.SEED_DMG);
+  assert.ok(P.C.hp >= 10 - 2 * (El.BURGEON_DMG + 1) && P.C.hp < 10, 'Ice Spike: 2 ลูก (เผ่าแพ้ทางบวกได้ลูกละ 1)');
+  El.addSeed(P.B, P.A, { x: 5, y: 7 });
+  C2.withEffectSource(P.A, () => El.apply(P.B, 'fire', P.A));
+  assert.equal(P.B.hp, 6, 'ตาเดิม ครบเพดานแล้ว');
+  match.actorId = 'C';
+  El.addSeed(P.B, P.A, { x: 5, y: 7 });
+  C2.withEffectSource(P.A, () => El.apply(P.B, 'fire', P.A));
+  assert.equal(P.B.hp, 4, 'ตาของคนถัดไป = นับใหม่');
+});
+
+test('เพดานเมล็ด: สายฟ้าจุด 5 ลูก = คนแรก 2 ลูก แล้วพุ่งหาคนถัดไป · น้ำหมู่ใส่คน 5 คนบนพืช เมล็ดล้นไม่ฆ่าใคร', () => {
+  let P = setup([['A', 1, 7], ['B', 4, 7], ['C', 4, 8]]);
+  match.actorId = 'A'; P.A.pos = { x: 9, y: 8 };
+  five(P);
+  C2.withEffectSource(P.A, () => El.apply(P.B, 'bolt', P.A));
+  assert.deepEqual([P.B.hp, P.C.hp], [6, 6]);
+  P = setup([['A', 1, 7], ['B', 4, 7], ['C', 5, 7], ['D', 4, 8], ['E', 5, 8], ['F', 6, 7]]);
+  match.actorId = 'A';
+  for (const id of 'BCDEF') P[id].statuses.elPlant = 2;
+  C2.withEffectSource(P.A, () => { for (const id of 'BCDEF') El.apply(P[id], 'water', P.A); });
+  for (const id of 'BCDEF') assert.ok(P[id].hp >= 6, id + ' ' + P[id].hp);
+});
+
+test('ทวีกระแส/แผ่ขยาย: คนละ 1 ครั้งต่อตา · ตาถัดไปได้อีก · มอนสเตอร์ Eos ไม่มีเพดาน', () => {
+  const P = setup([['A', 1, 7], ['B', 4, 7]]);
+  match.actorId = 'A';
+  P.B.statuses.quicken = 2;
+  const hit = (el) => C2.withEffectSource(P.A, () => El.apply(P.B, el, P.A));
+  assert.equal(hit('bolt').key, 'aggravate'); assert.equal(hit('bolt'), null); assert.equal(hit('plant'), null);
+  assert.equal(P.B.hp, 10 - El.CATALYZE_BONUS);
+  match.actorId = 'B'; hit('plant');
+  assert.equal(P.B.hp, 10 - 2 * El.CATALYZE_BONUS);
+  P.B.summon = { kind: 'eosMob' }; hit('bolt'); hit('bolt');
+  assert.ok(P.B.hp <= 10 - 4 * El.CATALYZE_BONUS + 0.001);
 });
