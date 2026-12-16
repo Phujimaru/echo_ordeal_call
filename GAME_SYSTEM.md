@@ -1171,7 +1171,7 @@ board/boardRules.js            สำเนากติกาจาก server/bo
   - dev: `ECHO_DEV_START_ROUND=N` = เริ่มที่ชั้นของเทิร์นนั้น (`start` — ทุก 6 เทิร์นลึกลง 1 ชั้น)
   - สภาพอากาศ: กติกา Fodlan เดิม (50% · เร็วสุดเทิร์น 3 ของชั้น · 3 เทิร์น · ครั้งเดียวต่อชั้น) · ชนิดสุ่มจาก `Nt.WEATHER_POOLS[stage]` (`weatherKindOf`) · ชื่อไทย `Nt.WEATHER_NAMES` (รวมใน `WEATHER_NAMES`) · **ยังไม่มีผล** (ขั้น 4)
   - `persistAll` วนด่าน 7–11 · `publicInfo` เพิ่ม `nautilus: true` · `depth` (−30 / −200 / −1000 / −3000 / −10000) · `whaleEnabled`
-- ทาลัสซาเปิด/ปิด (โหวต): `selectGameMode { whale }` → `p.ntWhale` → `lobby.ntWhaleOf` = เสียงข้างมากของคนที่โหวต Nautilus (เสมอ/ไม่มีข้อมูล = เปิด · เล่นอีกรอบไม่มีโหวต = ค่าเดิม) → `match.nautilusWhale` → `state.fodlan.whaleEnabled` · client ปุ่ม `.ocl-ntwhale` ในแผงโหวต
+- ทาลัสซาเปิด/ปิด (โหวต): `selectGameMode { whale }` → `p.ntWhale` → `lobby.ntWhaleOf` = เสียงข้างมากของคนที่โหวต Nautilus (เสมอ/ไม่มีข้อมูล = ปิด — ผู้ใช้ 2026-12-17 · เล่นอีกรอบไม่มีโหวต = ค่าเดิม) → `match.nautilusWhale` → `state.fodlan.whaleEnabled` · client ปุ่ม `.ocl-ntwhale` ในแผงโหวต
 - ผัง `server/fodlan/map7.js` … `map11.js` (20×16 · 7 จุดเกิด · 3 จุดร้าน · ท่าจอดเรือ `DOCK` 6×2 x 7–12 y 0–1 เว้นว่างไว้ให้ขั้น 3) · ชนิดช่อง `fd_nt_*` · จุดฟื้นฟู `healKind` ของชั้น (ฟองอากาศ/ห้องอากาศ/แท่นบูชา)
   - `scripts/gen-board-rules.js` ฝัง `require("./fodlan/mapNN")` (regex `map\d+`) — แก้ผังแล้วรัน `node scripts/gen-board-rules.js`
 - โมดูลชั้น `server/fodlan/stage7.js` … `stage11.js` = `makeLayer(n)` (`enter` ว่าง · `publicInfo { layer, depth, whale }`) — ฮุคตามตาราง `server/fodlan/README.md` เติมทีละขั้น · ปลาวาฬ (ขั้น 2) เก็บสถานะทั้งแมตช์ที่ `match.fodlan.whale = { present, … }` → ธง `board.whale`

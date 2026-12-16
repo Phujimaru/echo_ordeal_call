@@ -10,7 +10,7 @@
 //    · ทุก 3 เทิร์น (ตลอดเกม · นับต้นเทิร์นของ Kim: ครั้งที่ 3, 6, 9…) Poise −4–12 สุ่ม (ผู้ใช้ 2026-12-06 · เดิม ทุก 2 เทิร์น −4–10)
 //    · เหลือศัตรูคนเดียว: คริติด = 25% ดาเมจ +1 · ต้นเทิร์นแต้มสกิล +1 · สกิลรอง −1 แต้ม · เพลงบอส Intervallo VII-2 (ผู้ใช้ 2026-12-06 · เลิกพลังโจมตี +1)
 //  ติดตัว 2 Yield My Flesh to Claim Their Bones (ครั้งเดียวต่อเกม — ผู้ใช้ 2026-12-03):
-//    HP ถึง 0 = ยกเลิกดาเมจก้อนนั้น (คืนเลือด/เกราะก่อนโดน) + HP ไม่ต่ำกว่า 1 ตลอดเทิร์นนี้
+//    HP ถึง 0 = เหลือ HP 1 (ผู้ใช้ 2026-12-17 · เดิมคืนเลือด/เกราะก่อนโดน) + HP ไม่ต่ำกว่า 1 ตลอดเทิร์นนี้
 //    · Poise ≥ 30 = เทิร์นถัดไปรับการ์ดไม่ได้ แต่เดินลำดับแรก (orderFirst + blocksTakeCard)
 //    · รีเซ็ตคูลดาวน์ท่าไม้ตาย + ใช้ท่าไม้ตายฟรี 1 ครั้ง
 //  ติดตัว 3 Roll & Roll: เริ่มเกม + ทุกครั้งที่ใช้สกิล ทอยเหรียญ (หน้าเหรียญค้างจนทอยใหม่ — ผู้ใช้ 2026-12-03)
@@ -87,7 +87,7 @@ const fresh = () => ({
   ready: { draw: 0, pin: 0, secondary: 0, ultimate: 0 },
   stance: null, clash: null, counterQ: null, flowQueued: false,
   mark: null, markRoll: null,
-  yieldUsed: false, floorRound: -1, firstRound: -1, freeUlt: false, snap: null,
+  yieldUsed: false, floorRound: -1, firstRound: -1, freeUlt: false,
   ls: null, ticks: 0, lastAt: 0,
 });
 function st(p) { return p.kim || (p.kim = fresh()); }
@@ -439,12 +439,11 @@ module.exports = {
     critSpend(engine, attacker);
   },
 
-  // ---------- ดาเมจเข้า: Mark (เหลือ 1) · จุดคืนเลือดของติดตัว 2 ----------
+  // ---------- ดาเมจเข้า: Mark (เหลือ 1) ----------
   //  ตั้งท่าฟาดฟันลงใช้ blocksAttack/shieldsFrom (combat.adjustIncomingDamage เรียก attackBlocked กับทุกดาเมจจากศัตรูแล้ว)
   adjustIncomingDamage(engine, p, n) {
     if (!isMe(p) || !(n > 0) || !p.alive) return n;
     const s = st(p), seq = engine.cmdSeq;
-    if (!s.snap || s.snap.seq !== seq || s.snap.round !== engine.roundNumber) s.snap = { seq, round: engine.roundNumber, hp: p.hp, armor: p.armor };
     if (n > 1 && markOn(p)) {
       if (!s.markRoll || s.markRoll.seq !== seq) s.markRoll = { seq, ok: Math.random() * 100 < markPct(p) };
       if (s.markRoll.ok) { engine.log(`🗡️ ${p.name} Mark Yield My Flesh — ความเสียหาย ${n} → 1`); return 1; }
@@ -475,13 +474,11 @@ module.exports = {
     if (s.yieldUsed || !passiveOn(p)) return false;
     s.yieldUsed = true;
     s.floorRound = r;
-    const snap = s.snap && s.snap.round === r && s.snap.seq === engine.cmdSeq ? s.snap : null;
-    p.hp = Math.max(1, snap ? snap.hp : 1);
-    if (snap) p.armor = Math.max(p.armor || 0, snap.armor || 0);
+    p.hp = 1;
     s.ready.ultimate = 0;
     s.freeUlt = true;
     if (s.poise >= YIELD.poise) s.firstRound = r + 1;
-    engine.log(`🩸 ${p.name} Yield My Flesh to Claim Their Bones — ยกเลิกความเสียหาย · HP ไม่ต่ำกว่า 1 เทิร์นนี้${s.firstRound === r + 1 ? " · เทิร์นหน้าเดินก่อน (ไม่รับการ์ด)" : ""}`);
+    engine.log(`🩸 ${p.name} Yield My Flesh to Claim Their Bones — เหลือพลังชีวิต 1 · HP ไม่ต่ำกว่า 1 เทิร์นนี้${s.firstRound === r + 1 ? " · เทิร์นหน้าเดินก่อน (ไม่รับการ์ด)" : ""}`);
     return true;
   },
   orderFirst(p) { return isMe(p) && p.alive && st(p).firstRound === round(); },

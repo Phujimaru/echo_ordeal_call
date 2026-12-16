@@ -21,7 +21,7 @@ const RESET = {
   ophy: () => ({ nodes: [], drops: [], counterQ: [], lockIn: null, calc: null, fx: null }),
   giorno: () => ({ loop: {}, clipNext: null, clipNow: false, arrowWait: 0 }),
   armstrong: () => ({ stance: null, guardCmd: null, hold: null, counterQ: null, flowQueued: false, landing: false, qte: null }),
-  kim: () => ({ stance: null, clash: null, counterQ: null, flowQueued: false, mark: null, markRoll: null, snap: null }),
+  kim: () => ({ stance: null, clash: null, counterQ: null, flowQueued: false, mark: null, markRoll: null }),
   chaika: () => ({ firing: null, aim: null, recoilPending: null, deathPending: false }),
   naruhodo: () => ({ scout: null, objection: null }),
 };

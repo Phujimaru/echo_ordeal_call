@@ -70,7 +70,15 @@ test('โหวตปลาวาฬใน Origin (ผู้ใช้ 2026-12-07
   lobby.voteGameMode('p0', 'ffa', 'earth', null, true);
   lobby.voteGameMode('p1', 'ffa', 'earth', null, false);
   engine.clearPhaseTimer();
-  assert.equal(match.nautilusWhale, true, 'เสมอ = เปิด');
+  assert.equal(match.nautilusWhale, false, 'เสมอ = ปิด');
+  match.gameState = 'TEAM_MODE';
+  match.modeVotes = {};
+  lobby.voteGameMode('p0', 'ffa', 'earth');
+  assert.equal(engine.players.p0.ntWhale, false, 'ไม่เลือก = ปิด');
+  lobby.voteGameMode('p0', 'ffa', 'earth', null, true);
+  lobby.voteGameMode('p1', 'ffa', 'earth', null, true);
+  engine.clearPhaseTimer();
+  assert.equal(match.nautilusWhale, true, 'เปิดทั้งคู่ = มีปลาวาฬ');
   match.nautilusWhale = null;
 });
 
@@ -250,12 +258,12 @@ test('Eos ไม่เปลี่ยน: ด่าน 6 · area 45 · ไม่
   assert.equal(Fodlan.stageNow(), 6);
 });
 
-test('ทาลัสซาเปิด/ปิด: เสียงข้างมากของคนที่โหวต Nautilus · เสมอ/ไม่มีข้อมูล = เปิด · เล่นอีกรอบไม่มีโหวต = ค่าเดิม', () => {
+test('ทาลัสซาเปิด/ปิด: เสียงข้างมากของคนที่โหวต Nautilus · เสมอ/ไม่มีข้อมูล = ปิด · เล่นอีกรอบไม่มีโหวต = ค่าเดิม', () => {
   const v = (...list) => list.map((ntWhale) => ({ ntWhale }));
-  assert.equal(lobby.ntWhaleOf(v()), true, 'ไม่มีข้อมูล = เปิด');
-  assert.equal(lobby.ntWhaleOf(v(null, null)), true, 'โหวตสนามอื่น = ไม่นับ');
+  assert.equal(lobby.ntWhaleOf(v()), false, 'ไม่มีข้อมูล = ปิด');
+  assert.equal(lobby.ntWhaleOf(v(null, null)), false, 'โหวตสนามอื่น = ไม่นับ');
   assert.equal(lobby.ntWhaleOf(v(false)), false);
-  assert.equal(lobby.ntWhaleOf(v(true, false)), true, 'เสมอ = เปิด');
+  assert.equal(lobby.ntWhaleOf(v(true, false)), false, 'เสมอ = ปิด');
   assert.equal(lobby.ntWhaleOf(v(false, false, true)), false);
   assert.equal(lobby.ntWhaleOf(v(true, true, false, null, null)), true);
   assert.equal(lobby.ntWhaleOf(v(), false), false, 'เล่นอีกรอบ = ค่าเดิม');

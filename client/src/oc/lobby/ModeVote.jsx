@@ -135,8 +135,8 @@ export default function ModeVote({ state, core, interceptRef, focus, onFocus, wo
 
   // ความยากของ Eos (ผู้ใช้สั่ง 2026-11-10 — เลือกในหน้าโหวต): ส่งไปพร้อมโหวต · โหวตแล้วเปลี่ยนความยาก = ส่งโหวตซ้ำ
   const [eosDiff, setEosDiff] = useState("normal");
-  // ปลาวาฬทาลัสซาในภูมิภาค Nautilus ของ Origin (ผู้ใช้ 2026-12-07 — โหวตเปิด/ปิด · เสียงข้างมาก เสมอ = เปิด)
-  const [whale, setWhale] = useState(true);
+  // ปลาวาฬทาลัสซาในภูมิภาค Nautilus ของ Origin (ผู้ใช้ 2026-12-07 — โหวตเปิด/ปิด · เสียงข้างมาก ค่าเริ่ม/เสมอ = ปิด — ผู้ใช้ 2026-12-17)
+  const [whale, setWhale] = useState(false);
   const vote = (mode, diff = eosDiff, wh = whale) => {
     const opt = optsRef.current.find((o) => o.mode === mode);
     if (!opt || !opt.enabled || opt.suspended) return;

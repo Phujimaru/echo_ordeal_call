@@ -255,14 +255,15 @@ test("Mark Yield My Flesh: ติดโอกาส = ดาเมจเหล�
   assert.equal(p.hp + p.armor, total - 1);
 });
 
-test("Yield My Flesh: ถึง 0 = ยกเลิกดาเมจ · ไม่ต่ำกว่า 1 · Poise ≥ 30 = เดินก่อน ไม่รับการ์ด · ท่าไม้ตายฟรี", () => {
+test("Yield My Flesh: ถึง 0 = เหลือเลือด 1 ไม่คืนเลือด/เกราะ · ไม่ต่ำกว่า 1 · Poise ≥ 30 = เดินก่อน ไม่รับการ์ด · ท่าไม้ตายฟรี", () => {
   const { p } = setup();
   p.kim.poise = 30;
   p.kim.ready.ultimate = match.roundNumber + 5;
-  p.hp = 3; p.armor = 0;
+  p.hp = 3; p.armor = 2;
   hitBy("b", p, 9);
   assert.equal(p.alive, true);
-  assert.equal(p.hp, 3);
+  assert.equal(p.hp, 1);
+  assert.equal(p.armor, 0);
   hitBy("b", p, 9); // เทิร์นเดียวกัน — ไม่ต่ำกว่า 1
   assert.equal(p.alive, true);
   assert.equal(p.hp, 1);

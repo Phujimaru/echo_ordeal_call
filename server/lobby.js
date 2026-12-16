@@ -121,13 +121,13 @@ function eosDiffOf(list) {
   const win = EOS_DIFFS.filter((d) => n[d] === top);
   return win.length === 1 ? win[0] : "normal";
 }
-// Nautilus (GRID_PLAN §8.9 · ผู้ใช้สั่ง 2026-11-19 · ย้ายมาโหวตใน Origin 2026-12-07): เปิด/ปิดปลาวาฬทาลัสซา — เสียงข้างมากของคนที่โหวต Origin (เสมอ/ไม่มีข้อมูล = เปิด)
+// Nautilus (GRID_PLAN §8.9 · ผู้ใช้สั่ง 2026-11-19 · ย้ายมาโหวตใน Origin 2026-12-07): เปิด/ปิดปลาวาฬทาลัสซา — เสียงข้างมากของคนที่โหวต Origin (เสมอ/ไม่มีข้อมูล = ปิด — ผู้ใช้ 2026-12-17)
 //  prev = ค่าของแมตช์ก่อน (เล่นอีกรอบโดยไม่มีโหวตใหม่ = ค่าเดิม)
 function ntWhaleOf(list, prev = null) {
   let on = 0, off = 0;
   for (const p of list) { if (p.ntWhale === true) on++; else if (p.ntWhale === false) off++; }
-  if (!on && !off) return typeof prev === "boolean" ? prev : true;
-  return off > on ? false : true;
+  if (!on && !off) return typeof prev === "boolean" ? prev : false;
+  return on > off;
 }
 function voteGameMode(playerId, mode, world = "earth", diff = null, whale = null) {
   if (match.gameState !== "TEAM_MODE") return;
@@ -137,7 +137,7 @@ function voteGameMode(playerId, mode, world = "earth", diff = null, whale = null
   if (!worldHasMode(w, mode)) return;
   match.modeVotes[playerId] = voteKey(w, mode);
   p.eosDiff = w === "eos" && EOS_DIFFS.includes(diff) ? diff : w === "eos" ? "normal" : null;
-  p.ntWhale = w === "earth" ? whale !== false : null; // ปลาวาฬทาลัสซาในภูมิภาค Nautilus ของ Origin (ผู้ใช้ 2026-12-07) · ค่าเริ่ม = เปิด
+  p.ntWhale = w === "earth" ? whale === true : null; // ปลาวาฬทาลัสซาในภูมิภาค Nautilus ของ Origin (ผู้ใช้ 2026-12-07) · ค่าเริ่ม = ปิด (ผู้ใช้ 2026-12-17)
   p.modeVote = mode;
   p.modeWorld = w;
   const list = Object.values(match.players);
