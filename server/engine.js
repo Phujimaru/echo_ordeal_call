@@ -12,7 +12,7 @@ const {
   noHealActive, invertActive, HBLEED_MAX, bleedActive, applyBleed, applyBurn, EVADE_TURNS,
   applyEvade, accurateActive,
 } = require("../characters/_universal_status");
-const { NETRAMANA_KILL_CHANCE, netramanaActive, applySpRegen } = require("../characters/_universal_status");
+const { applySpRegen } = require("../characters/_universal_status");
 const Journey = require("../characters/_journey");
 const { io } = require("./app");
 const {
@@ -221,7 +221,7 @@ Object.defineProperties(engine, Object.getOwnPropertyDescriptors({
   accurateActive,
   journeyDotBonus() { return Journey.dotBonus(engine); },
   // อัตราคริเพิ่ม (%) ของผู้โจมตีจากสนาม (อาณาจักรน้ำแข็ง กลางวัน) — อ่านใน _universal_status.js
-  critBonusFor(p) { return Journey.critBonus(engine) + combat.auraCritOf(p); }, // + ฮุค broadcast auraCrit (คุเรไน: ดนตรีในหัวใจ)
+  critBonusFor() { return Journey.critBonus(engine); }, // คริของสนาม (%)
   journeyGiftItem: shop.journeyGiftItem,
   refreshShopForJourney: shop.refreshShopForJourney,
   restockShops: shop.restockAll, // รีสต็อกทุกร้านที่ตั้งอยู่ (กิลกาเมช ราชาที่แท้จริง: ทุก 2 เทิร์น) → มีร้านไหม // เทสต์: จำลองการขึ้นเทิร์นใหม่ของร้านค้า
@@ -280,8 +280,6 @@ Object.defineProperties(engine, Object.getOwnPropertyDescriptors({
   dropItem: shop.dropItem,
   giveItem: shop.giveItem,
   swapItem: shop.swapItem,
-  NETRAMANA_KILL_CHANCE,
-  netramanaActive,
   statusAmtOf,
   calculateScore: cardDeck.calculateScore,
   scoreCap: cardDeck.scoreCap,

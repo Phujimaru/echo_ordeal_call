@@ -406,8 +406,6 @@ function buildStateFor(viewerId) {
         kurumi: hook && hook.kurumiState ? hook.kurumiState(engine, p, mine) : undefined, // คุรุมิ: กระสุน 7+3 / คูลดาวน์ / คริสะสม (เจ้าตัว) — หน้าปัดซาฟคิเอล GRID_PLAN §7.50
         ophy: hook && hook.ophyState ? hook.ophyState(engine, p, mine) : undefined, // Ophy: ยา 4 ขวดถัดไป/วัตถุดิบที่ตก/ช่องพลังงาน (ทุกคน) · กระเป๋าวิเศษทั้งใบ (เจ้าตัว) — GRID_PLAN §7.43
         law: hook && hook.lawState ? hook.lawState(engine, p) : undefined, // ลอว์: Room / ตีได้อีก / สกิลรองที่เหลือ / คูลดาวน์ / ท่าไม้ตายที่รอตี / Counter Shock — GRID_PLAN §7.20
-        strikeArea: hook && hook.strikeArea ? !!hook.strikeArea(p) || undefined : undefined, // ตีปกติโดนศัตรูทุกตัวในระยะตีรอบตัว (ยังไม่มีตัวไหนใช้ — action.laneVictims)
-        strikeRing: hook && hook.strikeRing ? !!hook.strikeRing(p) || undefined : undefined, // ตีปกติรอบตัว 8 ช่อง รวมทแยง (จุดเสียบกลาง ตอนนี้ไม่มีตัวละครใช้ — action.laneVictims)
         bagSlots: shop.bagSlotsOf(p), // ความจุกระเป๋าเฉพาะตัว (ฮุค bagSlots · ปกติ BAG_SLOTS)
         remoteShop: shop.remoteShop(p) || undefined, // ซื้อจากร้านไหนก็ได้บนแผนที่ (ฮุค remoteShop — จุดเสียบกลาง)
         strikeZone: hook && hook.strikeZone ? hook.strikeZone(p) || undefined : undefined, // กรอบที่ตีปกติได้ { x0, y0, x1, y1 } (ลอว์: ตัวเองและเป้าต้องอยู่ใน Room)

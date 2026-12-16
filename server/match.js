@@ -52,7 +52,7 @@ const match = {
   // ---------- หยุดเวลา (server/timeStop.js — ดิเอโก้) ----------
   extraTurns: [],      // ตาเดินพิเศษที่รอคิว [{ id, kind }] — nextActor เล่นก่อนเลื่อนลำดับ
   flowWanted: false,
-  strikeSure: null,    // ผู้ตีที่ผ่านด่านหลบมาแล้ว (เฟรดดี้: ชนะมินิเกมประตู) — attack.strikeBody ข้ามด่านหลบ   // engine.wantFlow(): มีฉากรอเล่นหลังคำสั่ง/ฉากตีนี้
+
   flowHandoff: null,   // engine.flowHandoff(): ฉากจบแล้วเข้าตาพิเศษ { id, kind }
   dotTick: false,     // กำลังลงดาเมจต่อเทิร์นของสถานะต้นเทิร์น (phases/draw.js) — engine.dotTick
   timeFreeze: null,    // ระหว่างหยุดเวลา { by, held: { [id]: ค่าตอนเริ่มหยุด }, doomed: [id] }

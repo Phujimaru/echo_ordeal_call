@@ -441,22 +441,6 @@ module.exports = {
     const w = weaponOf(attacker);
     return w.atk ? [`${w.name} +${w.atk}`] : [];
   },
-  // ตีปกติหลายเป้า (ฮุค strikeSplash — action.laneVictims): สื่อเวทย์ไฟ/น้ำ/ไฟฟ้า = 4 ช่องบน/ล่าง/ซ้าย/ขวาของเป้า (ต้องโดนเป้าก่อน)
-  //  เวทย์ลม = ศัตรูทุกคนในรัศมี 3 รอบเป้า (กรอบ 7×7) · ทุกเป้ารองผ่านท่อตีปกติเต็ม (หลบ/คริ/ธาตุ/ผล)
-  strikeSplash(engine, p, target) {
-    if (!isCeline(p) || !target || !target.pos) return null;
-    const w = weaponOf(p), sz = engine.sizeOf(target), out = [];
-    if (w.cls === "wind") {
-      for (let y = target.pos.y - WIND_RADIUS; y < target.pos.y + sz + WIND_RADIUS; y++) for (let x = target.pos.x - WIND_RADIUS; x < target.pos.x + sz + WIND_RADIUS; x++) out.push({ x, y });
-      return { tiles: out, needHit: false };
-    }
-    if (!w.splash) return null;
-    for (let i = 0; i < sz; i++) {
-      out.push({ x: target.pos.x + i, y: target.pos.y - 1 }, { x: target.pos.x + i, y: target.pos.y + sz });
-      out.push({ x: target.pos.x - 1, y: target.pos.y + i }, { x: target.pos.x + sz, y: target.pos.y + i });
-    }
-    return { tiles: out, needHit: true };
-  },
   // ผลติดลงตอน resolve (ก่อนฉากตีเล่น) — เสียงส่งใน payload ให้ client เล่นตอนภาพถึงจังหวะปะทะ
   onStrikeLanded(engine, attacker, target) {
     if (!isCeline(attacker) || !target || !target.alive) return [];

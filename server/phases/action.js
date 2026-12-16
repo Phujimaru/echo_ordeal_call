@@ -375,23 +375,6 @@ function canStrike(p, target) {
 // ตีแนวตรงแล้วโดนใครอีกบ้างนอกจากเป้าหลัก (ศัตรูในแนวเดียวกัน รวมคนที่มองไม่เห็น) → { ids, tiles }
 function laneVictims(p, target) {
   if (!p.pos || !target || !target.pos) return null;
-  // ตีรอบตัว 8 ช่อง (ฮุค strikeRing + ringTiles — กิลกาเมช ถือ EA): ศัตรูทุกคนรอบตัวโดนด้วย
-  const ringHook = CHAR_HOOKS[p.characterId];
-  // ตีกระจาย/รัศมีรอบเป้า (ฮุค strikeSplash(engine, p, target) → { tiles, needHit } — เซลิน: สื่อเวทย์ 4 ทิศ · เวทย์ลมรัศมี 3)
-  //  needHit = เป้ารองโดนเฉพาะเมื่อเป้าหลักโดน (attack.boardAttack ข้ามเมื่อหลบ/ปัด)
-  const splash = ringHook && ringHook.strikeSplash ? combat.runHook(ringHook, "strikeSplash", engine, p, target) : null;
-  if (splash && Array.isArray(splash.tiles)) {
-    const map = boardMap(), tiles = splash.tiles.filter((t) => Board.inBounds(map, t.x, t.y));
-    const ids = Board.unitsOnTiles(boardUnits(), tiles).map((u) => u.id)
-      .filter((id) => id !== p.id && id !== target.id && !combat.sameTeam(p, match.players[id]));
-    return { ids, tiles: tiles.map((t) => ({ x: t.x, y: t.y })), needHit: !!splash.needHit };
-  }
-  if (ringHook && ringHook.strikeRing && ringHook.strikeRing(p) && ringHook.ringTiles) {
-    const tiles = ringHook.ringTiles(engine, p);
-    const ids = Board.unitsOnTiles(boardUnits(), tiles).map((u) => u.id)
-      .filter((id) => id !== p.id && id !== target.id && !combat.sameTeam(p, match.players[id]));
-    return { ids, tiles: tiles.map((t) => ({ x: t.x, y: t.y })) };
-  }
   // แนวยิง (ฮุค strikeRay — ไจกะ): ศัตรูทุกคนในแนวทางทิศของเป้า
   const ray = strikeRay(p);
   if (ray) {
@@ -400,13 +383,6 @@ function laneVictims(p, target) {
     const ids = Board.unitsOnTiles(boardUnits(), r.tiles).map((u) => u.id)
       .filter((id) => id !== p.id && id !== target.id && !combat.sameTeam(p, match.players[id]));
     return { ids, tiles: r.tiles.map((t) => ({ x: t.x, y: t.y })) };
-  }
-  // ตีโดนทุกศัตรูในระยะตีรอบตัว (ฮุค strikeArea — ระยะแมนฮัตตันจากกรอบตัว · ไม่สนสิ่งกีดขวาง · ยังไม่มีตัวไหนใช้)
-  if (ringHook && ringHook.strikeArea && ringHook.strikeArea(p)) {
-    const tiles = Board.tilesInRange(boardMap(), p.pos.x, p.pos.y, rangeOf(p), sizeOf(p));
-    const ids = Board.unitsOnTiles(boardUnits(), tiles).map((u) => u.id)
-      .filter((id) => id !== p.id && id !== target.id && !combat.sameTeam(p, match.players[id]));
-    return { ids, tiles: tiles.map((t) => ({ x: t.x, y: t.y })) };
   }
   // ตีเป็นกรวย (ฮุค strikeCone): ศัตรูทุกคนในกรวยทางทิศของเป้า
   const coneLen = !lanes(p) && strikeCone(p);
@@ -1278,82 +1254,9 @@ function strikeTarget(id, targetId) {
     }
     finishActor();
   };
-  // หนามน้ำแข็ง ("spike:x,y" — Ice Spike): ทุกคนตีได้ · ระยะเหมือนตีคน
-  const spikeK = Ice.spikeKeyOf(targetId);
-  if (spikeK) {
-    if (!canAct(p) || !Ice.canHitSpike(p, spikeK)) return false;
-    timers.clearPhaseTimer();
-    match.action.locked = true;
-    Visibility.onHostileAct(p, "strike");
-    const [sx, sy] = spikeK.split(",").map(Number);
-    strikeObject(p, { x: sx, y: sy });
-    Ice.attackSpike(p, spikeK, done);
-    return true;
-  }
-  // ของบนกระดานของด่าน Fodlan ("fd:…" — เสาเวทมืด / ต้นไม้แห้ง / กองหิมะ …): ระยะเหมือนตีคน · ผลอยู่ที่ server/fodlan/stageN.js strikeObject
-  if (typeof targetId === "string" && targetId.startsWith("fd:")) {
-    const obj = Fodlan.objects().find((o) => o.id === targetId);
-    if (!canAct(p) || !obj) return false;
-    const secs = combat.withEffectSource(p, () => Fodlan.strikeObject(p, targetId));
-    if (secs === false) return false;
-    timers.clearPhaseTimer();
-    match.action.locked = true;
-    p.didAttackRound = true;
-    Visibility.onHostileAct(p, "strike");
-    strikeObject(p, { x: obj.x, y: obj.y });
-    match.gameState = "ATTACKING";
-    timers.startPhaseTimer(secs, done);
-    view.broadcastState();
-    return true;
-  }
-  // ของบนกระดานของตัวละคร (ฮุค broadcast strikeBoardObject(engine, p, targetId) → วินาทีของฉาก — ลวดของเคียวอิจิโร่ "kyoWire:…")
-  //  ฮุคเช็คระยะ/ฝ่ายเอง · ไม่ใช่ของตัวเอง = คืน undefined
-  if (typeof targetId === "string" && !match.players[targetId] && !targetId.startsWith("seed:") && canAct(p) && !(match.action && match.action.noStrike)) {
-    const secs = combat.withEffectSource(p, () => combat.firstHook("strikeBoardObject", engine, p, targetId));
-    if (Number(secs) > 0) {
-      timers.clearPhaseTimer();
-      match.action.locked = true;
-      p.didAttackRound = true;
-      Visibility.onHostileAct(p, "strike");
-      const [, , , xy] = targetId.split(":");
-      const [ox, oy] = String(xy || "").split(",").map(Number);
-      if (Number.isFinite(ox) && Number.isFinite(oy)) strikeObject(p, { x: ox, y: oy });
-      match.gameState = "ATTACKING";
-      timers.startPhaseTimer(secs, done);
-      view.broadcastState();
-      return true;
-    }
-  }
-  // เมล็ดพืช 🌱 ("seed:<id>" — ธาตุพืช · ผู้ใช้ 2026-12-08): ทุกคนตีได้ · ระยะเหมือนตีคน · ธาตุของการตีตัดสินผล (server/element.js strikeSeed)
-  const seed = require("../element").seedOf(targetId);
-  if (seed) {
-    if (!canAct(p) || (match.action && match.action.noStrike)) return false;
-    const secs = combat.withEffectSource(p, () => require("../element").strikeSeed(p, seed));
-    if (secs === false) return false;
-    timers.clearPhaseTimer();
-    match.action.locked = true;
-    p.didAttackRound = true;
-    Visibility.onHostileAct(p, "strike");
-    strikeObject(p, { x: seed.x, y: seed.y });
-    match.gameState = "ATTACKING";
-    timers.startPhaseTimer(secs, done);
-    view.broadcastState();
-    return true;
-  }
-  // ศพ ("corpse:<id>" — เกรย์: สัปเหร่อ): ตีปกติใส่ศพที่ประชิด = เก็บศพ · ฮุค canReapCorpse / reapCorpse (คืนวินาทีของฉาก)
-  const dead = typeof targetId === "string" && targetId.startsWith("corpse:") ? match.players[targetId.slice(7)] : null;
-  if (dead) {
-    const hook = CHAR_HOOKS[p.characterId];
-    if (!canAct(p) || (match.action && match.action.noStrike) || !hook || !hook.canReapCorpse || !hook.canReapCorpse(engine, p, dead)) return false;
-    timers.clearPhaseTimer();
-    match.action.locked = true;
-    p.didAttackRound = true;
-    const secs = combat.withEffectSource(p, () => hook.reapCorpse(engine, p, dead));
-    match.gameState = "ATTACKING";
-    timers.startPhaseTimer(Number(secs) > 0 ? secs : 1, done);
-    view.broadcastState();
-    return true;
-  }
+  // ของบนกระดานที่ตีได้ (หนามน้ำแข็ง · ของด่าน · เมล็ด · ลวดของเคียวอิจิโร่) — server/strike/objects.js
+  const object = require("../strike/objects").strikeObjectTarget(p, targetId, done);
+  if (object !== null) return object;
   const target = match.players[targetId];
   if (!canAct(p) || !target || !target.alive || !target.pos || target.id === p.id) return false;
   if (combat.sameTeam(p, target)) return strikeAlly(p, target, done);
@@ -1363,28 +1266,7 @@ function strikeTarget(id, targetId) {
   match.action.locked = true;
   require("../court").noteAct(p, "attack", "ตีปกติ", [target.id]); // บันทึกเหตุการณ์ของศาลนารุโฮโดะ (มีนารุโฮโดะในแมตช์เท่านั้น)
   Visibility.onHostileAct(p, "strike", target); // ตีจากในพุ่ม = โผล่จนจบเทิร์น · นักบินปริศนาปรากฏตัว
-  // ฮุค interceptStrike(engine, p, target) → { after } = รับช่วงการตีนี้ (เฟรดดี้: มินิเกมประตู) — ฉากที่ฮุคคิวไว้ (skillBeat) เล่นก่อน
-  //  after() คืน "strike" = ตีลงต่อโดยข้ามด่านหลบ (match.strikeSure) · ตัวเลข = วินาทีพักฉากก่อนจบตา
   require("../charms").aimStart(p); // เนตรเหยี่ยว: ตีครั้งนี้ = การกระทำของเทิร์น (ก่อนทอยหลบ/ถามปัด)
-  const icHook = CHAR_HOOKS[p.characterId];
-  const ic = icHook && icHook.interceptStrike ? combat.withEffectSource(p, () => combat.runHook(icHook, "interceptStrike", engine, p, target)) : null;
-  if (ic && typeof ic.after === "function") {
-    p.didAttackRound = true;
-    require("../cutscene").runSkillFlow(() => {
-      if (endTurnPhase.gameOver()) return;
-      const r = combat.withEffectSource(p, ic.after);
-      if (r === "strike" && p.alive && p.pos && target.alive && target.pos) {
-        match.strikeSure = p.id;
-        try { attack.boardAttack(p, target, done); } finally { match.strikeSure = null; }
-        return;
-      }
-      if (endTurnPhase.gameOver()) return;
-      match.gameState = "ATTACKING";
-      timers.startPhaseTimer(Number(r) > 0 ? Number(r) : 0.6, done);
-      view.broadcastState();
-    });
-    return true;
-  }
   // ระบบปัดป้องด้วยแต้มการ์ด (server/parry.js): เป้ามีการ์ดแต้มสูงกว่า + หลบไม่พ้น = หน้าต่างถามปัด → ตีลงหลังตัดสิน
   if (require("../parry").askStrike(p, target, () => {
     if (!p.alive || !p.pos || !target.alive || !target.pos) { finishActor(); return; }
@@ -1408,11 +1290,6 @@ function strikeAlly(p, target, done) {
   timers.startPhaseTimer(secs > 0 ? secs : 1, () => require("../cutscene").runCutsceneQueue(done));
   view.broadcastState();
   return true;
-}
-// ตีปกติใส่ของบนกระดาน (หนามน้ำแข็ง) — ฮุค onStrikeObject(engine, p, at) ก่อนลงผล (ไจโร: ใช้ลูกเหล็ก ลูกตกช่องนั้น)
-function strikeObject(p, at) {
-  const hook = CHAR_HOOKS[p.characterId];
-  if (hook && hook.onStrikeObject) combat.withEffectSource(p, () => combat.runHook(hook, "onStrikeObject", engine, p, { x: at.x, y: at.y }));
 }
 // "รอ" = จบตาโดยไม่โจมตี
 function waitAction(id) {

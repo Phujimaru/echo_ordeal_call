@@ -14,7 +14,6 @@
 //         hbleed (เลือดไหล: ดาเมจ 1/เทิร์น สะสมได้ เหมือนลุกไหม้ + ทำให้การฟื้นพลังชีวิตเหลือครึ่ง — ดู tickBleed/bleedHealPenalty)
 //         chaa (สภาพชา: กดจั่วการ์ด 1 ครั้ง ได้ไพ่ 2 ใบ — จุดทำงานจริงอยู่ใน hit() ของ server/phases/draw.js)
 //         curse (คำสาป: กดสกิลเมื่อไหร่เสียพลังชีวิต 1 หน่วย — 1 ครั้ง/เทิร์น ไม่กดสกิลก็หมดอายุไปเอง — ดู applyCurse/tickCurseOnSkill)
-//  บัฟ (ต่อ): netramana (เนตรมณะ: โจมตีปกติมีโอกาสสังหารทันที NETRAMANA_KILL_CHANCE — ดู netramanaActive)
 //  จำนวน (amount) ของสถานะเก็บแยกใน p.statusAmt[key] — p.statuses[key] เก็บจำนวนเทิร์น/ครั้งตามเดิม
 //
 //  evade (หลบหลีก): หลบได้ทุกครั้งที่ถูกโจมตีตลอดเทิร์น (ไม่มีการใช้หมดเมื่อถูกเลือกเป็นเป้า)
@@ -201,24 +200,13 @@ function applyPoison(p, turns) {
 
 // พลังโจมตีที่หายไปจากพิษ (อ่านที่ computeAttackBase คู่กับ "อ่อนแอ")
 function poisonAtkPenalty(p) {
-  if (poisonInverts(p)) return 0; // ราชาแห่งการจอมหลอกลวง (โอเบรอน วอร์ติเกิร์น): พิษกลับเป็นพลังโจมตี +1 (ฮุค damageBonus ของตัวนั้น)
+
   return (((p && p.statuses && p.statuses.poison) || 0) > 0) ? 1 : 0;
 }
 
-// พิษกลับผล (ฮุค poisonInverts(p) ของตัวละคร — โอเบรอน วอร์ติเกิร์น: ราชาแห่งการจอมหลอกลวง) — ต้นเทิร์นฟื้นแทนเสีย · พลังโจมตี +1 แทน −1
-function poisonInverts(p) {
-  if (!p || p.summon) return false;
-  const hook = require("./index")[p.characterId];
-  return !!(hook && typeof hook.poisonInverts === "function" && hook.poisonInverts(p));
-}
 // ติกต้นเทิร์น — ท่อตายชุดเดียวกับลุกไหม้/เลือดไหล
 function tickPoison(engine, p) {
   if (!p || !p.alive || !(((p.statuses && p.statuses.poison) || 0) > 0)) return 0;
-  if (poisonInverts(p)) {
-    const got = engine.healHp(p, 1 + dotFieldBonus(engine));
-    engine.log(`🧪 ${p.name} พิษร้ายกลับผล — ฟื้นพลังชีวิต +${got} และพลังโจมตี +1 (เหลืออีก ${p.statuses.poison} เทิร์น)`);
-    return 0;
-  }
   const dmg = 1 + dotFieldBonus(engine); // การเดินทาง (ป่าไม้ต้องสาป กลางคืน): 50% แรงขึ้น +1
   p._statusDamage = true;   // ดาเมจจากสถานะ ไม่ใช่จากสกิล/การโจมตี
   engine.dealMixed(p, dmg); // ลดเกราะก่อน หมดเกราะจึงเข้าเลือดจริง
@@ -533,14 +521,6 @@ function numbFizzles(p) {
   return !!p && ((p.statuses && p.statuses.numb) || 0) > 0 && Math.random() < NUMB_FAIL_CHANCE;
 }
 
-// "เนตรมณะ" (netramana, สถานะ Universal patch 2.2.7):
-//  ผู้ที่ติดบัฟนี้ โจมตีปกติแล้วมีโอกาสสังหารเป้าหมายทันที 20% — ตัวละครไหนก็ติด/ให้ติดได้
-//  จุดโรลจริงอยู่ใน strike() ของ server/phases/attack.js (ต้องใช้ cutscene/lastAttack/เฟสโจมตี จึงเป็น pure predicate ที่นี่)
-const NETRAMANA_KILL_CHANCE = 0.20;
-function netramanaActive(p) {
-  return !!p && ((p.statuses && p.statuses.netramana) || 0) > 0;
-}
-
 // ---------- "หลบหลีก" (evade, สถานะ Universal) ----------
 //  ระหว่างที่ติดอยู่ ทุกการโจมตีที่หลบหลีกมีผล (ตีปกติ/ตีสวน/สกิลที่ตีด้วยพลังโจมตี) ทอยหลบตาม % ทุกครั้ง
 //  ไม่มีอะไรถูกใช้หมดเมื่อถูกเลือกเป็นเป้า · "แม่นยำ" ของผู้ตียังเจาะได้ (จุดทอยอยู่ที่ server/phases/attack.js)
@@ -587,7 +567,7 @@ module.exports = {
   cleanseOneStep,
   cleanseLatestDebuff,
   applyPoison,
-  poisonAtkPenalty, poisonInverts,
+  poisonAtkPenalty,
   tickPoison,
   SHOCK_STUN_CHANCE,
   SHOCK_STUN_TURNS,
@@ -609,8 +589,6 @@ module.exports = {
   applyBleed,
   bleedHealPenalty,
   tickBleed,
-  NETRAMANA_KILL_CHANCE,
-  netramanaActive,
   NUMB_FAIL_CHANCE,
   numbFizzles,
   EVADE_TURNS,

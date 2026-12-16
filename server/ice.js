@@ -30,7 +30,6 @@ Object.assign(module.exports, {
 });
 
 const CHAR_HOOKS = require("../characters/index");
-const { statusAmtOf, poisonAtkPenalty, invertActive } = require("../characters/_universal_status");
 const { ATTACKFX_TIME } = require("./constants");
 const Board = require("./board");
 const PassiveSeal = require("./passiveSeal"); // ลบสกิลติดตัว (Ice Spike)
@@ -671,10 +670,8 @@ function canHitSpike(p, k) {
 // พลังโจมตีที่ลงหนาม: ท่อเดียวกับตีปกติ (เหมือนผนึก)
 function spikeDamage(attacker, k, { normal = true } = {}) {
   const c = attack.computeAttackBase(engine, attacker, spikeUnit(k));
-  let base = c.base - (!normal && c.empowerAtk ? 1 : 0);
-  if (invertActive(attacker)) base = Math.max(0, 1 - (base - 1));
-  let dmg = base + statusAmtOf(attacker, "might");
-  dmg = Math.max(0, dmg - (statusAmtOf(attacker, "weak") + poisonAtkPenalty(attacker)));
+  const { might, weak } = attack.outgoing(attacker);
+  const dmg = Math.max(0, attack.settledBase(attacker, c, { empower: normal }) + might - weak);
   return { dmg, empower: normal && c.empowerAtk };
 }
 // ตีปกติใส่หนาม (action.attackTarget) → ฉากตี → done (จบตา)

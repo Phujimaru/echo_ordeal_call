@@ -18,6 +18,7 @@ Object.assign(module.exports, {
 
 const match = require("./match");
 const combat = require("./combat");
+const { accurateActive } = require("../characters/_universal_status");
 const lobby = require("./lobby");
 const timers = require("./timers");
 const view = require("./view");
@@ -94,12 +95,10 @@ function askStrike(p, target, cont) {
   const sc = match.strikeCard && match.strikeCard.id === p.id ? match.strikeCard : null;
   const value = 0; // ดู askSkill — การ์ดหยิบหลังรู้ว่ามีคนให้ถาม
   const lane = require("./phases/action").laneVictims(p, target);
-  // needHit (สื่อเวทย์เซลินกระจาย 4 ทิศ — ฮุค strikeSplash): เป้ารองโดนก็ต่อเมื่อเป้าหลักโดน = ถามปัดเฉพาะเป้าหลัก
-  //  (ไม่งั้นเป้ารองเสียการ์ดปัดทั้งที่การกระจายไม่เกิด — รีวิว 2026-12-08)
-  const ids = [target.id, ...((lane && !lane.needHit && lane.ids) || [])];
+  const ids = [target.id, ...((lane && lane.ids) || [])];
   // ทอยหลบก่อน (ผู้ใช้ตัดสิน) — เก็บผลไว้ให้ strike ใช้ ไม่ทอยซ้ำ · หลบพ้น = ไม่ต้องเสียการ์ดปัด
   const attack = require("./phases/attack");
-  const accurate = attack.accurateOf(p) || match.strikeSure === p.id;
+  const accurate = accurateActive(p);
   const map = {};
   const entries = [];
   const enemyIds = [];

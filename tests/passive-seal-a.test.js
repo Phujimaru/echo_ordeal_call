@@ -61,7 +61,7 @@ test('มุยมิ ใจที่ไม่ยอมแพ้: ติดล�
   unseal(m);
   m.muimiHitSeq = -1;
   const r = H.muimi.onAttackLanded(engine, m);
-  assert.equal(r.mode, 'heart');
+  assert.match(r[0].name, /ใจที่ไม่ยอมแพ้/);
   assert.equal(m.hp, 2 + H.muimi.TOWER_HEAL + H.muimi.HEART_HEAL, 'ไม่ติด = ฟื้น');
   assert.equal(m.muimiUltLock, engine.roundNumber + 5 - H.muimi.HEART_CD);
 });

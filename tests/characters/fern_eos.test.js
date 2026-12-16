@@ -153,7 +153,6 @@ test('Zoltraak (Eos): ลำแสงแนวตรงด้านเดีย�
   assert.equal(BACK.hp, 20, 'อีกฝั่งไม่โดน');
   assert.equal(SIDE.hp, 20, 'นอกแนวไม่โดน');
   assert.equal(A.hp, 7, 'เพื่อนไม่โดน');
-  assert.ok(!view('p0', 'p0').strikeArea);
 });
 
 test('ผู้เชี่ยวชาญเวทมนต์พื้นฐาน (Eos): กันได้ 2 การโจมตี แล้วคูลดาวน์ 3 เทิร์น · ครั้งที่ 3 โดน', () => {

@@ -453,6 +453,14 @@ module.exports = {
     const seq = engine.cmdSeq;
     if (seq && attacker.muimiHitSeq === seq) return null;
     attacker.muimiHitSeq = seq;
-    return strikeGain(engine, attacker);
+    const g = strikeGain(engine, attacker);
+    if (!g) return null;
+    const tower = g.mode === "tower";
+    return [{
+      name: `${tower ? "ดาบสะบั้นที่แท้จริง" : "ใจที่ไม่ยอมแพ้"} — ฟื้นพลังชีวิต +${g.hp} · แต้มสกิล +${g.sp}${g.cd ? ` · คูลดาวน์ท่าไม้ตาย -${g.cd}` : ""}`,
+      img: tower ? IMG.skill3 : IMG.base,
+    }];
   },
+  // ป้ายโบนัสพลังโจมตีระหว่างดาบสะบั้น (ctx.muimiTowerAtk จาก damageBonus)
+  attackFxNames(attacker, ctx) { return ctx.muimiTowerAtk > 0 ? [`ดาบสะบั้นที่แท้จริง — พลังโจมตี +${ctx.muimiTowerAtk}`] : []; },
 };
