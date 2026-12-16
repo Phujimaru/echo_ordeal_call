@@ -16,6 +16,7 @@
 //
 //  สถานะของการมาเยือน = st.fd2 (สร้างใน enter) — ไม่มี = ฮุคไม่ทำอะไร (placeOnBoard เรียก layer ก่อน enter ด้วยสถานะของด่านเก่า)
 // ============================================================
+const lazyRequire = require("../lazyRequire")(require);
 const MAP = require("./map2");
 
 const TORCH_RADIUS = 4;   // คบเพลิง: มองทะลุหมอก (นับแบบการเดิน)
@@ -43,8 +44,8 @@ const MIASMA_TURNS = 1;
 
 let VISIT = 0; // เลขการมาเยือน (layerVer ต้องต่างจากการมาเยือนก่อน — แผนที่ที่แคชไว้ตอน placeOnBoard)
 const K = (x, y) => `${x},${y}`;
-const lazyShop = () => require("../shop");
-const lazyFodlan = () => require("../fodlan");
+const lazyShop = () => lazyRequire("../shop");
+const lazyFodlan = () => lazyRequire("../fodlan");
 
 // ---------- เข้าด่าน ----------
 function enter(ctx, st) {
@@ -83,7 +84,7 @@ function plainFree(ctx, s, x, y, map = ctx.map()) {
   if (Board.specialAt(map, x, y) || Board.isHeal(map, x, y)) return false;
   const k = K(x, y);
   if (s.pillars.some((p) => K(p.x, p.y) === k) || s.crates.some((c) => K(c.x, c.y) === k) || s.torches.some((t) => K(t.x, t.y) === k)) return false;
-  if (require("../shop").shopAt(x, y)) return false;
+  if (lazyRequire("../shop").shopAt(x, y)) return false;
   if ((map.shopSpots || []).some((p) => x >= p.x && x < p.x + 2 && y === p.y)) return false; // จุดร้าน (กว้างสุด 2×1 = พ่อค้าเร่)
   return !ctx.unitAt(x, y);
 }

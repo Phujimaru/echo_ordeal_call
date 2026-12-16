@@ -5,6 +5,7 @@ Object.assign(module.exports, {
   spectatorState, spectatorCount, endSpectators,
 });
 // ---------- ผู้ชม (ผู้ใช้สั่ง 2026-11-09): socket ในห้อง "spectators" — ไม่มีระเบียนผู้เล่น ได้ state มุมมองคนนอก (ไม่เห็นไพ่ใคร) ----------
+const lazyRequire = require("./lazyRequire")(require);
 const SPECTATOR_ID = "__spectator__";
 function spectatorCount() { const r = io.sockets.adapter.rooms.get("spectators"); return r ? r.size : 0; }
 function spectatorState() { return { ...buildStateFor(SPECTATOR_ID), youId: null, controlId: null, spectator: true }; }
@@ -15,6 +16,7 @@ function endSpectators() {
 }
 
 const { CHAR_BY_ID } = require("../characters");
+const StateSync = require("./stateSync");
 const CHAR_HOOKS = require("../characters/index");
 const { blindActive } = require("../characters/_universal_status");
 const Journey = require("../characters/_journey");
@@ -40,7 +42,7 @@ const Fodlan = require("./fodlan");
 
 // รูปที่แสดงบนสนาม: ร่างของตัวละคร (hook displayImg) > ภาพประจำตัว
 function displayImg(p) {
-  const morph = require("./morph").img(p); // ไก่ / นก (น้ำยาแปลงร่างของ Ophy) ทับทุกร่าง
+  const morph = lazyRequire("./morph").img(p); // ไก่ / นก (น้ำยาแปลงร่างของ Ophy) ทับทุกร่าง
   if (morph) return morph;
   const look = CHAR_HOOKS.echo.lookOf(p); // เจ้าหญิง Echo สวมร่าง = ภาพบนกระดานของ Echo เสมอ
   if (look) return look.boardImg;
@@ -85,8 +87,8 @@ function boardPublic() {
     special: m.special || {}, flow: m.flow || {}, healKind: m.healKind || "heal",
     ...Ice.publicInfo(), // ธารน้ำแข็ง / หนามน้ำแข็ง / คุกน้ำแข็งที่รอช่วงที่ 2 (Ice Spike) / พื้นเปียก (เอมิลิโกะ)
     storms: Soot.publicInfo(), // ม่านแดง (ระบำเขม่า — เคท)
-    elemSeeds: require("./element").seedsPub(), // เมล็ดพืช 🌱 (เบ่งบาน — ธาตุพืช)
-    elemFields: require("./element").fieldsPub(), // หมอกพิษ / หลุมดำ (ปฏิกิริยาธาตุของ Master — server/element.js)
+    elemSeeds: lazyRequire("./element").seedsPub(), // เมล็ดพืช 🌱 (เบ่งบาน — ธาตุพืช)
+    elemFields: lazyRequire("./element").fieldsPub(), // หมอกพิษ / หลุมดำ (ปฏิกิริยาธาตุของ Master — server/element.js)
     spawns: m.spawns, shopSpots: m.shopSpots,
     // กระดานต่อวงรอบ (map.wrap — server/board.js) · กำแพงกั้นปล้อง + ประตู · แถวแรกที่ยังไม่ปิดผนึก · แถบกระจก
     ...(m.wrap ? { wrap: true, walls: m.walls, doors: m.doors, minRow: m.minRow | 0, glass: m.glass, section: m.section } : {}),
@@ -134,7 +136,7 @@ function forecastFor(viewer) {
 // สถานะที่ผู้เล่นคนอื่นเห็นได้ระหว่างช่วงจั่วการ์ด (patch 1.7.1): โชว์ให้ดูของกันและกันได้
 //  ยกเว้นท่าไม้ตายหลังเปิดไพ่ที่เพิ่งกดรอไว้ในเทิร์นนี้ — เปิดเผยเมื่อทำงานแล้วเท่านั้น (กันสปอยล์)
 function withFloraAura(p, st) {
-  if (!st || require("./element").auraOf(p) || !require("./flora").plantUnder(p)) return st; // พุ่มเซลิน (ศัตรู) + พุ่มแผนที่ (ทุกคน)
+  if (!st || lazyRequire("./element").auraOf(p) || !lazyRequire("./flora").plantUnder(p)) return st; // พุ่มเซลิน (ศัตรู) + พุ่มแผนที่ (ทุกคน)
   return { ...st, elPlant: 1 };
 }
 function publicStatuses(p) {
@@ -182,9 +184,9 @@ function buildStateFor(viewerId) {
     timeFreeze: TimeStop.frozen() ? { by: TimeStop.frozen().by } : null,
     maxPlayers: MAX_PLAYERS,
     spectators: spectatorCount(), // จำนวนผู้ชม (ป้ายตาเปิดบนจอ)
-    matchStats: match.gameState === "GAMEOVER" ? require("./matchStats").publicStats() : undefined, // สรุปผลแมตช์ (หน้าจบเกม)
+    matchStats: match.gameState === "GAMEOVER" ? lazyRequire("./matchStats").publicStats() : undefined, // สรุปผลแมตช์ (หน้าจบเกม)
     youId: viewerId,
-    fodlanVision: require("./fodlan").vision(viewer) || undefined, // Fodlan หมอก: ช่องที่ฉันมองเห็น ("x,y") — client วาดหมอกนอกช่องเหล่านี้
+    fodlanVision: lazyRequire("./fodlan").vision(viewer) || undefined, // Fodlan หมอก: ช่องที่ฉันมองเห็น ("x,y") — client วาดหมอกนอกช่องเหล่านี้
     controlId, // ระบบคู่: ตัวที่คุมอยู่ (ตัวละครทั่วไป = youId)
     // ระบบคู่: ตาของฝ่ายคู่ที่กำลังเล่น — ตัวที่จบแล้ว (สลับกลับไม่ได้) · ตัวที่ยังไม่ได้เดิน
     duo: match.duo ? { ownerId: match.duo.ownerId, done: Object.keys(match.duo.done) } : null,
@@ -192,8 +194,8 @@ function buildStateFor(viewerId) {
     // เคียวอิจิโร่: ลวดยืดตามคนที่กำลังเดิน — ผู้ชมที่มองไม่เห็นคนนั้นไม่ได้ข้อมูล (ไม่งั้นลวดงอบอกตำแหน่ง)
     board: (() => { const b = boardPublic(); return b && b.kyo && b.kyo.stretch && actorUnseen ? { ...b, kyo: { ...b.kyo, stretch: null } } : b; })(),
     dioDuel: CHAR_HOOKS.dio_brando.duelView(engine, [viewerId, controlId].filter(Boolean)), // Last Stand ของดิโอ (การ์ดอีกฝ่ายคว่ำจนเปิดพร้อมกัน)
-    court: require("./court").view(viewerId, controlId), // ศาลของนารุโฮโดะ (server/court.js) — กรองต่อผู้ชม (คำให้การจริง/หลักฐาน/สิ่งที่เห็น)
-    holdIt: require("./court").holdView(viewerId, controlId), // รอเดี๋ยว!!! ที่กำลังแทรกตา
+    court: lazyRequire("./court").view(viewerId, controlId), // ศาลของนารุโฮโดะ (server/court.js) — กรองต่อผู้ชม (คำให้การจริง/หลักฐาน/สิ่งที่เห็น)
+    holdIt: lazyRequire("./court").holdView(viewerId, controlId), // รอเดี๋ยว!!! ที่กำลังแทรกตา
     armQte: CHAR_HOOKS.armstrong.qteView(engine), // อาร์มสตรอง: หน้าต่างกดรัว (ยืนวัดกันบลูกผู้ชาย / ไปคุยกับรากมะม่วง)
     turnOrder: masked ? [] : match.turnOrder,
     actorIndex: masked ? -1 : match.actorIndex, // ตำแหน่งในลำดับของฝ่ายที่เดินล่าสุด (ตาพิเศษหยุดเวลา = ยังไม่เลื่อน) — คิว 2 คนถัดไปด้านขวา
@@ -218,13 +220,13 @@ function buildStateFor(viewerId) {
     attack: match.gameState === "ATTACKING" && !attackUnseen(viewer, match.lastAttack) ? match.lastAttack : null,
     dash: match.dash, // การพุ่งล่าสุดบนกระดาน (โซระ: Mouse Separade) — client เล่นตาม seq ใหม่
     log: masked ? [] : ((match.gameState === "ORDER" || match.gameState === "TRANSITION" || match.gameState === "GAMEOVER") ? Visibility.filterLog(match.lastLog, viewer) : []),
-    coinBags: require("./coinBags").publicBags(), // ถุงเหรียญบนกระดาน [{ id, x, y, gold }]
+    coinBags: lazyRequire("./coinBags").publicBags(), // ถุงเหรียญบนกระดาน [{ id, x, y, gold }]
     shops: shop.publicShops(), // ร้านค้าบนแผนที่ 2×2 (ร้านยาเจริญชัย / โรงช่างลุงเริง / พ่อค้าเร่): { id, kind, name, x, y, size, turnsLeft, items }
     bagSlots: BAG_SLOTS,
     deckCount: (match.centralDeck || []).length, // ระบบการ์ดใหม่: ใบที่เหลือในกองกลาง · กองทิ้ง
     discardCount: (match.discardPile || []).length,
     cardAsk: match.cardAsk && match.gameState === "ATTACKING" ? { id: match.cardAsk.id, until: match.cardAsk.until } : null, // หน้าต่างถามรับการ์ดตอนจบตา (เจ้าของฝ่ายนั้นตอบ)
-    parryAsk: require("./parry").publicAsk(), // หน้าต่างปัดป้องด้วยการ์ด (server/parry.js) — ผู้ถือการ์ดของเป้าตอบ
+    parryAsk: lazyRequire("./parry").publicAsk(), // หน้าต่างปัดป้องด้วยการ์ด (server/parry.js) — ผู้ถือการ์ดของเป้าตอบ
     cardFx: match.cardFx || null, // เหตุการณ์การ์ดล่าสุด { seq, id, kind: bust | 21 | king | queen | joker | red | blue | green | yellow }
     deckLedger, // สมุดการ์ด 43 ใบ + สถานะจั่วแล้ว/ยัง (ของรอบปัจจุบัน) — กดที่กองการ์ดกลางเพื่อดู
     // ยูนิตที่ถูกเรียก (server/summon.js) ที่ตาย/หมดเวลาแล้ว = ไม่ส่ง (ระเบียนรอลบตอนจบเทิร์น)
@@ -313,7 +315,7 @@ function buildStateFor(viewerId) {
         cards: mine ? (blackout ? (p.cards || []).map((c) => (c && c.turnCard ? { hidden: true, turnCard: true } : { hidden: true })) : p.cards) : null,
         // ระบบการ์ดใหม่ (server/deck.js): ความเร็ว = แต้มรวม (Joker = 21 เทิร์นที่จอง) · ไพ่แตกรอสตัน · ปุ่มสลับรับการ์ด · ชุดสี
         speed: blackout ? null : cardDeck.speedOf(p),
-        cardBonus: blackout ? undefined : (require("./charms").cardBonus(p) || undefined), // ไพ่ลับในแขนเสื้อ: แต้มการ์ด +3 (client ตัวเลขสีเหลือง + ป้าย +3)
+        cardBonus: blackout ? undefined : (lazyRequire("./charms").cardBonus(p) || undefined), // ไพ่ลับในแขนเสื้อ: แต้มการ์ด +3 (client ตัวเลขสีเหลือง + ป้าย +3)
         bustNext: !!p.bustPending,
         jokerNext: p.jokerRound != null && p.jokerRound > match.roundNumber,
         cardSets: p.cardSets ? { red: p.cardSets.red | 0, yellow: p.cardSets.yellow | 0, b21: p.cardSets.b21 | 0 } : null,
@@ -337,9 +339,9 @@ function buildStateFor(viewerId) {
         gold: p.gold || 0, // ร้านค้ามายา (patch 2.2 full): เหรียญสะสม — ทุกคนเห็นของกันและกันได้
         goldMax: shop.goldCapOf(p), // เพดานเหรียญรายบุคคล
         cleansable: mine ? shop.cleansableOf(p) : undefined, // ยาล้างสถานะ: ดีบัฟที่เลือกล้างได้ (เจ้าตัวเท่านั้น)
-        charms: require("./charms").publicOf(p), // เครื่องราง 2 ช่อง — ทุกคนเห็น (server/charms.js)
+        charms: lazyRequire("./charms").publicOf(p), // เครื่องราง 2 ช่อง — ทุกคนเห็น (server/charms.js)
         inventory: mine || teamReveal ? (p.inventory || []) : null, // ของในคลัง — เห็นของตัวเอง + เพื่อนร่วมทีม (ให้/แลกของ)
-        whistle: mine && !p.summon ? require("./whistle").publicOf(p) : undefined, // นกหวีดอัญเชิญมนต์อสูรเทพ { cd, chance } (ช่องพิเศษที่ 6 ของกระเป๋า)
+        whistle: mine && !p.summon ? lazyRequire("./whistle").publicOf(p) : undefined, // นกหวีดอัญเชิญมนต์อสูรเทพ { cd, chance } (ช่องพิเศษที่ 6 ของกระเป๋า)
         muimiEmergencyUses: p.characterId === "muimi" ? (p.muimiEmergencyUses != null ? p.muimiEmergencyUses : CHAR_HOOKS.muimi.EMERGENCY_USES) : undefined,
         muimiEmergencyMax: p.characterId === "muimi" ? CHAR_HOOKS.muimi.EMERGENCY_USES : undefined,
         muimiEmergencyUsed: p.characterId === "muimi" ? p.muimiEmergencyUsedRound === match.roundNumber : undefined,
@@ -356,7 +358,7 @@ function buildStateFor(viewerId) {
         statusAmt: p.statusAmt || {}, // จำนวน (amount) ของบัฟ/ดีบัฟพื้นฐาน (patch 2.0.8)
         character: {
           id: ch.id,
-          race: require("../characters/_race").raceOf(p.statId || p.characterId), // เผ่า (การ์ดข้อมูลตอนชี้ — client UnitCard · Echo สวมร่าง = เผ่าร่างที่สวม ตรงกับแพ้ทางธาตุ)
+          race: lazyRequire("../characters/_race").raceOf(p.statId || p.characterId), // เผ่า (การ์ดข้อมูลตอนชี้ — client UnitCard · Echo สวมร่าง = เผ่าร่างที่สวม ตรงกับแพ้ทางธาตุ)
           face: echoLook ? (CHAR_HOOKS.echo.isClone(p) ? "echoClone" : "echo") : undefined, // โคลน Echo = ภาพกลับด้าน // ครอปหน้าตามภาพ Echo (client charFace.js) — ตอนสวมร่าง id เป็นของตัวที่เลือก
           // ภาพประจำตัวละคร (ไม่ผูกกับร่าง/แฝดที่กำลังคุมอยู่) — ฉากเปิดตัวตอนแมตช์เริ่มใช้ภาพนี้
           img: (charOver && charOver.img) || ch.cover || ch.img, // ภาพปก (เคท & เอมิลิโกะ) — หน้าสรุป/ฉากเปิดแมตช์
@@ -389,7 +391,7 @@ function buildStateFor(viewerId) {
         master: hook && hook.masterState ? hook.masterState(engine, p) : undefined, // Master / ตัวอัญเชิญ: ภาพตัวเต็ม · เฟส (masterFx.js) // เฟรดดี้: ภาพตัวบนกระดาน · กลางคืน
         gyro: hook && hook.gyroState ? hook.gyroState(engine, p) : undefined, // ไจโร: ลูกเหล็ก (บนพื้น/ในมือ) / สัดส่วนทองคำ / ม้า / เสริมท่าไม้ตาย (GRID_PLAN §7.11 สัญญาข้อมูล)
         dino: hook && hook.dinoState ? hook.dinoState(engine, p, viewer) : undefined,
-        possessedBy: (() => { const e = require("./possess").live(p); return e ? e.by : null; })(), // ควบคุมร่าง (server/possess.js — เข้าร่วมเผ่าพันธุ์): ใครคุมตาเดินของคนนี้ (รอ/กำลังคุม) // ดิเอโก้ อสูรกายดึกดำบรรพ์: ร่าง / ความบ้าคลั่ง / คูลดาวน์ / ภาพหมาก — GRID_PLAN §7.36
+        possessedBy: (() => { const e = lazyRequire("./possess").live(p); return e ? e.by : null; })(), // ควบคุมร่าง (server/possess.js — เข้าร่วมเผ่าพันธุ์): ใครคุมตาเดินของคนนี้ (รอ/กำลังคุม) // ดิเอโก้ อสูรกายดึกดำบรรพ์: ร่าง / ความบ้าคลั่ง / คูลดาวน์ / ภาพหมาก — GRID_PLAN §7.36
         diego: hook && hook.diegoState ? hook.diegoState(engine, p, viewer) : undefined, // ดิเอโก้: เล่ห์เหลี่ยม / กระสุน / เดอะเวิลด์ / ม้า / ตาข่าย (เจ้าของเห็น) — GRID_PLAN §7.12
         fern: hook && hook.fernState ? hook.fernState(engine, p, viewer) : undefined, // เฟิร์น: ซ่อนเร้นมานา / นับ Zoltraak สู่ครั้งเสริมพลัง / เพิ่มระยะ / คูลดาวน์ทุกช่อง — GRID_PLAN §7.14
         joshua: hook && hook.joshuaState ? hook.joshuaState(engine, p) : undefined, // โจชัว: ร่างนกเพลิง (เทิร์นที่เหลือ) · คูลดาวน์ — GRID_PLAN §7.41
@@ -409,8 +411,8 @@ function buildStateFor(viewerId) {
         bagSlots: shop.bagSlotsOf(p), // ความจุกระเป๋าเฉพาะตัว (ฮุค bagSlots · ปกติ BAG_SLOTS)
         remoteShop: shop.remoteShop(p) || undefined, // ซื้อจากร้านไหนก็ได้บนแผนที่ (ฮุค remoteShop — จุดเสียบกลาง)
         strikeZone: hook && hook.strikeZone ? hook.strikeZone(p) || undefined : undefined, // กรอบที่ตีปกติได้ { x0, y0, x1, y1 } (ลอว์: ตัวเองและเป้าต้องอยู่ใน Room)
-        stageNoSkill: Fodlan.noSkill(p) || require("./morph").noSkill(p) || undefined, // Eos: อยู่ในรถ = ใช้สกิลไม่ได้ (ปุ่มสกิลเทา) · ไก่/นก (server/morph.js)
-        morph: require("./morph").of(p) || undefined, // ไก่ / นก (น้ำยาแปลงร่างของ Ophy) — BoardStage วาดภาพตัวเต็มแทนหมาก
+        stageNoSkill: Fodlan.noSkill(p) || lazyRequire("./morph").noSkill(p) || undefined, // Eos: อยู่ในรถ = ใช้สกิลไม่ได้ (ปุ่มสกิลเทา) · ไก่/นก (server/morph.js)
+        morph: lazyRequire("./morph").of(p) || undefined, // ไก่ / นก (น้ำยาแปลงร่างของ Ophy) — BoardStage วาดภาพตัวเต็มแทนหมาก
         carWalk: Fodlan.carWalk(p) || undefined, // Eos: ขับรถ — ถนน/พื้นเรียบเท่านั้น (Rules.reachable opts.carWalk)
         flatWalk: Fodlan.flatWalk(p) || undefined, // Eos: ขี่โชโกโบะ — ป่าทึบ/น้ำตื้นกิน 1 ก้าว (Rules.reachable opts.flatWalk)
         swim: action.swims(p) || undefined, // ว่ายบนพื้นเปียก ไม่ไถล (โซระ Orca Frame — Rules opts.swim)
@@ -422,7 +424,7 @@ function buildStateFor(viewerId) {
         // ปุ่มพิเศษบน HUD (ไม่ใช่ช่องสกิล — ฮุค hudActions) เห็นเจ้าตัว · กด = socket charAction { key } · มี tiles = เลือกช่องก่อน → { key, tile }
         actions: mine ? (() => {
           const own = [...(hook && hook.hudActions ? hook.hudActions(engine, p) || [] : []), ...CHAR_HOOKS.echo.queenActions(engine, p)]; // + ไดอารี่คืนร่างของเจ้าหญิง Echo
-          const sc = require("./originShip").hudAction(p); // ด่าน Origin IV: ปืนใหญ่บนเรือกลางกระดาน (ยืนติดเรือ)
+          const sc = lazyRequire("./originShip").hudAction(p); // ด่าน Origin IV: ปืนใหญ่บนเรือกลางกระดาน (ยืนติดเรือ)
           const fd = Fodlan.hudActions(p); // Fodlan: ปุ่มกิมมิกของด่าน (ตกปลา · ขับเรือ · เครื่องยิงหิน · วางคบเพลิง … — key "fd:…")
           const all = [...own, ...(sc ? [sc] : []), ...fd];
           return all.length ? all : undefined;
@@ -493,7 +495,11 @@ function unseenPub(o, p) {
   };
 }
 function broadcastState() {
-  for (const p of Object.values(match.players)) if (!p.duoOf && !p.summon) io.to(p.id).emit("state", buildStateFor(p.id)); // ตัวที่สองของระบบคู่ / ยูนิตที่ถูกเรียก ไม่มี socket
+  for (const p of Object.values(match.players)) {
+    if (p.duoOf || p.summon) continue;
+    const socket = p.socketId && io.sockets.sockets.get(p.socketId); // หลุดอยู่ = ไม่ต้องสร้างสถานะ (กลับมาแล้วได้เต็มก้อน)
+    if (socket) StateSync.send(socket, buildStateFor(p.id));
+  } // ตัวที่สองของระบบคู่ / ยูนิตที่ถูกเรียก ไม่มี socket
   if (spectatorCount() > 0) io.to("spectators").emit("state", spectatorState());
 }
 function broadcastPositions() {

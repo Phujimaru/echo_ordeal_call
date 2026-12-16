@@ -16,6 +16,7 @@
 //  Claude ตัดสินเอง: น้ำแข็งกัดลงตั้งแต่จบเทิร์นที่ความอบอุ่นลดถึง 0 · ยูนิตที่ถูกเรียก (summon) ไม่มีความอบอุ่น
 //   · ฟืนเต็มแล้วตีต้นไม้ได้แต่ไม่ได้ฟืนเพิ่ม · ต้นไม้แห้งไม่หมด · กองไฟเล็กไม่ดับเพราะพายุ · ฟืน/ความอบอุ่นนับใหม่ทุกการมาเยือน
 // ============================================================
+const lazyRequire = require("../lazyRequire")(require);
 const Ice = require("../ice");
 const CHAR_HOOKS = require("../../characters/index");
 
@@ -222,7 +223,7 @@ function adjacentOut(ctx, st, p) {
   return (st.fires || []).filter((f) => !f.lit && ctx.adjacent(p, f.x, f.y));
 }
 function buildTiles(ctx, p) {
-  const map = ctx.map(), B = ctx.Board, shopAt = require("../shop").shopAt;
+  const map = ctx.map(), B = ctx.Board, shopAt = lazyRequire("../shop").shopAt;
   const out = [];
   for (const c of B.footprint(p.pos.x, p.pos.y, ctx.action.sizeOf(p))) {
     for (const [dx, dy] of DIRS) {

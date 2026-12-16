@@ -18,6 +18,7 @@
 //  Claude ตัดสินเอง (GRID_PLAN §7.20 · ผู้ใช้เปลี่ยนได้): วัตถุลอยไม่ขวางทาง · ตีเป้าที่ทับขอบ Room ได้ · Takt/โยน หลบได้ ·
 //    หนามหินอยู่ถึงต้นตาเดินถัดไปของลอว์ · Shamble ตัดส่วนเกินเพดาน · พิษร้ายตั้ง 3 (= ออกฤทธิ์ 2 ครั้ง) · หัวใจบีบได้ 1 ครั้งต่อเทิร์น ต่อดวง
 // ============================================================
+const lazyRequire = require("../server/lazyRequire")(require);
 const Board = require("../server/board");
 const PassiveSeal = require("../server/passiveSeal");
 
@@ -94,7 +95,7 @@ const BEAT = {
 
 const isLaw = (p) => !!p && p.characterId === ID && (!p.summon || p.summon.full);
 // ฮุคที่ไม่ได้รับ engine อ่านเลขเทิร์นจาก engine กลาง (require ตอนเรียก — กันวน)
-function eng() { return require("../server/engine").engine; }
+function eng() { return lazyRequire("../server/engine").engine; }
 function fresh() {
   return {
     room: null, roomReady: 0, roomSeq: 0,        // { size, x0, y0, x1, y1, cx, cy, seq, at } · เทิร์นที่เปิดได้อีก
@@ -273,7 +274,7 @@ function revive(engine, p, d) {
   d.statusAmt = {};
   d.pos = { x: to.x, y: to.y };
   if (Number.isFinite(d.boardSize) && d.boardSize > 1) d.boardSize = 1;
-  require("../server/deck").ensureHand(d); // มือว่างตีไม่ได้ — ได้การ์ด 1 ใบเหมือนฟื้นทางอื่น
+  lazyRequire("../server/deck").ensureHand(d); // มือว่างตีไม่ได้ — ได้การ์ด 1 ใบเหมือนฟื้นทางอื่น
   engine.joinOrder(d.id); // ได้เดินเทิร์นนี้ (แบบคำอวยพรสุดท้ายของยูนะ)
   engine.log(`⚡ ${p.name} Counter Shock — ${d.name} ฟื้นคืนชีพ (พลังชีวิต 1)`);
   return true;

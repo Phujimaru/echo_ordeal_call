@@ -6,6 +6,7 @@
 // export ก่อน require
 Object.assign(module.exports, { spawnRound, collectAlong, clear, publicBags });
 
+const lazyRequire = require("./lazyRequire")(require);
 const match = require("./match");
 
 const COIN_GOLD = 3;
@@ -17,11 +18,11 @@ function bags() { return Array.isArray(match.coinBags) ? match.coinBags : (match
 function clear() { match.coinBags = []; }
 
 function spawnRound() {
-  const { engine } = require("./engine");
-  if (!require("../characters/_journey").active(engine)) return;
-  const action = require("./phases/action");
-  const Board = require("./board");
-  const shop = require("./shop");
+  const { engine } = lazyRequire("./engine");
+  if (!lazyRequire("../characters/_journey").active(engine)) return;
+  const action = lazyRequire("./phases/action");
+  const Board = lazyRequire("./board");
+  const shop = lazyRequire("./shop");
   const map = action.boardMap && action.boardMap();
   if (!map) return;
   const list = bags();
@@ -49,13 +50,13 @@ function spawnRound() {
 function collectAlong(p, tiles) {
   const list = bags();
   if (!list.length || !p || !p.alive || p.summon || !Array.isArray(tiles) || !tiles.length) return null;
-  const Board = require("./board");
-  const action = require("./phases/action");
+  const Board = lazyRequire("./board");
+  const action = lazyRequire("./phases/action");
   const keys = new Set(tiles.flatMap((t) => Board.footprint(t.x, t.y, action.sizeOf(p)).map((c) => Board.key(c.x, c.y))));
   const got = list.filter((b) => keys.has(Board.key(b.x, b.y)));
   if (!got.length) return null;
-  const shop = require("./shop");
-  const owner = require("./duo").ownerOf(p);
+  const shop = lazyRequire("./shop");
+  const owner = lazyRequire("./duo").ownerOf(p);
   const before = owner.gold || 0;
   const total = got.reduce((n, b) => n + b.gold, 0);
   const added = shop.addGold(owner, total);

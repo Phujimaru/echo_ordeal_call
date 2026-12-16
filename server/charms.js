@@ -8,6 +8,7 @@ Object.assign(module.exports, {
   movBonus, evadeBonus, aimStart, aimActive, cardBonus, twinReady, useTwin, adjustDamage, onKill, onStrikeHit, onEndTurn, publicOf,
 });
 
+const lazyRequire = require("./lazyRequire")(require);
 const match = require("./match");
 
 const CHARM_SLOTS = 2;
@@ -45,7 +46,7 @@ const sum = (p, key) => {
   }
   return n;
 };
-const combat = () => require("./combat");
+const combat = () => lazyRequire("./combat");
 
 // สวม: คืนข้อความ log หรือ null (สวมไม่ได้) · ช่องเต็ม = replaceUid ต้องชี้เครื่องรางที่สวมอยู่
 function equip(p, type, replaceUid) {
@@ -126,8 +127,8 @@ function onStrikeHit(attacker, target, dist) {
 }
 // จบเทิร์น (phases/endTurn.js): โชคลาภ เหรียญ +1 · เยียวยา พลังชีวิตไม่ถึงครึ่ง ฟื้น 1
 function onEndTurn() {
-  const shop = require("./shop");
-  const Duo = require("./duo");
+  const shop = lazyRequire("./shop");
+  const Duo = lazyRequire("./duo");
   for (const p of Object.values(match.players)) {
     if (!p.alive || p.summon || !charmsOf(p).length) continue;
     const g = sum(p, "gold");

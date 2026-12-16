@@ -14,6 +14,7 @@ Object.assign(module.exports, {
   mountOf, riderOf, riding, centerOf, seat, unseat, canAsk, ask, answer, cancelAsk, fall, drop, dismounted, clearAll, onAttacked, onDeath, publicAsk,
 });
 
+const lazyRequire = require("./lazyRequire")(require);
 const CHAR_HOOKS = require("../characters/index");
 const Board = require("./board");
 const match = require("./match");
@@ -26,7 +27,7 @@ const Visibility = require("./visibility");
 
 const hookOf = (p) => (p ? CHAR_HOOKS[p.characterId] : null);
 // สนาม Eos: รถ (คนขับ = ตัวที่ถูกขี่) รับผู้โดยสารได้หลายคน — server/fodlan/stage6.js carSeats/carDriver (require ทีหลัง กันวนกัน)
-const lazyFodlan = () => require("./fodlan");
+const lazyFodlan = () => lazyRequire("./fodlan");
 const carSeats = (p, t) => { try { return lazyFodlan().carSeats(p, t); } catch { return 0; } };
 const carDriver = (t) => { try { return lazyFodlan().carDriver(t); } catch { return false; } };
 function ridersOf(m) { return m ? Object.values(match.players).filter((r) => r.alive && r.mountId === m.id) : []; }

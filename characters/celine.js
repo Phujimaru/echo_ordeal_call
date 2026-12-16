@@ -31,6 +31,7 @@
 //  ตีปกติติดคริ = คลิปคริตามสายอาวุธก่อนฉากตีทุกครั้ง (ฮุค preAttackClip — server/phases/attack.js)
 //  เอฟเฟกต์: engine.boardFx("celineFx", …) ตามสัญญา .claude/plans/celine-contract.md §5
 // ============================================================
+const lazyRequire = require("../server/lazyRequire")(require);
 const Board = require("../server/board");
 const Flora = require("../server/flora");
 const PassiveSeal = require("../server/passiveSeal");
@@ -145,7 +146,7 @@ const PUSH_DIRS = { h: ["up", "down"], v: ["left", "right"] };
 
 const isCeline = (p) => !!p && p.characterId === ID && (!p.summon || p.summon.full);
 // ฮุคที่ไม่ได้รับ engine อ่านเลขเทิร์นจาก engine กลาง (require ตอนเรียก — กันวน)
-function eng() { return require("../server/engine").engine; }
+function eng() { return lazyRequire("../server/engine").engine; }
 function fresh() {
   return {
     weapon: "levinPlant",
@@ -202,7 +203,7 @@ function castDesc(k) {
   return `เลือกช่องกลางในระยะ${m.range === "mov" ? "เดิน" : ` ${m.range}`} · ศัตรูในรัศมี ${m.blast} ดาเมจ ${CAST_DMG}${extra} · ธาตุ${{ fire: "ไฟ", water: "น้ำ", bolt: "สายฟ้า", wind: "ลม" }[m.el] || ""} · คริ ${WEAPON_CRIT}% · ${CAST_COST} แต้ม · ${CAST_LIMIT} ครั้งต่อเทิร์น (ไม่นับโควตา · ร่ายแล้วยังตี/เดินได้)`;
 }
 function castTiles(engine, m, tile) {
-  return require("../server/board").tilesInRange(engine.boardMap(), tile.x, tile.y, [0, m.blast], 1);
+  return lazyRequire("../server/board").tilesInRange(engine.boardMap(), tile.x, tile.y, [0, m.blast], 1);
 }
 function cast(engine, p, form, tile) {
   const m = MAGIC[form], s = st(p), r = engine.roundNumber;
@@ -214,13 +215,13 @@ function cast(engine, p, form, tile) {
   fx(engine, p, "cast", { form, style: STYLE[form], to: { x: tile.x, y: tile.y }, tiles });
   engine.sfx(`celine_atk_${SOUND[form]}`);
   engine.skillBeat(CAST_BEAT, () => {
-    const Board = require("../server/board");
+    const Board = lazyRequire("../server/board");
     const foes = Object.values(engine.players).filter((u) => u.alive && u.pos && u.id !== p.id && !engine.sameTeam(p, u)
       && Board.footprint(u.pos.x, u.pos.y, engine.sizeOf(u)).some((c) => keys.has(`${c.x},${c.y}`)));
     // คริของการร่าย: คริสนาม + 20% + ราชินีดอกไม้ (ทอยครั้งเดียวต่อการร่าย) · ปฏิกิริยาคูณคริด้วย (เหมือนตีปกติ)
     const pct = (engine.critBonusFor(p) || 0) + ownCrit(engine, p);
     const mult = pct > 0 && Math.random() * 100 < pct ? 2 : 1;
-    const M = engine.match || require("../server/match");
+    const M = engine.match || lazyRequire("../server/match");
     M.strikeCap = { cap: STRIKE_CAP, used: {} };
     M.elemCritMult = mult;
     const hit = [];
@@ -233,7 +234,7 @@ function cast(engine, p, form, tile) {
         if (u.alive && m.shock && engine.applyShock(u, m.shock)) fx(engine, p, "shock", { targetId: u.id, at: u.pos ? { ...u.pos } : null, sound: "celine_thunder_hit" });
       }
       // เมล็ดพืชบนช่องในรัศมี (ไม่มีคนยืน) — ไฟ/สายฟ้าจุด · อยู่ในเพดานดาเมจของการร่ายนี้
-      if (m.el === "fire" || m.el === "bolt") engine.withEffectSource(p, () => require("../server/element").withElement(m.el, () => require("../server/element").seedTileHit(tiles, m.el, p)));
+      if (m.el === "fire" || m.el === "bolt") engine.withEffectSource(p, () => lazyRequire("../server/element").withElement(m.el, () => lazyRequire("../server/element").seedTileHit(tiles, m.el, p)));
     } finally { M.strikeCap = null; M.elemCritMult = 1; }
     engine.log(`🔮 ${p.name} ร่าย${m.name}${mult > 1 ? " (คริติคอล)" : ""}${hit.length ? ` — โดน ${hit.map((u) => u.name).join(", ")}` : ""}`);
   });
@@ -447,7 +448,7 @@ module.exports = {
     const w = weaponOf(attacker), out = [];
     // ดาบเลวิลตีโดน = พุ่มรอยเท้างอกใต้เป้า (ผู้ใช้ 2026-12-08) → เป้าติดพืชทันที ตีครั้งต่อไป/เวทย์เกิดปฏิกิริยาได้เอง
     if (w.cls === "sword" && target.pos && !PassiveSeal.sealed(attacker)) {
-      const tiles = require("../server/board").footprint(target.pos.x, target.pos.y, engine.sizeOf ? engine.sizeOf(target) : 1);
+      const tiles = lazyRequire("../server/board").footprint(target.pos.x, target.pos.y, engine.sizeOf ? engine.sizeOf(target) : 1);
       const recs = Flora.lay(engine.boardMap(), tiles, attacker.id, TRAIL_TURNS, { keep: true });
       if (recs.length) { out.push("พุ่มดอกไม้งอกใต้เป้า"); fx(engine, attacker, "trail", { tiles: recs.map((r) => ({ x: r.x, y: r.y })) }); }
     }
@@ -577,8 +578,8 @@ module.exports = {
       engine.notifyTransform(p, CUT.ult);
       engine.log(`👑 ${p.name} สวนดอกไม้ของฉัน — ราชินีดอกไม้ ${ULT_TURNS} เทิร์น`);
       // ทุ่งดอกไม้เป็นสนามรบ (ผู้ใช้ 2026-12-08): ศัตรูบนพุ่มดอกไม้ของเซลิน (มีคราบพืชอยู่แล้ว) มีเมล็ดพืชงอกข้างตัวคนละ 1
-      const El = require("../server/element");
-      const foes = Object.values(engine.players).filter((u) => u.alive && u.pos && u.id !== p.id && !require("../server/combat").sameTeam(p, u) && Flora.hostileUnder(u));
+      const El = lazyRequire("../server/element");
+      const foes = Object.values(engine.players).filter((u) => u.alive && u.pos && u.id !== p.id && !lazyRequire("../server/combat").sameTeam(p, u) && Flora.hostileUnder(u));
       for (const u of foes) { const sp = El.seedSpots(u, 1)[0]; El.addSeed(u, p, sp || null); }
       if (foes.length) engine.log(`🌱 ทุ่งดอกไม้เบ่งบาน — เมล็ดพืชงอกข้าง ${foes.map((u) => u.name).join(", ")}`);
       return "";

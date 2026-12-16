@@ -5,7 +5,8 @@
 //  ผลของอากาศต่อมอน (ฝน/หมอก/พายุทราย) อยู่ใน stage6.actMonsters (ใช้ค่าจาก WEATHER_MOB ที่นี่)
 //  สถานะ = s.pk (สร้างใน init) · H = helper จาก stage6
 // ============================================================
-const lazyShop = () => require("../shop");
+const lazyRequire = require("../lazyRequire")(require);
+const lazyShop = () => lazyRequire("../shop");
 
 // การ์ดซ้อนระดับ (ผู้ใช้สั่ง 2026-11-12 "เลือกใบเดิมซ้ำแล้วได้ผลเพิ่มขึ้น"): เลือกใบเดิมอีก = Lv +1 ผลบวกเพิ่ม จนถึง max · desc(lv) = ผลรวมที่ระดับนั้น
 //  การ์ดผลกับตัวเอง (ผู้ใช้สั่ง 2026-11-12 — ผู้เล่นอยากได้ประโยชน์ง่ายๆ): ฟื้นตัว / ใจสู้ / เงินเดือน · ตัวเลขทั้งหมด Claude ตั้ง
@@ -31,7 +32,7 @@ const cardOf = (id, n) => ({ id, icon: PERKS[id].icon, name: PERKS[id].name, lv:
 // การ์ดทีม: แต้มรวมถึงทุก 10 แต้ม จนถึงก่อนเป้า (ผู้ใช้สั่ง 2026-11-11 — เดิม 10/20/30 ขยายตามเป้า) · ปกติ 10–40 (4 ครั้ง) · ยาก 10–90 (9 ครั้ง)
 const PERK_EVERY = 10;
 const PERK_AT = [10, 20, 30, 40]; // เป้า 50 (ใช้ perkMarks(ctx) — ตามเป้าจริงของความยาก)
-function perkMarks(ctx) { const goal = require("./eosEvents").goalOf(ctx), out = []; for (let n = PERK_EVERY; n < goal; n += PERK_EVERY) out.push(n); return out; }
+function perkMarks(ctx) { const goal = lazyRequire("./eosEvents").goalOf(ctx), out = []; for (let n = PERK_EVERY; n < goal; n += PERK_EVERY) out.push(n); return out; }
 const CHALLENGES = [
   { key: "noLoss", icon: "🔷", name: "เสาไม่หลุดเลย" },
   { key: "fast", icon: "⏱️", name: "ชนะภายใน 30 เทิร์น", turns: 30 },
@@ -88,7 +89,7 @@ function resolve(ctx, s) {
   k.offer = null;
   if (best === "vital") for (const p of people(ctx)) if (p.alive && ctx.combat.healHp) ctx.combat.healHp(p, 2);
   if (best === "guts") for (const p of people(ctx)) k.guts[p.id] = (k.guts[p.id] || 0) + 1; // ใจสู้: ทุกคน +1 ครั้ง
-  require("./eosLament").onPerk(ctx, s); // Lament: การ์ดทุกใบมาพร้อมคำสาป
+  lazyRequire("./eosLament").onPerk(ctx, s); // Lament: การ์ดทุกใบมาพร้อมคำสาป
   ctx.bump();
   ctx.fx("perk_pick", { perk: best, votes: count });
   const c = cardOf(best, lv(s, best));
@@ -101,10 +102,10 @@ function tickOffer(ctx, s) {
 }
 const movBonus = (s) => lv(s, "swift");
 const atkBonusVsMob = (s) => lv(s, "might");
-const hpBonus = (s) => 2 * lv(s, "vital") - (require("./eosLament").curse(s, "frail") ? 1 : 0); // คำสาปเลือดจาง −1
+const hpBonus = (s) => 2 * lv(s, "vital") - (lazyRequire("./eosLament").curse(s, "frail") ? 1 : 0); // คำสาปเลือดจาง −1
 const pillarHpBonus = (s) => lv(s, "bastion");
 const reviveCut = (s) => lv(s, "phoenix");
-const gaugeMul = (s) => (1 + lv(s, "surge")) * (require("./eosLament").curse(s, "drain") ? 0.5 : 1); // คำสาปใจแตกสลาย ×0.5
+const gaugeMul = (s) => (1 + lv(s, "surge")) * (lazyRequire("./eosLament").curse(s, "drain") ? 0.5 : 1); // คำสาปใจแตกสลาย ×0.5
 const turretBonus = (s) => lv(s, "marksman");
 const wallMax = (s) => WALL.hp + 2 * lv(s, "timber");
 const lightBonus = (s) => 4 * lv(s, "beacon");
@@ -201,7 +202,7 @@ function goldTurn(ctx, s, H, turn) {
   if (g) {
     if (turn > (g.summon.leaveAt || 0)) {
       const at = { ...g.pos };
-      require("../summon").remove(g);
+      lazyRequire("../summon").remove(g);
       ctx.bump();
       ctx.fx("gold_leave", { x: at.x, y: at.y });
       ctx.log("🐤 โชโกโบะทองวิ่งหนีไปแล้ว");

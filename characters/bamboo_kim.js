@@ -22,11 +22,12 @@
 //  ท่าไม้ตาย 6 แต้ม คูลดาวน์ 5: พุ่ง 4×1 + Mark Yield My Flesh 2 เทิร์น (โอกาสดาเมจที่ได้รับเหลือ 1 = Poise × 2% ≤ 80%)
 //    ชนะ = เฉือนเนื้อหนังมังสาของตน · แพ้ = ผ่าอัฐิศัตรู (ดาเมจ +1 ลดเกราะก่อน — ผู้ใช้ 2026-12-07 เลิกทะลุเกราะ · เลือดออก 2 + เหน็บชา 2)
 // ============================================================
+const lazyRequire = require("../server/lazyRequire")(require);
 const PassiveSeal = require("../server/passiveSeal");
 const Board = require("../server/board");
-const boxOf = (u) => require("../server/phases/action").boxOf(u);
-const matchOf = () => require("../server/match");
-const eng = () => require("../server/engine").engine; // ฮุคที่ไม่ได้ engine (skillCost)
+const boxOf = (u) => lazyRequire("../server/phases/action").boxOf(u);
+const matchOf = () => lazyRequire("../server/match");
+const eng = () => lazyRequire("../server/engine").engine; // ฮุคที่ไม่ได้ engine (skillCost)
 
 const ID = "bamboo_kim";
 const DIR = "/characters/bamboo_kim";

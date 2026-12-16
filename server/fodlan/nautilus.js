@@ -4,6 +4,7 @@
 //   ทุกอย่างค้างข้ามชั้น · match.nautilusWhale === false (โหวตปิด) = ไม่มีทาลัสซาเลย (ไม่มีสถานะ · board.whale = null)
 //  ลำดับชั้นแผนที่: ชั้นของด่าน → เรือ (fd_nt_ship) → ลำตัวทาลัสซา (fd_nt_whale — ไม่ทับช่องที่มีของอยู่แล้ว)
 // ============================================================
+const lazyRequire = require("../lazyRequire")(require);
 const Th = require("./thalassa");
 const Ship = require("./nautilusShip");
 const O2 = require("./nautilusO2");
@@ -69,7 +70,7 @@ function charAction(ctx, p, key, tile) {
   const t = baitTargets(ctx, p).find((u) => u.pos.x === tile.x && u.pos.y === tile.y);
   if (!t) return false;
   p.inventory.splice(p.inventory.indexOf(item), 1);
-  const dodged = require("./ntKit").dodges(ctx, t);
+  const dodged = lazyRequire("./ntKit").dodges(ctx, t);
   if (!dodged) Th.bait(ctx, p, t);
   ctx.fx("nt_bait", { by: p.id, from: { ...p.pos }, to: { x: t.pos.x, y: t.pos.y }, id: t.id, hit: !dodged });
   ctx.log(dodged ? `💨 ${t.name} หลบเหยื่อล่อได้` : `🥩 ${p.name} ปาเหยื่อล่อใส่ ${t.name} — ทาลัสซาได้กลิ่น!`);

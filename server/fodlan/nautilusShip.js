@@ -16,6 +16,7 @@
 //   ตัวเรือบังพุ่งทะลวง/เพลงวาฬ: ยืนติดเรือ = ไม่โดน (shelters — thalassa.js)
 //  [Claude] ตัวเลข/ทิศ/ความกว้างลำแสง/ใช้แทนการตี = ข้อเสนอ ยังไม่ได้ถามผู้ใช้ · ดาเมจลดเกราะก่อน · หลบได้ (skillDodge)
 // ============================================================
+const lazyRequire = require("../lazyRequire")(require);
 const DOCK_DEFAULT = { x: 7, y: 0, w: 6, h: 2 };
 const TORPEDO_DMG = 3, TORPEDO_WHALE = 8;
 const SAIL_HIT = 2;
@@ -108,7 +109,7 @@ function canStrike(ctx, p) {
 }
 const foe = (ctx, src, t) => !!(t && src && t.id !== src.id && !ctx.combat.sameTeam(src, t));
 const unitOn = (ctx, x, y) => ctx.alive().find((u) => ctx.Board.footprint(u.pos.x, u.pos.y, ctx.action.sizeOf(u)).some((c) => c.x === x && c.y === y)) || null;
-const Th = () => require("./thalassa");
+const Th = () => lazyRequire("./thalassa");
 
 // ---------- ชั้นแผนที่ + ร้าน ----------
 function layer(ctx, map) {
@@ -119,7 +120,7 @@ function layer(ctx, map) {
 function keepsTile(ctx, k) { return tilesOf(dock(ctx)).some((t) => K(t.x, t.y) === k); }
 // ร้านเรือของชั้นนี้: ไม่มี / อยู่ผิดท่า (เปลี่ยนชั้น) = ตั้งใหม่ (ของใหม่) · เรียกตอนเข้าชั้น + ต้นเทิร์น (shop.maybeMoveShop)
 function ensureShop(ctx) {
-  const shop = require("../shop");
+  const shop = lazyRequire("../shop");
   const d = dock(ctx);
   const cur = shop.shopById(SHOP_KIND);
   if (cur && cur.x === d.x && cur.y === d.y && cur.w === d.w && cur.h === d.h) return cur;
@@ -187,7 +188,7 @@ const uniq = (list) => { const seen = new Set(); return list.filter((t) => { con
 function hudActions(ctx, p) {
   if (!near(ctx, p)) return [];
   const s = S(ctx), can = canStrike(ctx, p);
-  const O2 = require("./nautilusO2");
+  const O2 = lazyRequire("./nautilusO2");
   const o2 = O2.get(ctx, p);
   const out = [];
   const dr = driverOf(ctx);
@@ -211,7 +212,7 @@ function hudActions(ctx, p) {
 
 // ---------- ลงผลปุ่ม ----------
 function refillAction(ctx, p) {
-  const O2 = require("./nautilusO2");
+  const O2 = lazyRequire("./nautilusO2");
   const cur = O2.get(ctx, p);
   if (cur == null || cur >= O2.O2_MAX) return false;
   const got = O2.refill(ctx, p, O2.O2_MAX, "ship");
@@ -220,7 +221,7 @@ function refillAction(ctx, p) {
   return true;
 }
 function skillDodge(ctx, p, u, name) {
-  try { return require("../phases/attack").skillDodge(p, u, name); } catch { return false; }
+  try { return lazyRequire("../phases/attack").skillDodge(p, u, name); } catch { return false; }
 }
 function torpedo(ctx, p, tile) {
   const s = S(ctx);
@@ -343,7 +344,7 @@ function sail(ctx, p, tile) {
   S(ctx).pos = { stage: ctx.stage, x: to.x, y: to.y };
   const d = dock(ctx);
   p.pos = helmOf(d);
-  const shop = require("../shop").shopById(SHOP_KIND);
+  const shop = lazyRequire("../shop").shopById(SHOP_KIND);
   if (shop) { shop.x = d.x; shop.y = d.y; }
   const pushed = shoveOff(ctx, d, p.id);
   ctx.bump();

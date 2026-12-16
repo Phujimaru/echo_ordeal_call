@@ -22,6 +22,7 @@
 //  ใส่ผ่าน applyEvade() เท่านั้น (applyBuff(p, "evade", ...) ก็ส่งต่อมาที่นี่ให้เอง)
 // ============================================================
 
+const lazyRequire = require("../server/lazyRequire")(require);
 const SPELLBURDEN_MAX = 2; // ภาระเวท: ซ้อนทับได้สูงสุด 2 (เพิ่มค่าใช้พลังงานได้ไม่เกิน 2 หน่วย)
 
 function statusAmtOf(p, key) {
@@ -193,7 +194,7 @@ function dotFieldBonus(engine) {
 //  ต่างจากลุกไหม้/เลือดไหลตรงที่เก็บเป็น "จำนวนเทิร์น" ไม่ใช่สแตค จึงลดเทิร์นเองตามลูปกลางของ endTurn
 function applyPoison(p, turns) {
   if (resistActive(p)) return false;
-  if (require("../server/element").typeBlocks(p, "poison")) return false; // ประเภท Zombie ไม่ติดพิษร้าย (GRID_PLAN §7.34)  // ต้านสถานะผิดปกติกันได้
+  if (lazyRequire("../server/element").typeBlocks(p, "poison")) return false; // ประเภท Zombie ไม่ติดพิษร้าย (GRID_PLAN §7.34)  // ต้านสถานะผิดปกติกันได้
   applyBuff(p, "poison", null, turns);
   return true;
 }

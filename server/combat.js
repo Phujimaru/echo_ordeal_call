@@ -13,6 +13,7 @@ Object.assign(module.exports, {
   reflectOf, statusReflected, firstHook,
 });
 
+const lazyRequire = require("./lazyRequire")(require);
 const CHAR_HOOKS = require("../characters/index");
 const {
   applyBuff: rawApplyBuff, applyDebuff: rawApplyDebuff, applySpellburden: rawApplySpellburden, clearAllDebuffs,
@@ -53,7 +54,7 @@ function maxHpOf(p) {
   const hook = p && CHAR_HOOKS[statId(p)];
   // Fodlan: ร่างอสูรศิลาตรา เลือดสูงสุด +5 (server/fodlan/stage5.js persist.maxHpBonus)
   // ผลึกชีวิต (ไอเทมร้านค้า): +1 ถาวรต่อเม็ด (p.crystalHp — ล้างทุกแมตช์ใหม่)
-  return (hook && hook.maxHp ? hook.maxHp(p) : MAX_HP) + statBonusOf(p).hp + require("./fodlan").maxHpBonus(p) + ((p && p.crystalHp) || 0);
+  return (hook && hook.maxHp ? hook.maxHp(p) : MAX_HP) + statBonusOf(p).hp + lazyRequire("./fodlan").maxHpBonus(p) + ((p && p.crystalHp) || 0);
 }
 // ฟื้นเลือดจริงแบบเคารพสถานะ "ไม่ใช้งานต่อ" / "ไร้ทางเยียวยา" — คืนจำนวนที่ฟื้นได้จริง
 // ผกผัน (patch 2.2.1): การฟื้นเลือดกลับกลายเป็นเสียเลือดแทน (ไม่สนเกราะ)
@@ -104,7 +105,7 @@ function maxSkillOf(p) {
 function sameTeam(a, b) {
   // ควบคุมร่าง (server/possess.js): ตัวที่กำลังถูกคุมเป็นฝ่ายเดียวกับผู้คุม
   if (a && b && a.id !== b.id && match.possess) {
-    const Possess = require("./possess");
+    const Possess = lazyRequire("./possess");
     const pa = Possess.sideOf(a), pb = Possess.sideOf(b);
     if (pa !== a || pb !== b) {
       if (pa.id === pb.id) return true;
@@ -277,7 +278,7 @@ function instantDeath(p, force) {
   if (!absolute && deathHook && deathHook.deathless && deathHook.deathless(engine, p)) return;
   if (!force && deathHook && deathHook.preventDeath && deathHook.preventDeath(engine, p)) return;
   // Fodlan: ชีพจรเทพ (นั่งบัลลังก์ผู้ให้กำเนิด — server/fodlan/stage5.js preventDeath ตั้งเลือดเอง)
-  if (!force && !p.summon && require("./fodlan").preventDeath(p)) return;
+  if (!force && !p.summon && lazyRequire("./fodlan").preventDeath(p)) return;
   // จุติ (สถานะ Universal): ฟื้นทันทีแม้การตายแบบ absolute · ล้างดีบัฟทั้งหมด บัฟยังอยู่ · ใช้ครั้งเดียว
   if ((p.statuses.jutti || 0) > 0 && force !== "final") {
     delete p.statuses.jutti;
@@ -302,14 +303,14 @@ function instantDeath(p, force) {
   if (Duo.isOwner(p) && Duo.sideAlive(p)) { p.result = null; }
   // นักบินปริศนา: คนในสนามเหลือน้อยกว่าเงื่อนไข = ปรากฏตัว · ยูนะ: ตายเองแล้วศพทุกศพหาย · p = คนที่ตาย
   broadcastHook("onDeath", engine, p);
-  require("./phases/action").watchActorDeath(p); // ตายในตาตัวเอง = จบตา (ไม่รอเวลาหมด)
+  lazyRequire("./phases/action").watchActorDeath(p); // ตายในตาตัวเอง = จบตา (ไม่รอเวลาหมด)
   // ต้นเหตุของการตาย = ผู้ที่ตั้ง effectSource ไว้ (ตีปกติ/สกิล/ผลักตอนขยายร่าง) → ฮุค onKill ของตัวละครผู้สังหารเท่านั้น
   //  (Echo — การกลืนกินระดับ EX)
   const killer = match.effectSourceId && match.players[match.effectSourceId];
-  require("./matchStats").onKill(p, match.effectSourceId); // สรุปผลแมตช์
-  try { require("./fodlan").onKill(p, match.effectSourceId); } catch { /* ไม่อยู่ในโลก Fodlan/Eos */ } // Eos: ค่าหัวผู้เล่น
+  lazyRequire("./matchStats").onKill(p, match.effectSourceId); // สรุปผลแมตช์
+  try { lazyRequire("./fodlan").onKill(p, match.effectSourceId); } catch { /* ไม่อยู่ในโลก Fodlan/Eos */ } // Eos: ค่าหัวผู้เล่น
   if (killer) runHook(CHAR_HOOKS[killer.characterId], "onKill", engine, killer, p);
-  if (killer && killer.id !== p.id && !killer.summon) require("./charms").onKill(killer); // เครื่องรางวิญญาณ
+  if (killer && killer.id !== p.id && !killer.summon) lazyRequire("./charms").onKill(killer); // เครื่องรางวิญญาณ
 }
 
 // สรุปผลหลังดาเมจจากสกิลของโมดูลตัวละคร/ไอเทม: ตกรอบทันทีเมื่อ HP หมด
@@ -326,7 +327,7 @@ function loseHp(p) {
 }
 // เสียพลังชีวิต/เกราะ 1 หน่วย (ทุกช่องทาง) → ฮุค onDamageTaken ของตัวละคร (Ice Spike: สะสมไว้ระเบิด)
 function tookDamage(p) {
-  require("./matchStats").onDamage(p, match.effectSourceId); // สรุปผลแมตช์ (หน้าจบเกม)
+  lazyRequire("./matchStats").onDamage(p, match.effectSourceId); // สรุปผลแมตช์ (หน้าจบเกม)
   const hook = CHAR_HOOKS[p.characterId];
   if (hook && hook.onDamageTaken) hook.onDamageTaken(engine, p, 1);
   // หลับไหล: ถูกตีแล้วตื่น — ทุกแหล่ง (กฎผู้ใช้ 2026-11-27 · GRID_PLAN §7.46) ยกเว้นดาเมจจากสถานะ (ลุกไหม้/พิษ/…) · ปฏิกิริยาธาตุยังปลุก
@@ -341,7 +342,7 @@ function tookDamage(p) {
   if (src && src.id !== p.id) {
     Ride.onAttacked(p, src);
     // น้ำยาล่องหน (invis): ทำร้ายคนอื่น / ถูกทำร้าย = หลุด (server/visibility.js)
-    const Vis = require("./visibility");
+    const Vis = lazyRequire("./visibility");
     Vis.breakInvis(p);
     if (!sameTeam(src, p) && match.actorId === src.id) Vis.breakInvis(src); // ผลค้าง (ไฟไหม้/พิษ) นอกตาของต้นตอ ไม่นับว่าต้นตอโจมตี
     // ฮุค broadcast onDamageDealt(engine, ต้นตอ, เป้า): ต้นตอทำให้เป้าเสียพลังชีวิต/เกราะ/เลือดชั่วคราวจริง 1 หน่วย
@@ -376,7 +377,7 @@ function layerAbsorb(p) {
 // ชั้นรับดาเมจของสนาม (server/fodlan.js absorbDamage — สนาม Eos: รถ/โชโกโบะรับแทนคนขับ/คนขี่ก่อน · ผู้ใช้สั่ง 2026-11-10)
 //  ก่อนชั้นของตัวละคร · รวมดาเมจทะลุเกราะด้วย (dealDirect)
 function stageAbsorb(p) {
-  return !!(p && p.alive && require("./fodlan").absorbDamage(p));
+  return !!(p && p.alive && lazyRequire("./fodlan").absorbDamage(p));
 }
 // kind = ช่องทางที่เรียกมา ("direct"/"armor"/"mixed") — ส่งต่อให้ hook ของตัวละครที่อยากรู้ช่องทาง
 function adjustIncomingDamage(p, n, isNormalAttack, kind) {
@@ -399,7 +400,7 @@ function adjustIncomingDamage(p, n, isNormalAttack, kind) {
   // ประเภทตัวละคร × ธาตุ (Zombie/Holy/Metal) + กระตุ้น (ดาเมจต่อเทิร์น ×2) — server/element.js typeAdjust (ปัดขึ้น)
   if (n > 0) n = Element().typeAdjust(p, n);
   // เครื่องรางนักล่า (ผู้ทำ +1 ใส่เป้าเลือดไม่เกินครึ่ง) / เครื่องรางโล่ (ครั้งแรกของเทิร์น −1) — server/charms.js
-  if (n > 0) n = require("./charms").adjustDamage(p, n);
+  if (n > 0) n = lazyRequire("./charms").adjustDamage(p, n);
   // ออร่าของคนอื่นที่เพิ่ม/ลดความเสียหายที่ได้รับ (ฮุค auraIncoming(engine, p, n) → ส่วนต่าง · ยูนะ: Delete +1 / Smile for You −1)
   //  ทุกความเสียหาย (ตีปกติ · สกิล · ผลต่อเทิร์น) ที่ยังเหลือ > 0 หลังฮุคของเป้าเอง · ลดถึง 0 ได้
   if (n > 0) {
@@ -409,7 +410,7 @@ function adjustIncomingDamage(p, n, isNormalAttack, kind) {
       if (typeof mod.auraIncoming === "function") n = Math.max(0, n + (Number(runHook(mod, "auraIncoming", engine, p, n, kind)) || 0));
     }
   }
-  if (n > 0 && p) n = require("./fodlan").incomingDamage(p, n, match.effectSourceId && match.players[match.effectSourceId], kind); // Eos: ทหารโล่ (มอน) · Shield of the Just (ผู้เล่น)
+  if (n > 0 && p) n = lazyRequire("./fodlan").incomingDamage(p, n, match.effectSourceId && match.players[match.effectSourceId], kind); // Eos: ทหารโล่ (มอน) · Shield of the Just (ผู้เล่น)
   return Math.min(n, damageCapOf(match.effectSourceId && match.players[match.effectSourceId]));
 }
 // เพดานความเสียหายต่อครั้งของผู้ลงมือ (ฮุค damageCap(engine, source) → ตัวเลข | null — ยูนะ: ขี่อยู่ไม่เกิน 2) · ไม่มี = ไม่จำกัด
@@ -485,7 +486,7 @@ function dealSettled(p, n, direct) {
   try { if (direct) dealDirect(p, n, false); else dealMixed(p, n, false); }
   finally { match.settledDamage = false; }
 }
-const Element = () => require("./element");
+const Element = () => lazyRequire("./element");
 // src = แหล่งที่มาของการฟื้นพลังงาน ("item" / "passive" / "card") — ใส่เฉพาะช่องทาง "ฟื้นฟู" จริงๆ
 function addSkill(p, n, src) {
   if (p.summon && p.summon.full && n > 0 && match.actorId !== p.id) return; // ร่างแยกเต็มตัวใช้แต้มร่วมกับเจ้าของ — ผลอัตโนมัตินอกตาตัวเองไม่ปั๊มแต้ม (คุรุมิ Het)
@@ -555,7 +556,7 @@ function respawnReset(p) {
   const added = (Array.isArray(p.inventory) ? p.inventory : []).filter((it) => it && !inv.includes(it) && !inv.some((o) => o && o.type === it.type));
   p.inventory = [...inv, ...added];
   // ระบบการ์ดใหม่ (server/deck.js): ฟื้นด้วยมือว่าง = ได้การ์ด 1 ใบ · พลังโจมตีจากการ์ดกลับมาตามบัฟการ์ดที่ยังอยู่
-  if (!p.duoOf) { const cardDeck = require("./deck"); cardDeck.ensureHand(p); cardDeck.syncCardAtk(p); }
+  if (!p.duoOf) { const cardDeck = lazyRequire("./deck"); cardDeck.ensureHand(p); cardDeck.syncCardAtk(p); }
   p.gold = gold; // กิลกาเมช: เงินตั้งต้นไม่แจกซ้ำ
   p.cutsceneShown = shown || {};
 }

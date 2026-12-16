@@ -11,6 +11,7 @@ Object.assign(module.exports, {
   stealthed, inBush, concealed, hiddenFrom, hiddenFromUnit, exposeBush, onHostileAct, onAreaHit, onBump, breakInvis, filterLog, markTurn,
 });
 
+const lazyRequire = require("./lazyRequire")(require);
 const CHAR_HOOKS = require("../characters/index");
 const Board = require("./board");
 const match = require("./match");
@@ -48,7 +49,7 @@ function inBush(p) {
   if (engine.sizeOf(p) > 1) return false; // ตัวใหญ่ (Echo ขยายร่าง) ซ่อนในพุ่มไม่ได้
   const hook = hookOf(p);
   if (hook && hook.bushExposed && hook.bushExposed(p)) return false; // ซ่อนในพุ่มไม่ได้เลย (เซลิน)
-  if (require("./flora").hostileUnder(p)) return false; // พุ่มของเซลินไม่ซ่อนศัตรูของเธอ (ผู้ใช้ 2026-12-08)
+  if (lazyRequire("./flora").hostileUnder(p)) return false; // พุ่มของเซลินไม่ซ่อนศัตรูของเธอ (ผู้ใช้ 2026-12-08)
   // แผนที่รวมชั้น (พุ่มดอกไม้ของเซลิน = พุ่ม · น้ำแข็ง/พื้นเปียกที่ทับดอกไม้ = ไม่ใช่พุ่มแล้ว)
   return Board.bushPatchOf(engine.boardMap(), p.pos.x, p.pos.y) !== null;
 }
@@ -83,11 +84,11 @@ function hiddenFromOne(viewer, target) {
   // เผยทุกคนที่ซ่อน (ฮุค broadcast exposesAll(engine, viewer, target) → true — ไจกะ: The Locator ล่องหน/หายตัว/พุ่มหญ้า จนจบเทิร์น · ชั้นมิติยังบัง)
   if (combat.firstHook("exposesAll", engine, viewer, target)) return false;
   // Fodlan: หมอก (ด่าน II — server/fodlan/stage2.js hides)
-  if (require("./fodlan").hides(eyeOf(viewer), target)) return true;
+  if (lazyRequire("./fodlan").hides(eyeOf(viewer), target)) return true;
   // ฮุคของผู้มอง trueSight(engine, viewer) → true = เห็นทะลุล่องหน/พุ่มหญ้า/ม่านแดง ช่วงนั้น (โซระ Orca Echo — เห็นคนเดียว)
   const vHook = hookOf(viewer);
   if (vHook && vHook.trueSight && vHook.trueSight(engine, viewer)) return false;
-  if (require("./court").scoutSees(viewer, target)) return false; // สืบสวนของนารุโฮโดะ: เห็นเป้าคนเดียวทะลุล่องหน/พุ่ม/ม่าน จนจบเทิร์นหน้า
+  if (lazyRequire("./court").scoutSees(viewer, target)) return false; // สืบสวนของนารุโฮโดะ: เห็นเป้าคนเดียวทะลุล่องหน/พุ่ม/ม่าน จนจบเทิร์นหน้า
   // สายตาระยะใกล้ของยูนิตที่ถูกเรียก (summon.sight — ร่างแยกของวาเลนไทน์ 2 ช่อง): เห็นคนล่องหน/ในพุ่ม/ในม่านที่อยู่ใกล้เป็นคนปกติ (ผู้ใช้สั่ง 2026-10-21)
   //  การมองในระยะทุกแบบ (สายตานี้ · seenBy · พุ่มผืนเดียวกัน) นับจากช่องที่มอง (eyeOf) — ยังเดินต่อได้ = ช่องเริ่มตา
   const eye = eyeOf(viewer);
@@ -97,7 +98,7 @@ function hiddenFromOne(viewer, target) {
   if (hookStealth(target) && !seenBy(eye, target)) return true;
   if (potionInvis(target) && !hookStealth(target) && !(eye.pos && target.pos && Board.dist(Board.boxOf(eye), Board.boxOf(target)) <= INVIS_SEEN)) return true;
   if (Soot.hiddenByStorm(viewer, target)) return true; // ม่านแดง (ระบำเขม่า): คนละฝั่งของม่านมองไม่เห็นกัน
-  if (require("./pveMode").isPveMob(target)) return false; // มอนของโหมด PVE (Eos eosmob): ไม่ซ่อนในป่า/พุ่ม (บังแค่หมอก/พายุทราย — fodlan hides ด้านบน)
+  if (lazyRequire("./pveMode").isPveMob(target)) return false; // มอนของโหมด PVE (Eos eosmob): ไม่ซ่อนในป่า/พุ่ม (บังแค่หมอก/พายุทราย — fodlan hides ด้านบน)
   if (!inBush(target)) return false;
   if (!viewer.alive || !viewer.pos) return true;
   const map = engine.boardMap();

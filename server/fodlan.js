@@ -30,6 +30,7 @@ Object.assign(module.exports, {
   emitFx,
 });
 
+const lazyRequire = require("./lazyRequire")(require);
 const Board = require("./board");
 const Nt = require("./fodlan/nautilusLayer");
 const NtMode = require("./fodlan/nautilus"); // ของกลางทั้งโหมด Nautilus: ทาลัสซา · เรือ · ถังออกซิเจน (เรียกเพิ่มจากฮุคของชั้น)
@@ -104,7 +105,7 @@ function reset() {
 function makeCtx() {
   const st = stageState();
   const ctx = {
-    match, engine, Board, action, combat, Status, view, timers, Visibility: require("./visibility"),
+    match, engine, Board, action, combat, Status, view, timers, Visibility: lazyRequire("./visibility"),
     stage: stageNow(),
     weather: weatherNow(),
     rng: Math.random,
@@ -153,7 +154,7 @@ function makeCtx() {
       match.gameState = "ATTACKING";
       timers.startPhaseTimer(Number(secs) > 0 ? secs : 1, () => {
         if (after) after();
-        if (require("./phases/endTurn").gameOver()) return;
+        if (lazyRequire("./phases/endTurn").gameOver()) return;
         action.finishActor();
       });
       view.broadcastState();

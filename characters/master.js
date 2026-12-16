@@ -20,6 +20,7 @@
 //  Smite (ท่าไม้ตาย · คูลดาวน์ 3): ฟ้าผ่าศัตรูทุกคน ดาเมจ 2 + ช็อต 3 เทิร์น · สายฟ้า → หลังฟื้น ผ่า 2 ครั้ง · มืด · หลบได้ทีละสาย
 //  ทุกสกิลโดนทุกศัตรูในพื้นที่ · หลบได้ (skillStrike) · 2 สกิลต่อตาทั้ง 2 เฟส
 // ============================================================
+const lazyRequire = require("../server/lazyRequire")(require);
 const Board = require("../server/board");
 const Status = require("./_universal_status");
 
@@ -73,7 +74,7 @@ function fresh() {
 const round = (engine) => engine.roundNumber || 0;
 const cdLeft = (ready, r) => Math.max(0, (ready || 0) - r);
 const phase2 = (p) => isMe(p) && st(p).phase === 2;
-const passiveOn = (p) => require("../server/passiveSeal").on(p); // on = สกิลติดตัวทำงาน (ไม่ถูกลบสกิลติดตัว)
+const passiveOn = (p) => lazyRequire("../server/passiveSeal").on(p); // on = สกิลติดตัวทำงาน (ไม่ถูกลบสกิลติดตัว)
 
 function fx(engine, p, kind, extra = {}) {
   engine.boardFx("masterFx", { kind, id: p.id, at: p.pos ? { ...p.pos } : null, size: engine.sizeOf(p), phase: st(p).phase, ...extra });
@@ -86,7 +87,7 @@ function curseHit(engine, p, t) {
   else stackLv(engine, t, "weak");
 }
 // เป้าเดินไปแล้ว (Master/ตัวอัญเชิญเดินท้ายสุด): สถานะลดตอนจบเทิร์นก่อนมีผล — ชดเชย 1 เทิร์นให้ครบตามที่เขียน
-const lateTurn = (t) => { const A = require("../server/phases/action"); return A.hasActed(t.id) || require("../server/match").actorId === t.id ? 1 : 0; };
+const lateTurn = (t) => { const A = lazyRequire("../server/phases/action"); return A.hasActed(t.id) || lazyRequire("../server/match").actorId === t.id ? 1 : 0; };
 function addPoison(t) {
   const cur = (t.statuses && t.statuses.poison) || 0;
   const x = lateTurn(t);
@@ -476,7 +477,7 @@ module.exports = {
   ignoresTurnQuota(p) {
     if (!isMe(p)) return false;
     const s = st(p);
-    return (s.pressRound === (require("../server/match").roundNumber || 0) ? s.presses : 0) < PRESSES; // เหน็บชา/พลาดเป้าครั้งแรก = ยังกดได้อีก
+    return (s.pressRound === (lazyRequire("../server/match").roundNumber || 0) ? s.presses : 0) < PRESSES; // เหน็บชา/พลาดเป้าครั้งแรก = ยังกดได้อีก
   },
   canUseSkill(engine, p, tier, targets, opts = {}) {
     if (!isMe(p) || !p.pos) return false;

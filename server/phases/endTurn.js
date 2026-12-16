@@ -5,6 +5,7 @@ Object.assign(module.exports, {
   endTurn,
 });
 
+const lazyRequire = require("../lazyRequire")(require);
 const CHAR_HOOKS = require("../../characters/index");
 const { NO_TICK_STATUS } = require("../../characters/_universal_status");
 const Journey = require("../../characters/_journey");
@@ -78,9 +79,9 @@ function endTurn() {
   //  เหลือแค่ผลภูมิภาค (Journey.goldBonus) ตอนจบเทิร์น · ระบบคู่: เหรียญร่วมกัน = ครั้งเดียวต่อฝ่าย
   const regionGold = Journey.goldBonus(engine);
   if (regionGold > 0) for (const p of Duo.cardHolders()) shop.addGold(p, regionGold);
-  require("../charms").onEndTurn(); // เครื่องรางโชคลาภ (เหรียญ +1) · เยียวยา (เลือดไม่ถึงครึ่ง ฟื้น 1)
+  lazyRequire("../charms").onEndTurn(); // เครื่องรางโชคลาภ (เหรียญ +1) · เยียวยา (เลือดไม่ถึงครึ่ง ฟื้น 1)
   shop.chargeBatteries(); // วงจรพลังงาน: ถังในกระเป๋าชาร์จแต้มสกิล +1 (เพดาน 5)
-  require("../deck").onEndTurn(); // ระบบการ์ดใหม่: ชุดเหลือง (แต้มสกิล +1) / แดง / โบนัส 21 นับเวลาลง · ครบเวลา = การ์ดในชุดลงกองทิ้ง
+  lazyRequire("../deck").onEndTurn(); // ระบบการ์ดใหม่: ชุดเหลือง (แต้มสกิล +1) / แดง / โบนัส 21 นับเวลาลง · ครบเวลา = การ์ดในชุดลงกองทิ้ง
 
   // การเดินทาง: ผลจบเทิร์นของภูมิภาค (ของฟรี / เสียเหรียญ / ความเสียหายจากสนาม / สตั้น / ผุพัง)
   //  อยู่หลังลูปลดเทิร์นสถานะ (สตั้น/ผุพังที่ติดตรงนี้จึงมีผลเต็มเทิร์นหน้า) และก่อนด่านกวาดคนตายด้านล่าง

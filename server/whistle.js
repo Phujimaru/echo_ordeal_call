@@ -14,6 +14,7 @@
 // ============================================================
 Object.assign(module.exports, { chanceOf, cooldownLeft, canBlow, blow, cast, publicOf, flameEnd });
 
+const lazyRequire = require("./lazyRequire")(require);
 const Board = require("./board");
 const match = require("./match");
 const { engine } = require("./engine");
@@ -93,7 +94,7 @@ function blow(id) {
   const spell = forced && forced !== "any" ? forced : SPELL_KEYS[Math.floor(Math.random() * SPELL_KEYS.length)];
   const S = SPELLS[spell];
   Visibility.onHostileAct(p, "item");
-  require("./court").noteAct(p, "item", S.name, []); // บันทึกเหตุการณ์ของศาลนารุโฮโดะ
+  lazyRequire("./court").noteAct(p, "item", S.name, []); // บันทึกเหตุการณ์ของศาลนารุโฮโดะ
   match.lastLog.push(`📯 ${p.name} เป่านกหวีดอัญเชิญมนต์อสูรเทพ — ${S.name}!`);
   // คลิปเต็มจอทุกครั้งที่เป่าติด (ผู้ใช้สั่ง 2026-11-03)
   engine.queueCutscene(p, S.cut);
@@ -130,7 +131,7 @@ function plainTiles(share) {
   for (let y = map.minRow | 0; y < map.rows; y++) for (let x = 0; x < map.cols; x++) {
     const k = Board.key(x, y);
     if (map.terrain[k] || (map.special && map.special[k]) || (map.heal && map.heal.has && map.heal.has(k))) continue;
-    if (require("./shop").shopAt(x, y)) continue;
+    if (lazyRequire("./shop").shopAt(x, y)) continue;
     out.push({ x, y });
   }
   for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
@@ -140,7 +141,7 @@ function plainTiles(share) {
 function cast(p, spell, seq) {
   const ctx = Ice.begin();
   const foes = enemiesOf(p);
-  for (const u of foes) require("./timeStop").checkSure(u); // Return to Zero (โจรุโน่ Requiem): นกหวีดโดนย้อน 100%
+  for (const u of foes) lazyRequire("./timeStop").checkSure(u); // Return to Zero (โจรุโน่ Requiem): นกหวีดโดนย้อน 100%
   if (spell === "crossWinds") castWinds(p, foes, ctx);
   else if (spell === "tsunami") castTsunami(p, foes, ctx);
   else if (spell === "diamondDust") castDust(p, foes, ctx);
@@ -162,7 +163,7 @@ function castWinds(p, foes, ctx) {
     Ice.pushUnit(u, dir, ctx, 64); // ผลักจนชนสิ่งกีดขวาง/ขอบ/คน (ลงน้ำแข็ง = ไถลต่อจนชน)
     if (u.alive && debuffFor(u, "rooted", WHISTLE.rootTurns)) names.push(u.name);
   }
-  require("./element").windBurst(foes.filter((u) => u.alive), p); // ธาตุลม 🌪️ (GRID_PLAN §8.7.1): ศัตรูที่มีคราบ = พัดพา
+  lazyRequire("./element").windBurst(foes.filter((u) => u.alive), p); // ธาตุลม 🌪️ (GRID_PLAN §8.7.1): ศัตรูที่มีคราบ = พัดพา
   match.lastLog.push(`🌪️ Cross Winds — ลมกรรโชกพัดศัตรูออกไปจนสุดทาง${names.length ? ` · ถูกตรึง ${WHISTLE.rootTurns} เทิร์น: ${names.join(", ")}` : ""}`);
 }
 
@@ -188,7 +189,7 @@ function castTsunami(p, foes, ctx) {
   }
   const wet = Ice.layWet(plainTiles(WHISTLE.wetShare), WHISTLE.groundTurns);
   if (wet.length) ctx.events.push({ kind: "wet", tiles: wet, by: p.id });
-  for (const u of foes) require("./element").apply(u, "water", p); // ธาตุน้ำ 💧
+  for (const u of foes) lazyRequire("./element").apply(u, "water", p); // ธาตุน้ำ 💧
   match.lastLog.push(`🌊 Tsunami — คลื่นยักษ์ซัด${moved.length ? `รวบ ${moved.join(", ")} เข้ากลางสนาม` : "ทั่วสนาม"} · พื้นเปียก ${wet.length} ช่อง`);
 }
 
@@ -199,7 +200,7 @@ function castDust(p, foes, ctx) {
   const laid = [];
   for (const t of plainTiles(WHISTLE.iceShare)) if (Ice.layIce(t.x, t.y, p.id, { turns: WHISTLE.groundTurns })) laid.push(t);
   if (laid.length) ctx.events.push({ kind: "lay", tiles: laid, by: p.id, divine: true });
-  for (const u of foes) require("./element").apply(u, "ice", p); // ธาตุน้ำแข็ง ❄️
+  for (const u of foes) lazyRequire("./element").apply(u, "ice", p); // ธาตุน้ำแข็ง ❄️
   match.lastLog.push(`❄️ Diamond Dust — พายุน้ำแข็งปกคลุมสนาม ${laid.length} ช่อง${names.length ? ` · เชื่องช้า ${WHISTLE.slowTurns} เทิร์น: ${names.join(", ")}` : ""}`);
 }
 
@@ -207,7 +208,7 @@ function castDust(p, foes, ctx) {
 function castBolt(p, foes, ctx, seq) {
   const names = [];
   for (const u of foes) if (debuffFor(u, "stun", WHISTLE.stunTurns)) names.push(u.name);
-  for (const u of foes) require("./element").apply(u, "bolt", p); // ธาตุสายฟ้า ⚡
+  for (const u of foes) lazyRequire("./element").apply(u, "bolt", p); // ธาตุสายฟ้า ⚡
   const fire = Ice.layFlame(plainTiles(WHISTLE.flameShare), p.id, WHISTLE.groundTurns);
   engine.boardFx("divineFx", { seq, spell: "judgmentBolt", land: true, by: p.id, hits: foes.map((u) => u.id), tiles: fire });
   match.lastLog.push(`⚡ Judgment Bolt — สายฟ้าพิพากษาฟาดทั่วสนาม · พื้นไฟ ${fire.length} ช่อง${names.length ? ` · สตั้น ${WHISTLE.stunTurns} เทิร์น: ${names.join(", ")}` : ""}`);

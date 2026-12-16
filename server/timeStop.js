@@ -20,6 +20,7 @@ Object.assign(module.exports, {
   snapshot, restore, // จุดย้อนทั้งแมตช์ — ใช้ร่วมกับ server/timeLedger.js (คุรุมิ: ซาฟคิเอล Yud Bet ย้อนทั้งเกม)
 });
 
+const lazyRequire = require("./lazyRequire")(require);
 const CHAR_HOOKS = require("../characters/index");
 const match = require("./match");
 const { engine } = require("./engine");
@@ -126,7 +127,7 @@ function guard(fn) {
     if (match.gameState === "ACTION") mark();
     const out = fn();
     // ผลของคำสั่งขอฉากต่อ (ดิโอ: Last Stand) และคำสั่งนี้ไม่ได้พักตาเอง = เล่นตอนนี้ แล้วกลับตาด้วยเวลาที่เหลือ
-    if (match.flowWanted && match.gameState === "ACTION") require("./cutscene").pausePlayingForCutscene();
+    if (match.flowWanted && match.gameState === "ACTION") lazyRequire("./cutscene").pausePlayingForCutscene();
     return out;
   } catch (err) {
     if (!catchInterrupt(err)) throw err;
@@ -186,7 +187,7 @@ function catchInterrupt(err) {
   };
   const ex = (match.extraTurns || []).find((e) => defender && e.id === defender.id && !e.resume);
   if (ex) ex.resume = resume;
-  const action = require("./phases/action");
+  const action = lazyRequire("./phases/action");
   if (!action.runExtras()) action.resumeFrom(resume);
   return true;
 }
@@ -219,7 +220,7 @@ function rewindTurn(err, snap, turn, hook) {
   // ฮุค rewindEndsExtra (ดิโอ): ตาพิเศษมีไว้หยุดเวลาเท่านั้น ถูกย้อน = จบตานั้น ไม่เหลือตาแถม (ตาธรรมดาของเขายังอยู่ในลำดับเดิน)
   const atkHook = attacker && CHAR_HOOKS[attacker.characterId];
   const endTurn = !!(match.action && match.action.extra && atkHook && atkHook.rewindEndsExtra);
-  require("./cutscene").pausePlayingForCutscene(null, { endTurn });
+  lazyRequire("./cutscene").pausePlayingForCutscene(null, { endTurn });
   return true;
 }
 // ศัตรูกดท่าไม้ตายนอกตาตัวเอง (ดิโอ: แทรก Za warudo) = ไม่มีตาให้ย้อน → การกดถูกยกเลิกก่อนเสียอะไร
@@ -232,7 +233,7 @@ function denyPress(src) {
     if (!combat.runHook(hook, "counterArmed", engine, q) || !combat.runHook(hook, "counterFires", engine, q, src, true)) continue;
     const at = src.pos ? { ...src.pos } : null;
     combat.runHook(hook, "onCounterStop", engine, q, src, { from: at, back: at, press: true });
-    require("./cutscene").pausePlayingForCutscene();
+    lazyRequire("./cutscene").pausePlayingForCutscene();
     return true;
   }
   return false;
@@ -252,7 +253,7 @@ function interrupt(id, kind, left) {
   };
   timers.clearPhaseTimer();
   (match.extraTurns ||= []).unshift({ id, kind: kind || "extra", resume });
-  require("./phases/action").runExtras();
+  lazyRequire("./phases/action").runExtras();
 }
 function takeExtra() {
   const q = match.extraTurns;

@@ -6,6 +6,7 @@
 // ============================================================
 Object.assign(module.exports, { ensure });
 
+const lazyRequire = require("./lazyRequire")(require);
 const match = require("./match");
 
 const KIND = "soloDummy";
@@ -13,9 +14,9 @@ const HP = 7;
 const ARMOR = 3;
 
 function ensure() {
-  const Summon = require("./summon");
-  const action = require("./phases/action");
-  const Fodlan = require("./fodlan");
+  const Summon = lazyRequire("./summon");
+  const action = lazyRequire("./phases/action");
+  const Fodlan = lazyRequire("./fodlan");
   const real = Object.values(match.players).filter((p) => !p.summon && !p.duoOf);
   if (real.length !== 1 || Fodlan.inWorld()) return null;
   const owner = real[0];

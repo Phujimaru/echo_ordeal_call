@@ -9,15 +9,16 @@
 // ============================================================
 Object.assign(module.exports, { isAi, order, planTurn, start, setAiDelay });
 
+const lazyRequire = require("./lazyRequire")(require);
 const Board = require("./board");
 const match = require("./match");
 
 let aiDelayMs = 650; // จังหวะคิดของ AI (เทสต์ตั้ง 0 = ทำทันที)
 function setAiDelay(ms) { aiDelayMs = Math.max(0, ms | 0); }
 
-const action = () => require("./phases/action");
-const combat = () => require("./combat");
-const Visibility = () => require("./visibility");
+const action = () => lazyRequire("./phases/action");
+const combat = () => lazyRequire("./combat");
+const Visibility = () => lazyRequire("./visibility");
 
 function isAi(u) { return !!(u && u.summon && u.summon.ai && u.alive); }
 // ยูนิต AI ที่ยังอยู่บนกระดาน ตามลำดับที่เกิด (เลขต่อท้าย id)
@@ -31,7 +32,7 @@ const tileBox = (t, size = 1) => ({ x: t.x, y: t.y, size });
 function reaches(u, from, e) {
   const A = action();
   if (!Board.inRange(A.rangeOf(u), Board.dist(from, Board.boxOf(e)))) return false;
-  const CHAR_HOOKS = require("../characters/index");
+  const CHAR_HOOKS = lazyRequire("../characters/index");
   const h = CHAR_HOOKS[u.characterId];
   if (h && typeof h.strikeAllows === "function") {
     const save = u.pos;

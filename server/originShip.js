@@ -6,6 +6,7 @@
 //   ทุกคนในแนว (ยกเว้นคนยิง) ดาเมจ CANNON_DMG ลงเกราะก่อน + กระเด็น CANNON_PUSH ตามทิศ · หลบได้ (หลบหลีก/ช่องกำบัง — แบบ ntKit.dodges)
 //   ปืนแต่ละกราบ (ทิศ) บรรจุใหม่ CANNON_CD เทิร์น · ภาพ/เสียง = socket "shipFx" { kind: "shipCannon" } (client board/shipFx.js)
 // ============================================================
+const lazyRequire = require("./lazyRequire")(require);
 const match = require("./match");
 const Board = require("./board");
 const combat = require("./combat");
@@ -17,7 +18,7 @@ const SHIP_AREA = 4;
 const KEY = "shipCannon";
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const K = (x, y) => `${x},${y}`;
-const lazyAction = () => require("./phases/action");
+const lazyAction = () => lazyRequire("./phases/action");
 
 function map() { return lazyAction().boardMap(); }
 function active() {
@@ -115,13 +116,13 @@ function fire(id, tile) {
 }
 // ใช้การตีของตานี้ (แบบ Fodlan ctx.useStrike): ล็อกตา → ให้ฉากเล่น → จบตา
 function useStrike(p) {
-  const action = lazyAction(), timers = require("./timers"), view = require("./view");
+  const action = lazyAction(), timers = lazyRequire("./timers"), view = lazyRequire("./view");
   timers.clearPhaseTimer();
   match.action.locked = true;
   p.didAttackRound = true;
   match.gameState = "ATTACKING";
   timers.startPhaseTimer(CANNON_SECS, () => {
-    if (require("./phases/endTurn").gameOver()) return;
+    if (lazyRequire("./phases/endTurn").gameOver()) return;
     action.finishActor();
   });
   view.broadcastState();

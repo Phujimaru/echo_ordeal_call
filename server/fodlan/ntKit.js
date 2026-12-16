@@ -3,6 +3,7 @@
 //  ทุกลูกเล่น = ยืนติด → ปุ่ม HUD (key "fd:l<ด่าน>:…" — "fd:nt:" เป็นของเรือ nautilus.js) → ใช้แทนการตี (ctx.useStrike) · ทุกการโดนหลบได้ (กฎผู้ใช้: สกิลหลบได้เสมอ)
 //  ผลัก/ดีดลงอันตรายของชั้น (หลุม ปล่อง หอยมุก …) = โดนหนักกว่าปกติ → hazardAt ของแต่ละชั้น
 // ============================================================
+const lazyRequire = require("../lazyRequire")(require);
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const K = (x, y) => `${x},${y}`;
 
@@ -40,7 +41,7 @@ const status = {
   blind(ctx, p, turns = 1) { if (p && p.alive) ctx.Status.applyDebuff(p, "blind", null, turns); },
 };
 function o2(ctx, p, delta, src) {
-  try { const O = require("./nautilusO2"); if (delta < 0) O.drain(ctx, p, -delta, src); else O.refill(ctx, p, delta, src); } catch (err) { void err; }
+  try { const O = lazyRequire("./nautilusO2"); if (delta < 0) O.drain(ctx, p, -delta, src); else O.refill(ctx, p, delta, src); } catch (err) { void err; }
 }
 // ช่องตามแนวตรงจาก (x,y) ทิศ (dx,dy) ไกลสุด n ช่อง — หยุดที่สิ่งกีดขวาง (stopAtUnit = หยุดที่คนแรก รวมช่องนั้น)
 function line(ctx, x, y, dx, dy, n, { stopAtUnit = false, through = null } = {}) {

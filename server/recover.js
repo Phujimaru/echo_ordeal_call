@@ -3,6 +3,7 @@
 //   ยังมีคนในลำดับเดิน → คนถัดไป · ยังไม่จัดลำดับ → จัดลำดับเดิน · พังซ้ำเกิน MAX_TRIES ครั้งติดกัน → ขึ้นเทิร์นใหม่
 Object.assign(module.exports, { afterError, stalled });
 
+const lazyRequire = require("./lazyRequire")(require);
 const match = require("./match");
 
 const RETRY_SECONDS = 1;
@@ -17,8 +18,8 @@ function afterError(err, where) {
   clearScene();
   match.lastLog.push("⚠️ ฉากผิดพลาด — ข้ามไปต่อ");
   tries = tries.round === match.roundNumber ? { round: tries.round, n: tries.n + 1 } : { round: match.roundNumber, n: 1 };
-  require("./timers").startPhaseTimer(RETRY_SECONDS, proceed);
-  require("./view").broadcastState();
+  lazyRequire("./timers").startPhaseTimer(RETRY_SECONDS, proceed);
+  lazyRequire("./view").broadcastState();
   return true;
 }
 // ของที่ค้างจากฉากที่พัง
@@ -31,8 +32,8 @@ function clearScene() {
   match.gameState = "ATTACKING"; // เฟสที่กดอะไรไม่ได้ ระหว่างรอไปต่อ
 }
 function proceed() {
-  if (tries.n > MAX_TRIES) { require("./phases/draw").dealRound(); return; }
-  const action = require("./phases/action");
+  if (tries.n > MAX_TRIES) { lazyRequire("./phases/draw").dealRound(); return; }
+  const action = lazyRequire("./phases/action");
   if (match.turnOrder.length) action.nextActor();
   else action.beginOrder();
 }

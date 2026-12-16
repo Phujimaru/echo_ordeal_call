@@ -15,6 +15,7 @@
 // ============================================================
 Object.assign(module.exports, { erasedRow, bait, reset, enabled, preRound, publicInfo, layer, objects, strikeObject, footprint, posAt, bodyNow, enterLayer, damageWhale, stun, calm, syncPresent, moveCount });
 
+const lazyRequire = require("../lazyRequire")(require);
 const FIRST_TURN = 10;
 const ON_TURNS = 3;
 const OFF_TURNS = 3;
@@ -337,7 +338,7 @@ function dodges(ctx, p) {
 function hit(ctx, p, n, kind, extra = {}) {
   if (!p || !p.alive || !p.pos) return false;
   // ตัวเรือ Nautilus บังพุ่งทะลวง/เพลงวาฬ: ยืนติดเรือ = ไม่โดน (GRID_PLAN §8.9 — ทำแบบง่าย ไม่ดูฝั่ง)
-  if ((kind === "charge" || kind === "song") && require("./nautilusShip").shelters(ctx, p)) { ctx.fx("whale_dodge", { id: p.id, move: kind, ship: true }); return false; }
+  if ((kind === "charge" || kind === "song") && lazyRequire("./nautilusShip").shelters(ctx, p)) { ctx.fx("whale_dodge", { id: p.id, move: kind, ship: true }); return false; }
   if (dodges(ctx, p)) { ctx.log(`💨 ${p.name} หลบ${MOVE_NAMES[kind]}ได้`); ctx.fx("whale_dodge", { id: p.id, move: kind }); return false; }
   const bonus = isData(ctx) ? 2 + (zeta(ctx) ? 1 : 0) : ctx.stage >= 11 ? 1 : 0;
   const dealt = ctx.damage(p, n + bonus, extra);
@@ -351,7 +352,7 @@ function push(ctx, p, dx, dy) {
   if (ctx.free(x, y, p.id)) p.pos = { x, y };
 }
 function element(ctx, p, el) {
-  try { require("../element").apply(p, el, null); } catch (err) { void err; }
+  try { lazyRequire("../element").apply(p, el, null); } catch (err) { void err; }
 }
 function resolvePending(ctx, w) {
   const moves = w.pending || [];
@@ -376,7 +377,7 @@ function resolvePending(ctx, w) {
       out.centers = m.centers;
       for (const c of m.centers) for (const p of ctx.alive().filter((q) => q.pos && Math.abs(q.pos.x - c.x) <= 1 && Math.abs(q.pos.y - c.y) <= 1)) {
         const core = p.pos.x === c.x && p.pos.y === c.y;
-        if (hit(ctx, p, core ? DMG.whirlCore : DMG.whirlRing, m.kind)) { element(ctx, p, "water"); require("./nautilusO2").drain(ctx, p, 1, "whirl"); out.hits.push(p.id); }
+        if (hit(ctx, p, core ? DMG.whirlCore : DMG.whirlRing, m.kind)) { element(ctx, p, "water"); lazyRequire("./nautilusO2").drain(ctx, p, 1, "whirl"); out.hits.push(p.id); }
       }
     } else if (m.kind === "zap") {
       const first = at(ctx, m.at.x, m.at.y);
@@ -404,7 +405,7 @@ function resolvePending(ctx, w) {
         const spot = spots.length ? ctx.pick(spots, 1)[0] : null;
         if (p.alive && spot) { p.pos = { x: spot.x, y: spot.y }; out.spit = spot; }
         if (p.alive) ctx.Status.applyDebuff(p, "stun", null, 1);
-        if (p.alive) require("./nautilusO2").drain(ctx, p, Math.ceil(require("./nautilusO2").O2_MAX / 2), "swallow"); // ออกซิเจนหายครึ่งถัง
+        if (p.alive) lazyRequire("./nautilusO2").drain(ctx, p, Math.ceil(lazyRequire("./nautilusO2").O2_MAX / 2), "swallow"); // ออกซิเจนหายครึ่งถัง
         out.hits.push(p.id);
       }
     } else if (m.kind === "erase") {
@@ -452,7 +453,7 @@ function objects(ctx) {
 }
 function strikePower(ctx, p) {
   try {
-    const atk = require("../phases/attack");
+    const atk = lazyRequire("../phases/attack");
     const pseudo = { id: "fd:whale", name: "ทาลัสซา", statuses: {}, statusAmt: {}, hp: W(ctx).hp, armor: 0, alive: true };
     const n = Number(atk.computeAttackBase(ctx.engine, p, pseudo));
     if (n > 0) return n;
@@ -481,7 +482,7 @@ function damageWhale(ctx, p, n, { x, y, src = "strike" } = {}) {
     ctx.fx("whale_death", { ...posAt(w.s, map.cols, map.rows), by: p.id });
     ctx.log(`💙 ${p.name} ปราบทาลัสซา — ได้หัวใจของท้องทะเล (พลังโจมตี +${HEART.amount} · ${HEART.turns} เทิร์น)`);
     ctx.bump();
-    require("./thalassaProxy").sync(ctx); // ตัวแทนลำตัวหาย
+    lazyRequire("./thalassaProxy").sync(ctx); // ตัวแทนลำตัวหาย
     return 4;
   }
   return 1.2;

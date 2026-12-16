@@ -34,6 +34,7 @@
 //   ไม่โดนน้ำแข็งกัด = ไม่มีความอบอุ่นในด่าน IV · ท่าพุ่งที่พังสิ่งกีดขวางระหว่างทาง (โซระ Mouse Separade / ตัว 3×3) = หนามแตกเฉยๆ ไม่ทำงาน
 // ============================================================
 
+const lazyRequire = require("../server/lazyRequire")(require);
 const Board = require("../server/board");
 const PassiveSeal = require("../server/passiveSeal"); // ลบสกิลติดตัว (server/passiveSeal.js)
 
@@ -69,14 +70,14 @@ let slideDodged = null;
 const EOS_BURST_DMG = 3;                   // ติดตัว 3: Shock Wave 3 หน่วย (ผลัก 2 + เชื่องช้า 1 — ค่าเดิมของ server/ice.js)
 const EOS_SURGE_DMG = 2;                   // Ice Surge: Shock Wave 2 หน่วยทั้งสนาม
 const EOS_SURGE_SPIKE_LV = 3;              // ระหว่าง Ice Surge หนามที่สร้างใหม่ = Lv3 ทันที
-const PVE = () => require("../server/pveMode");
+const PVE = () => lazyRequire("../server/pveMode");
 const eosState = () => PVE().eosState();
 const eosOn = () => PVE().pveActive();
 function eosLv() {
   const s = eosState();
   if (!s) return 0;
   s.iceSpikePeak = Math.max(s.iceSpikePeak || 0, s.score || 0);
-  const goal = require("../server/fodlan/eosEvents").goalOf({ match: require("../server/match") });
+  const goal = lazyRequire("../server/fodlan/eosEvents").goalOf({ match: lazyRequire("../server/match") });
   return Math.min(EOS_LV_MAX, 1 + Math.floor(s.iceSpikePeak / (goal * EOS_LV_STEP)));
 }
 // ศูนย์กลาง Shock Wave = กล่องตัว u (ตัวใหญ่ทั้งตัว) · ไม่มีตำแหน่งแล้ว = ช่อง fallback
@@ -265,7 +266,7 @@ module.exports = {
   // ลบสกิลติดตัว = ไถลชนแบบคนทั่วไป (ศัตรูกระเด็น 1 ช่อง ไม่เสียเลือด · server/ice.js impact)
   slideStrikes(engine, p) { return PassiveSeal.on(p); },
   // ไถลชนตอนเดินทิ้งการ์ด = ศัตรูที่จะโดนชนปัดป้องได้ก่อนไถล (server/parry.js · phases/action.js walkTo)
-  slideUsesCard(engine, p) { return isIceSpike(p) && PassiveSeal.on(p) && !require("../server/summon").strikesOut(p); },
+  slideUsesCard(engine, p) { return isIceSpike(p) && PassiveSeal.on(p) && !lazyRequire("../server/summon").strikesOut(p); },
   //  หลบได้ (ทุกสกิลหลบได้ — ผู้ใช้สั่ง 2026-11-15 · แม่นยำเจาะ) · หลบพ้น = ไม่โดนทั้งดาเมจ/กระเด็น/Shock Wave รอบเป้า
   //   (ยังนับเป็นการโจมตี จบตาตามเดิม · เหตุการณ์ "hit" ใน ctx ติด dodge: true — ใส่ใน afterSlideStrike)
   slideStrike(engine, p, u, n, ctx) {
@@ -276,9 +277,9 @@ module.exports = {
     //  มือว่าง = ไถลไปหยุดหน้าเป้า ไม่มีดาเมจ ไม่กระเด็น ไม่จบตา · ถูกผลักด้วยหนามตัวเอง / ไม่ใช่ตาตัวเอง = ไม่ต้องทิ้ง
     if (ctx && ctx.walkBy === p.id) {
       // ร่างแยกจากอดีต (คุรุมิ Het): ไถลชนตอนเดิน = การตีปกติของ Ice Spike — ได้ครั้งเดียวตลอดอายุร่าง
-      const Summon = require("../server/summon");
+      const Summon = lazyRequire("../server/summon");
       if (Summon.strikesOut(p)) return { noHit: true };
-      const Deck = require("../server/deck");
+      const Deck = lazyRequire("../server/deck");
       if (Deck.needsCardToStrike(p)) {
         const h = Deck.holderOf(p);
         if (!(h && (h.cards || []).length)) { engine.log(`🧊 ${p.name} ไถลไปหยุดหน้า ${u.name} (ไม่มีการ์ด)`); return { noHit: true }; }
@@ -290,7 +291,7 @@ module.exports = {
     const lv = eosLv();
     const dmg = Math.min(lv ? EOS_STACK[lv] : STRIKE_MAX, n); // Eos: +1 ต่อช่องที่ไถล ซ้อนได้ถึง 6/12/18/24/30 ตาม LV
     u.wasAttacked = true;
-    if (engine.skillDodge(p, u, "ไถลชน")) { slideDodged = { by: p.id, target: u.id, parry: require("../server/parry").shielded(p, u) }; return { knock: false }; }
+    if (engine.skillDodge(p, u, "ไถลชน")) { slideDodged = { by: p.id, target: u.id, parry: lazyRequire("../server/parry").shielded(p, u) }; return { knock: false }; }
     engine.dealMixed(u, dmg, false);
     engine.log(`🧊 ${p.name} ไถลชน ${u.name} -${dmg} (ลดเกราะก่อน)`);
     return dmg;
@@ -364,7 +365,7 @@ module.exports = {
   characterPub(engine, p) {
     const lv = isIceSpike(p) ? eosLv() : 0;
     if (!lv) return null;
-    const ch = require("../characters").CHAR_BY_ID[ID];
+    const ch = lazyRequire("../characters").CHAR_BY_ID[ID];
     const r = EOS_SHOCK_R[lv];
     return {
       passive2: {
@@ -381,7 +382,7 @@ module.exports = {
     const lv = isIceSpike(p) ? eosLv() : 0;
     if (!lv) return null;
     const r = EOS_SHOCK_R[lv];
-    if (tier === "secondary") return { desc: `${require("../characters").CHAR_BY_ID[ID].secondary.desc} · หนามทำงาน (ไถล/ถูกผลัก/พุ่งชน/เหยียบ): Shock Wave รอบหนาม ${r} ช่อง (สี่เหลี่ยม) ความเสียหายเท่า Lv ของหนาม (ผู้ชนไม่โดนซ้ำ · หนามตัวเองก็เกิด)` };
+    if (tier === "secondary") return { desc: `${lazyRequire("../characters").CHAR_BY_ID[ID].secondary.desc} · หนามทำงาน (ไถล/ถูกผลัก/พุ่งชน/เหยียบ): Shock Wave รอบหนาม ${r} ช่อง (สี่เหลี่ยม) ความเสียหายเท่า Lv ของหนาม (ผู้ชนไม่โดนซ้ำ · หนามตัวเองก็เกิด)` };
     if (tier === "ultimate") return { desc: `ใช้ก่อนเดินแล้วยังเดินได้: Shock Wave ทั้งสนาม ความเสียหาย ${EOS_SURGE_DMG} · หนามน้ำแข็งทุกอันบนสนาม +1 Lv · ได้ “Ice Surge” 3 เทิร์น (ธารน้ำแข็งและหนามน้ำแข็งระยะทั้งสนาม · หนามใช้แต้มลดลง 1 เทิร์นละ 6 ครั้ง · หนามที่สร้างใหม่เป็น Lv3 ทันที) และ “ฟื้นพลัง” 3 ขั้น (ต้นเทิร์นแต้มสกิล +1) (คูลดาวน์ 6 เทิร์น)` };
     return null;
   },

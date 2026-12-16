@@ -7,6 +7,7 @@
 //  ตัวแทนไม่มีตาเดิน · ไม่อยู่ใน ctx.alive() ของด่าน (ท่าของทาลัสซา/ลูกเล่นชั้นไม่โดนตัวเอง) · client ไม่วาดหมาก (ภาพคือตัวปลา)
 //  ซิงก์ตำแหน่ง/จำนวนตามลำตัว: เข้าชั้น · ต้นเทิร์น · จบตา · จบเทิร์น · ทาลัสซาตาย
 // ============================================================
+const lazyRequire = require("../lazyRequire")(require);
 const OWNER = { id: "thalassa", name: "ทาลัสซา", position: 0, customColor: null, teamId: null }; // เจ้าของสมมติ (แบบมอน Eos)
 const SIDE = "ntwhale";
 const IMG = "/nautilus/whale_side.webp";
@@ -15,11 +16,11 @@ const isProxy = (p) => !!(p && p.summon && p.summon.whaleProxy);
 const proxiesOf = (match) => Object.values(match.players).filter((p) => isProxy(p) && p.alive);
 
 function sync(ctx) {
-  const Th = require("./thalassa");
+  const Th = lazyRequire("./thalassa");
   const w = ctx.match.fodlan && ctx.match.fodlan.whale;
   const body = w && w.on && !w.dead && Th.enabled(ctx.match) ? Th.bodyNow(ctx) : [];
   const list = proxiesOf(ctx.match);
-  const Summon = require("../summon");
+  const Summon = lazyRequire("../summon");
   let changed = false;
   body.forEach((c, i) => {
     let p = list[i];
@@ -46,7 +47,7 @@ function hit(ctx, p, n, src) {
   const last = m.fodlan.whaleProxyHit;
   if (last && last.key === key && last.id !== p.id) return 0; // คำสั่งเดียวกันโดนช่องอื่นไปแล้ว
   m.fodlan.whaleProxyHit = { key, id: p.id };
-  require("./thalassa").damageWhale(ctx, src, n, { x: p.pos ? p.pos.x : 0, y: p.pos ? p.pos.y : 0, src: "skill" });
+  lazyRequire("./thalassa").damageWhale(ctx, src, n, { x: p.pos ? p.pos.x : 0, y: p.pos ? p.pos.y : 0, src: "skill" });
   sync(ctx);
   return 0;
 }

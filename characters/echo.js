@@ -19,6 +19,7 @@
 //   - จบเกม/เริ่มเกมใหม่: combat.resetCombat เรียก restoreBase ก่อนทุกอย่าง (ไม่ค้างร่างข้ามแมตช์)
 // ============================================================
 
+const lazyRequire = require("../server/lazyRequire")(require);
 const { CHAR_BY_ID, CHARACTERS } = require("../characters.js");
 const PassiveSeal = require("../server/passiveSeal");
 
@@ -44,15 +45,15 @@ const KEEP_ON_MIMIC = [
 const KIT_ITEMS = { giorno_giovanna: "giornoArrow", kate: "kebread" }; // เคท: ขนมปังของเอมิลิโกะ (ได้ตอนโคลนเกิด)
 
 // กำลังหยุดเวลาด้วยร่างที่สวม — คืนร่างตอนนี้ = ไม่มีใครสั่งให้เวลาเดินต่อ (โลกค้าง)
-const stoppingTime = (p) => { const f = require("../server/match").timeFreeze; return !!(f && f.by === p.id); };
+const stoppingTime = (p) => { const f = lazyRequire("../server/match").timeFreeze; return !!(f && f.by === p.id); };
 const isEchoId = (p) => !!p && p.characterId === ID;
 const mimicking = (p) => !!(p && p.echoQ && p.echoQ.mimic);
 // Echo ทั้งร่างตัวเองและตอนเปลี่ยนสกิล
 const isEcho = (p) => isEchoId(p) || mimicking(p);
 function fresh() { return { mimic: null, readyAt: 0, mimicAt: 0, lastGift: null, kits: [], forms: {}, formKeys: [] }; }
 function st(p) { return p.echoQ || (p.echoQ = fresh()); }
-const lazyCombat = () => require("../server/combat");
-const lazyHooks = () => require("./index");
+const lazyCombat = () => lazyRequire("../server/combat");
+const lazyHooks = () => lazyRequire("./index");
 
 // ตัวละครที่ใช้ค่าสถานะพื้นฐาน (เลือด/เกราะ/แต้มสกิล/ระยะเดิน/ระยะตี) — ตอนสวมร่าง = ของร่างนั้น (ผู้ใช้สั่ง 2026-11-12)
 const statId = (p) => p && p.characterId;
@@ -161,7 +162,7 @@ function clampVitals(engine, p) {
 }
 // ตัดผลค้างทุกอย่างของร่างที่สวมอยู่ (ฮุค severables ของตัวนั้น — ร่างแปลง/สถานะจากสกิล/ท่าที่รอ)
 function severAll(engine, p) {
-  const Sever = require("../server/sever");
+  const Sever = lazyRequire("../server/sever");
   const cut = [];
   for (let i = 0; i < 40; i++) {
     const e = Sever.latest(engine, p);
@@ -180,12 +181,12 @@ function severAll(engine, p) {
 const isClone = (p) => !!(p && p.echoClone);
 function cloneOf(p) {
   const id = p && p.duoWith;
-  const u = id && require("../server/match").players[id];
+  const u = id && lazyRequire("../server/match").players[id];
   return u && u.echoClone ? u : null;
 }
 function spawnClone(engine, p) {
-  const Duo = require("../server/duo");
-  const match = require("../server/match");
+  const Duo = lazyRequire("../server/duo");
+  const match = lazyRequire("../server/match");
   const partnerId = CHAR_BY_ID[p.characterId] && CHAR_BY_ID[p.characterId].duo;
   const ch = partnerId && CHAR_BY_ID[partnerId];
   if (!ch || cloneOf(p) || !p.pos) return null;
@@ -231,7 +232,7 @@ function spawnClone(engine, p) {
 }
 // โคลนหาย (คืนร่าง / Echo ตาย / โคลนตาย / จบชีวิตแบบเกิดใหม่) — ลบระเบียนออกจากแมตช์
 function removeClone(p) {
-  const match = require("../server/match");
+  const match = lazyRequire("../server/match");
   const m = cloneOf(p);
   if (p) delete p.duoWith;
   if (!m) return;
@@ -314,7 +315,7 @@ module.exports = {
   recallOf(p) {
     if (!mimicking(p)) return null;
     const me = CHAR_BY_ID[ID];
-    return { img: me.cover || me.img, name: me.name, color: require("../server/lobby").colorOf(p) };
+    return { img: me.cover || me.img, name: me.name, color: lazyRequire("../server/lobby").colorOf(p) };
   },
   // view.js: ปุ่มพิเศษบน HUD ตอนเปลี่ยนสกิล = ไดอารี่ (คืนร่าง)
   queenActions(engine, p) {
@@ -383,7 +384,7 @@ module.exports = {
   // ปุ่มไดอารี่ = สมุดเลือกตัวละคร (client: DiaryBook) · ตัวเลือก = ตัวละครทุกตัว
   skillPub(p, tier) {
     if (!isEchoId(p) || tier !== "basic") return null;
-    const engine = require("../server/engine").engine;
+    const engine = lazyRequire("../server/engine").engine;
     return { book: true, choices: bookChoices(engine, p) };
   },
   skillLocks(engine, p) {

@@ -20,6 +20,7 @@ Object.assign(module.exports, {
   turnUnits,
 });
 
+const lazyRequire = require("./lazyRequire")(require);
 const { CHAR_BY_ID } = require("../characters");
 const Board = require("./board");
 const match = require("./match");
@@ -114,7 +115,7 @@ function teardown() {
 // ตัวที่ socket ของผู้เล่นคนนี้สั่งอยู่ตอนนี้ (ตาของฝ่ายนี้ = ตัวที่กำลังคุม · ไม่ใช่ = ตัวแรกที่ยังมีชีวิต)
 function controlledId(playerId) {
   // ควบคุมร่าง (server/possess.js — เข้าร่วมเผ่าพันธุ์ของดิเอโก้): ผู้คุมได้ตัวเป้า · เป้าเองได้ id ปลอม (สั่งไม่ได้)
-  const pz = require("./possess").controlFor(playerId);
+  const pz = lazyRequire("./possess").controlFor(playerId);
   if (pz) return pz;
   const d = match.duo;
   if (d && d.ownerId === playerId && match.actorId) return match.actorId;
@@ -137,7 +138,7 @@ function startTurn(owner, units) {
 }
 function canSwitchTo(u) {
   const d = match.duo;
-  if (require("./possess").acting(match.players[match.actorId])) return false; // ตัวที่กำลังถูกควบคุมร่าง (เข้าร่วมเผ่าพันธุ์) สลับหนีไม่ได้
+  if (lazyRequire("./possess").acting(match.players[match.actorId])) return false; // ตัวที่กำลังถูกควบคุมร่าง (เข้าร่วมเผ่าพันธุ์) สลับหนีไม่ได้
   return !!(d && u && u.id !== match.actorId && sideKey(u) === d.ownerId && !d.done[u.id] && u.alive && u.pos && !stuck(u));
 }
 function otherUnit(p) { return unitsOf(p).find((u) => u.id !== p.id) || null; }
@@ -147,7 +148,7 @@ function switchTo(u) {
   if (!canSwitchTo(u)) return false;
   const cur = match.action;
   if (cur && match.actorId) {
-    if (cur.moved) require("./phases/action").rebaseMove(match.players[match.actorId]); // require ตอนเรียก — กัน require วน
+    if (cur.moved) lazyRequire("./phases/action").rebaseMove(match.players[match.actorId]); // require ตอนเรียก — กัน require วน
     d.acts[match.actorId] = cur;
   }
   match.actorId = u.id;
@@ -197,16 +198,16 @@ function corpseOf(p) { return p && !p.alive && p.corpse ? p.corpse : null; }
 //  fresh = ใช้ตัดสินศพใหม่ตอนตาย: คนเก็บร่างที่ติดลบสกิลติดตัว (server/passiveSeal.js) ไม่นับ → คนที่ตายระหว่างนั้นไม่ทิ้งศพ
 //   ศพที่ค้างอยู่แล้วยังอยู่ต่อ (ไม่ส่ง fresh = นับคนเก็บร่างทุกคนที่ยังอยู่)
 function keeperAlive(fresh = false) {
-  const HOOKS = require("../characters/index");
+  const HOOKS = lazyRequire("../characters/index");
   return Object.values(match.players).some((u) => u.alive && (!fresh || PassiveSeal.on(u)) && HOOKS[u.characterId] && HOOKS[u.characterId].keepsCorpses && HOOKS[u.characterId].keepsCorpses(u));
 }
 const isPair = (p) => !!(p && (p.duoWith || p.duoOf));
-function eosKeeps(dead) { try { return require("./fodlan/stage6").keepsCorpse(dead); } catch { return false; } }
+function eosKeeps(dead) { try { return lazyRequire("./fodlan/stage6").keepsCorpse(dead); } catch { return false; } }
 // ศพเฉพาะคน (ฮุค claimsCorpse(u, dead) — ลอว์: ตายใน Room): ตอนตายจดผู้เก็บไว้ที่ dead.corpseKeeper · ผู้เก็บยังอยู่ = ศพค้าง
 function claimCorpse(dead) {
   dead.corpseKeeper = null;
   if (!dead.pos) return;
-  const HOOKS = require("../characters/index");
+  const HOOKS = lazyRequire("../characters/index");
   const u = Object.values(match.players).find((o) => o.alive && o.id !== dead.id && !o.summon && HOOKS[o.characterId] && HOOKS[o.characterId].claimsCorpse && HOOKS[o.characterId].claimsCorpse(o, dead));
   if (u) dead.corpseKeeper = u.id;
 }

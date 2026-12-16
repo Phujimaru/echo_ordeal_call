@@ -23,6 +23,7 @@
 //    ลบสกิลติดตัว (server/passiveSeal.js): เยียวยาไม่คูณ · ไม่ติดไฟฟ้าตาม · ตีปกติไม่เป็นลม (ลมของ Smash เป็นของสกิล — ยังอยู่)
 //  PVE = สนาม Eos
 // ============================================================
+const lazyRequire = require("../server/lazyRequire")(require);
 const PassiveSeal = require("../server/passiveSeal");
 const Board = require("../server/board");
 
@@ -60,7 +61,7 @@ const T = { smash: 0.55, million: 1.6 };
 const BOUND = new Set(["kebread", "giornoArrow", "lawHeart"]); // ไอเทมประจำตัวละครอื่น — ปาไม่ได้
 
 const isMe = (p) => !!p && p.characterId === ID && (!p.summon || p.summon.full);
-const matchOf = () => require("../server/match");
+const matchOf = () => lazyRequire("../server/match");
 const round = () => matchOf().roundNumber || 0;
 const cdLeft = (ready, r) => Math.max(0, (ready || 0) - r);
 function fresh() {
@@ -71,7 +72,7 @@ function fresh() {
 }
 function st(p) { return p.midoriya || (p.midoriya = fresh()); }
 const cowlOn = (p, r = round()) => isMe(p) && r < st(p).cowlEnd;
-const pve = () => require("../server/pveMode").isPveCoop();
+const pve = () => lazyRequire("../server/pveMode").isPveCoop();
 const passiveOn = (p) => PassiveSeal.on(p);
 const dmgOf = (f) => (pve() ? f.pve : f.dmg);
 const cutOf = (p) => (cowlOn(p) ? (pve() ? COWL.cutPve : COWL.cut) : 0);
@@ -91,7 +92,7 @@ function parseForm(form) {
 }
 const throwables = (p) => (p.inventory || []).filter((it) => it && !BOUND.has(it.type));
 function itemName(it) {
-  try { return require("../server/shop").shopItemName(it); } catch { return "ไอเทม"; }
+  try { return lazyRequire("../server/shop").shopItemName(it); } catch { return "ไอเทม"; }
 }
 function cowlCdLeft(p, r = round()) { return cowlOn(p, r) ? 0 : cdLeft(st(p).cowlReady, r); }
 
@@ -108,7 +109,7 @@ function fx(engine, p, kind, extra = {}) {
 // ไฟฟ้าตามหลังลม (One for All ระหว่าง Full Cowl) — แปะคราบอย่างเดียว ทำปฏิกิริยาได้
 function boltTag(engine, p, t) {
   if (!cowlOn(p) || !passiveOn(p) || !t || !t.alive || !t.pos) return null;
-  return require("../server/element").apply(t, "bolt", p);
+  return lazyRequire("../server/element").apply(t, "bolt", p);
 }
 // ดาเมจเข้าตัวเอง: ลดเกราะก่อน · ไม่ผ่านด่านหลบ/ลดดาเมจ · ไม่พอ = ตาย
 function selfHurt(engine, p, n) {
@@ -214,7 +215,7 @@ function landSmash(engine, p, key, f, item, ranked, foes, tiles, recoil, dir, v,
       const bump = bumpOf(f);
       if (bump > 0) for (const t of bumped) bumpHit(engine, p, t, bump, f.name, pierceOf(f));
     });
-    require("../server/skills").hitArea(p, tiles, foes.map((t) => t.id));
+    lazyRequire("../server/skills").hitArea(p, tiles, foes.map((t) => t.id));
     fx(engine, p, "smashHit", { form: key, dir, hits });
     const lost = selfHurt(engine, p, recoil);
     if (lost > 0 || recoil > 0) {

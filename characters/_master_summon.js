@@ -7,8 +7,9 @@
 //   Holy Crusader 3 · แสง · Holy · เดิน 2 · ยิง 1 ในกรอบ 5×5 · ติดเชื่องช้า +1 Lv (Lv2 · 3 เทิร์น)
 //  เกราะ 0 ทุกตัว (ผู้ใช้)
 // ============================================================
+const lazyRequire = require("../server/lazyRequire")(require);
 const kindOf = (u) => (u && u.summon && u.summon.masterKind) || null;
-const spec = (u) => { const k = kindOf(u); return k ? require("./master").SUMMONS[k] : null; };
+const spec = (u) => { const k = kindOf(u); return k ? lazyRequire("./master").SUMMONS[k] : null; };
 const cheb = (a, b, bs = 1) => Math.max(
   Math.max(0, a.x - (b.x + bs - 1), b.x - a.x),
   Math.max(0, a.y - (b.y + bs - 1), b.y - a.y),
@@ -30,7 +31,7 @@ module.exports = {
   onStrikeLanded(engine, u, t, { counter } = {}) {
     const d = spec(u);
     if (!d || !d.curse || counter || !t || !t.alive) return null;
-    require("./master").stackLv(engine, t, d.curse);
+    lazyRequire("./master").stackLv(engine, t, d.curse);
     return null;
   },
   deathless(engine, u) {

@@ -14,6 +14,7 @@ Object.assign(module.exports, {
   discardEvidence, pinEvidence, canHold, holdIt, holdStart, holdClock, holdItAct, holdItAlibi, holdEnded, holdView,
 });
 
+const lazyRequire = require("./lazyRequire")(require);
 const match = require("./match");
 const { CHAR_BY_ID } = require("../characters");
 const Ev = require("../characters/_court_evidence");
@@ -49,14 +50,14 @@ const FINALE = { src: "/characters/naruhodo_ryuichi/court/finale.mp4", ms: 5300 
 module.exports.FINALE = FINALE;
 
 const lazy = {
-  combat: () => require("./combat"),
-  view: () => require("./view"),
-  vis: () => require("./visibility"),
-  board: () => require("./board"),
-  action: () => require("./phases/action"),
-  engine: () => require("./engine").engine,
-  pve: () => require("./pveMode"),
-  lobby: () => require("./lobby"),
+  combat: () => lazyRequire("./combat"),
+  view: () => lazyRequire("./view"),
+  vis: () => lazyRequire("./visibility"),
+  board: () => lazyRequire("./board"),
+  action: () => lazyRequire("./phases/action"),
+  engine: () => lazyRequire("./engine").engine,
+  pve: () => lazyRequire("./pveMode"),
+  lobby: () => lazyRequire("./lobby"),
 };
 
 // ---------- ตัวช่วย ----------
@@ -468,7 +469,7 @@ function start(lawyer, t) {
   const combat = lazy.combat();
   const pve = lazy.pve();
   // จำเลยระบบคู่ = ทั้งคู่ขึ้นแท่นพยานด้วยกัน (ตัวที่ถูกเลือกก่อน · ตัวที่ล้มแล้วไม่ขึ้น)
-  const units = [t, ...require("./duo").unitsOf(t).filter((u) => u.id !== t.id && u.alive && !u.summon)];
+  const units = [t, ...lazyRequire("./duo").unitsOf(t).filter((u) => u.id !== t.id && u.alive && !u.summon)];
   const uids = units.map((u) => u.id);
   const others = Object.values(match.players).filter((q) => !q.summon && q.alive && q.id !== lawyer.id && !uids.includes(q.id));
   const coIds = others.filter((q) => combat.sameTeam(q, lawyer)).map((q) => q.id);
@@ -1093,7 +1094,7 @@ function applyVerdict(c) {
     for (const u of units) {
       if (!u.alive) continue;
       combat.withEffectSource(L, () => {
-        require("./element").withElement("bolt", () => combat.dealMixed(u, RULES.guiltyDmg, false)); // สายฟ้า ⚡ ตอนตัดสิน "คัดค้าน!" (ผู้ใช้ 2026-12-07)
+        lazyRequire("./element").withElement("bolt", () => combat.dealMixed(u, RULES.guiltyDmg, false)); // สายฟ้า ⚡ ตอนตัดสิน "คัดค้าน!" (ผู้ใช้ 2026-12-07)
         if (u.alive && u.hp <= 0) combat.instantDeath(u);
       });
       engine.log(`⚖️ ${u.name} มีความผิด — −${RULES.guiltyDmg}`);
@@ -1172,13 +1173,13 @@ function skip() { return false; } // กดข้ามข้อความ (cl
 // ============================================================
 function canHold(p) {
   if (!isNaru(p) || !p.alive || !p.pos) return false;
-  if (!require("./passiveSeal").on(p)) return false; // ลบสกิลติดตัว = กดไม่ได้
+  if (!lazyRequire("./passiveSeal").on(p)) return false; // ลบสกิลติดตัว = กดไม่ได้
   const s = st(p);
   if (round() < s.holdReady || (p.statuses.stun || 0) > 0 || ((p.statuses.sleep || 0) > 0 && !p.sleepFresh)) return false;
   if (match.gameState !== "ACTION" || !match.action || match.action.extra || match.court || match.holdIt || match.timeFreeze) return false;
   const actor = match.players[match.actorId];
   if (!actor || actor.id === p.id || !actor.alive || !actor.pos || actor.summon) return false;
-  if (lazy.combat().sameTeam(p, actor) || (require("./duo").sideKey(actor) || actor.id) === (require("./duo").sideKey(p) || p.id)) return false;
+  if (lazy.combat().sameTeam(p, actor) || (lazyRequire("./duo").sideKey(actor) || actor.id) === (lazyRequire("./duo").sideKey(p) || p.id)) return false;
   if (boxDist(p, actor) > HOLD.range || lazy.vis().hiddenFrom(p, actor)) return false;
   return true;
 }
@@ -1275,7 +1276,7 @@ function holdItAlibi(id) {
   if (!h || h.phase !== "alibi" || h.alibiUsed) return false;
   const actor = match.players[h.actorId];
   const side = actor && actorOf(actor);
-  const ok = actor && (actor.id === id || require("./duo").controlledId(id) === actor.id || side.id === id);
+  const ok = actor && (actor.id === id || lazyRequire("./duo").controlledId(id) === actor.id || side.id === id);
   if (!ok || (side.courtAlibi || 0) <= 0) return false;
   h.alibiUsed = true;
   lazy.engine().releaseBeat();

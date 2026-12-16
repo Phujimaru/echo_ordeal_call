@@ -30,6 +30,7 @@ Object.assign(module.exports, {
   withRing, reactShift, auraTurnsFor, seedsPub, tickSeeds, addSeed, seedTileHit, seedSpots, seedOf, strikeSeed, igniteFlowers, tickFlowerFire,
 });
 
+const lazyRequire = require("./lazyRequire")(require);
 const CHAR_HOOKS = require("../characters/index");
 const match = require("./match");
 const Board = require("./board");
@@ -84,9 +85,9 @@ const REACTIONS = {
   [pairKey("plant", "fire")]: { key: "burning", name: "เผาไหม้", special: true },
 };
 
-const combat = () => require("./combat");
-const action = () => require("./phases/action");
-const engine = () => require("./engine").engine;
+const combat = () => lazyRequire("./combat");
+const action = () => lazyRequire("./phases/action");
+const engine = () => lazyRequire("./engine").engine;
 
 // ---------- ธาตุของการกระทำที่กำลังลงผล ----------
 //  match.elemCtx: undefined = ไม่มีใครตั้ง (ใช้ defaultElement ของต้นตอ) · null = ตั้งว่าไม่มีธาตุ (ดาเมจของปฏิกิริยา)
@@ -371,7 +372,7 @@ function cheb(a, b) {
 }
 // ผลักคนรอบวงออกจากจุดระเบิด n ช่อง (ทิศออกจากกลางตัวเป้า)
 function pushRing(at, t, ring, n) {
-  const Ice = require("./ice");
+  const Ice = lazyRequire("./ice");
   const ctx = Ice.begin();
   const s = action().sizeOf(t);
   const cx = at.x + (s - 1) / 2, cy = at.y + (s - 1) / 2;
@@ -448,7 +449,7 @@ function windBurst(sources, source) {
 //  🔥 ลาวา · พื้นไฟ (นกหวีด/Eos) · กองไฟดิเอโก้ ❄️ น้ำแข็งลื่น · ธารน้ำแข็ง 💧 น้ำตื้น · น้ำวน · พื้นเปียก
 //  พื้นที่มีเจ้าของ: เจ้าของ/ทีมเดียวกันไม่ติด · ต้นตอ = เจ้าของ (ปฏิกิริยาไม่โดนทีมเจ้าของ) · ตัวใหญ่ = ช่องแรกที่เจอตามลำดับ ไฟ → น้ำแข็ง → น้ำ
 function terrainAt(x, y) {
-  const Ice = require("./ice");
+  const Ice = lazyRequire("./ice");
   const map = action().boardMap();
   const sp = Board.specialAt(map, x, y);
   const k = Board.key(x, y);
@@ -480,14 +481,14 @@ function terrainAura(p) {
 
 // ---------- น้ำแข็งกัด (สถานะ frostbite): ต้นเทิร์นเสีย 1 (เกราะก่อน) แล้วลดทีละ 1 — เรียกคู่กับ tickBurn ใน dealRound ----------
 function tickFrost(e, p) {
-  require("../characters/_universal_status").tickDot(e, p, "frostbite", { icon: "🥶", name: "น้ำแข็งกัด", unit: "เทิร์น", dmg: 1 });
+  lazyRequire("../characters/_universal_status").tickDot(e, p, "frostbite", { icon: "🥶", name: "น้ำแข็งกัด", unit: "เทิร์น", dmg: 1 });
 }
 
 // ---------- ส่งให้ client ----------
 function pub(p) { return auraOf(p) || floraAura(p); }
 // ยืนบนพุ่มดอกไม้ของศัตรู (เซลิน) = มีคราบพืชตลอดที่ยืนอยู่ (ผู้ใช้ 2026-12-08) — ใช้เมื่อไม่มีคราบจริง · ปฏิกิริยาไม่ลบพุ่ม (เผาไหม้ไหม้พุ่มเอง)
 //  + พุ่มบนแผนที่ทุกแบบ = ทุกคนที่ยืน (ผู้ใช้ 2026-12-09 — Flora.plantUnder)
-function floraAura(p) { return p && p.statuses && require("./flora").plantUnder(p) ? "plant" : null; }
+function floraAura(p) { return p && p.statuses && lazyRequire("./flora").plantUnder(p) ? "plant" : null; }
 function fx(event, payload) {
   try { engine().boardFx(event, payload); } catch (_) { /* เทสต์ไม่มีห้อง */ }
 }
@@ -647,7 +648,7 @@ function tickField(f, src) {
     return;
   }
   if (f.kind === "hole") {
-    const Ice = require("./ice");
+    const Ice = lazyRequire("./ice");
     const near = unitsAround(f.box, HOLE_RADIUS, src);
     const ctx = Ice.begin();
     const pulled = [];
@@ -878,7 +879,7 @@ function seedsPub() { return (match.elemSeeds || []).map((s) => ({ id: s.id, x: 
 function igniteFlowers(t, source) {
   const b = match.board;
   if (!b) return [];
-  const Flora = require("./flora");
+  const Flora = lazyRequire("./flora");
   const out = [];
   for (const c of Board.footprint(t.pos.x, t.pos.y, action().sizeOf(t))) {
     if (Flora.igniteWild(c.x, c.y, source ? source.id : null)) { out.push({ x: c.x, y: c.y }); continue; }
@@ -895,7 +896,7 @@ function igniteFlowers(t, source) {
 function tickFlowerFire() {
   const b = match.board;
   if (!b || (!b.flora && !b.wildFire)) return;
-  const Flora = require("./flora");
+  const Flora = lazyRequire("./flora");
   const lit = [];
   const burning = [
     ...Object.entries(b.flora || {}).filter(([, f]) => f.fire).map(([k, f]) => [k, f.fireBy]),
@@ -911,7 +912,7 @@ function tickFlowerFire() {
     }
   }
   if (!lit.length) return;
-  const Status = require("../characters/_universal_status");
+  const Status = lazyRequire("../characters/_universal_status");
   const hit = [];
   for (const l of lit) { if (l.wild) Flora.igniteWild(l.x, l.y, l.by); else Object.assign(b.flora[l.k], { fire: true, fireBy: l.by }); }
   for (const u of Object.values(match.players)) {
@@ -945,7 +946,7 @@ const TYPE_RULES = {
 // เผ่าของตัวละคร → ตาราง ±1 แบบเดียวกับ TYPE_RULES (Echo สวมร่าง = เผ่าของร่างที่สวม · statId)
 function raceRule(p) {
   if (!p || p.summon) return null;
-  const Race = require("../characters/_race");
+  const Race = lazyRequire("../characters/_race");
   const r = Race.RACE_ELEMENTS[Race.raceOf(p.statId || p.characterId)];
   if (!r) return null;
   const rule = {};

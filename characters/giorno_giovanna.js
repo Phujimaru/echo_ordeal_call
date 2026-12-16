@@ -31,6 +31,7 @@
 //  เสียง: วีดีโอขึ้น = ไม่มีเสียงเอฟเฟกต์/พากย์ก่อนหรือซ้อน (กฎผู้ใช้ 2026-11-03) · คลิปท่าไม้ตาย/คริเล่นซ้ำได้ อื่นๆ ครั้งเดียว
 //  ไฟล์จากผู้ใช้ (Downloads/giono + Gold Experience SFX + เสียงพากย์ ASBR) — ตัดเสียงด้วย ffmpeg (.claude/plans/giorno-media.md)
 // ============================================================
+const lazyRequire = require("../server/lazyRequire")(require);
 const PassiveSeal = require("../server/passiveSeal");
 
 const ID = "giorno_giovanna";
@@ -132,7 +133,7 @@ const LOOP_HP = 1;
 const DASH_STEP_SECONDS = 0.1;
 
 // skillPub ไม่ได้รับ engine — require ตอนเรียก (กัน require วน)
-const engineNow = () => require("../server/engine").engine;
+const engineNow = () => lazyRequire("../server/engine").engine;
 const isGio = (p) => !!p && p.characterId === ID && (!p.summon || p.summon.full);
 function fresh() {
   return {
@@ -242,7 +243,7 @@ function loopRevive(engine, t, at) {
   t.mountId = null;
   t.wasAttacked = false;
   t.pos = { x: to.x, y: to.y };
-  const side = require("../server/duo").sideKey(t) || t.id;
+  const side = lazyRequire("../server/duo").sideKey(t) || t.id;
   if (!engine.turnOrder.includes(side)) engine.turnOrder.push(side); // เทิร์นนี้ได้ถึงตาเพื่อตายอีกครั้ง
   fx(engine, t, "loopRevive");
   engine.log(`🌀 ${t.name} ฟื้นคืนชีพ — ความตายยังไม่สิ้นสุด`);
@@ -519,7 +520,7 @@ module.exports = {
       const uses = lifeUses(eng, p);
       const full = p.hp >= eng.maxHpOf(p);
       const heal = bagItems(p).map((it) => ({
-        key: it.uid, name: require("../server/shop").shopItemName(it), item: { ...it }, img: re ? IMG.re.skill1 : IMG.skill1, cost: re ? 0 : LIFE_COST_ITEMS, area: { kind: "self" },
+        key: it.uid, name: lazyRequire("../server/shop").shopItemName(it), item: { ...it }, img: re ? IMG.re.skill1 : IMG.skill1, cost: re ? 0 : LIFE_COST_ITEMS, area: { kind: "self" },
         desc: `ฟื้นพลังชีวิต ${LIFE_HEAL}`, locked: uses >= LIFE_PER_TURN || full, left: LIFE_PER_TURN - uses, free: true,
       }));
       if (!re) return { choices: heal };
@@ -652,7 +653,7 @@ module.exports = {
       engine.skillBeat(Math.max(0, path.length - 1) * DASH_STEP_SECONDS + 0.15, () => {
         const end = path[path.length - 1];
         p.pos = { x: end.x, y: end.y };
-        require("../server/skills").hitArea(p, path.slice(1), hit ? [hit.id] : []);
+        lazyRequire("../server/skills").hitArea(p, path.slice(1), hit ? [hit.id] : []);
         if (!hit) {
           if (spiked) engine.ice.dashBump(p, spiked); // หยุดเพราะหนามน้ำแข็ง = หนามทำงาน
           return;

@@ -3,6 +3,7 @@
 // ตัวละครใหม่ต้อง require แล้วต่อท้าย CHARACTER_MODULES ที่นี่
 // ============================================================
 
+const lazyRequire = require("../server/lazyRequire")(require);
 const muimi = require("./muimi"); // มุยมิ — ระดับง่าย
 const echo = require("./echo"); // Echo — พิเศษ (ขยายร่างบนกระดาน)
 const ice_spike = require("./ice_spike"); // Ice Spike — ระดับยาก (ธารน้ำแข็ง / ไถลชน / หนามน้ำแข็ง)
@@ -68,7 +69,7 @@ for (const mod of CHARACTER_MODULES) CHAR_HOOKS[mod.id] = mod;
 CHAR_HOOKS.master_summon = require("./_master_summon");
 // รายการตามลำดับ (ไม่ enumerable — CHAR_HOOKS ยังเป็นแผนที่ id → โมดูลล้วนๆ)
 // "แม่นยำ" จากแหล่งนอกสถานะ — _universal_status.accurateActive ถามทุกแหล่ง
-Status.addAccurateSource((p) => require("../server/charms").aimActive(p)); // เครื่องรางเนตรเหยี่ยว: การกระทำแรกของเทิร์น
+Status.addAccurateSource((p) => lazyRequire("../server/charms").aimActive(p)); // เครื่องรางเนตรเหยี่ยว: การกระทำแรกของเทิร์น
 Object.defineProperty(CHAR_HOOKS, "MODULES", { value: Object.freeze(CHARACTER_MODULES.slice()) });
 
 module.exports = CHAR_HOOKS;

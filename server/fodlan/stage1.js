@@ -15,6 +15,7 @@
 //
 //  สถานะของการมาเยือน = st.fd1 (สร้างใน enter) — ไม่มี = ฮุคไม่ทำอะไร (placeOnBoard เรียก layer ก่อน enter ด้วยสถานะของด่านเก่า)
 // ============================================================
+const lazyRequire = require("../lazyRequire")(require);
 const MAP = require("./map1");
 
 const W = MAP.BOAT_W, H = MAP.BOAT_H; // เรือ 3 กว้าง × 2 สูง (มุมบนซ้าย = ตำแหน่งเรือ)
@@ -36,7 +37,7 @@ const DOCKS = MAP.DOCKS.map((d) => ({
   lever: { x: d.lever[0], y: d.lever[1] },
   anchor: { x: d.anchor[0], y: d.anchor[1] },
 }));
-const lazyShop = () => require("../shop");
+const lazyShop = () => lazyRequire("../shop");
 
 // ---------- เรือ ----------
 function boatCells(a) {
@@ -214,7 +215,7 @@ function strike(ctx, s) {
   }
   ctx.log(`⚡ ฟ้าผ่าลง ${s.warn.length} จุด`);
   for (const p of hits) {
-    const dealt = require("../element").withElement("bolt", () => ctx.damage(p, LIGHTNING_DMG)); // ฟ้าผ่า = ธาตุสายฟ้า ⚡ (GRID_PLAN §8.7.1 · ไม่มีต้นตอ)
+    const dealt = lazyRequire("../element").withElement("bolt", () => ctx.damage(p, LIGHTNING_DMG)); // ฟ้าผ่า = ธาตุสายฟ้า ⚡ (GRID_PLAN §8.7.1 · ไม่มีต้นตอ)
     ctx.log(`⚡ ${p.name} โดนฟ้าผ่า -${dealt}`);
   }
   s.warn = null;

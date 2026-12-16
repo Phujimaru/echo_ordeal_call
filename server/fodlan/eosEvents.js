@@ -6,9 +6,10 @@
 //   blockedTown, townOf, inRect, manhattan, area3, addScore, sideColor, ZONE_NAMES, MAP, ROAD, canStrike, canMove, daemonStats, footOf }
 //  สถานะ = s.ev (สร้างใน init)
 // ============================================================
+const lazyRequire = require("../lazyRequire")(require);
 const K = (x, y) => `${x},${y}`;
-const lazyShop = () => require("../shop");
-const lazySummon = () => require("../summon");
+const lazyShop = () => lazyRequire("../shop");
+const lazySummon = () => lazyRequire("../summon");
 
 // ---------- ความยาก ----------
 const DIFF = {

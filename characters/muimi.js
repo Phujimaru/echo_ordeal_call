@@ -9,6 +9,7 @@
 //   ติดตัว 2 คมดาบแห่งการบดขยี้ — ระหว่างดาบสะบั้น พุ่ง 2 ครั้ง = ครั้งที่ 3 ระเบิดรอบตัวรัศมี 3 (🪨 · พลังโจมตี +3)
 // ============================================================
 
+const lazyRequire = require("../server/lazyRequire")(require);
 const ID = "muimi";
 const PassiveSeal = require("../server/passiveSeal");
 const Board = require("../server/board");
@@ -48,7 +49,7 @@ const IMG = {
 const SFX = { normal: "muimi_normal_hit", tower: "muimi_ub_hit" }; // คีย์ใน client/src/audio.js
 const VOICE = ["muimi_voice_atk1", "muimi_voice_atk2"];
 
-function matchOf() { return require("../server/match"); }
+function matchOf() { return lazyRequire("../server/match"); }
 function isMuimi(p) { return !!p && p.characterId === ID; }
 function towerActive(p) { return isMuimi(p) && ((p.statuses && p.statuses.muimiTower) || 0) > 0; }
 function delayOn(p) { return !!p && ((p.statuses && p.statuses.muimiDelay) || 0) > 0; }
@@ -434,7 +435,7 @@ module.exports = {
     if (!(n > 0) || !delayOn(p)) return 0;
     const M = matchOf();
     (p.muimiDelayQ ||= []).push({
-      n, src: M.effectSourceId || null, el: require("../server/element").current(),
+      n, src: M.effectSourceId || null, el: lazyRequire("../server/element").current(),
       kind: kind === "direct" ? "direct" : "mixed", due: engine.roundNumber + DELAY_TURNS,
     });
     return -n;

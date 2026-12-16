@@ -2,6 +2,7 @@
 //  สนาม Eos — โชโกโบะ (ขี่/ตก/เกิดใหม่) · รถ (ขับ/นั่ง/ชน/ซ่อม) · ร่วมแรง · หุ่นเกราะด้านหลัง
 //  แยกออกจาก server/fodlan/stage6.js (ย้ายโค้ดล้วน · พฤติกรรมเดิม) · ฮุคทั้งหมดยังส่งออกผ่าน stage6.js
 // ============================================================
+const lazyRequire = require("../lazyRequire")(require);
 const MAP = require("./map6");
 const PKS = require("./eosPerks");
 const XT = require("./eosExtra");
@@ -18,8 +19,8 @@ function riding(s, p) { return !!(s && p && s.riders[p.id]); }
 function movMod(ctx, st, p) {
   const s = st && st.eos;
   if (!s || !p) return 0;
-  const base = Number(ctx.action.baseMovOf ? ctx.action.baseMovOf(p) : require("../phases/action").baseMovOf(p)) || 0;
-  const capHook = require("../../characters/index")[p.characterId]; // ฮุค eosWalkMax(p) → เพดานเฉพาะตัว (เฟิร์น: ฐาน 4 +2 = 6 — ผู้ใช้สั่ง 2026-11-11)
+  const base = Number(ctx.action.baseMovOf ? ctx.action.baseMovOf(p) : lazyRequire("../phases/action").baseMovOf(p)) || 0;
+  const capHook = lazyRequire("../../characters/index")[p.characterId]; // ฮุค eosWalkMax(p) → เพดานเฉพาะตัว (เฟิร์น: ฐาน 4 +2 = 6 — ผู้ใช้สั่ง 2026-11-11)
   const cap = Number((capHook && capHook.eosWalkMax && capHook.eosWalkMax(p)) || WALK_MAX);
   const walk = Math.max(0, Math.min(base + MOV_BONUS, cap) - base); // เดินเท้า: +2 แต่ไม่เกิน 5 · ตัวที่ค่าเริ่มต้นเกิน 5 อยู่แล้ว/บัฟระยะเดิน = ปล่อยตามเดิม (ผู้ใช้สั่ง)
   return walk + JR.p4MovBonus(s, p) + (riding(s, p) ? CHOCO_MOV : 0) + (driving(s, p) ? CAR_MOV : 0) + XT.movBonus(s, p, riding(s, p), driving(s, p)) + PKS.movBonus(s) + (driving(s, p) ? TWN.carMov(ctx, s, HH.H(), p) : 0) + (stormOn(ctx) ? STORM_MOV : 0) + snowMov(ctx, p);
@@ -370,7 +371,7 @@ function noSkill(ctx, st, p) {
 function askRide(ctx, s, p, tile) {
   if (!tile || !boardTiles(ctx, s, p).some((t) => t.x === tile.x && t.y === tile.y)) return false;
   const c = s.cars.find((o) => o.driver && o.x === tile.x && o.y === tile.y);
-  return !!(c && require("../ride").ask(p.id, c.driver));
+  return !!(c && lazyRequire("../ride").ask(p.id, c.driver));
 }
 
 // Object.assign (ไม่แทน module.exports) — ไฟล์ eos* อ้างกันเองแบบวนได้

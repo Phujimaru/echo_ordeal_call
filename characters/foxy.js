@@ -27,6 +27,7 @@
 //    brain_hit.mp4 = brain_max_hit.mp4 ตัดแถบลายน้ำด้านบน · night.mp4 = เมื่อเข้าช่วงกลางคืน.mp4 (crf 23)
 // ============================================================
 
+const lazyRequire = require("../server/lazyRequire")(require);
 const PassiveSeal = require("../server/passiveSeal");
 const Board = require("../server/board");
 
@@ -47,17 +48,17 @@ const KILL_HEAL = 5; // สังหารผู้เล่น: ฟื้นพ
 const STEP_MS = 70; // เวลาต่อช่องของแอนิเมชันพุ่ง (client setDash)
 const DATA_STAGE = 12; // Nautilus ชั้น 6 (server/fodlan/nautilusLayer.js DATA_STAGE)
 
-function eng() { return require("../server/engine").engine; }
+function eng() { return lazyRequire("../server/engine").engine; }
 const isFoxy = (p) => !!p && p.characterId === ID && (!p.summon || p.summon.full);
 const fresh = () => ({ brain: 0, dashReady: 0, skipRound: -1, stunNext: false, wasNight: false, stepKey: null, boardRound: -1, clipBrain: false });
 const st = (p) => p.foxy || (p.foxy = fresh());
 const foe = (engine, p, t) => !!t && t.alive && !!t.pos && t.id !== p.id && !engine.sameTeam(p, t);
 const nextTurnSpan = (engine, t, n = 1) => n + ((engine.hasActed(t.id) || engine.actorId === t.id) ? 1 : 0);
 
-function pveMode() { return require("../server/pveMode").isPveCoop(); }
+function pveMode() { return lazyRequire("../server/pveMode").isPveCoop(); }
 // Nautilus ชั้น 6 (ทะเลข้อมูล) ขึ้นไป = กลางคืนถาวร · ชั้น 1–5 ใช้วงจรกลางวัน/กลางคืนปกติ (แก้ 2026-11-20 — เดิมกลางวันตลอดถึงชั้น 6 = คลิปกลางคืนไม่ขึ้น)
 function nautilusNight() {
-  const F = require("../server/fodlan");
+  const F = lazyRequire("../server/fodlan");
   return F.isNautilus() && F.stageNow() >= DATA_STAGE;
 }
 // กลางคืนของฟ็อกซี่: PVE = ตลอด · Nautilus ชั้น 6 = ตลอด · ที่อื่นตามวงจรกลางวัน/กลางคืน

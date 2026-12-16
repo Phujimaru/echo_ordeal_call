@@ -14,6 +14,7 @@
 //       จบเทิร์นอยู่ในเขตมืด + ไม่อยู่ในแสง/ไม่เรือง = ดาเมจ 2 (หลบได้)
 //  [Claude] ตัวเลขทั้งหมดตั้งเอง (ผู้ใช้ให้ตั้งต้น) · "ตาพร่า ตีพลาดง่าย" ใช้สถานะตาบอดเดิม — engine ยังไม่มีจุดเสียบ "ผู้ตีพลาด" ให้ด่าน (ต้องเพิ่มที่ส่วนกลาง)
 // ============================================================
+const lazyRequire = require("../lazyRequire")(require);
 const kit = require("./ntKit");
 const { K } = kit;
 const MAP = require("./map11");
@@ -36,7 +37,7 @@ const S = (st) => st && st.nt11;
 const round = (ctx) => ctx.match.roundNumber;
 const kindAt = (ctx, x, y) => { const m = ctx.map(); return m.terrain[K(x, y)] || (m.special && m.special[K(x, y)]) || null; };
 const inBox = (map, x, y) => kit.inB(map, x, y);
-const lazyNt = () => require("./nautilus");
+const lazyNt = () => lazyRequire("./nautilus");
 const bloomNow = (ctx) => round(ctx) > 0 && round(ctx) % BLOOM_EVERY === 0;
 
 // ---------- ข้อมูลผังคงที่ (คิดครั้งเดียว) ----------

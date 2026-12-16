@@ -5,7 +5,8 @@
 //   มินิแมพรวน — ผลต่อมอนอยู่ stage6.prey) · ป้อมปืนบนกำแพงพัง/ซ่อมได้ (อยู่ในระบบกำแพงเมืองของ stage6)
 //  สถานะ = s.sky (สร้างใน init) · H = helper จาก stage6
 // ============================================================
-const lazyShop = () => require("../shop");
+const lazyRequire = require("../lazyRequire")(require);
+const lazyShop = () => lazyRequire("../shop");
 
 const ECLIPSE = { fromDay: 2, pct: 10, turns: 2 };                 // ต่อเทิร์นกลางวัน (วันละครั้ง)
 const MOON = { fromNight: 2, pct: 30, atk: 1, mov: 1, reach: 1, goldMul: 2 };
@@ -25,7 +26,7 @@ function maybeEclipse(ctx, s, turn, nightNatural) {
   const k = sky(s);
   if (nightNatural || k.eclipse && turn <= k.eclipse.until) return false;
   if ((s.dayNo || 1) < ECLIPSE.fromDay || k.eclipseDay === (s.dayNo || 1)) return false;
-  const H = require("./stage6").H();
+  const H = lazyRequire("./stage6").H();
   if (!H.bigFree(ctx, s, turn) || ctx.rng() * 100 >= ECLIPSE.pct) return false;
   H.bigStart(s, turn);
   k.eclipse = { from: turn, until: turn + ECLIPSE.turns - 1 };

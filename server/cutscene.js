@@ -4,6 +4,7 @@ Object.assign(module.exports, {
   triggerCutscene, queueCutscene, notifyTransform, pausePlayingForCutscene, runCutsceneQueue, runSkillFlow, releaseBeat,
 });
 
+const lazyRequire = require("./lazyRequire")(require);
 const { io } = require("./app");
 const { TRANSFORMS } = require("./constants");
 const match = require("./match");
@@ -19,9 +20,9 @@ const view = require("./view");
 //  cutscene
 // ============================================================
 // เจ้าหญิง Echo (characters/echo.js recallOf) — require ตอนเรียก (characters/ require server/ ตอนโหลด = วนกัน)
-const recallOf = (p) => require("../characters/index").echo.recallOf(p);
+const recallOf = (p) => lazyRequire("../characters/index").echo.recallOf(p);
 const recallInfo = (recall) => {
-  const T = require("../characters/index").echo.RECALL_TITLE;
+  const T = lazyRequire("../characters/index").echo.RECALL_TITLE;
   return { title: T, label: null, recall }; // ชื่อเดียวบนคลิป (ไม่มีชื่อท่า/ร่างเดิมต่อท้าย)
 };
 // ครั้งแรกต่อเกม/ต่อคน = เล่นวีดีโอเต็ม (หยุดกระดาน), ครั้งต่อไป = แค่การ์ดแจ้งเตือนเล็กๆ ไม่หยุดเกม
@@ -95,7 +96,7 @@ function pausePlayingForCutscene(after, opts = {}) {
       if (match.flowHandoff) {
         const h = match.flowHandoff;
         match.flowHandoff = null;
-        require("./timeStop").interrupt(h.id, h.kind, remain);
+        lazyRequire("./timeStop").interrupt(h.id, h.kind, remain);
         return;
       }
       match.gameState = "ACTION";

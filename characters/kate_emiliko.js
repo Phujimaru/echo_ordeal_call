@@ -15,6 +15,7 @@
 //    ติดตัว: ในม่านตัวเองเดิน 6 · แต้มสกิล +1 ทุกจบเทิร์น (นับเฉพาะเคท) · ตีปกติทำให้เป้ามืดบอดจนม่านหมด (ผู้ใช้สั่ง 2026-11-08)
 // ============================================================
 
+const lazyRequire = require("../server/lazyRequire")(require);
 const Board = require("../server/board");
 const Duo = require("../server/duo");
 const PassiveSeal = require("../server/passiveSeal");
@@ -80,7 +81,7 @@ const SOOT = {
 };
 
 // ฮุคที่ server เรียกโดยไม่ส่ง engine (mov) อ่านผ่านตัวนี้ (require ตอนเรียก — กัน require วน)
-function E() { return require("../server/engine").engine; }
+function E() { return lazyRequire("../server/engine").engine; }
 
 const isKate = (p) => !!p && p.characterId === KATE;
 const isEmi = (p) => !!p && p.characterId === EMI;

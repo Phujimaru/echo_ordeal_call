@@ -13,6 +13,7 @@ Object.assign(module.exports, {
   walkUndoPatch, startMap, flowerWalk, swims, flies, walksThrough, walkUnits, leashOf, tauntOf, tauntAllows,
 });
 
+const lazyRequire = require("../lazyRequire")(require);
 const { CHAR_BY_ID } = require("../../characters");
 const CHAR_HOOKS = require("../../characters/index");
 const Status = require("../../characters/_universal_status");
@@ -38,7 +39,7 @@ const Ride = require("../ride");
 const Voice = require("../voice");
 const TimeStop = require("../timeStop");
 const Summon = require("../summon");
-const UnitAi = { order: () => require("../unitAi").order(), isAi: (u) => require("../unitAi").isAi(u), start: (u) => require("../unitAi").start(u) }; // ตัวอัญเชิญที่ AI คุม (require ตอนเรียก — กัน require วน)
+const UnitAi = { order: () => lazyRequire("../unitAi").order(), isAi: (u) => lazyRequire("../unitAi").isAi(u), start: (u) => lazyRequire("../unitAi").start(u) }; // ตัวอัญเชิญที่ AI คุม (require ตอนเรียก — กัน require วน)
 const Fodlan = require("../fodlan");
 
 // ---------- ตำแหน่งบนกระดาน ----------
@@ -168,7 +169,7 @@ function strictStep(p) {
   return !!(hook && hook.strictStep && hook.strictStep(p));
 }
 function flowerWalk(p) {
-  if (!p || (((p.statuses && p.statuses.rooted) || 0) > 0 && !require("../element").typeBlocks(p, "rooted"))) return false;
+  if (!p || (((p.statuses && p.statuses.rooted) || 0) > 0 && !lazyRequire("../element").typeBlocks(p, "rooted"))) return false;
   const hook = CHAR_HOOKS[p.characterId];
   return !!(hook && hook.flowerWalk && hook.flowerWalk(p));
 }
@@ -189,7 +190,7 @@ function unitAlly(a, b) {
 // บินได้ (ฮุค flies(p) — โล่บินได้ของบานาจ GRID_PLAN §7.5.1): เดินทะลุสิ่งกีดขวาง/คนแบบเดินทะลุ (Board.reachable ghost) หยุดซ้อนช่องได้
 //  และไม่ขวางทางเดินของใคร (walkUnits ไม่นับ) — ยังถูกตี/โดนพื้นที่ได้ตามปกติ
 function flies(p) {
-  if (require("../morph").flies(p)) return true; // นก (น้ำยาแปลงร่างของ Ophy): บินข้ามสิ่งกีดขวาง
+  if (lazyRequire("../morph").flies(p)) return true; // นก (น้ำยาแปลงร่างของ Ophy): บินข้ามสิ่งกีดขวาง
   const hook = p && CHAR_HOOKS[p.characterId];
   return !!(hook && hook.flies && hook.flies(p));
 }
@@ -230,7 +231,7 @@ function tauntAllows(p, t) {
 //  ตัวละครเปลี่ยนเองได้ผ่านฮุค mov(p) (ไจโร: ขี่ม้า) · ค่าตั้งต้นของเจ้าหญิง Echo ตอนเปลี่ยนสกิล = ของ Echo (statId)
 function baseMovOf(p) {
   if (p.summon && Number.isFinite(p.summon.mov)) return p.summon.mov; // ยูนิตที่ถูกเรียก (server/summon.js)
-  const morph = require("../morph").mov(p); // ไก่ 3 / นก 6 (น้ำยาแปลงร่างของ Ophy — server/morph.js)
+  const morph = lazyRequire("../morph").mov(p); // ไก่ 3 / นก 6 (น้ำยาแปลงร่างของ Ophy — server/morph.js)
   if (morph != null) return morph;
   const hook = CHAR_HOOKS[p.characterId];
   const own = hook && hook.mov ? hook.mov(p) : null;
@@ -242,7 +243,7 @@ function baseMovOf(p) {
 //  เดินต่อหลังจบตา (canto — ฮุค cantoMov · เอมิลิโกะ) = ค่าของฮุคตรงๆ
 //  ระยะที่เหลือหลังเดินแล้วสลับตัวออก (action.movLeft — rebaseMove) = ไม่เกินค่านี้
 function movOf(p) {
-  if (((p && p.statuses && p.statuses.rooted) || 0) > 0 && !require("../element").typeBlocks(p, "rooted")) return 0; // ถูกตรึง (กิระ: คลื่นความมืด) · เผ่าภูตต้านตรึง (Ice Spike)
+  if (((p && p.statuses && p.statuses.rooted) || 0) > 0 && !lazyRequire("../element").typeBlocks(p, "rooted")) return 0; // ถูกตรึง (กิระ: คลื่นความมืด) · เผ่าภูตต้านตรึง (Ice Spike)
   if (p && combat.firstHook("movBlocked", engine, p)) return 0; // เดินไม่ได้จากผลของคนอื่น (โจรุโน่: ลอยบนต้นไม้)
   const a = match.action && match.actorId === p.id ? match.action : null;
   if (a && a.canto) return a.cantoMov || 0;
@@ -254,7 +255,7 @@ function movOf(p) {
   // รองเท้าวายุ (ไอเทมร้านค้า): ระยะเดินตานี้ +a.movBonus — บวกหลังหักโทษ (ใช้ตอนไม่มีระยะเลยก็ยังเดินได้ตามรองเท้า)
   // เครื่องรางนักเดินทาง (server/charms.js): ระยะเดิน +1 ถาวร — บวกหลังหักโทษเหมือนรองเท้า
   // ฮุค broadcast movShift(engine, p) → ช่องเดิน ± (คุรุมิ: Aleph +1 / Bet −1) · ต่ำสุด 0
-  const total = Math.max(0, n + ((a && a.movBonus) || 0) + require("../charms").movBonus(p) + combat.sumHook("movShift", engine, p));
+  const total = Math.max(0, n + ((a && a.movBonus) || 0) + lazyRequire("../charms").movBonus(p) + combat.sumHook("movShift", engine, p));
   return a && a.movLeft != null ? Math.min(total, a.movLeft) : total;
 }
 // โทษระยะเดินจากของบนกระดานของคนอื่น (ฮุค broadcast movPenalty(engine, p, from) → จำนวน · ดิเอโก้: เริ่มตาเดินบนน้ำมัน −1)
@@ -307,7 +308,7 @@ function rangeOf(p) {
   return Fodlan.rangeMod(p, baseRangeOf(p)); // Eos: Bow of the Clever +2
 }
 function baseRangeOf(p) {
-  const morph = require("../morph").range(p); // ไก่ประชิด / นกตีไม่ได้ (server/morph.js)
+  const morph = lazyRequire("../morph").range(p); // ไก่ประชิด / นกตีไม่ได้ (server/morph.js)
   if (morph) return morph;
   const hook = CHAR_HOOKS[p.characterId];
   const own = hook && hook.range ? hook.range(p) : null;
@@ -410,12 +411,12 @@ function smashes(p) {
 //  ร้านค้าถูกยกออก — ต้นเทิร์นถัดไป (dealRound) สุ่มจุดใหม่บนแผนที่นี้พร้อมของใหม่ (GRID_PLAN §3)
 //  ตัวใหญ่: วางใกล้จุดเกิดของตัวเองให้ทั้งตัวลงได้โดยไม่ทับใคร (พังสิ่งกีดขวางได้ = พังของใต้ตัว)
 function placeOnBoard(area) {
-  require("../element").resetFields(); // หมอกพิษ / หลุมดำ หายเมื่อเปลี่ยนแผนที่
+  lazyRequire("../element").resetFields(); // หมอกพิษ / หลุมดำ หายเมื่อเปลี่ยนแผนที่
   Ride.clearAll(); // ขี่ผู้เล่นอื่น: เปลี่ยนภูมิภาค = ลงจากหลังทุกคน (ได้จุดเกิดของตัวเอง)
   Summon.removeAll({ keepOnMap: true }); // ยูนิตที่ถูกเรียก (server/summon.js) หายหมด — ยกเว้นตัวที่ตั้ง keepOnMap (ตัวอัญเชิญของ Master: เจ้าของวางใหม่ใน onBoardPlaced)
   match.board = { area };
   Board.setWrap(0); // แผนที่ภูมิภาค/ด่านไม่ต่อวงรอบ (dist/covers ใช้ค่านี้)
-  require("../coinBags").clear(); // ถุงเหรียญของภูมิภาคเดิมหาย
+  lazyRequire("../coinBags").clear(); // ถุงเหรียญของภูมิภาคเดิมหาย
   shop.clearShops(); // ยกร้านออก — ต้นเทิร์นถัดไป (maybeMoveShop) ร้านปรากฏบนแผนที่ใหม่
   const map = boardMap();
   const alive = combat.alivePlayers();
@@ -1021,7 +1022,7 @@ function walkTo(id, x, y, { step = false, cardIndex } = {}) {
   const dir = { x: end.x - a.x, y: end.y - a.y };
   const sHook = CHAR_HOOKS[p.characterId];
   if (sHook && sHook.slideUsesCard && sHook.slideUsesCard(engine, p) && cardDeck.needsCardToStrike(p) && (cardDeck.holderOf(p).cards || []).length) {
-    const Parry = require("../parry");
+    const Parry = lazyRequire("../parry");
     Parry.reset();
     const ids = Ice.predictSlideHits(p, dir);
     act.locked = true;
@@ -1064,7 +1065,7 @@ function afterWalk(p, walk, ctx, anim, hadIce) {
   // ถุงเหรียญ (server/coinBags.js): เดินผ่าน/ไถลผ่าน = เก็บ · ย้อนการเดินได้ = คืน
   {
     const slidAll = ctx ? ctx.events.filter((e) => e.kind === "slide" && e.id === p.id).flatMap((e) => e.path) : [];
-    const rec = require("../coinBags").collectAlong(p, [...walk, ...slidAll]);
+    const rec = lazyRequire("../coinBags").collectAlong(p, [...walk, ...slidAll]);
     if (rec && !match.action.locked) match.action.iceUndo = [...(match.action.iceUndo || []), rec];
   } // ฮุค broadcast: ใครก็ได้เดิน/ก้าว (คุเรไน: ดนตรีในหัวใจ หลุดเมื่อเป้าออกนอกระยะ)
   const hook = CHAR_HOOKS[p.characterId];
@@ -1182,10 +1183,10 @@ function undoMove(id) {
 //  ยูนิตที่ไม่ถือการ์ด (ยูนิตที่ถูกเรียก · Master) ไม่ต้องทิ้ง · ตัวที่สองของระบบคู่ทิ้งจากมือร่วมของเจ้าของ
 //  ทิ้งตอนการตีเริ่มจริง (strikeTarget คืน true) — ถ้าฉากตีจบตาไปก่อน (finishActor) ทิ้งให้ที่นั่นก่อนรับการ์ด (flushStrikeCard)
 function attackTarget(id, targetId, cardIndex) {
-  require("../element").endSkillTiles(); // ตีปกติ = ไม่ใช่ผลของสกิลก่อนหน้า
+  lazyRequire("../element").endSkillTiles(); // ตีปกติ = ไม่ใช่ผลของสกิลก่อนหน้า
   const p = match.players[id];
   if (match.parryAsk) return false; // กำลังรอเป้าปัดป้อง (server/parry.js)
-  require("../parry").reset();
+  lazyRequire("../parry").reset();
   if (p && cardDeck.needsCardToStrike(p) && !((cardDeck.holderOf(p).cards || []).length)) return false;
   match.strikeCard = p && cardDeck.needsCardToStrike(p) ? { id: p.id, index: Number.isInteger(cardIndex) ? cardIndex : null } : null;
   let ok = false;
@@ -1256,7 +1257,7 @@ function strikeTarget(id, targetId) {
     finishActor();
   };
   // ของบนกระดานที่ตีได้ (หนามน้ำแข็ง · ของด่าน · เมล็ด · ลวดของเคียวอิจิโร่) — server/strike/objects.js
-  const object = require("../strike/objects").strikeObjectTarget(p, targetId, done);
+  const object = lazyRequire("../strike/objects").strikeObjectTarget(p, targetId, done);
   if (object !== null) return object;
   const target = match.players[targetId];
   if (!canAct(p) || !target || !target.alive || !target.pos || target.id === p.id) return false;
@@ -1265,11 +1266,11 @@ function strikeTarget(id, targetId) {
   if (!canStrike(p, target)) return false;
   timers.clearPhaseTimer();
   match.action.locked = true;
-  require("../court").noteAct(p, "attack", "ตีปกติ", [target.id]); // บันทึกเหตุการณ์ของศาลนารุโฮโดะ (มีนารุโฮโดะในแมตช์เท่านั้น)
+  lazyRequire("../court").noteAct(p, "attack", "ตีปกติ", [target.id]); // บันทึกเหตุการณ์ของศาลนารุโฮโดะ (มีนารุโฮโดะในแมตช์เท่านั้น)
   Visibility.onHostileAct(p, "strike", target); // ตีจากในพุ่ม = โผล่จนจบเทิร์น · นักบินปริศนาปรากฏตัว
-  require("../charms").aimStart(p); // เนตรเหยี่ยว: ตีครั้งนี้ = การกระทำของเทิร์น (ก่อนทอยหลบ/ถามปัด)
+  lazyRequire("../charms").aimStart(p); // เนตรเหยี่ยว: ตีครั้งนี้ = การกระทำของเทิร์น (ก่อนทอยหลบ/ถามปัด)
   // ระบบปัดป้องด้วยแต้มการ์ด (server/parry.js): เป้ามีการ์ดแต้มสูงกว่า + หลบไม่พ้น = หน้าต่างถามปัด → ตีลงหลังตัดสิน
-  if (require("../parry").askStrike(p, target, () => {
+  if (lazyRequire("../parry").askStrike(p, target, () => {
     if (!p.alive || !p.pos || !target.alive || !target.pos) { finishActor(); return; }
     TimeStop.guard(() => attack.boardAttack(p, target, done));
     view.broadcastState();
@@ -1288,7 +1289,7 @@ function strikeAlly(p, target, done) {
   p.didAttackRound = true;
   const secs = Number(combat.withEffectSource(p, () => combat.runHook(hook, "allyStrike", engine, p, target))) || 0;
   match.gameState = "ATTACKING";
-  timers.startPhaseTimer(secs > 0 ? secs : 1, () => require("../cutscene").runCutsceneQueue(done));
+  timers.startPhaseTimer(secs > 0 ? secs : 1, () => lazyRequire("../cutscene").runCutsceneQueue(done));
   view.broadcastState();
   return true;
 }
@@ -1316,7 +1317,7 @@ function watchActorDeath(p) {
   });
 }
 function finishActor() {
-  require("../element").endSkillTiles(); // ธาตุลงพื้นที่สกิล: หมดตา = เลิกจด
+  lazyRequire("../element").endSkillTiles(); // ธาตุลงพื้นที่สกิล: หมดตา = เลิกจด
   if (runWantedFlow(finishActor)) return; // ฉากที่ขอไว้ (ดิโอ: Last Stand) เล่นก่อนจบตา
   const expired = !!(match.action && match.action.expired);
   timers.clearPhaseTimer();
@@ -1328,7 +1329,7 @@ function finishActor() {
     const outroHook = p && CHAR_HOOKS[p.characterId];
     if (p && p.alive && outroHook && outroHook.actorOutro) {
       combat.withEffectSource(p, () => combat.runHook(outroHook, "actorOutro", engine, p));
-      if (match.cutsceneQueue.length && match.gameState !== "GAMEOVER") { require("../cutscene").runCutsceneQueue(finishActor); return; }
+      if (match.cutsceneQueue.length && match.gameState !== "GAMEOVER") { lazyRequire("../cutscene").runCutsceneQueue(finishActor); return; }
     }
     if (!expired && match.parryEnds !== (p && p.id) && startCanto(p)) return; // ถูกปัดสำเร็จ = จบตา ไม่เดินต่อ
     // ตาเดินพิเศษ: ฮุค extraTurnOutro(engine, p, kind) → วินาทีพักฉากก่อนจบตาจริง (ดิเอโก้: เวลาเดินต่อ — ดาเมจที่ค้างลงพร้อมกัน) · ครั้งเดียวต่อตา
@@ -1386,7 +1387,7 @@ function finishActor() {
   flushStrikeCard(); // การตีที่จบตาก่อน attackTarget คืนค่า — ทิ้งการ์ดก่อนรับใบใหม่
   if (p) cardDeck.flushTurnCard(p); // การ์ดประจำตาลงกองทิ้ง (ผู้ใช้ 2026-12-08)
   match.parryEnds = null;
-  require("../parry").reset(); // ผลปัดป้องของตานี้หมดไป
+  lazyRequire("../parry").reset(); // ผลปัดป้องของตานี้หมดไป
   if (resume) { resumeFrom(resume); return; } // ตาพิเศษที่แทรกกลางตาคนอื่น = กลับไปตานั้นต่อ
   // ระบบการ์ดใหม่: จบตาของฝ่ายนี้ = ถามรับการ์ด (askTakeCard — ครั้งเดียวต่อเทิร์น · ตาพิเศษที่แทรกไม่นับ)
   const sideOwner = match.players[match.turnOrder[match.actorIndex]];
@@ -1434,7 +1435,7 @@ function answerTakeCard(id, take) {
 function runWantedFlow(next) {
   if (!match.flowWanted || match.gameState === "GAMEOVER") return false;
   timers.clearPhaseTimer();
-  require("../cutscene").runSkillFlow(next);
+  lazyRequire("../cutscene").runSkillFlow(next);
   return true;
 }
 // ฮุค broadcast afterActorEnd(engine, p) ของทุกโมดูล → วินาทีพักฉากรวม (ค่ามากสุด) · ฮุคลงผลเอง
@@ -1502,7 +1503,7 @@ function endUnitTile(p) {
     match.lastLog.push(`${heal.icon} ${p.name} ยืนบน${heal.name} — ฟื้นพลังชีวิต +1`);
   }
   if (p && p.alive && p.pos) tileEndEffect(p);
-  if (p && p.alive && p.pos) require("../element").terrainAura(p); // พื้นธาตุ (server/element.js · GRID_PLAN §8.7): จบตาบนพื้นไฟ/น้ำแข็ง/น้ำ = ติดคราบ
+  if (p && p.alive && p.pos) lazyRequire("../element").terrainAura(p); // พื้นธาตุ (server/element.js · GRID_PLAN §8.7): จบตาบนพื้นไฟ/น้ำแข็ง/น้ำ = ติดคราบ
   if (p && p.alive && p.pos) Fodlan.onUnitEnd(p); // Fodlan: ยึดธง · ยืนบนไฟ · นั่งบัลลังก์ … (server/fodlan/stageN.js)
 }
 // ผลของช่องพิเศษตอนจบตาบนช่องนั้น (GRID_PLAN §3.1) — กติกาอยู่ที่ Board.endTurnTile · ที่นี่แค่ลงผลกับผู้เล่น
@@ -1534,7 +1535,7 @@ function tileEndEffect(p) {
     if (!p.alive) p.pos = null; // คนตกรอบหายจากกระดาน
   } else if (fx.kind === "flame") {
     // พื้นไฟของนกหวีดอัญเชิญ (Judgment Bolt — server/whistle.js): ทีมผู้เป่าไม่โดน
-    const r = require("../whistle").flameEnd(p, fx);
+    const r = lazyRequire("../whistle").flameEnd(p, fx);
     if (r === null) return null;
     match.lastLog.push(r ? `${info.icon} ${p.name} จบตาบน${info.name} — ติดลุกไหม้ ${fx.turns} เทิร์น` : `${info.icon} ${p.name} จบตาบน${info.name} — แต่ต้านสถานะผิดปกติไว้ได้`);
   } else if (fx.kind === "whirl") {

@@ -6,10 +6,11 @@
 //  stage6.js เรียกผ่านฮุคเล็กๆ (preRound · onUnitEnd · onMobDeath · atkBonus · movMod · hud/action · publicInfo)
 //  H = helper จาก stage6 (กัน require วน) · สถานะ = s.x (สร้างใน init)
 // ============================================================
+const lazyRequire = require("../lazyRequire")(require);
 const E = require("./eosEvents");
 const K = (x, y) => `${x},${y}`;
-const lazySummon = () => require("../summon");
-const lazyShop = () => require("../shop");
+const lazySummon = () => lazyRequire("../summon");
+const lazyShop = () => lazyRequire("../shop");
 
 const FINAL = { at: 40, perPillar: 2, near: [3, 6] };
 const POWER = { turretDmg: 2, turretRange: 6, fountainR: 3, fountainHeal: 1, chocoMov: 1, carMov: 1, ramDmg: 1 };
@@ -49,7 +50,7 @@ function stat(s, pid, key, n = 1) {
   st[key] = (st[key] || 0) + n;
 }
 function addGauge(ctx, s, n) {
-  n *= require("./eosPerks").gaugeMul(s); // การ์ดใจเดียวกัน = ×2
+  n *= lazyRequire("./eosPerks").gaugeMul(s); // การ์ดใจเดียวกัน = ×2
   const x = X(s), was = x.gauge;
   x.gauge = Math.min(GAUGE.max, x.gauge + n);
   if (was < GAUGE.max && x.gauge >= GAUGE.max) { ctx.fx("gauge_full", {}); ctx.log("☄️ มาตรวัดทีมเต็ม — พร้อมถล่ม!"); }
@@ -67,12 +68,12 @@ function powerRound(ctx, s, H) {
   let secs = 0;
   { // ป้อมปืนของเสาที่ยึดไว้ยิงเอง (เดิมเฉพาะ Insomnia · 2026-11-11 ทุกโซนมีป้อมประจำเสา)
     const shots = [], used = new Set();
-    const jam = require("./eosLament").curse(s, "jam") && (ctx.match.roundNumber + 1) % 2 === 1; // คำสาปป้อมขัดข้อง: ยิงเฉพาะเทิร์นคู่
+    const jam = lazyRequire("./eosLament").curse(s, "jam") && (ctx.match.roundNumber + 1) % 2 === 1; // คำสาปป้อมขัดข้อง: ยิงเฉพาะเทิร์นคู่
     for (const t of jam ? [] : H.TURRETS.filter((o) => held(s, H.turretZone(o)) && (!H.turretUp || H.turretUp(ctx, o)))) { // ป้อมที่พังไม่ยิง
       const m = H.mobsOf(ctx).filter((u) => !used.has(u.id) && H.manhattan(u.pos, t) <= POWER.turretRange).sort((a, b) => H.manhattan(a.pos, t) - H.manhattan(b.pos, t))[0];
       if (!m) continue;
       used.add(m.id);
-      const to = { ...m.pos }, dealt = H.hurt(ctx, m, POWER.turretDmg + require("./eosPerks").turretBonus(s));
+      const to = { ...m.pos }, dealt = H.hurt(ctx, m, POWER.turretDmg + lazyRequire("./eosPerks").turretBonus(s));
       shots.push({ from: { x: t.x, y: t.y }, to, target: m.id, dmg: dealt });
     }
     if (shots.length) { ctx.fx("power_turret", { shots }); ctx.log(`🔫 ป้อมปืนประจำเสายิงอัตโนมัติ ${shots.length} นัด`); secs = Math.max(secs, 1.2); }
@@ -342,7 +343,7 @@ function barrage(ctx, s, H, p, tile) {
 // ---------- คืนสุดท้าย ----------
 function onScore(ctx, s, H) {
   const x = X(s);
-  if (x.final || s.result || (s.score || 0) < require("./eosEvents").markAt(ctx, FINAL.at)) return;
+  if (x.final || s.result || (s.score || 0) < lazyRequire("./eosEvents").markAt(ctx, FINAL.at)) return;
   const from = ctx.match.roundNumber + 1;
   x.final = { from };
   try { ctx.engine.setForcedNight({ from, until: 99999, by: "eos" }); } catch { /* ไม่มี engine (เทสต์) */ }
@@ -443,13 +444,13 @@ function titlesOf(ctx, s) {
     if (best) out.push({ ...t, id: best, n });
   }
   // Lament: ชนะ = ทุกคนได้ฉายาพิเศษ (ผู้ใช้ 2026-11-11)
-  if (s.result === "win" && require("./eosLament").on(ctx)) for (const p of people(ctx)) out.push({ key: "lament", icon: "💀", name: "ผู้ก้าวข้ามความโศก", id: p.id, n: 1 });
+  if (s.result === "win" && lazyRequire("./eosLament").on(ctx)) for (const p of people(ctx)) out.push({ key: "lament", icon: "💀", name: "ผู้ก้าวข้ามความโศก", id: p.id, n: 1 });
   return out;
 }
 function publicOf(ctx, s, H) {
   const x = X(s), g = x.giant;
   return {
-    final: x.final ? { from: x.final.from } : null, finalAt: require("./eosEvents").markAt(ctx, FINAL.at),
+    final: x.final ? { from: x.final.from } : null, finalAt: lazyRequire("./eosEvents").markAt(ctx, FINAL.at),
     powers: powersOf(s),
     gauge: Math.floor(x.gauge), gaugeMax: GAUGE.max,
     giant: g ? { id: g.id, state: g.state, axis: g.axis, at: g.at, path: g.path, idx: g.idx, next: bandOf(ctx, g, g.idx + 1, g.idx + GIANT.step) } : null,

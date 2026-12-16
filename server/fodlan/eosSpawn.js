@@ -2,6 +2,7 @@
 //  สนาม Eos — มอนเตอร์: ชื่อ/สี/ค่าสถานะ · เกิด (spawnMob · ปีศาจกลางคืน) · คุณสมบัติพิเศษ · เพดานมอน/เหตุการณ์ใหญ่ · สถานะคุมตัว
 //  แยกออกจาก server/fodlan/stage6.js (ย้ายโค้ดล้วน · พฤติกรรมเดิม) · ฮุคทั้งหมดยังส่งออกผ่าน stage6.js
 // ============================================================
+const lazyRequire = require("../lazyRequire")(require);
 const E = require("./eosEvents");
 const XT = require("./eosExtra");
 const SKY = require("./eosSky");
@@ -133,7 +134,7 @@ const lightBound = (m) => mobType(m) === "daemon" && !(m.summon && m.summon.trai
 // เป้าที่ตีได้: ผู้เล่นบนกระดาน (ไม่บินลอยข้ามหัว · ปีศาจ/ทหารเหล็กเข้าเมืองที่ไฟเปิดไม่ได้)
 //  ฮุค hiddenFromMobs(p) → true = มอนมองไม่เห็นเลย ไม่เล็ง/ไม่เดินไปหา (เฟิร์น: ซ่อนเร้นมานาบน Eos — ผู้ใช้สั่ง 2026-11-11) · ตีพื้นที่ยังโดน
 function mobBlind(p) {
-  const h = require("../../characters/index")[p.characterId];
+  const h = lazyRequire("../../characters/index")[p.characterId];
   return !!(h && h.hiddenFromMobs && h.hiddenFromMobs(p));
 }
 function prey(ctx, s, m) {

@@ -5,6 +5,7 @@
 //  secondary สืบสวน (ระยะ 4 · หลักฐาน +1 · เห็นทะลุล่องหน/พุ่ม + คูลดาวน์ของเป้าจนจบเทิร์นหน้า · คูลดาวน์ 2)
 //  ultimate เริ่มการไต่สวน (ระยะ 5 · หลบได้ · โดน = ศาล · คูลดาวน์ 5 นับหลังคดีจบ)
 //  passive รอเดี๋ยว!!! (socket holdIt — แทรกตาศัตรูในระยะ 4 · คูลดาวน์ 3 · ตาหน้าเดินไม่ได้ · ปิดด้วยลบสกิลติดตัว)
+const lazyRequire = require("../server/lazyRequire")(require);
 const Board = require("../server/board");
 const PassiveSeal = require("../server/passiveSeal");
 
@@ -21,9 +22,9 @@ const REWARDS = {
   hold: { name: "รอเดี๋ยว!!! −1", desc: "คูลดาวน์ รอเดี๋ยว!!! −1 เทิร์น" },
 };
 const SCOUT = { cd: 2 };
-const ULT = { get cd() { return require("../server/court").RULES.ultCd; } }; // คูลดาวน์นับหลังคดีจบ (2026-11-21: 2)
+const ULT = { get cd() { return lazyRequire("../server/court").RULES.ultCd; } }; // คูลดาวน์นับหลังคดีจบ (2026-11-21: 2)
 
-const C = () => require("../server/court");
+const C = () => lazyRequire("../server/court");
 const isMe = (p) => !!p && (!p.summon || p.summon.full) && p.characterId === ID;
 const cdLeft = (ready, r) => Math.max(0, (ready || 0) - r);
 const st = (p) => C().st(p);
@@ -129,7 +130,7 @@ module.exports = {
     if (!isMe(p)) return undefined;
     const s = st(p), r = engine.roundNumber;
     const sc = cdLeft(s.scoutReady, r);
-    const inCourt = !!require("../server/match").court;
+    const inCourt = !!lazyRequire("../server/match").court;
     const ult = s.ultReady >= Number.MAX_SAFE_INTEGER ? 0 : cdLeft(s.ultReady, r);
     return {
       basic: { cd: cdLeft(s.tradeReady, r), locked: cdLeft(s.tradeReady, r) > 0 || !C().liveEvidence(p).length },
@@ -140,7 +141,7 @@ module.exports = {
   canUseSkill(engine, p, tier, targets, opts = {}) {
     if (!isMe(p)) return true;
     const s = st(p), r = engine.roundNumber;
-    const m = require("../server/match");
+    const m = lazyRequire("../server/match");
     if (engine.action && engine.action.holdIt) return false;
     if (tier === "basic") { // แลกข้อมูล: ต้องมีหลักฐาน · ไม่ใช่ระหว่างคดี/ตาแทรก · ตัวเลือกถูกต้องและได้ผลจริง
       if (cdLeft(s.tradeReady, r) > 0 || m.court || m.holdIt) return false;
@@ -172,14 +173,14 @@ module.exports = {
   // ปุ่มแลกข้อมูล = ปุ่มหลายตัวเลือก (หลักฐาน × รางวัล)
   skillPub(p, tier) {
     if (!isMe(p) || tier !== "basic") return null;
-    return { choices: tradeChoices(require("../server/engine").engine, p) };
+    return { choices: tradeChoices(lazyRequire("../server/engine").engine, p) };
   },
   attackElement() { return null; },
   skillElement() { return null; },
 
   // ---------- ศาล: เพลง ----------
   skillMusic(engine, p) {
-    const m = require("../server/match");
+    const m = lazyRequire("../server/match");
     const c = m.court;
     if (!c || !p || c.lawyerId !== p.id || !c.music) return null;
     return { music: `naru_bgm_${c.music}`, at: c.musicAt || 0 };
@@ -215,7 +216,7 @@ module.exports = {
     }
   },
   onDeath(engine, dead) {
-    const m = require("../server/match");
+    const m = lazyRequire("../server/match");
     if (m.holdIt && m.holdIt.actorId === dead.id && m.holdIt.phase === "alibi") m.holdIt.alibiUsed = false;
   },
 

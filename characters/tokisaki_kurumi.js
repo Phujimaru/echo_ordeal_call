@@ -20,6 +20,7 @@
 //   CREDITS เสียงนาฬิกา (Mixkit License — ใช้ฟรี ไม่ต้องให้เครดิต · ผู้ใช้อนุญาตให้โหลด 2026-12-14 · −16 LUFS · ยังไม่มีคนฟัง):
 //   kurumi_tick = "Clock ticker single" #1061 · kurumi_refill = "Watch clock knob spin" #1064 · kurumi_bell = "Classic clock gong" #1066 ·
 //   kurumi_forward / kurumi_rewind = "Big old clock ticking" #1070 เร่ง ×2 (rewind = เล่นถอยหลัง)
+const lazyRequire = require("../server/lazyRequire")(require);
 const PassiveSeal = require("../server/passiveSeal");
 
 const ID = "tokisaki_kurumi";
@@ -74,12 +75,12 @@ const CLONE_BANNED = new Set(["het", "yudAleph", "yudBet"]); // ร่างแ�
 
 // ---------- โมดูลที่ require ตอนเรียก (กัน require วน) ----------
 const lazy = {};
-const match = () => lazy.match || (lazy.match = require("../server/match"));
-const Ledger = () => lazy.ledger || (lazy.ledger = require("../server/timeLedger"));
-const TimeStop = () => lazy.ts || (lazy.ts = require("../server/timeStop"));
-const Action = () => lazy.action || (lazy.action = require("../server/phases/action"));
-const Universal = () => lazy.uni || (lazy.uni = require("./_universal_status"));
-const Deck = () => lazy.deck || (lazy.deck = require("../server/deck"));
+const match = () => lazy.match || (lazy.match = lazyRequire("../server/match"));
+const Ledger = () => lazy.ledger || (lazy.ledger = lazyRequire("../server/timeLedger"));
+const TimeStop = () => lazy.ts || (lazy.ts = lazyRequire("../server/timeStop"));
+const Action = () => lazy.action || (lazy.action = lazyRequire("../server/phases/action"));
+const Universal = () => lazy.uni || (lazy.uni = lazyRequire("./_universal_status"));
+const Deck = () => lazy.deck || (lazy.deck = lazyRequire("../server/deck"));
 
 const isKurumi = (p) => !!p && p.characterId === ID;
 const passiveOn = (p) => isKurumi(p) && PassiveSeal.on(p);
@@ -134,7 +135,7 @@ function lands(engine, p, t, z) {
 //  once = เดินหน้าเวลา (Yud Aleph): ลงสถานะละ 1 ครั้งต่อเทิร์นที่ข้าม · พิษร้ายไม่หักเทิร์นที่นี่ (advanceWorld หักพร้อมสถานะอื่นแล้ว)
 function burstDots(engine, t, max = GIMMEL_MAX, once = false) {
   const U = Universal();
-  const Element = require("../server/element");
+  const Element = lazyRequire("../server/element");
   let n = 0;
   const on = (k) => t.alive && ((t.statuses[k] || 0) > 0);
   let guard = 0;
@@ -199,7 +200,7 @@ function hetClones(engine, p, t) {
     });
     // มือการ์ดแยกของร่างแยก = มือในอดีต (ผู้ใช้ 2026-12-14) — ตีต้องใช้การ์ด · หมดมือ = ตีไม่ได้ · copy = สำเนา ไม่ลงกองทิ้ง
     const hand = (Array.isArray(past.cards) ? past.cards : []).filter((x) => x && !x.special).map((x) => ({ value: x.value, color: x.color, copy: true }));
-    require("./_pastClone").copyPast(c, past); // สถานะเฉพาะตัว (คูลดาวน์/กระสุน/ร่าง) ตามภาพในอดีต
+    lazyRequire("./_pastClone").copyPast(c, past); // สถานะเฉพาะตัว (คูลดาวน์/กระสุน/ร่าง) ตามภาพในอดีต
     Object.defineProperty(c, "cards", { value: hand, writable: true, enumerable: true, configurable: true });
     c.statuses = structuredClone(past.statuses || {});
     c.statusAmt = structuredClone(past.statusAmt || {});
@@ -249,19 +250,19 @@ function revive(engine, p, d) {
   d.skillPoints = YUD_SP;
   d.pos = { x: to.x, y: to.y };
   d.boardSize = 1;
-  const dh = require("./index")[d.characterId];
+  const dh = lazyRequire("./index")[d.characterId];
   if (dh && dh.onRevived) dh.onRevived(engine, d); // ร่างใหญ่ตายไปแล้ว = ฟื้นร่างปกติ (โจชัว)
   d.kuYud = { by: p.summon ? p.summon.ownerId : p.id, until: r + 1, at: engine.severStamp() };
   Deck().ensureHand(d);
   // ศัตรูที่เรียกมาในโหมดทีม = คุรุมิคุม (server/possess.js — เป้าเป็นฝ่ายผู้คุมจนตายอีกครั้ง)
-  if (engine.teamModeActive() && !engine.sameTeam(p, d)) require("../server/possess").mark(d, p, r + 1, r); // ตั้งแต่ตาแรกหลังฟื้น
+  if (engine.teamModeActive() && !engine.sameTeam(p, d)) lazyRequire("../server/possess").mark(d, p, r + 1, r); // ตั้งแต่ตาแรกหลังฟื้น
   engine.joinOrder(d.id);
   return true;
 }
 function yudDie(engine, d) {
   if (!d || !d.kuYud) return;
   d.kuYud = null;
-  require("../server/possess").clear(d.id);
+  lazyRequire("../server/possess").clear(d.id);
   if (!d.alive) return;
   engine.instantDeath(d, "absolute");
   d.pos = null;
@@ -281,8 +282,8 @@ function fixRoundFields(engine, oldR, newR) {
 function advanceWorld(engine, n) {
   const M = match();
   const U = Universal();
-  const Ice = require("../server/ice");
-  const Soot = require("../server/soot");
+  const Ice = lazyRequire("../server/ice");
+  const Soot = lazyRequire("../server/soot");
   const from = M.roundNumber;
   for (let i = 0; i < n; i++) {
     for (const t of Object.values(M.players)) {
@@ -297,10 +298,10 @@ function advanceWorld(engine, n) {
       if ((t.tempHp || 0) > 0) { t.tempHpTurns--; if (t.tempHpTurns <= 0) { t.tempHp = 0; t.tempHpTurns = 0; } }
     }
     // รายได้ของเทิร์นที่ข้ามไป (ผู้ใช้ 2026-12-14: เดินหน้าแล้วต้องได้เงิน): เหรียญลำดับปกติ + แต้มสกิลจบเทิร์น ต่อฝ่าย
-    for (const h of require("../server/duo").cardHolders()) {
-      require("../server/shop").addGold(h, GOLD_PER_TURN);
-      const hk = require("./index")[h.characterId];
-      engine.addSkill(require("../server/duo").cardUnit(h), hk && hk.skillRegen ? hk.skillRegen(h) : 1);
+    for (const h of lazyRequire("../server/duo").cardHolders()) {
+      lazyRequire("../server/shop").addGold(h, GOLD_PER_TURN);
+      const hk = lazyRequire("./index")[h.characterId];
+      engine.addSkill(lazyRequire("../server/duo").cardUnit(h), hk && hk.skillRegen ? hk.skillRegen(h) : 1);
     }
     Ice.onEndTurn();
     Soot.onEndTurn();
@@ -311,8 +312,8 @@ function advanceWorld(engine, n) {
   const jr = M.kurumiJourney;
   M.kurumiJourney = null;
   if (jr && jr.to) {
-    const J = require("./_journey");
-    const Fodlan = require("../server/fodlan");
+    const J = lazyRequire("./_journey");
+    const Fodlan = lazyRequire("../server/fodlan");
     const fromArea = J.areaNow(engine);
     M.journeyArea = jr.to;
     (M.journeyRoute ||= []).push(jr.to);
@@ -344,7 +345,7 @@ function timeScene(engine, p, mode, from, to) {
   // เดินหน้า: ข้ามเส้นเปลี่ยนภูมิภาค (ทุก 6 เทิร์น) = สุ่มภูมิภาคใหม่ตอนนี้ ให้ฉากลูกโลกบินไปลงที่นั่น (ผู้ใช้ 2026-12-14: ไปอนาคตแล้วไม่สุ่มด่าน)
   M.kurumiJourney = null;
   if (mode === "forward") {
-    const J = require("./_journey");
+    const J = lazyRequire("./_journey");
     if (J.active(engine) && [...Array(TIME_JUMP).keys()].some((i) => J.legEnds(from + i, M.legStart))) {
       const next = J.pickNextArea(J.areaNow(engine));
       M.kurumiJourney = { to: next };
@@ -402,13 +403,13 @@ module.exports = {
   // ---------- กระสุน: ตีปกติ ----------
   range(p) {
     if (!isKurumi(p)) return null;
-    const { engine } = require("../server/engine");
+    const { engine } = lazyRequire("../server/engine");
     const b = bulletsReady(engine, p);
     return b.normal + b.special > 0 ? [1, RANGE] : [1, 0];
   },
   critPct(p) {
     if (!isKurumi(p)) return 0;
-    const { engine } = require("../server/engine");
+    const { engine } = lazyRequire("../server/engine");
     const b = bulletsReady(engine, p);
     if (b.normal + b.special < 2) return -1000; // กระสุนเหลือนัดเดียว = คริไม่ติด
     return PassiveSeal.on(p) ? st(p).crit || 0 : 0;
@@ -431,7 +432,7 @@ module.exports = {
   // ---------- ซาฟคิเอล ----------
   skillPub(p, tier) {
     if (!isKurumi(p) || tier !== "secondary") return null;
-    const { engine } = require("../server/engine");
+    const { engine } = lazyRequire("../server/engine");
     return { choices: choicesOf(engine, p) };
   },
   skillArea(p, tier, area, opts = {}) {
@@ -535,7 +536,7 @@ module.exports = {
         engine.applyDebuff(t, "kuZayin", 1, 1);
         if (!((t.statuses.kuZayin || 0) > 0)) continue; // ต้านสถานะ
         const M = match();
-        const side = require("../server/duo").sideKey(t) || t.id;
+        const side = lazyRequire("../server/duo").sideKey(t) || t.id;
         const idx = M.turnOrder.indexOf(side);
         if (idx > M.actorIndex) { M.turnOrder.splice(idx, 1); M.turnOrder.push(side); }
         hit.push(t.id);
@@ -597,7 +598,7 @@ module.exports = {
       cds: { yudAleph: Math.max(0, s.cds.yudAleph || 0), yudBet: Math.max(0, s.cds.yudBet || 0) },
       crit: mine ? s.crit || 0 : undefined, refilled: s.refillRound === r, clone: !!p.summon,
       // ภาพตัวเต็มแทนหมาก (ผู้ใช้ 2026-12-14): ร่างหลัก = ท่าต่อสู้ · ร่างแยก Het = ท่ายกกระโปรง · Echo สวมร่าง = null (คงภาพ Echo)
-      standee: p.summon ? IMG.clone : require("./index").echo.baseId(p) === "echo" ? null : IMG.model,
+      standee: p.summon ? IMG.clone : lazyRequire("./index").echo.baseId(p) === "echo" ? null : IMG.model,
     };
   },
 
@@ -739,13 +740,13 @@ function rewindWorld(engine, p, to, waitSec = 0.4) {
   for (const [id, cds] of Object.entries(keepCds)) if (M.players[id] && isKurumi(M.players[id])) st(M.players[id]).cds = cds;
   if (M.players[p.id] && isKurumi(M.players[p.id])) st(M.players[p.id]).cds.yudBet = BIG_CD;
   engine.log(`🕰️ ${p.name} ย้อนจากเทิร์น ${from}`);
-  require("../server/possess").clearAll();
+  lazyRequire("../server/possess").clearAll();
   engine.log(`🕰️ ${p.name} ซาฟคิเอล XII Yud Bet — ทั้งโลกย้อนกลับไปเทิร์น ${e.round}`);
   M.flowAbort = true;
   M.gameState = "TRANSITION";
-  const timers = require("../server/timers"); // เรียกผ่านโมดูล (เทสต์แทนตัวจับเวลาได้)
+  const timers = lazyRequire("../server/timers"); // เรียกผ่านโมดูล (เทสต์แทนตัวจับเวลาได้)
   timers.clearPhaseTimer();
-  timers.startPhaseTimer(Math.max(0.4, waitSec), () => { match().kurumiTime = null; require("../server/phases/draw").dealRound(); }); // รอฉากลูกโลกจบก่อนเริ่มเทิร์น · ตัวจับเวลาของเฟส (ล้างได้ · ไม่ค้างในเทสต์)
+  timers.startPhaseTimer(Math.max(0.4, waitSec), () => { match().kurumiTime = null; lazyRequire("../server/phases/draw").dealRound(); }); // รอฉากลูกโลกจบก่อนเริ่มเทิร์น · ตัวจับเวลาของเฟส (ล้างได้ · ไม่ค้างในเทสต์)
 }
 module.exports.rewindWorld = rewindWorld;
 module.exports.advanceWorld = advanceWorld;

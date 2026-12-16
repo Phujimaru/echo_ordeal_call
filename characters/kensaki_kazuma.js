@@ -37,6 +37,7 @@
 //    Four Card (THUNDER TORNADO FIRE BLIZZARD EVOLUTION): พุ่ง 5 ช่อง · ดิบ 2 ลดเกราะก่อน · ช็อต 1 ผลัก 1 ลุกไหม้ 2 เชื่องช้า 2 เลือดไหล 1
 //    Royal Straight Flush (TIME FUSION ABSORB EVOLUTION CHANGE): คลื่นดาบ 4×3 · ดาเมจ 6 ลดเกราะก่อน · ทอยหลบรายคน · แล้วกลับร่าง Blade
 // ============================================================
+const lazyRequire = require("../server/lazyRequire")(require);
 const Board = require("../server/board");
 const PassiveSeal = require("../server/passiveSeal");
 
@@ -152,7 +153,7 @@ const isKazuma = (p) => !!p && p.characterId === ID && (!p.summon || p.summon.fu
 const kingOn = (p) => isKazuma(p) && !!(p.kazuma && p.kazuma.king);
 const comboCap = (p, c) => COMBO_CAP[c] + (kingOn(p) ? KING.capUp : 0);
 // ฮุคที่ไม่ได้รับ engine อ่านเลขเทิร์นจาก engine กลาง (require ตอนเรียก — กันวน)
-function eng() { return require("../server/engine").engine; }
+function eng() { return lazyRequire("../server/engine").engine; }
 function fresh() {
   return {
     blade: false, formAt: 0, formRound: 0, // ร่าง Blade · ลำดับตอนแปลง (severables) · เทิร์นที่กดแปลง/คืนร่างล่าสุด
@@ -410,7 +411,7 @@ function sonic(engine, p, dir, targets, ex = {}) {
   engine.skillBeat(Math.max(0, path.length - 1) * DASH_STEP + BEAT.dashPad, () => {
     if (!p.alive) return;
     const crossed = stopAt ? [...passed, stopAt] : passed;
-    require("../server/skills").hitArea(p, crossed, hit ? [hit.id] : []);
+    lazyRequire("../server/skills").hitArea(p, crossed, hit ? [hit.id] : []);
     if (!hit || !hit.alive || !hit.pos) {
       engine.sfx(SFX.dash); // โดน = คลิปมีเสียงเอง ไม่เล่นเสียงตัดหน้า
       if (spiked) engine.ice.dashBump(p, { x: LINE[dir][0], y: LINE[dir][1] }); // หยุดเพราะหนามน้ำแข็ง = หนามทำงาน
@@ -463,7 +464,7 @@ function fourCard(engine, p, dir, ex = {}) {
   engine.skillBeat(Math.max(0, path.length - 1) * DASH_STEP + BEAT.dashPad, () => {
     if (!p.alive) return;
     const crossed = stopAt ? [...passed, stopAt] : passed;
-    require("../server/skills").hitArea(p, crossed, hit ? [hit.id] : []);
+    lazyRequire("../server/skills").hitArea(p, crossed, hit ? [hit.id] : []);
     if (!hit || !hit.alive || !hit.pos) {
       engine.sfx(SFX.dash);
       if (spiked) engine.ice.dashBump(p, { x: LINE[dir][0], y: LINE[dir][1] }); // หยุดเพราะหนามน้ำแข็ง = หนามทำงาน
@@ -520,7 +521,7 @@ function royal(engine, p, dir, targets) {
     fx(engine, p, "royalWave", { dir, tiles, hits: hits.map((t) => t.id), missed: missed.map((t) => t.id) });
     engine.sfx(SFX.wave);
     engine.skillBeat(BEAT.wave, () => {
-      if (p.alive) require("../server/skills").hitArea(p, tiles, foes.map((t) => t.id));
+      if (p.alive) lazyRequire("../server/skills").hitArea(p, tiles, foes.map((t) => t.id));
       for (const t of hits) if (t.alive && t.pos) hurt(engine, p, t, ROYAL.dmg, COMBOS.royal.name);
       if (!hits.length) engine.log(`👑 ${p.name} Royal Straight Flush — ไม่โดนใคร`);
       leaveKing(engine, p, false, "royal");

@@ -19,6 +19,7 @@
 //    Fervent Beats เลือดเหลือ 1 แทนการตาย · ถูกตัดบัฟ = ตายเหมือนหมดเวลา · เศษน้ำแข็งค้างบนเป้าหลังบัฟหมด
 // ============================================================
 
+const lazyRequire = require("../server/lazyRequire")(require);
 const PassiveSeal = require("../server/passiveSeal");
 
 const ID = "roland";
@@ -81,11 +82,11 @@ const EGO = {
 const EGO_KEYS = Object.keys(EGO);
 
 const isRoland = (p) => !!p && p.characterId === ID && (!p.summon || p.summon.full);
-const inEos = () => require("../server/pveMode").isEos(); // ปรับเฉพาะสนาม Eos (ผู้ใช้ 2026-11-18): แต้มสกิล 0/8 · BS Page 5 ครั้งต่อเทิร์น
+const inEos = () => lazyRequire("../server/pveMode").isEos(); // ปรับเฉพาะสนาม Eos (ผู้ใช้ 2026-11-18): แต้มสกิล 0/8 · BS Page 5 ครั้งต่อเทิร์น
 // BS Page ต่อเทิร์น + ที่ได้จาก Roll & Roll ในเทิร์นนั้น
 const pagesMax = (s) => (inEos() ? EOS_PAGES_PER_TURN : PAGES_PER_TURN) + (s && s.pageBonusRound === eng().roundNumber ? s.pageBonus : 0);
-function eng() { return require("../server/engine").engine; }
-const Board = () => require("../server/board");
+function eng() { return lazyRequire("../server/engine").engine; }
+const Board = () => lazyRequire("../server/board");
 const LINE = () => Board().LINE_DIRS;
 function fresh() {
   return {
@@ -308,13 +309,13 @@ function playCard(engine, p, card, targets, opts) {
     const end = plan.stopAt || plan.passed[plan.passed.length - 1] || from;
     swing({ dir: opts.dir, to: t ? { x: end.x, y: end.y } : { x: Board().wx(end.x + ddx), y: end.y + ddy } }); // ไม่มีเป้า = ฟันไปข้างหน้า
     if (!t) { // Crystal ไม่มีเป้า: พุ่งสุดแนว (ชนสิ่งกีดขวาง/พวกเดียวกันหยุด) · ได้หลบ + สวนกลับ
-      require("../server/skills").hitArea(p, plan.passed, []);
+      lazyRequire("../server/skills").hitArea(p, plan.passed, []);
       if (plan.spiked) engine.ice.dashBump(p, { x: ddx, y: ddy }); // พุ่งไปหยุดติดหนามน้ำแข็ง = หนามทำงาน
       engine.skillBeat(BEAT.swing + dash + BEAT.after, () => {});
       return;
     }
     beat(BEAT.swing + dash, () => {
-      require("../server/skills").hitArea(p, [...plan.passed, plan.stopAt], [t.id]);
+      lazyRequire("../server/skills").hitArea(p, [...plan.passed, plan.stopAt], [t.id]);
       const at = t.pos ? { ...t.pos } : null;
       const a = hit(engine, p, t, 1, c.name);
       const b = k === "crystal" ? hit(engine, p, t, 1, c.name) : { dealt: 0, dodge: a.dodge }; // Crystal ตี 2 ครั้ง · Old Boys ครั้งเดียว
@@ -364,7 +365,7 @@ function furioso(engine, p, opts) {
   const dodged = engine.skillDodge(p, t, ULT_NAME);
   const land = () => {
     const dash = dashTo(engine, p, opts.dir, plan.passed);
-    require("../server/skills").hitArea(p, [...plan.passed, plan.stopAt], [t.id]);
+    lazyRequire("../server/skills").hitArea(p, [...plan.passed, plan.stopAt], [t.id]);
     return dash;
   };
   if (dodged) {
@@ -430,7 +431,7 @@ function endEgo(engine, p, k) {
 function cardChoices(p, r) {
   const s = st(p), full = pagesUsed(s, r) >= pagesMax(s);
   return s.hand.map((c) => {
-    const d = CARDS[c.k], cost = require("../server/skills").skillCostOf(p, "basic", 0, { form: c.uid });
+    const d = CARDS[c.k], cost = lazyRequire("../server/skills").skillCostOf(p, "basic", 0, { form: c.uid });
     return {
       key: c.uid, name: d.name, img: IMG.card(c.k), cost, area: d.area, free: true, locked: full,
       fresh: !s.used.includes(c.k), desc: `${d.name} (${cost} แต้ม): ${d.desc}`,
@@ -442,7 +443,7 @@ function egoChoices(p, r) {
   return EGO_KEYS.map((k) => {
     const e = EGO[k], cd = cdLeft(s.egoReady, r);
     return {
-      key: k, name: e.name, img: IMG.buff(k), cost: require("../server/skills").skillCostOf(p, "secondary", 0, { form: k }), area: { kind: "self" }, cd, locked: !!egoBlock(p, k, r),
+      key: k, name: e.name, img: IMG.buff(k), cost: lazyRequire("../server/skills").skillCostOf(p, "secondary", 0, { form: k }), area: { kind: "self" }, cd, locked: !!egoBlock(p, k, r),
       desc: `${e.name} (Emotion ${e.emotion}): ${e.desc}`,
     };
   });

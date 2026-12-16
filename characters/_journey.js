@@ -12,6 +12,7 @@
 //  กลางวัน/กลางคืนอ่านจาก engine.isNightRound() · เทิร์นในภูมิภาคนับจาก engine.legStart (ค่าเริ่ม 1)
 // ============================================================
 
+const lazyRequire = require("../server/lazyRequire")(require);
 const AREA_TURNS = 6;  // = กลางวัน 3 + กลางคืน 3 (CYCLE_TURNS × 2 · เดิม 5) — ภูมิภาคใหม่เริ่มเทิร์น 7, 13, 19, … ตรงจังหวะร้านค้าปรากฏ (SHOP_INTERVAL_TURNS)
 const AREA_COUNT = 7; // ภูมิภาคของ Origin เอง (AREAS) — กองสุ่มทั้งหมดอยู่ที่ REGIONS
 const FODLAN_REGIONS = [40, 41, 42, 43, 44];
@@ -116,7 +117,7 @@ function pickNextArea(from, random = Math.random) {
 // ชื่อภูมิภาค (Origin = AREAS · ด่านอื่น = ชื่อด่านของ server/fodlan.js)
 function nameOf(area) {
   if (isOrigin(area)) return AREAS[area - 1].name;
-  const F = require("../server/fodlan");
+  const F = lazyRequire("../server/fodlan");
   return F.STAGE_NAMES[F.stageOfArea(area)] || `ภูมิภาค ${area}`;
 }
 // ภูมิภาค/ช่วงเวลาของเทิร์นปัจจุบัน — null = ไม่ได้อยู่ในโหมดที่มีการเดินทาง

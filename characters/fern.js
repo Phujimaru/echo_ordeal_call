@@ -34,6 +34,7 @@
 //    ซ่อนเร้นมานา: Energy +6 ทันที · ต้นเทิร์น +2 · ฟื้นพลังชีวิต 1 ทุกเทิร์น · ศัตรูมองไม่เห็นเลย (ไม่มีระยะ 2) + มอน AI ไม่เล็ง (ฮุค hiddenFromMobs)
 //      กติกาออก/สตั้น/คูลดาวน์ 4 คงเดิม (ผู้ใช้เลือกเก็บไว้)
 // ============================================================
+const lazyRequire = require("../server/lazyRequire")(require);
 const Board = require("../server/board");
 const PassiveSeal = require("../server/passiveSeal");
 
@@ -92,9 +93,9 @@ const EOS_BOOST_COST = 2;
 const EOS_CONCEAL_GAIN = 6;
 const EOS_CONCEAL_HEAL_EVERY = 1;
 // สนาม Eos (โหมด PVE ร่วมมือ · server/pveMode.js)
-function eosOn() { return require("../server/pveMode").pveActive(); }
+function eosOn() { return lazyRequire("../server/pveMode").pveActive(); }
 // ค่าสถานะของร่างเฟิร์นจริง (Echo สวมสกิลเฟิร์น = statId "echo" — ค่าสถานะของ Echo ไม่เปลี่ยน)
-const fernStats = (p) => !!p && require("./echo").statId(p) === ID;
+const fernStats = (p) => !!p && lazyRequire("./echo").statId(p) === ID;
 function fresh() {
   return {
     shieldReady: 0,      // การกันพร้อมเมื่อ roundNumber >= ค่านี้

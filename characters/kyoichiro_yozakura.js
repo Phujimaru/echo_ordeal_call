@@ -31,6 +31,7 @@
 //    คลังใส่ธาตุ: ช่องใดช่องหนึ่งของลวดห่างไม่เกินระยะเดินปกติ (แมนฮัตตันจากขอบตัว)
 // ============================================================
 
+const lazyRequire = require("../server/lazyRequire")(require);
 const Board = require("../server/board");
 const PassiveSeal = require("../server/passiveSeal");
 
@@ -67,8 +68,8 @@ const EL_NAME = { fire: "ไฟ", ice: "น้ำแข็ง", bolt: "สาย
 // เวลาฉากบนกระดาน (ms) — ต้องตรงกับ client/src/board/kyoFx.js KYO_T
 const T = { dashStep: 85, snap: 520, flingBase: 300, flingTile: 75, gather: 1400, drag: 420, fist: 1300, fistHit: 1700 };
 
-function eng() { return require("../server/engine").engine; }
-function El() { return require("../server/element"); }
+function eng() { return lazyRequire("../server/engine").engine; }
+function El() { return lazyRequire("../server/element"); }
 const isKyo = (p) => !!p && p.characterId === ID && (!p.summon || p.summon.full);
 const fresh = () => ({ mode: "trap", wires: [], seq: 0, bank: [], dash: [0, 0, 0], wireRound: -1, wireUses: 0, flings: null, flingSeq: 0 });
 const st = (p) => p.kyo || (p.kyo = fresh());
@@ -994,7 +995,7 @@ module.exports = {
   // ไถลผ่านลวด (server/ice.js broadcast onUnitSlid): ศัตรูที่ไถลเป็นการโจมตี (ไถลชน — Ice Spike/ไม้ถูพื้น) = ฟันลวดเส้นละ 1 ครั้ง · ธาตุของผู้ไถลติดลวด
   onUnitSlid(engine, p, tiles) {
     if (!p || !tiles || !tiles.length || !owners(engine).length) return;
-    const hook = require("./index")[p.characterId];
+    const hook = lazyRequire("./index")[p.characterId];
     if (!hook || !hook.slideStrike) return;
     const set = new Set(tiles.map((t) => K(t.x, t.y)));
     const el = El().attackElementOf(p) || El().skillElementOf(p, "basic") || null;
@@ -1078,7 +1079,7 @@ module.exports = {
     return {
       mode: s.mode, wires: s.wires.length, max: WIRE.max, bank: [...s.bank], bankMax: BANK_MAX,
       dashReady: dashReady(engine, p), dashMax: DASH.charges, wireLeft: wireUsesLeft(engine, p), wirePerTurn: WIRE.perTurn,
-      standee: require("./echo").baseId(p) === "echo" ? null : IMG.model, // Echo สวมร่าง = คงภาพ Echo
+      standee: lazyRequire("./echo").baseId(p) === "echo" ? null : IMG.model, // Echo สวมร่าง = คงภาพ Echo
     };
   },
 };

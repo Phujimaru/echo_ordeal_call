@@ -17,6 +17,7 @@ Object.assign(module.exports, {
   isSummon, spawn, remove, removeAll, sweep, ofOwner, controlledOf, onDeath, ownerLeft, strikesOut, useStrike,
 });
 
+const lazyRequire = require("./lazyRequire")(require);
 const match = require("./match");
 
 const CONTROL_SECONDS = 30; // เวลาคุมต่อร่างแยก (ผู้ใช้ 2026-12-15: 20 → 30 วิ)
@@ -84,9 +85,9 @@ function remove(p) {
 //  · การ์ดที่จั่วจากกองกลางกลับกองทิ้ง (สำเนามือในอดีตไม่ลงกอง)
 function leaveFull(p) {
   if (!p.summon.full) return;
-  const hook = require("../characters/index")[p.characterId];
-  if (hook && hook.onDeath) require("./combat").runHook(hook, "onDeath", require("./engine").engine, p);
-  if (p.summon.ownHand && Array.isArray(p.cards)) { require("./deck").toDiscard(p.cards); p.cards = []; }
+  const hook = lazyRequire("../characters/index")[p.characterId];
+  if (hook && hook.onDeath) lazyRequire("./combat").runHook(hook, "onDeath", lazyRequire("./engine").engine, p);
+  if (p.summon.ownHand && Array.isArray(p.cards)) { lazyRequire("./deck").toDiscard(p.cards); p.cards = []; }
 }
 // ตีปกติของร่างแยก: summon.strikes = จำนวนครั้งที่เหลือทั้งอายุร่าง (null/ไม่ตั้ง = ไม่จำกัด · Het = 1 — ผู้ใช้ 2026-12-15)
 function strikesOut(p) { return !!(p && p.summon && Number.isFinite(p.summon.strikes) && p.summon.strikes <= 0); }
@@ -95,16 +96,16 @@ function useStrike(p) { if (p && p.summon && Number.isFinite(p.summon.strikes) &
 function onDeath(p) {
   leaveFull(p);
   p.hp = 0; p.alive = false; p.result = "dead"; p.locked = true;
-  require("./phases/action").watchActorDeath(p); // ยูนิตที่คุมอยู่ตายในตาตัวเอง = จบตา
-  const CHAR_HOOKS = require("../characters/index"); // require ตอนเรียก — กัน require วน
-  const combat = require("./combat");
-  const { engine } = require("./engine");
+  lazyRequire("./phases/action").watchActorDeath(p); // ยูนิตที่คุมอยู่ตายในตาตัวเอง = จบตา
+  const CHAR_HOOKS = lazyRequire("../characters/index"); // require ตอนเรียก — กัน require วน
+  const combat = lazyRequire("./combat");
+  const { engine } = lazyRequire("./engine");
   const owner = match.players[p.summon.ownerId];
   const hook = owner && CHAR_HOOKS[owner.characterId];
   if (hook && hook.onSummonDeath) combat.runHook(hook, "onSummonDeath", engine, owner, p);
-  if (p.summon.side === "eosmob") require("./fodlan/stage6").onMobDeath(p, match.effectSourceId); // Eos: มอนเตอร์ตาย → เหรียญ/ของดรอป
-  if (p.summon.convoy) require("./fodlan/stage6").onConvoyDeath(p); // Eos: รถเสบียงพัง
-  if (p.summon.civilian) require("./fodlan/stage6").onCivDeath(p); // Eos: พลเรือนถูกทำร้าย
+  if (p.summon.side === "eosmob") lazyRequire("./fodlan/stage6").onMobDeath(p, match.effectSourceId); // Eos: มอนเตอร์ตาย → เหรียญ/ของดรอป
+  if (p.summon.convoy) lazyRequire("./fodlan/stage6").onConvoyDeath(p); // Eos: รถเสบียงพัง
+  if (p.summon.civilian) lazyRequire("./fodlan/stage6").onCivDeath(p); // Eos: พลเรือนถูกทำร้าย
   p.pos = null;
 }
 // ลบระเบียนที่ตายแล้ว (จบเทิร์น)
@@ -115,9 +116,9 @@ function sweep() {
 //  แล้วยูนิตที่เหลือของคนนี้หายเงียบๆ — ก่อนลบระเบียนเจ้าของ (ร่างแยกอ่านค่าผ่านเจ้าของ)
 function ownerLeft(owner) {
   if (!owner) return;
-  const CHAR_HOOKS = require("../characters/index"); // require ตอนเรียก — กัน require วน
-  const combat = require("./combat");
-  const { engine } = require("./engine");
+  const CHAR_HOOKS = lazyRequire("../characters/index"); // require ตอนเรียก — กัน require วน
+  const combat = lazyRequire("./combat");
+  const { engine } = lazyRequire("./engine");
   const hook = CHAR_HOOKS[owner.characterId];
   if (owner.alive && hook && hook.onDeath) combat.runHook(hook, "onDeath", engine, owner);
   for (const p of Object.values(match.players)) if (p.summon && p.summon.ownerId === owner.id) remove(p);

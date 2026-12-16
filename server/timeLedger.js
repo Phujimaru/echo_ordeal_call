@@ -8,6 +8,7 @@
 // ============================================================
 Object.assign(module.exports, { capture, entryAt, playerAt, rounds, clear });
 
+const lazyRequire = require("./lazyRequire")(require);
 const match = require("./match");
 
 const KEEP = 7; // ย้อนได้ไกลสุด 5 เทิร์น (Yud Bet) + กันเผื่อ
@@ -16,7 +17,7 @@ let book = []; // [{ round, snap }] เรียงจากเก่าไป�
 
 // แมตช์นี้มีคนที่ใช้บันทึกนี้ได้ไหม — คุรุมิ หรือเจ้าหญิง Echo (สวมร่างคุรุมิได้ทุกเมื่อ)
 function wanted() {
-  const CHAR_HOOKS = require("../characters/index");
+  const CHAR_HOOKS = lazyRequire("../characters/index");
   return Object.values(match.players).some((p) => !p.summon && (p.characterId === "tokisaki_kurumi" || CHAR_HOOKS.echo.baseId(p) === "echo"));
 }
 // จดภาพของเทิร์นที่กำลังจะเริ่ม (round = roundNumber + 1) — เรียกก่อน dealRound เพิ่มเลขเทิร์น
@@ -25,7 +26,7 @@ function capture() {
   // แมตช์ใหม่ / ถูกย้อนเลขเทิร์น = ภาพที่เลขเทิร์นตั้งแต่นี้ขึ้นไปใช้ไม่ได้แล้ว
   book = book.filter((e) => e.round < round);
   if (!wanted()) { book = []; return; }
-  book.push({ round, snap: require("./timeStop").snapshot() });
+  book.push({ round, snap: lazyRequire("./timeStop").snapshot() });
   while (book.length > KEEP) book.shift();
 }
 function entryAt(round) { return book.find((e) => e.round === round) || null; }

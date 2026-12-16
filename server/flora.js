@@ -11,6 +11,7 @@ Object.assign(module.exports, { at, has, canBloom, lay, undo, clear, tick, overl
 //   match.board.wildFire = { "x,y": { left, fireBy } } พุ่มแผนที่ที่ไหม้อยู่ · ไหม้ครบ WILD_BURN_TURNS = match.board.burnt["x,y"] (พุ่มหาย เหลือพื้นธรรมดา)
 //   น้ำแข็ง/พื้นเปียก/ของอื่นทับช่องที่ไหม้ = ไฟดับ พุ่มไม่หาย (Ice.overlay บังพุ่มไว้) · เปลี่ยนภูมิภาค = ล้าง (match.board ใหม่)
 
+const lazyRequire = require("./lazyRequire")(require);
 const Board = require("./board");
 const match = require("./match");
 
@@ -24,7 +25,7 @@ function at(x, y) { return (match.board && match.board.flora && match.board.flor
 function hostileUnder(p) {
   if (!p || !p.alive || !p.pos || !match.board || !match.board.flora) return false;
   const size = (p.boardSize | 0) > 1 ? p.boardSize | 0 : 1;
-  const sameTeam = require("./combat").sameTeam;
+  const sameTeam = lazyRequire("./combat").sameTeam;
   return Board.footprint(p.pos.x, p.pos.y, size).some((c) => {
     const f = at(c.x, c.y);
     if (!f || !f.owner || f.owner === p.id) return false;
@@ -44,7 +45,7 @@ function mapBushAt(x, y) {
   const b = match.board;
   if (!b || at(x, y)) return false;
   if (b.burnt && b.burnt[K(x, y)]) return false;
-  const info = Board.TERRAIN_INFO[Board.specialAt(require("./phases/action").boardMap(), x, y)];
+  const info = Board.TERRAIN_INFO[Board.specialAt(lazyRequire("./phases/action").boardMap(), x, y)];
   return !!(info && info.bush && !info.noPlant);
 }
 function wildAt(x, y) { return (match.board && match.board.wildFire && match.board.wildFire[K(x, y)]) || null; }
@@ -60,7 +61,7 @@ function has(b) { return !!(b && ((b.flora && Object.keys(b.flora).length) || (b
 // ปลูกพุ่มที่ช่องนี้ได้ไหม: ในกระดาน · ไม่ใช่สิ่งกีดขวาง (รวมหนาม/กำแพง) · ไม่ใช่ร้านค้า (มีคนยืนได้)
 function canBloom(map, x, y) {
   if (!match.board || !Board.inBounds(map, x, y) || map.terrain[K(x, y)]) return false;
-  return !require("./shop").shopAt(x, y);
+  return !lazyRequire("./shop").shopAt(x, y);
 }
 // ปลูกพุ่ม → บันทึกที่ปลูกจริง [{ k, x, y, prev: { flora, ice, wet } }] (ไว้ย้อน)
 //  keep = ช่องที่มีพุ่มอยู่แล้วไม่แตะ (รอยเท้า: เหยียบพุ่มเดิมไม่รีเซ็ตเวลา) · ไม่ keep = ปลูกทับนับเวลาใหม่ (คฑาแห่งการรังสรรค์)

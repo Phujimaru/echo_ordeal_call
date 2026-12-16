@@ -1,4 +1,5 @@
 // engine — context object ที่ส่งให้ characters/*.js เรียกกลับเข้ามาใช้ state/ฟังก์ชันร่วม
+const lazyRequire = require("./lazyRequire")(require);
 const engine = {};
 module.exports = { engine };
 
@@ -171,7 +172,7 @@ Object.defineProperties(engine, Object.getOwnPropertyDescriptors({
     // เวลาตาเดินที่เหลือ (ฉากคลิประหว่างตากลับมาด้วยเวลานี้ — cutscene.pausePlayingForCutscene) · เดิมได้จากตัวจับเวลาช่วงจั่ว 60 วิที่ค้างอยู่
     match.timeLeft = ACTION_TIME;
   },
-  get court() { return require("./court"); }, // ศาล/บันทึกเหตุการณ์/รอเดี๋ยว!!! ของนารุโฮโดะ (server/court.js)
+  get court() { return lazyRequire("./court"); }, // ศาล/บันทึกเหตุการณ์/รอเดี๋ยว!!! ของนารุโฮโดะ (server/court.js)
   get lastAttack() { return match.lastAttack; },
   setLastAttack(v) { match.lastAttack = v; },
   attackableTargets: attack.attackableTargets,
@@ -233,7 +234,7 @@ Object.defineProperties(engine, Object.getOwnPropertyDescriptors({
   //  ใช้ได้เฉพาะใน applyInstantSkill (useSkill เห็นเฟส CUTSCENE แล้วแค่บรอดแคสต์) — phases/endTurn.js
   // จบเกมด้วยผู้ชนะที่ระบุ (gameOver ข้ามกติกาทีม/คนสุดท้าย) · พักจบเทิร์น (CUTSCENE ไม่มีคลิป) ให้ฉากเล่นจบก่อนสรุปผล — phases/endTurn.js
   declareWinner(p) { match.forcedWinnerId = p ? p.id : null; },
-  voice(p, event) { return require("./voice").play(p, event); }, // เสียงพากย์เหตุการณ์เฉพาะตัว
+  voice(p, event) { return lazyRequire("./voice").play(p, event); }, // เสียงพากย์เหตุการณ์เฉพาะตัว
   inStrike() { return (match.strikeDepth || 0) > 0; }, // อยู่ระหว่างลงผลตีปกติไหม
   //  onStart = ทำตอนเริ่มพัก (หลังคลิปที่คิวไว้ในจบเทิร์นเล่นจบ — ยูกิ: คลิปท่าไม้ตาย → ระเบิด)
   holdEndTurn(secs, onStart) {
@@ -313,8 +314,8 @@ Object.defineProperties(engine, Object.getOwnPropertyDescriptors({
   bleedActive,
   applyBleed: (p, n) => combat.landDebuff(p, "hbleed", (t) => applyBleed(t, n), 0),
   // "ลบสกิลติดตัว" (สถานะ Universal · server/passiveSeal.js): จุดเดียวที่ใส่สถานะนี้ — ดีบัฟปกติ (ต้าน/สะท้อน/ล้างได้) · คืน true = ติด
-  applyPassiveSeal: (p, turns) => combat.applyDebuff(p, require("./passiveSeal").KEY, null, turns),
-  passiveSealed: (p) => require("./passiveSeal").sealed(p),
+  applyPassiveSeal: (p, turns) => combat.applyDebuff(p, lazyRequire("./passiveSeal").KEY, null, turns),
+  passiveSealed: (p) => lazyRequire("./passiveSeal").sealed(p),
   applyBurn: (p, n) => combat.landDebuff(p, "hburn", (t) => applyBurn(t, n), 0),
   EVADE_TURNS,
   applyEvade, // "หลบหลีก" (สถานะ Universal): 1 เทิร์นเสมอ · ไม่ซ้อน (ได้ซ้ำ = รีเฟรช · % ใช้ค่ามากสุด)
@@ -339,14 +340,14 @@ Object.defineProperties(engine, Object.getOwnPropertyDescriptors({
   triggerCutscene: cutscene.triggerCutscene,
   notifyTransform: cutscene.notifyTransform,
   // ให้ผลของสกิลเกิดหลังคลิปที่คิวไว้จบ (ไม่มีคลิป = เกิดทันทีหลัง hook) — ใช้ได้เฉพาะใน applyInstantSkill
-  deferAfterCutscene(fn) { match.afterCutscene.push(require("./element").capture(require("./parry").capture(fn))); }, // จดธาตุของการกระทำไว้ลงหลังคลิป (server/element.js)
+  deferAfterCutscene(fn) { match.afterCutscene.push(lazyRequire("./element").capture(lazyRequire("./parry").capture(fn))); }, // จดธาตุของการกระทำไว้ลงหลังคลิป (server/element.js)
   // พักตาเดิน seconds วิ (เฟส ATTACKING — กระดานเล่นเอฟเฟกต์ ปิดการกด) แล้วค่อยเรียก fn — ใช้ในผลของสกิล (cutscene.runSkillFlow)
   //  opts.open = รอผู้เล่นตัดสิน: engine.releaseBeat() จบจังหวะก่อนหมดเวลา (ดิโอ: Last Stand)
-  skillBeat(seconds, fn, opts) { match.skillBeats.push({ seconds, fn: require("./element").capture(require("./parry").capture(fn)), open: !!(opts && opts.open) }); },
+  skillBeat(seconds, fn, opts) { match.skillBeats.push({ seconds, fn: lazyRequire("./element").capture(lazyRequire("./parry").capture(fn)), open: !!(opts && opts.open) }); },
   // ระบบธาตุ (server/element.js · GRID_PLAN §8.7): withElement(el, fn) = ดาเมจใน fn มีธาตุ el · elementApply(t, el, src) = ให้ธาตุไม่มีดาเมจ
-  withElement(el, fn) { return require("./element").withElement(el, fn); },
-  elementApply(t, el, source) { return require("./element").apply(t, el, source || null); },
-  auraOf(p) { return require("./element").auraOf(p); },
+  withElement(el, fn) { return lazyRequire("./element").withElement(el, fn); },
+  elementApply(t, el, source) { return lazyRequire("./element").apply(t, el, source || null); },
+  auraOf(p) { return lazyRequire("./element").auraOf(p); },
   releaseBeat: cutscene.releaseBeat,
   // ขอให้เล่นฉากที่คิวไว้ (คลิป/ผลหลังคลิป/จังหวะพัก) ทันทีที่คำสั่ง/ฉากตีปัจจุบันจบ — สำหรับผลที่เกิดนอก useSkill ของตัวเอง (ดิโอ: Last Stand)
   wantFlow() { match.flowWanted = true; },

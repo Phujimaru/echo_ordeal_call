@@ -9,6 +9,7 @@ Object.assign(module.exports, {
   cardLabel, useInventoryItem, useDrawItem, chargeBatteries, cleansableOf,
 });
 
+const lazyRequire = require("./lazyRequire")(require);
 const CHAR_HOOKS = require("../characters/index");
 const Journey = require("../characters/_journey");
 const {
@@ -39,7 +40,7 @@ function goldCapOf(p) {
 // จุดเดียวที่ "ได้รับเหรียญ" ผ่าน — คืนจำนวนที่เข้ากระเป๋าจริงหลังตัดตามเพดาน
 function addGold(p, n) {
   if (!p || !(n > 0)) return 0;
-  if (p.summon && p.summon.full && require("./match").actorId !== p.id) return 0; // ร่างแยกเต็มตัว (คุรุมิ Het): ไม่ปั๊มเหรียญให้เจ้าของนอกตาตัวเอง
+  if (p.summon && p.summon.full && lazyRequire("./match").actorId !== p.id) return 0; // ร่างแยกเต็มตัว (คุรุมิ Het): ไม่ปั๊มเหรียญให้เจ้าของนอกตาตัวเอง
   const cap = goldCapOf(p);
   const before = p.gold || 0;
   if (before >= cap) return 0;
@@ -111,7 +112,7 @@ function shopItemName(item) {
   if (item.type === "kebread") return "ขนมปัง";
   if (item.type === "giornoArrow") return "ธนู Requiem";
   if (item.type === "lawHeart") return `หัวใจของ ${item.targetName || "?"}`;
-  if (item.type === "ophyPotion") return require("../characters/ophy").potionName(item.potion); // น้ำยาที่ Ophy มอบให้ (characters/ophy.js)
+  if (item.type === "ophyPotion") return lazyRequire("../characters/ophy").potionName(item.potion); // น้ำยาที่ Ophy มอบให้ (characters/ophy.js)
   if (item.type === "torch") return "คบเพลิง";
   if (item.type === "gysahl") return "ผักกิซาล";
   if (item.type === "pillarWard") return "เกราะเสา";
@@ -168,7 +169,7 @@ function stockShop(s) {
   const mul = eosPriceMul();
   if (mul !== 1) for (const it of s.items) it.price = Math.ceil(it.price * mul); // Eos Lament: ร้านแพง ×1.5
 }
-function eosPriceMul() { try { return require("./fodlan/stage6").eosPriceMul(); } catch { return 1; } }
+function eosPriceMul() { try { return lazyRequire("./fodlan/stage6").eosPriceMul(); } catch { return 1; } }
 // เปิดร้าน kind ที่จุด (x, y) — แทนร้าน kind เดิม (ถ้ามี)
 //  (เดิมรับ size เป็นอาร์กิวเมนต์ที่ 4 — ยังรับได้ แต่ขนาดจริงมาจาก SHOP_DIMS)
 function openShopAt(kind, x, y, extra = {}, legacyExtra) {
@@ -217,7 +218,7 @@ function syncStageItems() {
     if (s.kind !== "nautilus" || match.nautilusWhale === false || (s.items || []).some((it) => it.type === "whaleBait")) continue;
     s.items.splice(1, 0, { id: `${s.id}_bait_${match.shopRoundSeq}`, type: "whaleBait", tab: "ship", price: SHOP_WHALE_BAIT_PRICE, sold: false, soldTo: null, bought: 0 });
   }
-  const want = require("./fodlan/stage2").torchOnSale();
+  const want = lazyRequire("./fodlan/stage2").torchOnSale();
   for (const s of shopsList()) {
     if (s.kind !== "apoth") continue;
     const has = (s.items || []).some((it) => it.type === "torch");
@@ -225,7 +226,7 @@ function syncStageItems() {
     else if (!want && has) s.items = s.items.filter((it) => it.type !== "torch");
   }
   // สนาม Eos (GRID_PLAN §8.6 L9): ผักกิซาลขายทุกร้าน
-  const eos = require("./fodlan/stage6").gysahlOnSale();
+  const eos = lazyRequire("./fodlan/stage6").gysahlOnSale();
   for (const s of shopsList()) {
     const has = (s.items || []).some((it) => it.type === "gysahl");
     if (eos && !has) s.items.push({ id: `${s.id}_gysahl_${match.shopRoundSeq}`, type: "gysahl", price: Math.ceil(SHOP_GYSAHL_PRICE * eosPriceMul()), sold: false, soldTo: null, bought: 0 });
@@ -238,7 +239,7 @@ function syncStageItems() {
     if (eos && !hb) s.items.push({ id: `${s.id}_wall_${match.shopRoundSeq}`, type: "barricade", price: Math.ceil(SHOP_BARRICADE_PRICE * eosPriceMul()), sold: false, soldTo: null, bought: 0 });
     else if (!eos && hb) s.items = s.items.filter((it) => it.type !== "barricade");
     // ขนนกคืนชีพ (Eos Lament — ผู้ใช้สั่ง 2026-11-14)
-    const lam = eos && require("./fodlan/stage6").reviveOnSale(), hr = (s.items || []).some((it) => it.type === "eosRevive");
+    const lam = eos && lazyRequire("./fodlan/stage6").reviveOnSale(), hr = (s.items || []).some((it) => it.type === "eosRevive");
     if (lam && !hr) s.items.push({ id: `${s.id}_revive_${match.shopRoundSeq}`, type: "eosRevive", price: Math.ceil(SHOP_EOS_REVIVE_PRICE * eosPriceMul()), sold: false, soldTo: null, bought: 0 });
     else if (!lam && hr) s.items = s.items.filter((it) => it.type !== "eosRevive");
   }
@@ -327,9 +328,9 @@ function maybeMoveShop() {
 }
 // Nautilus: ตั้งร้านเรือที่ท่าจอดของชั้นนี้ (มีอยู่แล้วที่ท่าเดิม = ไม่แตะ) → true = อยู่ในโหมด Nautilus
 function ntShipShop() {
-  const F = require("./fodlan");
+  const F = lazyRequire("./fodlan");
   if (!F.isNautilus() || !F.active()) return false;
-  try { require("./fodlan/nautilusShip").ensureShop(F.makeCtx()); } catch (err) { console.error("[shop] ร้านเรือ Nautilus:", err); }
+  try { lazyRequire("./fodlan/nautilusShip").ensureShop(F.makeCtx()); } catch (err) { console.error("[shop] ร้านเรือ Nautilus:", err); }
   return true;
 }
 // อีกกี่เทิร์นร้านนี้อยู่ (นับเทิร์นนี้ด้วย — 1 = เทิร์นสุดท้าย)
@@ -478,7 +479,7 @@ function viewShop(id, shopId) {
   const sh = adjacentShop(p, shopId);
   if (!sh) return;
   action.lockMove(p, "shop");
-  if (sh.ship) require("./fodlan").emitFx("nt_shop_open", { id: p.id, shopId: sh.id }); // เรือ Nautilus: เปิดประตูเรือ (ภาพ client)
+  if (sh.ship) lazyRequire("./fodlan").emitFx("nt_shop_open", { id: p.id, shopId: sh.id }); // เรือ Nautilus: เปิดประตูเรือ (ภาพ client)
   view.broadcastState();
 }
 function buyShopItem(id, shopId, itemId, opts = {}) {
@@ -486,7 +487,7 @@ function buyShopItem(id, shopId, itemId, opts = {}) {
   const p = match.players[id];
   if (!p || !p.alive || (p.summon && !p.summon.controlled)) return; // ร่างแยกที่คุมได้ซื้อให้เจ้าของได้ (เหรียญ/กระเป๋าใช้ร่วม — ผู้ใช้สั่ง 2026-10-21) · ตัวเหมือนซื้อไม่ได้
   if (!action.canAct(p)) return; // ซื้อได้เฉพาะตาเดินของตัวเอง
-  if (require("./possess").blocksItems(p)) return; // ถูกควบคุมร่าง: ซื้อของไม่ได้ (server/possess.js)
+  if (lazyRequire("./possess").blocksItems(p)) return; // ถูกควบคุมร่าง: ซื้อของไม่ได้ (server/possess.js)
   if (asleep(p)) return; // หลับไหล: ซื้อของไม่ได้
   const sh = shopId ? shopById(shopId) : shopsList().find((s) => (s.items || []).some((it) => it.id === itemId));
   const remote = remoteShop(p);
@@ -525,10 +526,10 @@ function buyShopItem(id, shopId, itemId, opts = {}) {
     return;
   }
   p.inventory = p.inventory || [];
-  if (item.type === "torch" && !require("./fodlan/stage2").torchOnSale()) return; // คบเพลิง: ขายเฉพาะ Fodlan ด่าน II
-  if ((item.type === "gysahl" || item.type === "pillarWard" || item.type === "barricade") && !require("./fodlan/stage6").gysahlOnSale()) return; // ผักกิซาล / เกราะเสา: ขายเฉพาะ Eos
-  if (item.type === "eosRevive" && !require("./fodlan/stage6").reviveOnSale()) return; // ขนนกคืนชีพ: เฉพาะ Lament
-  if ((item.type === "o2Tank" || item.type === "whaleBait") && !require("./fodlan").isNautilus()) return; // ถังออกซิเจนสำรอง / เหยื่อล่อ: เฉพาะ Nautilus
+  if (item.type === "torch" && !lazyRequire("./fodlan/stage2").torchOnSale()) return; // คบเพลิง: ขายเฉพาะ Fodlan ด่าน II
+  if ((item.type === "gysahl" || item.type === "pillarWard" || item.type === "barricade") && !lazyRequire("./fodlan/stage6").gysahlOnSale()) return; // ผักกิซาล / เกราะเสา: ขายเฉพาะ Eos
+  if (item.type === "eosRevive" && !lazyRequire("./fodlan/stage6").reviveOnSale()) return; // ขนนกคืนชีพ: เฉพาะ Lament
+  if ((item.type === "o2Tank" || item.type === "whaleBait") && !lazyRequire("./fodlan").isNautilus()) return; // ถังออกซิเจนสำรอง / เหยื่อล่อ: เฉพาะ Nautilus
   if (ONE_PER_BAG.has(item.type) && p.inventory.some((it) => it && it.type === item.type)) return; // ขนนกฟีนิกซ์: ซื้อได้ 1 ชิ้นต่อกระเป๋า (ผู้ใช้ 2026-12-09)
   payTelegraph();
   item.bought = (item.bought || 0) + 1; // ช่องละหลายชิ้น (refreshShopForJourney คิด stock/sold ใหม่)
@@ -550,7 +551,7 @@ function cardLabel(c) {
 }
 // ใช้ไอเทมไม่ได้: ถูกควบคุมร่าง (server/possess.js) · ฮุค noItems(p) ของตัวละคร (ดิเอโก้ อสูรกายดึกดำบรรพ์: ร่างไดโนเสาร์)
 function itemsBlocked(p) {
-  if (require("./possess").blocksItems(p)) return true;
+  if (lazyRequire("./possess").blocksItems(p)) return true;
   const hook = CHAR_HOOKS[p.characterId];
   return !!(hook && hook.noItems && hook.noItems(p));
 }
@@ -584,7 +585,7 @@ function useInventoryItem(id, uid, opts = {}) {
   // ---------- น้ำยาที่ Ophy มอบให้ (characters/ophy.js · GRID_PLAN §7.43): ดื่ม = ผลของน้ำยาลงที่ตัวเองเท่านั้น ----------
   //  ไอเทมทั่วไป (ล็อกการเดินแบบไอเทมอื่น) · น้ำยาวาร์ป: opts.tile = ช่องในระยะ 4 · ใช้ไม่ได้ = ไม่เสียของ
   if (item.type === "ophyPotion") {
-    if (!require("../characters/ophy").drinkItem(engine, p, item, opts)) return;
+    if (!lazyRequire("../characters/ophy").drinkItem(engine, p, item, opts)) return;
     action.lockMove(p);
     const at = p.inventory.indexOf(item);
     if (at >= 0) p.inventory.splice(at, 1);
@@ -667,25 +668,25 @@ function useInventoryItem(id, uid, opts = {}) {
     match.lastLog.push(`🔧 ${p.name} ใช้ยาฟื้นเกราะ +${healed} จากคลัง`);
   } else if (item.type === "torch") {
     // คบเพลิง (Fodlan ด่าน II — server/fodlan/stage2.js): ปักบนช่องที่ยืน · นอกด่าน/ช่องมีคบเพลิงแล้ว = ใช้ไม่ได้ ไม่เสียของ
-    if (!require("./fodlan/stage2").useTorch(p)) return;
+    if (!lazyRequire("./fodlan/stage2").useTorch(p)) return;
   } else if (item.type === "gysahl") {
     // ผักกิซาล (Eos — server/fodlan/stage6.js): ล่อโชโกโบะของศัตรูในระยะ / เรียกโชโกโบะมาหา · ใช้ไม่ได้ = ไม่เสียของ
-    const g = require("./fodlan/stage6").useGysahl(p);
+    const g = lazyRequire("./fodlan/stage6").useGysahl(p);
     if (!g) return;
     if (g === "ride") { p.inventory.splice(idx, 1); itemUsed(p, item); view.broadcastState(); return; } // เรียกแล้วขึ้นขี่ = ไม่ล็อกการเดิน
   } else if (item.type === "pillarWard") {
     // เกราะเสา (Eos — server/fodlan/eosEvents.js): ยืนติดเสาที่ยึดไว้ → โล่เสา +1 (สูงสุด 2) · ใช้ไม่ได้ = ไม่เสียของ
-    if (!require("./fodlan/stage6").useWard(p)) return;
+    if (!lazyRequire("./fodlan/stage6").useWard(p)) return;
   } else if (item.type === "eosRevive") {
     // ขนนกคืนชีพ (Eos Lament — server/fodlan/stage6.js): ยืนติดร่างเพื่อน → ฟื้นทันที ไม่นับการล้ม · ไม่มีร่างติดตัว = ไม่เสียของ
-    if (!require("./fodlan/stage6").useRevive(p)) return;
+    if (!lazyRequire("./fodlan/stage6").useRevive(p)) return;
   } else if (item.type === "o2Tank") {
     // ถังออกซิเจนสำรอง (Nautilus — server/fodlan/nautilusO2.js): ออกซิเจน +5 · ถังเต็ม/นอกโหมด = ใช้ไม่ได้ ไม่เสียของ
-    const F = require("./fodlan");
-    if (!F.isNautilus() || !F.active() || !require("./fodlan/nautilusO2").useTank(F.makeCtx(), p)) return;
+    const F = lazyRequire("./fodlan");
+    if (!F.isNautilus() || !F.active() || !lazyRequire("./fodlan/nautilusO2").useTank(F.makeCtx(), p)) return;
   } else if (item.type === "barricade") {
     // กำแพงไม้ (Eos — server/fodlan/eosPerks.js): ได้สิทธิ์วางกำแพง 1 ครั้ง (ปุ่ม "กำแพง") · ถือเต็ม 2 = ไม่เสียของ
-    if (!require("./fodlan/stage6").useBarricade(p)) return;
+    if (!lazyRequire("./fodlan/stage6").useBarricade(p)) return;
   } else {
     return;
   }
@@ -696,7 +697,7 @@ function useInventoryItem(id, uid, opts = {}) {
 }
 // ระเบิดธาตุ: ช่องกลางต้องอยู่ในระยะเดินปกติ (แมนฮัตตันจากขอบตัว) · ทุกช่องในกระดาน
 function throwElemBomb(p, tile, element) {
-  const Element = require("./element");
+  const Element = lazyRequire("./element");
   if (!p.pos || !tile || !Number.isFinite(tile.x) || !Number.isFinite(tile.y) || !Element.ELEMENTS[element]) return false;
   const map = action.boardMap();
   if (!Board.inBounds(map, tile.x, tile.y)) return false;
@@ -710,7 +711,7 @@ function throwElemBomb(p, tile, element) {
   }
   const inBlast = (u) => Board.footprint(u.pos.x, u.pos.y, action.sizeOf(u)).some((c) => tiles.some((t) => t.x === c.x && t.y === c.y));
   const foes = Object.values(match.players).filter((u) => u.alive && u.pos && u.id !== p.id && !combat.sameTeam(p, u) && inBlast(u));
-  const hits = foes.filter((u) => !require("./phases/attack").skillDodge(p, u, "ระเบิดธาตุ"));
+  const hits = foes.filter((u) => !lazyRequire("./phases/attack").skillDodge(p, u, "ระเบิดธาตุ"));
   const info = Element.ELEMENTS[element];
   engine.boardFx("elemBomb", { by: p.id, from: { ...p.pos }, to: { x: tile.x, y: tile.y }, el: element, tiles, hits: hits.map((u) => u.id) });
   engine.sfx(`elem_bomb_${element}`);

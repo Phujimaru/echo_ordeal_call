@@ -21,6 +21,7 @@
 //
 //  ทุกอย่างเก็บที่ p.dio · เอฟเฟกต์: engine.boardFx("dioFx", { kind, id, color, … }) — client/src/board/dioFx.js
 // ============================================================
+const lazyRequire = require("../server/lazyRequire")(require);
 const Board = require("../server/board");
 const PassiveSeal = require("../server/passiveSeal");
 
@@ -405,14 +406,14 @@ module.exports = {
   skillFree(p) { return stopping(p); },
   skillArea(p, tier, area) {
     if (!isDio(p)) return area;
-    if (tier === "basic") return { ...area, cells: knifeCells(require("../server/engine").engine, p) };
+    if (tier === "basic") return { ...area, cells: knifeCells(lazyRequire("../server/engine").engine, p) };
     if (tier === "ultimate" && st(p).stopping) return ROLLER_SKILL.area;
     return area;
   },
   skillPub(p, tier) {
     if (!isDio(p)) return null;
     const s = st(p);
-    const r = require("../server/engine").engine.roundNumber;
+    const r = lazyRequire("../server/engine").engine.roundNumber;
     if (tier === "basic" && s.stopping) return { cost: 0, costLabel: "1 Action" };
     if (tier === "secondary") {
       return {

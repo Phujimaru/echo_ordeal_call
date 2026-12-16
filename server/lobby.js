@@ -8,6 +8,7 @@ Object.assign(module.exports, {
   relayLobbyEmote, modeSelectBackToLobby, rematchVote, ntWhaleOf,
 });
 
+const lazyRequire = require("./lazyRequire")(require);
 const { POSITION_COLORS } = require("../characters");
 const Journey = require("../characters/_journey");
 const {
@@ -298,14 +299,14 @@ function startMatch() {
   match.forcedWinnerId = null;
   match.statsRecorded = false;
   match.kickedSides = 0;
-  require("./matchStats").reset(); // สรุปผลแมตช์ (server/matchStats.js)
+  lazyRequire("./matchStats").reset(); // สรุปผลแมตช์ (server/matchStats.js)
   match.court = null; match.holdIt = null; match.courtLog = []; // ศาลนารุโฮโดะ (server/court.js)
   match.endTurnHold = 0;
   match.endTurnHoldStart = null;
   Duo.setup(); // ระบบคู่ (เคท & เอมิลิโกะ): สร้างตัวที่สองของผู้เล่นที่เลือกตัวละครแบบคู่
   for (const p of Object.values(match.players)) combat.resetCombat(p);
   // ระบบการ์ดใหม่ (server/deck.js): กองกลาง + กองทิ้งใหม่ทั้งแมตช์ · ทุกคนเริ่มด้วยการ์ด 1 ใบ (ไม่ใช่การ์ดพิเศษ) · ตัวที่สองของระบบคู่ใช้มือเจ้าของ
-  { const cardDeck = require("./deck"); cardDeck.resetMatchDeck(); match.cardAsk = null; for (const p of Object.values(match.players)) if (!p.duoOf && !p.summon) cardDeck.dealStartHand(p); }
+  { const cardDeck = lazyRequire("./deck"); cardDeck.resetMatchDeck(); match.cardAsk = null; for (const p of Object.values(match.players)) if (!p.duoOf && !p.summon) cardDeck.dealStartHand(p); }
   // เหรียญตั้งต้น (ผู้ใช้สั่ง 2026-12-06): ผู้ถือการ์ดทุกคน (ระบบคู่ = กระเป๋าเงินร่วมที่เจ้าของ) · ผ่าน addGold = เคารพเพดานรายตัว
   for (const p of Object.values(match.players)) if (!p.duoOf && !p.summon) shop.addGold(p, START_GOLD);
   // ของตั้งต้น (ผู้ใช้สั่ง 2026-12-07): ผู้เล่นทุกคนได้โทรเลข 1 ใบ (เปิดร้านจากระยะไกล — server/shop.js) · ระบบคู่ = กระเป๋าเจ้าของ
@@ -336,7 +337,7 @@ function startMatch() {
   match.turnCards = {}; match.parryEnds = null;
   match.parryAsk = null; match.parryShield = null; match.parryDodge = null; match.parrySkillDodge = null; match.strikeCard = null; // หน้าต่างปัดค้างจากแมตช์ก่อน = แมตช์ใหม่ตี/ใช้สกิลไม่ได้เลย (เทสต์รวม 2026-12-09)
   match.dash = null;
-  require("./possess").clearAll(); // ควบคุมร่าง (ดิเอโก้ อสูรกาย) ไม่ค้างข้ามแมตช์
+  lazyRequire("./possess").clearAll(); // ควบคุมร่าง (ดิเอโก้ อสูรกาย) ไม่ค้างข้ามแมตช์
   match.extraTurns = []; match.timeFreeze = null; match.tsSnap = null; match.flowWanted = false; match.flowHandoff = null; // หยุดเวลา (server/timeStop.js)
   // การเดินทาง: ฉากแผนที่ "การเดินทางเริ่มต้นขึ้น" ต่อท้ายฉากเปิดตัวผู้เล่น — พักรวมทั้งสองฉาก
   //  (client นับเวลาฉากแผนที่จาก timeLeft ของเฟสนี้ จึงจบพร้อมกันทุกเครื่องแม้ฉากเปิดตัวของแต่ละคนจะช้าเร็วต่างกัน)

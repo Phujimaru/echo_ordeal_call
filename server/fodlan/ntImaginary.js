@@ -11,6 +11,7 @@
 //     ล้อมกิน: ศัตรูที่ทั้ง 4 ทิศถูกปิด (หมาก/แท่งข้อมูล/ช่องว่าง/คน/เรือ/ปลาวาฬ/ขอบ) หลังเราวางหมากหรือจบตาติดตัวเขา = ดาเมจ 3 + สตั้น 1 (หลบได้ · เทิร์นละครั้งต่อคน)
 //  [Claude] ตัวเลขทั้งหมดยังไม่ได้ถามผู้ใช้
 // ============================================================
+const lazyRequire = require("../lazyRequire")(require);
 const MAP = require("./map12");
 const K = (x, y) => `${x},${y}`;
 
@@ -26,7 +27,7 @@ const ATTR_INFO = {
 const ALPHA_ATK = 1, BETA_MOV = 2, GAMMA_CUT = 1, DELTA_ADD = 1, EPS_CRIT = 30;
 const RW_COST = 3, RW_CD = 3, RW_SECS = 1.6;
 const STONE_RANGE = 2, STONE_MAX = 2, STONE_TURNS = 2, STONE_SECS = 1.1, CAPTURE_DMG = 3, CAPTURE_SECS = 1.4;
-const kit = () => require("./ntKit");
+const kit = () => lazyRequire("./ntKit");
 
 const fresh = () => ({ attr: null, prev: null, warped: {}, next: null, nextBy: null, rwCd: 0, pick: {}, stones: [], captured: {} });
 const S = (st) => (st ? (st.nt12 ||= fresh()) : fresh());
@@ -157,7 +158,7 @@ function placeStone(ctx, st, p, tile) {
 }
 
 // ---------- เขียนทับคุณสมบัติ (ที่เรือ Nautilus) ----------
-const nearShip = (ctx, p) => { try { return require("./nautilusShip").near(ctx, p); } catch { return false; } };
+const nearShip = (ctx, p) => { try { return lazyRequire("./nautilusShip").near(ctx, p); } catch { return false; } };
 const rwCdLeft = (ctx, st) => Math.max(0, S(st).rwCd - ctx.match.roundNumber);
 function rewrite(ctx, st, p, attr) {
   const s = S(st);

@@ -2,6 +2,7 @@
 //  สนาม Eos — ถังระเบิด · คริสตัล/ขวดธาตุ · ป้อมปืน · สัตว์ยักษ์ · ยานลงจอด · หีบสมบัติ · ของเกิดใหม่
 //  แยกออกจาก server/fodlan/stage6.js (ย้ายโค้ดล้วน · พฤติกรรมเดิม) · ฮุคทั้งหมดยังส่งออกผ่าน stage6.js
 // ============================================================
+const lazyRequire = require("../lazyRequire")(require);
 const MAP = require("./map6");
 const E = require("./eosEvents");
 const PKS = require("./eosPerks");
@@ -29,7 +30,7 @@ const FLASK_SECS = 1.4, TURRET_SECS = 1.2;
 const TURRETS = listOf(MAP.map.terrain, "fd_eos_turret");
 const WATERY = new Set([...listOf(MAP.map.terrain, "fd_eos_water"), ...listOf(MAP.map.terrain, "fd_eos_canal"), ...listOf(MAP.map.special, "fd_eos_shallow")].map((t) => K(t.x, t.y)));
 const FOREST = new Set(listOf(MAP.map.special, "fd_eos_forest").map((t) => K(t.x, t.y)));
-const lazyIce = () => require("../ice");
+const lazyIce = () => lazyRequire("../ice");
 const area3 = (x, y) => { const out = []; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) out.push({ x: x + dx, y: y + dy }); return out; };
 const unitsOn = (ctx, tiles) => { const keys = new Set(tiles.map((t) => K(t.x, t.y))); return bodies(ctx).filter((p) => footOf(ctx, p).some((c) => keys.has(K(c.x, c.y)))); };
 function hitArea(ctx, s, tiles, dmg, by, extra = null) {
@@ -98,16 +99,16 @@ function throwFlask(ctx, s, p, element, tile) {
   const tiles = area3(tile.x, tile.y).filter((t) => ctx.Board.inBounds(map, t.x, t.y));
   let hits = [], shock = null;
   if (element === "fire") {
-    hits = require("../element").withElement("fire", () => hitArea(ctx, s, tiles, FIRE_DMG, p, (u) => ctx.burn(u, FIRE_BURN))); // ธาตุไฟ 🔥 (GRID_PLAN §8.7)
+    hits = lazyRequire("../element").withElement("fire", () => hitArea(ctx, s, tiles, FIRE_DMG, p, (u) => ctx.burn(u, FIRE_BURN))); // ธาตุไฟ 🔥 (GRID_PLAN §8.7)
     // ไฟลามป่า: ช่องป่าในวง + ป่าที่ติดกัน 1 ช่อง
     const burn = new Set(tiles.map((t) => K(t.x, t.y)));
     for (const t of tiles) if (FOREST.has(K(t.x, t.y))) for (const [dx, dy] of ctx.Board.DIRS) if (FOREST.has(K(t.x + dx, t.y + dy))) burn.add(K(t.x + dx, t.y + dy));
     try { lazyIce().layFlame([...burn].map((k) => { const [x, y] = k.split(",").map(Number); return { x, y }; }), p.id); } catch { /* ไม่มีพื้นไฟ */ }
   } else if (element === "ice") {
-    hits = unitsOn(ctx, tiles).filter((u) => u.id !== p.id && !ctx.combat.sameTeam(p, u)).map((u) => { lazyIce().applySlow(u); require("../element").apply(u, "ice", p); return { id: u.id, dmg: 0 }; }); // ธาตุน้ำแข็ง ❄️
+    hits = unitsOn(ctx, tiles).filter((u) => u.id !== p.id && !ctx.combat.sameTeam(p, u)).map((u) => { lazyIce().applySlow(u); lazyRequire("../element").apply(u, "ice", p); return { id: u.id, dmg: 0 }; }); // ธาตุน้ำแข็ง ❄️
     for (const t of tiles) if (WATERY.has(K(t.x, t.y))) { try { lazyIce().layIce(t.x, t.y, p.id, { bridge: true }); } catch { /* วางไม่ได้ */ } }
     ctx.bump();
-  } else require("../element").withElement("bolt", () => { // ธาตุสายฟ้า ⚡
+  } else lazyRequire("../element").withElement("bolt", () => { // ธาตุสายฟ้า ⚡
     hits = hitArea(ctx, s, tiles, THUNDER_DMG, p);
     const body = waterBody(ctx, tiles);
     if (body.length) {

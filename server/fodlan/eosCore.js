@@ -2,6 +2,7 @@
 //  สนาม Eos — ค่าคงที่ + helper พื้นฐาน (กระดาน · โซน · มอน/ผู้เล่น · สภาพอากาศ · ช่องว่าง) — ไม่ require ไฟล์ eos* ที่แยกจาก stage6
 //  แยกออกจาก server/fodlan/stage6.js (ย้ายโค้ดล้วน · พฤติกรรมเดิม) · ฮุคทั้งหมดยังส่งออกผ่าน stage6.js
 // ============================================================
+const lazyRequire = require("../lazyRequire")(require);
 const MAP = require("./map6");
 
 const MOV_BONUS = 2;          // ทุกคนบน Eos
@@ -44,14 +45,14 @@ const TOWNS = MAP.ZONES.filter((z) => z.town);
 const inRect = (r, x, y) => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3];
 const inTown = (x, y) => TOWNS.some((z) => inRect(z.rect, x, y));
 const zoneAt = (x, y) => (MAP.ZONES.find((z) => inRect(z.rect, x, y)) || { id: "wild" }).id;
-const lazyShop = () => require("../shop");
+const lazyShop = () => lazyRequire("../shop");
 
 const bodies = (ctx) => ctx.combat.alivePlayers().filter((p) => p.pos);
 // มอนเตอร์ = ยูนิตที่ถูกเรียก (server/summon.js) ฝ่าย MOB_SIDE — ได้ผลผลัก/ไถล/สถานะ/สกิลทุกอย่างจากระบบเดิม (ผู้ใช้สั่ง 2026-11-10)
 const isMob = (p) => !!(p && p.summon && p.summon.side === MOB_SIDE);
 const mobsOf = (ctx, type = null) => Object.values(ctx.match.players).filter((p) => isMob(p) && p.alive && p.pos && (!type || p.summon.mobType === type));
 const heroes = (ctx) => bodies(ctx).filter((p) => !isMob(p));
-const lazySummon = () => require("../summon");
+const lazySummon = () => lazyRequire("../summon");
 const sizeOf = (ctx, p) => Math.max(1, ctx.action.sizeOf(p) | 0);
 const footOf = (ctx, p) => ctx.Board.footprint(p.pos.x, p.pos.y, sizeOf(ctx, p));
 const stormOn = (ctx) => !!(ctx.weather && ctx.weather.kind === "eos_storm");

@@ -27,6 +27,7 @@
 //   Breaker น้ำแข็งตามแนวยิง (ช่องว่าง) · Buster กองเพลิง 3 เทิร์น (ระบบพื้นไฟกลาง ทีมไจกะไม่โดน) · Silencer หน่วงทุกความเสียหาย (รวมธาตุ) ไปลงต้นเทิร์นหน้า ·
 //   Concealer = ล่องหน (invis) 2 เทิร์น + เยียวยา 1×2 · Slugger ใส่เพื่อน = ผลักไม่มีคลิป/ดาเมจ · ปิดโหมดเทพตอนบรรจุกระสุนเทพ = กระสุนกลับลัง
 // ============================================================
+const lazyRequire = require("../server/lazyRequire")(require);
 const PassiveSeal = require("../server/passiveSeal");
 
 const ID = "chaika";
@@ -44,7 +45,7 @@ const SLUG_MAX = 4, TENSE_BACK = 4, STANCE_HEAL = 1;
 //  ยิงธรรมดา/Slugger/Tense Air = plain · กระสุนไม่มีดาเมจไม่เปลี่ยน · ดาเมจย้อนกระสุนเทพ (3/5) ไม่เปลี่ยน · PVP ไม่เปลี่ยน
 const PVE_DMG = { plain: 3, ripper: 10, boiler: 8, commander: 8, intruder: 6, buster: 8, annihilator: 20, meraviglios: 30 };
 const PVE_SLUG_MAX = 8;
-const pveOn = () => require("../server/pveMode").pveActive();
+const pveOn = () => lazyRequire("../server/pveMode").pveActive();
 // ดาเมจพื้นฐานของนัด k (null = ยิงธรรมดา)
 function shotDmg(k) {
   const b = k ? BULLETS[k] : null;
@@ -124,10 +125,10 @@ const STYLE = {
 };
 
 const lazy = {};
-const Board = () => lazy.board || (lazy.board = require("../server/board"));
-const Element = () => lazy.el || (lazy.el = require("../server/element"));
-const Deck = () => lazy.deck || (lazy.deck = require("../server/deck"));
-const match = () => lazy.match || (lazy.match = require("../server/match"));
+const Board = () => lazy.board || (lazy.board = lazyRequire("../server/board"));
+const Element = () => lazy.el || (lazy.el = lazyRequire("../server/element"));
+const Deck = () => lazy.deck || (lazy.deck = lazyRequire("../server/deck"));
+const match = () => lazy.match || (lazy.match = lazyRequire("../server/match"));
 
 const isChaika = (p) => !!p && p.characterId === ID && (!p.summon || p.summon.full);
 const passiveOn = (p) => isChaika(p) && PassiveSeal.on(p);
@@ -236,14 +237,14 @@ function hudFire(engine, p, tile, cardIndex, parryDone) {
   const b = k && BULLETS[k];
   if (!b || !b.hud) return false;
   if (b.hud === "tile" && (!tile || !hudTiles(engine, p).some((t) => t.x === tile.x && t.y === tile.y))) return false;
-  const Summon = require("../server/summon");
+  const Summon = lazyRequire("../server/summon");
   if (b.card && Summon.strikesOut(p)) return false; // ร่างแยกจากอดีต (คุรุมิ Het): ยิงกระสุนที่ใช้การ์ด = การตีปกติ ได้ครั้งเดียว
   if (b.card) {
     if (Deck().needsCardToStrike(p) && !((Deck().holderOf(p).cards || []).length)) return false;
     // ปัดป้องด้วยแต้มการ์ด (server/parry.js · ผู้ใช้แจ้ง 2026-12-07 "หลายตัวยังไม่ได้เช็ค"): กระสุนที่ทิ้งการ์ด (Buster) = ศัตรูในวงถามปัดก่อนยิง
     //  ปัดได้ = ไม่โดน (landBuster → skillStrike → skillDodge) · ทุกศัตรูในวงปัดได้ = ไม่ทิ้งการ์ด
     if (!parryDone) {
-      const Parry = require("../server/parry");
+      const Parry = lazyRequire("../server/parry");
       Parry.reset();
       const card = Parry.attackCardOf(p, Number.isInteger(cardIndex) ? cardIndex : null);
       const center0 = b.hud === "tile" ? { x: tile.x, y: tile.y } : { ...p.pos };
@@ -256,7 +257,7 @@ function hudFire(engine, p, tile, cardIndex, parryDone) {
   s.loaded = null;
   const keep = !!b.free;
   if (!keep) { p.didAttackRound = true; if (engine.action) engine.action.locked = true; }
-  if (k !== "concealer" && k !== "locator") require("../server/visibility").onHostileAct(p, "strike");
+  if (k !== "concealer" && k !== "locator") lazyRequire("../server/visibility").onHostileAct(p, "strike");
   engine.log(`🔫 ${p.name} ยิง ${b.name}`);
   if (b.clip.shoot) engine.queueCutscene(p, CUT[`${k}_shoot`]);
   const center = b.hud === "tile" ? { x: tile.x, y: tile.y } : { ...p.pos };
@@ -308,7 +309,7 @@ function hudFire(engine, p, tile, cardIndex, parryDone) {
 // ตอนกระสุนระเบิด: ใครในวงบ้าง (ศัตรู) · ทอยหลบรายคน → คนที่โดน (ผลยังไม่ลง)
 function rollBlinder(engine, p, tiles) {
   const victims = unitsIn(engine, tiles, (t) => t.id !== p.id && !engine.sameTeam(p, t));
-  require("../server/visibility").onAreaHit(p, victims.map((t) => t.id));
+  lazyRequire("../server/visibility").onAreaHit(p, victims.map((t) => t.id));
   return victims.filter((t) => !engine.skillDodge(p, t, "The Blinder")).map((t) => t.id);
 }
 // ผลของ Blinder กับคนที่โดน (หลังคลิป hit): คราบแสง + มองไม่เห็นไจกะและทีม
@@ -346,7 +347,7 @@ function landSilencer(engine, p, tiles) {
   if (!passiveOn(p)) { boardFx(engine, "silencerHit", { id: p.id, hits: [] }); return out; }
   const all = unitsIn(engine, tiles);
   if (!all.includes(p)) all.push(p);
-  require("../server/visibility").onAreaHit(p, all.filter((t) => !engine.sameTeam(p, t) && t.id !== p.id).map((t) => t.id));
+  lazyRequire("../server/visibility").onAreaHit(p, all.filter((t) => !engine.sameTeam(p, t) && t.id !== p.id).map((t) => t.id));
   for (const t of all) {
     if (!t.alive) continue;
     const foe = t.id !== p.id && !engine.sameTeam(p, t);
@@ -380,7 +381,7 @@ function landConcealer(engine, p, tiles) {
 // Tornado: ศัตรูในรัศมี 5 (ทอยหลบรายคน) ถูกดูดเข้าหาจุดกลางให้ใกล้ที่สุด (ใกล้ก่อน) · ติดธาตุลม
 function landTornado(engine, p, center, tiles) {
   const foes = unitsIn(engine, tiles, (t) => t.id !== p.id && !engine.sameTeam(p, t));
-  require("../server/visibility").onAreaHit(p, foes.map((t) => t.id));
+  lazyRequire("../server/visibility").onAreaHit(p, foes.map((t) => t.id));
   const hit = foes.filter((t) => !engine.skillDodge(p, t, "The Tornado"))
     .sort((a, b) => dist(a.pos, center) - dist(b.pos, center));
   const ctx = engine.ice.begin();
@@ -414,7 +415,7 @@ function landTornado(engine, p, center, tiles) {
 // Buster: ศัตรูในวง ดาเมจ 2 (+ บัฟพลังโจมตี · หลบได้) + ลุกไหม้ 1 · พื้นทั้งวงเป็นกองเพลิง 3 เทิร์น
 function landBuster(engine, p, tiles) {
   const foes = unitsIn(engine, tiles, (t) => t.id !== p.id && !engine.sameTeam(p, t));
-  require("../server/visibility").onAreaHit(p, foes.map((t) => t.id));
+  lazyRequire("../server/visibility").onAreaHit(p, foes.map((t) => t.id));
   const hits = [];
   engine.withElement("fire", () => {
     for (const t of foes) {
@@ -536,7 +537,7 @@ function loadChoices(p) {
     const b = BULLETS[k];
     const reserve = s.reserve === k;
     // ราคาจริงสูตรเดียวกับที่ useSkill หัก (ภาษีกลางคืน/การเดินทาง/ภาระเวท) · นัดสำรอง/การ์ดราชินี = 0
-    const cost = reserve || q ? 0 : require("../server/skills").skillCostOf(p, "secondary", SECONDARY_COST, { form: k });
+    const cost = reserve || q ? 0 : lazyRequire("../server/skills").skillCostOf(p, "secondary", SECONDARY_COST, { form: k });
     const have = !!s.crate[k] || reserve;
     return {
       key: k, name: b.name, icon: b.icon, desc: DESC[k], cost, free: false, // ร่ายเวทย์กินโควตาสกิลเสมอ (นัดสำรอง/การ์ดราชินีแค่ไม่เสียแต้ม)

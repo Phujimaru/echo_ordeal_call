@@ -18,6 +18,7 @@
 //   พัดจากทะเล (y = 0) ไปฝั่งตรงข้าม: ทุกคนถูกผลักไปจนชนสิ่งกีดขวาง/คน/ขอบกระดาน · เสียหาย 2 · ชนสิ่งกีดขวาง +1 (ผู้ใช้)
 //   ล้างของบนพื้น (ผู้ใช้): ไฟของด่าน (→ เถ้า) · ไฟที่ถืออยู่ · น้ำมัน/กองไฟ/ขี้เถ้าดิเอโก้ · พุ่มดอกไม้เซลิน (Flora.clear) · พื้นเปียกเอมิลิโกะ (Ice.dryWet)
 // ============================================================
+const lazyRequire = require("../lazyRequire")(require);
 const MAP = require("./map3");
 
 const CAT_RANGE = 8;
@@ -116,7 +117,7 @@ function igniteOil(ctx, tiles, turn, skip = new Set()) {
   }
   if (!out.length) return out;
   let fireTurns = FIRE_TURNS;
-  try { fireTurns = require("../../characters/diego_alt").FIRE_TURNS || FIRE_TURNS; } catch { /* ไม่มีดิเอโก้ = ค่าเดิม */ }
+  try { fireTurns = lazyRequire("../../characters/diego_alt").FIRE_TURNS || FIRE_TURNS; } catch { /* ไม่มีดิเอโก้ = ค่าเดิม */ }
   for (const t of out) {
     const k = K(t.x, t.y);
     delete L.oil[k];
@@ -288,12 +289,12 @@ function washGround(ctx, st) {
   if (L) for (const layer of ["oil", "fire", "ash"]) for (const k of Object.keys(L[layer] || {})) { delete L[layer][k]; out.diego++; }
   // เซลิน: พุ่มดอกไม้
   try {
-    const Flora = require("../flora");
+    const Flora = lazyRequire("../flora");
     for (const k of Object.keys(b.flora || {})) if (Flora.clear(k)) out.flora++;
   } catch (err) { console.error("[fodlan] stage3 ล้างพุ่มดอกไม้ไม่ได้:", err); }
   // เอมิลิโกะ: พื้นเปียก
   try {
-    const Ice = require("../ice");
+    const Ice = lazyRequire("../ice");
     out.wet = Ice.dryWet(Object.keys(b.wet || {}).map(parseKey)).length;
   } catch (err) { console.error("[fodlan] stage3 ล้างพื้นเปียกไม่ได้:", err); }
   if (out.fire) ctx.bump();
@@ -476,7 +477,7 @@ function publicInfo(ctx, st) {
   if (st.wave) for (const t of shoreTiles(ctx)) warn.push({ x: t.x, y: t.y, kind: "wave" });
   const flagHolder = st.flag && ctx.match.players[st.flag.holder];
   let color = null;
-  if (flagHolder) { try { color = require("../lobby").colorOf(flagHolder); } catch { color = null; } }
+  if (flagHolder) { try { color = lazyRequire("../lobby").colorOf(flagHolder); } catch { color = null; } }
   return {
     warn,
     fires: Object.entries(st.fire || {}).map(([k, left]) => ({ ...parseKey(k), left })),

@@ -4,6 +4,7 @@ Object.assign(module.exports, {
   scheduleDisconnectedRemoval, newPlayerRecord, kickPlayer, isHostSocket, dropPlayerNow: removeDisconnectedPlayer,
 });
 
+const lazyRequire = require("./lazyRequire")(require);
 const crypto = require("crypto");
 const { CHARACTERS, CHAR_BY_ID, publicRoster } = require("../characters");
 const CHAR_HOOKS = require("../characters/index");
@@ -18,6 +19,7 @@ const skills = require("./skills");
 const timers = require("./timers");
 const view = require("./view");
 const Duo = require("./duo");
+const StateSync = require("./stateSync");
 const Summon = require("./summon");
 const Ride = require("./ride");
 const endTurnPhase = require("./phases/endTurn");
@@ -83,7 +85,7 @@ function removeDisconnectedPlayer(playerId) {
   const wasPregame = lobby.pregameStateActive();
   forgetPlayerSession(p);
   if (!wasPregame) Summon.ownerLeft(p); // ร่างแยก/ตัวเหมือนของคนนี้หาย · มิติที่เปิดไว้ปิด (server/summon.js)
-  if (!wasPregame) require("./deck").dropHand(p); // การ์ดในมือลงกองทิ้ง ไม่หายจากเกม (บัค 2026-12-08)
+  if (!wasPregame) lazyRequire("./deck").dropHand(p); // การ์ดในมือลงกองทิ้ง ไม่หายจากเกม (บัค 2026-12-08)
   delete match.players[playerId];
   disconnectTimers.delete(playerId);
 
@@ -136,7 +138,7 @@ function kickPlayer(targetId, byId = null) {
     const units = Duo.unitsOf(p);
     for (const u of units) Ride.onDeath(u);
     Summon.ownerLeft(p);
-    require("./deck").dropHand(p); // ถูกเชิญออก: การ์ดในมือลงกองทิ้ง (บัค 2026-12-08)
+    lazyRequire("./deck").dropHand(p); // ถูกเชิญออก: การ์ดในมือลงกองทิ้ง (บัค 2026-12-08)
     for (const u of units) if (u.id !== targetId) delete match.players[u.id];
     if (match.duo && match.duo.ownerId === targetId) match.duo = null;
   }
@@ -166,7 +168,7 @@ function safeOn(socket, event, handler) {
     try {
       handler(...args);
     } catch (err) {
-      require("./recover").afterError(err, `socket:${event}`); // คำสั่งพังหลังนาฬิกาถูกล้าง = พาแมตช์ไปต่อ
+      lazyRequire("./recover").afterError(err, `socket:${event}`); // คำสั่งพังหลังนาฬิกาถูกล้าง = พาแมตช์ไปต่อ
     }
   });
 }
@@ -223,6 +225,14 @@ io.on('connection', (socket) => {
   socket.emit("matchLive", !lobby.pregameStateActive());
   socket.emit("positions", lobby.positionsFor(socket.id));
   socket.emit("takenChars", view.takenUniqueChars());
+  // ส่งสถานะเฉพาะส่วนที่เปลี่ยน (server/stateSync.js): เครื่องบอกว่ารองรับ / ขอเต็มก้อนใหม่เมื่อเลขไม่ต่อเนื่อง
+  safeOn(socket, 'stateDelta', () => StateSync.enable(socket));
+  safeOn(socket, 'stateResync', () => {
+    if (!consumeEventQuota(socket, 'stateResync', 5, 5_000)) return;
+    StateSync.resync(socket);
+    const id = playerIdFor(socket);
+    if (id) StateSync.send(socket, view.buildStateFor(id));
+  });
   // สถิติตัวละครของเครื่อง host (server/charStats.js) — หน้าเลือกตัวขอเองตอนเปิดแถบสถิติ · จบแมตช์ = phases/endTurn.js ส่งให้ทุกคนอีกรอบ
   safeOn(socket, 'charStats', () => {
     if (!consumeEventQuota(socket, 'charStats', 5, 5_000)) return;
@@ -365,7 +375,7 @@ io.on('connection', (socket) => {
   onUnitEvent(socket, 'viewShop', (id, { shopId } = {}) => shop.viewShop(id, shopId), 8); // เปิดดูร้าน = ล็อกการเดิน
   onUnitEvent(socket, 'buyShopItem', (id, { shopId, itemId, replaceUid } = {}) => shop.buyShopItem(id, shopId, itemId, { replaceUid }), 8);
   onUnitEvent(socket, 'useInventoryItem', (id, { uid, targetId, amount, status, tile, element } = {}) => combat.withEffectSource(match.players[id], () => shop.useInventoryItem(id, uid, { targetId, amount, status, tile, element })), 8);
-  onUnitEvent(socket, 'blowWhistle', (id) => combat.withEffectSource(match.players[id], () => require('./whistle').blow(id)), 8); // นกหวีดอัญเชิญมนต์อสูรเทพ (ช่องพิเศษที่ 6)
+  onUnitEvent(socket, 'blowWhistle', (id) => combat.withEffectSource(match.players[id], () => lazyRequire('./whistle').blow(id)), 8); // นกหวีดอัญเชิญมนต์อสูรเทพ (ช่องพิเศษที่ 6)
   onUnitEvent(socket, 'dropItem', (id, { uid } = {}) => shop.dropItem(id, uid), 8); // ทิ้งของ (ตาตัวเอง · ไม่นับเป็นการใช้)
   // ให้/แลกของกับเพื่อนร่วมทีมที่ยืนติดกัน (โหมดร่วมมือ · ตาตัวเอง · ทันที)
   onUnitEvent(socket, 'giveItem', (id, { uid, toId } = {}) => shop.giveItem(id, uid, toId), 8);
@@ -379,7 +389,7 @@ io.on('connection', (socket) => {
   onPlayerEvent(socket, 'setTakeCard', (id, { on } = {}) => action.setTakeCard(id, on === true), 8);
   onPlayerEvent(socket, 'setAutoTakeCard', (id, { on } = {}) => action.setAutoTakeCard(id, on === true), 8); // ปุ่มรับการ์ดอัตโนมัติ
   onPlayerEvent(socket, 'answerTakeCard', (id, { take } = {}) => action.answerTakeCard(id, take === true), 6); // หน้าต่างถามรับการ์ดตอนจบตา
-  onPlayerEvent(socket, 'answerParry', (id, { targetId, cardIndex } = {}) => require("./parry").answer(id, typeof targetId === "string" ? targetId : null, Number.isInteger(cardIndex) ? cardIndex : null), 6); // หน้าต่างปัดป้องด้วยการ์ด (server/parry.js)
+  onPlayerEvent(socket, 'answerParry', (id, { targetId, cardIndex } = {}) => lazyRequire("./parry").answer(id, typeof targetId === "string" ? targetId : null, Number.isInteger(cardIndex) ? cardIndex : null), 6); // หน้าต่างปัดป้องด้วยการ์ด (server/parry.js)
   onUnitEvent(socket, 'endAction', (id) => action.waitAction(id), 4);
   // ขี่ผู้เล่นอื่น (server/ride.js — ยูนะ): ขอขี่คนที่อยู่ติดกัน · เจ้าของตัวที่ถูกขอกดตอบ
   onUnitEvent(socket, 'rideAsk', (id, { targetId } = {}) => Ride.ask(id, targetId), 6);
@@ -391,12 +401,12 @@ io.on('connection', (socket) => {
     const p = match.players[id];
     if (key === 'shipCannon') { // ด่าน Origin IV: ปืนใหญ่บนเรือ (server/originShip.js · ทุกตัวละคร)
       const st = tile && Number.isInteger(tile.x) && Number.isInteger(tile.y) ? { x: tile.x, y: tile.y } : null;
-      if (p) combat.withEffectSource(p, () => require('./originShip').fire(id, st));
+      if (p) combat.withEffectSource(p, () => lazyRequire('./originShip').fire(id, st));
       return;
     }
     if (typeof key === 'string' && key.startsWith('fd:')) { // Fodlan: ปุ่มกิมมิกของด่าน (server/fodlan/stageN.js charAction)
       const ft = tile && Number.isInteger(tile.x) && Number.isInteger(tile.y) ? { x: tile.x, y: tile.y } : null;
-      require('./fodlan').charAction(id, key, ft);
+      lazyRequire('./fodlan').charAction(id, key, ft);
       return;
     }
     // เจ้าหญิง Echo: ไดอารี่คืนร่าง (ส่งตรงถึงโมดูล echo ไม่ว่าจะสวมร่างใครอยู่ — characters/echo.js)
@@ -414,7 +424,7 @@ io.on('connection', (socket) => {
     if (act === 'draw' || act === 'stand') CHAR_HOOKS.dio_brando.duelAction(engine, id, act);
   }, 12);
   // ศาลของนารุโฮโดะ (server/court.js · สัญญา .claude/plans/naruhodo-contract.md) — ทุกคำสั่งเช็คบทบาท/ขั้นเอง
-  const Court = require('./court');
+  const Court = lazyRequire('./court');
   const courtCmd = (fn) => (id, payload) => { if (fn(id, payload && typeof payload === 'object' ? payload : {})) return true; return false; };
   onPlayerEvent(socket, 'courtTestimony', courtCmd((id, { picks }) => Court.testimony(id, picks)), 6);
   onPlayerEvent(socket, 'courtAct', courtCmd((id, { type, idx, evId, evKey }) => Court.act(id, { type, idx, evId, evKey })), 12);

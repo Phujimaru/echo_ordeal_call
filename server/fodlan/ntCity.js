@@ -13,6 +13,7 @@
 //  สภาพอากาศ: 🌀 น้ำวนยักษ์ (ดูดเข้าวิหารกลาง 1 ช่อง/จบเทิร์น · ใกล้กลาง ≤ 4 = 2 ช่อง · ตาน้ำวน = ลานวิหาร ดาเมจ 2 + ออกซิเจน −1)
 //              ❄️ กระแสน้ำเย็นจัด (ทุกคนเดิน −1 · แนวกระแสเย็น 3 แถวเห็นล่วงหน้า + ลานน้ำท่วม: จบเทิร์นโดนธาตุน้ำแข็ง + น้ำแข็งกัด)
 // ============================================================
+const lazyRequire = require("../lazyRequire")(require);
 const kit = require("./ntKit");
 const { K } = kit;
 const CHAR_HOOKS = require("../../characters/index");
@@ -49,7 +50,7 @@ const baseKind = (ctx, kind) => { const m = ctx.Board.MAPS[ctx.match.board.area]
 const round = (ctx) => ctx.match.roundNumber || 0;
 const ally = (ctx, a, b) => !!a && !!b && (a.id === b.id || !!(ctx.combat.sameTeam && ctx.combat.sameTeam(a, b)));
 const mapImmune = (p, kind) => { const h = p && CHAR_HOOKS[p.characterId]; return !!(h && h.mapEffectImmune && h.mapEffectImmune(p, kind)); };
-const lazyElement = () => require("../element");
+const lazyElement = () => lazyRequire("../element");
 
 function enter(ctx, st) {
   const statues = baseKind(ctx, "fd_nt_godstatue");

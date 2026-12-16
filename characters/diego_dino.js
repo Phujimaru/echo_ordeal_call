@@ -13,6 +13,7 @@
 //  คลิปทุกครั้ง · action ที่มีคลิปไม่มีเสียงเอฟเฟกต์/เสียงพากย์ของท่าซ้อน (CLAUDE.md)
 //  เอฟเฟกต์: engine.boardFx("dinoFx", { kind, id, … }) — client/src/board/dinoFx.js
 // ============================================================
+const lazyRequire = require("../server/lazyRequire")(require);
 const Board = require("../server/board");
 const Horse = require("./_horse");
 const PassiveSeal = require("../server/passiveSeal");
@@ -556,7 +557,7 @@ module.exports = {
     if (!isMe(p)) return area;
     const a = skillOf(p, tier).area;
     if (isDino(p) && tier === "ultimate") {
-      const eng = engine || require("../server/engine").engine;
+      const eng = engine || lazyRequire("../server/engine").engine;
       return { ...a, range: eng.baseMovOf(p), tiles: stompTiles(eng, p) };
     }
     return a;
@@ -653,7 +654,7 @@ module.exports = {
   },
   onDeath(engine, p) {
     if (!isMe(p)) return;
-    for (const [id, e] of Object.entries((require("../server/match").possess) || {})) if (e.by === p.id) Possess.clear(id);
+    for (const [id, e] of Object.entries((lazyRequire("../server/match").possess) || {})) if (e.by === p.id) Possess.clear(id);
   },
 
   // ---------- ผลที่ตัดได้ (server/sever.js) ----------
@@ -662,7 +663,7 @@ module.exports = {
     const s = st(p), out = [];
     if (s.form === "dino") out.push({ key: "dinoForm", label: "ร่างไดโนเสาร์", at: s.formSever, cancel: () => toHuman(engine, p, "sever") });
     if (engine.roundNumber < s.scornEnd) out.push({ key: "dinoScorn", label: "อย่ามาดูถูกกันนะ", at: s.scornSever, cancel: () => { s.scornEnd = engine.roundNumber; } });
-    const mine = Object.entries(require("../server/match").possess || {}).filter(([, e]) => e.by === p.id);
+    const mine = Object.entries(lazyRequire("../server/match").possess || {}).filter(([, e]) => e.by === p.id);
     if (mine.length) out.push({ key: "dinoPossess", label: "เข้าร่วมเผ่าพันธุ์", at: s.possessSever, cancel: () => { for (const [id] of mine) Possess.clear(id); } });
     return out;
   },
@@ -676,7 +677,7 @@ module.exports = {
       form: s.form, frenzy: s.frenzy, frenzyMax: FRENZY.max, scorn: Math.max(0, s.scornEnd - r),
       swarmCd: cdLeft(s.swarmReady, r), stompCd: cdLeft(s.stompReady, r),
       standee: s.mounted ? null : s.form === "dino" ? IMG.full : IMG.half,
-      possessing: mine ? Object.entries(require("../server/match").possess || {}).filter(([, e]) => e.by === p.id).map(([id]) => id) : undefined,
+      possessing: mine ? Object.entries(lazyRequire("../server/match").possess || {}).filter(([, e]) => e.by === p.id).map(([id]) => id) : undefined,
     };
   },
   // ม้าใต้หมาก (ใช้ตัววาดม้าของดิเอโก้ — client อ่าน players[].diego.mounted · ไม่มี ammo = ไม่ขึ้นแถบของร่างโลกคู่ขนาน)

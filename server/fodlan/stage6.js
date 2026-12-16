@@ -23,6 +23,7 @@
 //  แยกไฟล์ (2026-11-15 · ย้ายโค้ดล้วน): eosCore (ค่าคงที่/helper) · eosRide (โชโกโบะ/รถ) · eosSpawn · eosMobAI · eosMobTurn (มอน)
 //   eosWalls (กำแพงเมือง) · eosScore (เสา/แต้ม/ฟื้น) · eosSight · eosDome · eosProps · eosJourney (ขั้น 4) · eosItems · eosH — ไฟล์นี้ส่งออกชื่อเดิมครบ
 // ============================================================
+const lazyRequire = require("../lazyRequire")(require);
 const MAP = require("./map6");
 const E = require("./eosEvents"); // PVE รอบสอง: ความยาก · บอส · มอนพิเศษ · พระจันทร์สีเลือด · ภารกิจ · เกราะเสา · ช่วยฟื้น · ขบวนเสบียง
 const PKS = require("./eosPerks"); // PVE รอบสี่: การ์ดอัปเกรดทีม · ดาวท้าทาย · กำแพงชั่วคราว · โชโกโบะทอง
@@ -164,7 +165,7 @@ function preRound(ctx, st) {
   if (process.env.ECHO_DEV_EOS_AT && !s.devAt) { const [ax, ay] = process.env.ECHO_DEV_EOS_AT.split(",").map(Number), h = heroes(ctx)[0], to = h && freeNear(ctx, s, ax, ay, 3); if (to) { s.devAt = true; h.pos = { ...to }; ctx.bump(); } } // dev: วางผู้เล่นคนแรกที่ช่องนี้ (ดูภาพแต่ละเมือง)
   if (process.env.ECHO_DEV_EOS_ELITE && !s.devElite) { const h = heroes(ctx)[0]; if (h && h.pos) { s.devElite = true; for (const [dx, aff] of [[3, ["commander", "vampiric"]], [-3, ["thorns"]]]) { const at = freeNear(ctx, s, h.pos.x + dx, h.pos.y, 2); if (!at) continue; const st0 = ELT.stats(daemonStats(2), aff); const m = spawnMob(ctx, s, dx > 0 ? "daemon" : "magitek", at, st0, { look: 3, tier: 2, noElite: true }); if (m) { m.summon.elite = aff; m.name = ELT.nameOf(m.name); } } ctx.bump(); } } // dev: หัวหน้า 2 ตัวข้างผู้เล่นคนแรก (ดูภาพ)
   if (process.env.ECHO_DEV_EOS_BOSS && !s.devBoss) { const h = heroes(ctx)[0], at = h && h.pos && freeNear(ctx, s, h.pos.x + 4, h.pos.y, 2); if (at) { s.devBoss = true; const b = spawnMob(ctx, s, "daemon", at, { hp: 40, armor: 2, atk: 3, mov: 3, gold: 10 }, { look: 4, tier: 3, trait: "boss" }); if (b) { b.summon.born = 0; b.summon.roarAt = 99; } ctx.bump(); } } // dev: ราชาปีศาจข้างผู้เล่นคนแรก (ดูท่าใหญ่)
-  const healed = require("../phases/action").expireChasm(CHASM_TURNS);
+  const healed = lazyRequire("../phases/action").expireChasm(CHASM_TURNS);
   if (healed.length) { ctx.fx("eos_chasm_heal", { tiles: healed.map((k) => { const [x, y] = k.split(",").map(Number); return { x, y }; }) }); ctx.bump(); }
   checkRiders(ctx, s);
   checkChannels(ctx, s);
@@ -462,7 +463,7 @@ function playerInfo(ctx, st, p) {
   let atk = null;
   if (p && p.alive && p.pos && !p.summon) {
     const m = mobsOf(ctx).filter((u) => u.pos).sort((a, b) => manhattan(a.pos, p.pos) - manhattan(b.pos, p.pos))[0];
-    if (m) { const v = require("../phases/attack").estimateAttackOn(p, m); if (Number.isFinite(v)) atk = v; }
+    if (m) { const v = lazyRequire("../phases/attack").estimateAttackOn(p, m); if (Number.isFinite(v)) atk = v; }
   }
   if (!badges.length && atk == null) return undefined;
   return { choco: riding(s, p), car: driving(s, p), badges, atk };

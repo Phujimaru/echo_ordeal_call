@@ -30,6 +30,7 @@
 //  Claude ตัดสินเอง (บอกผู้ใช้แล้ว): พรของนกเพลิงเลือกศัตรูได้ด้วย (สเปกไม่จำกัด) · ท่าไม้ตายไม่มีคูลดาวน์ (ค้างอยู่ = กดซ้ำไม่ได้)
 //   · ลุกไหม้สวนกลับไม่ติดเพื่อนร่วมทีม · ถูกเรียวกิตัด/ล้างบัฟ = ร่างนกเพลิงหมดทันที
 // ============================================================
+const lazyRequire = require("../server/lazyRequire")(require);
 const PassiveSeal = require("../server/passiveSeal");
 const Board = require("../server/board");
 
@@ -61,7 +62,7 @@ const PASSIVE2 = { name: "ลูกชายคนเล็ก รอสฟิ�
 const T = { cone: 0.55, ignite: 2.2 }; // cone = ไฟพุ่งถึงช่องแรก · ignite = ระเบิดเพลิง+จอมืดก่อนคลิปกำเนิดนกไฟ (วินาที) — client JOSHUA_T ต้องตรงกัน (ms)
 
 const isMe = (p) => !!p && p.characterId === ID && (!p.summon || p.summon.full);
-const matchOf = () => require("../server/match");
+const matchOf = () => lazyRequire("../server/match");
 const round = () => matchOf().roundNumber || 0;
 const cdLeft = (ready, r) => Math.max(0, (ready || 0) - r);
 let kindling = false;
@@ -165,7 +166,7 @@ function plainTiles(engine, share) {
   for (let y = map.minRow | 0; y < map.rows; y++) for (let x = 0; x < map.cols; x++) {
     const k = Board.key(x, y);
     if (map.terrain[k] || (map.special && map.special[k]) || (map.heal && map.heal.has && map.heal.has(k))) continue;
-    if (require("../server/shop").shopAt(x, y)) continue;
+    if (lazyRequire("../server/shop").shopAt(x, y)) continue;
     out.push({ x, y });
   }
   for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
@@ -336,7 +337,7 @@ module.exports = {
       return true;
     }
     if (!passiveOn(p) || s.form !== "human") return false;
-    const aura = require("../server/element").auraOf(p);
+    const aura = lazyRequire("../server/element").auraOf(p);
     if (aura === "ice" || aura === "water") {
       engine.log(`❄️ ${p.name} ติด${aura === "ice" ? "น้ำแข็ง" : "น้ำ"} — เปลวไฟแห่งนกเพลิงดับลง`);
       return false;

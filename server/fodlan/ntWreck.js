@@ -17,6 +17,7 @@
 //   🟤 กระแสตะกอนถล่ม: เลือกขอบ (ตะวันตก/ตะวันออก/ใต้) → กำแพงตะกอนกวาดเข้ามาทีละแถบลึก 3 ช่อง (เตือนก่อน 1 เทิร์น · 3 แถบ)
 //        คนในแถบดาเมจ 2 + ถูกดันเข้าด้านใน 2 · ทิ้งเนินตะกอน (เดิน 2 ก้าว) ~35% ของพื้นในแถบ
 // ============================================================
+const lazyRequire = require("../lazyRequire")(require);
 const kit = require("./ntKit");
 const Journey = require("../../characters/_journey");
 const DEF = require("./map8");
@@ -49,7 +50,7 @@ const PASS = new Set(["fd_nt_hull", "fd_nt_eelhole"]); // ลูกปืนใ�
 const SKIP_CHAIN = new Set(["fd_nt_anchor", "fd_nt_winch"]);
 const inBox = (r, x, y) => x >= r.box[0] && x <= r.box[2] && y >= r.box[1] && y <= r.box[3];
 const roomAt = (x, y) => ROOMS.find((r) => inBox(r, x, y)) || null;
-const lazyShop = () => require("../shop");
+const lazyShop = () => lazyRequire("../shop");
 const turnIn = (ctx, turn) => Journey.turnInArea(turn, ctx.match.legStart);
 
 function enter(ctx, st) {

@@ -8,6 +8,7 @@
 //  สถานะ = s.lam · H = helper จาก stage6 (กัน require วน)
 // ============================================================
 // rageAtk 0 (ผู้ใช้ 2026-11-14 — ความแฟร์: มอนตีได้ไม่เกิน 4 ความดุเหลือแค่เดินไกลขึ้น)
+const lazyRequire = require("../lazyRequire")(require);
 const LAMENT = { dawnKeep: 0.5, lives: 3, rageEvery: 10, rageAtk: 0, rageMov: 2, pillarLoss: 3, shop: 1.5, goldCut: 1, reviveAdd: 1, cap: { base: 16, perHero: 5, max: 36 }, bossAt: 25 };
 const LORD = { at: 90, hp: 90, hpPer: 0.25, armor: 5, atk: 5, gold: 20, score: 10, reach: 2, summon: 2, dim: 2, lineDmg: 4, lineHalf: 4, lines: 3, p2: 0.66, p3: 0.33 };
 const CURSES = {
@@ -154,7 +155,7 @@ function act(ctx, s, H, m, all, round, out) {
   if (near.length) ctx.log(`💀 ผู้คร่ำครวญกวาดเคียว ${near.map((v) => v.name).join(", ")}`);
   // เฟส 2+: เรียกปีศาจ · ไฟเมืองทุกเมืองหรี่ลง
   if (ph >= 2) {
-    const st = require("./eosEvents").scaleStats(ctx, H.daemonStats(Math.max(1, s.nightNo || 1))), spawned = [];
+    const st = lazyRequire("./eosEvents").scaleStats(ctx, H.daemonStats(Math.max(1, s.nightNo || 1))), spawned = [];
     for (let i = 0; i < LORD.summon && H.mobRoom(ctx) > 0; i++) { const at = H.freeNear(ctx, s, m.pos.x, m.pos.y, 3); if (at) { const d = H.spawnMob(ctx, s, "daemon", at, st, { look: 1 + (++l.seq % 8), tier: s.nightNo || 1 }); spawned.push({ id: d.id, x: at.x, y: at.y }); } }
     if (spawned.length) ctx.fx("boss_roar", { id: m.id, x: m.pos.x, y: m.pos.y, spawned });
     H.dimLights(ctx, s, LORD.dim);
@@ -185,7 +186,7 @@ function onDeath(ctx, s, H, m, by) {
     const it = H.loot(ctx, s, p, { pct: 100, items: ["lifeCrystal", "armorCrystal"] });
     if (it.length) got.push({ id: p.id, name: it[0].name });
   }
-  if (by) require("../shop").addGold(by, LORD.gold);
+  if (by) lazyRequire("../shop").addGold(by, LORD.gold);
   ctx.fx("lament_die", { id: m.id, x: m.pos ? m.pos.x : 0, y: m.pos ? m.pos.y : 0, by: by ? by.id : null, loot: got });
   ctx.log(`💀 ผู้คร่ำครวญสลายไป — แต้มรวม +${LORD.score}`);
 }

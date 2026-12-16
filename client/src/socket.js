@@ -1,7 +1,9 @@
 import { io } from "socket.io-client";
+import { attachStateSync } from "./stateSync";
 
 // dev: ผ่าน vite proxy ไปหา server :3000 | prod: origin เดียวกับหน้าเว็บ
 export const socket = io();
+attachStateSync(socket);
 
 // ข้อมูลที่ server ส่งทันทีตอนเชื่อมต่อ (roster / positions / takenChars) — จำค่าล่าสุดไว้ตั้งแต่โหลดโมดูล
 //  บั๊กเดิม: socket เชื่อมต่อทันทีที่ import แต่ listener ของ App ผูกหลัง render แรก ถ้าเชื่อมต่อเร็วกว่า (เครื่องเดียวกัน/exe)

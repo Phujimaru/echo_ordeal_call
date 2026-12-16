@@ -14,6 +14,7 @@ Object.assign(module.exports, {
   cardSetsOf, syncCardAtk, dropHand, isStrikeSkill, skillNeedsCard, toDiscard, reconcile,
 });
 
+const lazyRequire = require("./lazyRequire")(require);
 const match = require("./match");
 const combat = require("./combat");
 const shop = require("./shop");
@@ -155,7 +156,7 @@ const CARD_BONUS_CAP = 24;
 function cardPointsOf(p) {
   if (!p) return 0;
   const base = p.jokerRound === match.roundNumber ? CAP : scoreOf(p);
-  const bonus = require("./charms").cardBonus(p);
+  const bonus = lazyRequire("./charms").cardBonus(p);
   return bonus > 0 ? Math.min(CARD_BONUS_CAP, base + bonus) : base;
 }
 // ความเร็วที่ใช้จัดลำดับ = แต้มการ์ด + ยาเร่ง
@@ -164,7 +165,7 @@ function speedOf(p) {
   // + ยาเร่ง (ร้านยา: เทิร์นถัดจากที่ดื่ม +HASTE_SPEED)สายฟ้า (server/charms.js)
   const haste = p.hasteRound === match.roundNumber ? HASTE_SPEED : 0;
   // + ฮุค broadcast speedShift(engine, p) → แต้มทิพ ± (คุรุมิ: Aleph +3 / Bet −3 — ไม่แตะไพ่ · เกิน 21 ได้ · ต่ำสุด 0)
-  const shift = combat.sumHook("speedShift", require("./engine").engine, p);
+  const shift = combat.sumHook("speedShift", lazyRequire("./engine").engine, p);
   return Math.max(0, cardPointsOf(p) + haste + shift);
 }
 
@@ -189,7 +190,7 @@ function received(p, card) {
     if (c) { u.cards.push(c); match.lastLog.push(`🃏 ${u.name} รับการ์ดตามร่างหลัก`); }
   }
   const h = CHAR_HOOKS[p.characterId];
-  if (h && typeof h.onCardReceived === "function") combat.runHook(h, "onCardReceived", require("./engine").engine, p, card);
+  if (h && typeof h.onCardReceived === "function") combat.runHook(h, "onCardReceived", lazyRequire("./engine").engine, p, card);
 }
 // ฮุค noCards(p) → true = ไม่ถือการ์ดเลย (Master · โจชัวร่างนกฟีนิกซ์)
 function holdsCards(p) {
@@ -412,7 +413,7 @@ function spendCard(u, h, index) {
   if (!h || !Array.isArray(h.cards) || !h.cards.length) return null;
   const i = Number.isInteger(index) && index >= 0 && index < h.cards.length ? index : lowestIndex(h.cards);
   const c = h.cards[i];
-  const Charms = require("./charms");
+  const Charms = lazyRequire("./charms");
   if (c && !c.special && c.color && !c.ghost && !c.set && Charms.twinReady(u, h)) {
     Charms.useTwin(h);
     const was = c.color;
@@ -427,7 +428,7 @@ function spendCard(u, h, index) {
 let STRIKE_TABLE = null;
 function strikeTable() {
   if (STRIKE_TABLE) return STRIKE_TABLE;
-  try { STRIKE_TABLE = require("../characters/_strikeSkills"); } catch (_e) { STRIKE_TABLE = {}; }
+  try { STRIKE_TABLE = lazyRequire("../characters/_strikeSkills"); } catch (_e) { STRIKE_TABLE = {}; }
   return STRIKE_TABLE;
 }
 //  targets = รายชื่อเป้าที่สกิลจะโดนจริง (useSkill ส่งหลัง resolveArea · ไม่รู้ = undefined) — ตัวละครที่ความเสียหายติดเพดานใช้ตัดสิน (เวอจิล)
@@ -565,7 +566,7 @@ function endOfOwnTurn(p, take) {
   if (want) takeCard(p);
   // ฮุค onCardTurnEnd(engine, p): หลังรับ/ไม่รับการ์ดของตานี้ (แต้มในมือนิ่งแล้ว) — Ophy: น้ำบริสุทธิ์ตามแต้มรวม
   const h = CHAR_HOOKS[p.characterId];
-  if (h && typeof h.onCardTurnEnd === "function") combat.runHook(h, "onCardTurnEnd", require("./engine").engine, p);
+  if (h && typeof h.onCardTurnEnd === "function") combat.runHook(h, "onCardTurnEnd", lazyRequire("./engine").engine, p);
 }
 // จบเทิร์น (endTurn): นับเวลาชุดเหลือง/แดง + โบนัส 21 · เหลือง = แต้มสกิล +1 ทุกครั้ง · ครบเวลา = การ์ดที่ติดป้ายลงกองทิ้ง
 function onEndTurn() {

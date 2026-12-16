@@ -18,10 +18,11 @@
 //
 //  ฉากต่อเนื่องทั้งหมดผ่าน engine.deferAfterCutscene + wantFlow (ต้นแบบ Finisher ของแม็กน่า) · คลิปไม่มี SFX ซ้อน (กฎผู้ใช้ 2026-11-03)
 // ============================================================
+const lazyRequire = require("../server/lazyRequire")(require);
 const PassiveSeal = require("../server/passiveSeal");
 const Board = require("../server/board");
-const boxOf = (u) => require("../server/phases/action").boxOf(u);
-const matchOf = () => require("../server/match");
+const boxOf = (u) => lazyRequire("../server/phases/action").boxOf(u);
+const matchOf = () => lazyRequire("../server/match");
 
 const ID = "armstrong";
 const DIR = "/characters/armstrong";

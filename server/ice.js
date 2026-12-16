@@ -29,6 +29,7 @@ Object.assign(module.exports, {
   predictSlideHits,
 });
 
+const lazyRequire = require("./lazyRequire")(require);
 const CHAR_HOOKS = require("../characters/index");
 const { ATTACKFX_TIME } = require("./constants");
 const Board = require("./board");
@@ -67,7 +68,7 @@ function openTile(x, y, bridge = false) {
   const map = action.boardMap();
   const t = Board.inBounds(map, x, y) ? map.terrain[K(x, y)] : null;
   if (!Board.inBounds(map, x, y) || (t && !(bridge && (Board.TERRAIN_INFO[t] || {}).iceBridge))) return false;
-  return !require("./shop").shopAt(x, y);
+  return !lazyRequire("./shop").shopAt(x, y);
 }
 
 // ---------- ชั้นบนแผนที่ ----------
@@ -733,7 +734,7 @@ function onEndTurn() {
   }
   if (changed) bumpVer();
   Flora.tick(); // พุ่มดอกไม้ของเซลิน
-  require("./element").tickFlowerFire(); // ไฟลามพุ่มเทิร์นละช่อง (เผาไหม้ 🌿🔥)
+  lazyRequire("./element").tickFlowerFire(); // ไฟลามพุ่มเทิร์นละช่อง (เผาไหม้ 🌿🔥)
 }
 
 // ---------- กำแพงน้ำแข็ง (เซลิน — คฑาแห่งการกีดกัน) ----------

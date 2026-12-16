@@ -2,6 +2,7 @@
 //  สนาม Eos — ตาของมอน: เพดานดาเมจ · ลำดับฉาก (mobTimeline) · actMonsters · หมอ/ระเบิด · ของดรอป · มอนตาย
 //  แยกออกจาก server/fodlan/stage6.js (ย้ายโค้ดล้วน · พฤติกรรมเดิม) · ฮุคทั้งหมดยังส่งออกผ่าน stage6.js
 // ============================================================
+const lazyRequire = require("../lazyRequire")(require);
 const E = require("./eosEvents");
 const PKS = require("./eosPerks");
 const XT = require("./eosExtra");
@@ -37,7 +38,7 @@ function mobAtkOf(ctx, m) {
 }
 // ไม่ติดกติกากันรุม: ฮุคตัวละคร noMobFair(p) (Master บอส — ผู้ใช้ 2026-11-16 "มาติดตัวแต่ไม่ตี") = มอนทุกตัวที่ติดตัวตีได้ ดาเมจไม่มีเพดาน
 function noFair(p) {
-  const h = p && require("../../characters/index")[p.characterId];
+  const h = p && lazyRequire("../../characters/index")[p.characterId];
   return !!(h && typeof h.noMobFair === "function" && h.noMobFair(p));
 }
 function engageOk(s, m, p) {
@@ -264,7 +265,7 @@ const DROP_POOL = {
   gold: { pct: 100, items: ["lifeCrystal", "armorCrystal", "windBoots", "fortune"] },
 };
 function itemOf(type) {
-  const C = require("../constants");
+  const C = lazyRequire("../constants");
   return type === "armor" ? { type, value: C.SHOP_ARMOR_AMOUNT } : { type };
 }
 function loot(ctx, s, p, pool, rng = ctx.rng) {
@@ -282,7 +283,7 @@ function loot(ctx, s, p, pool, rng = ctx.rng) {
   return got;
 }
 function onMobDeath(m, killerId) {
-  const F = require("../fodlan");
+  const F = lazyRequire("../fodlan");
   if (!F.active() || !F.isEos() || !F.stageState() || !F.stageState().eos) return;
   const ctx = F.makeCtx(), s = F.stageState().eos;
   const type = SPN.mobType(m), at = m.pos ? { ...m.pos } : null;

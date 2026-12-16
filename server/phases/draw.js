@@ -4,6 +4,7 @@ Object.assign(module.exports, {
   dealRound,
 });
 
+const lazyRequire = require("../lazyRequire")(require);
 const { CHAR_BY_ID } = require("../../characters");
 const CHAR_HOOKS = require("../../characters/index");
 const {
@@ -27,9 +28,9 @@ function dealRound() {
   timers.clearPhaseTimer();
   // Fodlan: เหตุการณ์ต้นเทิร์นของด่าน (ฟ้าผ่า · ห่าธนู · ไฟมังกร · ซึนามิ …) — มีฉาก = พักเกมแล้วกลับมาที่นี่อีกรอบ
   if (Fodlan.preRound(dealRound)) return;
-  require("../timeLedger").capture(); // ภาพต้นเทิร์นก่อนผลใดๆ (คุรุมิ: ซาฟคิเอล Vav/Het/Yud Bet — server/timeLedger.js)
+  lazyRequire("../timeLedger").capture(); // ภาพต้นเทิร์นก่อนผลใดๆ (คุรุมิ: ซาฟคิเอล Vav/Het/Yud Bet — server/timeLedger.js)
   match.roundNumber++;
-  require("../soloDummy").ensure(); // เล่นคนเดียว (ทดสอบ): หุ่นยืนเฉย 1 ตัว (server/soloDummy.js)
+  lazyRequire("../soloDummy").ensure(); // เล่นคนเดียว (ทดสอบ): หุ่นยืนเฉย 1 ตัว (server/soloDummy.js)
   // ระบบการ์ดใหม่ (server/deck.js): กองกลาง + กองทิ้งอยู่ทั้งแมตช์ (สับใหม่ตอนเริ่มแมตช์ใน lobby.startMatch) — ไม่มีกอง = สร้างให้ (เทสต์/โหมดที่เรียก dealRound ตรงๆ)
   if (!Array.isArray(match.centralDeck) || (!match.centralDeck.length && !(match.discardPile || []).length && !Object.values(match.players).some((q) => (q.cards || []).length))) cardDeck.resetMatchDeck();
   match.lastLog = [];
@@ -50,7 +51,7 @@ function dealRound() {
   match.tsSnap = null;
   // ร้านค้าบนแผนที่: ตั้ง/ย้ายจุดทุก 6 เทิร์น (สุ่มของใหม่) · ไม่ย้าย = คิดผลของภูมิภาคต่อร้านตามช่วงเวลาของเทิร์นนี้
   shop.maybeMoveShop();
-  require("../coinBags").spawnRound(); // ถุงเหรียญปรากฏ (ffa/duo/trio)
+  lazyRequire("../coinBags").spawnRound(); // ถุงเหรียญปรากฏ (ffa/duo/trio)
   const world = match.roundNumber;
   const prevNight = dayNight.isNightRound(world - 1);
 
@@ -108,7 +109,7 @@ function dealRound() {
     //  kind: "burn" ลุกไหม้ · "frost" น้ำแข็งกัด · "poison" พิษร้าย · "shock" ช็อต (Ophy ติดตัว: 40%)
     if (!dotShrug(p, "burn")) tickBurn(engine, p);
     else if ((p.statuses.hburn || 0) > 0) { p.statuses.hburn--; if (p.statuses.hburn <= 0) delete p.statuses.hburn; }
-    if (!dotShrug(p, "frost")) require("../element").tickFrost(engine, p); // น้ำแข็งกัด (ปฏิกิริยาเยือกแข็ง · server/element.js): ดาเมจ 1/เทิร์น
+    if (!dotShrug(p, "frost")) lazyRequire("../element").tickFrost(engine, p); // น้ำแข็งกัด (ปฏิกิริยาเยือกแข็ง · server/element.js): ดาเมจ 1/เทิร์น
     else if ((p.statuses.frostbite || 0) > 0) { p.statuses.frostbite--; if (p.statuses.frostbite <= 0) delete p.statuses.frostbite; }
     // ---------- เลือดไหล (hbleed, สถานะ Universal patch 2.5): ดาเมจ 1/เทิร์น สะสมสูงสุด 6 ----------
     tickBleed(engine, p);
@@ -157,7 +158,7 @@ function dealRound() {
     if (hits.length) engine.boardFx("shadowFx", { kind: "stormTick", hits });
   }
   // ปฏิกิริยาธาตุที่ค้างพื้นที่ (หมอกพิษ / หลุมดำ — server/element.js) ลงผลหลังลูปผู้เล่น (ทุกคนได้ผลเทิร์นเดียวกัน)
-  require("../element").tickFields();
+  lazyRequire("../element").tickFields();
   // ฮุค broadcast onRoundDealt(engine): ต้นเทิร์นหลังลูปผู้เล่น (ผลที่ลงกับผู้เล่นคนอื่น — Master: ลงจากฟ้า / ฟื้น + คลื่นกระแทก)
   combat.broadcastHook("onRoundDealt", engine);
   reopenFallenOwners();

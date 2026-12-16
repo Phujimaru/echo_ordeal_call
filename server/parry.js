@@ -16,6 +16,7 @@ Object.assign(module.exports, {
   takeDodge, takeSkillDodge, strikeParried, skillParried, shielded, attackCardOf, canParry,
 });
 
+const lazyRequire = require("./lazyRequire")(require);
 const match = require("./match");
 const combat = require("./combat");
 const { accurateActive } = require("../characters/_universal_status");
@@ -73,7 +74,7 @@ function canParry(target, attacker, value) {
   if (((target.statuses && target.statuses.stun) || 0) > 0) return null;
   if (match.timeFreeze && match.timeFreeze.by !== target.id) return null;
   // ฮุค broadcast parryLocked(engine, target) → true = ปัดไม่ได้ครั้งนี้ (คุรุมิ: Zayin หยุดเวลาเป้า — ถูกโจมตีครั้งแรกแล้วหลุด)
-  if (combat.firstHook("parryLocked", require("./engine").engine, target)) return null;
+  if (combat.firstHook("parryLocked", lazyRequire("./engine").engine, target)) return null;
   const h = cardDeck.holderOf(target);
   if (!h || !cardDeck.holdsCards(h) || h.connected === false) return null;
   if (h.summon) return null; // ยูนิตที่ถือมือเอง (ร่างแยก Het) ไม่มีคนตอบหน้าปัด = ปัดไม่ได้
@@ -94,10 +95,10 @@ function askStrike(p, target, cont) {
   if (match.parryAsk) return false;
   const sc = match.strikeCard && match.strikeCard.id === p.id ? match.strikeCard : null;
   const value = 0; // ดู askSkill — การ์ดหยิบหลังรู้ว่ามีคนให้ถาม
-  const lane = require("./phases/action").laneVictims(p, target);
+  const lane = lazyRequire("./phases/action").laneVictims(p, target);
   const ids = [target.id, ...((lane && lane.ids) || [])];
   // ทอยหลบก่อน (ผู้ใช้ตัดสิน) — เก็บผลไว้ให้ strike ใช้ ไม่ทอยซ้ำ · หลบพ้น = ไม่ต้องเสียการ์ดปัด
-  const attack = require("./phases/attack");
+  const attack = lazyRequire("./phases/attack");
   const accurate = accurateActive(p);
   const map = {};
   const entries = [];
@@ -125,7 +126,7 @@ function askStrike(p, target, cont) {
 function askSkill(p, tier, targets, opts, skillName, cont) {
   if (match.parryAsk) return false;
   const value = 0; // canParry ไม่ใช้แต้มแล้ว — การ์ดผู้ตีหยิบหลังรู้ว่ามีคนให้ถาม (สุ่มแต้มลับไม่กินลำดับสุ่มของทอยหลบ)
-  const attack = require("./phases/attack");
+  const attack = lazyRequire("./phases/attack");
   const enemyIds = [];
   const entries = [];
   const dodge = {};
@@ -153,7 +154,7 @@ function askSkill(p, tier, targets, opts, skillName, cont) {
 function askAction(p, ids, card, reason, cont) {
   if (match.parryAsk) return false;
   const value = card ? Number(card.value) || 0 : 0;
-  const attack = require("./phases/attack");
+  const attack = lazyRequire("./phases/attack");
   const enemyIds = [];
   const entries = [];
   const dodge = {};
@@ -171,7 +172,7 @@ function askAction(p, ids, card, reason, cont) {
   if (!entries.length) return false;
   open({ kind: "skill", viaAction: true, attackerId: p.id, card, value, entries, enemyIds, cont: (res) => {
     cont(res);
-    if (match.gameState === "ACTION" && !match.phaseTimerId) require("./phases/action").resumeAction();
+    if (match.gameState === "ACTION" && !match.phaseTimerId) lazyRequire("./phases/action").resumeAction();
     else view.broadcastState();
   } });
   return true;
@@ -201,7 +202,7 @@ function answer(playerId, targetId, cardIndex) {
     const c = h && (h.cards || [])[cardIndex];
     if (!c) return false;
     // ตาบอดเลือกการ์ดคว่ำ — ถูกการ์ดพิเศษ (ปัดไม่ได้) = ไม่ปัด รับดาเมจ (ผู้ใช้ 2026-12-09 ตาบอดเห็นแค่หลังการ์ด)
-    if (c.special) { if (!require("../characters/_universal_status").blindActive(h)) return false; entry.pick = null; }
+    if (c.special) { if (!lazyRequire("../characters/_universal_status").blindActive(h)) return false; entry.pick = null; }
     else {
       if (ask.entries.some((e) => e !== entry && e.pick === c)) return false; // ใบเดียวกันปัดสองเป้าไม่ได้ (ระบบคู่)
       entry.pick = c;
@@ -241,7 +242,7 @@ function resolve() {
   // ผู้ตีเก็บการ์ดเมื่อเป้าศัตรูทุกคนที่โดนปัดได้ (ผู้ใช้: "ฝั่งศัตรูจะไม่เสียการ์ด")
   const keepCard = parried.length > 0 && ask.enemyIds.every((id) => parried.includes(id));
   match.parryShield = parried.length ? { by: ask.attackerId, ids: parried, value: ask.value, shown: {} } : null;
-  if (!attacker || !attacker.alive || !attacker.pos) { require("./phases/action").finishActor(); return true; }
+  if (!attacker || !attacker.alive || !attacker.pos) { lazyRequire("./phases/action").finishActor(); return true; }
   // ตีปกติ: ผู้ตีทิ้งการ์ดตอนนี้ (ปัดสำเร็จ = ไม่ทิ้ง — การ์ดยังอยู่ในมือ)
   if (ask.kind === "strike" && !keepCard && ask.sc) cardDeck.discardForAttack(attacker, ask.sc.index);
   match.gameState = "ACTION";
@@ -249,7 +250,7 @@ function resolve() {
   // ถูกปัดสำเร็จ = จบตาของผู้ตี (ผู้ใช้ 2026-12-08) · ตีปกติ: ห้ามเดินต่อ (canto) · สกิล: endsNow ใน skills.js · การกระทำอื่น: จบตาหลังลงผล
   if (parried.length) match.parryEnds = attacker.id;
   ask.cont({ parried, keepCard });
-  if (parried.length && ask.viaAction && match.gameState === "ACTION" && match.actorId === attacker.id) require("./phases/action").finishActor();
+  if (parried.length && ask.viaAction && match.gameState === "ACTION" && match.actorId === attacker.id) lazyRequire("./phases/action").finishActor();
   return true;
 }
 
@@ -281,7 +282,7 @@ function shieldOf(attacker, target) {
 function announce(s, target) {
   if (s.shown[target.id]) return false;
   s.shown[target.id] = true;
-  require("./engine").engine.sfx("parry_success"); // ไฟล์จากผู้ใช้ (ดัง — สัญญาณเตือน) · ตีปกติ = ดังตรงจังหวะปะทะ (hitFxHold)
+  lazyRequire("./engine").engine.sfx("parry_success"); // ไฟล์จากผู้ใช้ (ดัง — สัญญาณเตือน) · ตีปกติ = ดังตรงจังหวะปะทะ (hitFxHold)
   return true;
 }
 // ตีปกติที่ถูกปัด → ผลฉากตี (นับเหมือนหลบพ้น: ไม่มีดาเมจ/ผลตีโดน) · ป้าย "ปัดป้อง!" ฝั่งเป้า
@@ -301,7 +302,7 @@ function skillParried(attacker, target, reason) {
   if (announce(s, target)) {
     view.emitVisible("skillFlash", { name: "ปัดป้อง!", img: null, by: target.name, color: lobby.colorOf(target) }, target);
     // เอฟเฟกต์ปัดบนกระดาน (client board/stage/useBoardEventFx parryFx) — ตีปกติใช้ธง parry ในการ์ดฉากตีแทน
-    if (target.pos) require("./engine").engine.boardFxAtHit("parryFx", { x: target.pos.x, y: target.pos.y, size: require("./phases/action").sizeOf(target), color: lobby.colorOf(target) });
+    if (target.pos) lazyRequire("./engine").engine.boardFxAtHit("parryFx", { x: target.pos.x, y: target.pos.y, size: lazyRequire("./phases/action").sizeOf(target), color: lobby.colorOf(target) });
   }
   return true;
 }

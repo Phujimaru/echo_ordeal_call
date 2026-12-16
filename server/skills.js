@@ -4,6 +4,7 @@ Object.assign(module.exports, {
   useSkill, skillCostOf, hitArea,
 });
 
+const lazyRequire = require("./lazyRequire")(require);
 const Element = require("./element");
 const { CHAR_BY_ID } = require("../characters");
 const CHAR_HOOKS = require("../characters/index");
@@ -47,7 +48,7 @@ function skillCostOf(p, tier, base, opts) {
 // หยุดเวลา (server/timeStop.js): คำสั่งของผู้เล่นในตาเดิน — จดจุดย้อนไว้ ถูกตัด = ย้อนทั้งก้อน
 function useSkill(id, tier, targets, opts = {}) {
   if (match.parryAsk) return; // กำลังรอเป้าปัดป้อง (server/parry.js)
-  if (!(opts && opts.parryDone)) require("./parry").reset();
+  if (!(opts && opts.parryDone)) lazyRequire("./parry").reset();
   return TimeStop.guard(() => runSkill(id, tier, targets, opts));
 }
 function runSkill(id, tier, targets, opts = {}) {
@@ -67,8 +68,8 @@ function runSkill(id, tier, targets, opts = {}) {
   // ห้ามใช้สกิล: เทิร์นนี้ใช้สกิลไม่ได้ · ฮุค ignoresNoSkill(p, tier) = ช่องนี้ยังกดได้ (โรลันด์: BS Page)
   if ((p.statuses.noskill || 0) > 0 && !(hook && hook.ignoresNoSkill && hook.ignoresNoSkill(p, tier))) return;
   if (match.action && match.action.noSkill) return; // ถูกคัดค้าน! (รอเดี๋ยว!!! ของนารุโฮโดะ — server/court.js) / ตาแทรก / แพ้คดี
-  if (require("./fodlan").noSkill(p)) return; // สนาม Eos: อยู่ในรถ = ใช้สกิลไม่ได้
-  if (require("./morph").noSkill(p)) return; // ไก่ / นก (น้ำยาแปลงร่างของ Ophy — server/morph.js): ไม่มีสกิล
+  if (lazyRequire("./fodlan").noSkill(p)) return; // สนาม Eos: อยู่ในรถ = ใช้สกิลไม่ได้
+  if (lazyRequire("./morph").noSkill(p)) return; // ไก่ / นก (น้ำยาแปลงร่างของ Ophy — server/morph.js): ไม่มีสกิล
 
   // ราคาจริง (สูตรเดียวกับป้ายราคาบนปุ่ม — skillCostOf) · opts.form = ตัวเลือกที่กดจากปุ่มแบบหลายตัวเลือก (เคท: แส้/ดาบ/ปีก)
   let cost = skillCostOf(p, tier, skill.cost, opts);
@@ -109,8 +110,8 @@ function runSkill(id, tier, targets, opts = {}) {
 
   // ระบบการ์ดใหม่ (ผู้ใช้สั่ง 2026-12-03): สกิลที่ทำความเสียหาย (characters/_strikeSkills.js) = ทิ้งการ์ด 1 ใบ · มือว่าง = ใช้ไม่ได้
   //  opts.cardIndex = ใบที่เลือก (ไม่ส่ง = ใบแต้มน้อยสุด) · ยูนิตที่ไม่ถือการ์ดไม่ต้องทิ้ง
-  if (!opts.parryDone) require("./charms").aimStart(p); // เนตรเหยี่ยว: สกิลนี้ = การกระทำของเทิร์น (รันซ้ำหลังปัดไม่นับใหม่)
-  const cardDeck = require("./deck");
+  if (!opts.parryDone) lazyRequire("./charms").aimStart(p); // เนตรเหยี่ยว: สกิลนี้ = การกระทำของเทิร์น (รันซ้ำหลังปัดไม่นับใหม่)
+  const cardDeck = lazyRequire("./deck");
   const strikeCard = cardDeck.skillNeedsCard(p, tier, opts, targets);
   if (strikeCard && !((cardDeck.holderOf(p).cards || []).length)) return;
   // ระบบปัดป้องด้วยแต้มการ์ด (server/parry.js): เป้าศัตรูที่มีการ์ดแต้มสูงกว่า + หลบไม่พ้น = หน้าต่างถามปัดก่อนหักแต้ม
@@ -123,7 +124,7 @@ function runSkill(id, tier, targets, opts = {}) {
   const askIds = area && area.kind === "field" && area.hostile
     ? Object.values(match.players).filter((u) => u.alive && u.pos && u.id !== p.id && !combat.sameTeam(p, u)).map((u) => u.id)
     : (hook && hook.parryTargets && combat.runHook(hook, "parryTargets", engine, p, tier, targets, opts)) || targets; // ฮุค parryTargets → id คนที่จะโดนจริง (ท่าที่โดนแค่คนแรกในแนว / โดนนอกพื้นที่ที่เล็ง)
-  if (parryable && !opts.parryDone && require("./parry").askSkill(p, tier, askIds, noCard ? { ...opts, noCard: true } : opts, skill.name, (res) => {
+  if (parryable && !opts.parryDone && lazyRequire("./parry").askSkill(p, tier, askIds, noCard ? { ...opts, noCard: true } : opts, skill.name, (res) => {
     useSkill(id, tier, rawTargets, { ...opts, parryDone: res });
     if (match.gameState === "ACTION" && !match.phaseTimerId) action.resumeAction(); // เวลาตาเดินที่เหลือ (ไม่มีฉากต่อ)
     else view.broadcastState();
@@ -144,7 +145,7 @@ function runSkill(id, tier, targets, opts = {}) {
   }
   if (!skipsQuota) p.skillUsedRound = true;
   if (tier === "ultimate") p.ultRound = match.roundNumber;
-  require("./matchStats").onSkill(p); // สรุปผลแมตช์
+  lazyRequire("./matchStats").onSkill(p); // สรุปผลแมตช์
   // "คำสาป" (สถานะ Universal): กดสกิลสำเร็จแล้ว = เสียพลังชีวิต 1 หน่วย (1 ครั้ง/เทิร์น)
   //  วางหลังหักแต้ม — กดไม่ผ่านเงื่อนไขด้านบนจะ return ไปก่อนถึงตรงนี้ คำสาปจึงไม่กินฟรี
   tickCurseOnSkill(engine, p);
@@ -222,7 +223,7 @@ function runSkill(id, tier, targets, opts = {}) {
   if (!ownSeeds && (skillEl === "fire" || skillEl === "bolt")) deferred.push(() => { for (const tid of targets || []) { const t = match.players[tid]; if (t && tid !== p.id) Element.withElement(skillEl, () => Element.seedTouch(t)); } });
   const runDeferred = () => { for (const fn of deferred) combat.withEffectSource(p, fn); };
 
-  require("./court").noteAct(p, tier, flashName, targets); // บันทึกเหตุการณ์ของศาลนารุโฮโดะ (มีนารุโฮโดะในแมตช์เท่านั้น)
+  lazyRequire("./court").noteAct(p, tier, flashName, targets); // บันทึกเหตุการณ์ของศาลนารุโฮโดะ (มีนารุโฮโดะในแมตช์เท่านั้น)
 
   // สกิลช่วงจั่วการ์ด (instant): เด้งโชว์ทันทีบนกระดานของทุกคน ไม่ต้องรอเปิดไพ่/ไม่ตัดจอดำ
   // silentFlash: สกิลที่มีคลิป/การ์ดแจ้งเตือนของตัวเอง (ต้องเงียบระหว่างล่องหน) — ไม่ขึ้นป้ายกลาง ไม่บันทึก roundSkills

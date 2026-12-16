@@ -2,6 +2,7 @@
 //  สนาม Eos — สะพานยก · โดมกำแพงเวท · สวิตช์ไฟเมือง · ผักกิซาล · ดันซากรถ
 //  แยกออกจาก server/fodlan/stage6.js (ย้ายโค้ดล้วน · พฤติกรรมเดิม) · ฮุคทั้งหมดยังส่งออกผ่าน stage6.js
 // ============================================================
+const lazyRequire = require("../lazyRequire")(require);
 const MAP = require("./map6");
 const LM = require("./eosLament");
 const { K, inRect, bodies, mobsOf, footOf, tileFree, freeNear, manhattan, listOf, townOf, canStrike } = require("./eosCore");
@@ -110,15 +111,15 @@ function flipLights(ctx, s, p) {
 }
 // ---------- L9 ผักกิซาล (ไอเทม — server/shop.js) ----------
 // Lament: ร้านแพง ×1.5 (server/shop.js stockShop / syncStageItems)
-function eosPriceMul() { const F = require("../fodlan"); return gysahlOnSale() && F.makeCtx && LM.on(F.makeCtx()) ? LM.LAMENT.shop : 1; }
+function eosPriceMul() { const F = lazyRequire("../fodlan"); return gysahlOnSale() && F.makeCtx && LM.on(F.makeCtx()) ? LM.LAMENT.shop : 1; }
 function gysahlOnSale() {
-  const F = require("../fodlan");
+  const F = lazyRequire("../fodlan");
   return !!(F.active() && F.isEos() && F.stageState() && F.stageState().eos);
 }
 // ใช้จากกระเป๋า: ศัตรูขี่โชโกโบะในระยะ = โยนล่อให้นกวิ่งหนี (คนขี่ตกนก) · ไม่มี = เรียกโชโกโบะว่างตัวใกล้สุดมาข้างตัว · ทำไม่ได้ = ไม่เสียของ
 function useGysahl(p) {
   if (!p || !p.alive || !p.pos || !gysahlOnSale()) return false;
-  const F = require("../fodlan");
+  const F = lazyRequire("../fodlan");
   const ctx = F.makeCtx(), s = F.stageState().eos, side = SC.sideOf(p);
   const foes = Object.keys(s.riders).map((id) => ctx.match.players[id])
     .filter((u) => u && u.alive && u.pos && SC.sideOf(u) !== side && manhattan(u.pos, p.pos) <= GYSAHL_RANGE)

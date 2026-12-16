@@ -7,6 +7,7 @@
 //   🦪 หอยมุกยักษ์: ถูกผลัก/พัดเข้าไป = งับ ดาเมจ 2 + ถูกตรึง 1 เทิร์น · เดินไปจบตาเอง = ได้มุก (เหรียญ +3 ครั้งเดียวต่อหอยต่อการมาเยือน)
 //   🕳️ หลุมน้ำเงิน: ถูกผลัก/พัดลง = ดาเมจ 3 + ออกซิเจน −3 + สตั้น 1 เทิร์นแล้วโผล่จุดเกิดอื่น
 // ============================================================
+const lazyRequire = require("../lazyRequire")(require);
 const kit = require("./ntKit");
 const { K } = kit;
 
@@ -21,7 +22,7 @@ const SECS = { kick: 1.8, urchin: 1.3, valve: 1.1, wall: 1.6 };
 const S = (st) => st && st.nt7;
 const kindAt = (ctx, x, y) => { const m = ctx.map(); return m.terrain[K(x, y)] || (m.special && m.special[K(x, y)]) || null; };
 const tilesOf = (ctx, kind, from = "special") => { const m = ctx.map(), out = []; for (const [k, v] of Object.entries(m[from] || {})) if (v === kind) { const [x, y] = k.split(",").map(Number); out.push({ x, y }); } return out; };
-const lazyShop = () => require("../shop");
+const lazyShop = () => lazyRequire("../shop");
 
 function enter(ctx, st) {
   st.nt7 = { puffers: [], pufferSeq: 0, urchin: {}, valveDir: 1, broken: [], pearls: [] };

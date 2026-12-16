@@ -39,6 +39,7 @@
 //   · ไพ่ 2 ใบ = 1 ครั้ง (4 ใบ = 2 ครั้ง) · แก่นชีพจรทอยครั้งต่อเป้าต่อการกระทำ เพดาน 3 ชิ้นต่อเทิร์น
 //   · ไก่/นก ใครก็ติดได้ (server/morph.js) · ไก่ยังใช้ไอเทมได้
 // ============================================================
+const lazyRequire = require("../server/lazyRequire")(require);
 const PassiveSeal = require("../server/passiveSeal");
 const Status = require("./_universal_status");
 
@@ -128,8 +129,8 @@ const SFX = {
 
 const isOphy = (p) => !!p && p.characterId === ID && (!p.summon || p.summon.full);
 const passiveOn = (p) => isOphy(p) && PassiveSeal.on(p);
-const Element = () => require("../server/element");
-const Board = () => require("../server/board");
+const Element = () => lazyRequire("../server/element");
+const Board = () => lazyRequire("../server/board");
 
 // ---------- สถานะ ----------
 function fresh() {
@@ -243,7 +244,7 @@ function sound(p, key) { st(p).sound = key; }
 function markFx(p, fx) { const s = st(p); s.fx = { seq: ++s.fxSeq, ...fx }; }
 function boardFx(engine, payload) { try { engine.boardFx("ophyFx", payload); } catch (_) { /* เทสต์ */ } }
 function sfx(engine, key, opts) { try { engine.sfx(key, null, opts); } catch (_) { /* เทสต์ */ } }
-function voice(p, event) { try { require("../server/voice").play(p, event); } catch (_) { /* เทสต์ */ } }
+function voice(p, event) { try { lazyRequire("../server/voice").play(p, event); } catch (_) { /* เทสต์ */ } }
 function cheb(a, b) { return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)); }
 function boxTiles(engine, cx, cy, size) {
   const B = Board(), map = engine.boardMap(), h = Math.floor(size / 2), out = [];
@@ -349,12 +350,12 @@ function throwTiles(engine, p) {
 const calcOn = (engine, p) => { const c = st(p).calc; return !!c && c.round === roundOf(engine); };
 // ระบบการ์ดใหม่ (ผู้ใช้ 2026-12-03 · ข้อเสนอ Ophy ข้อ 1 ข / 2): ยิงยาทุกครั้งทิ้งการ์ด 1 ใบ (รวมยิงใส่เพื่อน/ช่องว่าง · มือว่างยิงไม่ได้)
 //  calculated: ทิ้งเฉพาะนัดแรก นัดต่อไปจ่ายพลังงานอย่างเดียว · ยูนิตที่ไม่ถือการ์ดไม่ต้องทิ้ง
-const Deck = () => require("../server/deck");
+const Deck = () => lazyRequire("../server/deck");
 const handEmpty = (p) => { const h = Deck().holderOf(p); return !(h && (h.cards || []).length); };
 // ยิงได้ไหมตอนนี้ → { ok, cost, card }
 function throwState(engine, p) {
   const s = st(p);
-  if (!isOphy(p) || !p.alive || require("../server/morph").of(p)) return { ok: false, cost: 0, card: false };
+  if (!isOphy(p) || !p.alive || lazyRequire("../server/morph").of(p)) return { ok: false, cost: 0, card: false };
   if (!nextShot(s)) return { ok: false, cost: 0, card: false };
   if (calcOn(engine, p)) {
     const first = s.calc.n === 0;
@@ -381,9 +382,9 @@ function landPotion(engine, p, k, tile, { counter = false } = {}) {
   });
   // ธาตุพืช: ยาไฟ/สายฟ้าตกวงที่มีเมล็ดพืช = จุดเมล็ด (เหมือนสกิล/ระเบิดธาตุ — server/element.js seedTileHit · ผู้ใช้ 2026-12-09)
   const el = POTIONS[k].el;
-  if (el === "fire" || el === "bolt") engine.withEffectSource(p, () => require("../server/element").seedTileHit(tiles, el, p));
+  if (el === "fire" || el === "bolt") engine.withEffectSource(p, () => lazyRequire("../server/element").seedTileHit(tiles, el, p));
   // ของบนพื้นในวง (ลวดของเคียวอิจิโร่): รับธาตุยา + ยิงยาเป็นการโจมตี = ฟันลวด 1 ครั้ง (ผู้ใช้ 2026-12-09 "ยาของ Ophy ใส่ลวดแล้วลวดไม่เปลี่ยน")
-  engine.withEffectSource(p, () => require("../server/combat").broadcastHook("onSkillTiles", engine, p, tiles, { el: el || null, hostile: true }));
+  engine.withEffectSource(p, () => lazyRequire("../server/combat").broadcastHook("onSkillTiles", engine, p, tiles, { el: el || null, hostile: true }));
   for (const u of Object.values(engine.players)) if (!u.alive && u.pos && u.hp <= 0) u.pos = null;
   engine.log(`🧪 ${p.name}${counter ? " สวนกลับด้วย" : " ยิง"}${POTIONS[k].name}${hits.length ? ` — โดน ${hits.map((id) => engine.players[id].name).join(", ")}` : ""}`);
   return { tiles, hits, dodged };
@@ -395,12 +396,12 @@ function doThrow(engine, p, tile, cardIndex, parryDone = null) {
   const s = st(p);
   const ts = throwState(engine, p);
   if (!ts.ok) return false;
-  const Summon = require("../server/summon");
+  const Summon = lazyRequire("../server/summon");
   if (Summon.strikesOut(p)) return false; // ร่างแยกจากอดีต (คุรุมิ Het): ยิงยา = การตีปกติ ได้ครั้งเดียว
   if (!throwTiles(engine, p).some((t) => t.x === tile.x && t.y === tile.y)) return false;
   const shot = nextShot(s);
   if (!shot) return false;
-  const Parry = require("../server/parry");
+  const Parry = lazyRequire("../server/parry");
   const calc = calcOn(engine, p);
   const card = ts.card ? Parry.attackCardOf(p, Number.isInteger(cardIndex) ? cardIndex : null) : calc && s.calc.card ? s.calc.card : null;
   if (!parryDone) {
@@ -419,7 +420,7 @@ function doThrow(engine, p, tile, cardIndex, parryDone = null) {
   }
   s.throwRound = roundOf(engine);
   p.didAttackRound = true;
-  require("../server/visibility").onHostileAct(p, "strike");
+  lazyRequire("../server/visibility").onHostileAct(p, "strike");
   engine.action && (engine.action.locked = true); // ยิงแล้วเดินต่อไม่ได้ (ไม่จบตา)
   crystalRoll(engine, p);
   const tiles = boxTiles(engine, tile.x, tile.y, THROW_SIZE);
@@ -564,7 +565,7 @@ function rollNodes(engine, p) {
 // สสารวิญญาณ: Ophy ได้รับดีบัฟ (ทุกต้นตอ) → 85% ได้ 1 ชิ้น · ดีบัฟเดียวกันในคำสั่งเดียวนับครั้งเดียว (ปรับสมดุลครั้งที่ 2 — แทนไพ่แตก)
 Status.onDebuffLanded((p, key) => {
   if (!passiveOn(p) || !p.alive) return;
-  const engine = require("../server/engine").engine;
+  const engine = lazyRequire("../server/engine").engine;
   const s = st(p);
   const tag = `${key}:${engine.cmdSeq || 0}:${engine.commandSeq || 0}:${roundOf(engine)}`;
   if (s.spiritSeen === tag) return;
@@ -722,7 +723,7 @@ function doDrink(engine, p, ref, tile) {
 }
 function doGive(engine, p, ref, mateId) {
   if (!engine.canAct(p)) return false;
-  const shop = require("../server/shop");
+  const shop = lazyRequire("../server/shop");
   const m = shop.tradeMate(p, mateId);
   const s = st(p);
   const x = slotAt(s, ref);

@@ -12,6 +12,7 @@
 //   สภาพอากาศ: nt_eruption ฝนหินร้อนลงจุดเตือน (ดาเมจ 2 + ลุกไหม้ 1) + ปล่องพ่นพร้อมกันทุกปล่อง ·
 //              nt_quake กระดานสั่น หินหล่นจุดเตือน (ดาเมจ 2) + พื้นแตกเป็นหลุม 2 จุด/เทิร์น (เตือนก่อน · ไม่ตัดทางเดิน · สูงสุด 8)
 // ============================================================
+const lazyRequire = require("../lazyRequire")(require);
 const kit = require("./ntKit");
 const { K } = kit;
 
@@ -28,7 +29,7 @@ const QUAKE_ROCKS = 3, QUAKE_DMG = 2, QUAKE_CRACKS = 2, CRACK_MAX = 5; // เด
 const SECS = { jet: 1.6, plug: 1.2, roll: 1.9, launch: 1.7, pulse: 1.6, blast: 1.8, wx: 2.2 };
 
 const S = (st) => st && st.nt9;
-const map0 = () => require("./map9");
+const map0 = () => lazyRequire("./map9");
 const kindAt = (ctx, x, y) => { const m = ctx.map(); return m.terrain[K(x, y)] || (m.special && m.special[K(x, y)]) || null; };
 const baseTiles = (kind) => { const m = map0().map; const list = m.terrain[kind] || m.special[kind] || []; return list.map(([x, y]) => ({ x, y })); };
 const VENTS = baseTiles("fd_nt_vent");
@@ -366,7 +367,7 @@ function litSet(ctx, s, map = ctx.map(), ship = null) {
     const [x, y] = k.split(",").map(Number);
     for (let dy = -LIGHT_R; dy <= LIGHT_R; dy++) for (let dx = -LIGHT_R; dx <= LIGHT_R; dx++) if (kit.inB(map, x + dx, y + dy)) set.add(K(x + dx, y + dy));
   }
-  if (!ship) { try { ship = require("./nautilus").litKeys(ctx); } catch (err) { void err; ship = []; } }
+  if (!ship) { try { ship = lazyRequire("./nautilus").litKeys(ctx); } catch (err) { void err; ship = []; } }
   for (const k of ship) set.add(k);
   return set;
 }
@@ -383,7 +384,7 @@ function sideVision(ctx, st, viewer) {
   if (!eyes.length) return null;
   const map = ctx.map();
   let ship = [];
-  try { ship = require("./nautilus").litKeys(ctx); } catch (err) { void err; }
+  try { ship = lazyRequire("./nautilus").litKeys(ctx); } catch (err) { void err; }
   const key = eyes.map((u) => { const a = anchorOf(ctx, u) || {}; return `${u.id}@${a.x},${a.y}/${ctx.action.movOf(u) | 0}`; }).sort().join("|")
     + `#${s.ventWarn ? `${s.ventWarn.all ? "a" : s.ventWarn.ids.join(".")}` : ""}#${s.vents.filter((v) => v.plug).map((v) => v.id).join(".")}#${ship.join(";")}`;
   let per = SIGHT_CACHE.get(map);
