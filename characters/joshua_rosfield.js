@@ -471,6 +471,7 @@ module.exports = {
     if (!isMe(p) || !p.alive) return;
     if (birdOn(p) && st(p).down != null && engine.roundNumber > st(p).down) {
       st(p).down = null;
+      if (p.statuses) delete p.statuses.stun; // ลุกแล้วเดินได้ทันที (ล้มจากผลจบเทิร์น สตั้นยังไม่ทันลด)
       st(p).firstRound = engine.roundNumber; // ฟื้นเทิร์นนี้ = เดินลำดับแรก (ผู้ใช้ 2026-11-23 · ฮุค orderFirst)
       engine.log(`🔥 ${p.name} นกฟีนิกซ์ลุกขึ้นจากเปลวไฟอีกครั้ง (พลังชีวิต ${p.hp})`);
       fx(engine, p, "heal", { n: 1 }); // ฟื้นจากกันตาย = เสาไฟคืนชีพเล็กๆ (ไม่ใช่ฉากปรากฏตัวเต็มจอ)
@@ -478,6 +479,8 @@ module.exports = {
     if (st(p).phoenixSever && !phoenixOn(p)) { st(p).phoenixSever = 0; engine.log(`🐦‍🔥 ร่างนกเพลิงของ ${p.name} หมดลง`); }
   },
   onDeath(engine, p) { if (isMe(p) && p.statuses) delete p.statuses[PHOENIX.key]; },
+  // ถูกคนอื่นฟื้น (Yud ของคุรุมิ): กลับเป็นร่างมนุษย์ — นกเพลิงอมตะใช้ไปแล้ว
+  onRevived(engine, p) { if (!isMe(p)) return; const s = st(p); if (s.form === "bird") { s.form = "human"; s.spent = true; } s.down = null; s.guards = 0; },
   // เปลี่ยนแผนที่ = เผาสนามใหม่ทุกครั้ง
   onBoardPlaced(engine) {
     for (const p of Object.values(engine.players)) if (birdOn(p) && p.alive && p.pos) burnField(engine, p);

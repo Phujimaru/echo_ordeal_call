@@ -208,8 +208,10 @@ function bite(ctx, w) {
   const near = (p) => Math.min(...body.map((c) => Math.max(Math.abs(c.x - p.pos.x), Math.abs(c.y - p.pos.y))));
   const cands = ctx.alive().filter((p) => p.pos && near(p) <= BITE_REACH).sort((a, b) => near(a) - near(b)).slice(0, isData(ctx) ? DATA_BITE_N : BITE_N);
   for (const p of cands) {
+    if (!p.alive || !p.pos) continue; // ตายจากงับ/ปฏิกิริยาของคนก่อนหน้าแล้ว
+    const at = { ...p.pos };
     const ok = hit(ctx, p, DMG.bite, "bite");
-    ctx.fx("whale_bite", { id: p.id, x: p.pos.x, y: p.pos.y, hit: ok });
+    ctx.fx("whale_bite", { id: p.id, x: at.x, y: at.y, hit: ok });
   }
   void w;
 }

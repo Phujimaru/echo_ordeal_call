@@ -200,7 +200,7 @@ test("ฟาดฟันลง (ตัวเอง): แพ้ = โดนตา
 test("ฟาดฟันลง (เพื่อนในกรอบ 5×5): ชนะ = เพื่อนไม่เสียหาย · Kim ฟันผู้โจมตี", () => {
   const { p, t, u } = setup({ mode: "duo" });
   // duo: a + c ทีมเดียวกัน?
-  u.teamId = p.teamId; t.teamId = "other";
+  p.teamId = "A"; u.teamId = "A"; t.teamId = "B";
   u.pos = { x: 3, y: 7 };
   u.hp = 10;
   engine.setActor("a");

@@ -272,6 +272,8 @@ function revive(engine, p, d) {
   d.statuses = {};
   d.statusAmt = {};
   d.pos = { x: to.x, y: to.y };
+  if (Number.isFinite(d.boardSize) && d.boardSize > 1) d.boardSize = 1;
+  require("../server/deck").ensureHand(d); // มือว่างตีไม่ได้ — ได้การ์ด 1 ใบเหมือนฟื้นทางอื่น
   engine.joinOrder(d.id); // ได้เดินเทิร์นนี้ (แบบคำอวยพรสุดท้ายของยูนะ)
   engine.log(`⚡ ${p.name} Counter Shock — ${d.name} ฟื้นคืนชีพ (พลังชีวิต 1)`);
   return true;
@@ -378,6 +380,7 @@ function shuffle(engine, p, a, b) {
   engine.skillBeat(BEAT.shuffle, () => {
     const again = swapPlan(engine, p, a, b); // ระหว่างพักไม่มีใครขยับ — กันกรณีตาย/ถูกย้ายไปแล้ว
     if (!again) return;
+    if (foeDodges(engine, p, [a, b].filter((e) => e.kind === "unit").map((e) => e.u), SEC.shuffle.name)) return;
     const warps = [];
     for (const m of again) {
       if (m.e.kind === "obj") { m.e.o.x = m.to.x; m.e.o.y = m.to.y; continue; }
@@ -465,6 +468,10 @@ function throwAll(engine, p, tile) {
   });
 }
 
+// ทุกสกิลหลบได้ (กฎผู้ใช้ 2026-11-05): ศัตรูคนใดคนหนึ่งในคู่หลบ/ปัดได้ = การสลับไม่เกิด
+function foeDodges(engine, p, units, name) {
+  return units.some((u) => u.id !== p.id && !engine.sameTeam(p, u) && engine.skillDodge(p, u, name));
+}
 // Shamble: สลับพลังชีวิต/เกราะปัจจุบัน (ตัดส่วนเกินเพดานของผู้รับ)
 const vitals = (engine, u) => ({ id: u.id, at: { ...u.pos }, size: engine.sizeOf(u), hp: u.hp, armor: u.armor });
 function shamble(engine, p, a, b) {
@@ -473,6 +480,7 @@ function shamble(engine, p, a, b) {
   say(engine, p, VOICE.shambles);
   engine.skillBeat(BEAT.shamble, () => {
     if (!a.alive || !b.alive || !a.pos || !b.pos) return;
+    if (foeDodges(engine, p, [a, b], SEC.shamble.name)) { fx(engine, p, "shambleDone", { a: vitals(engine, a), b: vitals(engine, b) }); engine.skillBeat(BEAT.shambleDone, () => {}); return; }
     const ha = a.hp, aa = a.armor, hb = b.hp, ab = b.armor;
     a.hp = Math.max(1, Math.min(engine.maxHpOf(a), hb));
     a.armor = Math.max(0, Math.min(engine.maxArmorOf(a), ab));

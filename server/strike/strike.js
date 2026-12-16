@@ -56,7 +56,7 @@ function resolveStrike(attacker, target, counter) {
   const block = combat.attackBlocked(target, attacker);
   // ผลก่อนการตีลง (ฮุค beforeStrikeHit ของผู้ตี) → ชื่อป้าย
   const hook = hookOf(attacker);
-  const pre = hook && hook.beforeStrikeHit ? combat.runHook(hook, "beforeStrikeHit", engine, attacker, target, { counter }) || [] : [];
+  const pre = !block && hook && hook.beforeStrikeHit ? combat.runHook(hook, "beforeStrikeHit", engine, attacker, target, { counter }) || [] : [];
   const preLabels = pre.map((name) => label(attacker, "atk", name, view.displayImg(attacker)));
   const miss = !accurate && Journey.tryAttackMiss(engine, attacker, target); // ป่าไม้ต้องสาปกลางวัน
   if (miss) return missed([...preLabels, { ...miss, by: attacker.name, color: lobby.colorOf(attacker), side: "atk" }]);
@@ -64,7 +64,7 @@ function resolveStrike(attacker, target, counter) {
   const hit = strikeDamage(attacker, target, counter);
   if (block) hit.dmg = 0;
   Object.assign(hit, landStrike(attacker, target, hit, counter));
-  const onHit = afterStrikeHit(attacker, target, hit, { counter, verb });
+  const onHit = afterStrikeHit(attacker, target, hit, { counter, verb, block });
   return {
     dmg: hit.dmg, dodge: false, kill: !target.alive, crit: hit.crit,
     skills: [...preLabels, ...strikeLabels(attacker, target, { ...hit, ...onHit, accurate, block })],
@@ -139,8 +139,8 @@ function landStrike(attacker, target, { dmg, pierce, crit, critFx }, counter) {
 }
 
 // ผลหลังการตีโดน → ป้ายที่ได้จากฮุค
-function afterStrikeHit(attacker, target, { dmg, pierce, ctx }, { counter, verb }) {
-  const hook = hookOf(attacker);
+function afterStrikeHit(attacker, target, { dmg, pierce, ctx }, { counter, verb, block }) {
+  const hook = block ? null : hookOf(attacker); // กันทั้งก้อน = ไม่มีผลติดการตีใดๆ
   // รางวัลของผู้ตี (ฮุค onAttackLanded(engine, ผู้ตี) → [{ name, img }] — มุยมิ: ฟื้นฟูเมื่อตีโดน)
   const gains = (hook && hook.onAttackLanded && combat.runHook(hook, "onAttackLanded", engine, attacker)) || [];
   if (ctx.empowerAtk) {
@@ -152,7 +152,7 @@ function afterStrikeHit(attacker, target, { dmg, pierce, ctx }, { counter, verb 
   // ผลติดการตี (ฮุค onStrikeLanded) → ชื่อป้าย (array หรือสตริงเดี่ยว)
   const raw = hook && hook.onStrikeLanded && target.alive ? hook.onStrikeLanded(engine, attacker, target, { counter }) : null;
   const landed = Array.isArray(raw) ? raw : typeof raw === "string" && raw ? [raw] : [];
-  if (!counter) {
+  if (!counter && !block) {
     if (dmg > 0 && attacker.pos && target.pos) Charms.onStrikeHit(attacker, target, Board.dist(Board.boxOf(attacker), Board.boxOf(target))); // เครื่องรางหนาม
     if (target.alive) Fodlan.onStrikeLanded(attacker, target); // Eos: อาวุธจักรพรรดิ
   }

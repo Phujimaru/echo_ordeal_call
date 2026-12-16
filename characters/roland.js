@@ -211,7 +211,7 @@ function hit(engine, p, t, n, name, ex = {}) {
   const r = engine.skillStrike(p, t, name, { bonus: n, sure: !!ex.sure });
   const dealt = Math.max(0, before - vit(t));
   if (dealt > 0) onDealt(engine, p, t);
-  return { dealt, dodge: !!r.dodge };
+  return { dealt, dodge: !!(r.dodge || r.blocked) }; // กันทั้งก้อน = ไม่มีผลติดเหมือนหลบพ้น
 }
 function impact(engine, p, k, t, at, res) {
   fx(engine, p, "impact", { weapon: k, targetId: t.id, to: at, dmg: res.dealt, dodge: res.dodge });

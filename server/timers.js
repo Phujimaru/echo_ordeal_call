@@ -28,7 +28,7 @@ function startPhaseTimer(seconds, onExpire) {
     if (match.timeLeft <= 0) {
       clearPhaseTimer();
       // ผลที่ลงทีหลังในฉาก (สกิล/ตีปกติ) ถูกหยุดเวลาตัด = ย้อนไปจุดเริ่มคำสั่งของตานี้ (server/timeStop.js)
-      try { onExpire(); } catch (err) { if (!TimeStop.catchInterrupt(err)) throw err; }
+      try { onExpire(); } catch (err) { if (!TimeStop.catchInterrupt(err)) require("./recover").afterError(err, "phaseTimer"); } // ฉากพัง = ไปต่อ ไม่ค้างทั้งห้อง (server/recover.js)
     }
     // ทุกวินาที client ต้องการแค่ตัวเลขนับถอยหลัง — ส่ง "tick" (ไม่กี่ไบต์) แทน state ตัวเต็ม
     //  (state ตัวเต็มมีคำอธิบายสกิลของผู้เล่นทุกคน ~10 KB/คน = bandwidth มหาศาลถ้ายิงทุกวินาที)

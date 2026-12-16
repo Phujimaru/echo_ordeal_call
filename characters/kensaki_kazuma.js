@@ -299,7 +299,7 @@ function leaveKing(engine, p, toHuman, why) {
   if (!s.hand.length) s.handAt = 0;
   const left = satisfied(s);
   if (!left.includes(s.combo)) { s.combo = longest(left); s.comboAt = s.combo ? engine.severStamp() : 0; }
-  p.armor = Math.min(p.armor || 0, ARMOR);
+  p.armor = Math.min(p.armor || 0, engine.maxArmorOf(p)); // เพดานจริงหลังออกจากร่าง
   if (toHuman) setForm(engine, p, false, why, true);
   else if (p.alive && p.pos) fx(engine, p, "kingOff", {});
 }
@@ -313,14 +313,20 @@ function kingTimeUp(engine, p) {
 }
 
 // ---------- Rouze ----------
+// การ์ดที่เกินสูตรของท่าที่ผสมได้ { คีย์: จำนวน } · KICK/MACH ที่เกิน = ระยะพุ่งของ Sonic / Four Card เพิ่ม
+function spares(s) {
+  const extra = Object.fromEntries(s.hand.map((c) => [c.k, c.n]));
+  if (s.combo) for (const k of COMBOS[s.combo].cards) { extra[k] -= 1; if (!(extra[k] > 0)) delete extra[k]; }
+  return extra;
+}
+function longer(s) { const x = spares(s); return (x.kick || 0) + (x.mach || 0); }
 function rouze(engine, p, targets, opts) {
   const s = st(p), r = engine.roundNumber;
   const combo = s.combo;
   const cards = Object.fromEntries(s.hand.map((c) => [c.k, c.n]));
+  const extra = spares(s);
   clearHand(s);
   // ท่า Lightning: การ์ดที่เกินสูตร (หักสูตรออกชนิดละ 1 ใบ) เสริมท่าเท่าผลปกติ
-  const extra = { ...cards };
-  if (combo) for (const k of COMBOS[combo].cards) { extra[k] -= 1; if (extra[k] <= 0) delete extra[k]; }
   // CHANGE ลงทันที (ใบที่เป็นส่วนของสูตรไม่นับ) · METAL ลงทันที (อยู่จนจบเทิร์น) · ที่เหลือรอตีปกติ / เสริมท่า
   for (let i = 0; i < (extra.ace || 0); i++) {
     if (engine.cleanseLatestDebuff(p)) engine.log(`🃏 ${p.name} CHANGE — ล้างสถานะผิดปกติ 1 อย่าง`);
@@ -401,12 +407,12 @@ function sonic(engine, p, dir, targets, ex = {}) {
   p.pos = { x: land.x, y: land.y };
   engine.setDash({ id: p.id, path, dir: { x: LINE[dir][0], y: LINE[dir][1] }, style: "kazumaSonic" });
   fx(engine, p, "sonicDash", { from: start, path, dir });
-  engine.sfx(SFX.dash);
   engine.skillBeat(Math.max(0, path.length - 1) * DASH_STEP + BEAT.dashPad, () => {
     if (!p.alive) return;
     const crossed = stopAt ? [...passed, stopAt] : passed;
     require("../server/skills").hitArea(p, crossed, hit ? [hit.id] : []);
     if (!hit || !hit.alive || !hit.pos) {
+      engine.sfx(SFX.dash); // โดน = คลิปมีเสียงเอง ไม่เล่นเสียงตัดหน้า
       if (spiked) engine.ice.dashBump(p, { x: LINE[dir][0], y: LINE[dir][1] }); // หยุดเพราะหนามน้ำแข็ง = หนามทำงาน
       engine.log(`⚡ ${p.name} Lightning Sonic — ไม่โดนใคร`);
       return;
@@ -414,6 +420,7 @@ function sonic(engine, p, dir, targets, ex = {}) {
     hit.wasAttacked = true;
     if (engine.skillDodge(p, hit, COMBOS.sonic.name)) {
       fx(engine, p, "sonicHit", { targetId: hit.id, to: { ...hit.pos }, dodge: true });
+      engine.sfx(SFX.dash);
       return;
     }
     // โดน = คลิป Lightning Sonic แล้วผลลง
@@ -421,8 +428,8 @@ function sonic(engine, p, dir, targets, ex = {}) {
     engine.deferAfterCutscene(() => {
       if (!p.alive || !hit.alive || !hit.pos) return;
       const at = { ...hit.pos };
-      // BEAT: ศัตรูในแถวขวางกว้าง 1+2n ที่ช่องชนโดนด้วย (ไม่ทอยหลบ — ไปกับแรงกระแทก)
-      const side = beatRow(engine, p, hit, dir, ex.beat || 0);
+      // BEAT: ศัตรูในแถวขวางกว้าง 1+2n ที่ช่องชนโดนด้วย (ทอยหลบรายคน)
+      const side = beatRow(engine, p, hit, dir, ex.beat || 0).filter((t) => !engine.skillDodge(p, t, COMBOS.sonic.name));
       const dealt = hurt(engine, p, hit, dmg, COMBOS.sonic.name);
       engine.sfx(SFX.sonicHit);
       for (const t of [hit, ...side]) {
@@ -711,8 +718,8 @@ module.exports = {
     const jack = cardN(attacker, "jack"), queen = cardN(attacker, "queen");
     if (jack > 0) { engine.addSkill(attacker, jack, "kazuma"); out.push(`แต้มสกิล +${jack}`); }
     if (queen > 0) {
-      const room = ARMOR + KING.armor - (attacker.armor || 0);
-      if (room > 0) { attacker.armor = (attacker.armor || 0) + Math.min(room, queen); out.push(`เกราะ +${Math.min(room, queen)}`); }
+      const got = engine.healArmor(attacker, queen);
+      if (got > 0) out.push(`เกราะ +${got}`);
     }
     if (cardN(attacker, "tornado") > 0) { engine.applyBuff(attacker, "evade", 100, 1); out.push("หลบหลีก"); }
     if (!target.alive) return out;
@@ -791,8 +798,8 @@ module.exports = {
   skillArea(p, tier, area) {
     if (!isKazuma(p) || tier !== "ultimate") return area;
     const c = st(p).combo;
-    if (c === "sonic") return { kind: "line", len: SONIC.len, width: 1, hostile: true };
-    if (c === "four") return { kind: "line", len: FOUR.len, width: 1, hostile: true };
+    if (c === "sonic") return { kind: "line", len: SONIC.len + longer(st(p)), width: 1, hostile: true };
+    if (c === "four") return { kind: "line", len: FOUR.len + longer(st(p)), width: 1, hostile: true };
     if (c === "royal") return { kind: "line", len: ROYAL.len, width: ROYAL.width, hostile: true };
     return { kind: "self" };
   },
@@ -839,8 +846,17 @@ module.exports = {
   skillSound(p, tier, opts = {}) {
     if (!isKazuma(p)) return null;
     // การ์ด: เสียงส่งเองใน pickCard (ต่อด้วยชื่อท่าที่ผสมได้) · Rouze: รูดผ่าน · ท่าของร่าง King มีคลิป = เงียบ (กฎห้ามเสียงตัดหน้า)
-    if (tier === "ultimate") return ["four", "royal", "straight"].includes(st(p).combo) ? null : SFX.pass;
+    if (tier === "ultimate") return ["sonic", "four", "royal", "straight"].includes(st(p).combo) ? null : SFX.pass;
     return null;
+  },
+  // Sonic / Four Card: โดนศัตรูคนแรกในแนว (Sonic + BEAT: แถวขวางรอบเป้าด้วย)
+  parryTargets(engine, p, tier, targets, opts = {}) {
+    if (!isKazuma(p) || tier !== "ultimate" || !opts.dir || !p.pos) return null;
+    const s = st(p), base = { sonic: SONIC.len, four: FOUR.len }[s.combo];
+    if (!base) return null;
+    const { hit } = planSonic(engine, p, opts.dir, base + longer(s));
+    if (!hit) return [];
+    return [hit, ...(s.combo === "sonic" ? beatRow(engine, p, hit, opts.dir, spares(s).beat || 0) : [])].map((t) => t.id);
   },
   applyInstantSkill(engine, p, tier, targets, opts = {}) {
     if (!isKazuma(p)) return "";

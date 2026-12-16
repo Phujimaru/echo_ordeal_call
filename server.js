@@ -11,7 +11,7 @@
 //  (เดิมติดตั้งเสมอ ทำให้ไฟล์เทสต์ที่ require โมดูลที่ไม่มีอยู่แล้วกลืน error เงียบ เทสต์ทั้งไฟล์ไม่เคยรันจริง)
 if (require.main === module) {
   process.on("uncaughtException", (err) => {
-    console.error("[uncaughtException] เซิร์ฟเวอร์เจอข้อผิดพลาดที่ไม่ได้ถูกจับ — ทำงานต่อแทนที่จะปิดตัว:", err);
+    require("./server/recover").afterError(err, "uncaughtException"); // ทำงานต่อแทนที่จะปิดตัว · แมตช์ที่ค้าง = พาไปต่อ
   });
   process.on("unhandledRejection", (err) => {
     console.error("[unhandledRejection] Promise ถูกปฏิเสธโดยไม่มีใครจับ:", err);

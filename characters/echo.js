@@ -38,11 +38,13 @@ const BLOCKED = new Set(["master"]); // Echo ต้องสวมร่าง�
 const KEEP_ON_MIMIC = [
   "skillPoints", "gold", "inventory", "hp", "armor", "shield", "tempHp", "tempHpTurns", "statuses", "statusAmt",
   "kazumaTimeCut",
-  "mountId", "lastRidePos", "giornoTree", "muimiDelayQ",
+  "mountId", "lastRidePos", "giornoTree", "muimiDelayQ", "chaikaDelayQ", "dinoMark", "kuYud", "kuTetWith", "kuVav", "kuFrom",
 ];
 // ของประจำตัวที่ resetCombat แจก — ได้ครั้งเดียวต่อเกม (ไม่ปั๊มด้วยการสวมร่างซ้ำ) และหายตอนคืนร่างถ้ายังไม่ใช้
 const KIT_ITEMS = { giorno_giovanna: "giornoArrow", kate: "kebread" }; // เคท: ขนมปังของเอมิลิโกะ (ได้ตอนโคลนเกิด)
 
+// กำลังหยุดเวลาด้วยร่างที่สวม — คืนร่างตอนนี้ = ไม่มีใครสั่งให้เวลาเดินต่อ (โลกค้าง)
+const stoppingTime = (p) => { const f = require("../server/match").timeFreeze; return !!(f && f.by === p.id); };
 const isEchoId = (p) => !!p && p.characterId === ID;
 const mimicking = (p) => !!(p && p.echoQ && p.echoQ.mimic);
 // Echo ทั้งร่างตัวเองและตอนเปลี่ยนสกิล
@@ -108,6 +110,13 @@ function bookChoices(engine, p) {
 }
 
 // ---------- เปลี่ยนสกิล / คืนร่าง ----------
+// ฟิลด์ที่ร่างนี้ตั้งตอนเริ่มเกม — หาจากระเบียนเปล่า (บน Echo เอง ค่าที่ถูกตั้งเป็นค่าเดิมจะมองไม่ออกว่าเป็นของร่างนี้)
+function stateKeysOf(id, hook) {
+  const blank = { id: "echo-probe", name: "", characterId: id, statuses: {}, statusAmt: {}, seen: {}, cutsceneShown: {}, inventory: [], charms: [] };
+  const own = new Set(Object.keys(blank));
+  lazyCombat().runHook(hook, "resetCombat", blank);
+  return Object.keys(blank).filter((k) => !own.has(k));
+}
 function mimic(engine, p, id) {
   const ch = CHAR_BY_ID[id];
   const s = st(p);
@@ -126,7 +135,7 @@ function mimic(engine, p, id) {
     for (const k of Object.keys(p)) before[k] = p[k];
     lazyCombat().runHook(hook, "resetCombat", p);
     // ฟิลด์ที่ร่างนี้ใช้เก็บสถานะ (คูลดาวน์/จำนวนครั้ง ฯลฯ — ฟิลด์ที่ resetCombat ตั้งใหม่) → จำไว้ตอนคืนร่าง
-    s.formKeys = Object.keys(p).filter((k) => !KEEP_ON_MIMIC.includes(k) && (!(k in before) || before[k] !== p[k]));
+    s.formKeys = [...new Set([...Object.keys(p).filter((k) => !(k in before) || before[k] !== p[k]), ...stateKeysOf(id, hook)])].filter((k) => !KEEP_ON_MIMIC.includes(k));
     const kit = kitType ? (p.inventory || []).find((it) => it && it.type === kitType && !invBefore.has(it.uid)) : null;
     for (const k of KEEP_ON_MIMIC) { if (k in keep) p[k] = keep[k]; else delete p[k]; }
     // สวมร่างเดิมซ้ำ = ใช้สถานะที่ค้างจากครั้งก่อน (บัค 2026-12-09: คืนร่าง 1 เทิร์นแล้วสวมใหม่ = คูลดาวน์ท่าไม้ตายรีเซ็ต)
@@ -297,6 +306,8 @@ module.exports = {
       passive: pas(me.passive),
       passive2: pas(other.passive),
       passive3: pas(other.passive2),
+      passive4: pas(other.passive3),
+      passive5: pas(other.passive4),
     };
   },
   // server/cutscene.js: คลิปของผู้เล่นคนนี้เกิดจากร่างที่สวมไหม → ป้ายโปรไฟล์ Echo (client RecallBadge)
@@ -308,7 +319,7 @@ module.exports = {
   // view.js: ปุ่มพิเศษบน HUD ตอนเปลี่ยนสกิล = ไดอารี่ (คืนร่าง)
   queenActions(engine, p) {
     if (!mimicking(p) || !p.alive) return [];
-    return [{ key: "echo:diary", icon: "📖", img: DIARY_IMG, name: CHAR_BY_ID[ID].basic.name, disabled: !engine.canAct(p) }];
+    return [{ key: "echo:diary", icon: "📖", img: DIARY_IMG, name: CHAR_BY_ID[ID].basic.name, disabled: !engine.canAct(p) || stoppingTime(p) }];
   },
   // server/sever.js: ร่างที่สวมจากไดอารี่ = ผลสกิลที่ถูกตัดได้ → คืนร่าง + คูลดาวน์ตามปกติ
   //  at = ตอนสวมร่าง (เก่ากว่าผลที่ร่างนั้นเปิดทีหลังเสมอ — ตัดผลของร่างนั้นก่อน)
@@ -319,7 +330,7 @@ module.exports = {
   },
   // socket charAction "echo:…" (ส่งตรงมาที่โมดูลนี้ไม่ว่าจะสวมร่างใครอยู่)
   queenAction(engine, p, key) {
-    if (key !== "echo:diary" || !mimicking(p) || !p.alive || !engine.canAct(p)) return false;
+    if (key !== "echo:diary" || !mimicking(p) || !p.alive || !engine.canAct(p) || stoppingTime(p)) return false;
     revert(engine, p);
     return true;
   },

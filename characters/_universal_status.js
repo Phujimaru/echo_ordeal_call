@@ -39,7 +39,7 @@ const BUFF_KEYS = [
   "fortune",   // โชคลาภ
   "mend",      // เยียวยา
   "spRegen",   // ฟื้นพลัง (ต้นเทิร์นแต้มสกิล +1 ทีละขั้น)
-  "iceSurge",  // Ice Surge (Ice Spike — ระยะสกิลทั้งสนาม · หนามถูกลง 1 ไม่จำกัดครั้ง)
+  "iceSurge",  // Ice Surge (Ice Spike — ระยะสกิลทั้งสนาม · หนามถูกลง 1)
   "might",     // เสริมพลัง (พลังโจมตี +N)
   "empower",   // เสริมพลัง
   "evade",     // หลบหลีก
@@ -56,7 +56,7 @@ const BUFF_LABEL = {
   might: "เสริมพลัง", empower: "เสริมพลัง", evade: "หลบหลีก", spellflow: "กระแสเวท",
   freecast: "การ์ดราชินี",
   awaken: "ตื่นขึ้น", accurate: "แม่นยำ", jutti: "จุติ",
-  immHigh: "ภูมิสูง", invis: "ล่องหน",
+  immHigh: "ภูมิสูง", invis: "ล่องหน", spRegen: "ฟื้นพลัง", iceSurge: "Ice Surge",
 };
 // ตัวนับลำดับ — เดินหน้าอย่างเดียวทั้งเกม จึงเทียบข้ามผู้เล่นได้
 let buffSeq = 0;
@@ -206,17 +206,7 @@ function poisonAtkPenalty(p) {
 
 // ติกต้นเทิร์น — ท่อตายชุดเดียวกับลุกไหม้/เลือดไหล
 function tickPoison(engine, p) {
-  if (!p || !p.alive || !(((p.statuses && p.statuses.poison) || 0) > 0)) return 0;
-  const dmg = 1 + dotFieldBonus(engine); // การเดินทาง (ป่าไม้ต้องสาป กลางคืน): 50% แรงขึ้น +1
-  p._statusDamage = true;   // ดาเมจจากสถานะ ไม่ใช่จากสกิล/การโจมตี
-  engine.dealMixed(p, dmg); // ลดเกราะก่อน หมดเกราะจึงเข้าเลือดจริง
-  p._statusDamage = false;
-  engine.log(`🧪 ${p.name} พิษร้ายออกฤทธิ์ — เสียหาย -${dmg}${dmg > 1 ? " (ป่าไม้ต้องสาป)" : ""} (ลดเกราะก่อน) และพลังโจมตี -1 (เหลืออีก ${p.statuses.poison} เทิร์น)`);
-  if (p.alive && p.hp <= 0) {
-    engine.instantDeath(p);
-    if (!p.alive) engine.log(`💀 ${p.name} พิษร้ายกัดกินจนเลือดหมด ตกรอบ!`);
-  }
-  return 1;
+  return tickDot(engine, p, "poison", { icon: "🧪", name: "พิษร้าย", unit: "เทิร์น", keep: true });
 }
 
 // ---------- "ช็อต" (shock, สถานะ Universal patch 4.4) ----------
@@ -236,12 +226,15 @@ function applyShock(p, turns) {
 // ต้นเทิร์น — ต้องเรียก "ก่อน" บล็อกเช็คสตั้นของ startRound() ไม่งั้นสตั้นจะเลื่อนไปมีผลเทิร์นถัดไป
 function tickShock(engine, p) {
   if (!p || !p.alive || !(((p.statuses && p.statuses.shock) || 0) > 0)) return false;
+  p.statuses.shock -= 1; // ลดที่นี่ ไม่ใช่จบเทิร์น (NO_TICK_STATUS) — "ช็อต N เทิร์น" จึงโรลครบ N ครั้ง ไม่ว่าจะโดนตอนไหนของเทิร์น
+  const left = p.statuses.shock;
+  if (left <= 0) delete p.statuses.shock;
   if (Math.random() * 100 >= SHOCK_STUN_CHANCE) return false;
   if (!applyDebuff(p, "stun", null, SHOCK_STUN_TURNS)) {
     engine.log(`⚡ ${p.name} กระแสไฟกำเริบ แต่ "ต้านสถานะผิดปกติ" กันสตั้นไว้ทัน`);
     return false;
   }
-  engine.log(`⚡ ${p.name} ไฟฟ้าช็อตกำเริบ (${SHOCK_STUN_CHANCE}%) — ติดสตั้น ${SHOCK_STUN_TURNS} เทิร์น! (ช็อตเหลืออีก ${p.statuses.shock} เทิร์น)`);
+  engine.log(`⚡ ${p.name} ไฟฟ้าช็อตกำเริบ (${SHOCK_STUN_CHANCE}%) — ติดสตั้น ${SHOCK_STUN_TURNS} เทิร์น! (ช็อตเหลืออีก ${Math.max(0, left)} เทิร์น)`);
   return true;
 }
 
@@ -288,6 +281,8 @@ function applyMend(p, amount, turns) {
   p.statuses.mend = Math.min(MEND_MAX_TURNS, before + Math.max(1, turns || 1));
   p.statusAmt = p.statusAmt || {};
   p.statusAmt.mend = Math.max(p.statusAmt.mend || 0, Math.max(1, amount || 1));
+  p.statusAt = p.statusAt || {};
+  p.statusAt.mend = ++buffSeq; // ปาด "บัฟล่าสุด" ต้องเห็นลำดับ (stripLatestBuff)
   return p.statuses.mend - before;
 }
 
@@ -398,34 +393,42 @@ function invertActive(p) {
 //  จะกันหรือฮีลแทนรับดาเมจได้ตามเงื่อนไขของตัวเอง — ค่าเริ่มต้นถ้าไม่ implement คือรับดาเมจตรงๆ
 //  ตัวละครใหม่ในอนาคตที่อยากให้ลุกไหม้ทำงานพิเศษ แค่เพิ่ม 2 เมธอดนี้ในไฟล์ตัวเอง ไม่ต้องแก้ไฟล์นี้เลย
 function tickBurn(engine, p) {
-  if (!p || !p.alive || !(((p.statuses && p.statuses.hburn) || 0) > 0)) return;
-  const hooks = engine.CHAR_HOOKS && engine.CHAR_HOOKS[p.characterId];
-  const immune = !!(hooks && hooks.hburnImmune && hooks.hburnImmune(p));
-  const heals = !!(hooks && hooks.hburnHeals && hooks.hburnHeals(p));
-  const label = (hooks && hooks.hburnLabel && hooks.hburnLabel(p)) || "ลุกไหม้";
-  if (immune) {
-    engine.log(`🔥 ${p.name} ${label} — ไม่รับความเสียหาย (เหลืออีก ${p.statuses.hburn - 1} หน่วย)`);
-  } else if (heals) {
+  const hook = engine.CHAR_HOOKS && p && engine.CHAR_HOOKS[p.characterId];
+  // ฮุค hburnHeals(p) → true = ลุกไหม้กลายเป็นการฟื้น (โจชัว: ลูกชายคนเล็ก)
+  if (hook && hook.hburnHeals && p.alive && ((p.statuses && p.statuses.hburn) || 0) > 0 && hook.hburnHeals(p)) {
     const heal = engine.healHp(p, 1);
-    engine.log(`❤️‍🔥 ${p.name} ${label} — ลุกไหม้กลายเป็นการรักษา ฟื้นพลังชีวิต +${heal} (เหลืออีก ${p.statuses.hburn - 1} หน่วย)`);
-  } else {
-    // _statusDamage: บอกฮุคของตัวละครว่าก้อนนี้เป็น "ดาเมจจากสถานะ/ดีบัฟ" ไม่ใช่ดาเมจจากสกิลหรือการโจมตี
-    const dmg = 1 + dotFieldBonus(engine); // การเดินทาง (ป่าไม้ต้องสาป กลางคืน): 50% แรงขึ้น +1
-    p._statusDamage = true;
-    p._dotKind = "burn"; // ชนิดดาเมจต่อเทิร์น (เดิม Zombie ลุกไหม้ ×2 — เลิกแล้ว 2026-12-06: แพ้ทางไม่มีผลกับดาเมจต่อเทิร์น)
-    engine.dealMixed(p, dmg); // ลุกไหม้: ลดเกราะก่อน ถ้าไม่มีเกราะจึงเข้าเลือดจริง
-    p._statusDamage = false;
-    p._dotKind = null;
-    engine.log(`🔥 ${p.name} ลุกไหม้ — เสียหาย -${dmg}${dmg > 1 ? " (ป่าไม้ต้องสาป)" : ""} (ลดเกราะก่อน) (เหลืออีก ${p.statuses.hburn - 1} หน่วย)`);
-   
-    if (p.alive && p.hp <= 0) {
-      engine.instantDeath(p);
-      if (!p.alive) engine.log(`💀 ${p.name} เลือดจริงหมด ตกรอบ!`);
-    }
+    p.statuses.hburn -= 1;
+    engine.log(`❤️‍🔥 ${p.name} ลุกไหม้กลายเป็นการรักษา ฟื้นพลังชีวิต +${heal} (เหลืออีก ${p.statuses.hburn} หน่วย)`);
+    if (p.statuses.hburn <= 0) delete p.statuses.hburn;
+    return;
   }
-  p.statuses.hburn = Math.max(0, p.statuses.hburn - 1);
-  if (p.statuses.hburn <= 0) delete p.statuses.hburn;
+  tickDot(engine, p, "hburn", { icon: "🔥", name: "ลุกไหม้", unit: "หน่วย", kind: "burn" });
 }
+// ติกดาเมจต่อเทิร์นของสถานะ key ที่ต้นเทิร์น — ใช้ร่วมกันทุกชนิด (ลุกไหม้ · เลือดไหล · น้ำแข็งกัด · พิษร้าย)
+//  เกราะรับก่อน · ตายได้ · ลดสถานะ 1 (keep = ลดที่จบเทิร์นแทน — พิษร้าย) · log บอกดาเมจที่เสียจริง (กระตุ้น ×2 / ทนธาตุ รวมแล้ว)
+//  ฟื้นคืนชีพกลางติก (โจชัว: นกเพลิง) ล้างสถานะไปแล้ว = ไม่เขียนทับ
+function tickDot(engine, p, key, { icon, name, unit, kind = null, keep = false, dmg = null }) {
+  if (!p || !p.alive || !(((p.statuses && p.statuses[key]) || 0) > 0)) return 0;
+  const vit = () => (p.hp || 0) + (p.armor || 0) + (p.shield || 0) + (p.tempHp || 0);
+  const turns = p.statuses[key], before = vit();
+  const n = dmg != null ? dmg : 1 + dotFieldBonus(engine); // ป่าไม้ต้องสาปกลางคืน: 50% แรงขึ้น +1
+  p._statusDamage = true; // ดาเมจจากสถานะ ไม่ใช่จากการโจมตี (ฮุคของตัวละครแยกได้)
+  p._dotKind = kind;
+  engine.dealMixed(p, n);
+  p._statusDamage = false;
+  p._dotKind = null;
+  engine.log(`${icon} ${p.name} ${name} — เสียหาย -${Math.max(0, before - vit())} (ลดเกราะก่อน) (เหลืออีก ${Math.max(0, turns - 1)} ${unit})`);
+  if (p.alive && p.hp <= 0) {
+    engine.instantDeath(p);
+    if (!p.alive) engine.log(`💀 ${p.name} เลือดจริงหมด ตกรอบ!`);
+  }
+  if (!keep && (p.statuses[key] || 0) > 0) {
+    p.statuses[key] -= 1;
+    if (p.statuses[key] <= 0) { delete p.statuses[key]; if (p.statusAmt) delete p.statusAmt[key]; }
+  }
+  return 1;
+}
+
 // ใส่ "ลุกไหม้" n หน่วย — คืนจำนวนที่ติดเพิ่มจริง, 0 = โดนต้านสถานะกันไว้
 //  ไม่มีเพดาน (ผู้ใช้สั่งปลดทั้งเกม 2026-11-24 — เดิมสูงสุด 6)
 const HBURN_MAX = Infinity;
@@ -469,37 +472,12 @@ function applyBleed(p, n) {
 //  amount <= 1 ไม่ลด · ปัดลง แต่ไม่ต่ำกว่า 1 (ฟื้น 2-3 -> 1)
 function bleedHealPenalty(engine, p, amount) {
   if (!bleedActive(p) || amount <= 1) return amount;
-  const hooks = engine && engine.CHAR_HOOKS && engine.CHAR_HOOKS[p.characterId];
-  if (hooks && hooks.hbleedHarmless && hooks.hbleedHarmless(p)) return amount;
   return Math.max(1, Math.floor(amount / 2));
 }
 
-// ติกต้นเทิร์นของ "เลือดไหล" — โครงเดียวกับ tickBurn ทุกประการ (ดูคอมเมนต์ด้านบนของ tickBurn)
+// ติกต้นเทิร์นของ "เลือดไหล"
 function tickBleed(engine, p) {
-  if (!p || !p.alive || !bleedActive(p)) return;
-  const hooks = engine.CHAR_HOOKS && engine.CHAR_HOOKS[p.characterId];
-  const immune = !!(hooks && hooks.hbleedImmune && hooks.hbleedImmune(p));
-  const heals = !!(hooks && hooks.hbleedHeals && hooks.hbleedHeals(p));
-  const label = (hooks && hooks.hbleedLabel && hooks.hbleedLabel(p)) || "เลือดไหล";
-  if (immune) {
-    engine.log(`🩸 ${p.name} ${label} — ไม่รับความเสียหาย (เหลืออีก ${p.statuses.hbleed - 1} หน่วย)`);
-  } else if (heals) {
-    const heal = engine.healHp(p, 1);
-    engine.log(`❤️‍🩹 ${p.name} ${label} — เลือดไหลกลายเป็นการฟื้นฟู ฟื้นพลังชีวิต +${heal} (เหลืออีก ${p.statuses.hbleed - 1} หน่วย)`);
-  } else {
-    const dmg = 1 + dotFieldBonus(engine); // การเดินทาง (ป่าไม้ต้องสาป กลางคืน): 50% แรงขึ้น +1
-    p._statusDamage = true;   // ดาเมจจากสถานะ ไม่ใช่จากสกิล/การโจมตี (ดูคอมเมนต์ใน tickBurn)
-    engine.dealMixed(p, dmg); // เลือดไหล: ลดเกราะก่อน ถ้าไม่มีเกราะจึงเข้าเลือดจริง
-    p._statusDamage = false;
-    engine.log(`🩸 ${p.name} เลือดไหล — เสียหาย -${dmg}${dmg > 1 ? " (ป่าไม้ต้องสาป)" : ""} (ลดเกราะก่อน) (เหลืออีก ${p.statuses.hbleed - 1} หน่วย)`);
-   
-    if (p.alive && p.hp <= 0) {
-      engine.instantDeath(p);
-      if (!p.alive) engine.log(`💀 ${p.name} เลือดจริงหมด ตกรอบ!`);
-    }
-  }
-  p.statuses.hbleed = Math.max(0, p.statuses.hbleed - 1);
-  if (p.statuses.hbleed <= 0) delete p.statuses.hbleed;
+  tickDot(engine, p, "hbleed", { icon: "🩸", name: "เลือดไหล", unit: "หน่วย" });
 }
 
 // "แม่นยำ" (accurate, บัฟ Universal): การโจมตี/ดาเมจของผู้ติดบัฟนี้เจาะการหลบหลีกทุกแบบ
@@ -543,7 +521,7 @@ function applyEvade(p, pct) {
 
 // สถานะที่ "ไม่ลดเทิร์นเอง" — ลูปลดเทิร์นของ endTurn() (server/phases/endTurn.js) ข้ามคีย์ในชุดนี้
 //  ต้องตรงกับ client/src/data/permanentStatus.js (tests/permanentStatus.test.js เทียบให้)
-const NO_TICK_STATUS = new Set(["hburn", "hbleed", "fortune", "freecast", "empower", "spRegen", "mend", "rolandIce", "frostbite", "rolandUrging", "rolandScars", "rolandKiss", "rolandLies", "dinoVirus", "muimiTower"]); // muimiTower = ดาบสะบั้นที่แท้จริง (อยู่จนแต้มสกิลไม่พอ) · frostbite = น้ำแข็งกัด (server/element.js tickFrost)
+const NO_TICK_STATUS = new Set(["hburn", "hbleed", "shock", "fortune", "freecast", "empower", "spRegen", "mend", "rolandIce", "frostbite", "rolandUrging", "rolandScars", "rolandKiss", "rolandLies", "dinoVirus", "muimiTower"]); // muimiTower = ดาบสะบั้นที่แท้จริง (อยู่จนแต้มสกิลไม่พอ) · frostbite = น้ำแข็งกัด (server/element.js tickFrost)
 
 module.exports = {
   SPELLBURDEN_MAX,
@@ -581,7 +559,7 @@ module.exports = {
   blindActive,
   noHealActive,
   invertActive,
-  tickBurn,
+  tickBurn, tickDot,
   HBURN_MAX,
   applyBurn,
   HBLEED_MAX,

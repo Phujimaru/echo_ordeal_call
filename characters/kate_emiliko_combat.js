@@ -69,6 +69,7 @@ function pushLine(engine, by, t, dir, steps, ctx, { wet = false, label = "ชน
     if (!engine.tileFree(to.x, to.y, t.id)) {
       ctx.events.push({ kind: "knock", id: t.id, from, to, collide: true });
       hit = to;
+      engine.withEffectSource(by, () => engine.ice.bumpSpike(t, to.x, to.y, ctx)); // ผลักเข้าหนามน้ำแข็ง = หนามทำงาน
       break;
     }
     slick = engine.isSlick(to.x, to.y);
@@ -236,6 +237,7 @@ function hooks({ isKate, isEmi, isPair, st, weaponOf }) {
     // ---------- ไม้ถูพื้น: ไถลบนพื้นเปียก ----------
     slideStrikes(engine, p) { return isEmi(p) && weaponOf(p) === "mop"; },
     slideStrike(engine, p, t) {
+      if (engine.skillDodge(p, t, "ไม้ถูพื้นไถลชน")) return { attack: false, knock: false, style: "mop", dodge: true };
       engine.withElement("water", () => hurt(engine, p, t, MOP_DMG, `🧹 ${p.name} ไม้ถูพื้นไถลชน`));
       return { attack: false, knock: false, style: "mop" };
     },

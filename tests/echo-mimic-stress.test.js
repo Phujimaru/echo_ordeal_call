@@ -96,6 +96,7 @@ for (const id of ids) {
       for (let r = 0; r < 3 && E.alive; r++) { tryAll(t, E); invariants(E, `${id} รอบ ${r}`); roundTick(t); }
       if (E.alive) {
         myTurn(t, E);
+        require('../server/match').timeFreeze = null; // ตาหยุดเวลาจบแล้ว (ระหว่างหยุดเวลาคืนร่างไม่ได้)
         if (echo.mimicking(E)) {
           assert.ok(echo.queenAction(engine, E, 'echo:diary'), 'คืนร่างได้ในตาตัวเอง');
         }

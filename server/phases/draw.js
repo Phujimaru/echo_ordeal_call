@@ -117,6 +117,7 @@ function dealRound() {
     if (!p.alive) { skipFallen(p, cardHolder); continue; } // ตกรอบจากผลต้นเทิร์น = ไม่ได้ไพ่/ผลที่เหลือ
     // ช็อต (สถานะ Universal): โรล 15% ติดสตั้น — ต้องอยู่ก่อนบล็อกเช็คสตั้นด้านล่าง ไม่งั้นสตั้นจะเลื่อนไปมีผลเทิร์นถัดไป
     if (!dotShrug(p, "shock")) tickShock(engine, p);
+    else if ((p.statuses.shock || 0) > 0) { p.statuses.shock--; if (p.statuses.shock <= 0) delete p.statuses.shock; }
     // ระบบการ์ดใหม่: มือสะสมข้ามเทิร์น · ไพ่แตกเทิร์นก่อน = ได้การ์ดใหม่ 1 ใบ + สตันเทิร์นนี้ (บล็อกสตั้นด้านล่างบันทึกให้)
     if (cardHolder) dealHand(p);
     else { p.locked = true; p.busted = false; p.colorTrigger = { red: 0, blue: 0, green: 0, yellow: 0 }; if (!Duo.isPartner(p) && !(p.summon && p.summon.ownHand)) { p.statusAmt.cardAtkBonus = 0; p.cards = []; } } // ร่างแยกถือมือเอง (Het ของคุรุมิ) = มือค้างข้ามเทิร์น (ผู้ใช้ 2026-12-14: การ์ดร่างแยกหมดเร็วผิดปกติ)

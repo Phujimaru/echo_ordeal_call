@@ -254,13 +254,14 @@ function possess(engine, p, t) {
 function lineFirst(engine, p, dir, len) {
   const tiles = engine.chargeTiles(p, dir, len);
   const path = [{ ...p.pos }];
+  let blocked = false;
   for (const t of tiles) {
     const u = t.unitId ? engine.players[t.unitId] : null;
     if (foe(engine, p, u)) return { path, hit: u, tiles };
-    if (t.obstacle || t.shop || u) break;
+    if (t.obstacle || t.shop || u) { blocked = true; break; }
     path.push({ x: t.x, y: t.y });
   }
-  return { path, hit: null, tiles };
+  return { path, hit: null, tiles, blocked };
 }
 function swarm(engine, p, dir) {
   const s = st(p);
@@ -290,6 +291,7 @@ function swarm(engine, p, dir) {
 const markedBy = (engine, p, t) => !!(t && t.dinoMark && t.dinoMark.by === p.id && t.dinoMark.round === engine.roundNumber && t.alive);
 
 // ---------- ร่างไดโนเสาร์ ----------
+const dirOf = (dir) => ({ x: Board.LINE_DIRS[dir][0], y: Board.LINE_DIRS[dir][1] });
 function charge(engine, p, dir) {
   const v = Board.LINE_DIRS[dir];
   const tiles = engine.chargeTiles(p, dir, CHARGE.len);
@@ -323,8 +325,9 @@ function charge(engine, p, dir) {
   });
   // ดิเอโก้พุ่งไปช่องว่างไกลสุดในแนว (หลังผลัก)
   const path = [{ ...from }];
+  let blocked = false;
   for (const c of engine.chargeTiles(p, dir, CHARGE.len)) {
-    if (c.obstacle || c.shop || c.unitId) break;
+    if (c.obstacle || c.shop || c.unitId) { blocked = !c.unitId; break; }
     path.push({ x: c.x, y: c.y });
   }
   const end = path[path.length - 1];
@@ -335,7 +338,10 @@ function charge(engine, p, dir) {
   }
   engine.hitArea(p, tiles.map((c) => ({ x: c.x, y: c.y })), foes.map((t) => t.id));
   fx(engine, p, "charge", { from, dir, path, hits });
-  engine.skillBeat(T.charge, () => { if (hits.some((h) => !h.dodge)) engine.sfx(SFX.slam); });
+  engine.skillBeat(T.charge, () => {
+    if (hits.some((h) => !h.dodge)) engine.sfx(SFX.slam);
+    if (blocked) engine.ice.dashBump(p, dirOf(dir)); // พุ่งไปติดหนามน้ำแข็ง
+  });
 }
 function leap(engine, p, dir) {
   const plan = lineFirst(engine, p, dir, LEAP.len);
@@ -352,6 +358,7 @@ function leap(engine, p, dir) {
     engine.hitArea(p, plan.tiles.map((c) => ({ x: c.x, y: c.y })), t ? [t.id] : []);
     fx(engine, p, "leap", { from, to: { ...land }, dir, targetId: null, dodgeId: dodge ? t.id : null });
     engine.sfx(SFX.leap);
+    if (plan.blocked) engine.skillBeat(T.leap, () => engine.ice.dashBump(p, dirOf(dir))); // กระโดดไปติดหนามน้ำแข็ง
     return;
   }
   // โดน = คลิปกระโดดขย่ำ แล้วผลบนกระดาน
@@ -445,7 +452,7 @@ module.exports = {
   VIRUS, FRENZY, DINO, T, SKILLS,
   isMe, isDino, infect, stompTiles, blastTiles,
 
-  resetCombat(p) { p.dino = isMe(p) ? fresh() : null; },
+  resetCombat(p) { p.dino = isMe(p) ? fresh() : null; p.dinoMark = null; },
   maxHp() { return HP; },
   maxArmor(p) { return ARMOR + (isDino(p) ? DINO.armor : 0); },
   mov(p) {
@@ -580,6 +587,14 @@ module.exports = {
     if (!isMe(p)) return null;
     if (!isDino(p)) return tier === "basic" ? SFX.crack : tier === "secondary" ? SFX.possess : null;
     return tier === "basic" ? SFX.charge : null;
+  },
+  // ฝูงไดโนเสาร์ / กระโดด: โดนแค่ศัตรูคนแรกในแนว — ถามปัดคนนั้นคนเดียว
+  parryTargets(engine, p, tier, targets, opts = {}) {
+    if (!isMe(p) || !p.pos || !opts.dir) return null;
+    const len = isDino(p) ? (tier === "secondary" ? LEAP.len : 0) : tier === "ultimate" ? SWARM.len : 0;
+    if (!len) return null;
+    const { hit } = lineFirst(engine, p, opts.dir, len);
+    return hit ? [hit.id] : [];
   },
   applyInstantSkill(engine, p, tier, targets, opts = {}) {
     if (!isMe(p)) return "";

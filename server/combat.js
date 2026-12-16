@@ -2,11 +2,11 @@
 // export ก่อน require: ไฟล์ใน server/ require วนกันเอง — function declaration ถูก hoist จึงพร้อมใช้ตั้งแต่บรรทัดแรก
 Object.assign(module.exports, {
   maxHpOf, healHp, healArmor, maxSkillOf, sameTeam,
-  friendlyEffectBlocked, withEffectSource, applyBuff, applyDebuff,
+  friendlyEffectBlocked, withEffectSource, applyBuff, applyDebuff, landDebuff,
   applySpellburden, alivePlayers,
   maxArmorOf, instantDeath,
-  resolveDamageAftermath, healOverflow, loseHp, loseArmor,
-  dealDirect, dealArmorOnly, dealMixed,
+  resolveDamageAftermath, loseHp, loseArmor,
+  dealDirect, dealArmorOnly, dealMixed, dealSettled,
   addSkill,
   resetRoundDisplay, resetCombat, respawnReset,
   runHook, broadcastHook, sumHook, damageCapOf, skillGainBlocked, notifyAttacked, attackBlocked,
@@ -18,7 +18,7 @@ const {
   applyBuff: rawApplyBuff, applyDebuff: rawApplyDebuff, applySpellburden: rawApplySpellburden, clearAllDebuffs,
   noHealActive, invertActive, bleedHealPenalty,
 } = require("../characters/_universal_status");
-const { MAX_ARMOR, MAX_HP, MAX_SKILL, TEMP_HP_TURNS } = require("./constants");
+const { MAX_ARMOR, MAX_HP, MAX_SKILL } = require("./constants");
 const match = require("./match");
 const { engine } = require("./engine");
 const lobby = require("./lobby");
@@ -73,8 +73,8 @@ function healHp(p, amount) {
   // เลือดไหล (hbleed, สถานะ Universal patch 2.5): การฟื้นพลังชีวิตเหลือครึ่งเดียว
   //  (ฟื้นทีละ 1 หน่วยไม่ถูกลด — ตรรกะเต็มอยู่ characters/_universal_status.js)
   amount = bleedHealPenalty(engine, p, amount);
-  const heal = Math.min(maxHpOf(p) - p.hp, amount);
-  if (heal > 0) p.hp += heal;
+  const heal = Math.max(0, Math.min(maxHpOf(p) - p.hp, amount)); // เลือดเกินเพดาน (เพิ่งคืนร่าง) = ฟื้น 0 ไม่ใช่ติดลบ
+  p.hp += heal;
   return heal;
 }
 // ฟื้นเกราะแบบเคารพเพดาน — คืนจำนวนที่ฟื้นได้จริง
@@ -131,12 +131,16 @@ function applyBuff(p, key, amount, turns) {
   rawApplyBuff(p, key, amount, turns);
 }
 function applyDebuff(p, key, amount, turns) {
-  if (noStatus(p)) return false;
-  if (friendlyEffectBlocked(p)) return false;
-  if (untouchable(p)) return false; // ฮุค untouchable (ยูนะ: เงาของเสียง) — ไม่มีอะไรติดจากคนอื่น
-  if (statusReflected(p, (src) => applyDebuff(src, key, amount, turns))) return false; // สะท้อน (โจรุโน่: ต้นตอแห่งชีวิต)
-  if (Element().typeBlocks(p, key)) return false; // ประเภทตัวละคร (Holy: ไม่ติดอ่อนแอ/เชื่องช้า · Zombie: ไม่ติดพิษร้าย — server/element.js)
-  return rawApplyDebuff(p, key, amount, turns);
+  return landDebuff(p, key, (t) => rawApplyDebuff(t, key, amount, turns), false);
+}
+// ด่านกลางของดีบัฟทุกชนิดจากภายนอก (รวมลุกไหม้/เลือดไหล/พิษร้าย/ช็อต ที่มีวิธีสะสมของตัวเอง — engine.applyBurn ฯลฯ)
+//  ยูนิตไม่ติดสถานะ · เพื่อนร่วมทีม · ไม่มีอะไรจากคนอื่นแตะได้ (คุรุมิกับคนที่ Yud ฟื้น) · สะท้อน (โจรุโน่) · ประเภทตัวละคร
+//  fn(t) = ใส่จริง · none = ค่าที่คืนเมื่อไม่ติด
+function landDebuff(p, key, fn, none) {
+  if (noStatus(p) || friendlyEffectBlocked(p) || untouchable(p)) return none;
+  if (statusReflected(p, (src) => landDebuff(src, key, fn, none))) return none;
+  if (Element().typeBlocks(p, key)) return none;
+  return fn(p);
 }
 // ============================================================
 //  สะท้อน (ฮุคของเป้า reflectsDamage(engine, p, src) → { name, img } | null — โจรุโน่: ต้นตอแห่งชีวิต)
@@ -313,24 +317,6 @@ function resolveDamageAftermath(p) {
   if (p && p.alive && p.hp <= 0) instantDeath(p);
 }
 
-// ฮีลพร้อมล้น: เลือดจริง -> เกราะ -> เลือดชั่วคราว (หายเองใน 2 เทิร์น / หมดเมื่อรับดาเมจ)
-//  คืนรายละเอียดว่าฮีลครั้งนี้ลงช่องไหนเท่าไหร่ (ใช้แจ้งผลใน log ให้ชัด)
-function healOverflow(p, amount) {
-  let left = amount;
-  const toHp = healHp(p, left); // "ไม่ใช้งานต่อ" = ฟื้นเลือดจริงไม่ได้ (ล้นไปเกราะ/เลือดชั่วคราวได้ตามปกติ)
-  left -= toHp;
-  let toArmor = 0;
-  if (left > 0) {
-    toArmor = Math.min(left, Math.max(0, maxArmorOf(p) - p.armor));
-    p.armor += toArmor; left -= toArmor;
-  }
-  if (left > 0) {
-    p.tempHp = (p.tempHp || 0) + left;
-    p.tempHpTurns = TEMP_HP_TURNS;
-  }
-  return { toHp, toArmor, toTemp: left };
-}
-
 // เลือดจริงลด 1 หน่วย — เลือดชั่วคราวรับแทนก่อนเสมอ (หมดไปเพราะได้รับความเสียหาย)
 function loseHp(p) {
   if (friendlyEffectBlocked(p)) return;
@@ -394,6 +380,7 @@ function stageAbsorb(p) {
 }
 // kind = ช่องทางที่เรียกมา ("direct"/"armor"/"mixed") — ส่งต่อให้ hook ของตัวละครที่อยากรู้ช่องทาง
 function adjustIncomingDamage(p, n, isNormalAttack, kind) {
+  if (match.settledDamage) return n; // ความเสียหายหน่วงที่ปรับครบแล้วตอนโดน (dealSettled)
   // ตั้งรับด้วยการหยุดเวลา (ฮุค counterArmed — ดิเอโก้: เดอะเวิลด์) = ตัดการกระทำของผู้โจมตีทั้งก้อน (server/timeStop.js)
   if (n > 0) TimeStop.check(p, n);
   // ศัตรูทำให้เสียหาย = ถูกโจมตี (ฮุค onAttacked) · การโจมตีครั้งนี้ถูกกันทั้งก้อน (ฮุค blocksAttack — เฟิร์น: ผู้เชี่ยวชาญเวทมนต์พื้นฐาน) = 0
@@ -416,9 +403,11 @@ function adjustIncomingDamage(p, n, isNormalAttack, kind) {
   // ออร่าของคนอื่นที่เพิ่ม/ลดความเสียหายที่ได้รับ (ฮุค auraIncoming(engine, p, n) → ส่วนต่าง · ยูนะ: Delete +1 / Smile for You −1)
   //  ทุกความเสียหาย (ตีปกติ · สกิล · ผลต่อเทิร์น) ที่ยังเหลือ > 0 หลังฮุคของเป้าเอง · ลดถึง 0 ได้
   if (n > 0) {
-    let d = 0;
-    for (const mod of CHAR_HOOKS.MODULES) if (typeof mod.auraIncoming === "function") d += runHook(mod, "auraIncoming", engine, p, n, kind) || 0;
-    n = Math.max(0, n + d);
+    // ทีละแหล่งจากค่าที่เหลือ — แหล่งที่รับไปทั้งก้อน (ความเสียหายหน่วงของมุยมิ/ไจกะ) ต้องไม่ถูกนับซ้ำโดยแหล่งถัดไป
+    for (const mod of CHAR_HOOKS.MODULES) {
+      if (!(n > 0)) break;
+      if (typeof mod.auraIncoming === "function") n = Math.max(0, n + (Number(runHook(mod, "auraIncoming", engine, p, n, kind)) || 0));
+    }
   }
   if (n > 0 && p) n = require("./fodlan").incomingDamage(p, n, match.effectSourceId && match.players[match.effectSourceId], kind); // Eos: ทหารโล่ (มอน) · Shield of the Just (ผู้เล่น)
   return Math.min(n, damageCapOf(match.effectSourceId && match.players[match.effectSourceId]));
@@ -490,14 +479,17 @@ function dealMixed(p, n, isNormalAttack) { // เกราะก่อนแล�
   }
   Element().afterHit(p);
 }
+// ลงความเสียหายที่หน่วงไว้ (มุยมิ: เสบียงฉุกเฉิน · ไจกะ: Silencer) — ตัวเลขผ่านตัวปรับทุกอย่างตอนโดนแล้ว ไม่ปรับซ้ำ
+function dealSettled(p, n, direct) {
+  match.settledDamage = true;
+  try { if (direct) dealDirect(p, n, false); else dealMixed(p, n, false); }
+  finally { match.settledDamage = false; }
+}
 const Element = () => require("./element");
 // src = แหล่งที่มาของการฟื้นพลังงาน ("item" / "passive" / "card") — ใส่เฉพาะช่องทาง "ฟื้นฟู" จริงๆ
 function addSkill(p, n, src) {
   if (p.summon && p.summon.full && n > 0 && match.actorId !== p.id) return; // ร่างแยกเต็มตัวใช้แต้มร่วมกับเจ้าของ — ผลอัตโนมัตินอกตาตัวเองไม่ปั๊มแต้ม (คุรุมิ Het)
   if (skillGainBlocked(p, src)) return; // ฮุค blocksSkillGain (เฟิร์น: Energy ฟื้นจากซ่อนเร้นมานาเท่านั้น)
-  // ชะงัก (Universal): ฟื้นฟูแต้มสกิลไม่ได้ทุกช่องทาง ระหว่างติดสถานะนี้
-  if (((p.statuses && p.statuses.stagger) || 0) > 0) return;
-  if (((p.statuses && p.statuses.manaSeal) || 0) > 0) return; // ผนึกพลังงาน (Universal): ฟื้นฟูแต้มสกิลไม่ได้ทุกช่องทาง
   const before = p.skillPoints;
   p.skillPoints = Math.min(maxSkillOf(p), p.skillPoints + n);
   p.gainedSkill += p.skillPoints - before;
@@ -505,6 +497,8 @@ function addSkill(p, n, src) {
 
 // แต้มสกิลของ p ฟื้นจากแหล่ง src ไม่ได้ (ฮุค blocksSkillGain(p, src) — src: "item"/"passive"/"card"/"journey"/undefined = จบเทิร์น ฯลฯ)
 function skillGainBlocked(p, src) {
+  const st = (p && p.statuses) || {};
+  if ((st.stagger || 0) > 0 || (st.manaSeal || 0) > 0) return true; // ชะงัก / ผนึกพลังงาน: ทุกช่องทาง
   const hook = p && CHAR_HOOKS[p.characterId];
   return !!(hook && hook.blocksSkillGain && hook.blocksSkillGain(p, src));
 }

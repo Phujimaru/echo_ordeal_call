@@ -278,20 +278,24 @@ function throwOil(engine, p, at) {
   }
   return secs;
 }
+const matchTarget = (engine, p, targets) => (targets || []).map((id) => engine.players[id]).find((u) => foe(engine, p, u)) || null;
+// ชุดช่องที่ไม้ขีดทำให้ระเบิด: แอ่งน้ำมันใต้ไม้ขีด · คนชุ่มน้ำมัน = 3×3 รอบตัว + แอ่งที่ต่อกัน (ใช้ทั้งตอนลงผลและตอนถามปัด)
+function matchBlast(engine, at, t) {
+  const blast = layers(engine).oil[K(at.x, at.y)] ? [...oilPool(engine, [at])] : [];
+  if (t && (t.statuses.oilSoaked || 0) > 0) {
+    const c = Math.floor((engine.sizeOf(t) - 1) / 2);
+    const around = square3(engine, { x: t.pos.x + c, y: t.pos.y + c });
+    for (const q of [...around, ...oilPool(engine, around)]) if (!blast.some((b) => b.x === q.x && b.y === q.y)) blast.push(q);
+  }
+  return blast;
+}
 function throwMatch(engine, p, at, targets) {
-  const L = layers(engine);
   fx(engine, p, "throw", { item: "match", from: { ...p.pos }, to: tile(at), frozen: stopping(p) });
   engine.sfx(SFX.match);
   let secs = DIEGO_FX.throw / 1000;
-  const t = (targets || []).map((id) => engine.players[id]).find((u) => foe(engine, p, u)) || null;
-  // ชุดช่องที่ระเบิด: แอ่งน้ำมันใต้ไม้ขีด · คนชุ่มน้ำมัน = 3×3 รอบตัว (+แอ่งที่ระเบิดแตะ)
-  let blast = L.oil[K(at.x, at.y)] ? oilPool(engine, [at]) : [];
-  if (t && ((t.statuses.oilSoaked || 0) > 0)) {
-    delete t.statuses.oilSoaked;
-    const around = square3(engine, { x: t.pos.x + Math.floor((engine.sizeOf(t) - 1) / 2), y: t.pos.y + Math.floor((engine.sizeOf(t) - 1) / 2) });
-    const pool = oilPool(engine, around);
-    for (const c of [...around, ...pool]) if (!blast.some((q) => q.x === c.x && q.y === c.y)) blast.push(c);
-  }
+  const t = matchTarget(engine, p, targets);
+  const blast = matchBlast(engine, at, t);
+  if (t && blast.length) delete t.statuses.oilSoaked;
   if (blast.length) {
     explode(engine, p, blast, at);
     return secs + DIEGO_FX.explode / 1000;
@@ -491,13 +495,14 @@ function endStop(engine, p) {
 function planPlot(engine, p, dir) {
   const tiles = engine.chargeTiles(p, dir, PLOT.len);
   const path = [{ ...p.pos }];
+  let blocked = false;
   for (const t of tiles) {
     const u = t.unitId ? engine.players[t.unitId] : null;
     if (foe(engine, p, u)) return { path, hit: u, at: tile(t) };
-    if (t.obstacle || t.shop || u) break;
+    if (t.obstacle || t.shop || u) { blocked = true; break; }
     path.push(tile(t));
   }
-  return { path, hit: null, at: null };
+  return { path, hit: null, at: null, blocked };
 }
 //  ศัตรูที่ชนหลบพ้น = ไม่มีดาเมจ/เลือดไหล/กระเด็น · ดิเอโก้หยุดหน้าเป้า · ไม่มีเสียงชน/คลิป final (fx hitId null + dodgeId)
 function plot(engine, p, dir) {
@@ -507,7 +512,7 @@ function plot(engine, p, dir) {
   const { path, at } = plan;
   const dodge = !!plan.hit && evades(engine, p, plan.hit, "เป็นไปดั่งกลอุบาย");
   const hit = dodge ? null : plan.hit;
-  let push = null;
+  let push = null, stopped = false; // stopped = กระเด็นไปติดของ (อาจเป็นหนามน้ำแข็ง)
   if (hit) {
     hurt(engine, p, hit, PLOT.dmg, `${p.name} เป็นไปดั่งกลอุบาย`);
     if (hit.alive && engine.applyBleed(hit, PLOT.bleed) > 0) engine.log(`🩸 ${hit.name} เลือดไหล ${PLOT.bleed}`);
@@ -517,7 +522,7 @@ function plot(engine, p, dir) {
       let to = { ...from };
       for (let i = 0; i < PLOT.push; i++) {
         const nx = to.x + v[0], ny = to.y + v[1];
-        if (!engine.tileFree(nx, ny, hit.id)) break;
+        if (!engine.tileFree(nx, ny, hit.id)) { stopped = true; break; }
         to = { x: nx, y: ny };
       }
       if (to.x !== from.x || to.y !== from.y) {
@@ -537,10 +542,10 @@ function plot(engine, p, dir) {
   fx(engine, p, "plot", { from: { ...path[0] }, dir, path, hitId: hit ? hit.id : null, dodgeId: dodge ? plan.hit.id : null, push });
   engine.sfx(SFX.gallop);
   engine.skillBeat((DIEGO_FX.plotBase + DIEGO_FX.plotPerTile * path.length) / 1000, () => {
-    if (!hit) return;
-    engine.sfx(SFX.crash);
+    if (!hit) { if (plan.blocked && p.alive) engine.ice.dashBump(p, { x: v[0], y: v[1] }); return; } // พุ่งไปติดหนามน้ำแข็ง
     if (push) engine.ice.forcedSlides([{ id: hit.id, from: push.from, to: push.to, dir: { x: v[0], y: v[1] } }], p);
-    engine.queueCutscene(p, CUT.final);
+    else if (stopped && hit.alive) engine.ice.dashBump(hit, { x: v[0], y: v[1] });
+    engine.queueCutscene(p, CUT.final); // เสียงชนอยู่ในคลิป — ไม่เล่นเสียงกระดานตัดหน้า (กฎผู้ใช้ 2026-11-03)
   });
 }
 
@@ -624,6 +629,18 @@ module.exports = {
   // กลอุบาย: ใช้แล้วเวลาเดินต่อ + จบตา · ผลของสกิลโจมตีพื้นที่ลงเองตามทางที่พุ่งจริง (hitArea)
   endsTurn(engine, p, tier) { return isDiego(p) && tier === "ultimate" && st(p).stopping; },
   ownsAreaHit(p, tier) { return isDiego(p) && (tier === "basic" || tier === "secondary" || tier === "ultimate"); },
+  // ระบบปัดป้องถามเฉพาะคนที่จะโดนจริง: มีด/ปืน/พุ่ง = ศัตรูคนแรกในแนว · ไม้ขีด = ทุกคนในชุดช่องที่ระเบิด
+  parryTargets(engine, p, tier, targets, opts = {}) {
+    if (!isDiego(p) || !p.pos) return null;
+    const first = (len) => { const { hit } = lineShot(engine, p, opts.dir, len); return hit ? [hit.id] : []; };
+    if (tier === "secondary" && opts.dir) return first(GUN.len);
+    if (tier === "basic" && opts.form === "knife" && opts.dir) return first(KNIFE.len);
+    if (tier === "basic" && opts.form === "match" && opts.tile) {
+      const blast = matchBlast(engine, opts.tile, matchTarget(engine, p, targets));
+      if (blast.length) return unitsOn(engine, blast).filter((u) => foe(engine, p, u)).map((u) => u.id);
+    }
+    return null;
+  },
   applyInstantSkill(engine, p, tier, targets, opts = {}) {
     if (!isDiego(p)) return "";
     const s = st(p);

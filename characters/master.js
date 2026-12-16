@@ -85,14 +85,18 @@ function curseHit(engine, p, t) {
   if (st(p).phase === 1) addPoison(t);
   else stackLv(engine, t, "weak");
 }
+// เป้าเดินไปแล้ว (Master/ตัวอัญเชิญเดินท้ายสุด): สถานะลดตอนจบเทิร์นก่อนมีผล — ชดเชย 1 เทิร์นให้ครบตามที่เขียน
+const lateTurn = (t) => { const A = require("../server/phases/action"); return A.hasActed(t.id) || require("../server/match").actorId === t.id ? 1 : 0; };
 function addPoison(t) {
   const cur = (t.statuses && t.statuses.poison) || 0;
-  return Status.applyPoison(t, Math.min(POISON_MAX, cur + 1));
+  const x = lateTurn(t);
+  return Status.applyPoison(t, Math.min(POISON_MAX + x, cur + 1 + (cur ? 0 : x)));
 }
 // ซ้อนทีละ Lv (amount) สูงสุด LV_MAX และเทิร์นสูงสุด LV_TURNS (อ่อนแอ / เปราะบาง / เชื่องช้า)
 function stackLv(engine, t, key) {
   const lv = Math.min(LV_MAX, ((t.statusAmt && t.statusAmt[key]) || 0) + 1);
-  const turns = Math.min(LV_TURNS, ((t.statuses && t.statuses[key]) || 0) + 1);
+  const cur = (t.statuses && t.statuses[key]) || 0, x = lateTurn(t);
+  const turns = Math.min(LV_TURNS + x, cur + 1 + (cur ? 0 : x));
   return engine.applyDebuff(t, key, lv, turns);
 }
 
@@ -472,7 +476,7 @@ module.exports = {
   ignoresTurnQuota(p) {
     if (!isMe(p)) return false;
     const s = st(p);
-    return s.pressRound === (require("../server/match").roundNumber || 0) && s.presses < PRESSES;
+    return (s.pressRound === (require("../server/match").roundNumber || 0) ? s.presses : 0) < PRESSES; // เหน็บชา/พลาดเป้าครั้งแรก = ยังกดได้อีก
   },
   canUseSkill(engine, p, tier, targets, opts = {}) {
     if (!isMe(p) || !p.pos) return false;

@@ -175,7 +175,7 @@ function enemiesLeft(engine, p) {
 function lastStand(engine, p) { return isMe(p) && p.alive && passiveOn(p) && enemiesLeft(engine, p) === 1; }
 
 // ---------- คริของ Kim (Poise 1.8%/หน่วย + คริสนาม) ----------
-const poiseCrit = (p) => Math.round(st(p).poise * POISE.critPerUnit * 10) / 10;
+const poiseCrit = (p) => (!passiveOn(p) ? 0 : Math.round(st(p).poise * POISE.critPerUnit * 10) / 10);
 function critPctOf(engine, p) { return poiseCrit(p) + (engine.critBonusFor ? engine.critBonusFor(p) : 0); }
 function rollCrit(engine, p) { return Math.random() * 100 < critPctOf(engine, p); }
 // ติดคริทุกครั้ง (ตีปกติ/สกิล) = Poise −7
@@ -266,7 +266,7 @@ function castUlt(engine, p, dir) {
   s.ready.ultimate = r + ULT.cd + 1;
   if (s.freeUlt) s.freeUlt = false;
   flipCoin(engine, p);
-  s.mark = { until: r + ULT.markTurns, at: engine.severStamp() };
+  s.mark = { until: r + ULT.markTurns - 1, at: engine.severStamp() };
   fx(engine, p, "mark");
   engine.log(`🗡️ ${p.name} Mark Yield My Flesh (${ULT.markTurns} เทิร์น · ${markPct(p)}%)`);
   dash(engine, p, dir, ULT.name, (t) => {
@@ -527,6 +527,7 @@ module.exports = {
     if (tier === "secondary") {
       if (cdLeft(s.ready.secondary, r) > 0 || s.stance) return false;
       const t = engine.players[(targets || [])[0]];
+      if (t && engine.teamModeActive() && t.id !== p.id && !engine.sameTeam(p, t)) return false; // โหมดทีม: ตัวเอง/เพื่อนร่วมทีมเท่านั้น
       return !!t && t.alive && (t.id === p.id || !(t.summon && !t.summon.controlled));
     }
     if (tier === "ultimate") return cdLeft(s.ready.ultimate, r) === 0;

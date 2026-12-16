@@ -92,10 +92,10 @@ function brainBurst(engine, p, t) {
 function planDash(engine, p, dir) {
   const tiles = engine.chargeTiles(p, dir, DASH.len);
   const path = [{ ...p.pos }];
-  let land = 0, hit = null, stun = false, tried = false, stopped = false;
+  let land = 0, hit = null, stun = false, tried = false, stopped = false, spiked = false;
   const dodged = [];
   for (const c of tiles) {
-    if (c.obstacle || c.shop) { stun = !hit; stopped = true; break; }
+    if (c.obstacle || c.shop) { stun = !hit; stopped = true; spiked = engine.ice.isSpikeKind(c.obstacle); break; }
     const u = c.unitId ? engine.players[c.unitId] : null;
     if (u) {
       if (!tried && foe(engine, p, u)) {
@@ -113,7 +113,7 @@ function planDash(engine, p, dir) {
   }
   // ชนขอบแผนที่ก่อนครบระยะ (ไม่โดนใคร) = สตั้น
   if (!stopped && !hit && tiles.length < DASH.len) stun = true;
-  return { tiles, path: path.slice(0, land + 1), passed: path, land: path[land], hit, stun, dodged };
+  return { tiles, path: path.slice(0, land + 1), passed: path, land: path[land], hit, stun, spiked, dodged };
 }
 
 function dash(engine, p, dir) {
@@ -128,12 +128,13 @@ function dash(engine, p, dir) {
   }
   // แอนิเมชันวิ่งไปถึงช่องลง (ผ่านคนที่หลบ) · โดนเป้า = หยุดหน้าเป้า
   engine.setDash({ id: p.id, path: plan.path });
-  const reached = plan.tiles.slice(0, Math.max(0, plan.passed.length - 1) + (plan.hit || plan.stun ? 1 : 0));
+  const reached = plan.tiles.slice(0, Math.max(0, plan.passed.length - 1) + (plan.hit || (plan.stun && !plan.spiked) ? 1 : 0));
   engine.hitArea(p, reached.map((c) => ({ x: c.x, y: c.y })), plan.hit ? [plan.hit.id] : []);
   for (const id of plan.dodged) engine.log(`💨 ${engine.players[id].name} หลบ${DASH.name}ของ ${p.name}`);
   if (plan.stun) { s.stunNext = true; engine.log(`💥 ${p.name} พุ่งชน — สตั้นตัวเอง`); }
   const secs = Math.max(0.35, (plan.path.length - 1) * STEP_MS / 1000 + 0.25);
   engine.skillBeat(secs, () => {
+    if (plan.spiked && p.alive && p.pos) { const v = Board.LINE_DIRS[dir]; engine.ice.dashBump(p, { x: v[0], y: v[1] }); } // พุ่งชนหนามน้ำแข็ง = เสียเท่า Lv + เชื่องช้า
     const t = plan.hit;
     if (!t || !t.alive || !t.pos || !p.alive) return;
     engine.queueCutscene(p, burst ? CUT.brain : CUT.hit);

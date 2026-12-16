@@ -595,7 +595,7 @@ function useInventoryItem(id, uid, opts = {}) {
   // ---------- วงจรพลังงาน (ผู้ใช้สั่ง 2026-11-08): ถอนแต้มสกิลออกจากถังเท่าที่เลือก — ถังอยู่ในกระเป๋าต่อ ----------
   //  opts.amount = จำนวนที่ถอน (ตัดเหลือเท่าที่ถังมี และเท่าที่แต้มสกิลยังว่างถึงเพดาน) · ถอนไม่ได้เลย = ไม่มีผล ไม่ล็อกการเดิน
   if (item.type === "battery") {
-    if (combat.skillGainBlocked(p, "item")) return; // ฮุค blocksSkillGain (ชิโร่/เฟิร์น): ไอเทมเพิ่มแต้มไม่มีผล
+    if (combat.skillGainBlocked(p, "item")) return; // ฟื้นแต้มไม่ได้ตอนนี้ (ตัวละคร/ผนึกพลังงาน/ชะงัก) = ถอนไม่ได้ ไม่เสียประจุ
     const room = Math.max(0, combat.maxSkillOf(p) - (p.skillPoints || 0));
     const want = Math.floor(Number(opts.amount));
     const n = Math.min(item.charge || 0, room, Number.isFinite(want) && want > 0 ? want : 0);
@@ -633,11 +633,12 @@ function useInventoryItem(id, uid, opts = {}) {
   }
   if (item.type === "haste") {
     // ยาเร่ง: ความเร็ว +5 ในลำดับเดินเทิร์นถัดไป (deck.speedOf) · ดื่มซ้ำในเทิร์นเดียวไม่ซ้อน
-    if (p.hasteRound === match.roundNumber + 1) return;
-    p.hasteRound = match.roundNumber + 1;
+    const holder = Duo.ownerOf(p); // ลำดับเดินคิดที่ผู้ถือการ์ด (ระบบคู่: ตัวไหนดื่มก็ได้ผล)
+    if (holder.hasteRound === match.roundNumber + 1) return;
+    holder.hasteRound = match.roundNumber + 1;
     match.lastLog.push(`⏩ ${p.name} ดื่มยาเร่ง — เทิร์นหน้าความเร็ว +5`);
   } else if (item.type === "resist") {
-    p.statuses.resist = Math.max(p.statuses.resist || 0, SHOP_RESIST_TURNS);
+    combat.applyBuff(p, "resist", null, SHOP_RESIST_TURNS);
     match.lastLog.push(`🛡️ ${p.name} ใช้ยาต้านสถานะ — ต้านสถานะผิดปกติ ${SHOP_RESIST_TURNS} เทิร์น จากคลัง`);
   } else if (item.type === "lifeCrystal") {
     // ผลึกชีวิต: พลังชีวิตสูงสุด +1 ถาวร (ทั้งแมตช์) แล้วฟื้น 1 (เคารพสถานะห้ามฟื้น)
@@ -716,7 +717,10 @@ function throwElemBomb(p, tile, element) {
   match.lastLog.push(`💣 ${p.name} โยนระเบิดธาตุ${info.name} ${info.icon}${hits.length ? ` — โดน ${hits.map((u) => u.name).join(", ")}` : ""}`);
   Element.seedTileHit(tiles, element, p); // ธาตุพืช: ไฟ/สายฟ้าคลุมช่องเมล็ด = จุดเมล็ด
   combat.broadcastHook("onElementTiles", engine, tiles, element, p); // ของบนพื้นรับธาตุ (ลวดของเคียวอิจิโร่)
-  if (element === "wind") Element.windBurst(hits, p);
+  if (element === "wind") {
+    for (const u of hits) if (Element.auraOf(u) === "poison") Element.apply(u, "wind", p); // พิษ + ลม = กระจายพิษ
+    Element.windBurst(hits, p);
+  }
   else Element.withChainBlock(hits.map((u) => u.id), () => { for (const u of hits) Element.apply(u, element, p); }); // คนในวงไม่โดนลูกโซ่ซ้ำ
   for (const u of hits) if (!u.alive) u.pos = null;
   return true;
@@ -741,8 +745,9 @@ function useDrawItem(id, uid, opts = {}) {
   const item = p.inventory[idx];
   if (itemsBlocked(p)) return; // ฮุค noItems (ดิเอโก้ อสูรกายดึกดำบรรพ์: ร่างไดโนเสาร์)
   if (item.type === "fortune") {
-    if ((p.statuses.fortune || 0) >= FORTUNE_MAX) return; // เต็มเพดานแล้ว ไม่เสียของ
-    p.statuses.fortune = Math.min(FORTUNE_MAX, (p.statuses.fortune || 0) + SHOP_FORTUNE_AMOUNT);
+    const drawer = Duo.cardUnit(p); // ตัวที่จั่วจริง (deck.takeCard) — ระบบคู่: เจ้าของล้มแล้ว = อีกตัว
+    if ((drawer.statuses.fortune || 0) >= FORTUNE_MAX) return; // เต็มเพดานแล้ว ไม่เสียของ
+    drawer.statuses.fortune = Math.min(FORTUNE_MAX, (drawer.statuses.fortune || 0) + SHOP_FORTUNE_AMOUNT);
     match.lastLog.push(`🍀 ${p.name} ใช้ยาโชคลาภ — ได้โชคลาภ +${SHOP_FORTUNE_AMOUNT}`);
   } else if (item.type === "cardCut") {
     // กรรไกรตัดไพ่ (เดิมคือยาลดไพ่ — ผู้ใช้สั่งคืน 2026-11-08): ตัดไพ่ใบล่าสุดในมือ คืนเข้ากองกลาง · ใช้ตอนไพ่แตกเพื่อกันแตกได้

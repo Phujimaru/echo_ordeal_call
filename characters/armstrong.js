@@ -294,7 +294,7 @@ module.exports = {
   },
   damageBonus(engine, attacker) { return nanoOn(attacker) ? NANO.atk : 0; },
   onRoundStartTick(engine, p) {
-    if (!isMe(p) || !p.alive || !st(p).nano) return;
+    if (!isMe(p) || !p.alive || !st(p).nano || p.summon) return; // ร่างแยก (Het) ใช้แต้มร่วมกับเจ้าของ — ไม่หักค่าใช้จ่ายซ้ำ
     if ((p.skillPoints || 0) < NANO.upkeep) { setNano(engine, p, false, "แต้มสกิลไม่พอ"); return; }
     p.skillPoints -= NANO.upkeep;
     if (!passiveOn(p)) return;

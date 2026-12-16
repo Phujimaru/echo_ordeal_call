@@ -636,6 +636,7 @@ module.exports = {
         engine.log(`🌳 ${p.name} จงกำเนิดใหม่ → ${t.name} ลอยขึ้นบนต้นไม้ (หลบได้ 1 ครั้ง)`);
         return t.id === p.id ? "" : ` → ${t.name}`;
       }
+      if (engine.skillDodge(p, t, "จงกำเนิดใหม่")) return ` → ${t.name} (หลบได้)`; // ทุกสกิลหลบได้
       const acted = engine.actorId === t.id || engine.hasActed(t.id);
       const ok = engine.applyDebuff(t, "rooted", 1, ROOT_TURNS + (acted ? 1 : 0));
       engine.deferAfterCutscene(() => fx(engine, t, "root"));

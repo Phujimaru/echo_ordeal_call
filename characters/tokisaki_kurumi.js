@@ -162,6 +162,7 @@ function rewindOne(engine, t, past) {
   for (const [k, v] of Object.entries(past)) {
     // ตัวนับประจำเทิร์น (…Round — รับการ์ดแล้ว/ตีแล้ว/ใช้สกิลแล้วเทิร์นนี้) คงค่าปัจจุบัน: ย้อนแล้วต้องไม่ได้ทำซ้ำในเทิร์นเดียว
     if (KEEP_FIELDS.has(k) || /Round$/.test(k)) continue;
+    if (k === "skillPoints" && t.kurumi) continue; // กระสุนของคุรุมิไม่ย้อน — แต้มที่จ่ายบรรจุไปแล้วจึงไม่คืน
     try { t[k] = v; } catch (_) { /* getter-only (ร่างแยก) */ }
   }
   t.pos = null;
@@ -247,7 +248,10 @@ function revive(engine, p, d) {
   d.statuses = {}; d.statusAmt = {}; d.corpse = null; d.corpseKeeper = null; d.mountId = null; d.wasAttacked = false;
   d.skillPoints = YUD_SP;
   d.pos = { x: to.x, y: to.y };
-  d.kuYud = { by: p.id, until: r + 1, at: engine.severStamp() };
+  d.boardSize = 1;
+  const dh = require("./index")[d.characterId];
+  if (dh && dh.onRevived) dh.onRevived(engine, d); // ร่างใหญ่ตายไปแล้ว = ฟื้นร่างปกติ (โจชัว)
+  d.kuYud = { by: p.summon ? p.summon.ownerId : p.id, until: r + 1, at: engine.severStamp() };
   Deck().ensureHand(d);
   // ศัตรูที่เรียกมาในโหมดทีม = คุรุมิคุม (server/possess.js — เป้าเป็นฝ่ายผู้คุมจนตายอีกครั้ง)
   if (engine.teamModeActive() && !engine.sameTeam(p, d)) require("../server/possess").mark(d, p, r + 1, r); // ตั้งแต่ตาแรกหลังฟื้น
@@ -386,7 +390,11 @@ module.exports = {
   id: ID, IMG, CUT, SFX, ZAFKIEL, RANGE, NORMAL_CD, SPECIAL_CD, BIG_CD, TIME_SCENE_SEC, MUSIC_SEC,
   burstDots, fresh,
 
-  resetCombat(p) { if (isKurumi(p) && !p.summon) p.kurumi = fresh(); },
+  resetCombat(p) {
+    // ผลของคุรุมิที่ติดบนคนอื่น ไม่ค้างข้ามแมตช์ (คนที่ Yud ฟื้นตายซ้ำในแมตช์ถัดไป)
+    p.kuYud = null; p.kuTetWith = null; p.kuVav = null; p.kuFrom = null;
+    if (isKurumi(p) && !p.summon) p.kurumi = fresh();
+  },
 
   // ---------- เผ่า (characters/_race.js nightmare) · ธาตุมืด ----------
   attackElement(engine, p) { return isKurumi(p) ? "dark" : null; },
@@ -403,7 +411,7 @@ module.exports = {
     const { engine } = require("../server/engine");
     const b = bulletsReady(engine, p);
     if (b.normal + b.special < 2) return -1000; // กระสุนเหลือนัดเดียว = คริไม่ติด
-    return st(p).crit || 0;
+    return PassiveSeal.on(p) ? st(p).crit || 0 : 0;
   },
   attackSound(p) { return isKurumi(p) ? SFX.shot : null; },
   attackStyle(p) { return isKurumi(p) ? "kurumiShot" : null; },
@@ -515,7 +523,7 @@ module.exports = {
         // ยิงซ้ำเป้าเดิมในเทิร์นเดียวกัน (ร่างหลัก + ร่างแยก) = ย้อนลึกขึ้นนัดละ 1 เทิร์น (ผู้ใช้ 2026-12-15)
         const n = t.kuVav && t.kuVav.round === r ? t.kuVav.n + 1 : 1;
         const past = t.summon ? null : pastOf(t.id, r - n, n > 1);
-        if (!past) { flash(`${t.name} ไม่มีอดีตให้ย้อน`); continue; }
+        if (!past || !past.alive || !past.pos) { flash(`${t.name} ไม่มีอดีตให้ย้อน`); continue; }
         rewindOne(engine, t, past);
         t.kuVav = { round: r, n };
         hit.push(t.id);
@@ -635,6 +643,7 @@ module.exports = {
   onDamageDealt(engine, src, t) {
     if (t && t.statuses && (t.statuses.kuZayin || 0) > 0 && src && src.id !== t.id) delete t.statuses.kuZayin;
   },
+  dodgeSure(engine, t) { return ((t && t.statuses && t.statuses.kuHei) || 0) > 0; }, // หน้าคาดการณ์: หลบแน่นอน (ไม่ใช้ผล)
   grantedDodge(engine, t) {
     if (!t || !((t.statuses && t.statuses.kuHei) || 0)) return null;
     delete t.statuses.kuHei;
@@ -648,7 +657,9 @@ module.exports = {
     sharing = true;
     try {
       o._statusDamage = !!p._statusDamage;
-      engine.dealMixed(o, 1);
+      // แบ่งเท่ากันเป๊ะ: ไม่มีธาตุของการตี (ปฏิกิริยาซ้ำ) · ต้นตอที่เป็นพวกเดียวกับอีกคน = ลงแบบไม่มีต้นตอ
+      const src = match().effectSourceId && engine.players[match().effectSourceId];
+      engine.withEffectSource(src && !engine.sameTeam(src, o) ? src : null, () => engine.withElement(null, () => engine.dealMixed(o, 1)));
       o._statusDamage = false;
       if (o.alive && o.hp <= 0) { engine.instantDeath(o); if (!o.alive) o.pos = null; }
     } finally { sharing = false; }

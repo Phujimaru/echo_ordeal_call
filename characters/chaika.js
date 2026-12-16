@@ -262,6 +262,12 @@ function hudFire(engine, p, tile, cardIndex, parryDone) {
   const center = b.hud === "tile" ? { x: tile.x, y: tile.y } : { ...p.pos };
   const from = p.pos ? { ...p.pos } : null;
   const done = () => {
+    // The Locator คืนการเดิน/โควตาสกิลได้ครั้งเดียวต่อเทิร์น — ไม่งั้นสร้าง+บรรจุด้วยเลือดแล้วยิงคืนเลือดวนได้ไม่จำกัด
+    if (k === "locator") {
+      const s = st(p), r = roundOf(engine);
+      if (s.locatorRound === r) return;
+      s.locatorRound = r;
+    }
     // ไม่จบตา: เดินได้เต็มระยะใหม่จากช่องที่ยืน (ตั้งปืน = ยังเดินไม่ได้) · ยิงต่อได้ (ผู้ใช้เลือก 2026-12-04)
     if (keep && p.alive && engine.actorId === p.id && !stanceOn(p) && engine.freshMove) engine.freshMove(p);
     // ใช้สกิลได้อีกครั้ง (บรรจุ/ยิงกระสุนใหม่ — ผู้ใช้ 2026-12-04: ไม่ใช่แค่ยิงธรรมดา) = คืนโควตาสกิลของตานี้
@@ -414,7 +420,7 @@ function landBuster(engine, p, tiles) {
     for (const t of foes) {
       const r = engine.skillStrike(p, t, "The Buster", { bonus: shotDmg("buster") - 1 });
       hits.push({ id: t.id, dmg: r.dmg || 0, dodge: !!r.dodge });
-      if (!r.dodge && t.alive && passiveOn(p)) engine.applyBurn(t, BUSTER_BURN);
+      if (!r.dodge && !r.blocked && t.alive && passiveOn(p)) engine.applyBurn(t, BUSTER_BURN);
     }
   });
   const flame = passiveOn(p) ? engine.ice.layFlame(tiles, p.id, BUSTER_FLAME) : [];
@@ -493,21 +499,19 @@ function flushDelay(engine, p) {
   if (!q || !q.length) return;
   p.chaikaDelayQ = null;
   if (!p.alive) return;
-  const M = match();
   let total = 0, god = false;
-  M.chaikaFlushing = true;
-  try {
+  {
     for (const e of q) {
       if (!p.alive) break;
       const src = (e.src && engine.players[e.src]) || null;
       const before = (p.hp || 0) + (p.armor || 0) + (p.shield || 0);
       engine.withEffectSource(src, () => engine.withElement(e.el, () => {
-        if (e.kind === "direct") engine.dealDirect(p, e.n); else engine.dealMixed(p, e.n);
+        engine.dealSettled(p, e.n, e.kind === "direct");
       }));
       total += Math.max(0, before - ((p.hp || 0) + (p.armor || 0) + (p.shield || 0)));
       if (e.god) god = true;
     }
-  } finally { M.chaikaFlushing = false; }
+  }
   engine.log(`🔇 ${p.name} ความเสียหายที่หน่วงไว้ลง -${total}`);
   boardFx(engine, "delayBurst", { id: p.id, dmg: total });
   if (p.alive && p.hp <= 0) {
@@ -584,7 +588,10 @@ module.exports = {
   id: ID, IMG, VIDEO, CUT, BULLETS, KEYS, DESC, PVE_DMG, PVE_SLUG_MAX, shotDmg,
   CLIP_SEC: Object.fromEntries([...Object.entries(EXTRA_CLIP_SEC), ...KEYS.flatMap((k) => Object.entries(BULLETS[k].clip).map(([part, sec]) => [`${k}_${part}`, sec]))]),
 
-  resetCombat(p) { if (isChaika(p)) p.chaika = fresh(); },
+  resetCombat(p) {
+    p.chaikaDelayQ = null; // ความเสียหายหน่วง (ใครก็ติดได้) ไม่ค้างข้ามแมตช์
+    if (isChaika(p)) p.chaika = fresh();
+  },
 
   // ---------- ระยะ/รูปการยิงปกติ ----------
   range(p) {
@@ -666,6 +673,7 @@ module.exports = {
     const s = st(a);
     if (!k) {
       // ยิงธรรมดา (ไม่มีกระสุน) = ฟื้นเลือด 1 — ตั้งปืนหรือไม่ก็ได้ (ผู้ใช้ 2026-12-04 · เดิมเฉพาะตั้งปืน)
+      if (!passiveOn(a)) return null; // ลบสกิลติดตัว
       return () => { if (a.alive) { engine.healHp(a, STANCE_HEAL); engine.log(`🎯 ${a.name} ฟื้นเลือด +${STANCE_HEAL}`); engine.broadcastState(); } return 0.3; };
     }
     const b = BULLETS[k];
@@ -919,7 +927,7 @@ module.exports = {
 
   // ---------- ดาเมจหน่วง (broadcast — ใครก็ติดได้) ----------
   auraIncoming(engine, p, n, kind) {
-    if (!(n > 0) || !delayed(p) || match().chaikaFlushing) return 0;
+    if (!(n > 0) || !delayed(p)) return 0;
     const M = match();
     const src = M.effectSourceId || null;
     (p.chaikaDelayQ ||= []).push({ n, src, el: Element().current(), kind: kind === "direct" ? "direct" : "mixed", god: !!M.chaikaGodSelf && isChaika(p) });

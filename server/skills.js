@@ -122,7 +122,7 @@ function runSkill(id, tier, targets, opts = {}) {
   // พื้นที่ทั้งกระดาน (field · hostile — Master: Smite) = ถามศัตรูทุกคนบนกระดาน (client ส่งเป้ามาไม่ครบ)
   const askIds = area && area.kind === "field" && area.hostile
     ? Object.values(match.players).filter((u) => u.alive && u.pos && u.id !== p.id && !combat.sameTeam(p, u)).map((u) => u.id)
-    : targets;
+    : (hook && hook.parryTargets && combat.runHook(hook, "parryTargets", engine, p, tier, targets, opts)) || targets; // ฮุค parryTargets → id คนที่จะโดนจริง (ท่าที่โดนแค่คนแรกในแนว / โดนนอกพื้นที่ที่เล็ง)
   if (parryable && !opts.parryDone && require("./parry").askSkill(p, tier, askIds, noCard ? { ...opts, noCard: true } : opts, skill.name, (res) => {
     useSkill(id, tier, rawTargets, { ...opts, parryDone: res });
     if (match.gameState === "ACTION" && !match.phaseTimerId) action.resumeAction(); // เวลาตาเดินที่เหลือ (ไม่มีฉากต่อ)

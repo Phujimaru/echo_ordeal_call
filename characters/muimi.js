@@ -148,8 +148,9 @@ function swordWave(engine, p, targets, dir) {
 function planDash(engine, p, dir) {
   const tiles = engine.chargeTiles(p, dir, DASH.len);
   const line = [];
+  let blocked = false;
   for (const c of tiles) {
-    if (c.obstacle || c.shop) break;
+    if (c.obstacle || c.shop) { blocked = true; break; }
     line.push(c);
   }
   let landIdx = -1;
@@ -163,15 +164,32 @@ function planDash(engine, p, dir) {
     if (!contact) contact = i > 0 ? { x: line[i - 1].x, y: line[i - 1].y } : { ...p.pos };
     met.push(u.id);
   });
-  return { line, path, land: path[path.length - 1], met, contact };
+  // ลงติดสิ่งกีดขวางพอดี = อาจชนหนามน้ำแข็ง (dashBump เช็คเองว่าใช่หนามไหม)
+  const v = Board.LINE_DIRS[dir];
+  const spiked = blocked && landIdx === line.length - 1 ? { x: v[0], y: v[1] } : null;
+  return { line, path, land: path[path.length - 1], met, contact, spiked };
 }
 function idsOnTiles(engine, tiles) {
   return Board.unitsOnTiles(engine.boardUnits(), tiles).map((u) => u.id);
 }
+// ใครโดนการพุ่ง: ระเบิดรอบจุดลง (บดขยี้) · ครึ่งวงจากจุดที่เจอศัตรู (ดาบสะบั้น) · ศัตรูในแนวที่พุ่งผ่าน — ใช้ทั้งตอนลงผลและตอนถามปัด
+function dashVictims(engine, p, plan, dir, { tower, crush }) {
+  const map = engine.boardMap();
+  let tiles = [], ids = plan.met.slice();
+  if (crush) {
+    tiles = Board.aoeTiles(map, plan.land.x, plan.land.y, CRUSH.range, 1);
+    ids = idsOnTiles(engine, tiles);
+  } else if (tower && plan.contact) {
+    tiles = Board.lineTiles(map, plan.contact.x, plan.contact.y, dir, 1, 1, 1, TOWER_ARC);
+    ids = [...new Set([...ids, ...idsOnTiles(engine, tiles)])];
+  }
+  return { tiles, ids: ids.filter((id) => foe(engine, p, engine.players[id])) };
+}
+const crushReady = (p) => towerActive(p) && PassiveSeal.on(p) && (p.muimiCrush || 0) >= CRUSH.need;
 function dash(engine, p, dir) {
   const tower = towerActive(p);
   // คมดาบแห่งการบดขยี้ (ติดตัว 2): ระหว่างดาบสะบั้น พุ่งครบ CRUSH.need ครั้งแล้ว ครั้งถัดไป = ระเบิดรอบตัว
-  const crush = tower && PassiveSeal.on(p) && (p.muimiCrush || 0) >= CRUSH.need;
+  const crush = crushReady(p);
   (p.muimiDash = dashBusy(engine, p)).push(engine.roundNumber + DASH.cd);
   const from = { ...p.pos };
   const plan = planDash(engine, p, dir);
@@ -182,25 +200,15 @@ function dash(engine, p, dir) {
   engine.setDash({ id: p.id, path: plan.path, style: "muimiDash" });
   if (tower && PassiveSeal.on(p)) p.muimiCrush = crush ? 0 : (p.muimiCrush || 0) + 1;
   // พื้นที่ที่โดน: ระเบิดรอบจุดลง · ครึ่งวงจากจุดที่เจอศัตรู หันตามทิศที่พุ่ง · ปกติ = เฉพาะศัตรูที่พุ่งผ่าน
-  const map = engine.boardMap();
-  let tiles = [], ids = [], name = DASH.name, bonus = 0;
-  if (crush) {
-    tiles = Board.aoeTiles(map, p.pos.x, p.pos.y, CRUSH.range, 1);
-    ids = idsOnTiles(engine, tiles);
-    name = CRUSH.name;
-    bonus = WAVE_ATK_BONUS;
-  } else if (tower && plan.contact) {
-    tiles = Board.lineTiles(map, plan.contact.x, plan.contact.y, dir, 1, 1, 1, TOWER_ARC);
-    ids = [...new Set([...plan.met, ...idsOnTiles(engine, tiles)])];
-  } else {
-    ids = plan.met.slice();
-  }
-  ids = ids.filter((id) => foe(engine, p, engine.players[id]));
+  const { tiles, ids } = dashVictims(engine, p, plan, dir, { tower, crush });
+  const name = crush ? CRUSH.name : DASH.name, bonus = crush ? WAVE_ATK_BONUS : 0;
   // ตีโดนใคร = จบตาเดิน (แบบตีปกติ) — ตัดสินตอนกด (endsTurnAfter) · ระหว่างดาบสะบั้นโบนัสโจมตีมาจาก damageBonus อยู่แล้ว
   p.muimiDashEnds = ids.length > 0;
   engine.hitArea(p, tiles.length ? tiles : plan.line.map((c) => ({ x: c.x, y: c.y })), ids);
   const secs = Math.max(0.35, (plan.path.length - 1) * STEP_MS / 1000 + 0.25);
   engine.skillBeat(secs, () => {
+    if (!p.alive || !p.pos) return;
+    if (plan.spiked) engine.ice.dashBump(p, plan.spiked); // พุ่งไปติดหนามน้ำแข็ง = หนามทำงาน (Ice Spike)
     if (!p.alive || !p.pos) return;
     if (crush) engine.boardFx("muimiFx", { kind: "spin", id: p.id, at: { ...p.pos }, r: CRUSH.range });
     else if (tower && plan.contact) engine.boardFx("muimiFx", { kind: "arc", id: p.id, at: { ...plan.contact }, dir, r: TOWER_ARC });
@@ -233,20 +241,19 @@ function flushDelay(engine, p) {
   if (!p.muimiDelayQ.length) p.muimiDelayQ = null;
   if (!p.alive) return;
   // แยกทีละก้อน (ผู้ใช้: "โดนหลายครั้ง จะคิดแยกกัน") — เกราะ/โล่รับก่อนตามชนิดเดิมของก้อนนั้น
-  p.muimiFlushing = true;
-  try {
+  {
     for (const e of due) {
       if (!p.alive) break;
       const src = (e.src && engine.players[e.src]) || null;
       const before = (p.hp || 0) + (p.armor || 0) + (p.shield || 0);
       engine.withEffectSource(src, () => engine.withElement(e.el, () => {
-        if (e.kind === "direct") engine.dealDirect(p, e.n); else engine.dealMixed(p, e.n);
+        engine.dealSettled(p, e.n, e.kind === "direct");
       }));
       const lost = Math.max(0, before - ((p.hp || 0) + (p.armor || 0) + (p.shield || 0)));
       engine.log(`🍖 ${p.name} ความเสียหายที่หน่วงไว้ลง -${lost}`);
       if (p.alive && p.hp <= 0) engine.instantDeath(p);
     }
-  } finally { p.muimiFlushing = false; }
+  }
   if (!p.alive) p.pos = null;
 }
 
@@ -360,6 +367,11 @@ module.exports = {
     return Math.min(ULT_COOLDOWN_TURNS, p.muimiUltLock - engine.roundNumber + 1);
   },
 
+  // ระบบปัดป้องถามเฉพาะคนที่จะโดนจริง (บดขยี้โดนรอบจุดลง · คนหลังสิ่งกีดขวางไม่โดน)
+  parryTargets(engine, p, tier, targets, opts = {}) {
+    if (!isMuimi(p) || tier !== "secondary" || !opts.dir) return null;
+    return dashVictims(engine, p, planDash(engine, p, opts.dir), opts.dir, { tower: towerActive(p), crush: crushReady(p) }).ids;
+  },
   applyInstantSkill(engine, p, tier, targets, opts = {}) {
     p.statuses ||= {};
     if (tier === "basic") {
@@ -419,7 +431,7 @@ module.exports = {
 
   // ความเสียหายหน่วง (broadcast — ทุกความเสียหายที่ p ได้รับระหว่างสถานะของเสบียงฉุกเฉิน) → จดคิวไว้ที่ตัว คืนส่วนต่าง −n
   auraIncoming(engine, p, n, kind) {
-    if (!(n > 0) || !delayOn(p) || p.muimiFlushing) return 0;
+    if (!(n > 0) || !delayOn(p)) return 0;
     const M = matchOf();
     (p.muimiDelayQ ||= []).push({
       n, src: M.effectSourceId || null, el: require("../server/element").current(),

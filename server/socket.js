@@ -166,7 +166,7 @@ function safeOn(socket, event, handler) {
     try {
       handler(...args);
     } catch (err) {
-      console.error(`[socket:${event}] handler เกิดข้อผิดพลาด (ไม่กระทบผู้เล่นคนอื่น):`, err);
+      require("./recover").afterError(err, `socket:${event}`); // คำสั่งพังหลังนาฬิกาถูกล้าง = พาแมตช์ไปต่อ
     }
   });
 }

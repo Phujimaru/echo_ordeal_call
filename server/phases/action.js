@@ -1245,7 +1245,8 @@ function strikeTarget(id, targetId) {
     if (hook && hook.afterStrike) combat.withEffectSource(p, () => hook.afterStrike(engine, p));
     // ฮุค extraStrike(engine, p) → true = ตีครั้งนี้ไม่จบตา (ใช้ครั้งที่ตุนไว้ — เฟิร์น: ร่ายต่อเนื่อง) → กลับเข้าตาเดินด้วยเวลาที่เหลือ
     //  (เดินยังล็อก · รอ/หมดเวลา = จบตาตามปกติ)
-    if (p.alive && p.pos && match.action && match.actorId === p.id && match.gameState !== "GAMEOVER" && !Summon.strikesOut(p) && hook && hook.extraStrike
+    //  ถูกปัดสำเร็จในตานี้ = จบตาเสมอ (ผู้ใช้ 2026-12-08) — ไม่ได้ตีต่อ (ลอว์ · Master เฟส 2)
+    if (match.parryEnds !== p.id && p.alive && p.pos && match.action && match.actorId === p.id && match.gameState !== "GAMEOVER" && !Summon.strikesOut(p) && hook && hook.extraStrike
       && combat.withEffectSource(p, () => combat.runHook(hook, "extraStrike", engine, p))) {
       if (endTurnPhase.gameOver()) return;
       Ice.flushBursts();

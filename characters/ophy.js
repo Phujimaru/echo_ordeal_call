@@ -584,6 +584,14 @@ function parseBrew(s, form) {
   const tokens = refs.map((r) => (r[0] === "m" ? slotAt(s, r).k : `p:${slotAt(s, r).k}`));
   return { refs, tokens, out: RECIPE_BY_SIG[sig(tokens)] || null };
 }
+// ใช้ของแล้ว (ปรุง/ดื่ม/ให้) = ย้อนการเดินก่อนหน้าไม่ได้ (ไม่งั้นวัตถุดิบ/แต้มกลับมาทั้งที่ได้ยาแล้ว) · เดินต่อด้วยระยะที่เหลือได้
+function settleWalk(engine, p) {
+  if (!isOphy(p) || !engine.action || engine.actorId !== p.id || !engine.action.moved) return;
+  const s = st(p);
+  s.walkCarry += s.walkNow || 0;
+  s.walkNow = 0;
+  engine.rebaseMove(p);
+}
 function brew(engine, p, b) {
   const s = st(p);
   if (b.out) {
@@ -596,6 +604,7 @@ function brew(engine, p, b) {
     sfx(engine, SFX.brew); // ทุกคนได้ยิน (ปรับสมดุล 2026-11-24)
     voice(p, "brew");
     markFx(p, { kind: "brew", potion: b.out, free, lost: !ok, regen });
+    settleWalk(engine, p);
     engine.log(`⚗️ ${p.name} ปรุง${POTIONS[b.out].name}สำเร็จ${free ? " (ไม่เสียวัตถุดิบ)" : ""}${ok ? "" : " — กระเป๋าเต็ม ยาหาย"}${regen ? ` · ฟื้นพลัง ${STREAK_REGEN} ขั้น` : ""}`);
     return;
   }
@@ -681,6 +690,7 @@ function drinkSelf(engine, p, k2, tile) {
     if (engine.action && engine.actorId === p.id && engine.action.moved === false) engine.action.from = { ...p.pos };
     return true;
   }
+  settleWalk(engine, p);
   st(p).reacted = false;
   engine.withEffectSource(p, () => potionOn(engine, p, p, k2, "drink"));
   return true;
@@ -719,6 +729,7 @@ function doGive(engine, p, ref, mateId) {
   if (!m || !x || ref[0] === "m" || engine.bagFull(m)) return false;
   m.inventory = m.inventory || [];
   m.inventory.push({ uid: `ophy_${p.id}_${++s.fxSeq}_${Date.now()}`, type: "ophyPotion", potion: x.k, price: 0 });
+  settleWalk(engine, p);
   takeAt(s, ref);
   engine.log(`🎁 ${p.name} ให้ ${POTIONS[x.k].name} กับ ${m.name}`);
   engine.broadcastState();
@@ -885,7 +896,7 @@ module.exports = {
       });
       if (Object.keys(got).length) { markFx(p, { kind: "gain", mats: got, drops: gotDrops }); boardFx(engine, { kind: "pick", id: p.id, drops: gotDrops }); }
     }
-    return [{ undo() { s.mats = JSON.parse(snap.mats); s.drops = snap.drops; s.nodes = snap.nodes; p.skillPoints = snap.sp; s.walkNow = snap.walk; } }];
+    return [{ undo() { const now = st(p); now.mats = JSON.parse(snap.mats); now.drops = snap.drops; now.nodes = snap.nodes; p.skillPoints = snap.sp; now.walkNow = snap.walk; } }];
   },
   // จบตา: ก้าวที่เดินจริง → สมุนไพร (ทุก 3 ก้าว 85% ได้ 1–3 — ปรับสมดุลครั้งที่ 2) · ท่าไม้ตายหมด
   onActorEnd(engine, p) {

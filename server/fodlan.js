@@ -370,6 +370,7 @@ function strikePierces(p, t) { return !!call("strikePierces", false, p, t); }
 function onStrikeLanded(p, t) { return call("onStrikeLanded", null, p, t); }
 function keepsTile(k) { return !!call("keepsTile", false, k) || !!ntCall("keepsTile", false, k); }
 function mapLayer(map) {
+  if (!stageState()) return map; // กำลังเข้าด่าน — สถานะของด่านยังไม่ถูกสร้าง
   const m = call("layer", map, map) || map;
   return ntCall("layer", m, m) || m; // Nautilus: เรือ + ลำตัวทาลัสซาทับชั้นของด่าน
 }

@@ -285,10 +285,10 @@ Object.defineProperties(engine, Object.getOwnPropertyDescriptors({
   scoreCap: cardDeck.scoreCap,
   applyBuff: rawApplyBuff,
   applyDebuff: combat.applyDebuff,
-  applyPoison: (p, turns) => (combat.statusReflected(p, (src) => applyPoison(src, turns)) ? false : applyPoison(p, turns)), // "พิษร้าย" (สถานะ Universal): ดาเมจ 1/เทิร์น + พลังโจมตี -1 (เคารพต้านสถานะผิดปกติ)
+  applyPoison: (p, n) => combat.landDebuff(p, "poison", (t) => applyPoison(t, n), false),
   tickPoison,
   stripLatestBuff, // ปาดบัฟล่าสุดของเป้าหมายทิ้ง 1 ตัว — ทะเบียนบัฟอยู่ที่ _universal_status.js
-  applyShock: (p, turns) => (combat.statusReflected(p, (src) => applyShock(src, turns)) ? false : applyShock(p, turns)), // "ช็อต" (สถานะ Universal): จุดเดียวที่ทุกตัวละครใช้ใส่สถานะนี้ (เคารพต้านสถานะผิดปกติ)
+  applyShock: (p, n) => combat.landDebuff(p, "shock", (t) => applyShock(t, n), false),
   tickShock,       // โรลต้นเทิร์น 15% -> สตั้น (เช็ค resist ตอนโรล ไม่ใช่ตอนแปะ)
   poisonAtkPenalty, // พลังโจมตีที่หายไปจากพิษ — computeAttackBase อ่านคู่กับ "อ่อนแอ"
   applyCurse,      // "คำสาป" (สถานะ Universal): จุดเดียวที่ทุกตัวละครใช้ใส่สถานะนี้ (เคารพต้านสถานะผิดปกติ)
@@ -311,23 +311,23 @@ Object.defineProperties(engine, Object.getOwnPropertyDescriptors({
   invertActive,
   HBLEED_MAX,
   bleedActive,
-  applyBleed: (p, n) => (combat.statusReflected(p, (src) => applyBleed(src, n)) ? 0 : applyBleed(p, n)), // สะท้อนได้ (combat.statusReflected) · "เลือดไหล" (สถานะ Universal): จุดเดียวที่ทุกตัวละครใช้ใส่สถานะนี้ (เคารพต้านสถานะ + เพดาน)
+  applyBleed: (p, n) => combat.landDebuff(p, "hbleed", (t) => applyBleed(t, n), 0),
   // "ลบสกิลติดตัว" (สถานะ Universal · server/passiveSeal.js): จุดเดียวที่ใส่สถานะนี้ — ดีบัฟปกติ (ต้าน/สะท้อน/ล้างได้) · คืน true = ติด
   applyPassiveSeal: (p, turns) => combat.applyDebuff(p, require("./passiveSeal").KEY, null, turns),
   passiveSealed: (p) => require("./passiveSeal").sealed(p),
-  applyBurn: (p, n) => (combat.statusReflected(p, (src) => applyBurn(src, n)) ? 0 : applyBurn(p, n)), // สะท้อนได้ · "ลุกไหม้" (สถานะ Universal): จุดเดียวที่ทุกตัวละครใช้ใส่สถานะนี้ (เคารพต้านสถานะ + เพดาน)
+  applyBurn: (p, n) => combat.landDebuff(p, "hburn", (t) => applyBurn(t, n), 0),
   EVADE_TURNS,
   applyEvade, // "หลบหลีก" (สถานะ Universal): 1 เทิร์นเสมอ · ไม่ซ้อน (ได้ซ้ำ = รีเฟรช · % ใช้ค่ามากสุด)
   // ตัวคูณการฟื้นของ "เยียวยา" บนตัวเอง (ฮุค mendMult — มิโดริยะ One for All ×2) · characters/_universal_status.tickMend
   mendMultOf: (p) => { const h = p && CHAR_HOOKS[p.characterId]; const m = h && typeof h.mendMult === "function" ? Number(h.mendMult(p)) : 1; return m > 0 ? m : 1; },
   healHp: combat.healHp,
   healArmor: combat.healArmor,
-  healOverflow: combat.healOverflow,
   loseHp: combat.loseHp,
   loseArmor: combat.loseArmor,
   dealDirect: combat.dealDirect,
   dealMixed: combat.dealMixed,
   dealArmorOnly: combat.dealArmorOnly,
+  dealSettled: combat.dealSettled,
   instantDeath: combat.instantDeath,
   displayImg: view.displayImg,
   resistActive,

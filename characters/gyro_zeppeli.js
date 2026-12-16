@@ -362,7 +362,7 @@ function secret(engine, p, targets, dirKey) {
   }
   // ดึงเข้าหาไจโร 4 ช่อง — คนใกล้ก่อน · ติดอะไรหยุดตรงนั้น · ตัวใหญ่ไม่ถูกดึง · โดนอย่างน้อย 1 ขา
   const back = { x: -v[0], y: -v[1] };
-  const pulls = [];
+  const pulls = [], stuckOn = []; // stuckOn = ดึงไปติดของ (อาจเป็นหนามน้ำแข็ง)
   const near = (t) => Board.dist(Board.boxOf(p), Board.boxOf(t));
   for (const t of struck.filter((o) => o.alive && o.pos).sort((a, b) => near(a) - near(b))) {
     if (engine.sizeOf(t) > 1) continue;
@@ -370,7 +370,7 @@ function secret(engine, p, targets, dirKey) {
     let at = { ...from };
     for (let i = 0; i < SECRET_PULL; i++) {
       const nx = at.x + back.x, ny = at.y + back.y;
-      if (!engine.tileFree(nx, ny, t.id)) break;
+      if (!engine.tileFree(nx, ny, t.id)) { stuckOn.push(t); break; }
       at = { x: nx, y: ny };
     }
     if (at.x === from.x && at.y === from.y) continue;
@@ -404,23 +404,29 @@ function secret(engine, p, targets, dirKey) {
   }
   engine.skillBeat(Math.max(0, GYRO_FX.secret - now) / 1000, () => {
     engine.ice.forcedSlides(pulls.filter((m) => engine.players[m.id] && engine.players[m.id].alive).map((m) => ({ id: m.id, via: m.from, to: m.to, dir: back })), p);
+    for (const t of stuckOn) if (t.alive && t.pos) engine.withEffectSource(p, () => engine.ice.dashBump(t, back));
   });
 }
 
 // ---------- กลับคืนเจ้าของ ----------
+// เส้นทางที่ลูกกลับมา + ศัตรูที่ยืนบนทาง (ใช้ทั้งตอนลงผลและตอนถามปัด)
+function recallLine(engine, p, ball) {
+  const path = touchLine(ball, p.pos);
+  const own = Board.footprint(p.pos.x, p.pos.y, engine.sizeOf(p));
+  const set = new Set(path.filter((c) => !own.some((o) => o.x === c.x && o.y === c.y)).map((c) => K(c.x, c.y)));
+  const foes = Object.values(engine.players).filter((t) => t.alive && t.pos && t.id !== p.id && !engine.sameTeam(p, t)
+    && Board.footprint(t.pos.x, t.pos.y, engine.sizeOf(t)).some((c) => set.has(K(c.x, c.y))));
+  return { path, foes };
+}
 function recall(engine, p) {
   const s = st(p);
   const ball = oldestBall(p);
   if (!ball || !p.pos) return;
   s.balls = s.balls.filter((b) => b !== ball);
-  const path = touchLine(ball, p.pos);
-  const own = Board.footprint(p.pos.x, p.pos.y, engine.sizeOf(p));
-  const cells = path.filter((c) => !own.some((o) => o.x === c.x && o.y === c.y));
-  const set = new Set(cells.map((c) => K(c.x, c.y)));
+  const { path, foes } = recallLine(engine, p, ball);
   const hits = [], dodged = [];
-  for (const t of Object.values(engine.players)) {
-    if (!t.alive || !t.pos || t.id === p.id || engine.sameTeam(p, t)) continue;
-    if (!Board.footprint(t.pos.x, t.pos.y, engine.sizeOf(t)).some((c) => set.has(K(c.x, c.y)))) continue;
+  for (const t of foes) {
+    if (!t.alive || !t.pos) continue;
     if (evades(engine, p, t, "กลับคืนเจ้าของ")) { dodged.push(t.id); continue; } // หลบพ้น = ไม่เสีย (ลูกยังกลับมือ ฟื้นตามเดิม)
     hits.push(t.id);
     ballHit(engine, p, t, BALL_DMG, `${p.name} กลับคืนเจ้าของ`);
@@ -608,6 +614,10 @@ module.exports = {
   skipsTurnQuota(p, tier) { return isGyro(p) && tier === "basic"; },
   ignoresTurnQuota(p, tier) { return isGyro(p) && tier === "basic"; },
   keepsMove(engine, p, tier) { return isGyro(p) && tier === "basic"; },
+  parryTargets(engine, p, tier) {
+    const ball = isGyro(p) && tier === "basic" && p.pos ? oldestBall(p) : null;
+    return ball ? recallLine(engine, p, ball).foes.map((t) => t.id) : null;
+  },
   applyInstantSkill(engine, p, tier, targets, opts = {}) {
     if (!isGyro(p)) return "";
     const s = st(p);
@@ -688,7 +698,7 @@ module.exports = {
   // ---------- เปลี่ยนแผนที่ / ตาย ----------
   // เปลี่ยนภูมิภาค = ลูกทุกลูกกลับมือ (ไม่ฟื้น ไม่มีดาเมจ)
   onBoardPlaced(engine) {
-    for (const p of Object.values(engine.players)) if (isGyro(p) && p.gyro) p.gyro.balls = [];
+    for (const p of Object.values(engine.players)) if (p.gyro) p.gyro.balls = []; // รวม Echo ที่คืนร่างอยู่ (สถานะเก็บไว้ใส่ร่างเดิม)
   },
   // ไจโรตาย = ลูกบนพื้นของคนนั้นหายหมด (ฟื้นจากตาย = มีลูก 2 ลูกในมือ) · เสริมหมด
   onDeath(engine, p) {

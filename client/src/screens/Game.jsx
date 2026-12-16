@@ -218,7 +218,7 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
   //  ไม่มีช่วงจั่วแล้ว — server shop.useDrawItem รับเฉพาะตาเดินของฝ่ายเรา (ไม่ใช่ช่วงเดินต่อ)
   const cardTurn = myTurn && !canto && !!hand && hand.holdsCards !== false;
   const handNumberCards = Array.isArray(hand?.cards) && hand.cards.some((c) => !c.special && !c.ghost && !c.white); // การ์ดผี (เงาสะท้อนไพ่) เปลี่ยนสีไม่ได้
-  const drawBag = cardTurn ? { fortuneFull: (hand.statuses?.fortune || 0) >= 3, hasNumber: handNumberCards, cardCount: (hand.cards || []).length } : null;
+  const drawBag = cardTurn ? { fortuneFull: ((handAlive && !hand.alive && me ? me : hand).statuses?.fortune || 0) >= 3, hasNumber: handNumberCards, cardCount: (hand.cards || []).length } : null;
   // ใช้ไอเทมการ์ดจากกระเป๋า: ยาเปลี่ยนสี = ปิดกระเป๋าแล้วเลือกการ์ด → สีบนมือ · อย่างอื่นส่งทันที
   const useDrawFromBag = (it) => {
     if (it.type === "cardColor") { setBagOpen(false); setColorPick({ uid: it.uid, card: null }); return; }

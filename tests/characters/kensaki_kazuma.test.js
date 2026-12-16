@@ -254,7 +254,7 @@ test('สูตร: KICK + THUNDER = Blast · เติม SLASH = Slash ทั�
   assert.equal(P2.K.kazuma.combo, 'sonic');
   assert.equal(kz.skillArea(P2.K, 'ultimate', { kind: 'self' }).kind, 'line');
   assert.equal(calls.sfx[calls.sfx.length - 1], 'kazuma_lightning_sonic');
-  assert.equal(kz.skillSound(P2.K, 'ultimate'), 'kazuma_pass');
+  assert.equal(kz.skillSound(P2.K, 'ultimate'), null, 'Sonic โดน = คลิป ห้ามเสียงตัดหน้า');
 });
 
 test('Rouze: กินโควตา · กองว่าง/ร่างมนุษย์กดไม่ได้ · ใช้การ์ดทั้งกอง', () => {

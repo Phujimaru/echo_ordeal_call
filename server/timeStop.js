@@ -42,8 +42,17 @@ function isInterrupt(err) { return !!(err && err.timeStopInterrupt); }
 const SKIP_MATCH = new Set(["players", "phaseTimerId", "timeLeft", "afterCutscene", "skillBeats", "cutsceneQueue", "reservations", "tsSnap", "tsTurn", "effectSourceId"]);
 // ฟิลด์ของผู้เล่นที่ผูกกับการเชื่อมต่อ (หลุด/กลับเข้าระหว่างนั้นต้องไม่ถูกย้อน)
 const KEEP_PLAYER = new Set(["socketId", "connected", "sessionToken"]);
+// สำเนาลึกของข้อมูลล้วน · มีฟังก์ชันปนอยู่ (บันทึกย้อนการเดินของตัวละคร — action.iceUndo) = คัดลอกเองโดยคงฟังก์ชันเดิมไว้
 function clonePlain(v) {
-  return structuredClone(v);
+  if (v === null || typeof v !== "object") return v;
+  try { return structuredClone(v); } catch { return cloneKeepingFns(v); }
+}
+function cloneKeepingFns(v) {
+  if (v === null || typeof v !== "object") return v;
+  if (Array.isArray(v)) return v.map(cloneKeepingFns);
+  if (v instanceof Set) return new Set([...v].map(cloneKeepingFns));
+  if (v instanceof Map) return new Map([...v].map(([k, x]) => [k, cloneKeepingFns(x)]));
+  return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, cloneKeepingFns(x)]));
 }
 function snapshot() {
   const players = {};

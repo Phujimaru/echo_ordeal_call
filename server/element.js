@@ -480,17 +480,7 @@ function terrainAura(p) {
 
 // ---------- น้ำแข็งกัด (สถานะ frostbite): ต้นเทิร์นเสีย 1 (เกราะก่อน) แล้วลดทีละ 1 — เรียกคู่กับ tickBurn ใน dealRound ----------
 function tickFrost(e, p) {
-  if (!p || !p.alive || !(((p.statuses && p.statuses.frostbite) || 0) > 0)) return;
-  p._statusDamage = true;
-  e.dealMixed(p, 1);
-  p._statusDamage = false;
-  e.log(`🥶 ${p.name} น้ำแข็งกัด — เสียหาย -1 (ลดเกราะก่อน) (เหลืออีก ${p.statuses.frostbite - 1} เทิร์น)`);
-  if (p.alive && p.hp <= 0) {
-    e.instantDeath(p);
-    if (!p.alive) e.log(`💀 ${p.name} เลือดจริงหมด ตกรอบ!`);
-  }
-  p.statuses.frostbite = Math.max(0, p.statuses.frostbite - 1);
-  if (p.statuses.frostbite <= 0) { delete p.statuses.frostbite; if (p.statusAmt) delete p.statusAmt.frostbite; }
+  require("../characters/_universal_status").tickDot(e, p, "frostbite", { icon: "🥶", name: "น้ำแข็งกัด", unit: "เทิร์น", dmg: 1 });
 }
 
 // ---------- ส่งให้ client ----------
@@ -559,9 +549,8 @@ function reactSpecial(t, a, b, r, source) {
       if (n > 0 && C.applyDebuff(t, "stirred", 1, n)) lines.push(`${t.name} ดาเมจต่อเทิร์น ×2 ${n} เทิร์น`);
     } else if (r.key === "spread" && at) {
       const turns = (t.statuses && t.statuses.poison) || 0;
-      const Status = require("../characters/_universal_status");
       ring = unitsAround(boxOfUnit(t), SPREAD_RADIUS, source).filter((u) => u !== t);
-      if (turns > 0) for (const u of ring) if (Status.applyPoison(u, turns)) lines.push(`${u.name} พิษร้าย ${turns} เทิร์น`);
+      if (turns > 0) for (const u of ring) if (engine().applyPoison(u, turns)) lines.push(`${u.name} พิษร้าย ${turns} เทิร์น`);
     } else if (r.key === "hole" && at) {
       addField("hole", t, source, HOLE_TURNS, a, b);
       lines.push(`หลุมดำ ${HOLE_TURNS} เทิร์น`);
@@ -580,10 +569,9 @@ function reactSpecial(t, a, b, r, source) {
       killCheck(t, t);
       lines.push(`${t.name} -${Math.max(0, before - hpArm(t))}`);
     } else if (r.key === "burning" && at) {
-      const Status = require("../characters/_universal_status");
-      if (Status.applyBurn(t, BURNING_BURN)) lines.push(`${t.name} ลุกไหม้ ${BURNING_BURN}`);
+      if (engine().applyBurn(t, BURNING_BURN)) lines.push(`${t.name} ลุกไหม้ ${BURNING_BURN}`);
       ring = unitsAround(boxOfUnit(t), 1, source).filter((u) => u !== t);
-      for (const u of ring) if (Status.applyBurn(u, BURNING_BURN)) lines.push(`${u.name} ลุกไหม้ ${BURNING_BURN}`);
+      for (const u of ring) if (engine().applyBurn(u, BURNING_BURN)) lines.push(`${u.name} ลุกไหม้ ${BURNING_BURN}`);
       // พุ่มใต้เป้าติดไฟ → ลามไปพุ่มที่ติดกันเทิร์นละ 1 ช่อง (tickFlowerFire) · ช่องที่ไหม้เวลาลด 2/เทิร์น (ผู้ใช้ 2026-12-08 — เดิมไหม้หมดทั้งผืนทันที)
       const lit = igniteFlowers(t, source);
       if (lit.length) lines.push(`พุ่มดอกไม้ติดไฟ ${lit.length} ช่อง (ลามเทิร์นละช่อง)`);
@@ -664,6 +652,7 @@ function tickField(f, src) {
     const ctx = Ice.begin();
     const pulled = [];
     for (const u of near) {
+      if (!u.alive || !u.pos) continue; // ตัวก่อนหน้าถูกดูดไถลมาชนตายไปแล้ว (Ice Spike)
       const ub = boxOfUnit(u);
       if (cheb(f.box, ub) === 0) continue; // ทับกลางอยู่แล้ว
       const us = ub.size, ucx = u.pos.x + (us - 1) / 2, ucy = u.pos.y + (us - 1) / 2;
@@ -799,11 +788,12 @@ function seedBlast(s, kind, by = null) {
       const n = own ? Math.floor(dmg / 2) : dmg;
       if (n <= 0) continue;
       const before = hpArm(u);
-      combat().dealMixed(u, n);
+      const land = () => { combat().dealMixed(u, n); killCheck(u, null); };
+      if (own && u.id !== src.id) combat().withEffectSource(null, land); // เพื่อนร่วมทีม: ท่อดาเมจกันยิงเพื่อนตามต้นตอ — ลงแบบไม่มีต้นตอ
+      else land();
       const d = Math.max(0, before - hpArm(u));
       lines.push(`${u.name} -${d}`);
       hits.push({ id: u.id, dmg: d, at: u.pos ? { ...u.pos } : null });
-      killCheck(u, null);
     }
   }));
   if (src) combat().withEffectSource(src, run); else run();
