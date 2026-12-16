@@ -370,6 +370,12 @@ function ziggurat(g, x, y, ctx, now) {
       poly(g, [P(x + 0.1, y + 1 + d, z), P(x + 0.9, y + 1 + d, z), P(x + 0.9, y + 1 + d - 0.05, z), P(x + 0.1, y + 1 + d - 0.05, z)]); g.fillStyle = shade(STONE, 1); g.fill();
     }
   }
+  // วิหารเล็ก (กระดาน 14×14: 2×2 ไม่มีช่องใน) — ชั้น 2 + ศาลบนยอดวาดทั้งหลังครั้งเดียวที่ช่องหน้าสุดของมุมมอง
+  if (!inner && !Z.zig.some((t) => has(t.x - 1, t.y) && has(t.x + 1, t.y) && has(t.x, t.y - 1) && has(t.x, t.y + 1))) {
+    const front = Z.zig.reduce((m, t) => (depthOf(t.x + 0.5, t.y + 0.5) > depthOf(m.x + 0.5, m.y + 0.5) ? t : m));
+    if (x === front.x && y === front.y) smallTemple(g, Z, now);
+    return;
+  }
   if (!inner) return;
   // ศาลบนยอด: ฐาน · เสา 2 ต้นที่มุมนอก · หลังคาแผ่นหิน · ดวงตาเทพเรืองกลางศาล (วาดครั้งเดียวที่ช่องในขวาสุด)
   stoneBox(g, x + 0.08, y + 0.1, x + 0.92, y + 0.9, H, H + 0.15, 1.08);
@@ -385,6 +391,37 @@ function ziggurat(g, x, y, ctx, now) {
     g.fillStyle = "rgba(4,20,30,.9)"; g.beginPath(); g.ellipse(ox, oy, s * 0.025, s * 0.05, 0, 0, TAU); g.fill();
   }
   void ctx;
+}
+function smallTemple(g, Z, now) {
+  const xs = Z.zig.map((t) => t.x), ys = Z.zig.map((t) => t.y);
+  const x0 = Math.min(...xs), y0 = Math.min(...ys), x1 = Math.max(...xs) + 1, y1 = Math.max(...ys) + 1, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  // บันไดทิศใต้กลางฐาน
+  if (faceVisible(0, 1, cx, y1)) for (let k = 0; k < 7; k++) {
+    const z = (H1 / 7) * (k + 1), d = (6 - k) * 0.05;
+    poly(g, [P(cx - 0.4, y1 + d, z - H1 / 7), P(cx + 0.4, y1 + d, z - H1 / 7), P(cx + 0.4, y1 + d, z), P(cx - 0.4, y1 + d, z)]); g.fillStyle = shade(STONE, 0.7 + k * 0.03); g.fill();
+    poly(g, [P(cx - 0.4, y1 + d, z), P(cx + 0.4, y1 + d, z), P(cx + 0.4, y1 + d - 0.05, z), P(cx - 0.4, y1 + d - 0.05, z)]); g.fillStyle = shade(STONE, 1.02); g.fill();
+  }
+  // ชั้น 2 + แถบอักขระเรืองรอบขอบ
+  const a0 = x0 + 0.38, b0 = y0 + 0.38, a1 = x1 - 0.38, b1 = y1 - 0.38, pulse = 0.55 + 0.45 * Math.sin(now / 900);
+  stoneBox(g, a0, b0, a1, b1, H1, H2, 1);
+  for (const [nx, ny, ax, ay, bx, by] of [[0, 1, a0, b1, a1, b1], [1, 0, a1, b1, a1, b0], [0, -1, a1, b0, a0, b0], [-1, 0, a0, b0, a0, b1]]) {
+    if (!faceVisible(nx, ny, (ax + bx) / 2, (ay + by) / 2)) continue;
+    g.strokeStyle = "rgba(10,16,22,.5)"; g.lineWidth = 1;
+    for (let k = 1; k < 4; k++) { const z = H1 + ((H2 - H1) / 4) * k, p0 = P(ax, ay, z), p1 = P(bx, by, z); g.beginPath(); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.stroke(); }
+    const p0 = P(ax, ay, H2 - 0.14), p1 = P(bx, by, H2 - 0.14);
+    g.save(); g.globalCompositeOperation = "lighter"; g.strokeStyle = `rgba(${RUNE},${0.25 + 0.35 * pulse})`; g.lineWidth = Math.max(1.2, p0[2] * 0.03); g.setLineDash([p0[2] * 0.06, p0[2] * 0.04]); g.beginPath(); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.stroke(); g.restore();
+  }
+  // ศาลบนยอด: ฐาน · เสา 4 มุม · ดวงตาเทพเรือง · หลังคาแผ่นหิน
+  const r = 0.46, eye = () => {
+    const [ox, oy, s] = P(cx, cy, H2 + 0.6), k = 0.7 + 0.3 * Math.sin(now / 700);
+    glow(g, ox, oy, s * 1.4, RUNE, 0.35 * k); glow(g, ox, oy, s * 0.4, "220,250,255", 0.8 * k);
+    g.fillStyle = `rgba(230,252,255,${0.9 * k})`; g.beginPath(); g.ellipse(ox, oy, s * 0.11, s * 0.06, 0, 0, TAU); g.fill();
+    g.fillStyle = "rgba(4,20,30,.9)"; g.beginPath(); g.ellipse(ox, oy, s * 0.025, s * 0.05, 0, 0, TAU); g.fill();
+  };
+  stoneBox(g, cx - r, cy - r, cx + r, cy + r, H2, H2 + 0.15, 1.08);
+  const posts = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([i, j]) => [cx + i * (r - 0.1), cy + j * (r - 0.1)]).sort((p, q) => depthOf(p[0], p[1]) - depthOf(q[0], q[1]));
+  posts.forEach(([px, py], i) => { if (i === 2) eye(); cyl(g, px, py, 0.07, 0.06, H2 + 0.15, H2 + 1.05, STONE, 8, true); });
+  stoneBox(g, cx - r - 0.06, cy - r - 0.06, cx + r + 0.06, cy + r + 0.06, H2 + 1.05, H2 + 1.2, 1.15);
 }
 // ผนังบ้านหินพัง: เสากลาง + แขนไปทางช่องผนังข้างเคียง · ยอดหักไม่เท่ากัน
 function wall(g, x, y, conn) {
