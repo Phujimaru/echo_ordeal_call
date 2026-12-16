@@ -17,7 +17,7 @@
 //  [Claude] ตัวเลข/ทิศ/ความกว้างลำแสง/ใช้แทนการตี = ข้อเสนอ ยังไม่ได้ถามผู้ใช้ · ดาเมจลดเกราะก่อน · หลบได้ (skillDodge)
 // ============================================================
 const lazyRequire = require("../lazyRequire")(require);
-const DOCK_DEFAULT = { x: 7, y: 0, w: 6, h: 2 };
+const DOCK_DEFAULT = { x: 4, y: 0, w: 5, h: 2 };
 const TORPEDO_DMG = 3, TORPEDO_WHALE = 8;
 const SAIL_HIT = 2;
 const LIGHT_CD = 2, LIGHT_W = 4;
@@ -246,7 +246,7 @@ function torpedo(ctx, p, tile) {
   } else if (target) {
     target.wasAttacked = true;
     if (skillDodge(ctx, p, target, "ตอร์ปิโด")) { hit = null; ctx.fx("whale_dodge", { id: target.id, move: "torpedo" }); }
-    else { n = ctx.damage(target, TORPEDO_DMG); ctx.log(`🚀 ตอร์ปิโดของ ${p.name} โดน ${target.name} -${n}`); }
+    else { n = ctx.combat.withEffectSource(p, () => ctx.damage(target, TORPEDO_DMG)); ctx.log(`🚀 ตอร์ปิโดของ ${p.name} โดน ${target.name} -${n}`); }
   } else ctx.log(`🚀 ${p.name} ยิงตอร์ปิโด`);
   const end = path[path.length - 1];
   ctx.fx("nt_torpedo", { by: p.id, side: line.dir, dir: { ...DIRV[line.dir] }, from: { ...path[0] }, to: { ...end }, path: path.map((c) => ({ x: c.x, y: c.y })), hit, n });
@@ -337,7 +337,7 @@ function sail(ctx, p, tile) {
     if (!ctx.Board.footprint(u.pos.x, u.pos.y, ctx.action.sizeOf(u)).some((c) => swept.has(K(c.x, c.y)))) continue;
     u.wasAttacked = true;
     if (skillDodge(ctx, p, u, "เรือ Nautilus")) { ctx.fx("whale_dodge", { id: u.id, move: "sail" }); continue; }
-    const n = ctx.damage(u, SAIL_HIT);
+    const n = ctx.combat.withEffectSource(p, () => ctx.damage(u, SAIL_HIT));
     hits.push({ id: u.id, n });
     ctx.log(`🚢 เรือ Nautilus ชน ${u.name} -${n}`);
   }

@@ -1,11 +1,11 @@
 // ============================================================
 //  Nautilus ชั้น 4 "นครจมบาดาล" −3,000 ม. — ลูกเล่นโต้ตอบ + ความมืด + สภาพอากาศ (GRID_PLAN §8.9 · ผู้ใช้ "เอาทั้งหมด" 2026-11-19)
 //  ผัง server/fodlan/map10.js · ภาพ client/src/board/fodlan/city.js + cityFx.js · ตัวเลขทั้งหมด = [Claude] ตั้งต้น
-//   🗿 รูปปั้นเทพ (4 มุมลานวิหาร): ยืนติด → หมุนหันทิศ ตายิงลำแสงตามแนว (ไกลสุด 8 ถึงสิ่งกีดขวาง) ดาเมจ 3 ทะลุคนแรก (โดนสูงสุด 2 คน) · รูปปั้นนั้นพัก 2 เทิร์น
+//   🗿 รูปปั้นเทพ (2 มุมบนลานวิหาร): ยืนติด → หมุนหันทิศ ตายิงลำแสงตามแนว (ไกลสุด 8 ถึงสิ่งกีดขวาง) ดาเมจ 3 ทะลุคนแรก (โดนสูงสุด 2 คน) · รูปปั้นนั้นพัก 2 เทิร์น
 //   ⬛ แผ่นกดกับดัก (4 แผ่นข้างเสาหิน): ยืนบน/ติด → วางชนวน · ศัตรูของคนวางจบตาบนแผ่น/ถูกผลักลงแผ่น = เสาข้างๆ ล้มทับแนว 4 ช่อง ดาเมจ 3
 //       เสาที่ล้มกลายเป็นซากเสาขวางทาง (เดิน 2 ก้าว · หลบหลีก) · แผ่นละครั้ง
 //   ⛩️ ประตูหิน + คันโยก (2 บาน): ยืนติดคันโยก → ปิด/เปิด · ปิดใส่คนในช่องประตู = ดาเมจ 3 + ถูกดันออกข้างประตู · ปิดแล้วเป็นสิ่งกีดขวาง (ตัดทางลัด)
-//   🔯 วงอักขระ (หินตั้ง 4 มุม): ยืนติดหินตั้ง → ปลุกวง · ทุกคนในวง (ห่างแท่นบูชา ≤ 2) ยกเว้นคนปลุก ใช้สกิลไม่ได้ 1 เทิร์น (หลบได้) · วงพัก 3 เทิร์น
+//   🔯 วงอักขระ (หินตั้ง 3 มุม): ยืนติดหินตั้ง → ปลุกวง · ทุกคนในวง (ห่างแท่นบูชา ≤ 2) ยกเว้นคนปลุก ใช้สกิลไม่ได้ 1 เทิร์น (หลบได้) · วงพัก 3 เทิร์น
 //   🔣 อักขระบนพื้น: จบตาบนอักขระที่เรือง → สุ่ม กับดัก (ดาเมจ 2 + ถูกตรึง) หรือ พร (เสริมพลัง +1 2 เทิร์น + ออกซิเจน +2) · ดับไป 3 เทิร์น
 //   ✨ รูปปั้นเรืองแสง (3 ตัว): ตีปกติให้แตก → แสงวาบ ศัตรูติดรูปปั้นตาพร่า · คนตีเรืองแสงรอบตัว 2 ช่อง 3 เทิร์น (ทุกคนเห็นในแสงนั้น)
 //   🔱 แท่นบูชาทะเล (กลางวงอักขระ): ยืนติด → ถวาย 3 เหรียญ = เสริมพลัง +2 3 เทิร์น + ออกซิเจน +3 (คนละครั้งต่อการมาเยือน)
@@ -31,18 +31,17 @@ const SECS = { statue: 1.6, plate: 1, gate: 1.3, ring: 1.6, altar: 1.4, lstatue:
 
 // แผ่นกด: ช่อง · เสาที่ล้ม · ทิศล้ม (แนว 4 ช่องจากเสา ผ่านแผ่น)
 const PLATES = [
-  { x: 9, y: 2, col: { x: 12, y: 2 }, dir: [-1, 0] },
-  { x: 10, y: 4, col: { x: 7, y: 4 }, dir: [1, 0] },
-  { x: 4, y: 10, col: { x: 4, y: 11 }, dir: [0, -1] },
-  { x: 16, y: 9, col: { x: 16, y: 11 }, dir: [0, -1] },
+  { x: 6, y: 2, col: { x: 4, y: 2 }, dir: [1, 0] },
+  { x: 2, y: 9, col: { x: 2, y: 10 }, dir: [0, -1] },
+  { x: 12, y: 8, col: { x: 12, y: 10 }, dir: [0, -1] },
 ];
 // ประตูหิน: ช่องประตู · คันโยก · แกนดันออก (ประตูอยู่ในกำแพงแนวตั้ง → ดันซ้าย/ขวา)
 const GATES = [
-  { x: 5, y: 7, lever: { x: 5, y: 6 }, axis: [1, 0] },
-  { x: 14, y: 7, lever: { x: 14, y: 6 }, axis: [1, 0] },
+  { x: 3, y: 6, lever: { x: 3, y: 5 }, axis: [1, 0] },
+  { x: 10, y: 6, lever: { x: 10, y: 5 }, axis: [1, 0] },
 ];
-const RING = { x: 10, y: 13 }; // แท่นบูชา = กลางวง
-const CENTER = { x: 10, y: 7.5 }; // กลางวิหาร (พิกัดโลก — วิหาร x 8–11 · y 6–8) = ตาน้ำวน
+const RING = { x: 8, y: 11 }; // แท่นบูชา = กลางวง
+const CENTER = { x: 7, y: 6 }; // กลางวิหาร (พิกัดโลก — วิหาร x 6–7 · y 5–6) = ตาน้ำวน
 
 const S = (st) => st && st.nt10;
 const kindAt = (ctx, x, y) => { const m = ctx.map(); return m.terrain[K(x, y)] || (m.special && m.special[K(x, y)]) || null; };
@@ -55,7 +54,7 @@ const lazyElement = () => lazyRequire("../element");
 function enter(ctx, st) {
   const statues = baseKind(ctx, "fd_nt_godstatue");
   st.nt10 = {
-    statueCd: {}, statueDir: Object.fromEntries(statues.map((t) => [K(t.x, t.y), [t.x < 10 ? -1 : 1, 0]])),
+    statueCd: {}, statueDir: Object.fromEntries(statues.map((t) => [K(t.x, t.y), [t.x < 7 ? -1 : 1, 0]])),
     plates: {}, sprung: [], colDown: [], fallen: [],
     gates: Object.fromEntries(GATES.map((g) => [K(g.x, g.y), true])),
     runeCd: {}, ringCd: 0, broken: [], glow: {}, altar: [], cold: null,
@@ -194,7 +193,7 @@ function ring(ctx, s, p) {
   const sealed = [];
   for (const u of ctx.alive()) {
     if (u.id === p.id || !inRing(u.pos)) continue;
-    if (kit.dodges(ctx, u)) { ctx.log(`💨 ${u.name} หลบวงอักขระได้`); ctx.fx("nt_dodge", { id: u.id, x: u.pos.x, y: u.pos.y }); continue; }
+    if (kit.dodges(ctx, u, p, "วงอักขระ")) { ctx.fx("nt_dodge", { id: u.id, x: u.pos.x, y: u.pos.y }); continue; }
     if (ctx.Status.applyDebuff(u, "noskill", null, RING_TURNS)) sealed.push(u.id);
   }
   ctx.fx("nt_ring", { x: RING.x, y: RING.y, r: RING_R, by: p.id, sealed });
@@ -226,7 +225,7 @@ function strikeObject(ctx, st, p, id) {
   s.broken.push(K(x, y));
   s.glow[p.id] = round(ctx) + GLOW_TURNS;
   const blind = [];
-  for (const u of ctx.alive()) if (u.id !== p.id && !ally(ctx, u, p) && kit.cheb(u.pos, { x, y }) <= 1) { if (!kit.dodges(ctx, u) && ctx.Status.applyDebuff(u, "blind", null, 2)) blind.push(u.id); }
+  for (const u of ctx.alive()) if (u.id !== p.id && !ally(ctx, u, p) && kit.cheb(u.pos, { x, y }) <= 1) { if (!kit.dodges(ctx, u, p, "แสงรูปปั้น") && ctx.Status.applyDebuff(u, "blind", null, 2)) blind.push(u.id); }
   ctx.fx("nt_statue_shatter", { x, y, by: p.id, blind });
   ctx.log(`✨ ${p.name} ตีรูปปั้นเรืองแสงแตก — แสงห่อหุ้มตัว ${GLOW_TURNS} เทิร์น`);
   ctx.bump();

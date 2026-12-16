@@ -20,7 +20,7 @@ const easeIn = (k) => k * k * k;
 const hash = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
 export const ABYSS_FX = { nt_bloom: 2400, nt_angler: 2000, nt_angler_snap: 1300, nt_flare: 1900, nt_ink: 1700, nt_bridge: 1900, nt_glow: 1000, nt_brine: 900, nt_dark_start: 2600, nt_dark_bite: 1600, nt_dark_lift: 2000, nt_fall: 1400, nt_surface: 1100, nt_dodge: 700, nt_shove: 500 };
 // ค่าเริ่ม (หน้าทดลองกระดานที่ไม่มีข้อมูล server) — ตรงกับ ntAbyss.js LURES
-const LURES0 = [{ id: 1, x: 1, y: 5, lair: { x: 1, y: 6 }, on: true }, { id: 2, x: 8, y: 9, lair: { x: 8, y: 8 }, on: true }, { id: 3, x: 17, y: 8, lair: { x: 17, y: 7 }, on: true }];
+const LURES0 = [{ id: 1, x: 0, y: 5, lair: { x: 0, y: 6 }, on: true }, { id: 2, x: 3, y: 8, lair: { x: 3, y: 7 }, on: true }, { id: 3, x: 12, y: 7, lair: { x: 12, y: 6 }, on: true }];
 
 let SND = false;
 const SFX = ["song", "song2", "blue", "whoosh", "whip", "boom", "impact", "splash", "bubbles", "swirl", "gulp", "slap", "squish", "rumble", "call", "deepimpact", "l11_flare", "l11_collapse", "l11_clicks", "l11_dark", "l11_glow"];

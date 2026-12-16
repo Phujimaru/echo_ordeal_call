@@ -401,16 +401,16 @@ function skull(g, cx, cy, t) {
   if (depthOf(tip[0], tip[1]) < depthOf(back[0], back[1])) { snout(); dome(); } else { dome(); snout(); }
 }
 // ---------- ซี่โครงเลวีอาธาน ----------
-const SPINE_X = 10.5;
+const SPINE_X = 6.5;
 // "แถว,ฝั่ง" (ฝั่ง -1 ซ้าย / 1 ขวา) → [ความสูง, หักที่ u (1 = ไม่หัก)]
-const RIB_SPEC = { "3,-1": [3.1, 0.62], "3,1": [3.4, 1], "5,-1": [4.1, 1], "5,1": [3.9, 0.74], "10,-1": [3.8, 1], "10,1": [4.0, 1], "12,-1": [2.9, 0.5], "12,1": [3.0, 1] };
+const RIB_SPEC = { "5,-1": [3.9, 1], "5,1": [3.7, 0.74], "9,-1": [3.6, 0.62], "9,1": [3.8, 1] };
 let RIB_CACHE = null;
 function ribBones(Z) {
   if (RIB_CACHE && RIB_CACHE.Z === Z) return RIB_CACHE.list;
   const list = [];
   for (const r of Z.rib) {
     const dir = r.x + 0.5 < SPINE_X ? 1 : -1, side = -dir, spec = RIB_SPEC[`${r.y},${side}`] || [3.2 + hash(r.x, r.y) * 0.6, 1];
-    const H = spec[0], brk = spec[1], bx = r.x + 0.5, by = r.y + 0.5, reach = Math.abs(SPINE_X - bx) - 0.75, tail = r.y < 8 ? 0.45 : 0.3;
+    const H = spec[0], brk = spec[1], bx = r.x + 0.5, by = r.y + 0.5, reach = Math.abs(SPINE_X - bx) - 0.75, tail = r.y < 7 ? 0.45 : 0.3;
     const N = Math.max(4, Math.round(16 * brk)), pts = [], w = [];
     for (let i = 0; i <= N; i++) {
       const u = (i / N) * brk;
@@ -752,7 +752,7 @@ function ambientMoments(t) {
   if (typeof document !== "undefined" && (document.hidden || [...document.querySelectorAll("video")].some((v) => !v.paused))) return;
   abyssAmbient(["song", "l11_clicks", "blue", "song2"][slot % 4]);
 }
-const EYES = [[-2.2, 3], [-2.8, 11], [21.6, 5], [22.3, 12.5], [6, -2.4], [14.5, -2.6], [9, 17.6], [-1.6, 7.3], [21, 7.6]];
+const EYES = [[-2.2, 3], [-2.8, 10], [15.6, 4], [16.3, 11], [4, -2.4], [10.5, -2.6], [6.5, 15.6], [-1.6, 6.3], [15, 6.6]];
 function eyes(g, Z, info, t) {
   for (let i = 0; i < EYES.length; i++) {
     const slot = Math.floor(t / 7 + hash(i, 9)), d = (t / 7 + hash(i, 9)) % 1;

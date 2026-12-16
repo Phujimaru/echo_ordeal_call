@@ -35,7 +35,7 @@ const baseTiles = (kind) => { const m = map0().map; const list = m.terrain[kind]
 const VENTS = baseTiles("fd_nt_vent");
 const PVENTS = baseTiles("fd_nt_pvent");
 // จุดวางหินลาวา (ขอบที่ราบ/ขอบแอ่ง) — ช่องเดินได้ในผังเดิม หินบนกระดาน = สิ่งกีดขวางผ่าน layer
-const ROCK_SPOTS = [{ x: 11, y: 5 }, { x: 5, y: 9 }]; // ผู้ใช้ 2026-12-09 "หินบังทางมากเกินไป" — เดิม 4 จุด (6,3) (13,8)
+const ROCK_SPOTS = [{ x: 10, y: 5 }, { x: 4, y: 6 }]; // ผู้ใช้ 2026-12-09 "หินบังทางมากเกินไป" — เดิม 4 จุด (6,3) (13,8)
 const sameT = (a, b) => a.x === b.x && b.y === a.y;
 const round = (ctx) => ctx.match.roundNumber;
 const wxOn = (st, kind) => !!(st && st.weather && st.weather.kind === kind && st.weather.left > 0);

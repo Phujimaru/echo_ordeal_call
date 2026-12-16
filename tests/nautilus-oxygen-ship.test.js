@@ -110,7 +110,7 @@ test('ถังหมด = เสียหาย 1 ต่อเทิร์น �
 test('เติม: จบตาบนฟองอากาศ +4 (ไม่เกิน 10) · ถังออกซิเจนสำรอง +5 · ถังเต็มใช้ถังสำรองไม่ได้ (ไม่เสียของ)', () => {
   setup(2);
   const [hx, hy] = Map7.map.heal[0];
-  placeAll([[hx, hy], [0, 15]]);
+  placeAll([[hx, hy], [0, 13]]);
   O2.set(ctx(), P(0), 3);
   Fodlan.onUnitEnd(P(0));
   assert.equal(o2(0), 7);
@@ -118,7 +118,7 @@ test('เติม: จบตาบนฟองอากาศ +4 (ไม่เ�
   assert.equal(o2(0), 10);
   assert.ok(fxOf('nt_refill').some((e) => e.src === 'bubble'));
   // ถังสำรอง
-  placeAll([[3, 6], [0, 15]]);
+  placeAll([[4, 10], [0, 13]]);
   P(0).inventory = [{ uid: 't1', type: 'o2Tank' }];
   act(0);
   shop.useInventoryItem('p0', 't1');
@@ -138,14 +138,14 @@ test('เรือจอดที่ DOCK: ช่องเรือ = สิ่�
     assert.equal(map.terrain[K(x, y)], 'fd_nt_ship');
     assert.ok(Board.isObstacle(map, x, y));
   }
-  assert.deepEqual(Fodlan.publicInfo().board.ship, { x: 7, y: 0, w: 6, h: 2, light: null, cd: { light: 0, organ: 0 }, driver: null, torpedoUsed: [] });
+  assert.deepEqual(Fodlan.publicInfo().board.ship, { x: 4, y: 0, w: 5, h: 2, light: null, cd: { light: 0, organ: 0 }, driver: null, torpedoUsed: [] });
   shop.maybeMoveShop(); // ต้นเทิร์น
   const list = shop.publicShops();
   assert.equal(list.length, 1, 'ร้านเดียว = เรือ');
   const s = list[0];
   assert.equal(s.kind, 'nautilus');
   assert.equal(s.name, 'นอติลุส');
-  assert.deepEqual([s.x, s.y, s.w, s.h], [7, 0, 6, 2]);
+  assert.deepEqual([s.x, s.y, s.w, s.h], [4, 0, 5, 2]);
   assert.equal(s.building, true);
   assert.equal(s.turnsLeft, 0);
   assert.ok(s.items.some((it) => it.type === 'o2Tank'));
@@ -159,13 +159,13 @@ test('เรือจอดที่ DOCK: ช่องเรือ = สิ่�
   // ต้นเทิร์นถัดไปเรือไม่ย้าย
   for (let r = 1; r <= 8; r++) { match.roundNumber = r; shop.maybeMoveShop(); }
   assert.equal(shop.publicShops().length, 1);
-  assert.equal(shop.publicShops()[0].x, 7);
+  assert.equal(shop.publicShops()[0].x, 4);
 });
 
 test('ร้านเรือ: ยืนติดเรือ = เปิดร้าน/ซื้อได้ (nt_shop_open) · ไม่ติด = ไม่ได้ · ถังสำรองซื้อแล้วเข้ากระเป๋า', () => {
   setup(2);
   shop.maybeMoveShop();
-  placeAll([[6, 0], [0, 15]]);
+  placeAll([[3, 0], [0, 13]]);
   const s = shop.shopById('nautilus');
   assert.ok(shop.nearShopOf(P(0), s));
   assert.ok(!shop.nearShopOf(P(1), s));
@@ -193,7 +193,7 @@ test('ถังสำรองขายเฉพาะ Nautilus (ร้าน Fo
 
 test('ปุ่มเรือขึ้นเฉพาะยืนติดเรือ · เติมออกซิเจน = เต็มถัง ใช้แทนการตี (จบตา)', () => {
   setup(2);
-  placeAll([[6, 0], [3, 6]]);
+  placeAll([[3, 0], [4, 10]]);
   assert.deepEqual(keys(0), ['fd:nt:drive', 'fd:nt:refill', 'fd:nt:torpedo', 'fd:nt:light', 'fd:nt:organ']);
   assert.deepEqual(keys(1), []);
   act(0);
@@ -216,27 +216,27 @@ test('ปุ่มเรือขึ้นเฉพาะยืนติดเ�
 
 test('ตอร์ปิโด: แนวตรงจากเรือ · ตัวแรก 3 (เกราะก่อน) · คนละ 1 ลูกต่อชั้น · ชั้นใหม่ได้คืน', () => {
   setup(3);
-  placeAll([[13, 1], [9, 5], [9, 8]]);
+  placeAll([[9, 1], [6, 5], [6, 8]]);
   act(0);
   const b = btn(0, 'fd:nt:torpedo');
-  assert.ok(b.tiles.some((t) => t.x === 9 && t.y === 4), 'แนวคอลัมน์ใต้เรือเลือกได้');
+  assert.ok(b.tiles.some((t) => t.x === 6 && t.y === 4), 'แนวคอลัมน์ใต้เรือเลือกได้');
   P(1).hp = 10; P(1).armor = 1;
   const before2 = total(P(2));
   Math.random = () => 0.99;
-  assert.equal(Fodlan.charAction('p0', 'fd:nt:torpedo', { x: 9, y: 4 }), true);
+  assert.equal(Fodlan.charAction('p0', 'fd:nt:torpedo', { x: 6, y: 4 }), true);
   assert.equal(total(P(1)), 8, 'ตัวแรกในแนวโดน 3');
   assert.equal(P(1).armor, 0);
   assert.equal(total(P(2)), before2, 'คนหลังไม่โดน');
   const e = fxOf('nt_torpedo').at(-1);
   assert.equal(e.hit, 'p1');
-  assert.deepEqual(e.from, { x: 9, y: 2 });
-  assert.deepEqual(e.to, { x: 9, y: 5 });
+  assert.deepEqual(e.from, { x: 6, y: 2 });
+  assert.deepEqual(e.to, { x: 6, y: 5 });
   assert.deepEqual(e.dir, { x: 0, y: 1 });
   assert.equal(e.side, 'down');
   // ลูกที่สองในชั้นเดียวกัน = ไม่ได้
   act(0);
   assert.equal(btn(0, 'fd:nt:torpedo').disabled, true);
-  assert.equal(Fodlan.charAction('p0', 'fd:nt:torpedo', { x: 9, y: 4 }), false);
+  assert.equal(Fodlan.charAction('p0', 'fd:nt:torpedo', { x: 6, y: 4 }), false);
   assert.deepEqual(Fodlan.publicInfo().board.ship.torpedoUsed, ['p0']);
   // ชั้นใหม่ = ได้คืน
   match.legStart = 1; match.roundNumber = 6;
@@ -254,7 +254,7 @@ test('ตอร์ปิโดโดนทาลัสซา = 8 · ฆ่าไ
   }
   assert.ok(line, 'มีจุดที่ลำตัวตัดแนว');
   const end = line.cells.at(-1);
-  placeAll([[6, 0], [0, 15], [19, 15]]);
+  placeAll([[3, 0], [0, 13], [13, 13]]);
   act(0);
   const hp = match.fodlan.whale.hp;
   assert.equal(Fodlan.charAction('p0', 'fd:nt:torpedo', { x: end.x, y: end.y }), true);
@@ -263,7 +263,7 @@ test('ตอร์ปิโดโดนทาลัสซา = 8 · ฆ่าไ
   assert.ok(fxOf('whale_hit').some((e) => e.src === 'torpedo' && e.n === 8));
   // ลูกของอีกคน ปิดฉาก
   match.fodlan.whale.hp = 5;
-  placeAll([[6, 0], [6, 1], [19, 15]]);
+  placeAll([[3, 0], [3, 1], [13, 13]]);
   act(1);
   assert.equal(Fodlan.charAction('p1', 'fd:nt:torpedo', { x: end.x, y: end.y }), true);
   assert.equal(match.fodlan.whale.dead, true);
@@ -273,35 +273,35 @@ test('ตอร์ปิโดโดนทาลัสซา = 8 · ฆ่าไ
 
 test('ขับเรือ: ขึ้นหอบังคับการ · แล่นตามระยะเดิน ลอยข้ามภูมิประเทศ · ชนศัตรู 2 + เบียดออก · ร้าน/ปุ่มเรือใช้จากบนเรือ · ลงเรือ', () => {
   setup(3);
-  placeAll([[6, 0], [8, 3], [19, 15]]);
+  placeAll([[3, 0], [5, 3], [13, 13]]);
   act(0);
   assert.equal(btn(0, 'fd:nt:drive').disabled, false);
   assert.equal(Fodlan.charAction('p0', 'fd:nt:drive', null), true);
-  assert.deepEqual(P(0).pos, { x: 9, y: 0 }, 'ยืนหอบังคับการ');
+  assert.deepEqual(P(0).pos, { x: 6, y: 0 }, 'ยืนหอบังคับการ');
   assert.equal(Fodlan.publicInfo().board.ship.driver, 'p0');
   assert.ok(keys(0).includes('fd:nt:sail') && keys(0).includes('fd:nt:leave') && !keys(0).includes('fd:nt:drive'));
   assert.ok(shop.nearShopOf(P(0), shop.shopById('nautilus')), 'คนขับซื้อของได้');
   // คนอื่นขับซ้อนไม่ได้
-  placeAll([[9, 0], [8, 3], [6, 1]]);
-  P(0).pos = { x: 9, y: 0 };
+  placeAll([[6, 0], [5, 3], [3, 1]]);
+  P(0).pos = { x: 6, y: 0 };
   act(2);
   assert.ok(!keys(2).includes('fd:nt:drive'));
-  // แล่นลง 2 ช่อง: ทับ p1 ที่ (8,3)
+  // แล่นลง 2 ช่อง: ทับ p1 ที่ (5,3)
   act(0);
   const sail = btn(0, 'fd:nt:sail');
-  assert.ok(sail.tiles.some((t) => t.x === 9 && t.y === 2));
+  assert.ok(sail.tiles.some((t) => t.x === 6 && t.y === 2));
   const before = total(P(1));
   Math.random = () => 0.99;
-  assert.equal(Fodlan.charAction('p0', 'fd:nt:sail', { x: 9, y: 2 }), true);
+  assert.equal(Fodlan.charAction('p0', 'fd:nt:sail', { x: 6, y: 2 }), true);
   const sp = Fodlan.publicInfo().board.ship;
-  assert.deepEqual([sp.x, sp.y], [7, 2]);
-  assert.deepEqual(P(0).pos, { x: 9, y: 2 });
+  assert.deepEqual([sp.x, sp.y], [4, 2]);
+  assert.deepEqual(P(0).pos, { x: 6, y: 2 });
   assert.equal(total(P(1)), before - 2, 'ศัตรูในทางโดน 2');
   const f = P(1).pos;
-  assert.ok(!(f.x >= 7 && f.x < 13 && f.y >= 2 && f.y < 4), 'ถูกเบียดออกจากตัวเรือ');
+  assert.ok(!(f.x >= 4 && f.x < 9 && f.y >= 2 && f.y < 4), 'ถูกเบียดออกจากตัวเรือ');
   assert.equal(match.action.locked, true, 'ใช้การเดินของตา');
-  assert.deepEqual([shop.shopById('nautilus').x, shop.shopById('nautilus').y], [7, 2], 'ร้านไปกับเรือ');
-  for (let y = 2; y < 4; y++) for (let x = 7; x < 13; x++) assert.equal(action.boardMap().terrain[K(x, y)], 'fd_nt_ship');
+  assert.deepEqual([shop.shopById('nautilus').x, shop.shopById('nautilus').y], [4, 2], 'ร้านไปกับเรือ');
+  for (let y = 2; y < 4; y++) for (let x = 4; x < 9; x++) assert.equal(action.boardMap().terrain[K(x, y)], 'fd_nt_ship');
   assert.ok(fxOf('nt_sail').length);
   // ยังตี/ใช้ปุ่มเรือได้หลังแล่น
   assert.equal(btn(0, 'fd:nt:light').disabled, false);
@@ -320,12 +320,12 @@ test('ขับเรือ: ขึ้นหอบังคับการ · �
 
 test('ไฟฉาย: หมุนทิศที่เลือก ค้างจนเปลี่ยนชั้น · ส่องโดนทาลัสซา = ชะงัก 1 ท่า · คูลดาวน์ 2 · ชั้นมืดในลำแสงมองเห็น', () => {
   setup(3);
-  placeAll([[9, 2], [0, 15], [19, 15]]);
+  placeAll([[6, 2], [0, 13], [13, 13]]);
   // ลำตัวอยู่ในลำแสงด้านล่าง
   let body = [];
   const beam = new Set(Ship.beamOf(ctx(), 'down').map((t) => K(t.x, t.y)));
   for (let s = 0; s < 120; s += 0.5) { body = surface(s); if (body.some((c) => beam.has(K(c.x, c.y)))) break; }
-  match.fodlan.whale.pending = [{ kind: 'zap', at: { x: 0, y: 15 }, tiles: [{ x: 0, y: 15 }] }, { kind: 'song', tiles: [], soft: true }];
+  match.fodlan.whale.pending = [{ kind: 'zap', at: { x: 0, y: 13 }, tiles: [{ x: 0, y: 13 }] }, { kind: 'song', tiles: [], soft: true }];
   act(0);
   const t = Ship.beamOf(ctx(), 'down')[0];
   assert.equal(Fodlan.charAction('p0', 'fd:nt:light', t), true);
@@ -347,7 +347,7 @@ test('ไฟฉาย: หมุนทิศที่เลือก ค้า�
 
 test('ออร์แกน: ทาลัสซาอยู่ = สงบ (ท่ายกเลิก + เทิร์นหน้าไม่ว่าย) · ไม่อยู่ = คุ้มครอง 1 ให้ตัวเอง · คูลดาวน์ 4', () => {
   setup(3);
-  placeAll([[9, 2], [0, 15], [19, 15]]);
+  placeAll([[6, 2], [0, 13], [13, 13]]);
   act(0);
   assert.equal(Fodlan.charAction('p0', 'fd:nt:organ', null), true);
   assert.equal(P(0).statuses.guard, 1);
@@ -375,7 +375,7 @@ test('ออร์แกน: ทาลัสซาอยู่ = สงบ (ท�
 test('ตัวเรือบังพุ่งทะลวง/เพลงวาฬ: ยืนติดเรือไม่โดน', () => {
   setup(3);
   surface(50);
-  placeAll([[6, 0], [3, 6], [19, 15]]);
+  placeAll([[3, 0], [4, 10], [13, 13]]);
   const a = total(P(0)), b = total(P(1));
   match.fodlan.whale.pending = [{ kind: 'song', tiles: [], soft: true }];
   Math.random = () => 0.99;

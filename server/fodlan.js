@@ -202,13 +202,16 @@ function makeCtx() {
   return ctx;
 }
 // เรียกฮุค name ของด่านปัจจุบัน (ไม่มี/ไม่ได้อยู่ในด่าน = fallback) — error ในฮุคห้ามทำเกมพัง
+// เป้าตั้งรับด้วยการหยุดเวลา/ย้อนตา (ดิเอโก้ · โจรุโน่ Requiem) ตอนโดนของในด่าน = ตัดคำสั่งนั้นทั้งก้อน — ปล่อยให้ TimeStop.guard รับ
+const COMMANDS = new Set(["charAction", "strikeObject"]);
+const cutsCommand = (name, err) => COMMANDS.has(name) && lazyRequire("./timeStop").isInterrupt(err);
 function call(name, fallback, ...args) {
   if (!active()) return fallback;
   const mod = modOf(stageNow());
   const fn = mod && mod[name];
   if (typeof fn !== "function") return fallback;
   try { return fn(makeCtx(), stageState(), ...args); }
-  catch (err) { console.error(`[fodlan] stage${stageNow()}.${name} โยน error — ข้าม:`, err); return fallback; }
+  catch (err) { if (cutsCommand(name, err)) throw err; console.error(`[fodlan] stage${stageNow()}.${name} โยน error — ข้าม:`, err); return fallback; }
 }
 // ผลค้างทั้งแมตช์ (ข้ามด่าน — ชีพจรเทพ / ศิลาตราที่ถือ / ร่างอสูร ของด่าน V): โมดูลด่าน export `persist: { ฮุค(ctx, st, …) }`
 //  ถามทุกด่านที่มีฮุคนั้น ไม่ว่าตอนนี้อยู่ด่านไหน · st = สถานะของด่านนั้นถ้ากำลังอยู่ด่านนั้น ไม่งั้น null · เก็บสถานะเองที่ match.fodlan
@@ -232,7 +235,7 @@ function ntCall(name, fallback, ...args) {
   const fn = NtMode[name];
   if (typeof fn !== "function") return fallback;
   try { return fn(makeCtx(), ...args); }
-  catch (err) { console.error(`[fodlan] nautilus.${name} โยน error — ข้าม:`, err); return fallback; }
+  catch (err) { if (cutsCommand(name, err)) throw err; console.error(`[fodlan] nautilus.${name} โยน error — ข้าม:`, err); return fallback; }
 }
 // เหตุการณ์ให้ client จากนอกไฟล์ด่าน (shop.viewShop: เปิดร้านเรือ Nautilus)
 function emitFx(kind, data = {}) { return active() ? makeCtx().fx(kind, data) : 0; }
@@ -403,6 +406,7 @@ function preRound(resume) {
   const turn = match.roundNumber + 1;
   if (!st || st.preRoundDone === turn) return false;
   st.preRoundDone = turn;
+  match.tsSnap = null; // เหตุการณ์ต้นเทิร์น/ตามอน ไม่ใช่ตาของใคร — ไม่มีอะไรให้ย้อน
   // Nautilus: เหตุการณ์ของชั้น + ทาลัสซา (ยิงท่าที่เตือน/ว่าย/โผล่/จากไป) รวมกัน ไม่เกิน 10 วินาที
   const secs = (Number(call("preRound", 0)) || 0) + (Number(ntCall("preRound", 0)) || 0);
   const flow = match.flowWanted || match.afterCutscene.length || match.skillBeats.length; // สวนกลับที่คิวไว้ระหว่างตามอน (คิม · อาร์มสตรอง)
@@ -425,7 +429,8 @@ function charAction(id, key, tile) {
   const p = match.players[id];
   const vote = typeof key === "string" && key.startsWith("fd:perk:"); // โหวตการ์ดทีม Eos: คนที่ล้มอยู่ก็โหวตได้ (ผู้ใช้ 2026-11-14 — เดิมโหวตไม่ได้แต่ระบบรอ)
   if (!active() || !p || (!p.alive && !vote)) return false;
-  const ok = combat.withEffectSource(p, () => (NtMode.ownsAction(key) ? ntCall("charAction", false, p, key, tile) : call("charAction", false, p, key, tile)));
+  // ของในด่าน = คำสั่งของผู้เล่นเหมือนตี/สกิล (นับการโจมตีแยกครั้ง · เป้าหยุดเวลา/ย้อนตาได้)
+  const ok = lazyRequire("./timeStop").guard(() => combat.withEffectSource(p, () => (NtMode.ownsAction(key) ? ntCall("charAction", false, p, key, tile) : call("charAction", false, p, key, tile))));
   if (ok) view.broadcastState(); // ทุกช่วง (โหวตการ์ดทีม Eos กดได้ตอนจั่วการ์ดด้วย — เดิมเฉพาะ ACTION = หน้าจอไม่อัปเดต)
   return !!ok;
 }

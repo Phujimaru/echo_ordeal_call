@@ -156,9 +156,10 @@ function fireCatapult(ctx, st, p, tile) {
   ctx.log(`🪨 ${p.name} ยิงเครื่องยิงหินลูกไฟ`);
   for (const u of unitsOn(ctx, set)) {
     if (!foe(ctx, p, u)) continue;
-    hits.push(u.id);
     u.wasAttacked = true;
-    const dealt = hurt(ctx, u, CAT_DMG, BURN);
+    if (lazyRequire("../strike/dodge").stageDodge(u, { by: p, name: "ลูกไฟ" })) continue; // ทุกการโจมตีหลบได้
+    hits.push(u.id);
+    const dealt = ctx.combat.withEffectSource(p, () => hurt(ctx, u, CAT_DMG, BURN));
     ctx.log(`🔥 ลูกไฟโดน ${u.name} — เสียหาย -${dealt} + ลุกไหม้ ${BURN}`);
   }
   const lit = igniteGrass(ctx, st, area);

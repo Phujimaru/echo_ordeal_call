@@ -10,7 +10,6 @@ const lazyRequire = require("./lazyRequire")(require);
 const match = require("./match");
 const Board = require("./board");
 const combat = require("./combat");
-const Status = require("../characters/_universal_status");
 const { engine } = require("./engine");
 
 const CANNON_DMG = 3, CANNON_RANGE = 7, CANNON_PUSH = 1, CANNON_CD = 2, CANNON_SECS = 2.2;
@@ -60,13 +59,6 @@ function lines() {
 }
 function canStrike(p) { const a = match.action; return lazyAction().canAct(p) && !!a && !a.noStrike && !p.didAttackRound; }
 
-// ทอยหลบ: หลบหลีก (สถานะ) แล้วช่องกำบัง — แบบเดียวกับลูกเล่นของ Fodlan (ntKit.dodges)
-function dodges(p) {
-  if (!p || !p.statuses) return false;
-  if ((p.statuses.evade || 0) > 0) { const pct = Status.statusAmtOf ? Status.statusAmtOf(p, "evade") || 100 : 100; if (Math.random() * 100 < pct) return true; }
-  const cover = Board.terrainEvade && p.pos ? Board.terrainEvade(map(), p.pos.x, p.pos.y) : null;
-  return !!(cover && cover.pct > 0 && Math.random() * 100 < cover.pct);
-}
 function damage(p, n, by) {
   const before = p.hp + (p.armor || 0);
   combat.withEffectSource(by, () => combat.dealMixed(p, n));
@@ -103,7 +95,7 @@ function fire(id, tile) {
     .sort((a, b) => (Math.abs(b.pos.x - l.from.x) + Math.abs(b.pos.y - l.from.y)) - (Math.abs(a.pos.x - l.from.x) + Math.abs(a.pos.y - l.from.y)));
   const hits = [], dodged = [];
   for (const u of victims) {
-    if (dodges(u)) { dodged.push(u.id); match.lastLog.push(`💨 ${u.name} หลบลูกปืนใหญ่ได้`); continue; }
+    if (lazyRequire("./strike/dodge").stageDodge(u, { by: p, name: "ลูกปืนใหญ่" })) { dodged.push(u.id); continue; }
     const n = damage(u, CANNON_DMG, p);
     hits.push(u.id);
     match.lastLog.push(`💣 ลูกปืนใหญ่ → ${u.name} -${n}`);

@@ -47,14 +47,15 @@ test.beforeEach(() => { timers.startPhaseTimer = () => {}; });
 test.afterEach(() => { Math.random = realRandom; timers.startPhaseTimer = realStart; engine.clearPhaseTimer(); });
 test.after(() => { match.world = 'earth'; match.fodlan = null; match.nautilusWhale = undefined; for (const id of Object.keys(engine.players)) delete engine.players[id]; });
 
-test('ผัง: 20×16 ทุกแถวยาวเท่ากัน · area 51 · ท่าจอดว่าง · ระลอก 3 คู่เดินได้ · จุดเกิด 8', () => {
-  for (const r of MAP.ROWS) assert.equal(r.length, 20);
+test('ผัง: 14×14 ทุกแถวยาวเท่ากัน · area 51 · ท่าจอดว่าง · ระลอก 3 คู่เดินได้ · จุดเกิด 8', () => {
+  for (const r of MAP.ROWS) assert.equal(r.length, 14);
   const map = Board.mapOf(Board.NAUTILUS_AREA + 5);
-  assert.ok(map && map.cols === 20 && map.rows === 16);
+  assert.ok(map && map.cols === 14 && map.rows === 14);
   assert.ok(Board.isNautilusArea(51));
   assert.equal(map.spawns.length, 8);
   for (const [a, b] of MAP.RIPPLES) for (const [x, y] of [a, b]) assert.ok(!Board.isObstacle(map, x, y), `ระลอก ${x},${y} เดินได้`);
-  for (let y = 0; y < 2; y++) for (let x = 7; x < 13; x++) assert.ok(!map.terrain[`${x},${y}`], 'ท่าจอดว่าง');
+  const D = MAP.DOCK;
+  for (let y = D.y; y < D.y + D.h; y++) for (let x = D.x; x < D.x + D.w; x++) assert.ok(!map.terrain[`${x},${y}`], 'ท่าจอดว่าง');
 });
 
 test('ชั้น 5 อยู่ 3 เทิร์นแล้วกลายร่างเป็นชั้น 6 · ชั้น 6 อยู่จนจบเกม', () => {
@@ -81,8 +82,9 @@ test('ไม่ใช้ออกซิเจน: ไม่มีถัง ไ�
   for (let i = 0; i < 6; i++) Fodlan.onEndTurn(() => 0.99);
   assert.equal(p.hp, hp);
   assert.equal((Fodlan.publicInfo().players || {}).o2, undefined);
-  p.pos = { x: 6, y: 0 };
+  p.pos = { x: 3, y: 0 };
   match.gameState = 'ACTION'; match.actorId = p.id; match.action = { locked: false, from: { ...p.pos } }; p.didAttackRound = false;
+  assert.ok(Fodlan.hudActions(p).some((a) => a.key === 'fd:nt:torpedo'), 'ติดเรืออยู่');
   assert.ok(!Fodlan.hudActions(p).some((a) => a.key === 'fd:nt:refill'));
 });
 
@@ -118,7 +120,7 @@ test('ระลอกข้อมูล: จบตาบนวง = ไปวง
   const [[a, b]] = MAP.RIPPLES;
   for (const p of P) p.pos = null;
   P[0].pos = { x: a[0], y: a[1] };
-  P[1].pos = { x: 10, y: 10 };
+  P[1].pos = { x: 10, y: 8 };
   Fodlan.onUnitEnd(P[0]);
   assert.deepEqual(P[0].pos, { x: b[0], y: b[1] });
   assert.ok(st().fx.some((e) => e.kind === 'nt_ripple' && e.id === 'p0'));
@@ -176,17 +178,17 @@ test('หมากข้อมูล: วางระยะ 2 = สิ่งก�
   const P = setup();
   toLayer6();
   for (const p of P) { p.pos = null; p.hp = 20; p.armor = 0; p.statuses = {}; p.statusAmt = {}; }
-  P[0].pos = { x: 10, y: 13 }; P[1].pos = { x: 10, y: 10 }; P[2].pos = { x: 10, y: 9 };
+  P[0].pos = { x: 4, y: 11 }; P[1].pos = { x: 4, y: 8 }; P[2].pos = { x: 4, y: 7 };
   const s = st().nt12;
-  s.stones.push({ x: 9, y: 10, by: 'p0', until: 99 }, { x: 11, y: 10, by: 'p2', until: 99 });
+  s.stones.push({ x: 3, y: 8, by: 'p0', until: 99 }, { x: 5, y: 8, by: 'p2', until: 99 });
   Fodlan.makeCtx().bump();
   match.roundNumber = 28; // เทิร์น 28
   act(P[0]);
   const b = Fodlan.hudActions(P[0]).find((a) => a.key === 'fd:im:stone');
-  assert.ok(b && b.tiles.some((t) => t.x === 10 && t.y === 11));
+  assert.ok(b && b.tiles.some((t) => t.x === 4 && t.y === 9));
   Math.random = () => 0.99;
-  assert.equal(Fodlan.charAction('p0', 'fd:im:stone', { x: 10, y: 11 }), true);
-  assert.equal(action.boardMap().terrain['10,11'], 'fd_nt_stone');
+  assert.equal(Fodlan.charAction('p0', 'fd:im:stone', { x: 4, y: 9 }), true);
+  assert.equal(action.boardMap().terrain['4,9'], 'fd_nt_stone');
   assert.equal(P[1].hp, 17, 'ล้อมกิน 3');
   assert.equal(P[1].statuses.stun, 1);
   assert.ok(st().fx.some((e) => e.kind === 'nt_capture' && e.id === 'p1'));
@@ -197,9 +199,9 @@ test('หมากข้อมูล: วางระยะ 2 = สิ่งก�
   // หมดอายุ: วางเทิร์น 28 อยู่ถึงจบเทิร์น 29 (ต้นเทิร์น 29 ยังอยู่ · ต้นเทิร์น 30 หาย)
   s.stones = s.stones.filter((t) => t.until !== 99);
   match.roundNumber = 28; Fodlan.preRound();
-  assert.equal(action.boardMap().terrain['10,11'], 'fd_nt_stone');
+  assert.equal(action.boardMap().terrain['4,9'], 'fd_nt_stone');
   match.roundNumber = 29; Fodlan.preRound();
-  assert.equal(action.boardMap().terrain['10,11'], undefined, 'หมากหาย');
+  assert.equal(action.boardMap().terrain['4,9'], undefined, 'หมากหาย');
 });
 
 test('ล้อมกินตอนจบตา: เดินไปปิดช่องสุดท้ายแล้วจบตา = กิน · เทิร์นละครั้งต่อคน', () => {
@@ -207,10 +209,10 @@ test('ล้อมกินตอนจบตา: เดินไปปิดช
   toLayer6();
   for (const p of P) { p.pos = null; p.hp = 20; p.armor = 0; p.statuses = {}; p.statusAmt = {}; }
   const s = st().nt12;
-  P[1].pos = { x: 10, y: 10 };
-  s.stones.push({ x: 9, y: 10, by: 'p2', until: 99 }, { x: 11, y: 10, by: 'p2', until: 99 }, { x: 10, y: 9, by: 'p2', until: 99 });
+  P[1].pos = { x: 4, y: 8 };
+  s.stones.push({ x: 3, y: 8, by: 'p2', until: 99 }, { x: 5, y: 8, by: 'p2', until: 99 }, { x: 4, y: 7, by: 'p2', until: 99 });
   Fodlan.makeCtx().bump();
-  P[0].pos = { x: 10, y: 11 };
+  P[0].pos = { x: 4, y: 9 };
   Math.random = () => 0.99;
   Fodlan.onUnitEnd(P[0]);
   assert.equal(P[1].hp, 17);
@@ -225,7 +227,7 @@ test('เขียนทับคุณสมบัติ: ติดเรือ
   const s = st().nt12;
   s.attr = 'alpha';
   for (const p of P) p.pos = null;
-  P[0].pos = { x: 6, y: 0 }; P[0].gold = 5;
+  P[0].pos = { x: 3, y: 0 }; P[0].gold = 5;
   act(P[0]);
   assert.ok(keys(P[0]).includes('fd:im:rw'));
   assert.equal(Fodlan.charAction('p0', 'fd:im:rw', null), true);
@@ -244,7 +246,7 @@ test('เขียนทับคุณสมบัติ: ติดเรือ
   const rw = Fodlan.hudActions(P[0]).find((a) => a.key === 'fd:im:rw');
   assert.equal(rw.disabled, true); assert.ok(rw.cd > 0);
   // ไม่ติดเรือ = ไม่มีปุ่ม
-  P[0].pos = { x: 10, y: 10 }; act(P[0]);
+  P[0].pos = { x: 10, y: 8 }; act(P[0]);
   assert.ok(!keys(P[0]).includes('fd:im:rw'));
 });
 
@@ -254,18 +256,18 @@ test('ทาลัสซาชั้น 6 ท่าใหม่: ลบข้อ
   match.roundNumber = 27; Fodlan.preRound(); // โผล่
   const w = match.fodlan.whale;
   for (const p of P) { p.pos = null; p.hp = 20; p.armor = 0; p.statuses = {}; p.statusAmt = {}; }
-  P[0].pos = { x: 3, y: 10 }; P[1].pos = { x: 15, y: 13 }; P[2].pos = { x: 18, y: 4 };
-  w.pending = [{ kind: 'erase', row: 10, tiles: Array.from({ length: 20 }, (_, x) => ({ x, y: 10 })) }, { kind: 'copy', id: 'p1', at: { x: 15, y: 13 }, tiles: [{ x: 15, y: 13 }] }];
+  P[0].pos = { x: 3, y: 8 }; P[1].pos = { x: 11, y: 12 }; P[2].pos = { x: 12, y: 6 };
+  w.pending = [{ kind: 'erase', row: 8, tiles: Array.from({ length: 14 }, (_, x) => ({ x, y: 8 })) }, { kind: 'copy', id: 'p1', at: { x: 11, y: 12 }, tiles: [{ x: 11, y: 12 }] }];
   w.calm = true;
   Math.random = () => 0.99;
   match.roundNumber = 28; Fodlan.preRound();
   assert.ok(P[0].hp <= 15, 'ลบข้อมูล 3 + โบนัสชั้น 6');
-  assert.notEqual(P[0].pos.y, 10, 'ถูกดีดออกจากแถว');
+  assert.notEqual(P[0].pos.y, 8, 'ถูกดีดออกจากแถว');
   const map = action.boardMap();
-  assert.equal(map.terrain['0,10'], 'fd_nt_void');
+  assert.equal(map.terrain['0,8'], 'fd_nt_void');
   assert.ok(P[1].hp <= 16, 'คัดลอกโดน');
   assert.ok(st().fx.some((e) => e.kind === 'whale_copy' && e.hits.includes('p1')));
   match.roundNumber = 29; Fodlan.preRound();
-  assert.notEqual(action.boardMap().terrain['0,10'], 'fd_nt_void', 'แถวกลับมา');
+  assert.notEqual(action.boardMap().terrain['0,8'], 'fd_nt_void', 'แถวกลับมา');
   assert.deepEqual(Th.DATA_MOVES, ['erase', 'copy']);
 });

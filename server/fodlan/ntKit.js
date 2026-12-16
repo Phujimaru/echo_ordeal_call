@@ -14,18 +14,13 @@ function nearestOf(ctx, p, tiles) { return tiles.filter((t) => ctx.adjacent(p, t
 function inB(map, x, y) { return x >= 0 && y >= 0 && x < map.cols && y < map.rows; }
 function unitAt(ctx, x, y) { return ctx.alive().find((u) => u.pos && u.pos.x === x && u.pos.y === y) || null; }
 
-// ทอยหลบ: หลบหลีก (สถานะ) แล้วช่องกำบัง (เคลป์/ปะการัง/พุ่ม) — แบบเดียวกับท่าของทาลัสซา
-function dodges(ctx, p) {
-  if (!p || !p.statuses) return false;
-  if ((p.statuses.evade || 0) > 0) { const pct = ctx.Status.statusAmtOf ? ctx.Status.statusAmtOf(p, "evade") || 100 : 100; if (Math.random() * 100 < pct) return true; }
-  const cover = ctx.Board.terrainEvade && p.pos ? ctx.Board.terrainEvade(ctx.map(), p.pos.x, p.pos.y) : null;
-  return !!(cover && cover.pct > 0 && Math.random() * 100 < cover.pct);
-}
+// ทอยหลบด้วยด่านกลาง (strike/dodge.js stageDodge) · by = ผู้ใช้ลูกเล่น
+function dodges(ctx, p, by = null, name = "กับดัก") { return !!p && lazyRequire("../strike/dodge").stageDodge(p, { by, name }); }
 // ทำดาเมจจากลูกเล่น (by = ผู้ใช้ — ตัวเองไม่โดนเว้นแต่ selfOk) · คืน true = โดน
 function hurt(ctx, p, n, { by = null, name = "", pierce = false, selfOk = false, noDodge = false } = {}) {
   if (!p || !p.alive || !p.pos) return false;
   if (by && p.id === by.id && !selfOk) return false;
-  if (!noDodge && dodges(ctx, p)) { ctx.log(`💨 ${p.name} หลบ${name}ได้`); ctx.fx("nt_dodge", { id: p.id, x: p.pos.x, y: p.pos.y }); return false; }
+  if (!noDodge && dodges(ctx, p, by, name)) { ctx.fx("nt_dodge", { id: p.id, x: p.pos.x, y: p.pos.y }); return false; }
   const src = by || null;
   const dealt = src ? ctx.combat.withEffectSource(src, () => ctx.damage(p, n, { pierce })) : ctx.damage(p, n, { pierce });
   ctx.log(`${name} → ${p.name} -${dealt}`);

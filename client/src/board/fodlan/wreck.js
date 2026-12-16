@@ -290,8 +290,8 @@ function cannon(g, x, y) {
   // ฐานล้อไม้ผุ
   poly(g, [P(cx - 0.3, cy - 0.22, 0), P(cx + 0.3, cy - 0.22, 0), P(cx + 0.3, cy + 0.22, 0.25), P(cx - 0.3, cy + 0.22, 0.25)]); g.fillStyle = BASE.wood2; g.fill();
   for (const dx of [-0.25, 0.25]) { const w = P(cx + dx, cy + 0.2, 0.12); g.fillStyle = "#2a2018"; g.beginPath(); g.ellipse(w[0], w[1], s * 0.1, s * 0.1, 0, 0, TAU); g.fill(); }
-  // ลำกล้องเหล็กดำเอียง ชี้ออกนอกกราบ (ตามทิศห่างจากกลางกระดาน)
-  const dir = cx < 10 ? -1 : 1, a = P(cx - dir * 0.25, cy, 0.35), b = P(cx + dir * 0.55, cy - 0.05, 0.55);
+  // ลำกล้องเหล็กดำเอียง ชี้ออกนอกกราบ (เข้าหาทุ่งซากกลางกระดาน)
+  const dir = cx < 7 ? 1 : -1, a = P(cx - dir * 0.25, cy, 0.35), b = P(cx + dir * 0.55, cy - 0.05, 0.55);
   const grd = g.createLinearGradient(a[0], a[1] - 6, a[0], a[1] + 6); grd.addColorStop(0, "#4a4e52"); grd.addColorStop(1, "#15171a");
   g.strokeStyle = grd; g.lineWidth = s * 0.2; g.lineCap = "round"; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
   g.strokeStyle = "#0a0b0c"; g.lineWidth = s * 0.09; g.beginPath(); g.moveTo(b[0] - dir * 1, b[1]); g.lineTo(b[0], b[1]); g.stroke(); g.lineCap = "butt";
@@ -318,7 +318,7 @@ function mast(g, x, y, conn, now) {
     const p = P(x1, cy, z), s = p[2]; g.strokeStyle = "#6b5440"; g.lineWidth = 1.5;
     for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo(p[0], p[1] - s * 0.2 + i * s * 0.1); g.lineTo(p[0] + s * (0.1 + hash(i, x) * 0.15), p[1] - s * 0.2 + i * s * 0.1 + (hash(x, i) - 0.5) * s * 0.1); g.stroke(); }
   }
-  if (x === 2) { // ใบเรือขาดปลิวตามกระแส (ผ้าโปร่ง)
+  if (conn.l) { // ใบเรือขาดปลิวตามกระแส (ผ้าโปร่ง)
     const base = P(x + 0.5, cy, 0.6), s = base[2], t = now / 1000;
     g.fillStyle = "rgba(190,180,150,.35)"; g.beginPath(); g.moveTo(base[0], base[1]);
     for (let i = 0; i <= 8; i++) { const u = i / 8; g.lineTo(base[0] + u * s * 1.8 + Math.sin(t * 1.3 + u * 4) * s * 0.15, base[1] - s * (0.9 + Math.sin(u * 3 + t) * 0.15)); }

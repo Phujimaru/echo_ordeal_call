@@ -1,7 +1,7 @@
 // ทอยหลบ — ที่เดียวของเกม (ตีปกติ · สกิล · หน้าคาดการณ์ · ระบบปัดป้องที่ทอยล่วงหน้า)
 //  ลำดับด่าน: หลบแน่นอนจากผลที่ได้รับ (ฮุค grantedDodge) → หลบหลีก (สถานะ) → หลบเฉพาะตัว → ช่องที่ยืน · "แม่นยำ" เจาะทุกด่าน
 //  ทอยเฉพาะด่านที่มีผล (ด่านที่ไม่มีไม่แตะ Math.random) · ผลที่คืน: { kind, name, pct, icon?, img? } หรือ null = หลบไม่พ้น
-Object.assign(module.exports, { chances, roll, skillDodge, skillDodgeRoll });
+Object.assign(module.exports, { chances, roll, skillDodge, skillDodgeRoll, stageDodge });
 
 const { statusAmtOf, accurateActive } = require("../../characters/_universal_status");
 const CHAR_HOOKS = require("../../characters/index");
@@ -57,5 +57,16 @@ function skillDodgeRoll(attacker, target, reason) {
   match.lastLog.push(d.kind === "granted" ? `💨 ${target.name} ${d.name} — หลบ${reason} ได้`
     : d.kind === "cover" ? `${d.icon} ${target.name} หลบ${reason}ใน${d.name}ได้ (${d.pct}%)`
       : `💨 ${target.name} หลบ${reason} ได้ (${d.pct}%)`);
+  return true;
+}
+// ของในด่าน (ปืนใหญ่ · ตอร์ปิโด · หิมะถล่ม · เสาล้ม … — ทางเดียวของทุกลูกเล่นด่าน)
+//  by = ผู้เล่นที่ใช้ของชิ้นนั้น → นับเป็นการโจมตีของเขาเต็มตัว (ถูกโจมตี · หลบแน่นอนจากต้นไม้/Hei/Crystal · แม่นยำ · เครื่องราง)
+//  ไม่มี by (ภัยของด่านเอง) → หลบหลีก/หลบเฉพาะตัว/ช่องกำบัง — ไม่กินผลหลบแน่นอน 1 ครั้งที่เก็บไว้กันคน
+function stageDodge(target, { by = null, name = "กับดัก" } = {}) {
+  if (!target || !target.alive) return false;
+  if (by && by.id !== target.id) return skillDodge(by, target, name);
+  const c = chances(target), hit = (pct) => pct > 0 && Math.random() * 100 < pct;
+  if (!(hit(c.evade) || hit(c.own) || (c.cover && hit(c.cover.pct)))) return false;
+  match.lastLog.push(`💨 ${target.name} หลบ${name}ได้`);
   return true;
 }

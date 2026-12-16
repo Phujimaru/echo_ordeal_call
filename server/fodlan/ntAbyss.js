@@ -20,9 +20,9 @@ const { K } = kit;
 const MAP = require("./map11");
 
 const LURES = [
-  { id: 1, x: 1, y: 5, lair: { x: 1, y: 6 } },
-  { id: 2, x: 8, y: 9, lair: { x: 8, y: 8 } },
-  { id: 3, x: 17, y: 8, lair: { x: 17, y: 7 } },
+  { id: 1, x: 0, y: 5, lair: { x: 0, y: 6 } },
+  { id: 2, x: 3, y: 8, lair: { x: 3, y: 7 } },
+  { id: 3, x: 12, y: 7, lair: { x: 12, y: 6 } },
 ];
 const LURE_RANGE = 4, LURE_DMG = 3, LURE_BACK = 3, SNAP_DMG = 2, SNAP_BACK = 2, LURE_GLOW = 2, DRAG_REACH = 2;
 const FLARE_RANGE = 5, FLARE_LIGHT = 2, FLARE_TURNS = 2, FLARE_CD = 3;
@@ -202,7 +202,7 @@ function flare(ctx, s, p, tile) {
   for (const t of kit.area(ctx, tile.x, tile.y, 1)) {
     const u = kit.unitAt(ctx, t.x, t.y);
     if (!u || u.id === p.id) continue;
-    if (kit.dodges(ctx, u)) { ctx.log(`💨 ${u.name} หลบแสงพลุได้`); ctx.fx("nt_dodge", { id: u.id, x: u.pos.x, y: u.pos.y }); continue; }
+    if (kit.dodges(ctx, u, p, "แสงพลุ")) { ctx.fx("nt_dodge", { id: u.id, x: u.pos.x, y: u.pos.y }); continue; }
     kit.status.blind(ctx, u, 1); hits.push(u.id);
   }
   ctx.fx("nt_flare", { by: p.id, from: { x: q.x, y: q.y }, to: { x: tile.x, y: tile.y }, r: FLARE_LIGHT, hits });

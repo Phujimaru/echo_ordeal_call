@@ -32,7 +32,7 @@ function setup(n = 3) {
   const P = Object.values(match.players);
   for (const p of P) { p.hp = 20; p.maxHp = 20; p.armor = 0; p.statuses = {}; p.statusAmt = {}; p.pos = null; }
   // วางทุกคนไว้มุมที่ไม่เกี่ยว (ห่างทุกลูกเล่น)
-  P.forEach((p, i) => { p.pos = { x: i, y: 15 }; });
+  P.forEach((p, i) => { p.pos = { x: i, y: 13 }; });
   return P;
 }
 function act(p) { match.gameState = 'ACTION'; match.actorId = p.id; match.action = { locked: false }; p.didAttackRound = false; }
@@ -40,6 +40,13 @@ const ctx = () => Fodlan.makeCtx();
 const st = () => Fodlan.stageState();
 const fxOf = (kind) => (st().fx || []).filter((e) => e.kind === kind);
 const hud = (p, key) => Fodlan.hudActions(p).find((h) => h.key === key);
+
+// ถังที่ระเบิดลามถึงกันจากถัง k (ติดกันในวง 3×3) เรียงตามลำดับลาม — อ่านจากผังจริง
+function chainOf(k) {
+  const out = [k];
+  for (const c of out) for (const q of W.KEGS) if (kit.cheb(c, q) <= 1 && !out.includes(q)) out.push(q);
+  return out;
+}
 
 test.beforeEach(() => { timers.startPhaseTimer = () => {}; });
 test.afterEach(() => { Math.random = realRandom; timers.startPhaseTimer = realStart; engine.clearPhaseTimer(); });
@@ -62,8 +69,10 @@ test('ผังชั้น 2: ทุกช่องเดินได้ต่�
   assert.equal(M.spawns.length, 7);
   for (const r of W.ROOMS) for (const d of r.doors) assert.equal(M.special[Board.key(d.x, d.y)], 'fd_nt_door');
   for (const c of W.CRANES) { assert.equal(M.terrain[Board.key(c.post.x, c.post.y)], 'fd_nt_crane'); for (const t of c.area) assert.ok(!Board.isObstacle(M, t.x, t.y), 'ใต้ลังเดินได้'); }
-  assert.equal(W.KEGS.length, 7);
-  assert.equal(W.LAIRS.length, 4);
+  assert.equal(W.KEGS.length, 3);
+  assert.equal(W.LAIRS.length, 3);
+  assert.equal(W.CANNONS.length, 2);
+  assert.equal(W.CRANES.length, 2);
   assert.equal(M.terrain[Board.key(W.WINCH.x, W.WINCH.y)], 'fd_nt_winch');
   // ทุกห้องเรือเข้าได้ (ห้องอากาศในห้อง)
   for (const h of M.heal) assert.ok(seen.has(h));
@@ -71,93 +80,107 @@ test('ผังชั้น 2: ทุกช่องเดินได้ต่�
 
 test('ปืนใหญ่: ยิงทะลุช่องปืนของตัวเรือ · ทุกคนในแนวดาเมจ 3 + กระเด็น 1 · บรรจุใหม่ 2 เทิร์น', () => {
   const [a, b, c] = setup();
-  // ปืน (17,10) ในห้องท้ายเรือ: ยืน (16,10) · ยิงขึ้นเหนือ ทะลุผนัง (17,9) → (17,8) (17,7) …
-  a.pos = { x: 16, y: 10 }; b.pos = { x: 17, y: 7 }; c.pos = { x: 17, y: 5 };
+  // ปืน (8,9) ข้างกราบท้ายเรือ: ยืนที่ประตู (8,10) · ยิงไปตะวันตก (7,9) (6,9) … (1,9)
+  a.pos = { x: 8, y: 10 }; b.pos = { x: 6, y: 9 }; c.pos = { x: 4, y: 9 };
   act(a);
   const h = hud(a, 'fd:l8:cannon');
-  assert.ok(h && !h.disabled && h.tiles.some((t) => t.x === 17 && t.y === 7));
-  assert.equal(Fodlan.charAction(a.id, 'fd:l8:cannon', { x: 17, y: 7 }), true);
+  assert.ok(h && !h.disabled && h.tiles.some((t) => t.x === 6 && t.y === 9));
+  assert.equal(Fodlan.charAction(a.id, 'fd:l8:cannon', { x: 6, y: 9 }), true);
   assert.equal(b.hp, 17); assert.equal(c.hp, 17);
-  assert.deepEqual(b.pos, { x: 17, y: 6 }); assert.deepEqual(c.pos, { x: 17, y: 4 });
+  assert.deepEqual(b.pos, { x: 5, y: 9 }); assert.deepEqual(c.pos, { x: 3, y: 9 });
   assert.equal(fxOf('nt8_cannon').length, 1);
   act(a);
-  assert.ok(!(hud(a, 'fd:l8:cannon').tiles.some((t) => t.x === 17 && t.y === 7)), 'ปืนนี้กำลังบรรจุ');
+  assert.ok(!(hud(a, 'fd:l8:cannon').tiles.some((t) => t.x === 6 && t.y === 9)), 'ปืนนี้กำลังบรรจุ');
   match.roundNumber += 2;
-  assert.ok(hud(a, 'fd:l8:cannon').tiles.some((t) => t.x === 17 && t.y === 7));
+  assert.ok(hud(a, 'fd:l8:cannon').tiles.some((t) => t.x === 6 && t.y === 9));
+  // ยิงไปตะวันออก: ผ่านในห้อง (9–11,9) ทะลุผนัง (12,9) โดนคนนอกเรือ (13,9) (ติดขอบกระดาน = ไม่กระเด็น) · คนในห้องกระเด็น 1
+  b.pos = { x: 9, y: 9 }; c.pos = { x: 13, y: 9 };
+  assert.equal(ctx().map().terrain['12,9'], 'fd_nt_hull');
+  assert.ok(!hud(a, 'fd:l8:cannon').tiles.some((t) => t.x === 12 && t.y === 9), 'เลือกช่องผนังไม่ได้');
+  assert.equal(Fodlan.charAction(a.id, 'fd:l8:cannon', { x: 13, y: 9 }), true);
+  assert.equal(b.hp, 14); assert.equal(c.hp, 14, 'ทะลุช่องปืนของตัวเรือ');
+  assert.deepEqual(b.pos, { x: 10, y: 9 }); assert.deepEqual(c.pos, { x: 13, y: 9 });
 });
 
 test('ถังดินปืน: ตีแล้วระเบิด 3×3 ดาเมจ 3 ลามถังข้างๆ · คนตีไม่โดน · ถังหายจากกระดาน', () => {
   const [a, b, c] = setup();
-  // กลุ่มถัง (12,5) (13,5) (13,6): ตี (12,5) → ลาม (13,5) → ลาม (13,6)
-  a.pos = { x: 11, y: 5 }; b.pos = { x: 14, y: 7 }; c.pos = { x: 12, y: 6 };
+  // กลุ่มถังติดกันของผัง: ตีถังแรก → ลามไปจนถังสุดท้าย
+  const group = W.KEGS.map(chainOf).sort((p, q) => q.length - p.length)[0];
+  assert.ok(group.length >= 2, `ผังต้องมีถังดินปืนติดกันให้ระเบิดลามได้ (ตอนนี้: ${W.KEGS.map((k) => kit.K(k.x, k.y)).join(' ')})`);
+  const first = group[0], last = group.at(-1), id = `fd:nt8:keg:${first.x},${first.y}`;
+  const open = (k) => kit.area(ctx(), k.x, k.y, 1).filter((t) => !Board.isObstacle(ctx().map(), t.x, t.y));
+  c.pos = open(first).find((t) => kit.cheb(t, last) <= 1 || kit.cheb(t, group[1]) <= 1);
+  b.pos = open(last).find((t) => kit.cheb(t, first) > 1);
+  a.pos = open(first).find((t) => kit.cheb(t, c.pos) > 0 && kit.cheb(t, b.pos) > 0 && Board.dist(t, first) === 1);
   act(a);
-  assert.ok(Fodlan.objects().some((o) => o.id === 'fd:nt8:keg:12,5'));
-  assert.ok(Fodlan.strikeObject(a, 'fd:nt8:keg:12,5') > 0);
+  assert.ok(Fodlan.objects().some((o) => o.id === id));
+  assert.ok(Fodlan.strikeObject(a, id) > 0);
   assert.equal(a.hp, 20);
   assert.equal(c.hp, 17, 'โดนครั้งเดียวแม้อยู่ในวงหลายถัง');
-  assert.equal(b.hp, 17, 'ถัง (13,6) ลามมาถึง (14,7)');
+  assert.equal(b.hp, 17, 'ถังสุดท้ายลามมาถึง');
   const e = fxOf('nt8_keg')[0];
-  assert.equal(e.chain.length, 3);
+  assert.equal(e.chain.length, group.length);
   const map = ctx().map();
-  assert.ok(!map.terrain['12,5'] && !map.terrain['13,5'] && !map.terrain['13,6']);
+  for (const k of group) assert.ok(!map.terrain[kit.K(k.x, k.y)]);
 });
 
 test('ผลักคนชนถังดินปืน = ถังระเบิด', () => {
   const [a, b] = setup();
-  b.pos = { x: 11, y: 13 - 1 }; // (11,12) ใต้ถัง (11,13)
+  b.pos = { x: 3, y: 10 }; // เหนือถัง (3,11)
   kit.shove(ctx(), b, 0, 1, 1, W.hazardAt, a);
-  assert.deepEqual(b.pos, { x: 11, y: 12 });
+  assert.deepEqual(b.pos, { x: 3, y: 10 });
   assert.equal(b.hp, 17);
-  assert.equal(fxOf('nt8_keg')[0].chain.length, 2, '(10,13) ลามด้วย');
+  assert.equal(fxOf('nt8_keg')[0].chain.length, chainOf(W.KEGS.find((k) => k.x === 3 && k.y === 11)).length, 'ถังที่ติดกันลามด้วย');
+  assert.ok(!ctx().map().terrain['3,11']);
 });
 
 test('กว้านโซ่สมอ: เลือกแถวที่มีคน · ฟาดทั้งแถว ดาเมจ 2 + ลากเข้าหาเสาสมอ 3 ช่อง · พัก 2 เทิร์น', () => {
   const [a, b, c] = setup();
-  a.pos = { x: 14, y: 4 }; // ติดกว้าน (15,4)
-  b.pos = { x: 9, y: 2 }; c.pos = { x: 19, y: 2 };
+  a.pos = { x: 9, y: 4 }; // ติดกว้าน (10,4)
+  b.pos = { x: 4, y: 2 }; c.pos = { x: 13, y: 2 }; // สองฝั่งของเสาสมอ (x11)
   act(a);
   const h = hud(a, 'fd:l8:winch');
   assert.ok(h && !h.disabled && h.tiles.some((t) => t.y === 2) && !h.tiles.some((t) => t.y === 3), 'แถวที่มีคน (+ แถวที่โซ่ชนถังดินปืน)');
-  assert.equal(Fodlan.charAction(a.id, 'fd:l8:winch', { x: 9, y: 2 }), true);
+  assert.equal(Fodlan.charAction(a.id, 'fd:l8:winch', { x: 4, y: 2 }), true);
   assert.equal(b.hp, 18); assert.equal(c.hp, 18);
-  assert.deepEqual(b.pos, { x: 12, y: 2 });
-  assert.deepEqual(c.pos, { x: 16, y: 2 });
+  assert.deepEqual(b.pos, { x: 7, y: 2 });
   act(a);
   assert.ok(hud(a, 'fd:l8:winch').disabled, 'พัก');
+  assert.deepEqual(c.pos, { x: 11, y: 2 }, 'ฝั่งตะวันออก: ลากเข้าหาเสาสมอ หยุดที่เสา ไม่เลยไปอีกฝั่ง');
 });
 
 test('ตัดเชือกรอก: ลังหล่นทับ 2×2 ดาเมจ 4 · กลายเป็นกองลัง (เดิน 2 ก้าว) · ครั้งเดียว', () => {
   const [a, b, c] = setup();
-  a.pos = { x: 9, y: 3 }; b.pos = { x: 8, y: 4 }; c.pos = { x: 9, y: 5 };
+  a.pos = { x: 4, y: 3 }; b.pos = { x: 5, y: 4 }; c.pos = { x: 6, y: 5 };
   act(a);
   assert.ok(Fodlan.strikeObject(a, 'fd:nt8:rope:1') > 0);
   assert.equal(b.hp, 16); assert.equal(c.hp, 16); assert.equal(a.hp, 20);
-  assert.equal(ctx().map().special['8,4'], 'fd_nt_cargo');
+  assert.equal(ctx().map().special['5,4'], 'fd_nt_cargo');
   assert.ok(!Fodlan.objects().some((o) => o.id === 'fd:nt8:rope:1'));
 });
 
 test('ปิดประตูกั้นน้ำ: ปิดทุกประตูของห้อง · คนในห้องออกซิเจน −2 ทุกจบเทิร์น · ห้องอากาศใช้ไม่ได้ · ตีประตูพัง = เปิด', () => {
   const [a, b] = setup();
-  a.pos = { x: 8, y: 5 }; // ติดประตู (7,5) ของห้องหัวเรือ
-  b.pos = { x: 4, y: 5 };
+  a.pos = { x: 5, y: 5 }; // ติดประตู (4,5) ของห้องหัวเรือ
+  b.pos = { x: 2, y: 5 };
   act(a);
   const h = hud(a, 'fd:l8:door');
   assert.ok(h && !h.disabled);
   assert.equal(Fodlan.charAction(a.id, 'fd:l8:door'), true);
   let map = ctx().map();
-  assert.equal(map.terrain['7,5'], 'fd_nt_doorshut'); assert.equal(map.terrain['5,7'], 'fd_nt_doorshut');
-  assert.ok(!map.heal.has('3,5'), 'ห้องอากาศในห้องที่ท่วมใช้ไม่ได้');
+  assert.equal(map.terrain['4,5'], 'fd_nt_doorshut'); assert.equal(map.terrain['3,6'], 'fd_nt_doorshut');
+  assert.ok(!map.heal.has('2,4'), 'ห้องอากาศในห้องที่ท่วมใช้ไม่ได้');
   const before = O2.get(ctx(), b);
   W.onEndTurn(ctx(), st());
   assert.equal(O2.get(ctx(), b), before - 2);
   // พังประตูจากในห้อง
-  b.pos = { x: 6, y: 5 };
+  b.pos = { x: 3, y: 5 };
   act(b);
-  assert.ok(Fodlan.objects().some((o) => o.id === 'fd:nt8:door:7,5'));
-  assert.ok(Fodlan.strikeObject(b, 'fd:nt8:door:7,5') > 0);
+  assert.ok(Fodlan.objects().some((o) => o.id === 'fd:nt8:door:4,5'));
+  assert.ok(Fodlan.strikeObject(b, 'fd:nt8:door:4,5') > 0);
   map = ctx().map();
-  assert.ok(!map.terrain['7,5'] && !map.terrain['5,7']);
-  assert.ok(map.heal.has('3,5'));
+  assert.ok(!map.terrain['4,5'] && !map.terrain['3,6']);
+  assert.ok(map.heal.has('2,4'));
   const now = O2.get(ctx(), b);
   W.onEndTurn(ctx(), st());
   assert.equal(O2.get(ctx(), b), now, 'ไม่ท่วมแล้ว');
@@ -167,34 +190,34 @@ test('ปิดประตูกั้นน้ำ: ปิดทุกประ
   match.roundNumber += 2;
   assert.ok(!hud(a, 'fd:l8:door').disabled);
   // คนยืนขวางประตู = ปิดไม่ได้
-  b.pos = { x: 7, y: 5 };
+  b.pos = { x: 4, y: 5 };
   assert.ok(hud(a, 'fd:l8:door').disabled);
 });
 
 test('เหยื่อปลาไหลมอเรย์: ปาใส่คนใกล้รูปลาไหล · งับ 2 + เลือดไหล · รูนั้นพัก 2 เทิร์น', () => {
   const [a, b] = setup();
-  // รูปลาไหล (7,6) · ผู้ปายืน (10,7) · เป้า (9,6) ห่างรู 2
-  a.pos = { x: 10, y: 7 }; b.pos = { x: 9, y: 6 };
+  // รูปลาไหล (9,8) · ผู้ปายืน (6,7) · เป้า (7,8) ห่างรู 2
+  a.pos = { x: 6, y: 7 }; b.pos = { x: 7, y: 8 };
   act(a);
   const h = hud(a, 'fd:l8:bait');
-  assert.ok(h && !h.disabled && h.tiles.some((t) => t.x === 9 && t.y === 6));
-  assert.equal(Fodlan.charAction(a.id, 'fd:l8:bait', { x: 9, y: 6 }), true);
+  assert.ok(h && !h.disabled && h.tiles.some((t) => t.x === 7 && t.y === 8));
+  assert.equal(Fodlan.charAction(a.id, 'fd:l8:bait', { x: 7, y: 8 }), true);
   assert.equal(b.hp, 18);
   assert.ok((b.statuses.hbleed || 0) > 0);
-  assert.equal(fxOf('nt8_eel')[0].lair.x, 7);
+  assert.equal(fxOf('nt8_eel')[0].lair.x, 9);
   act(a);
   const h2 = hud(a, 'fd:l8:bait');
-  assert.ok(!h2 || !h2.tiles.some((t) => t.x === 9 && t.y === 6), 'รูนี้พัก');
+  assert.ok(!h2 || !h2.tiles.some((t) => t.x === 7 && t.y === 8), 'รูนี้พัก');
 });
 
 test('หีบสมบัติ: จบตาบนหีบ = เปิดครั้งเดียว (เหรียญ) · หีบกัด = ดาเมจ 2 + ตรึง', () => {
   const [a, b] = setup();
-  a.pos = { x: 14, y: 6 }; a.gold = 0;
+  a.pos = { x: 9, y: 6 }; a.gold = 0;
   W.onUnitEnd(ctx(), st(), a); W.onUnitEnd(ctx(), st(), a);
   assert.equal(a.gold, 3);
   assert.equal(st().nt8.chests.length, 1);
   Math.random = () => 0.1;
-  b.pos = { x: 4, y: 9 };
+  b.pos = { x: 3, y: 8 };
   W.onUnitEnd(ctx(), st(), b);
   assert.equal(b.hp, 18);
   assert.ok((b.statuses.rooted || 0) > 0);
@@ -233,7 +256,7 @@ test('ฝูงฉลาม: ต้นเทิร์นล็อกคนเล
   const [a, b, c] = setup();
   st().wxDone = false;
   Fodlan.startWeather('nt_sharks');
-  a.hp = 5; a.pos = { x: 9, y: 13 }; b.pos = { x: 10, y: 12 }; c.pos = { x: 4, y: 5 };
+  a.hp = 5; a.pos = { x: 5, y: 12 }; b.pos = { x: 6, y: 11 }; c.pos = { x: 3, y: 5 };
   c.hp = 1; // อยู่ในห้องหัวเรือ = ฉลามไม่เข้า
   W.preRound(ctx(), st());
   assert.equal(st().nt8.sharks.id, a.id);
@@ -243,7 +266,7 @@ test('ฝูงฉลาม: ต้นเทิร์นล็อกคนเล
   assert.ok((a.statuses.hbleed || 0) > 0);
   // เทิร์นถัดไป: หนีออกจากวง = รอด
   W.preRound(ctx(), st());
-  a.pos = { x: 15, y: 15 };
+  a.pos = { x: 12, y: 13 };
   const hp = a.hp;
   W.onEndTurn(ctx(), st());
   assert.equal(a.hp, hp);
@@ -274,11 +297,11 @@ test('กระแสตะกอนถล่ม: เตือนแถบลึ
 test('ไม่มีลูกเล่นของชั้นอื่นปน: ปุ่ม fd:l8 เฉพาะชั้น 2 · publicInfo.wreck ครบ', () => {
   const [a] = setup();
   const info = Fodlan.publicInfo().board.wreck;
-  assert.equal(info.kegs.length, 7);
-  assert.equal(info.cannons.length, 4);
-  assert.equal(info.cranes.length, 3);
+  assert.equal(info.kegs.length, 3);
+  assert.equal(info.cannons.length, 2);
+  assert.equal(info.cranes.length, 2);
   assert.equal(info.rooms.length, 2);
-  assert.equal(info.eels.length, 4);
-  a.pos = { x: 0, y: 15 }; act(a);
+  assert.equal(info.eels.length, 3);
+  a.pos = { x: 0, y: 13 }; act(a);
   assert.ok(!Fodlan.hudActions(a).some((h) => h.key.startsWith('fd:l8:')));
 });

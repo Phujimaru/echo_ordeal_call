@@ -6,7 +6,7 @@
 //  ขั้นถัดไป (GRID_PLAN §8.9):
 //   ขั้น 2 ทาลัสซา — สถานะทั้งแมตช์ (ข้ามชั้น) เก็บที่ match.fodlan.whale = { present, hp, … } → ธง whale ด้านล่าง
 //          (client/src/audioPolicy.js: ชั้น 7–10 มีปลาวาฬ = เพลง nautilus_whale ทับ · ชั้น 11 เพลง nautilus_abyss ตลอด)
-//   ขั้น 3 เรือ Nautilus — จอดที่ DOCK ของ mapN.js (6×2 ขอบบน) ผ่านฮุค layer/objects/hudActions
+//   ขั้น 3 เรือ Nautilus — จอดที่ DOCK ของ mapN.js (5×2 ขอบบน) ผ่านฮุค layer/objects/hudActions
 //   ขั้น 4 ลูกเล่นของชั้น + สภาพอากาศ (st.weather.kind = nt_…) + แรงดันน้ำ
 //   ขั้น 5 ฉากเข้า/เปลี่ยนชั้นของตัวเอง (ตอนนี้ยืมฉาก Fodlan)
 // ============================================================

@@ -16,7 +16,7 @@ const URCHIN_RANGE = 3, URCHIN_DMG = 2, URCHIN_CD = 2;
 const WALL_DMG = 3, WALL_BEHIND = 2;
 const CLAM_DMG = 2, PEARL_GOLD = 3;
 const HOLE_DMG = 3, HOLE_O2 = 3;
-const VALVES = [{ x: 2, y: 8 }, { x: 15, y: 7 }];
+const VALVES = [{ x: 0, y: 7 }, { x: 11, y: 6 }];
 const SECS = { kick: 1.8, urchin: 1.3, valve: 1.1, wall: 1.6 };
 
 const S = (st) => st && st.nt7;

@@ -366,7 +366,7 @@ function fxKeg(g, e, k, now) {
   }
 }
 function fxChain(g, e, k, now) {
-  const y = e.row + 0.5, x0 = e.x0 + 0.1, x1 = e.x1 + 0.9, ax = (e.anchor ? e.anchor.x : 16) + 0.5;
+  const y = e.row + 0.5, x0 = e.x0 + 0.1, x1 = e.x1 + 0.9, ax = (e.anchor ? e.anchor.x : 11) + 0.5;
   const snap = Math.min(1, k / 0.25), settle = k < 0.25 ? 1 : Math.max(0, 1 - (k - 0.25) / 0.6);
   const n = 40;
   // โซ่: ลากจากเสาสมอออกไปสองฝั่ง ฟาดเป็นคลื่นแล้วตึง

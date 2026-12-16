@@ -1172,7 +1172,7 @@ board/boardRules.js            สำเนากติกาจาก server/bo
   - สภาพอากาศ: กติกา Fodlan เดิม (50% · เร็วสุดเทิร์น 3 ของชั้น · 3 เทิร์น · ครั้งเดียวต่อชั้น) · ชนิดสุ่มจาก `Nt.WEATHER_POOLS[stage]` (`weatherKindOf`) · ชื่อไทย `Nt.WEATHER_NAMES` (รวมใน `WEATHER_NAMES`) · **ยังไม่มีผล** (ขั้น 4)
   - `persistAll` วนด่าน 7–11 · `publicInfo` เพิ่ม `nautilus: true` · `depth` (−30 / −200 / −1000 / −3000 / −10000) · `whaleEnabled`
 - ทาลัสซาเปิด/ปิด (โหวต): `selectGameMode { whale }` → `p.ntWhale` → `lobby.ntWhaleOf` = เสียงข้างมากของคนที่โหวต Nautilus (เสมอ/ไม่มีข้อมูล = ปิด — ผู้ใช้ 2026-12-17 · เล่นอีกรอบไม่มีโหวต = ค่าเดิม) → `match.nautilusWhale` → `state.fodlan.whaleEnabled` · client ปุ่ม `.ocl-ntwhale` ในแผงโหวต
-- ผัง `server/fodlan/map7.js` … `map11.js` (20×16 · 7 จุดเกิด · 3 จุดร้าน · ท่าจอดเรือ `DOCK` 6×2 x 7–12 y 0–1 เว้นว่างไว้ให้ขั้น 3) · ชนิดช่อง `fd_nt_*` · จุดฟื้นฟู `healKind` ของชั้น (ฟองอากาศ/ห้องอากาศ/แท่นบูชา)
+- ผัง `server/fodlan/map7.js` … `map11.js` (**14×14** ตั้งแต่ 2026-12-17 — ผู้ใช้: "ด่านใหญ่เกินไป สิ่งกีดขวางเยอะเกินไป" · เดิม 20×16 · ช่องเดินไม่ได้ไม่เกิน 14% เทสต์คุมใน tests/stage-weapons.test.js · 7 จุดเกิด · ท่าจอดเรือ `DOCK` 5×2 x 4–8 y 0–1 เว้นว่างไว้ให้ขั้น 3) · ชนิดช่อง `fd_nt_*` · จุดฟื้นฟู `healKind` ของชั้น (ฟองอากาศ/ห้องอากาศ/แท่นบูชา)
   - `scripts/gen-board-rules.js` ฝัง `require("./fodlan/mapNN")` (regex `map\d+`) — แก้ผังแล้วรัน `node scripts/gen-board-rules.js`
 - โมดูลชั้น `server/fodlan/stage7.js` … `stage11.js` = `makeLayer(n)` (`enter` ว่าง · `publicInfo { layer, depth, whale }`) — ฮุคตามตาราง `server/fodlan/README.md` เติมทีละขั้น · ปลาวาฬ (ขั้น 2) เก็บสถานะทั้งแมตช์ที่ `match.fodlan.whale = { present, … }` → ธง `board.whale`
 - **ชั้น 6 ทะเลข้อมูลจินตภาพ (ด่าน 12 · area 51 · 2026-11-19)**: ชั้น 5 อยู่ `Nt.LAYER_TURNS[11] = 3` เทิร์น (`maybeAdvance` ใช้ `turnInArea` แทน `legEnds` แล้วตั้ง `legStart` ใหม่) → `nautilusNext(11) = 12` · ชั้น 12 = `LAST_STAGE` อยู่จนมีผู้ชนะ · `WEATHER_POOLS[12] = []` (ไม่มีอากาศ) ·
@@ -1483,3 +1483,4 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 - **ข้อมูลในตัวผู้เล่นต้องคัดลอกได้** (ภาพย้อนเวลา: Requiem · เดอะเวิลด์ · คุรุมิ ถ่ายทุกคำสั่ง) — ห้ามเก็บตัวจับเวลา/อ็อบเจกต์ระบบใน `p.*` · ใช้ `TimeStop.clonePlain`
 - ห้องว่าง (ผู้เล่นจริงออกหมดหลังจบแมตช์) = คืนห้องรอเสมอ แม้มียูนิตของสนามค้าง (`socket.js roomEmpty`)
 - เทสต์: `tests/eos-reactions.test.js` · `tests/audit-playtest.test.js`
+- **ของในด่านที่ผู้เล่นใช้** (ปืนใหญ่ · โซ่สมอ · ตอร์ปิโด · หิมะถล่ม · เครื่องยิงหิน · ปืนใหญ่บนเรือ Origin IV …) = การโจมตีของผู้ใช้: `strike/dodge.js stageDodge(เป้า, { by, name })` (ผ่าน `ntKit.hurt(…, { by })`) + `withEffectSource(by)` · ไม่มี `by` = ภัยของด่าน (ไม่กินผลหลบแน่นอน 1 ครั้ง) · `fodlan.charAction` ห่อด้วย `TimeStop.guard` (เป้าหยุดเวลา/ย้อนตาได้)

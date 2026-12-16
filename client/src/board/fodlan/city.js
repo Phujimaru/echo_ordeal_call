@@ -226,8 +226,8 @@ export const theme = {
   base(c) {
     const { g, C, info } = c, Z = zones(info), cols = info.cols, rows = info.rows;
     poly(g, [P(-0.2, -0.2), P(cols + 0.2, -0.2), P(cols + 0.2, rows + 0.2), P(-0.2, rows + 0.2)]); g.fillStyle = C.silt; g.fill();
-    const district = (x, y) => (x < 5 && y > 3 && y < 10) || (x > 13 && y > 10) || (x < 5 && y > 11);
-    const avenue = (x, y) => (x >= 8 && x <= 11 && y >= 0 && y <= 4) || y === 10;
+    const district = (x, y) => (x < 3 && y > 3 && y < 8) || (x > 10 && y > 9) || (x < 4 && y > 10);
+    const avenue = (x, y) => (x >= 5 && x <= 8 && y >= 0 && y <= 3) || y === 8;
     // 1) แผ่นหินปูพื้นทั้งนคร (แต่ละช่อง 2–4 แผ่น · ย่านพัง = หายไปบางแผ่น)
     for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
       const k = Z.kindAt(x, y);
@@ -244,7 +244,7 @@ export const theme = {
     }
     // 2) ถนนใหญ่: ขอบหินคู่ + ลายฝังกลางถนน
     g.strokeStyle = "rgba(120,160,175,.14)"; g.lineWidth = 1.4;
-    for (const [a, b] of [[[8, 0], [8, 5]], [[12, 0], [12, 5]], [[0, 10], [20, 10]], [[0, 11], [20, 11]]]) { const p0 = P(a[0], a[1], 0.005), p1 = P(b[0], b[1], 0.005); g.beginPath(); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.stroke(); }
+    for (const [a, b] of [[[5, 0], [5, 4]], [[9, 0], [9, 4]], [[0, 8], [cols, 8]], [[0, 9], [cols, 9]]]) { const p0 = P(a[0], a[1], 0.005), p1 = P(b[0], b[1], 0.005); g.beginPath(); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.stroke(); }
     // 3) ลานวิหารยกสูง: ผืนหินอ่อนกว่า + ขอบขั้นบันไดเตี้ย + ลายสี่เหลี่ยมซ้อนรอบวิหาร
     if (Z.plaza.length) {
       const xs = Z.plaza.map((t) => t.x), ys = Z.plaza.map((t) => t.y);
@@ -420,7 +420,7 @@ function column(g, x, y) {
 function godStatue(g, x, y, now, cs) {
   const cx = x + 0.5, cy = y + 0.5;
   const st = cs && cs.statues ? cs.statues.find((s) => s.x === x && s.y === y) : null;
-  const dir = st && st.dir ? st.dir : [x < 10 ? -1 : 1, 0], ready = !st || !(st.cd > 0);
+  const dir = st && st.dir ? st.dir : [x < 7 ? -1 : 1, 0], ready = !st || !(st.cd > 0);
   shadowAt(g, cx, cy, 0.5, 0.22, 0.5);
   stoneBox(g, x + 0.1, y + 0.1, x + 0.9, y + 0.9, 0, 0.42, 0.9);
   stoneBox(g, x + 0.16, y + 0.16, x + 0.84, y + 0.84, 0.42, 0.5, 1.05);

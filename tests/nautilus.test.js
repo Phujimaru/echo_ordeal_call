@@ -82,7 +82,7 @@ test('โหวตปลาวาฬใน Origin (ผู้ใช้ 2026-12-07
   match.nautilusWhale = null;
 });
 
-test('เริ่มแมตช์: ชั้น 1 = ด่าน 7 · area 46 · กระดาน 20×16 · ไม่ใช่การเดินทางของ Origin · publicInfo มีความลึก', () => {
+test('เริ่มแมตช์: ชั้น 1 = ด่าน 7 · area 46 · กระดาน 14×14 · ไม่ใช่การเดินทางของ Origin · publicInfo มีความลึก', () => {
   setup();
   assert.equal(Board.NAUTILUS_AREA, 46);
   assert.equal(match.board.area, 46);
@@ -90,8 +90,8 @@ test('เริ่มแมตช์: ชั้น 1 = ด่าน 7 · area 46
   assert.ok(Board.isNautilusArea(match.board.area));
   assert.ok(!Board.isFodlanArea(match.board.area) && !Board.isEosArea(match.board.area));
   const map = Board.mapOf(match.board.area);
-  assert.equal(map.cols, 20);
-  assert.equal(map.rows, 16);
+  assert.equal(map.cols, 14);
+  assert.equal(map.rows, 14);
   assert.ok(Fodlan.inWorld() && Fodlan.isNautilus() && Fodlan.active() && !Fodlan.isEos());
   assert.equal(Journey.active(engine), false);
   for (const p of Object.values(match.players)) assert.ok(p.pos, 'ทุกคนอยู่บนกระดาน');
@@ -202,10 +202,10 @@ test('ชั้น 1 แนวปะการัง: ทุกช่องที
   let free = 0;
   for (let y = 0; y < M.rows; y++) for (let x = 0; x < M.cols; x++) if (!Board.isObstacle(M, x, y)) free++;
   assert.equal(seen.size, free);
-  assert.ok(seen.has('17,12'), 'ฟองอากาศในถ้ำ');
+  assert.ok(seen.has('12,11'), 'ฟองอากาศในถ้ำ');
 });
 
-test('ชั้นแผนที่: 7 จุดเกิด · 3 จุดร้านค้า · ท่าจอดเรือ 6×2 ว่าง · ชนิดช่องใหม่ขึ้นต้น fd_ และมีป้ายชื่อ/ไอคอน', () => {
+test('ชั้นแผนที่: 7 จุดเกิด · 3 จุดร้านค้า · ท่าจอดเรือ 5×2 ว่าง · ชนิดช่องใหม่ขึ้นต้น fd_ และมีป้ายชื่อ/ไอคอน', () => {
   for (let i = 0; i < 5; i++) {
     const m = Board.MAPS[Board.NAUTILUS_AREA + i];
     const def = require(`../server/fodlan/map${7 + i}.js`);
@@ -213,6 +213,7 @@ test('ชั้นแผนที่: 7 จุดเกิด · 3 จุดร�
     // ชั้นที่ทำภูมิประเทศใหม่แล้ว (REWORKED): ร้าน = เรือ Nautilus ที่ท่าจอด (ผู้ใช้: แผงร้านเดิม "ไม่เข้าเลย") → ไม่มีจุดร้านค้า · ชั้นอื่นยังผังขั้น 1
     assert.equal(m.shopSpots.length, REWORKED.has(7 + i) ? 0 : 3);
     const D = def.DOCK;
+    assert.deepEqual([D.w, D.h], [5, 2]);
     for (let x = D.x; x < D.x + D.w; x++) for (let y = D.y; y < D.y + D.h; y++) {
       const k = Board.key(x, y);
       assert.ok(!m.terrain[k] && !m.special[k] && !m.heal.has(k), `ท่าจอด ${k} ชั้น ${i + 1}`);

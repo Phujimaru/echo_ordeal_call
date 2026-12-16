@@ -535,7 +535,7 @@ export default function BoardPreview() {
         celine={celineMock}
         law={LAW_DEV ? lawDev : null}
         cinema={cinema}
-        fodlan={map.area === 45 ? { ...eosFd, night } : map.area >= 46 && map.area <= 50 ? { ...eosFd, stage: map.area - 39, night, whale: ntWhale, ship: { x: 7, y: 0, w: 6, h: 2 } } : null}
+        fodlan={map.area === 45 ? { ...eosFd, night } : map.area >= 46 && map.area <= 51 ? { ...eosFd, stage: map.area - 39, night, whale: ntWhale, ship: { x: 4, y: 0, w: 5, h: 2 } } : null}
         rts={map.area === 45 && Q.get("rts") === "1"}
         selfPos={map.area === 45 && Q.get("rts") === "1" ? (units.find((u) => u.id === "me") || null) : null}
         onAnimDone={onAnimDone}

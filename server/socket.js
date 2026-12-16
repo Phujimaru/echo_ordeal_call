@@ -398,7 +398,7 @@ io.on('connection', (socket) => {
     const p = match.players[id];
     if (key === 'shipCannon') { // ด่าน Origin IV: ปืนใหญ่บนเรือ (server/originShip.js · ทุกตัวละคร)
       const st = tile && Number.isInteger(tile.x) && Number.isInteger(tile.y) ? { x: tile.x, y: tile.y } : null;
-      if (p) combat.withEffectSource(p, () => lazyRequire('./originShip').fire(id, st));
+      if (p) lazyRequire('./timeStop').guard(() => combat.withEffectSource(p, () => lazyRequire('./originShip').fire(id, st)));
       return;
     }
     if (typeof key === 'string' && key.startsWith('fd:')) { // Fodlan: ปุ่มกิมมิกของด่าน (server/fodlan/stageN.js charAction)

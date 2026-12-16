@@ -325,21 +325,13 @@ function buildMove(ctx, kind, map) {
 }
 
 // ---------- ยิงท่า ----------
-// ทอยหลบ (กฎผู้ใช้: ทุกท่าหลบได้) — หลบหลีก (สถานะ) แล้วช่องกำบัง (พุ่ม/ปะการัง)
-function dodges(ctx, p) {
-  const evade = (p.statuses && p.statuses.evade) || 0;
-  if (evade > 0) {
-    const pct = ctx.Status.statusAmtOf ? ctx.Status.statusAmtOf(p, "evade") || 100 : 100;
-    if (Math.random() * 100 < pct) return true;
-  }
-  const cover = ctx.Board.terrainEvade ? ctx.Board.terrainEvade(ctx.map(), p.pos.x, p.pos.y) : null; // { pct } ปะการัง/พุ่ม
-  return !!(cover && cover.pct > 0 && Math.random() * 100 < cover.pct);
-}
+// ทอยหลบ (กฎผู้ใช้: ทุกท่าหลบได้) — ด่านกลาง strike/dodge.js stageDodge
+const dodges = (p, name) => lazyRequire("../strike/dodge").stageDodge(p, { name });
 function hit(ctx, p, n, kind, extra = {}) {
   if (!p || !p.alive || !p.pos) return false;
   // ตัวเรือ Nautilus บังพุ่งทะลวง/เพลงวาฬ: ยืนติดเรือ = ไม่โดน (GRID_PLAN §8.9 — ทำแบบง่าย ไม่ดูฝั่ง)
   if ((kind === "charge" || kind === "song") && lazyRequire("./nautilusShip").shelters(ctx, p)) { ctx.fx("whale_dodge", { id: p.id, move: kind, ship: true }); return false; }
-  if (dodges(ctx, p)) { ctx.log(`💨 ${p.name} หลบ${MOVE_NAMES[kind]}ได้`); ctx.fx("whale_dodge", { id: p.id, move: kind }); return false; }
+  if (dodges(p, MOVE_NAMES[kind])) { ctx.fx("whale_dodge", { id: p.id, move: kind }); return false; }
   const bonus = isData(ctx) ? 2 + (zeta(ctx) ? 1 : 0) : ctx.stage >= 11 ? 1 : 0;
   const dealt = ctx.damage(p, n + bonus, extra);
   ctx.log(`🐋 ${MOVE_NAMES[kind]} → ${p.name} -${dealt}`);

@@ -31,7 +31,7 @@ function setup(n = 4) {
   const P = Object.values(match.players);
   for (const p of P) { p.hp = 20; p.maxHp = 20; p.armor = 0; p.statuses = {}; p.statusAmt = {}; p.pos = null; }
   // ทุกคนออกนอกกระดานก่อน (เทสต์วางเอง) → วางไว้มุมไกลๆ แยกกัน
-  const park = [{ x: 0, y: 0 }, { x: 19, y: 0 }, { x: 0, y: 15 }, { x: 19, y: 15 }];
+  const park = [{ x: 0, y: 0 }, { x: 12, y: 0 }, { x: 1, y: 13 }, { x: 13, y: 13 }];
   P.forEach((p, i) => { p.pos = { ...park[i] }; });
   return P;
 }
@@ -76,25 +76,25 @@ test('ผังชั้น 4: ทุกช่องเดินได้ต่�
   for (const k of ['fd_nt_gateshut', 'fd_nt_fallen', 'fd_nt_shards']) assert.ok(Board.TERRAIN_INFO[k], k);
 });
 
-test('เข้าชั้น 4: ด่าน 10 · publicInfo.city (รูปปั้น 4 · แผ่นกด 4 · ประตู 2 เปิด)', () => {
+test('เข้าชั้น 4: ด่าน 10 · publicInfo.city (รูปปั้น 2 · แผ่นกด 3 · ประตู 2 เปิด)', () => {
   setup();
   assert.equal(Fodlan.stageNow(), 10);
   assert.equal(match.board.area, AREA);
   const info = Fodlan.publicInfo().board.city;
-  assert.equal(info.statues.length, 4);
-  assert.equal(info.plates.length, 4);
+  assert.equal(info.statues.length, 2);
+  assert.equal(info.plates.length, 3);
   assert.deepEqual(info.gates.map((g) => g.open), [true, true]);
 });
 
 test('รูปปั้นเทพ: ลำแสงตามแนว ดาเมจ 3 ทะลุคนแรก (โดน 2 คน คนที่ 3 รอด) · คนหมุนไม่โดน · พัก 2 เทิร์น', () => {
   const [a, b, c, d] = setup();
-  a.pos = { x: 7, y: 5 }; b.pos = { x: 9, y: 5 }; c.pos = { x: 10, y: 5 }; d.pos = { x: 11, y: 5 }; // รูปปั้น (6,5) ยิงไปตะวันออก
+  a.pos = { x: 5, y: 4 }; b.pos = { x: 6, y: 4 }; c.pos = { x: 7, y: 4 }; d.pos = { x: 8, y: 4 }; // รูปปั้น (4,4) ยิงไปตะวันออก
   act(a);
   const hud = Fodlan.hudActions(a).find((h) => h.key === 'fd:l10:statue');
   assert.ok(hud && !hud.disabled);
-  assert.equal(Fodlan.charAction(a.id, 'fd:l10:statue', { x: 12, y: 5 }), true);
+  assert.equal(Fodlan.charAction(a.id, 'fd:l10:statue', { x: 8, y: 4 }), true);
   assert.equal(a.hp, 20); assert.equal(b.hp, 17); assert.equal(c.hp, 17); assert.equal(d.hp, 20);
-  assert.deepEqual(st().nt10.statueDir['6,5'], [1, 0]);
+  assert.deepEqual(st().nt10.statueDir['4,4'], [1, 0]);
   act(a);
   assert.ok(Fodlan.hudActions(a).find((h) => h.key === 'fd:l10:statue').disabled, 'พัก');
   match.roundNumber += 2;
@@ -103,49 +103,49 @@ test('รูปปั้นเทพ: ลำแสงตามแนว ดา�
 
 test('แผ่นกด: วางชนวน → ศัตรูจบตาบนแผ่น = เสาล้มทับแนว 4 ดาเมจ 3 · เสากลายเป็นซาก · คนวางเหยียบเองไม่ทำงาน · ผลักลงแผ่นก็ทำงาน', () => {
   const [a, b, c] = setup();
-  a.pos = { x: 9, y: 3 }; // ติดแผ่น (9,2) — เสา (12,2) ล้มไปตะวันตก
+  a.pos = { x: 6, y: 3 }; // ติดแผ่น (6,2) — เสา (4,2) ล้มไปตะวันออก (5–8,2)
   act(a);
   assert.equal(Fodlan.charAction(a.id, 'fd:l10:plate'), true);
-  assert.equal(st().nt10.plates['9,2'], a.id);
-  a.pos = { x: 9, y: 2 }; C.onUnitEnd(ctx(), st(), a);
-  assert.equal(st().nt10.plates['9,2'], a.id, 'คนวางเหยียบเอง = ไม่ทำงาน');
-  a.pos = { x: 9, y: 3 };
-  b.pos = { x: 9, y: 2 }; c.pos = { x: 11, y: 2 };
+  assert.equal(st().nt10.plates['6,2'], a.id);
+  a.pos = { x: 6, y: 2 }; C.onUnitEnd(ctx(), st(), a);
+  assert.equal(st().nt10.plates['6,2'], a.id, 'คนวางเหยียบเอง = ไม่ทำงาน');
+  a.pos = { x: 6, y: 3 };
+  b.pos = { x: 6, y: 2 }; c.pos = { x: 8, y: 2 };
   C.onUnitEnd(ctx(), st(), b);
   assert.equal(b.hp, 17); assert.equal(c.hp, 17); assert.equal(a.hp, 20);
   const map = ctx().map();
-  assert.ok(!map.terrain['12,2'], 'เสาล้มแล้ว');
-  assert.equal(map.special['10,2'], 'fd_nt_fallen');
-  // ผลักลงแผ่น (10,4) ที่วางชนวนไว้
-  act(a); a.pos = { x: 10, y: 3 };
+  assert.ok(!map.terrain['4,2'], 'เสาล้มแล้ว');
+  assert.equal(map.special['7,2'], 'fd_nt_fallen');
+  // ผลักลงแผ่น (2,9) ที่วางชนวนไว้ (เสา (2,10) ล้มขึ้นเหนือ)
+  act(a); a.pos = { x: 1, y: 9 };
   assert.equal(Fodlan.charAction(a.id, 'fd:l10:plate'), true);
-  b.pos = { x: 11, y: 4 }; b.hp = 20;
+  b.pos = { x: 3, y: 9 }; b.hp = 20;
   kit.shove(ctx(), b, -1, 0, 1, C.hazardAt, a);
-  assert.deepEqual(b.pos, { x: 10, y: 4 });
+  assert.deepEqual(b.pos, { x: 2, y: 9 });
   assert.equal(b.hp, 17);
 });
 
 test('ประตูหิน: ปิดใส่คนในช่องประตู ดาเมจ 3 + ถูกดันออกฝั่งไกลคนโยก · ปิดแล้วเป็นสิ่งกีดขวาง · โยกอีกครั้งเปิด', () => {
   const [a, b] = setup();
-  a.pos = { x: 4, y: 6 }; b.pos = { x: 5, y: 7 }; // คันโยก (5,6) · ประตู (5,7)
+  a.pos = { x: 2, y: 5 }; b.pos = { x: 3, y: 6 }; // คันโยก (3,5) · ประตู (3,6)
   act(a);
   const hud = Fodlan.hudActions(a).find((h) => h.key === 'fd:l10:gate');
   assert.ok(hud && !hud.disabled);
   assert.equal(Fodlan.charAction(a.id, 'fd:l10:gate'), true);
   assert.equal(b.hp, 17);
-  assert.deepEqual(b.pos, { x: 6, y: 7 });
-  assert.equal(ctx().map().terrain['5,7'], 'fd_nt_gateshut');
-  assert.equal(ctx().free(5, 7), false);
+  assert.deepEqual(b.pos, { x: 4, y: 6 });
+  assert.equal(ctx().map().terrain['3,6'], 'fd_nt_gateshut');
+  assert.equal(ctx().free(3, 6), false);
   act(a);
   assert.equal(Fodlan.charAction(a.id, 'fd:l10:gate'), true);
-  assert.ok(!ctx().map().terrain['5,7']);
-  assert.equal(ctx().map().special['5,7'], 'fd_nt_citygate');
+  assert.ok(!ctx().map().terrain['3,6']);
+  assert.equal(ctx().map().special['3,6'], 'fd_nt_citygate');
 });
 
 test('วงอักขระ: ยืนติดหินตั้ง → ทุกคนในวง (ห่างแท่นบูชา ≤ 2) ใช้สกิลไม่ได้ · คนนอกวง/คนปลุกไม่โดน · วงพัก 3 เทิร์น', () => {
   const [a, b, c] = setup();
-  a.pos = { x: 7, y: 11 }; // ติดหินตั้ง (8,11)
-  b.pos = { x: 9, y: 12 }; c.pos = { x: 14, y: 14 };
+  a.pos = { x: 5, y: 9 }; // ติดหินตั้ง (6,9)
+  b.pos = { x: 7, y: 10 }; c.pos = { x: 12, y: 11 }; // แท่นบูชา (8,11)
   act(a);
   assert.equal(Fodlan.charAction(a.id, 'fd:l10:ring'), true);
   assert.ok((b.statuses.noskill || 0) > 0);
@@ -157,7 +157,7 @@ test('วงอักขระ: ยืนติดหินตั้ง → ท�
 
 test('อักขระบนพื้น: จบตาบนอักขระ = พร (เสริมพลัง + ออกซิเจน) หรือกับดัก (ดาเมจ 2 + ถูกตรึง) · ดับ 3 เทิร์น', () => {
   const [a, b] = setup();
-  a.pos = { x: 6, y: 4 }; // อักขระ
+  a.pos = { x: 2, y: 4 }; // อักขระ
   const o2 = O2.get(ctx(), a);
   O2.set(ctx(), a, 5);
   C.onUnitEnd(ctx(), st(), a); // random 0.99 = พร
@@ -167,7 +167,7 @@ test('อักขระบนพื้น: จบตาบนอักขระ
   assert.equal(a.hp, 20, 'ดับแล้ว ไม่ทำงานซ้ำ');
   void o2;
   Math.random = () => 0.1; // กับดัก (ไม่มีหลบ — ไม่มีสถานะหลบ/ที่กำบัง)
-  b.pos = { x: 2, y: 7 };
+  b.pos = { x: 2, y: 6 };
   C.onUnitEnd(ctx(), st(), b);
   assert.equal(b.hp, 18);
   assert.ok((b.statuses.rooted || 0) > 0);
@@ -175,19 +175,19 @@ test('อักขระบนพื้น: จบตาบนอักขระ
 
 test('รูปปั้นเรืองแสง: ตีแตก → กลายเป็นเศษ (เดินได้) · ศัตรูติดรูปปั้นตาพร่า · คนตีเรืองแสง ศัตรูไกลๆ ก็มองเห็น', () => {
   const [a, b, c] = setup();
-  a.pos = { x: 2, y: 9 }; b.pos = { x: 0, y: 9 }; c.pos = { x: 19, y: 15 }; // รูปปั้น (1,9)
+  a.pos = { x: 2, y: 12 }; b.pos = { x: 0, y: 12 }; c.pos = { x: 13, y: 13 }; // รูปปั้น (1,12)
   act(a);
-  const id = 'fd:nt10:lstatue:1,9';
+  const id = 'fd:nt10:lstatue:1,12';
   assert.ok(Fodlan.objects().some((o) => o.id === id));
   assert.ok(Fodlan.strikeObject(a, id) > 0);
-  assert.equal(ctx().map().special['1,9'], 'fd_nt_shards');
+  assert.equal(ctx().map().special['1,12'], 'fd_nt_shards');
   assert.ok((b.statuses.blind || 0) > 0);
   assert.equal(Fodlan.hides(c, a), false, 'ไม่มีความมืดแล้ว — ทุกคนเห็นกัน');
 });
 
 test('แท่นบูชาทะเล: ถวาย 3 เหรียญ = เสริมพลัง +2 + ออกซิเจน +3 · คนละครั้ง', () => {
   const [a] = setup();
-  a.pos = { x: 10, y: 12 }; a.gold = 5;
+  a.pos = { x: 8, y: 10 }; a.gold = 5;
   O2.set(ctx(), a, 4);
   act(a);
   assert.equal(Fodlan.charAction(a.id, 'fd:l10:altar'), true);
@@ -200,15 +200,15 @@ test('แท่นบูชาทะเล: ถวาย 3 เหรียญ = 
 
 test('น้ำวนยักษ์: จบเทิร์นดูดเข้ากลางวิหาร (ใกล้ ≤ 4 = 2 ช่อง · ไกล = 1) · ตาน้ำวน (ลานวิหาร) ดาเมจ 2 + ออกซิเจน −1 · ช่องเตือน', () => {
   const [a, b] = setup();
-  a.pos = { x: 10, y: 11 }; b.pos = { x: 0, y: 14 };
+  a.pos = { x: 7, y: 9 }; b.pos = { x: 0, y: 11 };
   Fodlan.startWeather('nt_maelstrom');
-  assert.ok(Fodlan.publicInfo().board.warn.some((w) => w.kind === 'maelstrom' && w.x === 10 && w.y === 9));
+  assert.ok(Fodlan.publicInfo().board.warn.some((w) => w.kind === 'maelstrom' && w.x === 7 && w.y === 7));
   const o2 = O2.get(ctx(), a);
   C.onEndTurn(ctx(), st());
-  assert.deepEqual(a.pos, { x: 10, y: 9 });
+  assert.deepEqual(a.pos, { x: 7, y: 7 });
   assert.equal(a.hp, 18);
   assert.equal(O2.get(ctx(), a), o2 - 1);
-  assert.deepEqual(b.pos, { x: 1, y: 14 });
+  assert.deepEqual(b.pos, { x: 1, y: 11 });
   assert.equal(b.hp, 20);
 });
 
@@ -218,8 +218,8 @@ test('กระแสน้ำเย็นจัด: ทุกคนเดิน
   assert.equal(Fodlan.movMod(a), -1);
   const s = st().nt10;
   assert.equal(s.cold.length, 3);
-  s.cold = [12, 13, 14];
-  a.pos = { x: 5, y: 13 }; b.pos = { x: 16, y: 6 }; c.pos = { x: 0, y: 3 };
+  s.cold = [10, 11, 12];
+  a.pos = { x: 5, y: 11 }; b.pos = { x: 12, y: 6 }; c.pos = { x: 0, y: 3 };
   C.onEndTurn(ctx(), st());
   assert.ok((a.statuses.frostbite || 0) > 0 && (a.statuses.elIce || 0) > 0);
   assert.ok((b.statuses.frostbite || 0) > 0, 'ลานน้ำท่วม');
@@ -229,7 +229,7 @@ test('กระแสน้ำเย็นจัด: ทุกคนเดิน
 
 test('ไม่มีความมืดแล้ว (ผู้ใช้ 2026-12-06): ทุกคนเห็นทั้งกระดาน · ศัตรูไกลก็มองเห็น', () => {
   const [a, b] = setup();
-  a.pos = { x: 0, y: 0 }; b.pos = { x: 19, y: 15 };
+  a.pos = { x: 0, y: 0 }; b.pos = { x: 13, y: 13 };
   assert.equal(Fodlan.vision(a), null);
   assert.equal(Fodlan.hides(a, b), false);
 });

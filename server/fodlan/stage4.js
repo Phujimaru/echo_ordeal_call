@@ -329,7 +329,8 @@ function strikeObject(ctx, st, p, objId) {
   ctx.log(`🏔️ ${p.name} ตีกองหิมะ — หิมะถล่มลงมา!${hit.length ? "" : " (ไม่โดนใคร)"}`);
   const ictx = Ice.begin();
   for (const u of hit) {
-    const dealt = ctx.damage(u, AVA_DMG);
+    if (lazyRequire("../strike/dodge").stageDodge(u, { by: p, name: "หิมะถล่ม" })) continue; // ทุกการโจมตีหลบได้
+    const dealt = ctx.combat.withEffectSource(p, () => ctx.damage(u, AVA_DMG));
     ctx.log(`🏔️ ${u.name} ถูกหิมะถล่มทับ — เสียหาย -${dealt} (ลดเกราะก่อน)`);
     if (u.alive && u.pos) Ice.pushUnit(u, { x: line.dir[0], y: line.dir[1] }, ictx, AVA_PUSH);
   }
