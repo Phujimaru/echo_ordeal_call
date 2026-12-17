@@ -35,15 +35,15 @@ function faceOf(u, wx, wy, now) {
   }
   return tr;
 }
-// ผม/กระโปรงพลิ้ว: ย่อเฟรมเป็นขนาดบนจอครั้งเดียว (จำไว้) → เลื่อนทีละแถบบนผืนทดแบบพิกเซลต่อพิกเซล (ไม่มีรอยต่อ) → วาดลงกระดานครั้งเดียว
+// ผม/กระโปรงพลิ้ว: ย่อเฟรมเป็น 2 เท่าของขนาดบนจอครั้งเดียว (จำไว้ · เท่าจอพอดี = เบลอ เพราะถูกย่อซ้ำ ผู้ใช้ทัก 2026-12-17) → เลื่อนทีละแถบเป็นพิกเซลเต็มบนผืนทด (ไม่มีรอยต่อ) → วาดลงกระดานครั้งเดียว
 //  (ห้ามวาดแถบจากภาพใหญ่ลงกระดานตรงๆ — วัดแล้ว 5 ms ต่อตัว + เห็นเส้นรอยต่อ 2026-12-17)
 const small = new Map(); let pad0 = null;
 const mkCanvas = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
 function swayed(g, img, url, sx, sy, sw, sh, H, now, amt) {
-  const T = g.getTransform(), px = H * Math.hypot(T.c, T.d), h = Math.min(sh, Math.max(48, Math.ceil(px / 24) * 24)), w = Math.max(1, Math.round((sw * h) / sh)), id = `${url}|${sx}|${sy}|${h}`;
+  const T = g.getTransform(), px = H * Math.hypot(T.c, T.d) * 2, h = Math.min(sh, Math.max(96, Math.ceil(px / 48) * 48)), w = Math.max(1, Math.round((sw * h) / sh)), id = `${url}|${sx}|${sy}|${h}`;
   let c = small.get(id);
   if (!c) {
-    if (small.size > 160) small.clear();
+    if (small.size > 60) small.clear();
     c = mkCanvas(w, h); const q = c.getContext("2d"); q.imageSmoothingQuality = "high"; q.drawImage(img, sx, sy, sw, sh, 0, 0, w, h); small.set(id, c);
   }
   const pad = Math.ceil(h * 0.03) + 1, W = w + pad * 2;
@@ -51,7 +51,7 @@ function swayed(g, img, url, sx, sy, sw, sh, H, now, amt) {
   if (pad0.width < W || pad0.height < h) { pad0.width = Math.max(pad0.width, W); pad0.height = Math.max(pad0.height, h); }
   const q = pad0.getContext("2d"); q.clearRect(0, 0, W + 1, h + 1);
   const step = Math.max(2, Math.round(h / 48));
-  for (let y = 0; y < h; y += step) { const n = Math.min(step, h - y); q.drawImage(c, 0, y, w, n, pad + rowSway((y + n / 2) / h, now, amt) * h, y, w, n); }
+  for (let y = 0; y < h; y += step) { const n = Math.min(step, h - y); q.drawImage(c, 0, y, w, n, pad + Math.round(rowSway((y + n / 2) / h, now, amt) * h), y, w, n); }
   return { c: pad0, w: W, h, pad, k: h / H };
 }
 export const hasStandee = (u) => !!(u && u.standee);
