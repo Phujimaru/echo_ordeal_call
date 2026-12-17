@@ -20,6 +20,8 @@ import { KYO_T } from "../kyoFx";
 // เคียวอิจิโร่: ชุดลวดดีด/ลากที่เล่นไปแล้ว (state.board.kyo.flings — "<เจ้าของ>:<seq>")
 const KYO_SEEN = new Set();
 const kyoFlings = (state) => (state.board && state.board.kyo && Array.isArray(state.board.kyo.flings) ? state.board.kyo.flings : []);
+import { standeeOf } from "../standeeOf";
+import { standeeAnimOf } from "../standeePose.js";
 import { sideAlive } from "../../duo";
 import { key, samePos, sizeOfP, boxOfP, isDoubleP, BIG_ART, spikeOfId, boardSpikeLv } from "./stageRules";
 
@@ -49,8 +51,16 @@ export default function useStateDiffFx(ctx) {
     const spikeDone = new Set(); // ช่องหนามที่ฉากตีจัดการแล้ว
     // ตกรอบ = ระเบิดการ์ตูน + รูปปลิวหมุนขึ้นฟ้า (ผู้ใช้สั่ง) — ฉากตี/ฉากพุ่งระเบิดตรงจังหวะปะทะ · ทางอื่น (สกิล/ลำแสง/ช่องพิเศษ) ระเบิดทันที
     const boomed = new Set();
-    const deathBoom = (t, at) => {
+    const deathBoom = (t, at, fell = false) => {
       if (!t || !at || isDoubleP(t)) return; // ตัวที่เหมือนกัน (summon double) แทน
+      // ภาพตัวเต็มที่มีท่าล้ม (เจ้าหญิง Echo): ทรุดลงให้เห็นก่อน แล้วค่อยระเบิด
+      const em = !fell && !lowQ && t.echoModel && t.echoModel.poses.down && standeeOf(t) === t.echoModel.standee ? t.echoModel : null;
+      if (em) {
+        const ms = em.poseMs.down;
+        pushFx([{ kind: "standeeDown", x: at.x, y: at.y, dur: ms, unit: { id: `down:${t.id}`, size: sizeOfP(t), k: sizeOfP(t), standee: em.standee, standeeAnim: standeeAnimOf(em), faceAs: t.id } }]);
+        later(ms, () => deathBoom(t, at, true));
+        return;
+      }
       pushFx([{ kind: "deathBoom", x: at.x, y: at.y, size: sizeOfP(t), img: t.img, color: t.color, name: t.name }]);
       playSfx("death_pipe"); // ตกรอบ = เสียงท่อเหล็กตก (ผู้ใช้สั่ง 2026-12-03 แทนเสียงระเบิด)
       if (!lowQ) setShake((n) => n + 1);
@@ -441,6 +451,9 @@ export default function useStateDiffFx(ctx) {
       if (dms > 0) { later(dms, () => { deathBoom(was, was.pos); setDiegoGhosts((g) => { if (!g[p.id]) return g; const n = { ...g }; delete n[p.id]; return n; }); }); continue; }
       deathBoom(was, was.pos);
     }
+    // เจ้าหญิง Echo สวมร่าง: เปิดไดอารี่
+    const casts = state.players.filter((p) => p.alive && p.pos && p.echoModel && p.echoModel.castAt && lastPlayers[p.id] && lastPlayers[p.id].echoModel && p.echoModel.castAt !== lastPlayers[p.id].echoModel.castAt).map((p) => p.id);
+    if (casts.length) pushFx([{ kind: "standeeCast", dur: 50, castIds: casts }]);
     // ขยับเองนอกการเดิน/ฉากตี (น้ำวนดัน ฯลฯ) ระยะ 1–2 ช่อง = เลื่อนไปแทนการกระโดด
     for (const p of state.players) {
       const before = prevPos.current[p.id], now = nextPos[p.id];

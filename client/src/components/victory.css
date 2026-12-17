@@ -343,3 +343,7 @@
 :root[data-ui="dark"] .vic-eos { border-top-color: #7fb8e6; }
 :root[data-ui="dark"] .vic-eos-who li { background: #13284a; }
 :root[data-ui="dark"] .vic-eos-mobs li em { background: rgba(255, 255, 255, .12); }
+
+/* เจ้าหญิง Echo: ภาพเต็มตัวท่าชนะ (model_win.webp 2 เฟรม × 2 แถว — ใช้แถวบน) ประสานมือยิ้ม → ถอนสายบัว */
+.vic-full { position: absolute; left: 50%; bottom: -14px; height: 130%; aspect-ratio: 642 / 1104; transform: translateX(-50%); background-size: 200% 200%; background-position: 0 0; background-repeat: no-repeat; filter: drop-shadow(0 10px 14px rgba(30, 10, 60, .35)); animation: vic-full 5s steps(1) infinite; z-index: 2; }
+@keyframes vic-full { 0% { background-position: 0 0; } 50% { background-position: 100% 0; } }

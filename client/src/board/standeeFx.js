@@ -23,7 +23,7 @@ const track = new Map();
 function faceOf(u, wx, wy, now) {
   let tr = track.get(u.id);
   const [sx] = P(wx, wy);
-  if (!tr) { if (track.size > 24) track.clear(); tr = { sx, face: 1, moveT: -1e9, frame: now, fk: "" }; track.set(u.id, tr); }
+  if (!tr) { if (track.size > 24) track.clear(); tr = { sx, face: (u.faceAs && track.get(u.faceAs)?.face) || 1, moveT: -1e9, frame: now, fk: "" }; track.set(u.id, tr); }
   if (tr.frame !== now) {
     if (Math.abs(sx - tr.sx) > 0.3) { tr.face = sx > tr.sx ? 1 : -1; tr.moveT = now; }
     tr.sx = sx; tr.frame = now;

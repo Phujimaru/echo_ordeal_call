@@ -32,13 +32,13 @@ const DIARY_IMG = "/characters/echo/echo_diary.webp";
 // โคลนตอนสวมร่างเคท & เอมิลิโกะ: ภาพ Echo กลับด้าน โทนเงาม่วงเข้ม (ผู้ใช้เลือก 2026-11-12)
 const CLONE_IMG = "/characters/echo/echo_cover_shadow.webp";
 // ตัวเต็มบนกระดาน (ลายเส้นผู้ใช้ 2026-12-17 · ตัดด้วย scripts/cut-echo-model.js) — หันซ้ายของภาพ · จุดเท้าวัดจากพิกเซลทึบ · ท่าอื่นใส่ใน poses เมื่อได้ภาพ
-//  ทุกไฟล์มี 2 แถว (dual): บน = หันซ้าย · ล่าง = หันขวา — มงกุฎ/เปียอยู่ข้างเดิมของหัวเสมอ ไม่ใช้การกลับภาพ (ผู้ใช้ 2026-12-17)
-//  frames = [ไฟล์, จำนวนเฟรม] · ms = เวลาเล่นท่า · steps = จังหวะเริ่มของแต่ละเฟรม 0..1 (ตี = กวาดมือปล่อยออร่าฟัน 1100 ms · ท่าโน้มตัวสุด 0.28 ตรงจังหวะใบมีดพุ่ง · ปะทะ 0.45) · breathe = ท่ายืนหายใจด้วยโค้ด · blink = ภาพยืน 2 เฟรม (ลืมตา/หลับตา) กะพริบเป็นระยะ
+//  ทุกไฟล์มี 2 แถว (dual): บน = หันซ้าย · ล่าง = หันขวา — แผ่น 02 (ตี/โดนตี/หลบ) ใช้ภาพผู้ใช้ตามจริง ห้ามแก้กิ๊บ/ตา (ผู้ใช้ 2026-12-17)
+//  frames = [ไฟล์, จำนวนเฟรม] · ms = เวลาเล่นท่า · steps = จังหวะเริ่มของแต่ละเฟรม 0..1 (ตี = กวาดมือปล่อยออร่าฟัน 1100 ms · ท่าโน้มตัวสุด 0.28 ตรงจังหวะใบมีดพุ่ง · ปะทะ 0.45) · cast = เปิดไดอารี่ (เล่นตอนสวมร่าง — castAt เปลี่ยน) · down = ทรุดลงก่อนระเบิดตกรอบ · win = หน้าจอชนะ (VictoryScreen) · breathe = ท่ายืนหายใจด้วยโค้ด · blink = ภาพยืน 2 เฟรม (ลืมตา/หลับตา) กะพริบเป็นระยะ
 //  ท่าตี/โดนตี/หลบ = แผ่น 02 เดิมทั้งแผ่น (ผู้ใช้เลือกกลับมาใช้ 2026-12-17 หลังลองแผ่นกวาดมือแล้วไม่สวย) · เอฟเฟกต์ยังเป็นออร่าฟัน
 const MODEL = {
   dir: "/characters/echo/", idle: "/characters/echo/model_idle.webp", shadow: "/characters/echo/model_idle_shadow.webp",
-  scale: 1.18, dual: true, breathe: true, blink: true, anchors: {}, feet: { idle: 0.991, move: 0.991, atk: 0.991, hit: 0.991, dodge: 0.991 },
-  frames: { move: ["model_walk", 4], atk: ["model_atk", 4], hit: ["model_hit", 2], dodge: ["model_dodge", 2] }, ms: { atk: 1100, hit: 520, dodge: 620 }, steps: { atk: [0, 0.15, 0.28, 0.66] }, moveFps: 7,
+  scale: 1.18, dual: true, breathe: true, blink: true, anchors: {}, feet: { idle: 0.991, move: 0.991, atk: 0.991, hit: 0.991, dodge: 0.991, cast: 0.991, down: 0.988 },
+  frames: { move: ["model_walk", 4], atk: ["model_atk", 4], hit: ["model_hit", 2], dodge: ["model_dodge", 2], cast: ["model_cast", 4], down: ["model_down", 2] }, ms: { atk: 1100, hit: 520, dodge: 620, cast: 2000, down: 1100 }, steps: { atk: [0, 0.15, 0.28, 0.66], cast: [0, 0.22, 0.46, 0.82], down: [0, 0.4] }, moveFps: 7,
 };
 // ตัวที่เลือกไม่ได้ (Claude ตัดสิน): ระบบคู่ (ผู้เล่น 1 คนคุม 2 ตัว — ตัวที่สองเกิดตอนเริ่มแมตช์เท่านั้น)
 const BLOCKED = new Set(["master"]); // Echo ต้องสวมร่างได้ทุกตัว (กฎผู้ใช้ 2026-11-12) — ข้อยกเว้นเดียว: Master (ผู้ใช้อนุญาต 2026-11-15 · GRID_PLAN §7.34) · ห้ามเพิ่มเองโดยไม่ถามผู้ใช้
@@ -308,7 +308,7 @@ module.exports = {
     const { dir, idle, shadow, scale, dual, breathe, blink, anchors, feet, frames, ms, steps, moveFps } = MODEL, sfx = isClone(p) ? "_shadow" : "";
     const poses = {}, poseFrames = {};
     for (const k of Object.keys(frames)) { poses[k] = `${dir}${frames[k][0]}${sfx}.webp`; poseFrames[k] = frames[k][1]; }
-    return { standee: sfx ? shadow : idle, scale, dual, breathe, blink, anchors, feet, poses, poseFrames, poseMs: ms, poseSteps: steps, moveFps };
+    return { standee: sfx ? shadow : idle, scale, dual, breathe, blink, anchors, feet, poses, poseFrames, poseMs: ms, poseSteps: steps, moveFps, win: `${dir}model_win${sfx}.webp`, castAt: !sfx && p.echoQ ? p.echoQ.mimicAt || 0 : 0 };
   },
   lookOf(p) {
     if (isClone(p)) { // โคลน: Echo กลับด้าน โทนเงาม่วง · สกิลติดตัวของเอมิลิโกะ

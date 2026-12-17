@@ -76,6 +76,7 @@ export { smashDur, STYLE_HIT, DEATH_BOOM_MS, deathBoomFx } from "./boardFxBasic"
 export { prepareHighlights } from "./boardHighlights";
 export { BEAM_T, prepareBeam, beamColors, QUAKE_T, prepareQuake } from "./boardFxBeam";
 export { SORA_T } from "./boardFxSora";
+import { drawStandee } from "./standeeFx";
 
 export const FX_DUR = {
   emote: 2600, teamPing: 3200,
@@ -414,6 +415,7 @@ export function drawFrame(g, st, now) {
     else if (isDivineFx(e.kind)) divineFx(g, e, now, lowQ); // นกหวีดอัญเชิญมนต์อสูรเทพ (divineFx.js)
     else if (isIceFx(e.kind)) iceFx(g, e, now, lowQ);
     else if (isShadowFx(e.kind)) shadowFx(g, e, now, lowQ);
+    else if (e.kind === "standeeDown") drawStandee(g, { ...e.unit, downT: e.t0 }, now, e.x + e.unit.size / 2, e.y + e.unit.size / 2); // ทรุดลงก่อนระเบิดตกรอบ (เจ้าหญิง Echo)
     else if (e.kind === "deathBoom") deathBoomFx(g, e, now, lowQ);
     else if (e.kind === "float") floatText(g, e.x, e.y, String(e.text == null ? "" : e.text), e.color || "#ffffff", p, e.size || 24, e.z == null ? 2.4 : e.z);
   }

@@ -8,9 +8,11 @@ export function standeePose(u, now, moving) {
   const a = u.standeeAnim, ps = a && a.poses;
   if (!ps) return null;
   const within = (t, ms) => !!t && now >= t && now - t < ms, MS = { ...STANDEE_POSE_MS, ...(a.poseMs || {}) };
+  if (ps.down && within(u.downT, MS.down)) return "down"; // ทรุดลงก่อนระเบิดตกรอบ (fx standeeDown)
   if (ps.dodge && within(u.dodgeT, MS.dodge)) return "dodge";
   if (ps.hit && within(u.hitT, MS.hit)) return "hit";
   if (ps.atk && (within(u.atkT, MS.atk) || Math.hypot(u.ox || 0, u.oy || 0) > 0.08)) return "atk";
+  if (ps.cast && within(u.castT, MS.cast) && !moving) return "cast"; // เปิดไดอารี่ (เจ้าหญิง Echo สวมร่าง — fx.castIds)
   if (ps.move && (moving || u.dash)) return "move"; // ภาพเคลื่อนที่ ทั้งเดินและท่าพุ่ง · สเกลพิกเซลเท่าภาพยืน
   return null;
 }
@@ -19,7 +21,7 @@ export function poseFrame(u, key, now) {
   const a = u.standeeAnim, n = (a && a.poseFrames && a.poseFrames[key]) | 0;
   if (n <= 1) return 0;
   if (key === "move") return Math.floor((now / 1000) * (a.moveFps || 7)) % n;
-  const t0 = { atk: u.atkT, hit: u.hitT, dodge: u.dodgeT }[key] || 0, ms = (a.poseMs && a.poseMs[key]) || STANDEE_POSE_MS[key] || 500;
+  const t0 = { atk: u.atkT, hit: u.hitT, dodge: u.dodgeT, cast: u.castT, down: u.downT }[key] || 0, ms = (a.poseMs && a.poseMs[key]) || STANDEE_POSE_MS[key] || 500;
   if (!t0 || now < t0) return 0;
   const t = (now - t0) / ms, st = a.poseSteps && a.poseSteps[key];
   if (!st) return Math.min(n - 1, Math.floor(t * n));
@@ -31,4 +33,8 @@ export const BLINK_MS = 140, BLINK_EVERY = 3800;
 export function blinkFrame(id, now) {
   let h = 0; for (const c of String(id || "")) h = (h * 31 + c.charCodeAt(0)) % BLINK_EVERY;
   return (now + h) % BLINK_EVERY < BLINK_MS ? 1 : 0;
+}
+// ข้อมูลภาพยืนจาก server (echoModel / kimState / rolandState) → u.standeeAnim
+export function standeeAnimOf(sa) {
+  return sa ? { frames: sa.frames | 0, fps: sa.fps | 0, poses: sa.poses || null, scale: Number(sa.scale) || 1, faceLeft: !!sa.faceLeft, anchors: sa.anchors || null, feet: sa.feet || null, dual: !!sa.dual, breathe: !!sa.breathe, blink: !!sa.blink, poseFrames: sa.poseFrames || null, poseMs: sa.poseMs || null, poseSteps: sa.poseSteps || null, moveFps: Number(sa.moveFps) || 7 } : null;
 }
