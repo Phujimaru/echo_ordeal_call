@@ -117,9 +117,9 @@ function Titles({ list }) {
 }
 
 function Winner({ p, x, w, i, you, multi, titles }) {
-  const h = Math.round(w / 0.873), win = p.echoModel ? p.echoModel.win : null; // เจ้าหญิง Echo = ภาพเต็มตัวท่าชนะแทนรูปในหกเหลี่ยม
+  const h = Math.round(w / 0.873);
   return (
-    <div className="vic-win" data-full={win ? "true" : undefined} data-multi={multi ? "true" : "false"} style={{ left: x, top: WIN_CY - h / 2, width: w, "--pc": p.color || "#9b4f96", "--d": `${i * 160}ms` }}>
+    <div className="vic-win" data-multi={multi ? "true" : "false"} style={{ left: x, top: WIN_CY - h / 2, width: w, "--pc": p.color || "#9b4f96", "--d": `${i * 160}ms` }}>
       <div className="vic-halo" />
       <div className="vic-hexw" style={{ height: h }}>
         <svg className="vic-dial" viewBox="-100 -100 200 200" aria-hidden="true">
@@ -128,9 +128,9 @@ function Winner({ p, x, w, i, you, multi, titles }) {
         <svg className="vic-ring vic-ring-a" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points={HEX} /></svg>
         <svg className="vic-ring vic-ring-b" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points={HEX} /></svg>
         <div className="vic-fr" />
-        <div className="vic-fa">{!win && <HexFace p={p} opts={{ zoom: 1.55, cy: 40 }} />}</div>
+        <div className="vic-fa"><HexFace p={p} opts={{ zoom: 1.55, cy: 40 }} /></div>
         <div className="vic-gloss" />
-        {win ? <div className="vic-full" style={{ backgroundImage: `url(${win})` }} aria-hidden="true" /> : <Crown />}
+        <Crown />
       </div>
       <div className="vic-plate">
         <div className="vic-name">{p.name}</div>
@@ -230,6 +230,11 @@ export default function VictoryScreen({ state, onBackToLobby, onRematch }) {
       <div className="vic-bg" />
       <div className="vic-comb" />
       <i className="vic-tick vic-tl" /><i className="vic-tick vic-tr" /><i className="vic-tick vic-bl" /><i className="vic-tick vic-br" />
+
+      {/* เจ้าหญิง Echo ชนะคนเดียว: ตัวใหญ่ยืนขวาจอ หันเข้าหากลาง (รูปในหกเหลี่ยม = ภาพปกเหมือนทุกตัว — ผู้ใช้ 2026-12-17) */}
+      {!sumOpen && winners.length === 1 && winners[0].echoModel && winners[0].echoModel.win && (
+        <div className="vic-full" style={{ backgroundImage: `url(${winners[0].echoModel.win})` }} aria-hidden="true" />
+      )}
 
       <div className="vic-stage" style={{ "--k": k }}>
         <div className="vic-globe">
