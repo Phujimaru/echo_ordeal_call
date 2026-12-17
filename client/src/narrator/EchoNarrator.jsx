@@ -11,7 +11,7 @@ import { createNarrator, rankOf } from "./events";
 import { createPicker } from "./lines";
 import { beats, markNames, runs } from "./typing";
 import { blip } from "./voice";
-import { useNarratorOn } from "./narratorPref";
+import { onScalePreview, useNarratorOn } from "./narratorPref";
 import { ART_W, ART_H, drawPose, loadPose, poseOf } from "./poses";
 import "./narrator.css";
 
@@ -81,6 +81,21 @@ export default function EchoNarrator({ state, intro, travel }) {
     }, 200);
     return () => clearInterval(t);
   }, [on, inMatch, watch]);
+
+  // เลื่อนปรับขนาดในเมนู: ไม่ได้พูดอยู่ = พูดตัวอย่างให้เห็นขนาดจริง
+  //  ปรับตอนเธอกำลังพูด/เลื่อนออก = จดไว้ (wantRef) แล้วโชว์ต่อทันทีที่กล่องเดิมหายไป
+  const wantRef = useRef(0);
+  const sample = useCallback(() => {
+    wantRef.current = 0;
+    setSay({ id: performance.now(), text: "ขนาดเท่านี้กำลังดีไหมนะ~ บอกฉันได้เลย", pose: poseOf("chat"), who: [], big: false, win: false });
+  }, []);
+  useEffect(() => onScalePreview(() => { if (sayRef.current) wantRef.current = performance.now(); else sample(); }), [sample]);
+  useEffect(() => {
+    if (say || !wantRef.current) return undefined;
+    if (performance.now() - wantRef.current > 1500) { wantRef.current = 0; return undefined; }
+    const t = setTimeout(sample, 0);
+    return () => clearTimeout(t);
+  }, [say, sample]);
 
   // dev: __echoSay("night") / __echoSay("win", true) จาก console = ดูท่าและเสียงของบทนั้นทันที (ตัวที่สอง = ฉากใหญ่)
   useEffect(() => {

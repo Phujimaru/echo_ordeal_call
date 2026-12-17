@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getMasterVolume, setMasterVolume, onVolumeChange, clickSound, VOLUME_CHANNELS, getChannelVolume, setChannelVolume } from "../audio";
 import { useUiTheme, useUiScale, UI_SCALE_MIN, UI_SCALE_MAX } from "../uiTheme";
-import { useNarratorOn, setNarrator } from "../narrator/narratorPref";
+import { useNarratorOn, setNarrator, useNarratorScale, setNarratorScale, NARRATOR_SCALE_MIN, NARRATOR_SCALE_MAX } from "../narrator/narratorPref";
 import { socket } from "../socket";
 import { EMOTES } from "../oc/lobby/emotes";
 import { GameMenuPanel, MenuIcon } from "../oc/ui-extra/GameMenu";
@@ -51,6 +51,21 @@ function ChannelSlider({ ch }) {
   );
 }
 
+// หลอดปรับขนาด (% · ขั้นละ 5) — ขนาด UI · ขนาดผู้บรรยาย
+function ScaleSlider({ label, value, min, max, onChange }) {
+  const pct = Math.round(value * 100);
+  return (
+    <label className="ocv-ch ocv-scale">
+      <span className="ocv-ch-t">{label}</span>
+      <span className="ocv-ch-p">{pct}</span>
+      <span className="ocv-ch-s" style={{ "--fill": `${((value - min) / (max - min)) * 100}%` }}>
+        <span className="ocv-ch-track" aria-hidden="true"><i /></span>
+        <input type="range" min={Math.round(min * 100)} max={Math.round(max * 100)} step="5" value={pct} onChange={(e) => onChange(Number(e.target.value) / 100)} aria-label={label} aria-valuetext={`${pct}%`} />
+      </span>
+    </label>
+  );
+}
+
 function SpeakerIcon({ muted }) {
   return (
     <svg className="ocv-ico" viewBox="0 0 20 20" aria-hidden="true">
@@ -75,6 +90,7 @@ export default function VolumeControl() {
   const [uiTheme, setUiTheme] = useUiTheme();
   const [uiScale, setUiScale] = useUiScale();
   const narrator = useNarratorOn();
+  const narratorScale = useNarratorScale();
   const { spectators, youId } = useRoomPlayers(); // มีคนดูอยู่ = ป้ายตา + จำนวน (ระหว่างแมตช์)
   const started = useMatchStarted();
   const dark = uiTheme === "dark";
@@ -133,7 +149,6 @@ export default function VolumeControl() {
     socket.emit("gameEmote", { emoji: e });
     setOpen(null);
   }, []);
-  const scalePct = Math.round(uiScale * 100);
 
   return (
     <div className="ocv" ref={rootRef}>
@@ -209,14 +224,8 @@ export default function VolumeControl() {
               <span>เจ้าหญิง Echo บรรยาย</span>
               <i className="ocv-switch" aria-hidden="true" />
             </button>
-            <label className="ocv-ch ocv-scale">
-              <span className="ocv-ch-t">ขนาด UI</span>
-              <span className="ocv-ch-p">{scalePct}</span>
-              <span className="ocv-ch-s" style={{ "--fill": `${((uiScale - UI_SCALE_MIN) / (UI_SCALE_MAX - UI_SCALE_MIN)) * 100}%` }}>
-                <span className="ocv-ch-track" aria-hidden="true"><i /></span>
-                <input type="range" min={UI_SCALE_MIN * 100} max={UI_SCALE_MAX * 100} step="5" value={scalePct} onChange={(e) => setUiScale(Number(e.target.value) / 100)} aria-label="ขนาด UI" aria-valuetext={`${scalePct}%`} />
-              </span>
-            </label>
+            {narrator && <ScaleSlider label="ขนาดผู้บรรยาย" value={narratorScale} min={NARRATOR_SCALE_MIN} max={NARRATOR_SCALE_MAX} onChange={setNarratorScale} />}
+            <ScaleSlider label="ขนาด UI" value={uiScale} min={UI_SCALE_MIN} max={UI_SCALE_MAX} onChange={setUiScale} />
           </section>
 
           {echoApp && (

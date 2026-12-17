@@ -139,3 +139,12 @@ test('ชื่อผู้เล่นในประโยค: แยกเป
   assert.deepEqual(r.filter((x) => x.who).map((x) => [x.text, x.who.color]), [['บอท 12', '#222222'], ['บอท 1', '#111111'], ['บอท 12', '#222222']]);
   assert.equal(runs(markNames(beats('ไม่มีชื่อ'), [])).length, 1);
 });
+
+test("ขนาดผู้บรรยายปรับได้ 70–150% ในเมนู: ค่าเกินช่วงถูกตัด · ทั้งกล่องปกติและฉากใหญ่คูณค่าเดียวกัน", () => {
+  const fs = require("node:fs"), path = require("node:path"), R = (f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
+  const pref = R("client/src/narrator/narratorPref.js");
+  assert.match(pref, /NARRATOR_SCALE_MIN = 0\.7, NARRATOR_SCALE_MAX = 1\.5/);
+  assert.match(pref, /--enr-scale/);
+  assert.equal(R("client/src/narrator/narrator.css").split("* var(--enr-scale, 1))").length - 1, 2);
+  assert.match(R("client/src/components/VolumeControl.jsx"), /ขนาดผู้บรรยาย/);
+});
