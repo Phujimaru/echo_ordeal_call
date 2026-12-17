@@ -31,6 +31,8 @@ const KIND_SP = "sp", KIND_GOLD = "gold", KIND_HP = "hp";
 const DIARY_IMG = "/characters/echo/echo_diary.webp";
 // โคลนตอนสวมร่างเคท & เอมิลิโกะ: ภาพ Echo กลับด้าน โทนเงาม่วงเข้ม (ผู้ใช้เลือก 2026-11-12)
 const CLONE_IMG = "/characters/echo/echo_cover_shadow.webp";
+// ตัวเต็มบนกระดาน (ลายเส้นผู้ใช้ 2026-12-17 · ตัดด้วย scripts/cut-echo-model.js) — หันซ้ายของภาพ · จุดเท้าวัดจากพิกเซลทึบ · ท่าอื่นใส่ใน poses เมื่อได้ภาพ
+const MODEL = { idle: "/characters/echo/model_idle.webp", shadow: "/characters/echo/model_idle_shadow.webp", scale: 1.18, faceLeft: true, anchors: { idle: 0.454 }, feet: { idle: 0.983 }, poses: {} };
 // ตัวที่เลือกไม่ได้ (Claude ตัดสิน): ระบบคู่ (ผู้เล่น 1 คนคุม 2 ตัว — ตัวที่สองเกิดตอนเริ่มแมตช์เท่านั้น)
 const BLOCKED = new Set(["master"]); // Echo ต้องสวมร่างได้ทุกตัว (กฎผู้ใช้ 2026-11-12) — ข้อยกเว้นเดียว: Master (ผู้ใช้อนุญาต 2026-11-15 · GRID_PLAN §7.34) · ห้ามเพิ่มเองโดยไม่ถามผู้ใช้
 // ฟิลด์ที่ฮุค resetCombat ของบางตัวเขียนทับตอนเริ่มเกม แต่ตอนสวมร่างกลางเกมต้องคงของเดิม (ไม่งั้นเป็นช่องโกง/ล้างดีบัฟฟรี)
@@ -285,7 +287,7 @@ function gentleQueen(engine, p) {
 module.exports = {
   id: ID,
   REVERT_CD, DIARY_IMG, BLOCKED, RECALL_TITLE,
-  isEcho, mimicking, statId, baseId, pickable, bookChoices, mimic, revert, isClone, cloneOf, CLONE_IMG,
+  isEcho, mimicking, statId, baseId, pickable, bookChoices, mimic, revert, isClone, cloneOf, CLONE_IMG, MODEL,
 
   // ---------- จุดที่ engine เรียกตรง (ไม่ผ่านฮุคตาม characterId — ตอนเปลี่ยนสกิล characterId เป็นของตัวอื่น) ----------
   // combat.resetCombat: เริ่ม/จบแมตช์ = กลับร่างตัวเองก่อนทุกอย่าง
@@ -293,6 +295,12 @@ module.exports = {
     if (mimicking(p)) { removeClone(p); p.characterId = ID; p.echoQ.mimic = null; }
   },
   // view.js: หน้าตาตอนเปลี่ยนสกิล — ชื่อ/ภาพปก/ภาพบนกระดานของ Echo · สกิลติดตัว = Echo + ตัวที่เลือก
+  // ภาพเต็มตัวแทนหมาก (view.js → players[].echoModel · client standeeOf/standeeAnim) — สวมร่างใครก็ยังเป็นตัวเธอ · โคลน = โทนเงา · null = ไม่ใช่ Echo
+  modelState(p) {
+    if (!p || (p.summon && !isClone(p)) || (!isClone(p) && baseId(p) !== ID)) return null;
+    const { idle, shadow, scale, faceLeft, anchors, feet, poses } = MODEL;
+    return { standee: isClone(p) ? shadow : idle, scale, faceLeft, anchors, feet, poses };
+  },
   lookOf(p) {
     if (isClone(p)) { // โคลน: Echo กลับด้าน โทนเงาม่วง · สกิลติดตัวของเอมิลิโกะ
       const me = CHAR_BY_ID[ID], other = CHAR_BY_ID[p.characterId] || {};

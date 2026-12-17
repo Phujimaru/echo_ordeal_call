@@ -1067,6 +1067,7 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 - **สไปรต์ท่าทางบนกระดาน (ระบบกลาง — เดิมของคิม · ขยาย 2026-12-14)**: server ส่ง `{ standee, poses: { move, atk, dodge, hit }, scale, faceLeft, anchors, feet, frames, fps }` ในข้อมูลตัวละคร (`kimState`/`rolandState`) → `BoardStage` ทำ `standeeAnim` · `standeeOf` คืนภาพยืน
   · เลือกท่า `standeeFx.standeePose`: หลบ (`dodgeT` — BoardCanvas จดเมื่อมี float ข้อความ "หลบ" บนช่องของตัว) > โดนตี (`hitT`) > ตี (`atkT` จาก fx ที่มี `atkIds` หรือตัวเลื่อนจากช่อง ox/oy) > เดิน/พุ่ง > ยืน · เวลาค้างท่า `STANDEE_POSE_MS`
   · `anchors[ท่า]` = จุดเท้าแนวนอน (สัดส่วนความกว้าง) · `feet[ท่า]` = จุดเท้าแนวตั้ง (ส่วนที่ต่ำกว่าเท้า เช่น ดาบ ห้อยใต้จุดยืน) — **ต้องวัดจากพิกเซลทึบทุกภาพ** ไม่งั้นตัวกระโดดตอนสลับท่า · ภาพท่าใช้สเกลพิกเซลเดียวกับภาพยืน
+  · เจ้าหญิง Echo (2026-12-17): `echoModel` จาก `characters/echo.js` `MODEL`/`modelState` — สวมร่างใครก็คงตัวเธอ (ยกเว้นนกเพลิง/ไดโนเสาร์/ยาแปลงร่าง) · โคลน = `model_idle_shadow` · ตัดพื้นเขียวด้วย `scripts/greenMatte.js` + `scripts/cut-echo-model.js`
   · `faceLeft` = ภาพต้นฉบับหันซ้าย · หันหน้า: ตามทางเลื่อนบนจอ + `u.face` (BoardStage faces — ตีเป้า/พุ่ง/ก้าวสุดท้าย) ที่เปลี่ยนล่าสุด · ภาพท่ายังโหลดไม่เสร็จ = ใช้ภาพยืน
 
 ## 44. หยุดเวลาซ้อน / แทรกตากลางตาคนอื่น / ฉากรอผู้เล่นตัดสิน (ดิโอ บรันโด — `characters/dio_brando.js` · GRID_PLAN §7.26)

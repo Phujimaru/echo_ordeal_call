@@ -357,6 +357,7 @@ function buildStateFor(viewerId) {
         alive: p.alive,
         // ยืนบนพุ่มดอกไม้ของศัตรู (เซลิน) = คราบพืช 🌿 ตลอดที่ยืน (server/element.js floraAura — ไม่มีในสถานะจริง)
         statuses: withFloraAura(p, show ? { ...p.statuses } : publicStatuses(p)),
+        echoModel: secret ? undefined : CHAR_HOOKS.echo.modelState(p) || undefined, // เจ้าหญิง Echo: ภาพเต็มตัวบนกระดาน (สวมร่าง/โคลนด้วย)
         statusAmt: p.statusAmt || {}, // จำนวน (amount) ของบัฟ/ดีบัฟพื้นฐาน (patch 2.0.8)
         character: {
           id: ch.id,
@@ -463,7 +464,7 @@ function maskPub(o) {
   return {
     ...o, masked: true, name: "", img: null, color: "#ffffff", teamId: null, position: null,
     hp: null, maxHp: null, armor: null, maxArmor: null, shield: null, skillPoints: -1, score: null, statuses: {}, statusAmt: {},
-    character: { ...o.character, name: "", img: null }, duoOf: null, duoWith: null, echo: undefined, shadow: undefined, gyro: undefined, diego: undefined, fern: undefined, celine: undefined, kazuma: undefined, roland: undefined, law: undefined,
+    character: { ...o.character, name: "", img: null }, duoOf: null, duoWith: null, echoModel: undefined, echo: undefined, shadow: undefined, gyro: undefined, diego: undefined, fern: undefined, celine: undefined, kazuma: undefined, roland: undefined, law: undefined,
   };
 }
 
@@ -480,7 +481,7 @@ function unseenPub(o, p) {
     ...o, img: (look && look.img) || p.img, character, hp: null, maxHp: null, armor: null, maxArmor: null, shield: null, tempHp: 0, skillPoints: -1,
     statuses: {}, statusAmt: {}, skillLocks: undefined, iceHurt: undefined, iceLv: undefined,
     muimiEmergencyUses: undefined, muimiEmergencyUsed: undefined,
-    echo: undefined, shadow: undefined,
+    echo: undefined, echoModel: undefined, shadow: undefined,
     // ไจโร: ลูกเหล็กบนพื้นยังเห็น (ไม่บอกตำแหน่งเจ้าของ) · ค่าอื่นซ่อน
     gyro: o.gyro ? { balls: o.gyro.balls, hand: null, golden: null, mounted: null, horseHp: null, horseCd: null, empowered: false, ultCd: null } : undefined,
     diego: undefined, celine: undefined, kazuma: undefined, law: undefined, giorno: undefined,

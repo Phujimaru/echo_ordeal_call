@@ -5,6 +5,7 @@ export function standeeOf(p) {
   if (!p || p.masked) return null;
   if (p.morph === "chicken") return "/characters/ophy/chicken.webp";
   if (p.morph === "bird") return "/characters/ophy/bird.webp";
+  if (p.echoModel && !(p.joshua && p.joshua.bird) && !(p.dino && p.dino.standee)) return p.echoModel.standee; // เจ้าหญิง Echo (ผู้ใช้ 2026-12-17): สวมร่างใครก็คงตัวเธอ ยกเว้นร่างที่กลายเป็นสัตว์ (นกเพลิง/ไดโนเสาร์)
   if (p.ophy && (p.characterId || (p.character && p.character.id)) === "ophy") return "/characters/ophy/standee.webp";
   if (p.joshua && p.joshua.bird) return "/characters/joshua_rosfield/phoenix.webp";
   if (p.foxy) return p.foxy.standee || null;
