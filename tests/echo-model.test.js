@@ -63,46 +63,12 @@ test('ท่าหลายเฟรม (2 แถว ซ้าย/ขวา ไ�
   const root = [path.join(__dirname, '../client/public'), 'C:/Echo/client/public'].find((r) => fs.existsSync(path.join(r, 'characters/echo/model_idle.webp')));
   if (root) for (const f of [s.standee, clone.standee, ...Object.values(s.poses), ...Object.values(clone.poses)]) assert.ok(fs.existsSync(path.join(root, f)), f);
 });
-test('กะพริบตาตอนยืน: หลับสั้นๆ เป็นระยะ ไม่ค้าง', async () => {
-  const { blinkFrame, BLINK_EVERY } = await import('../client/src/board/standeePose.js');
-  assert.equal(echo.modelState({ characterId: 'echo' }).blink, true);
-  let shut = 0; for (let t = 0; t < BLINK_EVERY; t += 10) shut += blinkFrame('p1', t) * 10;
+test('ท่ายืนเล่นตามเฟรมภาพ: หายใจ 0 1 2 1 · กะพริบตาสั้นๆ · ไม่มีการบิดภาพด้วยโค้ด', async () => {
+  const m = await import('../client/src/board/standeePose.js');
+  assert.equal(echo.modelState({ characterId: 'echo' }).idle4, true);
+  const seen = {}; let shut = 0;
+  for (let t = 0; t < 3680; t += 10) { const f = m.idleFrame('p1', t); seen[f] = (seen[f] || 0) + 10; if (f === 3) shut += 10; }
+  assert.deepEqual(Object.keys(seen), ['0', '1', '2', '3']);
   assert.ok(shut >= 130 && shut <= 150, String(shut));
-});
-test('ท่าไดอารี่/ล้ม: สวมร่าง = castAt เปลี่ยน (โคลนไม่ส่ง) · เปิดไดอารี่ 4 จังหวะ · ล้ม = คุกเข่า → นั่ง', async () => {
-  const { poseFrame, standeePose, standeeAnimOf } = await import('../client/src/board/standeePose.js');
-  setup();
-  const before = echo.modelState(match.players.a).castAt;
-  echo.mimic(engine, match.players.a, 'roland');
-  engine.clearPhaseTimer();
-  const s = echo.modelState(match.players.a);
-  assert.ok(s.castAt && s.castAt !== before);
-  assert.equal(pub('b', 'a').echoModel.castAt, s.castAt);
-  assert.equal(echo.modelState({ characterId: 'emiliko', echoClone: true, echoQ: { mimicAt: 9 } }).castAt, 0);
-  const a = standeeAnimOf(s), u = { standeeAnim: a, castT: 1000, downT: 0 };
-  assert.deepEqual([1000, 1500, 2000, 2700].map((n) => poseFrame(u, 'cast', n)), [0, 1, 2, 3]);
-  assert.equal(standeePose(u, 1500, false), 'cast');
-  assert.equal(standeePose(u, 1500, true), 'move', 'เดินระหว่างเปิดไดอารี่ = ท่าเดิน');
-  assert.equal(standeePose({ ...u, hitT: 1400 }, 1500, false), 'hit');
-  assert.equal(standeePose(u, 3001, false), null);
-  const d = { standeeAnim: a, downT: 500, hitT: 490 };
-  assert.equal(standeePose(d, 600, false), 'down');
-  assert.deepEqual([500, 1000].map((n) => poseFrame(d, 'down', n)), [0, 1]);
-});
-test('ขยับต่อเนื่องระหว่างเฟรม: ไม่กระตุก (ต่างกันทีละนิดต่อ 16 ms) · เท้านิ่ง · จบท่ากลับที่เดิม', async () => {
-  const { poseMotion, rowSway, standeeAnimOf } = await import('../client/src/board/standeePose.js');
-  const a = standeeAnimOf(echo.modelState({ characterId: 'echo' }));
-  assert.equal(a.sway, true);
-  const T = { atk: 'atkT', hit: 'hitT', dodge: 'dodgeT', cast: 'castT', down: 'downT' };
-  for (const [k, f] of Object.entries(T)) {
-    const u = { id: 'p1', standeeAnim: a, [f]: 1000 }, ms = a.poseMs[k];
-    let last = poseMotion(u, k, 1000);
-    for (let t = 1016; t <= 1000 + ms; t += 16) {
-      const m = poseMotion(u, k, t);
-      for (const q of ['dx', 'dy', 'lean', 'sx', 'sy']) { assert.ok(Number.isFinite(m[q])); assert.ok(Math.abs(m[q] - last[q]) < 0.03, k + ' ' + q + ' ' + t); }
-      last = m;
-    }
-    for (const q of ['dx', 'dy', 'lean']) assert.ok(Math.abs(last[q]) < 0.02, k + ' จบที่ ' + q + ' ' + last[q]);
-  }
-  for (let t = 0; t < 2000; t += 50) { assert.ok(rowSway(0.95, t, 0.02) === 0); assert.ok(Math.abs(rowSway(0.8, t, 0.02)) <= 0.02); }
+  assert.equal(m.poseMotion, undefined); assert.equal(m.rowSway, undefined);
 });

@@ -50,6 +50,7 @@ import { BladeRouzerSlot, EvolutionScene, BladeRouzerPanel } from "./hud/BladeRo
 import { KyoRack } from "./hud/KyoRack";
 import ChaikaCrate, { ChaikaCoffinSlot } from "./hud/ChaikaCrate";
 import KurumiDial from "./hud/KurumiDial";
+import { preloadStandee } from "../board/standeeFx";
 import KurumiTimeTravel from "./game/KurumiTimeTravel";
 import { sameSide, sideAlive, unitsOfSide } from "../duo";
 import { clickSound, uiSound, playSfx, stopSfx, sfxPlayId, suspendMusic, startLoopSfx, stopLoopSfx, pauseLoopSfx, resumeLoopSfx } from "../audio";
@@ -78,6 +79,9 @@ const CourtOverlay = COURT_MODS["../court/CourtOverlay.jsx"] ? lazy(COURT_MODS["
 
 export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
   // หยุดเวลา (ดิเอโก้ — state.timeFreeze): ไม่มีเพลงพื้นหลังเลย (ผู้ใช้สั่ง · เสียงนาฬิกาวนเอาออกแล้ว — ผู้ใช้: น่ารำคาญ) · เสียงการกระทำ/เอฟเฟกต์ยังดังตามปกติ
+  // แผ่นภาพเจ้าหญิง Echo: โหลด/ตัดเฟรมตั้งแต่ฉากเปิดแมตช์ (ไม่เห็นหมากหกเหลี่ยมแวบแรก · ไม่ค้างตอนเปลี่ยนท่า)
+  const echoUnit = (state?.players || []).find((p) => p.echoModel), echoSheet = echoUnit ? echoUnit.echoModel.standee : null;
+  useEffect(() => { if (echoUnit) preloadStandee(echoUnit.echoModel); }, [echoSheet]); // eslint-disable-line react-hooks/exhaustive-deps
   const frozenBy = state?.timeFreeze?.by || null;
   useEffect(() => (frozenBy ? suspendMusic() : undefined), [frozenBy]);
   const [showChar, setShowChar] = useState(false);
