@@ -231,11 +231,6 @@ export default function VictoryScreen({ state, onBackToLobby, onRematch }) {
       <div className="vic-comb" />
       <i className="vic-tick vic-tl" /><i className="vic-tick vic-tr" /><i className="vic-tick vic-bl" /><i className="vic-tick vic-br" />
 
-      {/* เจ้าหญิง Echo ชนะคนเดียว: ตัวใหญ่ยืนขวาจอ หันเข้าหากลาง (รูปในหกเหลี่ยม = ภาพปกเหมือนทุกตัว — ผู้ใช้ 2026-12-17) */}
-      {!sumOpen && winners.length === 1 && winners[0].echoModel && winners[0].echoModel.win && (
-        <div className="vic-full" style={{ backgroundImage: `url(${winners[0].echoModel.win})` }} aria-hidden="true" />
-      )}
-
       <div className="vic-stage" style={{ "--k": k }}>
         <div className="vic-globe">
           <svg viewBox="-100 -100 200 200" aria-hidden="true">

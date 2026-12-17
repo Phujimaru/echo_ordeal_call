@@ -2,7 +2,7 @@
 
 - 01 ยืน + เดิน ✅ `sheet1.jpg`
 - 02 โจมตี + โดนตี + หลบ ✅ `sheet2.jpg` (แผ่นเดิม)
-- 03 เปิดไดอารี่ + ล้ม + ชนะ ✅ `sheet3.jpg`
+- 03 เปิดไดอารี่ + ล้ม ✅ `sheet3.jpg` (ช่องท่าชนะไม่ได้ใช้)
 - 04 ฉากเปลี่ยนร่าง ⏸ พักไว้ (ผู้ใช้ยังไม่ใช้)
 
 เกมใช้ภาพตามจริงทุกแผ่น ตัดแค่พื้นเขียว
@@ -43,4 +43,71 @@ CLOTHES (identical in every panel)
 - Long wavy white hair past her waist. Nothing added, nothing removed.
 
 BEFORE YOU FINISH, look at each panel again: crown not star? crown on the right half of her head? eyes flat and empty? book floating, not hugged? dress one whole bell with an unbroken hem, not trousers? hands soft with five fingers? If any answer is no, redraw that panel.
+```
+
+---
+
+# เฟรมเพิ่มให้ขยับลื่นขึ้น (ไม่บังคับ)
+
+เจนทีละแผ่น แผ่นละ 1 ท่า 8 เฟรม · ส่งมาได้เลย ผมใส่เกมให้
+
+## 05 · เดิน 8 เฟรม
+แนบ: D-walk-keys.jpg (ภาพ A)
+```
+Create ONE animation sprite sheet: a walk cycle that loops. 8 frames of one smooth motion.
+
+Image A shows the key poses of this motion, already drawn. Keep exactly the same girl, the same line art, the same face, the same star hair ornament and braid on the same side, the same clothes, the same colors, the same size. You are only adding the in-between frames.
+
+RULES
+- She faces the LEFT side of the picture in all 8 frames, like image A. Never mirror her.
+- Her head, face and hairstyle are identical in all 8 frames; they only move with the body.
+- Her eyes are flat #BAA3F0 with no pupil, no highlight, no reflection.
+- Long dress = one whole bell of cloth with one unbroken hem. Never trousers.
+- Each frame changes only a little from the frame before it. No two frames are the same.
+
+SHEET
+- Landscape, 2048x1536. Exactly 4 columns x 2 rows = 8 equal cells, read left to right, top row first.
+- Flat green background #00FF00. No floor, no shadow, no text, no numbers, no lines, no effects.
+- Full body in every cell, same height, boots on the same invisible floor line, centered, nothing touching another cell.
+
+FRAMES
+  1: NEAR leg reaches forward to the left, heel touching. FAR leg is behind on its toes.
+  2: weight moves onto the near leg, knee slightly bent, body at its lowest.
+  3: near leg straight under her, far leg lifted and passing beside it.
+  4: body at its highest, far leg swinging forward to the left.
+  5: FAR leg reaches forward to the left, heel touching. NEAR leg is behind on its toes. (Opposite legs of frame 1.)
+  6: weight moves onto the far leg, knee slightly bent, body at its lowest.
+  7: far leg straight under her, near leg lifted and passing beside it.
+  8: body at its highest, near leg swinging forward to the left, leading back into frame 1.
+Arms swing opposite to the legs. Hair and dress trail softly to the right and sway a little more each step.
+```
+
+## 06 · โจมตี 8 เฟรม
+แนบ: E-attack-keys.jpg (ภาพ A)
+```
+Create ONE animation sprite sheet: a voice attack. 8 frames of one smooth motion.
+
+Image A shows the key poses of this motion, already drawn. Keep exactly the same girl, the same line art, the same face, the same star hair ornament and braid on the same side, the same clothes, the same colors, the same size. You are only adding the in-between frames.
+
+RULES
+- She faces the RIGHT side of the picture in all 8 frames, like image A. Never mirror her.
+- Her head, face and hairstyle are identical in all 8 frames; they only move with the body.
+- Her eyes are flat #BAA3F0 with no pupil, no highlight, no reflection.
+- Long dress = one whole bell of cloth with one unbroken hem. Never trousers.
+- Each frame changes only a little from the frame before it. No two frames are the same.
+
+SHEET
+- Landscape, 2048x1536. Exactly 4 columns x 2 rows = 8 equal cells, read left to right, top row first.
+- Flat green background #00FF00. No floor, no shadow, no text, no numbers, no lines, no effects.
+- Full body in every cell, same height, boots on the same invisible floor line, centered, nothing touching another cell.
+
+FRAMES
+  1: key pose 1 of image A: eyes closed, hand on her chest.
+  2: breath in, shoulders rise, eyes opening, hand leaving her chest.
+  3: key pose 2 of image A: hand beside her mouth, mouth a little open.
+  4: stepping to the right, body starting to lean, hair starting to lift.
+  5: key pose 3 of image A: full lean to the right, mouth wide open, hair and dress blown back.
+  6: still leaning, hair and dress at their widest, other arm further back.
+  7: rising back up, mouth closing, hand lowering, hair falling.
+  8: key pose 4 of image A: standing calm.
 ```

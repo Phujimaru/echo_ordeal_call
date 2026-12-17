@@ -5,7 +5,7 @@
 // ============================================================
 import { standeeSwing } from "./muimiFx";
 import { P, gEllipse } from "./boardGeo";
-import { blinkFrame, poseFrame, standeePose } from "./standeePose.js";
+import { blinkFrame, poseFrame, poseMotion, rowSway, standeePose } from "./standeePose.js";
 
 const REDUCED = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const STANDEE_H = 1.55; // ความสูงภาพ (หน่วยช่อง)
@@ -34,6 +34,25 @@ function faceOf(u, wx, wy, now) {
     if (f) { const [fx] = P(wx + (f.x || 0), wy + (f.y || 0)); if (Math.abs(fx - sx) > 0.5) tr.face = fx > sx ? 1 : -1; }
   }
   return tr;
+}
+// ผม/กระโปรงพลิ้ว: ย่อเฟรมเป็นขนาดบนจอครั้งเดียว (จำไว้) → เลื่อนทีละแถบบนผืนทดแบบพิกเซลต่อพิกเซล (ไม่มีรอยต่อ) → วาดลงกระดานครั้งเดียว
+//  (ห้ามวาดแถบจากภาพใหญ่ลงกระดานตรงๆ — วัดแล้ว 5 ms ต่อตัว + เห็นเส้นรอยต่อ 2026-12-17)
+const small = new Map(); let pad0 = null;
+const mkCanvas = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+function swayed(g, img, url, sx, sy, sw, sh, H, now, amt) {
+  const T = g.getTransform(), px = H * Math.hypot(T.c, T.d), h = Math.min(sh, Math.max(48, Math.ceil(px / 24) * 24)), w = Math.max(1, Math.round((sw * h) / sh)), id = `${url}|${sx}|${sy}|${h}`;
+  let c = small.get(id);
+  if (!c) {
+    if (small.size > 160) small.clear();
+    c = mkCanvas(w, h); const q = c.getContext("2d"); q.imageSmoothingQuality = "high"; q.drawImage(img, sx, sy, sw, sh, 0, 0, w, h); small.set(id, c);
+  }
+  const pad = Math.ceil(h * 0.03) + 1, W = w + pad * 2;
+  if (!pad0) pad0 = mkCanvas(W, h);
+  if (pad0.width < W || pad0.height < h) { pad0.width = Math.max(pad0.width, W); pad0.height = Math.max(pad0.height, h); }
+  const q = pad0.getContext("2d"); q.clearRect(0, 0, W + 1, h + 1);
+  const step = Math.max(2, Math.round(h / 48));
+  for (let y = 0; y < h; y += step) { const n = Math.min(step, h - y); q.drawImage(c, 0, y, w, n, pad + rowSway((y + n / 2) / h, now, amt) * h, y, w, n); }
+  return { c: pad0, w: W, h, pad, k: h / H };
 }
 export const hasStandee = (u) => !!(u && u.standee);
 // วาดภาพแทนหมาก → { cx, top, bottom, left, right } (ยังโหลดไม่เสร็จ = undefined → drawUnit วาดหกเหลี่ยมแทนชั่วคราว)
@@ -80,7 +99,12 @@ export function drawStandee(g, u, now, wx, wy, liftZ = 0) {
   const fe = u.standeeAnim && u.standeeAnim.feet, fy = Math.min(1, Math.max(0.3, (fe && Number(fe[posed ? poseKey : "idle"])) || 1));
   // หายใจ (breathe): ยืด/หุบจากเท้าเบาๆ ตอนยืน
   if (u.standeeAnim && u.standeeAnim.breathe && !posed && !REDUCED) { const b = Math.sin(now / 620 + (u.id ? String(u.id).charCodeAt(0) : 0)); g.scale(1 - b * 0.004, 1 + b * 0.011); }
-  if (dual) g.drawImage(img, fi * fw, tr.face > 0 ? ih : 0, fw, ih, -W * ax, -H * fy, W, H);
+  if (dual && u.standeeAnim.sway && !REDUCED) {
+    const m = poseMotion(u, posed ? poseKey : null, now), f = tr.face > 0 ? 1 : -1, sy0 = f > 0 ? ih : 0;
+    g.translate(m.dx * f * H, -m.dy * H); g.transform(1, 0, -m.lean * f, 1, 0, 0); g.scale(m.sx, m.sy);
+    const w = swayed(g, img, pose || u.standee, fi * fw, sy0, fw, ih, H, now, m.sway);
+    g.drawImage(w.c, 0, 0, w.w, w.h, -W * ax - (w.pad / w.k), -H * fy, w.w / w.k, H);
+  } else if (dual) g.drawImage(img, fi * fw, tr.face > 0 ? ih : 0, fw, ih, -W * ax, -H * fy, W, H);
   else if (frames > 1) g.drawImage(img, fi * fw, 0, fw, img.naturalHeight, -W * ax, -H * fy, W, H);
   else g.drawImage(img, -W * ax, -H * fy, W, H);
   g.restore();

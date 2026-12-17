@@ -1,6 +1,6 @@
 // เจ้าหญิง Echo ตัวเต็มบนกระดาน (ลายเส้นผู้ใช้) — ตัดพื้นเขียวออกอย่างเดียว → client/public/characters/echo/model_*.webp
 //  ห้ามแก้ภาพ: กิ๊บ/ตา/เส้น ใช้ตามแผ่นของผู้ใช้ทุกจุด (ผู้ใช้ 2026-12-17: "ใช้แบบเดิม แบบไม่แก้ไขภาพ — ไปแก้แล้วกิ๊ฟพัง")
-//  ต้นฉบับ .claude/plans/echo-model/ (แผ่น 2000×1500 · 4×2 ช่อง): sheet1 ยืน/กะพริบตา/เดิน (หันซ้าย) · sheet2 โจมตี/โดนตี/หลบ (หันขวา) · sheet3 ไดอารี่/ล้ม/ชนะ (หันซ้าย)
+//  ต้นฉบับ .claude/plans/echo-model/ (แผ่น 2000×1500 · 4×2 ช่อง): sheet1 ยืน/กะพริบตา/เดิน (หันซ้าย) · sheet2 โจมตี/โดนตี/หลบ (หันขวา) · sheet3 ไดอารี่/ล้ม (หันซ้าย · ช่องท่าชนะไม่ได้ใช้ — ผู้ใช้ให้เอาออกจากหน้าจอชนะ)
 //  ทุกไฟล์มี 2 แถว: บน = หันซ้าย · ล่าง = หันขวา (กลับภาพทั้งตัวตรงๆ) — board/standeeFx เลือกแถวตามทิศ
 //  รัน: ECHO_PUBLIC_DIR=<โฟลเดอร์สื่อจริง> node scripts/cut-echo-model.js · ต้องมี ffmpeg · พิมพ์ค่าไปใส่ characters/echo.js MODEL
 const fs = require("fs"), os = require("os"), path = require("path"), { execFileSync } = require("child_process");
@@ -50,8 +50,8 @@ function strip(name, frames, tint = null) {
   console.log(name, { frames: n, fw, fh, feet: +(T / fh).toFixed(3) });
 }
 const s1 = sheet(1), s2 = sheet(2, true), s3 = sheet(3), four = (s, r) => [0, 1, 2, 3].map((c) => s(r, c));
-const react = four(s2, 1), ends = four(s3, 1);
-const STRIPS = { idle: [s1(0, 0), s1(0, 3)], walk: four(s1, 1), atk: four(s2, 0), hit: react.slice(0, 2), dodge: react.slice(2), cast: four(s3, 0), down: ends.slice(0, 2), win: ends.slice(2) };
+const react = four(s2, 1);
+const STRIPS = { idle: [s1(0, 0), s1(0, 3)], walk: four(s1, 1), atk: four(s2, 0), hit: react.slice(0, 2), dodge: react.slice(2), cast: four(s3, 0), down: [s3(1, 0), s3(1, 1)] };
 for (const [sfx, tint] of [["", null], ["_shadow", [0.49, 0.36, 0.72]]]) // โคลน = โทนเดียวกับ echo_cover_shadow
   for (const [k, f] of Object.entries(STRIPS)) strip(`model_${k}${sfx}.webp`, f, tint);
 fs.rmSync(TMP, { recursive: true, force: true });
