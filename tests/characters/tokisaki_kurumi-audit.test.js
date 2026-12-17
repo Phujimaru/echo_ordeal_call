@@ -45,6 +45,7 @@ function setup(team) {
   mk("d", "dummy", team ? "t2" : null);
   if (team) engine.setGameMode("duo");
   engine.startMatch();
+  engine.players.a.kurumi.cds = { yudAleph: 0, yudBet: 0 }; // ข้ามคูลดาวน์ตอนเริ่มเกม
   engine.clearPhaseTimer(); pending = [];
   const map = engine.boardMap();
   for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { delete map.terrain[`${x},${y}`]; if (map.special) delete map.special[`${x},${y}`]; }

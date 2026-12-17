@@ -54,6 +54,7 @@ function setup({ points = 8 } = {}) {
   engine.clearPhaseTimer();
   const p = engine.players.a, t = engine.players.b, u = engine.players.c;
   p.skillPoints = points;
+  p.kurumi.cds = { yudAleph: 0, yudBet: 0 }; // เริ่มเกมติดคูลดาวน์ 10 — เทสต์อื่นข้ามช่วงนั้น (เช็คแยกท้ายไฟล์)
   p.pos = { x: 6, y: 6 };
   t.pos = { x: 9, y: 6 };
   u.pos = { x: 6, y: 9 };
@@ -560,4 +561,22 @@ test("ร่างแยกของ Ice Spike: ใช้สกิลวาง�
   ice.slideStrike(engine, c, p, 2, { walkBy: c.id });
   assert.equal(Summon.strikesOut(c), true);
   assert.deepEqual(ice.slideStrike(engine, c, p, 2, { walkBy: c.id }), { noHit: true });
+});
+
+test("XI/XII: เริ่มเกมติดคูลดาวน์ 10 — กดไม่ได้จนจบเทิร์นที่ 10 (ใช้ได้เทิร์น 11) · Echo สวมร่างกลางเกมนับจากต้นเกม", () => {
+  const { p } = setup();
+  ku.resetCombat(p);
+  assert.deepEqual(p.kurumi.cds, { yudAleph: 10, yudBet: 10 });
+  const can = (k) => ku.canUseSkill(engine, p, "secondary", [], { form: k });
+  for (let i = 1; i <= 10; i++) {
+    assert.ok(!can("yudAleph") && !can("yudBet"), `เทิร์น ${i} ยังกดไม่ได้`);
+    assert.ok(ku.skillPub(p, "secondary").choices.filter((c) => c.key.startsWith("yud") && c.key !== "yud").every((c) => c.locked && c.cd === 11 - i), "หน้าปัดขึ้นเลขคูลดาวน์");
+    ku.onEndTurn(engine);
+  }
+  assert.ok(can("yudAleph") && can("yudBet"), "เทิร์น 11 ใช้ได้");
+  const echo = { id: "e", characterId: "tokisaki_kurumi", echoQ: { mimic: "tokisaki_kurumi" }, statuses: {} };
+  match.roundNumber = 4; ku.resetCombat(echo);
+  assert.deepEqual(echo.kurumi.cds, { yudAleph: 7, yudBet: 7 });
+  match.roundNumber = 20; ku.resetCombat(echo);
+  assert.deepEqual(echo.kurumi.cds, { yudAleph: 0, yudBet: 0 });
 });
