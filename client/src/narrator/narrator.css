@@ -2,12 +2,13 @@
    ตัวเธอยืน "ในกล่อง": หัวกับมือพ้นขอบบน · ขอบล่างของภาพถูกขอบมนของกล่องตัด (ผู้ใช้ 2026-12-17: ไม่เอาภาพจาง) · กล่องไม่บังตัวเธอ
    ทุกขนาดคิดจาก --u (1 หน่วยของแบบ) → หน้าต่างแคบ/เตี้ย = ย่อทั้งชิ้นตามสัดส่วน ป้ายชื่อไม่ล้นกล่อง */
 .enr {
-  --u: clamp(0.82px, min(calc(100vw / 1440), calc(100vh / 800)), 1.3px);
-  --w: 560; --h: 186; --box: 116; --art: 204; --r: 26; --f: 17.5; --fn: 24; --ft: 15; --ph: 40;
+  /* ย่อลงราว 1/3 (เพื่อนผู้ใช้บอกว่าใหญ่ไป 2026-12-17) — ตัวอักษรย่อน้อยกว่ากล่อง ให้ยังอ่านออก */
+  --u: clamp(0.72px, min(calc(100vw / 2130), calc(100vh / 1190)), 1px);
+  --w: 540; --h: 160; --box: 104; --art: 172; --r: 24; --f: 18.5; --fn: 22; --ft: 14.5; --ph: 35;
   position: fixed; z-index: 66; left: 12px; top: calc(max(116px, 9.8vw) * var(--ui-scale, 1)); /* ใต้ป้ายรอบ/ภูมิภาค (HUD โตตามความกว้างจอ) */ width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); pointer-events: none;
   animation: enr-in 0.42s cubic-bezier(0.2, 0.9, 0.25, 1.1) both;
 }
-.enr.big { --u: clamp(0.6px, min(calc(100vw / 1100), calc(100vh / 680)), 1.2px); --w: 820; --h: 330; --box: 168; --art: 360; --r: 34; --f: 22; --fn: 33; --ft: 20; --ph: 54; left: max(14px, 3vw); top: auto; bottom: 34px; }
+.enr.big { --u: clamp(0.55px, min(calc(100vw / 2300), calc(100vh / 1290)), 0.95px); --w: 820; --h: 330; --box: 168; --art: 360; --r: 34; --f: 22; --fn: 33; --ft: 20; --ph: 54; left: max(14px, 3vw); top: auto; bottom: 34px; }
 .enr.big.win { bottom: 104px; } /* หน้าจบเกม: พ้นปุ่ม สรุป/อีกรอบ */
 .enr.out { animation: enr-out 0.32s ease-in forwards; }
 @keyframes enr-in { from { transform: translateX(calc(-100% - 60px)); } } /* เลื่อนเข้า-ออกเต็มสี ไม่ใช้การจาง */
