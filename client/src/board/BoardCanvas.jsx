@@ -89,6 +89,14 @@ const BUMP_MS = 280;   // ถอยชน (ขยับไปนิดแล้�
 const LUNGE_MS = 620;  // พุ่งชน (ง้าง 40% → พุ่ง → ชน ที่ 62% → กลับ)
 const LUNGE_HIT = 0.62;
 const CINEMA_MS = 520; // กล้องฉากตี ซูมเข้า/ออก
+// เตรียมภาพของทิศที่หมุนไปได้ (ซ้าย/ขวา) ไว้ตอนกระดานนิ่ง — เดิมอบทั้งแผ่นตอนกด Q/E = สะดุดหัวท้ายการหมุน (ผู้ใช้ 2026-12-17)
+const PREBAKE_STILL = 350, PREBAKE_GAP = 250; // นิ่งต่ออีกเท่านี้ก่อนเริ่ม · เว้นระหว่างแผ่น (ms)
+const LAYER_CACHE = 6;
+// หยิบจากแคช + ย้ายไปท้ายคิว (ของที่ใช้ล่าสุดไม่ถูกทิ้งก่อน)
+const touch = (m, k) => { const v = m.get(k); if (v) { m.delete(k); m.set(k, v); } return v; };
+const keep = (m, k, v) => { m.set(k, v); if (m.size > LAYER_CACHE) m.delete(m.keys().next().value); return v; };
+// สั่งให้ลงสีจริงเลย (เบราว์เซอร์เลื่อนงานไปทำตอนใช้ครั้งแรก = สะดุดตอนหมุนอยู่ดี) — แบบไม่รอผล ไม่ค้างเธรดหลัก
+const flushLayer = (cv) => { if (cv && typeof createImageBitmap === "function") createImageBitmap(cv, 0, 0, 1, 1).then((b) => b.close()).catch(() => {}); };
 const TURN_MS = 250;   // หมุนมุมมอง 90°
 const ZOOM_MS = 280;   // ซูมเข้า/ออก
 const FOCUS_MS = 420;  // เลื่อนกล้องตามตัวละคร
@@ -471,11 +479,10 @@ export default function BoardCanvas(props) {
         // จุดกลางมุมมองที่ใช้เป็นกุญแจฉาก: ระหว่างกล้องขยับ/หมุน (vc ขยับทุกเฟรม) ใช้ค่าเดิม — ไม่อบฉากใหม่ทุกเฟรม (วัด 2026-11-10: หมุนครั้งเดียวอบฉาก ~10 รอบ)
         const vcS = vcK; // ฉากต้องตรงกับกระดานทุกเฟรม (เคยค้างค่าเดิมระหว่างกล้องขยับ = ฉากเหลื่อมแล้วดีดกลับตอนนิ่ง — น่าจะเป็นอาการกระพริบที่ผู้ใช้เห็น)
         const par = rts ? Math.round(turn * 1000) / 1000 : normRot(turn) % 2, sk = `${info.area}|${info.cols}x${info.rows}|${w}x${h}|${res}|${night}|${lowQ}|${par}|${pitch}|${vcS}`;
-        let sc = st.scenes.get(sk);
+        let sc = touch(st.scenes, sk);
         if (!sc) {
-          sc = bakeScene(info, base, res, night, lowQ, par);
-          st.scenes.set(sk, sc);
-          if (st.scenes.size > 6) st.scenes.delete(st.scenes.keys().next().value);
+          sc = keep(st.scenes, sk, bakeScene(info, base, res, night, lowQ, par));
+          st.baked = sc;
           if (turning) st.turnT0 = performance.now() - (now - st.turnT0); // ไม่นับเวลาอบเข้าไปในแอนิเมชัน
         }
         return sc;
@@ -489,13 +496,17 @@ export default function BoardCanvas(props) {
       const scFrom = !warpAll && turning && normRot(st.turnFrom) % 2 !== normRot(st.turnTo) % 2 ? sceneOf(st.turnFrom) : null;
       let boardCv = null;
       if (!turning && !(rts && !lowQ)) {
-        const rk = rts ? Math.round(st.turn * 1000) / 1000 : normRot(st.turn);
-        const bk = `${st.sig}|${w}x${h}|${res}|${night}|${rk}|${pitch}|${vcK}`;
-        boardCv = st.boards.get(bk);
-        if (!boardCv) {
-          boardCv = bakeBoard(info, base, res, night, rk, rts);
-          st.boards.set(bk, boardCv);
-          if (st.boards.size > 6) st.boards.delete(st.boards.keys().next().value);
+        const boardAt = (rk) => {
+          const bk = `${st.sig}|${w}x${h}|${res}|${night}|${rk}|${pitch}|${vcK}`;
+          return touch(st.boards, bk) || (st.baked = keep(st.boards, bk, bakeBoard(info, base, res, night, rk, rts)));
+        };
+        boardCv = boardAt(rts ? Math.round(st.turn * 1000) / 1000 : normRot(st.turn));
+        // นิ่งอยู่: อบทีละแผ่น — ฉากอีกแนว → กระดานทิศขวา → ซ้าย → ตรงข้าม (มีครบแล้ว = ไม่ทำอะไร)
+        if (!rts && !paused && now > (st.busyUntil || 0) + PREBAKE_STILL && now - (st.preAt || 0) > PREBAKE_GAP) {
+          for (const job of [() => sceneOf(st.turn + 1), () => boardAt(normRot(st.turn + 1)), () => boardAt(normRot(st.turn - 1)), () => boardAt(normRot(st.turn + 2))]) {
+            st.baked = null; job();
+            if (st.baked) { st.preAt = performance.now(); if (import.meta.env.DEV) window.__prebaked = (window.__prebaked || 0) + 1; flushLayer(st.baked.scene || st.baked); flushLayer(st.baked.fore); break; }
+          }
         }
       }
       const tB = performance.now() - tB0;
