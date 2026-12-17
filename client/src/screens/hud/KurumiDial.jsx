@@ -72,8 +72,9 @@ function Gear({ cx, cy, teeth, r, hole, spin, spokes = 5 }) {
 // kurumi = state.players[].kurumi { normal: [cd ×7] · special: [cd ×3] (0 = พร้อม) · cds · crit · refilled }
 // choices = ch.secondary.choices จาก server (key · cd · locked · desc · area · dead[]) · isOk = choiceOk ของ Game.jsx
 // sel = key ที่กำลังเลือกเป้าอยู่ (pickReq) · onPick(choice, deadId?) · onRefill(kind "n"|"s", ช่อง)
+// disabled = ล็อกเลข I–XII (สกิล) · canRefill = เติมกระสุนได้ — คนละเงื่อนไข (บัค 2026-12-17: นัดพิเศษหมด → สกิลล็อก → ปุ่มเติมล็อกตาม)
 //  ไม่ส่ง onPick (หน้าเดโม ?demo=kurumi) = เลือกเลขในตัวเอง
-export default function KurumiDial({ kurumi, choices = null, isOk = null, points = 0, disabled = false, sel: selProp, onPick, onRefill }) {
+export default function KurumiDial({ kurumi, choices = null, isOk = null, points = 0, disabled = false, canRefill = !disabled, sel: selProp, onPick, onRefill }) {
   const k = kurumi || {};
   const [hover, setHover] = useState(k.hover ?? null); // k.hover = เดโม ?tip=N (ภาพหน้าจอ)
   const [selLocal, setSelLocal] = useState(k.sel || null);
@@ -98,6 +99,9 @@ export default function KurumiDial({ kurumi, choices = null, isOk = null, points
     return list;
   }, [normal, special]);
 
+  const refillCost = (kind) => (kind === "s" ? 3 : 1);
+  const refillOk = (s) => canRefill && s.cd > 0 && points >= refillCost(s.kind) && !(s.kind === "s" && k.refilled);
+  const anyRefill = sockets.some(refillOk);
   const offOf = (c) => disabled || !!c.locked || (c.cd || 0) > 0 || (isOk ? !isOk(c) : false);
   const pick = (z, i) => {
     const c = choiceOf(z);
@@ -116,7 +120,7 @@ export default function KurumiDial({ kurumi, choices = null, isOk = null, points
   };
 
   return (
-    <div className="kd" data-off={disabled ? "true" : "false"}>
+    <div className="kd" data-off={disabled && !anyRefill ? "true" : "false"}>
       <svg className="kd-svg" viewBox="0 0 300 300" aria-hidden="true">
         <defs>
           <radialGradient id="kd-brass" cx="42%" cy="36%" r="70%">
@@ -220,8 +224,7 @@ export default function KurumiDial({ kurumi, choices = null, isOk = null, points
       {/* ช่องกระสุนที่รอคืน: เลขเทิร์น · กด = เติมด้วยแต้มสกิล */}
       {sockets.filter((s) => s.cd).map((s) => {
         const [x, y] = polar(59, s.deg);
-        const cost = s.kind === "s" ? 3 : 1;
-        const can = !disabled && points >= cost && !(s.kind === "s" && k.refilled);
+        const cost = refillCost(s.kind), can = refillOk(s);
         return (
           <button
             key={`r${s.kind}${s.i}`} type="button" className="kd-refill" data-kind={s.kind} data-ok={can ? "true" : "false"}

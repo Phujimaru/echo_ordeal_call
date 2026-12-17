@@ -70,7 +70,8 @@
   width: 24px; height: 24px; transform: translate(-50%, -50%);
   border: 0; padding: 0; border-radius: 50%; background: none; cursor: pointer;
 }
-.kd-refill[data-ok="true"]:hover { box-shadow: 0 0 0 2px #e8c86a; }
+.kd-refill[data-ok="true"] { box-shadow: 0 0 0 1.5px rgba(232, 200, 106, 0.75); } /* เติมได้ = วงทอง */
+.kd-refill[data-ok="true"]:hover { box-shadow: 0 0 0 3px #e8c86a; background: rgba(232, 200, 106, 0.28); }
 .kd-refill:disabled { cursor: not-allowed; }
 
 /* ตัวนับ */

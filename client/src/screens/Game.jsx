@@ -759,6 +759,7 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
               <KurumiDial
                 kurumi={me.kurumi} choices={ch?.secondary?.choices || null} isOk={choiceOk} points={me.skillPoints}
                 disabled={hudMode !== "turn" || slotOff("secondary")}
+                canRefill={hudMode === "turn" && !canto && !state.holdIt} // แยกจากล็อกสกิล: นัดพิเศษหมด/ใช้สกิลไปแล้ว ยังเติมกระสุนได้ (ตรงกับ server canAct)
                 sel={pickReq && pickReq.kind === "skill" && pickReq.tier === "secondary" && pickReq.form ? String(pickReq.form).split(":")[0] : null}
                 onPick={(c, deadId) => pickChoice("secondary", deadId ? { ...c, key: `yud:${deadId}` } : c)}
                 onRefill={(kind, i) => socket.emit("charAction", { key: "kurumi:refill", tile: { x: kind === "s" ? 1 : 0, y: i } })}

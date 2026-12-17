@@ -139,6 +139,24 @@ test("เติมกระสุน: นัดปกติ 1 แต้ม · �
   assert.equal(ku.charAction(engine, p, "kurumi:refill", { tile: { x: 0, y: 1 } }), false);
 });
 
+test("กระสุนหมดเกลี้ยง + ใช้สกิลไปแล้ว: ช่องสกิลล็อก แต่ยังเติมด้วยแต้มได้ แล้วยิงได้ต่อ · หน้าปัดแยกล็อกสกิลออกจากปุ่มเติม", () => {
+  const { p } = setup({ points: 4 });
+  const r = match.roundNumber;
+  p.kurumi.normal = p.kurumi.normal.map(() => r + 4);
+  p.kurumi.special = [r + 5, r + 5, r + 5];
+  p.skillUsedRound = true;
+  assert.equal(ku.skillLocks(engine, p).secondary.locked, true);
+  assert.deepEqual(ku.range(p), [1, 0]);
+  assert.ok(ku.charAction(engine, p, "kurumi:refill", { tile: { x: 0, y: 3 } }));
+  assert.equal(p.skillPoints, 3);
+  assert.ok(ku.range(p)[1] > 0, "มีนัดแล้ว = ตีได้");
+  assert.ok(ku.charAction(engine, p, "kurumi:refill", { tile: { x: 1, y: 2 } }));
+  assert.equal(p.skillPoints, 0);
+  assert.equal(ku.skillLocks(engine, p).secondary.locked, false);
+  const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "../../client/src/screens/Game.jsx"), "utf8");
+  assert.match(src, /canRefill=\{hudMode === "turn" && !canto/);
+});
+
 // ---------------- ซาฟคิเอล ----------------
 test("ซาฟคิเอลใช้นัดพิเศษ 1 · 1 ครั้งต่อตาเดิน · นัดพิเศษหมด = ใช้ไม่ได้ · นอกระยะ 5 ไม่เสียนัด", () => {
   const { p, t } = setup();
