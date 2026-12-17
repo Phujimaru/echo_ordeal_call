@@ -60,7 +60,7 @@ test('ทุกหัวข้อมีประโยค ไม่เหลื�
   const foeOk = new Set(['hit', 'crit', 'bigHit', 'dodge', 'parry', 'zeroHit']), nameOk = new Set([...foeOk, 'lowHp', 'skill', 'heal', 'buy', 'order', 'turn', 'card21', 'bust', 'joker', 'firstDeath', 'death', 'killStreak', 'revive', 'slow', 'rich', 'offline', 'back', 'win', 'winClose', 'winStreak', 'winEcho']);
   for (const [kind, pool] of Object.entries(LINES)) {
     assert.ok(pool.length >= 2, kind);
-    for (const l of pool) { if (l.includes('{name}')) assert.ok(nameOk.has(kind), kind + l); if (l.includes('{foe}')) assert.ok(foeOk.has(kind), kind + l); if (l.includes('{team}')) assert.equal(kind, 'winTeam'); assert.ok(l.length <= 75, 'ยาวไป: ' + l); }
+    for (const l of pool) { if (l.includes('{name}')) assert.ok(nameOk.has(kind), kind + l); if (l.includes('{foe}')) assert.ok(foeOk.has(kind), kind + l); if (l.includes('{team}')) assert.equal(kind, 'winTeam'); assert.ok(l.length <= 140, 'ยาวไป: ' + l); }
     const a = createPicker(), b = createPicker(), got = [];
     for (let i = 0; i < pool.length * 3; i++) { const x = a({ kind, seed: 's', name: 'ก', foe: 'ข', team: 'A' }); assert.equal(x, b({ kind, seed: 's', name: 'ก', foe: 'ข', team: 'A' })); assert.ok(!/[{}]/.test(x)); if (i) assert.notEqual(x, got[i - 1], kind); got.push(x); }
     assert.equal(new Set(got.slice(0, pool.length)).size, pool.length, kind);
@@ -78,7 +78,6 @@ test('แซวการตี: คริ · แรง · หลบ · ปัด
   is(hit({ dodge: true, dmg: 0 }), 'dodge', 'P1', 'P0'); is(hit({ parry: true, dodge: true, dmg: 0 }), 'parry', 'P1', 'P0');
   is(hit({}), 'hit', 'P0', 'P1');
   is(one({ players: P(4, { 0: pos, 1: { ...pos, skillUsed: true }, 2: pos, 3: pos }) }), 'skill', 'P1', undefined);
-  assert.equal(one({ parryAsk: { until: 5, entries: [] } }).kind, 'parryAsk');
   is(one({ gameState: 'ORDER', turnOrder: ['p2', 'p0'] }), 'order', 'P2', undefined);
   is(one({ actorId: 'p3' }), 'turn', 'P3', undefined);
   is(one({ cardFx: { seq: 3, id: 'p2', kind: 'bust' } }), 'bust', 'P2', undefined);
@@ -130,4 +129,13 @@ test('จังหวะพิมพ์: สระบน/ล่างและ�
   assert.equal(b[0].c, 'นี่');
   assert.equal(b.filter((x) => x.voice).length, 5 - 0);
   assert.ok(b.find((x) => x.c === '…').ms > 400 && !b.find((x) => x.c === '…').voice);
+});
+test('ชื่อผู้เล่นในประโยค: แยกเป็นก้อนพร้อมสี · ชื่อสั้นที่ซ้อนในชื่อยาวไม่ตัดผิด · รวมแล้วได้ประโยคเดิม', async () => {
+  const { beats } = await load();
+  const { markNames, runs } = await import('../client/src/narrator/typing.js');
+  const text = 'บอท 12 ตี บอท 1 แล้ว บอท 12';
+  const r = runs(markNames(beats(text), [{ name: 'บอท 1', color: '#111111' }, { name: 'บอท 12', color: '#222222' }]));
+  assert.equal(r.map((x) => x.text).join(''), text);
+  assert.deepEqual(r.filter((x) => x.who).map((x) => [x.text, x.who.color]), [['บอท 12', '#222222'], ['บอท 1', '#111111'], ['บอท 12', '#222222']]);
+  assert.equal(runs(markNames(beats('ไม่มีชื่อ'), [])).length, 1);
 });

@@ -12,6 +12,7 @@ import EosZoneCard from "../eos/EosZoneCard";
 import EosScoreboard from "../eos/EosScoreboard";
 import EosPerks from "../eos/EosPerks";
 import { beginNotice, endNotice, noticeBusy, onNotice } from "../ui/noticeBus";
+import { setHush } from "../narrator/hush";
 import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import VictoryScreen from "../components/VictoryScreen";
 import { journeyArea } from "../journey/areas";
@@ -582,6 +583,10 @@ export default function GameBoard({ state, lowQ, skillConfirmOn = true }) {
   //  กำลังเลือกเป้าบนกระดาน → แผงตัวเราเลื่อนลงพ้นจอ ไม่บังกระดาน
   // ฉากตีบนกระดาน (กล้องซูมเข้าคู่) = HUD หลบทั้งหมด
   // ฉากแจ้งเตือนขึ้นจอ (เปลี่ยนเทิร์น · กลางวัน/กลางคืน · ร้านปรากฏ · ลำดับเดิน · ตาใคร) = เก็บเมนูผู้เล่นไว้ก่อน (ผู้ใช้ 2026-12-07)
+  // ฉากที่ผู้บรรยาย (เจ้าหญิง Echo) ห้ามพูดทับ: การ์ดสกิล · ประกาศแปลงร่าง · วีดีโอที่ข้าม · คาดการณ์ผลการตี · วิวัฒนาการของคาซุมะ
+  const hushNow = !!flash || !!notice || !!csSkipped || !!cutsceneEl || fcOpen || !!sceneOn || kzEvolve;
+  useEffect(() => { setHush("game", hushNow); }, [hushNow]);
+  useEffect(() => () => setHush("game", false), []);
   const announcing = phase === "TRANSITION" || !!sceneOn || boardNotice;
   const hudAway = !!me && (!!boardPick || fcOpen || (!!state.board && phase === "ATTACKING") || announcing);
   // ขนาด UI แผงตัวเรา: ออกแบบที่หน่วยฐาน 1440×810 แล้วขยายตามจอ (1080p = ×1.333)

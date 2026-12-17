@@ -23,7 +23,7 @@ const BY_KIND = {
   start: "wave", startEcho: "surprise", startTeam: "excited", startDuel: "excited", startSolo: "comfort", startEos: "excited",
   region: "point", region1: "surprise", region2: "happy", region3: "surprise", region5: "comfort", region6: "comfort", region7: "surprise", region41: "comfort", region44: "surprise", regionSea: "surprise",
   night: "sleepy", day: "happy", shop: "point", weather: "surprise", whale: "surprise", eosBoss: "surprise", longGame: "sleepy",
-  hit: "excited", skill: "surprise", parryAsk: "excited", heal: "happy", buy: "proud", order: "point", turn: "point",
+  hit: "excited", skill: "surprise", heal: "happy", buy: "proud", order: "point", turn: "point",
   crit: "excited", bigHit: "surprise", dodge: "happy", parry: "excited", zeroHit: "talk", lowHp: "comfort", card21: "happy", bust: "comfort", joker: "surprise",
   firstDeath: "surprise", death: "wave", multiDeath: "surprise", killStreak: "surprise", revive: "surprise", lastTwo: "excited",
   slow: "sleepy", rich: "proud", offline: "comfort", back: "wave", chat: "talk",

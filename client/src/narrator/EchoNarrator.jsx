@@ -1,21 +1,31 @@
 // เจ้าหญิง Echo ผู้บรรยายในเกมปกติ (ผู้ใช้สั่ง 2026-12-17) — วางใน App ครั้งเดียว ลอยเหนือกระดาน/ฉากลูกโลก/หน้าจบเกม
-//  กติกา: ไม่หยุดเกม ไม่รับเมาส์ · ไม่พูดทับวีดีโอ/ฉากศาล · ห้ามซ้อนฉากกลางวัน/กลางคืนและฉากลำดับเดิน (ผู้ใช้ 2026-12-17 — ขึ้นตอนพูดอยู่ = หยุดทันที) · ป้ายอื่นพูดทับได้ · รอนานเกิน = เลิกพูดเรื่องนั้น
-//  ฉากใหญ่ (เปิดแมตช์ · เดินทาง · จบเกม) = ตัวครึ่งตัวมุมซ้ายล่าง · ระหว่างสู้ = รูปเล็กขอบซ้าย
+//  กติกา (ผู้ใช้ 2026-12-17): พูดบ่อย แต่ห้ามซ้อนกับฉากใดๆ ยกเว้นฉากเปลี่ยนด่าน (RegionTravel) — ฉากขึ้นตอนพูดอยู่ = หยุดทันที
+//   ฉาก = เปิดแมตช์ · วีดีโอ · เปลี่ยนเทิร์น · กลางวัน/กลางคืน · ลำดับเดิน · ขึ้นตา · ร้าน/พื้นที่ · ฉากตี · การ์ดสกิล/แปลงร่าง · คาดการณ์ผล · ศาล · ดวล
+//   เรื่องใหญ่ที่โดนตัดก่อนพูดครบ = พูดใหม่หลังฉาก · ไม่หยุดเกม ไม่รับเมาส์
+//  ภาพ: ตัวเธอเต็มไม่ครอบไม่จาง ยืนหลังขอบล่างของกล่อง (กล่องตัดขอบภาพให้) · ฉากเปลี่ยนด่าน/จบเกม = ขนาดใหญ่
 import { useCallback, useEffect, useRef, useState } from "react";
 import { clipPlaying } from "../audio";
-import { noticeOn, onNotice } from "../ui/noticeBus";
+import { noticeBusy, onNotice } from "../ui/noticeBus";
+import { hushed, onHush } from "./hush";
 import { createNarrator, rankOf } from "./events";
 import { createPicker } from "./lines";
-import { beats } from "./typing";
+import { beats, markNames, runs } from "./typing";
 import { blip } from "./voice";
 import { useNarratorOn } from "./narratorPref";
 import { ART_W, ART_H, drawPose, loadPose, poseOf } from "./poses";
 import "./narrator.css";
 
-const HOLD_MS = 2000, HOLD_WIN_MS = 5200, EXPIRE_MS = 20000, EXPIRE_JOKE_MS = 10000, OUT_MS = 320;
+const HOLD_MS = 2000, HOLD_WIN_MS = 5200, EXPIRE_MS = 20000, EXPIRE_JOKE_MS = 15000, OUT_MS = 320;
 
-// ฉากที่ห้ามพูดทับ: กลางวัน/กลางคืน · ลำดับเดิน — รวมช่วงเปลี่ยนเทิร์นที่นำหน้าสองฉากนี้ (ไม่งั้นพูดได้ครึ่งประโยคแล้วโดนตัด)
-const quietScene = (s) => noticeOn("cycle") || noticeOn("order") || (!!s && (s.gameState === "ORDER" || s.gameState === "TRANSITION"));
+// ชื่อที่ถูกพูดถึง + สีประจำตัว · มีฉากขึ้นจออยู่ไหม (ฉากเปลี่ยนด่าน = พูดได้ · หน้าจบเกมไม่ใช่ฉากที่ผ่านไป = พูดได้)
+const peopleOf = (ev, s) => [ev.name, ev.foe].filter(Boolean).map((name) => ({ name, color: ((s.players || []).find((p) => p.name === name && !p.summon) || {}).color }));
+const sceneOn = ({ state: s, intro, travel }) => {
+  if (!s || intro) return true;
+  if (s.court || s.dioDuel || s.armQte || hushed() || clipPlaying()) return true;
+  if (s.gameState === "GAMEOVER") return false;
+  if (travel) return false;
+  return s.gameState !== "ACTION" || noticeBusy();
+};
 
 export default function EchoNarrator({ state, intro, travel }) {
   const on = useNarratorOn();
@@ -36,14 +46,22 @@ export default function EchoNarrator({ state, intro, travel }) {
   }, []);
   useEffect(() => { watch(state, on); }, [watch, state, on]);
 
-  // ออกจากแมตช์ / ปิดผู้บรรยาย / วีดีโอขึ้น = หยุดพูดทันที
+  // ออกจากแมตช์ / ปิดผู้บรรยาย / มีฉากขึ้น = หยุดพูดทันที
   const phase = state?.gameState || null;
   const inMatch = !!phase && !["LOBBY", "TEAM_MODE", "CHAR_SELECT"].includes(phase);
-  const video = phase === "CUTSCENE" && !!state?.cutscene;
   const [, bump] = useState(0);
-  useEffect(() => onNotice(() => bump((n) => n + 1)), []);
-  const hush = !on || !inMatch || video || !!state?.court || quietScene(state);
-  useEffect(() => { if (hush) setSay(null); if (!on || !inMatch) pending.current = null; }, [hush, on, inMatch]);
+  useEffect(() => { const f = () => bump((n) => n + 1), a = onNotice(f), b = onHush(f); return () => { a(); b(); }; }, []);
+  const hush = !on || !inMatch || sceneOn({ state, intro, travel });
+  const sayRef = useRef(null);
+  useEffect(() => { sayRef.current = say; }, [say]);
+  const doneTyping = useRef(false);
+  useEffect(() => {
+    if (!on || !inMatch) pending.current = null;
+    if (!hush || !sayRef.current) return;
+    const cut = sayRef.current;
+    if (on && inMatch && cut.ev && !doneTyping.current && rankOf(cut.ev.kind) >= 4 && !pending.current) pending.current = { ev: cut.ev, text: cut.text, at: performance.now() };
+    setSay(null);
+  }, [hush, on, inMatch]);
 
   useEffect(() => {
     if (!on || !inMatch) return undefined;
@@ -54,15 +72,12 @@ export default function EchoNarrator({ state, intro, travel }) {
       const p = pending.current;
       if (!p || !s || L.speaking) return;
       const age = performance.now() - p.at, kind = p.ev.kind, over = s.gameState === "GAMEOVER";
-      const blocked = quietScene(s) || clipPlaying() || !!s.court || (s.gameState === "CUTSCENE" && !!s.cutscene);
-      let big = false, ready = false;
-      if (/^start/.test(kind) && L.intro) { big = true; ready = age > 1500; }
-      else if (/^region/.test(kind) && L.travel) { big = true; ready = age > L.travel.durationMs * 0.5; } // ดาวตกถึงปลายทางแล้ว
-      else if (over) { big = true; ready = age > 1800; }
-      else ready = !L.intro && !L.travel;
-      if (blocked || !ready) { if (age > (rankOf(kind) <= 2 ? EXPIRE_JOKE_MS : EXPIRE_MS) && !over) pending.current = null; return; }
+      const big = over || (!!L.travel && !L.intro);
+      const ready = !sceneOn(L) && (over ? age > 3200 : L.travel ? age > L.travel.durationMs * 0.5 : true); // ดาวตกถึงปลายทางแล้ว
+      if (!ready) { if (age > (rankOf(kind) <= 2 ? EXPIRE_JOKE_MS : EXPIRE_MS) && !over) pending.current = null; return; }
       pending.current = null;
-      setSay({ id: performance.now(), text: pickRef.current(p.ev), pose: poseOf(kind), big, win: over });
+      doneTyping.current = false;
+      setSay({ id: performance.now(), ev: p.ev, text: p.text || pickRef.current(p.ev), pose: poseOf(kind), who: peopleOf(p.ev, s), big, win: over });
     }, 200);
     return () => clearInterval(t);
   }, [on, inMatch, watch]);
@@ -70,10 +85,10 @@ export default function EchoNarrator({ state, intro, travel }) {
   // dev: __echoSay("night") / __echoSay("win", true) จาก console = ดูท่าและเสียงของบทนั้นทันที (ตัวที่สอง = ฉากใหญ่)
   useEffect(() => {
     if (!import.meta.env.DEV) return;
-    window.__echoSay = (kind, big = false) => setSay({ id: performance.now(), text: createPicker()({ kind, seed: String(Math.random()), name: "ภูผา", foe: "มะลิ", team: "A" }), pose: poseOf(kind), big, win: big });
+    window.__echoSay = (kind, big = false) => setSay({ id: performance.now(), text: createPicker()({ kind, seed: String(Math.random()), name: "ภูผา", foe: "มะลิ", team: "A" }), pose: poseOf(kind), who: [{ name: "ภูผา", color: "#C0392B" }, { name: "มะลิ", color: "#2E9E4B" }], big, win: big });
   }, []);
 
-  return say && !hush ? <Bubble key={say.id} say={say} onDone={() => setSay(null)} /> : null;
+  return say && !hush ? <Bubble key={say.id} say={say} onTyped={() => { doneTyping.current = true; }} onDone={() => setSay(null)} /> : null;
 }
 
 // ตัวเธอบน canvas: ปากตามเสียง + กะพริบตาเองเป็นระยะ
@@ -94,19 +109,26 @@ function Princess({ pose, mouth }) {
   return <canvas ref={ref} width={ART_W} height={ART_H} />;
 }
 
-function Bubble({ say, onDone }) {
+// ข้อความ + ชื่อผู้เล่นตัวใหญ่สีประจำตัว
+function Runs({ list }) {
+  return runs(list).map((r, i) => (r.who ? <strong key={i} className="enr-who" style={r.who.color ? { "--c": r.who.color } : undefined}>{r.text}</strong> : <span key={i}>{r.text}</span>));
+}
+
+function Bubble({ say, onTyped, onDone }) {
   const [n, setN] = useState(0);
   const [mouth, setMouth] = useState(0);
   const [out, setOut] = useState(false);
-  const [list] = useState(() => beats(say.text));
+  const [list] = useState(() => markNames(beats(say.text), say.who || []));
   const doneRef = useRef(onDone);
-  useEffect(() => { doneRef.current = onDone; });
+  const typedRef = useRef(onTyped);
+  useEffect(() => { doneRef.current = onDone; typedRef.current = onTyped; });
   useEffect(() => {
     let i = 0, t = 0;
     const step = () => {
       if (clipPlaying()) { doneRef.current(); return; }
       if (i >= list.length) {
         setMouth(0);
+        typedRef.current();
         t = setTimeout(() => { setOut(true); t = setTimeout(() => doneRef.current(), OUT_MS); }, say.win ? HOLD_WIN_MS : HOLD_MS);
         return;
       }
@@ -120,11 +142,12 @@ function Bubble({ say, onDone }) {
   }, [list, say.win]);
   return (
     <div className={`enr${say.big ? " big" : ""}${say.win ? " win" : ""}${out ? " out" : ""}`} role="status" aria-label={`เจ้าหญิง Echo: ${say.text}`}>
+      <span className="enr-panel" aria-hidden="true" />
       <span className="enr-art" aria-hidden="true"><Princess pose={say.pose} mouth={mouth} /></span>
       <span className="enr-box" aria-hidden="true">
-        <b>เจ้าหญิง Echo</b>
+        <b className="enr-name"><span>เจ้าหญิง</span><em>Echo</em></b>
         {/* ข้อความเต็มจองที่ไว้ก่อน (โปร่งใส) — กล่องไม่ขยับระหว่างพิมพ์ */}
-        <span className="enr-text"><span>{list.slice(0, n).map((b) => b.c).join("")}</span><i>{list.slice(n).map((b) => b.c).join("")}</i></span>
+        <span className="enr-text"><span><Runs list={list.slice(0, n)} /></span><i><Runs list={list.slice(n)} /></i></span>
       </span>
     </div>
   );

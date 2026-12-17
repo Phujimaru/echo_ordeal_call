@@ -10,7 +10,7 @@ const CLOSE_HP = 2, BIG_DMG = 5, RICH = 40, LONG_FROM = 18, LONG_EVERY = 8;
 // ลำดับความสำคัญ: 1 คุยเล่น · 2 แซว · 3 สนาม · 4 ล้ม/ฟื้น · 5 เปิดแมตช์/เดินทาง · 6 สองคนสุดท้าย · 7 จบเกม
 const RANK = {
   chat: 1, slow: 1, rich: 1, longGame: 1, offline: 1, back: 1,
-  turn: 1, buy: 1, heal: 1, order: 1, hit: 2, skill: 2, parryAsk: 2,
+  turn: 1, buy: 1, heal: 1, order: 1, hit: 2, skill: 2,
   crit: 2, bigHit: 2, dodge: 2, parry: 2, zeroHit: 2, lowHp: 2, card21: 2, bust: 2, joker: 2,
   night: 3, day: 3, shop: 3, weather: 3, whale: 3, eosBoss: 3,
   firstDeath: 4, death: 4, multiDeath: 4, killStreak: 4, revive: 4, lastTwo: 6, draw: 7,
@@ -41,7 +41,7 @@ export function createNarrator() {
     area: s.journey ? s.journey.area : null, cycle: s.cycle, round: s.roundNumber,
     alive: new Set(list.filter((p) => p.alive).map((p) => p.id)), hp: new Map(list.map((p) => [p.id, p.hp])),
     on: new Set(list.filter((p) => p.connected !== false).map((p) => p.id)), gold: new Map(list.map((p) => [p.id, p.gold || 0])),
-    skill: new Set(list.filter((p) => p.skillUsed).map((p) => p.id)), ask: s.parryAsk ? s.parryAsk.until : 0, phase: s.gameState,
+    skill: new Set(list.filter((p) => p.skillUsed).map((p) => p.id)), phase: s.gameState,
     atk: s.attack ? s.attack.id : null, card: s.cardFx ? s.cardFx.seq : 0,
     shops: (s.shops || []).map((x) => `${x.id}@${x.x},${x.y}`).join(), weather: !!(s.fodlan && s.fodlan.weather),
     whale: !!(s.fodlan && s.fodlan.board && s.fodlan.board.whale), boss: !!(s.fodlan && s.fodlan.board && s.fodlan.board.bossWarn),
@@ -118,7 +118,6 @@ export function createNarrator() {
       const kind = { 21: "card21", bust: "bust", joker: "joker" }[s.cardFx.kind], name = kind && nameOf(s.cardFx.id);
       if (name) out.push({ kind, name });
     }
-    if (cur.ask && cur.ask !== was.ask) out.push({ kind: "parryAsk" });
     for (const p of list) {
       const h0 = was.hp.get(p.id), g0 = was.gold.get(p.id), name = p.alive ? nameOf(p.id) : null;
       if (!name) continue;
