@@ -1,0 +1,31 @@
+/* เจ้าหญิง Echo ผู้บรรยาย (EchoNarrator.jsx) — กล่องมนกระจกขาว ขอบม่วง→ฟ้า · z 66 = เหนือฉากลูกโลก (65) ใต้เมนูมุมขวาบน (70) และวีดีโอ (150) */
+.enr {
+  --art: 158px;
+  position: fixed; z-index: 66; left: 8px; top: 146px; max-width: min(520px, 48vw); pointer-events: none;
+  display: flex; align-items: flex-end; animation: enr-in 0.42s cubic-bezier(0.2, 0.9, 0.25, 1.1) both;
+}
+.enr.out { animation: enr-out 0.32s ease-in forwards; }
+@keyframes enr-in { from { opacity: 0; transform: translateX(-40px); } }
+@keyframes enr-out { to { opacity: 0; transform: translateX(-24px); } }
+/* ตัวครึ่งตัว ล่างจางหายหลังกล่อง */
+.enr-art { flex: none; position: relative; z-index: 1; width: var(--art); height: calc(var(--art) * 0.92); margin-right: calc(var(--art) * -0.14); overflow: hidden; -webkit-mask-image: linear-gradient(#000 80%, transparent 100%); mask-image: linear-gradient(#000 80%, transparent 100%); }
+.enr-art canvas { position: absolute; left: -14%; top: 0; width: 128%; height: auto; filter: drop-shadow(0 3px 6px rgba(50, 20, 100, 0.28)); }
+.enr-box {
+  min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 9px 18px 11px calc(var(--art) * 0.16 + 10px); border-radius: 18px; border: 2px solid transparent;
+  background: linear-gradient(rgba(255, 255, 255, 0.95), rgba(250, 247, 255, 0.95)) padding-box, linear-gradient(100deg, #7b4bb6, #30a8dc) border-box;
+  box-shadow: 0 14px 28px -16px rgba(60, 30, 120, 0.6);
+}
+.enr-box b { font: 700 13px/1.4 var(--oc-f-ui); color: #7b4bb6; }
+.enr-text { font: 600 19px/1.45 var(--oc-f-ui); color: #13305a; }
+.enr-text i { font-style: normal; opacity: 0; }
+.enr.big .enr-art { height: calc(var(--art) * 1.2); }
+.enr.big .enr-art canvas { left: 0; width: 100%; }
+.enr.big { --art: 270px; left: max(26px, 3vw); top: auto; bottom: 34px; max-width: min(660px, 62vw); }
+.enr.big .enr-box { margin-bottom: 26px; padding: 14px 26px 16px calc(var(--art) * 0.16 + 14px); border-radius: 26px; }
+.enr.big .enr-box b { font-size: 15px; }
+.enr.big .enr-text { font-size: 23px; }
+.enr.win .enr-box { margin-bottom: 104px; } /* หน้าจบเกม: พ้นปุ่ม สรุป/อีกรอบ */
+:root[data-ui="dark"] .enr-box { background: linear-gradient(rgba(16, 33, 63, 0.95), rgba(26, 24, 62, 0.95)) padding-box, linear-gradient(100deg, #a77be0, #30a8dc) border-box; }
+:root[data-ui="dark"] .enr-box b { color: #c9aef2; }
+:root[data-ui="dark"] .enr-text { color: #f2f6fc; }
+@media (prefers-reduced-motion: reduce) { .enr, .enr.out { animation-duration: 0.01s; } }

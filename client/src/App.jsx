@@ -10,6 +10,7 @@ import Lobby from "./screens/Lobby";
 import Game from "./screens/Game";
 import VolumeControl from "./components/VolumeControl";
 import TransitionCurtain from "./components/TransitionCurtain";
+import EchoNarrator from "./narrator/EchoNarrator";
 import MatchIntro from "./oc/intro/MatchIntro";
 import RegionTravel from "./oc/intro/RegionTravel";
 import { fodlanAudio } from "./fodlan/fodlanAudio";
@@ -546,6 +547,7 @@ export default function App() {
           onDone={finishIntro}
         />
       )}
+      <EchoNarrator state={stage === "connected" ? state : null} intro={intro} travel={travel} />
       {travel && !intro && stage === "connected" && (
         <RegionTravel
           key={travel.seq}

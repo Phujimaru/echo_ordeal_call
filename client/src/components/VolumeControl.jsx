@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getMasterVolume, setMasterVolume, onVolumeChange, clickSound, VOLUME_CHANNELS, getChannelVolume, setChannelVolume } from "../audio";
 import { useUiTheme, useUiScale, UI_SCALE_MIN, UI_SCALE_MAX } from "../uiTheme";
+import { useNarratorOn, setNarrator } from "../narrator/narratorPref";
 import { socket } from "../socket";
 import { EMOTES } from "../oc/lobby/emotes";
 import { GameMenuPanel, MenuIcon } from "../oc/ui-extra/GameMenu";
@@ -73,6 +74,7 @@ export default function VolumeControl() {
   const [vol, setVol] = useState(getMasterVolume());
   const [uiTheme, setUiTheme] = useUiTheme();
   const [uiScale, setUiScale] = useUiScale();
+  const narrator = useNarratorOn();
   const { spectators, youId } = useRoomPlayers(); // มีคนดูอยู่ = ป้ายตา + จำนวน (ระหว่างแมตช์)
   const started = useMatchStarted();
   const dark = uiTheme === "dark";
@@ -200,6 +202,11 @@ export default function VolumeControl() {
             <button type="button" className={`ocv-row-btn${dark ? " is-on" : ""}`} aria-pressed={dark} onClick={() => { clickSound(); setUiTheme(dark ? "light" : "dark"); }}>
               <ThemeIcon dark={dark} />
               <span>โหมดมืด</span>
+              <i className="ocv-switch" aria-hidden="true" />
+            </button>
+            <button type="button" className={`ocv-row-btn${narrator ? " is-on" : ""}`} aria-pressed={narrator} onClick={() => { clickSound(); setNarrator(!narrator); }}>
+              <svg className="ocv-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4.5h12a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5H9.5L6 16.5v-3H4A1.5 1.5 0 0 1 2.5 12V6A1.5 1.5 0 0 1 4 4.5zM6.5 8h7M6.5 10.5h4.5" className="ocm-ico-line" /></svg>
+              <span>เจ้าหญิง Echo บรรยาย</span>
               <i className="ocv-switch" aria-hidden="true" />
             </button>
             <label className="ocv-ch ocv-scale">
