@@ -5,7 +5,7 @@
 // ============================================================
 import { standeeSwing } from "./muimiFx";
 import { P, gEllipse } from "./boardGeo";
-import { poseFrame, standeePose } from "./standeePose.js";
+import { blinkFrame, poseFrame, standeePose } from "./standeePose.js";
 
 const REDUCED = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const STANDEE_H = 1.55; // ความสูงภาพ (หน่วยช่อง)
@@ -51,8 +51,9 @@ export function drawStandee(g, u, now, wx, wy, liftZ = 0) {
   if (!img) return undefined;
   const posed = !!pose && img !== standeeImg(u.standee);
   const pf = posed && u.standeeAnim.poseFrames ? u.standeeAnim.poseFrames[poseKey] | 0 : 0;
-  const frames = pf > 1 ? pf : !posed && u.standeeAnim && u.standeeAnim.frames > 1 ? u.standeeAnim.frames : 1;
-  const fw = img.naturalWidth / frames, fi = pf > 1 ? poseFrame(u, poseKey, now) : frames > 1 ? Math.floor(now / (1000 / Math.max(1, u.standeeAnim.fps || 10))) % frames : 0;
+  const blink = !posed && !!(u.standeeAnim && u.standeeAnim.blink);
+  const frames = pf > 1 ? pf : blink ? 2 : !posed && u.standeeAnim && u.standeeAnim.frames > 1 ? u.standeeAnim.frames : 1;
+  const fw = img.naturalWidth / frames, fi = pf > 1 ? poseFrame(u, poseKey, now) : blink ? blinkFrame(u.id, now) : frames > 1 ? Math.floor(now / (1000 / Math.max(1, u.standeeAnim.fps || 10))) % frames : 0;
   // dual = แผ่น 2 แถว (บนหันซ้าย / ล่างหันขวา) — ไม่กลับภาพ
   const dual = !!(u.standeeAnim && u.standeeAnim.dual), ih = img.naturalHeight / (dual ? 2 : 1);
   const [bx, by, s] = P(wx, wy, Math.max(0, liftZ));

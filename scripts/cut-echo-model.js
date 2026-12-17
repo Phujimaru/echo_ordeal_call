@@ -1,5 +1,5 @@
 // เจ้าหญิง Echo ตัวเต็มบนกระดาน (ลายเส้นผู้ใช้) — ตัดพื้นเขียว + แก้ของติดผม → client/public/characters/echo/model_*.webp
-//  ต้นฉบับ .claude/plans/echo-model/: 0-echo-master (ท่ายืน) · sheet1 แถว 2 (เดิน) · sheet2 (โจมตี 4 · โดนตี 2 · หลบ 2 — ทั้งแผ่นหันขวา กลับด้านก่อนใช้)
+//  ต้นฉบับ .claude/plans/echo-model/: 0-echo-master (มงกุฎ/เปีย/ตา) · sheet1 (ยืน + กะพริบตา · เดิน) · sheet2 (โจมตี 4 · โดนตี 2 · หลบ 2 — ทั้งแผ่นหันขวา กลับด้านก่อนใช้)
 //  ภาพที่เจนมามีกิ๊บเป็นดาว → เปลี่ยนเป็นมงกุฎจากภาพต้นแบบ · มงกุฎ+เปียต้องอยู่ข้างเดิมของหัวเสมอ (ผู้ใช้ 2026-12-17)
 //  → ทุกไฟล์มี 2 แถว: บน = หันซ้าย · ล่าง = หันขวา (ตัวกลับด้าน แต่ย้ายมงกุฎ+เปียกลับข้างเดิม) — board/standeeFx ใช้แถวล่างแทนการกลับภาพ
 //  รัน: ECHO_PUBLIC_DIR=<โฟลเดอร์สื่อจริง> node scripts/cut-echo-model.js [--check=<ไฟล์ png>] · ต้องมี ffmpeg · พิมพ์ค่าไปใส่ characters/echo.js MODEL
@@ -75,7 +75,7 @@ function pair(a, cx, cy, s, hasCrown = false) {
 
 // ---------- จัดเฟรมลงแผ่น 2 แถว ----------
 // ความสูงตัวเท่ากันทุกท่า: ท่ายืน 1092 px · จุดเท้าอยู่ตำแหน่งเดียวกันทุกเฟรม
-const BODY = 1092, MB = bounds(master), kM = BODY / (MB.y1 - MB.y0 + 1);
+const BODY = 1092;
 const footX = (a) => { const b = bounds(a), from = Math.round(b.y1 - (b.y1 - b.y0) * 0.05); let s = 0, n = 0; for (let y = from; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) if (alphaAt(a, x, y) > 128) { s += x; n++; } return { x: s / n, y: b.y1 }; };
 function strip(name, frames, k, tint = null) {
   const all = frames.flatMap((f) => [f.left, f.right]), info = all.map((a) => ({ a, f: footX(a), b: bounds(a) }));
@@ -87,13 +87,14 @@ function strip(name, frames, k, tint = null) {
   ff("-f", "rawvideo", "-pix_fmt", "rgba", "-s", `${out.w}x${out.h}`, "-i", `${TMP}/o.rgba`, "-c:v", "libwebp", "-quality", "88", "-compression_level", "6", path.join(OUT, name));
   console.log(name, { frames: n, fw, fh, feet: +(T / fh).toFixed(3) });
 }
-const idle = [pair(master, CC[0], CC[1], 1, true)];
-const s1 = sheet(1), walk = [[273, 834, 0], [773, 834, 0], [1226, 834, 1], [1774, 834, 0]].map(([x, y, m], c) => frame(s1, 1, c, !!m, [x, y]));
+// แผ่น 01 ฉบับหันซ้ายทางเดียว (ผู้ใช้อนุมัติ 2026-12-17): ยืน = ช่อง 1 · กะพริบตา = ช่อง 4 (หายใจใช้โค้ด ลื่นกว่าสลับช่อง 2–3) · เดิน = แถวล่าง
+const s1 = sheet(1), idle = [[0, 273, 85], [3, 1777, 86]].map(([c, x, y]) => frame(s1, 0, c, false, [x, y]));
+const walk = [[273, 847], [774, 843], [1272, 847], [1776, 841]].map((p, c) => frame(s1, 1, c, false, p));
 const s2 = sheet(2), atk = [[228, 89], [732, 91], [1265, 117], [1727, 88]].map((p, c) => frame(s2, 0, c, true, p));
 const low = [[196, 864], [749, 860], [1234, 848], [1727, 838]].map((p, c) => frame(s2, 1, c, true, p));
 const kS = BODY / (689 * K), SHADOW = [0.49, 0.36, 0.72];
 for (const [sfx, tint] of [["", null], ["_shadow", SHADOW]]) { // โคลน = โทนเดียวกับ echo_cover_shadow
-  strip(`model_idle${sfx}.webp`, idle, kM, tint); strip(`model_walk${sfx}.webp`, walk, kS, tint); strip(`model_atk${sfx}.webp`, atk, kS, tint);
+  strip(`model_idle${sfx}.webp`, idle, kS, tint); strip(`model_walk${sfx}.webp`, walk, kS, tint); strip(`model_atk${sfx}.webp`, atk, kS, tint);
   strip(`model_hit${sfx}.webp`, low.slice(0, 2), kS, tint); strip(`model_dodge${sfx}.webp`, low.slice(2), kS, tint);
 }
 fs.rmSync(TMP, { recursive: true, force: true });

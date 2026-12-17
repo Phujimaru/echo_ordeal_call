@@ -26,3 +26,9 @@ export function poseFrame(u, key, now) {
   let i = 0; while (i + 1 < n && t >= st[i + 1]) i++;
   return i;
 }
+// กะพริบตาตอนยืน (standeeAnim.blink — ภาพยืน 2 เฟรม ลืมตา/หลับตา): หลับ 0.14 วิ ทุก 3.8 วิ · แต่ละคนคนละจังหวะ
+export const BLINK_MS = 140, BLINK_EVERY = 3800;
+export function blinkFrame(id, now) {
+  let h = 0; for (const c of String(id || "")) h = (h * 31 + c.charCodeAt(0)) % BLINK_EVERY;
+  return (now + h) % BLINK_EVERY < BLINK_MS ? 1 : 0;
+}

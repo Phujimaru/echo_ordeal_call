@@ -928,7 +928,7 @@ export default function BoardStage({ state, me, lowQ, vp, pick, onInspect, regis
       //  ท่า: หลบ / โดนตี / ตี / เดิน-พุ่ง · ข้อมูลมาจาก server (kimState / rolandState) — ไม่มี standee = หมากหกเหลี่ยม
       standeeAnim: (() => {
         const sa = mk ? null : lookSrc.echoModel && standeeOf(lookSrc) === lookSrc.echoModel.standee ? lookSrc.echoModel : lookSrc.kim && lookSrc.kim.standee ? lookSrc.kim : lookSrc.roland && lookSrc.roland.standee ? lookSrc.roland : null;
-        return sa ? { frames: sa.frames | 0, fps: sa.fps | 0, poses: sa.poses || null, scale: Number(sa.scale) || 1, faceLeft: !!sa.faceLeft, anchors: sa.anchors || null, feet: sa.feet || null, dual: !!sa.dual, breathe: !!sa.breathe, poseFrames: sa.poseFrames || null, poseMs: sa.poseMs || null, poseSteps: sa.poseSteps || null, moveFps: Number(sa.moveFps) || 7 } : null;
+        return sa ? { frames: sa.frames | 0, fps: sa.fps | 0, poses: sa.poses || null, scale: Number(sa.scale) || 1, faceLeft: !!sa.faceLeft, anchors: sa.anchors || null, feet: sa.feet || null, dual: !!sa.dual, breathe: !!sa.breathe, blink: !!sa.blink, poseFrames: sa.poseFrames || null, poseMs: sa.poseMs || null, poseSteps: sa.poseSteps || null, moveFps: Number(sa.moveFps) || 7 } : null;
       })(),
       // ดิเอโก้ อสูรกายดึกดำบรรพ์ (dinoFx.js): ร่าง/ความบ้าคลั่ง · ไวรัสบนตัว (ใครก็ติดได้) · กำลังถูกควบคุมร่าง (server/possess.js)
       dino: !mk && p.dino ? { form: p.dino.form, frenzy: p.dino.frenzy | 0 } : null,

@@ -63,3 +63,9 @@ test('ท่าหลายเฟรม (2 แถว ซ้าย/ขวา ไ�
   const root = [path.join(__dirname, '../client/public'), 'C:/Echo/client/public'].find((r) => fs.existsSync(path.join(r, 'characters/echo/model_idle.webp')));
   if (root) for (const f of [s.standee, clone.standee, ...Object.values(s.poses), ...Object.values(clone.poses)]) assert.ok(fs.existsSync(path.join(root, f)), f);
 });
+test('กะพริบตาตอนยืน: หลับสั้นๆ เป็นระยะ ไม่ค้าง', async () => {
+  const { blinkFrame, BLINK_EVERY } = await import('../client/src/board/standeePose.js');
+  assert.equal(echo.modelState({ characterId: 'echo' }).blink, true);
+  let shut = 0; for (let t = 0; t < BLINK_EVERY; t += 10) shut += blinkFrame('p1', t) * 10;
+  assert.ok(shut >= 130 && shut <= 150, String(shut));
+});
