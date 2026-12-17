@@ -713,7 +713,7 @@ function holeBlast(f, src) {
 // ============================================================
 const SEED_TURNS = 3, SEED_PER_BLOOM = 2, SEED_MAX = 5, SEED_DMG = 2, SEED_R = 1, SEED_TRIGGER = 2;
 const BURGEON_DMG = 2, BURGEON_R = 2, HYPER_DMG = 2, HYPER_RANGE = 5; // เบ่งบานเพลิง/สะพรั่ง 3 → 2 (ผู้ใช้ 2026-12-10)
-const SEED_HIT_CAP = 2; // คนหนึ่งเสียหายจากเมล็ดได้ไม่เกิน 2 ลูกต่อตา (แบบ Genshin — เดิม 5 ลูก = 10 ดาเมจใส่ทุกคนที่ยืนติดกัน · ผู้ใช้ 2026-12-17)
+const SEED_DMG_CAP = 5; // ดาเมจจากเมล็ดรวมสูงสุดต่อคนต่อตา (ผู้ใช้ 2026-12-17 — เดิม 5 ลูก = 10 ใส่ทุกคนที่ยืนติดกัน) · ฝ่ายเดียวกับต้นตอ = ครึ่งเดียว ปัดลง
 const QUICKEN_TURNS = 2, CATALYZE_BONUS = 2;
 const BURNING_BURN = 2, FLOWER_BURN = 1;
 
@@ -781,7 +781,7 @@ function addSeed(t, source, at = null) {
   }
   return seed;
 }
-// เพดานเมล็ดต่อคน: ทุกลูกยังแตกพร้อมกัน แต่นับดาเมจใส่คนเดิมไม่เกิน SEED_HIT_CAP ลูกใน "ตา" เดียวกัน
+// เพดานเมล็ดต่อคน: ทุกลูกยังแตกพร้อมกัน แต่ดาเมจใส่คนเดิมรวมไม่เกิน SEED_DMG_CAP ใน "ตา" เดียวกัน (2 + 2 + 1)
 //  ตา = ตาของคนที่กำลังเล่น (ตี + สกิล + เมล็ดล้น 5 รวมกัน) · แตกเองต้นเทิร์น = อีกหน้าต่างหนึ่ง · มอนสเตอร์/ปลาวาฬของสนามไม่มีเพดาน
 let seedTick = false;
 function seedHits() {
@@ -789,8 +789,14 @@ function seedHits() {
   if (!match.elemSeedHits || match.elemSeedHits.key !== key) match.elemSeedHits = { key, n: {} };
   return match.elemSeedHits.n;
 }
-const seedCapped = (u) => !(u.summon && (u.summon.kind === "eosMob" || u.summon.whaleProxy)) && (seedHits()[u.id] || 0) >= SEED_HIT_CAP;
-const countSeedHit = (u) => { const n = seedHits(); n[u.id] = (n[u.id] || 0) + 1; };
+const seedLeft = (u, own = false) => (u.summon && (u.summon.kind === "eosMob" || u.summon.whaleProxy) ? Infinity
+  : Math.max(0, (own ? Math.floor(SEED_DMG_CAP / 2) : SEED_DMG_CAP) - (seedHits()[u.id] || 0)));
+// ลงดาเมจเมล็ด 1 ลูก: ตัวเลขหลังบวกเพิ่ม (แพ้ทางธาตุ/เครื่องราง/ออร่า) ก็ไม่ทะลุส่วนที่เหลือ (combat.strikeBudget) · ดาเมจที่ถูกลด/กันยังนับเต็มลูก
+function dealSeed(u, dmg, own = false) {
+  const left = seedLeft(u, own), n = Math.min(dmg, left), used = seedHits();
+  const b = match.seedBudget = { id: u.id, left, dealt: 0 };
+  try { combat().dealMixed(u, n); } finally { match.seedBudget = null; used[u.id] = (used[u.id] || 0) + Math.max(n, b.dealt); }
+}
 const seedBox = (s) => ({ x: s.x, y: s.y, size: 1 });
 // ทุกคน (รวมพวกเดียวกัน/คนสร้าง) ในรัศมี r รอบเมล็ด
 const allAround = (s, r) => Object.values(match.players).filter((u) => u.alive && u.pos && !(u.summon && u.summon.noStatus) &&
@@ -805,10 +811,9 @@ function seedBlast(s, kind, by = null) {
       // ตัวเอง/เพื่อนร่วมทีมของต้นตอ = ครึ่งเดียว ปัดลง (ผู้ใช้ 2026-12-08)
       const own = !!src && (u.id === src.id || combat().sameTeam(src, u));
       const n = own ? Math.floor(dmg / 2) : dmg;
-      if (n <= 0 || seedCapped(u)) continue;
-      countSeedHit(u);
+      if (n <= 0 || seedLeft(u, own) <= 0) continue;
       const before = hpArm(u);
-      const land = () => { combat().dealMixed(u, n); killCheck(u, null); };
+      const land = () => { dealSeed(u, n, own); killCheck(u, null); };
       if (own && u.id !== src.id) combat().withEffectSource(null, land); // เพื่อนร่วมทีม: ท่อดาเมจกันยิงเพื่อนตามต้นตอ — ลงแบบไม่มีต้นตอ
       else land();
       const d = Math.max(0, before - hpArm(u));
@@ -824,15 +829,14 @@ function seedBlast(s, kind, by = null) {
 // เบ่งบานสะพรั่ง: เมล็ดพุ่งใส่ศัตรูของผู้จุดที่ใกล้สุด (ระยะ ≤ 5 นับแบบ Manhattan) · คนที่ครบเพดานแล้ว = พุ่งหาคนถัดไป
 function hyperbloom(s, by) {
   const dist = (u) => Math.abs(u.pos.x - s.x) + Math.abs(u.pos.y - s.y);
-  const foes = Object.values(match.players).filter((u) => u.alive && u.pos && canTake(u, by) && dist(u) <= HYPER_RANGE && !seedCapped(u))
+  const foes = Object.values(match.players).filter((u) => u.alive && u.pos && canTake(u, by) && dist(u) <= HYPER_RANGE && seedLeft(u) > 0)
     .sort((a, b) => dist(a) - dist(b));
   const tgt = foes[0] || null;
   let d = 0;
   if (tgt) {
-    countSeedHit(tgt);
     const run = () => withReaction("plant", "bolt", () => withElement(null, () => {
       const before = hpArm(tgt);
-      combat().dealMixed(tgt, HYPER_DMG);
+      dealSeed(tgt, HYPER_DMG);
       d = Math.max(0, before - hpArm(tgt));
       killCheck(tgt, null);
     }));
@@ -1012,5 +1016,5 @@ function typeAdjust(p, n) {
 Object.assign(module.exports, {
   ELEMENTS, AURA_KEYS, REACTIONS, ORDER, AURA_TURNS, FROST_TURNS, ROOT_TURNS,
   REACT_LOCK, TYPE_RULES, TYPE_IMMUNE, TYPE_NAMES, CLASSIC,
-  SEED_TURNS, SEED_MAX, SEED_TRIGGER, SEED_DMG, SEED_HIT_CAP, BURGEON_DMG, BURGEON_R, HYPER_DMG, HYPER_RANGE, QUICKEN_TURNS, CATALYZE_BONUS, BURNING_BURN, FLOWER_BURN,
+  SEED_TURNS, SEED_MAX, SEED_TRIGGER, SEED_DMG, SEED_DMG_CAP, BURGEON_DMG, BURGEON_R, HYPER_DMG, HYPER_RANGE, QUICKEN_TURNS, CATALYZE_BONUS, BURNING_BURN, FLOWER_BURN,
 });

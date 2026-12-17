@@ -1240,7 +1240,7 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 
 ### ธาตุพืช 🌿 (GRID_PLAN §8.7.2 · 2026-12-08)
 - คราบ `elPlant` · สถานะ `quicken` · `match.elemSeeds` [{ id, x, y, srcId, turns }] → `state.board.elemSeeds` (`seedsPub`) · นับลงใน `tickFields` ต้นเทิร์น · ล้างใน `resetFields`
-- **เพดานต่อคนต่อตา** (2026-12-17): เมล็ด `SEED_HIT_CAP` 2 ลูก (`match.elemSeedHits` · คีย์ `เทิร์น:actorId` หรือ `tick`) · ทวีกระแส/แผ่ขยาย 1 ครั้ง (`p.elemCat`) · ยกเว้น `eosMob` / `whaleProxy` — ปฏิกิริยาใหม่ที่ไม่ใช้คราบให้หมด หรือหลายจุดลงคนเดียวได้ ต้องมีเพดานแบบนี้
+- **เพดานต่อคนต่อตา** (2026-12-17): ดาเมจเมล็ดรวม `SEED_DMG_CAP` 5 (`dealSeed` + `match.seedBudget` ใน `combat.strikeBudget` · `match.elemSeedHits` · คีย์ `เทิร์น:actorId` หรือ `tick`) · ทวีกระแส/แผ่ขยาย 1 ครั้ง (`p.elemCat`) · ยกเว้น `eosMob` / `whaleProxy` — ปฏิกิริยาใหม่ที่ไม่ใช้คราบให้หมด หรือหลายจุดลงคนเดียวได้ ต้องมีเพดานแบบนี้
 - จุดเมล็ด: `apply()` ไฟ/สายฟ้า → `seedHit` (ห่าง ≤ `SEED_TRIGGER`) · `seedTileHit(tiles, el, source)` จาก `skills.useSkill` (areaTiles ของสกิลไฟ/สายฟ้า) และ `shop.throwElemBomb`
 - client: `elementFx.drawSeeds` (เมล็ดค้าง) · socket `elemSeed` { kind: spawn | burst | burgeon | hyperbloom } · `elemField` kind `flowerFire` · ฉาก `elementReactFx` rx bloom/seedBurst/burgeon/hyperbloom/quicken/aggravate/spread_plant/burning/flowerFire · เสียง `effect_sound/element/elem_<key>.m4a` (Mixkit)
 - พรีวิว `?hud=1&game=1` แถบ dev หมวดธาตุมีปุ่มธาตุพืชครบ

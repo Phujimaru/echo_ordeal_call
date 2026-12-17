@@ -256,35 +256,50 @@ test('เมล็ด: ดาเมจถูกกันเหลือ 0 ก็
 const C2 = require('../server/combat');
 const five = (P) => [[5, 7], [5, 8], [4, 6], [5, 6], [3, 8]].forEach(([x, y]) => El.addSeed(P.B, P.A, { x, y }));
 
-test('เพดานเมล็ด: 5 ลูกแตกพร้อมกันใส่คนยืนติดกัน (รวม Ice Spike) = คนละไม่เกิน 2 ลูก · ตาถัดไปนับใหม่', () => {
+test('เพดานเมล็ด: 5 ลูกแตกพร้อมกันใส่คนยืนติดกัน (รวม Ice Spike) = คนละไม่เกิน 5 · ตาถัดไปนับใหม่', () => {
   const P = setup([['A', 1, 7], ['B', 4, 7], ['C', 4, 8]]);
   P.C.characterId = 'ice_spike'; match.actorId = 'A';
   P.A.pos = { x: 9, y: 8 };
   five(P);
   C2.withEffectSource(P.A, () => El.apply(P.B, 'fire', P.A));
   assert.equal(match.elemSeeds.length, 0, 'ทุกลูกยังแตกพร้อมกัน');
-  assert.equal(P.B.hp, 10 - 2 * El.SEED_DMG);
-  assert.ok(P.C.hp >= 10 - 2 * (El.BURGEON_DMG + 1) && P.C.hp < 10, 'Ice Spike: 2 ลูก (เผ่าแพ้ทางบวกได้ลูกละ 1)');
+  assert.equal(El.SEED_DMG_CAP, 5);
+  assert.equal(P.B.hp, 5, '2 + 2 + 1');
+  assert.equal(P.C.hp, 5, 'Ice Spike: โบนัสแพ้ทางไม่ทำให้ทะลุเพดาน');
   El.addSeed(P.B, P.A, { x: 5, y: 7 });
   C2.withEffectSource(P.A, () => El.apply(P.B, 'fire', P.A));
-  assert.equal(P.B.hp, 6, 'ตาเดิม ครบเพดานแล้ว');
+  assert.equal(P.B.hp, 5, 'ตาเดิม ครบเพดานแล้ว');
   match.actorId = 'C';
   El.addSeed(P.B, P.A, { x: 5, y: 7 });
   C2.withEffectSource(P.A, () => El.apply(P.B, 'fire', P.A));
-  assert.equal(P.B.hp, 4, 'ตาของคนถัดไป = นับใหม่');
+  assert.equal(P.B.hp, 3, 'ตาของคนถัดไป = นับใหม่');
 });
 
-test('เพดานเมล็ด: สายฟ้าจุด 5 ลูก = คนแรก 2 ลูก แล้วพุ่งหาคนถัดไป · น้ำหมู่ใส่คน 5 คนบนพืช เมล็ดล้นไม่ฆ่าใคร', () => {
+test('เพดานเมล็ด: คนจุดเองเสียหายไม่เกิน 2 · มอนสเตอร์ Eos ไม่มีเพดาน', () => {
+  const run = (prep) => {
+    const P = setup([['A', 4, 8], ['B', 4, 7]]);
+    match.actorId = 'A'; prep(P); five(P);
+    C2.withEffectSource(P.A, () => El.apply(P.B, 'fire', P.A));
+    return P;
+  };
+  let P = run(() => {});
+  assert.equal(P.B.hp, 5);
+  assert.equal(P.A.hp, 8, 'ครึ่งเดียว ปัดลง');
+  P = run((q) => { q.B.hp = q.B.maxHp = 30; q.B.summon = { kind: 'eosMob' }; });
+  assert.ok(P.B.hp <= 20, String(P.B.hp));
+});
+
+test('เพดานเมล็ด: สายฟ้าจุด 5 ลูก = คนแรกครบ 5 แล้วพุ่งหาคนถัดไป · น้ำหมู่ใส่คน 5 คนบนพืช เมล็ดล้นไม่ฆ่าใคร', () => {
   let P = setup([['A', 1, 7], ['B', 4, 7], ['C', 4, 8]]);
   match.actorId = 'A'; P.A.pos = { x: 9, y: 8 };
   five(P);
   C2.withEffectSource(P.A, () => El.apply(P.B, 'bolt', P.A));
-  assert.deepEqual([P.B.hp, P.C.hp], [6, 6]);
+  assert.deepEqual([P.B.hp, P.C.hp], [5, 6]);
   P = setup([['A', 1, 7], ['B', 4, 7], ['C', 5, 7], ['D', 4, 8], ['E', 5, 8], ['F', 6, 7]]);
   match.actorId = 'A';
   for (const id of 'BCDEF') P[id].statuses.elPlant = 2;
   C2.withEffectSource(P.A, () => { for (const id of 'BCDEF') El.apply(P[id], 'water', P.A); });
-  for (const id of 'BCDEF') assert.ok(P[id].hp >= 6, id + ' ' + P[id].hp);
+  for (const id of 'BCDEF') assert.ok(P[id].hp >= 5, id + ' ' + P[id].hp);
 });
 
 test('ทวีกระแส/แผ่ขยาย: คนละ 1 ครั้งต่อตา · ตาถัดไปได้อีก · มอนสเตอร์ Eos ไม่มีเพดาน', () => {

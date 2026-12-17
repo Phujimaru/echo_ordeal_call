@@ -438,6 +438,8 @@ function attackBlocked(p, attacker) {
 // ดาเมจทะลุเกราะ: ข้ามเกราะหลัก
 // เพดานดาเมจรวมต่อเป้าในการตี 1 ครั้ง (ฮุค strikeTotalCap — เซลิน 6: ตี + ปฏิกิริยา + เมล็ด · attack.strike ตั้ง match.strikeCap)
 function strikeBudget(p, n) {
+  const s = match.seedBudget; // เพดานเมล็ดพืชต่อคนต่อตา (element.dealSeed)
+  if (s && p && s.id === p.id) { match.seedBudget = null; n = Math.min(n, s.left); s.dealt = Math.max(0, n); }
   const c = match.strikeCap;
   if (!c || !p || n <= 0) return n;
   const used = c.used[p.id] || 0, m = Math.max(0, Math.min(n, c.cap - used));
