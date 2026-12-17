@@ -92,17 +92,17 @@ test('เริ่มแมตช์: ทาลัสซาเลือด 30 + 
 
 test('จังหวะ: โผล่ 10–12 · พัก 13–15 · กลับมา 16 · ธง present ตามจริง (เพลงปลาวาฬ)', () => {
   setup(3);
-  const on = [];
+  const on = [], seen = new Set(); // จดทุกเทิร์น — s.fx เก็บแค่ FX_KEEP อันล่าสุด (สุ่มได้เอฟเฟกต์เยอะ = อันเก่าหลุดคิว)
   for (let t = 1; t <= 19; t++) {
     invuln();
     preRoundOf(t);
+    for (const k of ["whale_appear", "whale_leave"]) if (fxOf(k).length) seen.add(k);
     if (W().on) on.push(t);
     assert.equal(!!W().present, !!W().on, `เทิร์น ${t}: present ตรงกับ on`);
     assert.equal(!!Fodlan.publicInfo().board.whale.on, !!W().on);
   }
   assert.deepEqual(on, [10, 11, 12, 16, 17, 18]);
-  assert.equal(fxOf('whale_appear').length >= 1, true);
-  assert.ok(fxOf('whale_leave').length >= 1);
+  assert.deepEqual([...seen].sort(), ['whale_appear', 'whale_leave']);
 });
 
 test('โผล่ = พักเกมเล่นฉากข่มขวัญ 10 วิ · ประกาศท่า (warn ใน board.warn) แล้วยิงต้นเทิร์นถัดไป', () => {
