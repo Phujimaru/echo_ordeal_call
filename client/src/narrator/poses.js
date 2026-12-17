@@ -1,4 +1,4 @@
-// ท่าทางเจ้าหญิง Echo (ภาพจากผู้ใช้ 2026-12-17) — 1 ไฟล์ต่อท่า: ภาพเต็ม 404×500 + แถบล่างสูง 60 = ปากอ้าครึ่ง · ปากอ้า · ตาปิด
+// ท่าทางเจ้าหญิง Echo (ภาพจากผู้ใช้ 2026-12-17) — 1 ไฟล์ต่อท่า: ภาพเต็ม 808×1000 + แถบล่างสูง 120 = ปากอ้าครึ่ง · ปากอ้า · ตาปิด
 //  ปากกับตาเป็นแผ่นแยกแปะทับ → ขยับพร้อมกันได้อิสระ และตัวไม่สั่นระหว่างเฟรม
 import talk from "../assets/narrator/talk.webp";
 import wave from "../assets/narrator/wave.webp";
@@ -10,10 +10,10 @@ import happy from "../assets/narrator/happy.webp";
 import proud from "../assets/narrator/proud.webp";
 import comfort from "../assets/narrator/comfort.webp";
 
-export const ART_W = 404, ART_H = 500;
-const MOUTH = { w: 84, h: 52 }, EYES = { w: 124, h: 60 };
+export const ART_W = 808, ART_H = 1000;
+const MOUTH = { w: 168, h: 104 }, EYES = { w: 248, h: 120 };
 // กลางตา / กลางปากในภาพเต็ม (พิกเซล) ตามแผ่นที่มา
-const A = { eyes: [167, 148], mouth: [168, 190] }, B = { eyes: [167, 140], mouth: [168, 180] }, C = { eyes: [177, 133], mouth: [179, 170] };
+const A = { eyes: [334, 296], mouth: [336, 380] }, B = { eyes: [334, 280], mouth: [336, 360] }, C = { eyes: [354, 266], mouth: [358, 340] };
 export const POSES = {
   sleepy: { src: sleepy, ...A }, point: { src: point, ...A }, comfort: { src: comfort, ...A },
   talk: { src: talk, ...B }, happy: { src: happy, ...B }, surprise: { src: surprise, ...B },

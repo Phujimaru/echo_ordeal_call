@@ -3,7 +3,7 @@
 //   ฉาก = เปิดแมตช์ · วีดีโอ · เปลี่ยนเทิร์น · กลางวัน/กลางคืน · ลำดับเดิน · ขึ้นตา · ร้าน/พื้นที่ · ฉากตี · การ์ดสกิล/แปลงร่าง · คาดการณ์ผล · ศาล · ดวล
 //   เรื่องใหญ่ที่โดนตัดก่อนพูดครบ = พูดใหม่หลังฉาก · ไม่หยุดเกม ไม่รับเมาส์
 //  ภาพ: ตัวเธอเต็มไม่ครอบไม่จาง ยืนหลังขอบล่างของกล่อง (กล่องตัดขอบภาพให้) · ฉากเปลี่ยนด่าน/จบเกม = ขนาดใหญ่
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { clipPlaying } from "../audio";
 import { noticeBusy, onNotice } from "../ui/noticeBus";
 import { hushed, onHush } from "./hush";
@@ -85,7 +85,7 @@ export default function EchoNarrator({ state, intro, travel }) {
   // dev: __echoSay("night") / __echoSay("win", true) จาก console = ดูท่าและเสียงของบทนั้นทันที (ตัวที่สอง = ฉากใหญ่)
   useEffect(() => {
     if (!import.meta.env.DEV) return;
-    window.__echoSay = (kind, big = false) => setSay({ id: performance.now(), text: createPicker()({ kind, seed: String(Math.random()), name: "ภูผา", foe: "มะลิ", team: "A" }), pose: poseOf(kind), who: [{ name: "ภูผา", color: "#C0392B" }, { name: "มะลิ", color: "#2E9E4B" }], big, win: big });
+    window.__echoSay = (kind, big = false, text = null) => setSay({ id: performance.now(), text: text || createPicker()({ kind, seed: String(Math.random()), name: "ภูผา", foe: "มะลิ", team: "A" }), pose: poseOf(kind), who: [{ name: "ภูผา", color: "#C0392B" }, { name: "มะลิ", color: "#2E9E4B" }], big, win: big });
   }, []);
 
   return say && !hush ? <Bubble key={say.id} say={say} onTyped={() => { doneTyping.current = true; }} onDone={() => setSay(null)} /> : null;
@@ -118,6 +118,19 @@ function Bubble({ say, onTyped, onDone }) {
   const [n, setN] = useState(0);
   const [mouth, setMouth] = useState(0);
   const [out, setOut] = useState(false);
+  const textRef = useRef(null);
+  // ประโยคยาว/ชื่อยาว: ย่อตัวอักษรทีละขั้นจนพอดีกล่อง (ข้อความเต็มจองที่อยู่แล้วตั้งแต่แรก วัดครั้งเดียวพอ)
+  useLayoutEffect(() => {
+    const el = textRef.current, box = el && el.parentElement;
+    if (!el || !box) return undefined;
+    const fit = () => {
+      const st = getComputedStyle(box), room = box.clientHeight - parseFloat(st.paddingTop) - parseFloat(st.paddingBottom) - 6;
+      for (let s = 1; s >= 0.6; s -= 0.05) { el.style.setProperty("--s", s.toFixed(2)); if (el.offsetHeight <= room && el.scrollWidth <= box.clientWidth + 1) break; }
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, []);
   const [list] = useState(() => markNames(beats(say.text), say.who || []));
   const doneRef = useRef(onDone);
   const typedRef = useRef(onTyped);
@@ -147,7 +160,7 @@ function Bubble({ say, onTyped, onDone }) {
       <span className="enr-box" aria-hidden="true">
         <b className="enr-name"><span>เจ้าหญิง</span><em>Echo</em></b>
         {/* ข้อความเต็มจองที่ไว้ก่อน (โปร่งใส) — กล่องไม่ขยับระหว่างพิมพ์ */}
-        <span className="enr-text"><span><Runs list={list.slice(0, n)} /></span><i><Runs list={list.slice(n)} /></i></span>
+        <span className="enr-text" ref={textRef}><span><Runs list={list.slice(0, n)} /></span><i><Runs list={list.slice(n)} /></i></span>
       </span>
     </div>
   );

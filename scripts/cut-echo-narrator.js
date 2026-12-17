@@ -1,37 +1,80 @@
 // ตัด sprite เจ้าหญิง Echo ผู้บรรยาย จากแผ่นพื้นเขียว (.claude/plans/echo-narrator-src/2..4.jpg · 2000×1500 · 3 ท่า × 4 เฟรม)
 //  → client/src/assets/narrator/<ท่า>.webp (ผังไฟล์ดู client/src/narrator/poses.js) · ต้องมี ffmpeg · รัน: node scripts/cut-echo-narrator.js
-const fs=require('fs'),{execFileSync:X}=require('child_process'),path=require('path'),SRC=path.join(__dirname,'../.claude/plans/echo-narrator-src'),D=fs.mkdtempSync(path.join(require('os').tmpdir(),'echo-')),W=2000,C=500;
-const OUT=path.join(__dirname,'../client/src/assets/narrator');fs.mkdirSync(OUT,{recursive:true});
-const names={2:['sleepy','point','comfort'],3:['talk','happy','surprise'],4:['wave','excited','proud']};
-const geo={2:{e:[237,148],m:[238,190]},3:{e:[237,140],m:[238,180]},4:{e:[247,133],m:[249,170]}}; // กลางตา / กลางปาก ในช่อง 500
-const X0=70,BW=404,EW=124,EH=60,MW=84,MH=52,H=C+EH;
-for(const n of[2,3,4]){X('ffmpeg',['-v','error','-y','-i',`${SRC}/${n}.jpg`,'-f','rawvideo','-pix_fmt','rgb24',`${D}/${n}.rgb`]);const a=fs.readFileSync(`${D}/${n}.rgb`);
- for(let r=0;r<3;r++){const cells=[0,1,2,3].map(c=>{
-   const N=C*C,R=new Uint8Array(N*4),ex=new Int16Array(N),near=new Uint8Array(N).fill(9);
-   for(let y=0;y<C;y++)for(let x=0;x<C;x++){const i=((r*C+y)*W+c*C+x)*3,k=y*C+x;ex[k]=y<6?255:a[i+1]-Math.max(a[i],a[i+2]);if(ex[k]>150)near[k]=0}
-   for(let d=1;d<=3;d++)for(let y=1;y<C-1;y++)for(let x=1;x<C-1;x++){const k=y*C+x;if(near[k]===9&&[k-1,k+1,k-C,k+C].some(q=>near[q]===d-1))near[k]=d}
-   // แยกสีที่ปนพื้นเขียวตรงขอบ: สีที่เห็น = a·ของจริง + (1−a)·เขียว
-   //  ขอบเกือบทั้งหมดเป็นเส้นม่วง LINE (g−max(r,b) = −105) → a = (255−ex)/360 · ขอบที่เป็นสีขาวตรงๆ (รอยตัดล่าง) → a = 1−ex/255
-   const LINE=[126,58,163];
-   for(let y=0;y<C;y++)for(let x=0;x<C;x++){const i=((r*C+y)*W+c*C+x)*3,k=y*C+x,e=ex[k];
-    const R0=a[i],G0=a[i+1],B0=a[i+2];let p;
-    if(y<6)p=[0,0,0,0];
-    else if(near[k]<=3&&e>-12){
-     if(Math.min(R0,B0)>200)p=[R0,Math.min(G0,(R0+B0)/2),B0,255];
-     else{const white=y>C-8&&G0>225&&e<200,al=Math.max(0,Math.min(1,white?1-e/255:((255-e)/360-.16)/.74));p=al<=0?[...LINE,0]:[...(white?[246,243,249]:LINE),Math.round(al*255)]}
-    }
-    else if((near[k]<=3&&Math.min(R0,B0)<175&&G0>R0-34)||(R0<150&&G0>R0-8&&B0<G0+40))p=[...LINE,255]; // เส้นขอบที่สีเพี้ยนเป็นเทาเพราะไฟล์ JPEG
-    else p=[R0,e>-6?Math.min(G0,(R0+B0)/2):G0,B0,255];
-    R.set(p.map(Math.round),k*4)}
-   // เศษลอยเล็กๆ ออก
-   const seen=new Uint8Array(N);for(let k0=0;k0<N;k0++){if(seen[k0]||!R[k0*4+3])continue;const st=[k0],co=[];seen[k0]=1;while(st.length){const k=st.pop();co.push(k);for(const q of[k-1,k+1,k-C,k+C,k-C-1,k-C+1,k+C-1,k+C+1])if(q>=0&&q<N&&!seen[q]&&R[q*4+3]){seen[q]=1;st.push(q)}}if(co.length<400)for(const k of co)R[k*4+3]=0}
-   return R});
-  const at=(c,x,y)=>{const k=(y*C+x)*4;return[...cells[c].subarray(k,k+4)]};
-  const o=Buffer.alloc(BW*H*4);const put=(x,y,p)=>o.set(p,(y*BW+x)*4);
-  for(let y=0;y<C;y++)for(let x=0;x<BW;x++)put(x,y,at(0,x+X0,y));
-  // กันขอบล่างของช่องที่ติดแถวถัดไป
-  const patch=(c,[cx,cy],w,h,dx)=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=at(c,cx-w/2+x,cy-h/2+y);const f=Math.min(1,(Math.min(x,y,w-1-x,h-1-y)+.5)/6);p[3]=Math.round(p[3]*f);put(dx+x,C+y,p)}};
-  patch(1,geo[n].m,MW,MH,0);patch(2,geo[n].m,MW,MH,MW);patch(3,geo[n].e,EW,EH,MW*2);
-  fs.writeFileSync(D+'/o.rgba',o);
-  X('ffmpeg',['-v','error','-y','-f','rawvideo','-pix_fmt','rgba','-s',`${BW}x${H}`,'-i',D+'/o.rgba','-c:v','libwebp','-quality','88','-compression_level','6',`${OUT}/${names[n][r]}.webp`]);
- }}
+//  ทำงานที่ความละเอียด 2 เท่า: ไฟล์ JPEG เก็บสีครึ่งความละเอียด (ขอบเขียวเป็นขั้นๆ) แต่เก็บความสว่างเต็ม → หาความโปร่งของขอบจากความสว่าง
+const fs = require("fs"), os = require("os"), path = require("path"), { execFileSync } = require("child_process");
+const SRC = path.join(__dirname, "../.claude/plans/echo-narrator-src"), OUT = path.join(__dirname, "../client/src/assets/narrator");
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), "echo-"));
+const ff = (...a) => execFileSync("ffmpeg", ["-v", "error", "-y", ...a]);
+const K = 2, W = 2000 * K, H = 1500 * K, C = 500 * K;
+const names = { 2: ["sleepy", "point", "comfort"], 3: ["talk", "happy", "surprise"], 4: ["wave", "excited", "proud"] };
+const geo = { 2: { e: [237, 148], m: [238, 190] }, 3: { e: [237, 140], m: [238, 180] }, 4: { e: [247, 133], m: [249, 170] } }; // กลางตา / กลางปาก ในช่อง 500
+const X0 = 70 * K, BW = 404 * K, EW = 124 * K, EH = 60 * K, MW = 84 * K, MH = 52 * K, FULL_H = C + EH;
+const LINE = [126, 58, 163], WHITE = [247, 244, 250];
+const luma = (r, g, b) => 0.299 * r + 0.587 * g + 0.114 * b;
+const Y_BG = 150, Y_LINE = luma(...LINE), Y_WHITE = luma(...WHITE);
+const clamp = (v) => Math.max(0, Math.min(1, v));
+// ระยะ (ช่อง) ไปหาจุดที่ตรงเงื่อนไขใกล้สุด ไม่เกิน max
+function distance(test, max) {
+  const d = new Uint8Array(C * C).fill(99);
+  let q = [];
+  for (let k = 0; k < C * C; k++) if (test(k)) { d[k] = 0; q.push(k); }
+  for (let n = 1; n <= max; n++) {
+    const next = [];
+    for (const k of q) { const x = k % C; for (const j of [x > 0 ? k - 1 : -1, x < C - 1 ? k + 1 : -1, k - C, k + C]) if (j >= 0 && j < C * C && d[j] === 99) { d[j] = n; next.push(j); } }
+    q = next;
+  }
+  return d;
+}
+function cell(a, r, c) {
+  const N = C * C, at = (k) => (((r * C + Math.floor(k / C)) * W) + c * C + (k % C)) * 3;
+  const ex = new Float32Array(N), Y = new Float32Array(N), out = new Uint8Array(N * 4), TOP = 6 * K;
+  for (let k = 0; k < N; k++) { const i = at(k); ex[k] = a[i + 1] - Math.max(a[i], a[i + 2]); Y[k] = luma(a[i], a[i + 1], a[i + 2]); }
+  const top = (k) => k < TOP * C; // แถวบนสุดของช่อง = เศษของแถวก่อนหน้า
+  const dBg = distance((k) => top(k) || ex[k] > 175, 5 * K), dIn = distance((k) => !top(k) && ex[k] < 45 && Y[k] > 200, 5 * K);
+  for (let k = 0; k < N; k++) {
+    const i = at(k), R = a[i], G = a[i + 1], B = a[i + 2];
+    let p;
+    if (dBg[k] === 0) p = [...LINE, top(k) ? 0 : Math.round(255 * clamp((Y_BG - 14 - Y[k]) / (Y_BG - 14 - Y_LINE)))];
+    else if (dBg[k] <= 5 * K && ex[k] > -45) { // แถบขอบที่สีปนเขียว
+      if (Y[k] < Y_BG && dBg[k] < dIn[k]) p = [...LINE, Math.round(255 * clamp((Y_BG - 14 - Y[k]) / (Y_BG - 14 - Y_LINE)))]; // เขียว → เส้น
+      else if (dBg[k] < dIn[k] && ex[k] > 60) p = [...LINE, 0];
+      else { const t = clamp((Y[k] - Y_LINE) / (Y_WHITE - Y_LINE)); p = Y[k] > 205 ? [R, Math.min(G, (R + B) / 2), B, 255] : [...LINE.map((v, j) => v + (WHITE[j] - v) * t), 255]; } // เส้น → ข้างใน
+    } else if (R < 150 && G > R - 8 && B < G + 40) p = [...LINE, 255]; // ซอกเล็กที่สีเพี้ยนเป็นเทาเขียว
+    else p = [R, ex[k] > -6 ? Math.min(G, (R + B) / 2) : G, B, 255];
+    // ผม/ผ้าขาว: กลบจุดรบกวนของ JPEG (ไม่แตะสีผิว — แดงมากกว่าน้ำเงิน)
+    if (p[3] === 255 && Y[k] > 214 && p[0] - p[2] < 9 && Math.max(p[0], p[1], p[2]) - Math.min(p[0], p[1], p[2]) < 30) p = [...WHITE.map((v, j) => p[j] + (v - p[j]) * 0.75), 255];
+    out.set(p.map(Math.round), k * 4);
+  }
+  // เศษลอยเล็กๆ ออก
+  const seen = new Uint8Array(N);
+  for (let k0 = 0; k0 < N; k0++) {
+    if (seen[k0] || out[k0 * 4 + 3] < 24) continue;
+    const st = [k0], co = []; seen[k0] = 1;
+    while (st.length) { const k = st.pop(); co.push(k); for (const j of [k - 1, k + 1, k - C, k + C]) if (j >= 0 && j < N && !seen[j] && out[j * 4 + 3] >= 24) { seen[j] = 1; st.push(j); } }
+    if (co.length < 400 * K * K) for (const k of co) out[k * 4 + 3] = 0;
+  }
+  for (let k = 0; k < N; k++) if (!seen[k]) { const near = [k - 1, k + 1, k - C, k + C].some((j) => j >= 0 && j < N && seen[j]); if (!near) out[k * 4 + 3] = 0; }
+  return out;
+}
+fs.mkdirSync(OUT, { recursive: true });
+for (const n of [2, 3, 4]) {
+  ff("-i", `${SRC}/${n}.jpg`, "-vf", `scale=${W}:${H}:flags=lanczos+accurate_rnd+full_chroma_int+full_chroma_inp`, "-f", "rawvideo", "-pix_fmt", "rgb24", `${TMP}/s.rgb`);
+  const a = fs.readFileSync(`${TMP}/s.rgb`);
+  for (let r = 0; r < 3; r++) {
+    const cells = [0, 1, 2, 3].map((c) => cell(a, r, c)), o = Buffer.alloc(BW * FULL_H * 4);
+    const px = (c, x, y) => { const k = (y * C + x) * 4; return [...cells[c].subarray(k, k + 4)]; };
+    const put = (x, y, p) => o.set(p, (y * BW + x) * 4);
+    for (let y = 0; y < C; y++) for (let x = 0; x < BW; x++) put(x, y, px(0, x + X0, y));
+    const patch = (c, [cx, cy], w, h, dx) => {
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const p = px(c, cx * K - w / 2 + x, cy * K - h / 2 + y);
+        p[3] = Math.round(p[3] * Math.min(1, (Math.min(x, y, w - 1 - x, h - 1 - y) + 0.5) / (6 * K))); // ขอบแผ่นแปะกลืนกับภาพเต็ม
+        put(dx + x, C + y, p);
+      }
+    };
+    patch(1, geo[n].m, MW, MH, 0); patch(2, geo[n].m, MW, MH, MW); patch(3, geo[n].e, EW, EH, MW * 2);
+    fs.writeFileSync(`${TMP}/o.rgba`, o);
+    ff("-f", "rawvideo", "-pix_fmt", "rgba", "-s", `${BW}x${FULL_H}`, "-i", `${TMP}/o.rgba`, "-c:v", "libwebp", "-quality", "84", "-compression_level", "6", `${OUT}/${names[n][r]}.webp`);
+  }
+}
+fs.rmSync(TMP, { recursive: true, force: true });
