@@ -1,7 +1,7 @@
 // สร้างสถานะที่ส่งให้ผู้เล่นแต่ละคน + broadcast
 // export ก่อน require: ไฟล์ใน server/ require วนกันเอง — function declaration ถูก hoist จึงพร้อมใช้ตั้งแต่บรรทัดแรก
 Object.assign(module.exports, {
-  displayImg, buildStateFor, broadcastState, broadcastPositions, takenUniqueChars, emitBoardFx, emitVisible,
+  displayImg, buildStateFor, broadcastState, broadcastPositions, emitBoardFx, emitVisible,
   spectatorState, spectatorCount, endSpectators,
 });
 // ---------- ผู้ชม (ผู้ใช้สั่ง 2026-11-09): socket ในห้อง "spectators" — ไม่มีระเบียนผู้เล่น ได้ state มุมมองคนนอก (ไม่เห็นไพ่ใคร) ----------
@@ -29,6 +29,7 @@ const dayNight = require("./dayNight");
 const cardDeck = require("./deck");
 const action = require("./phases/action");
 const attackPhase = require("./phases/attack");
+const charSelect = require("./charSelect");
 const lobby = require("./lobby");
 const shop = require("./shop");
 const Visibility = require("./visibility");
@@ -148,7 +149,7 @@ function publicStatuses(p) {
   return out;
 }
 function buildStateFor(viewerId) {
-  const revealAll = !["LOBBY", "TEAM_MODE"].includes(match.gameState); // แต้มการ์ดเปิดให้เห็นตลอดแมตช์ (ไม่มีช่วงจั่วแล้ว)
+  const revealAll = !lobby.pregameStateActive(); // แต้มการ์ดเปิดให้เห็นตลอดแมตช์ (ไม่มีช่วงจั่วแล้ว)
   const nightNow = dayNight.isNightRound(match.roundNumber);
   const sm = activeSkillMusic();
   const viewer = match.players[viewerId];
@@ -183,6 +184,7 @@ function buildStateFor(viewerId) {
     // หยุดเวลา (server/timeStop.js): ใครหยุดอยู่ — กระดานโทนซีเปีย · เลือด/สถานะของคนอื่นค้างค่าตอนเริ่มหยุด
     timeFreeze: TimeStop.frozen() ? { by: TimeStop.frozen().by } : null,
     maxPlayers: MAX_PLAYERS,
+    takenChars: match.gameState === "CHAR_SELECT" ? charSelect.takenFor(viewerId) : undefined, // เลือกตัว: ตัวที่เลือกได้คนเดียวต่อเกมซึ่งคนอื่นยืนยันไปแล้ว
     spectators: spectatorCount(), // จำนวนผู้ชม (ป้ายตาเปิดบนจอ)
     matchStats: match.gameState === "GAMEOVER" ? lazyRequire("./matchStats").publicStats() : undefined, // สรุปผลแมตช์ (หน้าจบเกม)
     youId: viewerId,
@@ -448,13 +450,13 @@ function buildStateFor(viewerId) {
       if (held && !blackout) Object.assign(out, { hp: held.hp, armor: held.armor, shield: held.shield, tempHp: held.tempHp, statuses: show ? { ...held.statuses } : publicStatuses({ ...p, statuses: held.statuses }), statusAmt: held.statusAmt });
       return secret ? unseenPub(out, p) : out;
     }).map((o) => (masked && Duo.sideKey(match.players[o.id]) !== viewerId ? maskPub(o) : o))
-      // หน้าโหวตสนาม/โหมด (TEAM_MODE): ห้ามเห็นตัวละครของคนอื่น (ผู้ใช้สั่ง 2026-12-06) — ส่งแค่ชื่อ/สีที่นั่ง
-      .map((o) => (match.gameState === "TEAM_MODE" && Duo.sideKey(match.players[o.id]) !== viewerId ? pregameHide(o) : o)),
+      // ก่อนเริ่มแมตช์: ห้ามเห็นตัวละครของคนอื่น (ผู้ใช้สั่ง 2026-12-06) — ส่งแค่ชื่อ/สี · หน้าเลือกตัว: + สถานะการเลือก (charSelect.pickView)
+      .map((o) => (revealAll ? o : { ...(Duo.sideKey(match.players[o.id]) !== viewerId ? pregameHide(o) : o), ...charSelect.pickView(viewer, match.players[o.id]) })),
   };
 }
-// หน้าโหวต: ตัวละครของคนอื่นเป็นความลับ (ภาพ/ชื่อ/สกิลไม่ส่ง)
+// ก่อนเริ่มแมตช์: ตัวละครของคนอื่นเป็นความลับ (ภาพ/ชื่อ/สกิลไม่ส่ง)
 function pregameHide(o) {
-  return { ...o, img: null, avatar: null, character: { name: "", img: null, cover: null } };
+  return { ...o, img: null, avatar: null, characterId: undefined, character: { name: "", img: null, cover: null } };
 }
 // "มืดบอด": หมากของคนอื่นเหลือแค่ตำแหน่ง — สีขาว ไม่มีชื่อ/ภาพ/ตัวเลข
 function maskPub(o) {
@@ -503,21 +505,11 @@ function broadcastState() {
   if (spectatorCount() > 0) io.to("spectators").emit("state", spectatorState());
 }
 function broadcastPositions() {
-  const taken = takenUniqueChars();
   const live = !lobby.pregameStateActive(); // แมตช์กำลังเล่นอยู่ = หน้าเลือกที่นั่งแสดงปุ่มชม
   for (const [sid, sock] of io.sockets.sockets) {
     sock.emit("positions", lobby.positionsFor(sid));
-    sock.emit("takenChars", taken);
     sock.emit("matchLive", live);
   }
-}
-// ตัวละคร unique ที่มีคนเลือกไปแล้วในแมตช์นี้ (หน้าเลือกตัวละครใช้ปิดการ์ดไม่ให้เลือกซ้ำ)
-function takenUniqueChars() {
-  const ids = Object.values(match.players).filter((p) => !p.summon).flatMap((p) => [p.characterId, CHAR_HOOKS.echo.baseId(p)]); // + เจ้าหญิง Echo ที่สวมร่างอยู่
-  const taken = new Set(ids.filter((id) => (CHAR_BY_ID[id] || {}).unique));
-  // หมวด Boss (Master — GRID_PLAN §7.34): มีคนเลือกตัว Boss แล้ว = ตัว Boss ทุกตัวเลือกไม่ได้
-  if (ids.some((id) => (CHAR_BY_ID[id] || {}).difficulty === "boss")) for (const c of Object.values(CHAR_BY_ID)) if (c.difficulty === "boss") taken.add(c.id);
-  return [...taken];
 }
 // ผู้ชมมองไม่เห็นทั้งคนตีและเป้าของฉากตีนี้ (ม่านแดงของเคท — สู้กันข้างในคนนอกไม่เห็น)
 function attackUnseen(viewer, card) {

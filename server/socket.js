@@ -1,18 +1,19 @@
 // Socket.io: เชื่อมต่อ/หลุด/กลับเข้า + รับคำสั่งผู้เล่น
 // export ก่อน require: ไฟล์ใน server/ require วนกันเอง — function declaration ถูก hoist จึงพร้อมใช้ตั้งแต่บรรทัดแรก
 Object.assign(module.exports, {
-  scheduleDisconnectedRemoval, newPlayerRecord, kickPlayer, isHostSocket, dropPlayerNow: removeDisconnectedPlayer,
+  scheduleDisconnectedRemoval, newPlayerRecord, kickPlayer, isHostSocket, applyPick, dropPlayerNow: removeDisconnectedPlayer,
 });
 
 const lazyRequire = require("./lazyRequire")(require);
 const crypto = require("crypto");
-const { CHARACTERS, CHAR_BY_ID, publicRoster } = require("../characters");
+const { CHAR_BY_ID, publicRoster } = require("../characters");
 const CHAR_HOOKS = require("../characters/index");
 const { io } = require("./app");
 const { MAX_ARMOR, MAX_HP, MAX_PLAYERS, RECONNECT_GRACE_MS } = require("./constants");
 const match = require("./match");
 const action = require("./phases/action");
 const combat = require("./combat");
+const charSelect = require("./charSelect");
 const lobby = require("./lobby");
 const shop = require("./shop");
 const skills = require("./skills");
@@ -93,6 +94,7 @@ function removeDisconnectedPlayer(playerId) {
   if (!wasPregame) Summon.ownerLeft(p); // ร่างแยก/ตัวเหมือนของคนนี้หาย · มิติที่เปิดไว้ปิด (server/summon.js)
   if (!wasPregame) lazyRequire("./deck").dropHand(p); // การ์ดในมือลงกองทิ้ง ไม่หายจากเกม (บัค 2026-12-08)
   delete match.players[playerId];
+  clearTimeout(disconnectTimers.get(playerId)); // ตัดออกก่อนครบเวลา (เล่นอีกรอบ) = ตัวจับเวลาเดิมไม่ค้าง
   disconnectTimers.delete(playerId);
 
   if (roomEmpty()) { resetRoom(); return; }
@@ -188,8 +190,8 @@ function onUnitEvent(socket, event, handler, limit = 20, windowMs = 1000) {
 }
 
 
-// ระเบียนผู้เล่นใหม่ (ค่าเริ่มต้นของทุกฟิลด์) — ใช้ตอน join
-function newPlayerRecord({ playerId, sessionToken, socketId, name, color, pos, ch, mode = null }) {
+// ระเบียนผู้เล่นใหม่ (ค่าเริ่มต้นของทุกฟิลด์) — ใช้ตอน join (ch = null: ยังไม่เลือกตัว) และตอนยืนยันตัว (applyPick)
+function newPlayerRecord({ playerId, sessionToken, socketId, name, color, pos, ch = null, mode = null }) {
   return {
     id: playerId,
     sessionToken,
@@ -199,7 +201,7 @@ function newPlayerRecord({ playerId, sessionToken, socketId, name, color, pos, c
     teamId: null, modeVote: null,
     name: (name || "ผู้เล่น").toString().slice(0, 20), // ชื่อผู้เล่นยาวสุด 20 ตัวอักษร (ผู้ใช้สั่ง 2026-10-28 — เดิม 12 · client Setup.jsx NAME_MAX)
     customColor: lobby.normalizeColor(color),
-    position: pos, characterId: ch.id, avatar: ch.avatar, img: ch.img,
+    position: pos, characterId: ch ? ch.id : null, avatar: ch ? ch.avatar : null, img: ch ? ch.img : null,
     charMode: mode, // โหมดที่เลือกในหน้าเลือกตัว (characters.js modes — นักบินปริศนา: "sleeper" / "savior") · ไม่มีโหมด = null
     cards: [], locked: false, busted: false, result: null,
     hp: MAX_HP, armor: MAX_ARMOR, skillPoints: 0, alive: true, shield: 0,
@@ -217,11 +219,26 @@ function newPlayerRecord({ playerId, sessionToken, socketId, name, color, pos, c
   };
 }
 
+// ใส่ตัวละครที่เลือก (server/charSelect.js) — สร้างระเบียนใหม่ทั้งก้อน: ฟิลด์ของตัวละครแมตช์ก่อนไม่ตกค้าง
+//  คงไว้เฉพาะของผู้เล่น (ที่นั่ง/ทีม/การเชื่อมต่อ/ปุ่มรับการ์ดอัตโนมัติ)
+function applyPick(p, pick) {
+  let ch = CHAR_BY_ID[pick.id];
+  const m = Array.isArray(ch.modes) ? ch.modes.find((x) => x.key === pick.mode) || ch.modes[0] : null;
+  // โหมดที่เป็นตัวละครอีกตัว (modes[].char — ดิเอโก้: อสูรกายดึกดำบรรพ์ = diego_dino) → เล่นเป็นตัวนั้นตรงๆ
+  const other = m && m.char ? CHAR_BY_ID[m.char] : null;
+  if (other) ch = other;
+  const keep = { teamId: p.teamId, ready: p.ready, connected: p.connected, autoTakeCard: p.autoTakeCard, lastPick: { ...pick } };
+  const fresh = newPlayerRecord({ playerId: p.id, sessionToken: p.sessionToken, socketId: p.socketId, name: p.name, color: p.customColor, pos: p.position, ch, mode: m && !other ? m.key : null });
+  for (const k of Object.keys(p)) delete p[k];
+  Object.assign(p, fresh, keep);
+  // หลุดอยู่ตอนแมตช์เริ่ม = เก็บที่ไว้ให้กลับมา (เหมือนหลุดระหว่างแมตช์)
+  if (!p.connected) { clearTimeout(disconnectTimers.get(p.id)); disconnectTimers.delete(p.id); }
+}
+
 io.on('connection', (socket) => {
   socket.emit("roster", publicRoster());
   socket.emit("matchLive", !lobby.pregameStateActive());
   socket.emit("positions", lobby.positionsFor(socket.id));
-  socket.emit("takenChars", view.takenUniqueChars());
   // ส่งสถานะเฉพาะส่วนที่เปลี่ยน (server/stateSync.js): เครื่องบอกว่ารองรับ / ขอเต็มก้อนใหม่เมื่อเลขไม่ต่อเนื่อง
   safeOn(socket, 'stateDelta', () => StateSync.enable(socket));
   safeOn(socket, 'stateResync', () => {
@@ -283,34 +300,17 @@ io.on('connection', (socket) => {
     view.broadcastPositions();
   });
 
-  safeOn(socket, "join", ({ name, position, characterId, color, mode } = {}) => {
+  // เข้าห้องด้วยชื่อ/ที่นั่ง/สี — ตัวละครเลือกทีหลังในหน้าเลือกตัว (server/charSelect.js)
+  safeOn(socket, "join", ({ name, position, color } = {}) => {
     if (!consumeEventQuota(socket, 'join', 3, 10_000) || playerIdFor(socket)) return;
     if (Object.keys(match.players).length >= MAX_PLAYERS) { socket.emit("full"); return; }
     if (match.gameState !== "LOBBY") { socket.emit("inProgress"); return; }
     const pos = Number(position);
     if (!pos || pos < 1 || pos > MAX_PLAYERS || lobby.positionUsedByOther(pos, socket.id)) { socket.emit("positionTaken"); return; }
     lobby.releaseReservation(socket.id);
-    let ch = CHAR_BY_ID[characterId];
-    // ตัวละครที่ยังล็อกอยู่ / id ไม่รู้จัก — ตกไปใช้ตัวแรกที่เล่นได้
-    //  hidden = เลือกเองไม่ได้ (เอมิลิโกะ — ตัวที่สองของเคท)
-    if (!ch || ch.locked || ch.hidden) ch = CHARACTERS.find((c) => !c.locked && !c.hidden) || CHARACTERS[0];
-    // ตัวละคร unique: เลือกได้แค่ 1 คนต่อเกม — ปฏิเสธการเข้าร่วมแทนการสลับตัวให้เงียบๆ
-    //  (ฝั่ง client ปิดการ์ดไว้ตั้งแต่หน้าเลือกตัวละครผ่าน event "takenChars" — ด่านนี้กันเคสกดพร้อมกันเป๊ะ)
-    if ((ch.unique && Object.values(match.players).some((o) => o.characterId === ch.id))
-      || (ch.difficulty === "boss" && Object.values(match.players).some((o) => !o.summon && (CHAR_BY_ID[o.characterId] || {}).difficulty === "boss"))) { // หมวด Boss: ได้ทีละตัวต่อเกม (Master)
-      socket.emit("characterTaken", { characterId: ch.id, name: ch.name });
-      return;
-    }
-
     const playerId = crypto.randomUUID();
     const sessionToken = crypto.randomBytes(32).toString('base64url');
-    // โหมดของตัวละคร (characters.js modes) — ไม่รู้จัก/ไม่ส่ง = โหมดแรก (ค่าเริ่มต้น)
-    const modes = Array.isArray(ch.modes) ? ch.modes : null;
-    const picked = modes ? (modes.find((m) => m.key === mode) || modes[0]) : null;
-    // โหมดที่เป็นตัวละครอีกตัว (modes[].char — ดิเอโก้: อสูรกายดึกดำบรรพ์ = diego_dino) → เล่นเป็นตัวนั้น
-    if (picked && picked.char && CHAR_BY_ID[picked.char]) ch = CHAR_BY_ID[picked.char];
-    const charMode = picked && !picked.char ? picked.key : null;
-    match.players[playerId] = newPlayerRecord({ playerId, sessionToken, socketId: socket.id, name, color, pos, ch, mode: charMode });
+    match.players[playerId] = newPlayerRecord({ playerId, sessionToken, socketId: socket.id, name, color, pos });
     sessions.set(sessionToken, playerId);
     bindPlayerSocket(socket, playerId);
     socket.emit('joined', { sessionToken });
@@ -326,9 +326,13 @@ io.on('connection', (socket) => {
   }, 4);
   // หน้าเลือกโหมด -> ย้อนกลับห้องรอ (ทุกคนยกเลิกพร้อม)
   onPlayerEvent(socket, 'modeBackToLobby', () => lobby.modeSelectBackToLobby(), 4);
+  // หน้าเลือกตัว (server/charSelect.js): เลือกค้างไว้ / ยืนยัน-ยกเลิก / ย้อนกลับไปเลือกโหมด
+  onPlayerEvent(socket, 'pickCharacter', (id, { characterId, mode } = {}) => charSelect.pick(id, characterId, mode), 30); // ลูกศรค้าง = เปลี่ยนตัวรัวๆ
+  onPlayerEvent(socket, 'lockCharacter', (id, payload) => charSelect.lock(id, payload || {}), 6);
+  onPlayerEvent(socket, 'charBackToMode', () => charSelect.back(), 4);
   // ห้องรอ: กดพร้อม/ยกเลิกพร้อม — ครบทุกคน (อย่างน้อย 2 คน) เริ่มเกมอัตโนมัติ
   onPlayerEvent(socket, 'toggleReady', (playerId) => {
-    if (!lobby.pregameStateActive()) return;
+    if (match.gameState !== 'LOBBY') return;
     const p = match.players[playerId];
     if (!p) return;
     p.ready = !p.ready;
@@ -464,7 +468,8 @@ io.on('connection', (socket) => {
     if (p && p.socketId === socket.id) {
       p.connected = false;
       p.socketId = null;
-      if (lobby.pregameStateActive()) lobby.resetPregameFlowToLobby();
+      // หน้าเลือกตัว: หลุดชั่วคราวไม่พาทั้งห้องย้อนกลับ (กลับมาทันก็เลือกต่อ · ครบเวลารอ = ถูกตัดออก → ห้องรอ)
+      if (lobby.pregameStateActive() && match.gameState !== 'CHAR_SELECT') lobby.resetPregameFlowToLobby();
       // During a match the player is parked indefinitely and may reclaim this
       // exact character/session whenever they return. Lobby slots still expire.
       if (lobby.pregameStateActive()) scheduleDisconnectedRemoval(playerId);

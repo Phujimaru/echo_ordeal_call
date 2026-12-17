@@ -1,7 +1,7 @@
 /* หน้าเลือกตัวละคร — ตารางรูปหน้าหกเหลี่ยม + แผงใหญ่ขวา (ผู้ใช้เลือก 2026-12-04) · สกิน P5 (แผ่นเฉียง เงาทึบเยื้อง ตัวเอียงหนา)
    สีธีม: ม่วง #7b4bb6 / ฟ้า #30a8dc / กรมท่า #1c3f6e (ฟ้า+ม่วงจากโลโก้ — ผู้ใช้ 2026-12-04 เลิกส้ม)
    โหมดสว่าง = แผ่นขาวตัวหมึก · โหมดมืด (data-ui="dark") = แผ่นหมึกตัวขาว (ตัวแปร --csg-* สลับที่ท้ายไฟล์)
-   ป้ายผู้เล่น (.cs-me) ปุ่มย้อนกลับ (.cs-back) และแถบสถิติ (.cst) ใช้ของเดิมใน charselect.css */
+   ปุ่มย้อนกลับ (.cs-back) และแถบสถิติ (.cst) ใช้ของเดิมใน charselect.css */
 .csg {
   --csg-o: #1f8fd0; --csg-b: #30a8dc; --csg-p: #7b4bb6; --csg-n: #1c3f6e;
   --csg-plate: #fbfdff; --csg-on: #13305a; --csg-sub: #1d8fd8; --csg-shade: #13305a; --csg-mute: #5b7598;
@@ -11,15 +11,13 @@
   --csg-top: 104px;
 }
 
-/* ---------- แถบบน: ป้ายผู้เล่น + แท็บเผ่า ---------- */
+/* ---------- แถบบน: เวลา + แท็บเผ่า ---------- */
 .csg-top {
   /* left +110px = พ้นป้าย "ECHO x.y" มุมซ้ายบน (.oc-mark top 22 / left 52) — ผู้ใช้แจ้ง 2026-12-04 ซ้อนกัน */
   position: absolute; z-index: 6; top: 26px; left: calc(var(--csg-pad) + 110px); right: var(--csg-pad);
   display: flex; align-items: center; gap: 14px 22px; flex-wrap: wrap; pointer-events: none;
 }
 .csg-top > * { pointer-events: auto; }
-.csg-top .cs-me { flex: none; }
-.csg-title { margin: 0; }
 .csg-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding-left: 4px; }
 .csg-tab {
   --c: var(--csg-o); --fg: #fff;
@@ -225,7 +223,7 @@
 :root[data-ui="dark"] .csg .csg-sk:is(:hover, .on, :focus-visible).k-sec .csg-sk-hex svg, :root[data-ui="dark"] .csg .csg-sk:is(:hover, .on, :focus-visible).k-passive .csg-sk-hex svg { color: #10213f; }
 
 /* ============================================================
-   แบบมน (ผู้ใช้สั่ง 2026-12-06): แท็บเผ่า · ป้ายผู้เล่น · ปุ่มยืนยัน — ไม่เฉียง ไม่มีเงาแข็ง
+   แบบมน (ผู้ใช้สั่ง 2026-12-06): แท็บเผ่า · ปุ่มยืนยัน — ไม่เฉียง ไม่มีเงาแข็ง
    ============================================================ */
 .csg-tabs { gap: 8px; }
 .csg-tab {
@@ -244,14 +242,34 @@
 :root[data-ui="dark"] .csg-tab:not(.on) { background: #12264a; color: #eef4fb; box-shadow: 0 8px 20px -14px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(143, 208, 240, 0.12); }
 :root[data-ui="dark"] .csg-tab:not(.on) i { background: color-mix(in srgb, var(--c) 30%, #12264a); color: #fff; }
 
-/* ป้ายผู้เล่นมุมซ้ายบน: แคปซูลขาว · วงเลขที่นั่งสีผู้เล่น */
-.csg-top .cs-me { height: 42px; padding: 0 18px 0 5px; border: 0; background: #fff; box-shadow: 0 10px 24px -14px rgba(28, 63, 110, 0.45), 0 0 0 1px rgba(61, 139, 217, 0.1); }
-.csg-top .cs-me::after { display: none; }
-.csg-top .cs-me-orb { clip-path: none; align-self: center; width: 32px; height: 32px; padding: 0; margin-right: 10px; border-radius: 50%; justify-content: center; font-size: 14px; text-shadow: none; background: var(--pc); }
-.csg-top .cs-me-orb::after { display: none; }
-.csg-top .cs-me-orb i { display: none; }
-:root[data-ui="dark"] .csg-top .cs-me { background: #12264a; box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(143, 208, 240, 0.12); }
-:root[data-ui="dark"] .csg-top .cs-me b { color: #eef4fb; }
+/* เวลาที่เหลือของช่วงเลือกตัว */
+.csg-timer { display: inline-flex; align-items: center; gap: 7px; height: 42px; min-width: 82px; padding: 0 16px 0 12px; border-radius: 999px; background: #fff; color: #13305a; box-shadow: 0 10px 24px -14px rgba(28, 63, 110, 0.45), 0 0 0 1px rgba(61, 139, 217, 0.1); }
+.csg-timer svg { width: 22px; height: 22px; fill: none; stroke: var(--csg-p); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.csg-timer b { font: 700 20px/1 var(--oc-f-ui); font-variant-numeric: tabular-nums; }
+.csg-timer[data-low] { background: var(--oc-hp, #d2455b); color: #fff; }
+.csg-timer[data-low] svg { stroke: #fff; }
+:root[data-ui="dark"] .csg-timer:not([data-low]) { background: #12264a; color: #eef4fb; }
+:root[data-ui="dark"] .csg-timer:not([data-low]) svg { stroke: #b89be6; }
+
+/* แถวผู้เล่น (PickStrip.jsx): ล่างซ้าย ระหว่างปุ่มย้อนกลับกับแผงขวา */
+.csp { position: absolute; z-index: 5; bottom: 18px; left: calc(var(--csg-pad) + 150px); right: calc(var(--csg-pad) + var(--csg-panel-w) + 20px); margin: 0; padding: 0; list-style: none; display: flex; justify-content: center; gap: 6px; pointer-events: none; }
+.csp-p { position: relative; flex: 0 1 76px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.csp-p.split { margin-left: 14px; }
+.csp-p.split::before { content: ""; position: absolute; left: -11px; top: 8px; height: 38px; width: 2px; border-radius: 2px; background: color-mix(in srgb, var(--csg-on) 28%, transparent); }
+.csp-hex { width: 46px; height: 53px; position: relative; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: color-mix(in srgb, var(--c) 45%, #cfdcec); transition: background 0.25s; }
+.csp-face { position: absolute; inset: 3px; clip-path: inherit; overflow: hidden; display: grid; place-items: center; background: var(--csg-face); }
+.csp-face img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 14%; }
+.csp-star { width: 18px; height: 18px; background: var(--c); opacity: 0.6; -webkit-mask: var(--oc-star) center / contain no-repeat; mask: var(--oc-star) center / contain no-repeat; animation: oc-star-twinkle 2.4s ease-in-out infinite; }
+.csp-p[data-locked] .csp-hex { background: var(--c); }
+.csp-p[data-locked] .csp-star { opacity: 1; animation: none; }
+.csp-ok { position: absolute; top: 34px; left: calc(50% + 9px); width: 20px; height: 20px; padding: 2px; border-radius: 50%; background: #2fa866; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; box-shadow: 0 0 0 2px var(--csg-plate); }
+.csp-p b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 12px/1.45 var(--oc-f-ui); color: var(--csg-on); }
+.csp-p.me b { padding: 0 9px; border-radius: 999px; background: var(--c); color: #fff; }
+.csp-p[data-off] { opacity: 0.45; }
+
+/* ยืนยันแล้ว: ตัวอื่นจางลง · ปุ่มเป็น "ยกเลิก" */
+.csg[data-locked] .csg-cell:not(.on) { filter: saturate(0.35) opacity(0.55); cursor: default; }
+.csg[data-locked] .csg-mode:not(.on) { opacity: 0.5; cursor: default; }
 
 /* ปุ่มยืนยัน: แคปซูลสีที่นั่ง → ม่วง · ชื่อตัวละครเป็นแคปซูลขาวโปร่ง */
 .csg-confirm {
@@ -263,5 +281,8 @@
 .csg-confirm > * { transform: none; }
 .csg-confirm:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 18px 32px -14px color-mix(in srgb, var(--me, #3d8bd9) 80%, #7b4bb6); }
 .csg-confirm:disabled { transform: none; background: #eef3f9; color: #8ba3c2; box-shadow: none; }
+.csg-confirm.locked { background: #fff; color: #13305a; box-shadow: 0 12px 26px -16px rgba(28, 63, 110, 0.6), inset 0 0 0 2px var(--me, #3d8bd9); }
+.csg-confirm.locked .csg-confirm-who { background: var(--me, #3d8bd9); color: var(--me-ink, #fff); }
+:root[data-ui="dark"] .csg-confirm.locked { background: #12264a; color: #eef4fb; }
 :root[data-ui="dark"] .csg-confirm:disabled { background: #1a3155; color: #6f87a8; }
 .csg-confirm-who { border-radius: 999px; padding: 9px 14px; font-size: 14px; background: rgba(255, 255, 255, 0.22); color: inherit; }

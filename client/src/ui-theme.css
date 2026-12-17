@@ -350,7 +350,6 @@
 :root[data-ui="dark"] .oc-screen .ocl-emb-face { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--c) 30%, transparent) 0 2px, transparent 2px 7px), var(--ui-surf); }
 :root[data-ui="dark"] .oc-screen .ocl-seat.me .ocl-emb-face { background: linear-gradient(160deg, color-mix(in srgb, var(--c) 40%, #13284a) 0%, #0d1a33 100%); }
 :root[data-ui="dark"] .oc-screen .ocl-seat[data-status="empty"] .ocl-emb-face { background: rgba(19, 40, 74, 0.72); }
-:root[data-ui="dark"] .oc-screen .ocl-seal { background: var(--ui-surf); }
 :root[data-ui="dark"] .oc-screen .ocl-seat.me .ocl-seat-info { background: rgba(12, 25, 49, 0.95); }
 :root[data-ui="dark"] .oc-screen .ocl-seat[data-status="empty"] .ocl-seat-info { background: rgba(12, 25, 49, 0.45); }
 :root[data-ui="dark"] .oc-screen .ocl-seat-state { background: var(--ui-surf); }
@@ -359,7 +358,6 @@
 :root[data-ui="dark"] .oc-screen :is(.ocl-emotes button:hover, .ocl-emotes button[aria-pressed="true"]) { background: var(--ui-surf-hi); }
 :root[data-ui="dark"] .oc-screen .ocl-dots i { box-shadow: 0 0 0 1.5px #0d1a33; }
 /* เลือกตัวละคร (charselect.css) */
-:root[data-ui="dark"] .oc-screen .cs-me { --me-bg: linear-gradient(110deg, rgba(22, 46, 86, 0.95), rgba(10, 22, 44, 0.95)); --me-lat: rgba(127, 184, 230, 0.1); --me-ink: #eaf4ff; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5), 0 0 0 4px color-mix(in srgb, var(--pc) 18%, transparent); }
 /* แผงสถิติ */
 :root[data-ui="dark"] .oc-screen :is(.cst-x, .cst-chip:not(.on)) { background: var(--ui-surf); }
 :root[data-ui="dark"] .oc-screen .cst-chip:not(.on):hover { background: color-mix(in srgb, var(--c) 22%, #13284a); }

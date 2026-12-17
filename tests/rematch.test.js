@@ -1,10 +1,11 @@
-// เล่นอีกรอบ (server/lobby.js rematchVote): ผู้เล่นที่ยังต่ออยู่กดครบ = เริ่มแมตช์ใหม่โหมด/โลกเดิมทันที · คนที่หลุดถูกตัดออก
+// เล่นอีกรอบ (server/lobby.js rematchVote): ผู้เล่นที่ยังต่ออยู่กดครบ = หน้าเลือกตัวโหมด/โลกเดิม (ตัวเดิมเลือกค้างไว้) → ยืนยันครบ = เริ่ม · คนที่หลุดถูกตัดออก
 process.env.JOURNEY_START_SECONDS = '0';
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { engine } = require('../server.js');
 const match = require('../server/match.js');
 const lobby = require('../server/lobby.js');
+const CharSelect = require('../server/charSelect.js');
 
 function setup(chars, mode = 'ffa') {
   for (const id of Object.keys(engine.players)) delete engine.players[id];
@@ -31,9 +32,14 @@ test('กดครบทุกคน = เริ่มแมตช์ใหม�
   assert.equal(match.players.p1.rematch, false);
   lobby.rematchVote('p1');
   lobby.rematchVote('p2');
+  assert.equal(match.gameState, 'CHAR_SELECT');
+  assert.deepEqual(Object.values(match.players).map((p) => p.pick.id), ['muimi', 'fern', 'celine'], 'ตัวเดิมเลือกค้างไว้');
+  CharSelect.lock('p0', { characterId: 'muimi' });
+  CharSelect.lock('p1', { characterId: 'ice_spike' });
+  CharSelect.lock('p2', { characterId: 'celine' });
   engine.clearPhaseTimer();
-  assert.notEqual(match.gameState, 'GAMEOVER');
-  assert.notEqual(match.gameState, 'LOBBY');
+  assert.ok(!['GAMEOVER', 'LOBBY', 'CHAR_SELECT'].includes(match.gameState));
+  assert.equal(match.players.p1.characterId, 'ice_spike', 'เปลี่ยนตัวได้');
   assert.equal(match.gameMode, 'ffa');
   assert.ok(Object.values(match.players).every((p) => !p.rematch));
   assert.ok(Object.values(match.players).every((p) => p.alive && p.pos));

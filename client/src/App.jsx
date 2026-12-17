@@ -44,7 +44,7 @@ function journeyDurationMs(secondsLeft, designMs) {
 }
 
 export default function App() {
-  const [stage, setStage] = useState("setup"); // setup | character | connected (หน้าแรก/สร้างห้อง/เข้าร่วม อยู่ใน launcher ของโปรแกรม)
+  const [stage, setStage] = useState("setup"); // setup | connected (หน้าแรก/สร้างห้อง/เข้าร่วม อยู่ใน launcher ของโปรแกรม)
   const [state, setState] = useState(null);
   // ผู้ชม (server/view.js spectatorState): matchLive = มีแมตช์กำลังเล่น (หน้าเลือกที่นั่งแสดงปุ่มชม) · spectating = กำลังดูอยู่
   const [matchLive, setMatchLive] = useState(false);
@@ -54,20 +54,20 @@ export default function App() {
   useEffect(() => installClickSound(), []); // เสียงคลิกทุกการกดทั้งเกม
   useEffect(() => installHoverSound(), []); // เสียงชี้ปุ่มทั้งเกม (ผู้ใช้สั่ง 2026-11-14)
   useEffect(() => { prewarmSfx(["action_button", "change_cutscene", "trun_change", "buy_something", "notificate", "notificate_mine", "scene_day", "scene_night", "scene_order", "scene_shop"]); }, []);
-  // dev: ?autoplay=<characterId> — เข้าห้องที่นั่ง 1 → พร้อม → โหวต ffa อัตโนมัติ (ทดสอบกระดานคู่กับ scripts/dev-bots.js)
+  // dev: ?autoplay=<characterId> — เข้าห้องที่นั่ง 1 → พร้อม → โหวต ffa → ยืนยันตัวนั้นอัตโนมัติ (ทดสอบกระดานคู่กับ scripts/dev-bots.js)
   useEffect(() => {
     const ch = import.meta.env.DEV ? new URLSearchParams(location.search).get("autoplay") : null;
     if (!ch) return undefined;
     saveSessionToken(null); // session เก่าจาก server รอบก่อน = join แล้วโดน sessionExpired เด้งกลับ
-    const mode = new URLSearchParams(location.search).get("mode") || undefined; // ?mode=<โหมด> = โหมดตัวละครในหน้าเลือกตัว
     const pos = Math.max(1, Math.min(6, Number(new URLSearchParams(location.search).get("pos")) || 1)); // &pos=2 = แท็บที่สอง (ทดสอบหลายคน)
-    const go = () => socket.emit("join", { name: pos > 1 ? `ทดสอบ ${pos}` : "ทดสอบ", position: pos, color: pos > 1 ? "#2E9E4B" : "#3B82C4", characterId: ch, mode });
+    const go = () => socket.emit("join", { name: pos > 1 ? `ทดสอบ ${pos}` : "ทดสอบ", position: pos, color: pos > 1 ? "#2E9E4B" : "#3B82C4" });
     if (socket.connected) go(); else socket.once("connect", go);
     return () => socket.off("connect", go);
   }, []);
   useEffect(() => {
     if (import.meta.env.DEV) { window.__echoState = state; window.__echoSocket = socket; } // dev: เปิดดู state ล่าสุดจาก console
-    if (!import.meta.env.DEV || !state || !new URLSearchParams(location.search).get("autoplay")) return;
+    const auto = import.meta.env.DEV && state ? new URLSearchParams(location.search).get("autoplay") : null;
+    if (!auto) return;
     const me = state.players?.find((p) => p.id === state.youId);
     if (!me) return;
     const need = Number(new URLSearchParams(location.search).get("wait")) || 1; // &wait=2 = รอให้ครบ 2 คนก่อนกดพร้อม
@@ -75,6 +75,8 @@ export default function App() {
     // &world=fodlan|eos|nautilus = โหวตสนามนั้น · &world=none = ไม่โหวตเอง (หยุดดูหน้าเลือกโหมด)
     const world = new URLSearchParams(location.search).get("world") || "earth";
     if (state.gameState === "TEAM_MODE" && !me.modeVote && world !== "none") socket.emit("selectGameMode", { mode: world === "eos" ? "eos" : "ffa", world });
+    // ?mode=<โหมด> = โหมดตัวละครในหน้าเลือกตัว · &pick=none = หยุดดูหน้าเลือกตัว
+    if (state.gameState === "CHAR_SELECT" && !me.pickLocked && new URLSearchParams(location.search).get("pick") !== "none") socket.emit("lockCharacter", { characterId: auto, mode: new URLSearchParams(location.search).get("mode") || undefined });
   }, [state]);
   const curtainRef = useRef(null); // ม่านเปลี่ยนฉาก — ควบคุมจังหวะปิด/เปิดจอตอนสลับหน้า
   // กันดับเบิ้ลคลิก/กดรัวบนปุ่มนำทาง (ถัดไป/ยืนยัน/ย้อนกลับ) ไม่ให้ยิงคำสั่งเปลี่ยนฉากซ้อนกัน
@@ -96,7 +98,10 @@ export default function App() {
   const prevGameStateRef = useRef(null);
   const screenKeyRef = useRef("setup"); // หน้าปัจจุบัน (navigate ใช้ตัดสินว่าต้องมีม่านไหม)
   const [roster, setRoster] = useState([]);
-  const [takenChars, setTakenChars] = useState([]); // ตัวละคร unique ที่มีคนเลือกไปแล้ว
+  const [browsing, setBrowsing] = useState(false); // ห้องรอ: เปิดดูตัวละครอยู่ (ทุกคนพร้อมครบ = ปิดเอง)
+  const [wish, setWish] = useState(null); // ตัวที่กดเลือกไว้ตอนเปิดดู { id, mode } → เลือกค้างไว้ให้ในหน้าเลือกตัว
+  const wishRef = useRef(null);
+  useEffect(() => { wishRef.current = wish; }, [wish]);
   const [taken, setTaken] = useState([]);
   const [name, setName] = useState("");
   const [position, setPosition] = useState(null);
@@ -142,13 +147,13 @@ export default function App() {
   useEffect(() => {
     // เกมเพิ่งเริ่ม (ออกจาก LOBBY เป็นครั้งแรกของแมตช์นี้) -> เล่นฉากเปิดตัวผู้เล่นก่อนเข้าสนามจริงเสมอ
     // ใช้ preTrigger (โหมดกวาดจบในตัว) ไม่ใช่ holdCover — เพราะรู้ปลายทาง (gameintro) ทันทีอยู่แล้วในจังหวะเดียวกัน
-    // (ต่างจากตอนกดยืนยันตัวละครที่ต้องรอ server ตอบแบบไม่รู้เวลาแน่นอน) ถ้าใช้ holdCover ที่นี่จะเจอบั๊กใหม่:
+    // ถ้าใช้ holdCover ที่นี่จะเจอบั๊กใหม่:
     // ม่านจะปล่อยเปิดทันทีตั้งแต่เฟรมแรก (เพราะ screenKey เปลี่ยนพร้อมกันในเรนเดอร์เดียวกันอยู่แล้ว)
     const onState = (s) => {
       const matchStates = new Set(["CUTSCENE", "ORDER", "ACTION", "ATTACKING", "TRANSITION", "GAMEOVER"]);
       const wasInMatch = matchStates.has(prevGameStateRef.current);
       const nowInMatch = matchStates.has(s.gameState);
-      if (["LOBBY", "TEAM_MODE"].includes(s.gameState)) {
+      if (["LOBBY", "TEAM_MODE", "CHAR_SELECT"].includes(s.gameState)) {
         setTravel(null);
         setIntro(null);
         setShowIntro(false);
@@ -166,12 +171,20 @@ export default function App() {
       }
       if (!wasInMatch && nowInMatch) {
         curtainRef.current?.skip("gameintro");
-        ghostScreen(".ocl"); // หน้าเลือกโหมด/จัดทีมจางหายแทนการหายวับ (ลูกโลกอยู่ต่อในฉากเปิดแมตช์)
+        ghostScreen(".csg"); // หน้าเลือกตัวจางหายแทนการหายวับ (ลูกโลกอยู่ต่อในฉากเปิดแมตช์)
         setIntro({
           key: Date.now(), players: rosterOf(s.players), area: s.journey?.scene?.area || 1,
         });
         setShowIntro(true);
       }
+      const prev = prevGameStateRef.current;
+      if (s.gameState !== "LOBBY") setBrowsing(false);
+      if (s.gameState === "CHAR_SELECT" && prev !== "CHAR_SELECT") {
+        ghostScreen(".ocl"); // หน้าเลือกโหมดจางหาย
+        const w = wishRef.current; // ตัวที่เล็งไว้จากห้องรอ → บอก server ให้เลือกค้าง
+        if (w) socket.emit("pickCharacter", { characterId: w.id, mode: w.mode });
+      }
+      if (prev === "CHAR_SELECT" && s.gameState === "TEAM_MODE") ghostScreen(".csg");
       prevGameStateRef.current = s.gameState;
       publishTick(s.timeLeft);
       // timeLeft ไม่เก็บใน state: ดู tickStore.js
@@ -183,12 +196,6 @@ export default function App() {
     const onTick = (t) => publishTick(t);
     const onRoster = (r) => setRoster(r);
     const onPositions = (t) => setTaken(t);
-    const onTakenChars = (list) => setTakenChars(Array.isArray(list) ? list : []);
-    // ตัวละครที่เลือกได้คนเดียวต่อเกมถูกคนอื่นชิงไปก่อน (กดพร้อมกันเป๊ะ) -> กลับไปเลือกใหม่
-    const onCharTaken = ({ name } = {}) => {
-      alert(`${name || "ตัวละครนี้"} ถูกผู้เล่นอื่นเลือกไปแล้ว (เลือกได้ 1 คนต่อเกม) — เลือกตัวใหม่นะ`);
-      setStage("character");
-    };
     const onJoined = ({ sessionToken } = {}) => {
       saveSessionToken(sessionToken);
       navLockRef.current = false;
@@ -218,22 +225,29 @@ export default function App() {
     const onSessionInUse = () => console.warn('This game session is already connected in another tab.');
     const onRateLimited = ({ event } = {}) => console.warn(`Rate limited: ${event || 'socket event'}`);
     // join ล้มเหลว (ห้องเต็ม/เกมกำลังเล่นอยู่) -> ไม่มีการเปลี่ยนหน้าจริง ต้องปล่อยม่านเปิดเอง
-    // ไม่งั้นจอจะค้างมืดสนิทตลอดไป (holdCover ที่ confirmCharacter สั่งไว้ไม่มีจังหวะปล่อยเองในกรณีนี้)
+    // ไม่งั้นจอจะค้างมืดสนิทตลอดไป
     const onFull = () => {
       curtainRef.current?.release();
       navLockRef.current = false;
       alert("ขออภัย ห้องเต็มแล้ว (สูงสุด 7 คน)");
     };
     // เข้าร่วมไม่ได้เพราะแมตช์กำลังเล่น = เข้าดูเป็นผู้ชมแทน (รอบหน้ากลับมาเลือกที่นั่งได้เอง — spectateEnd)
+    let lateJoin = false;
     const onInProgress = () => {
       curtainRef.current?.release();
       navLockRef.current = false;
+      lateJoin = true;
       socket.emit("spectate");
     };
     const onMatchLive = (live) => setMatchLive(!!live);
-    const onSpectating = () => { setSpectating(true); setStage("connected"); };
-    const onSpectateEnd = () => { setSpectating(false); setState(null); setStage((cur) => (cur === "connected" ? "setup" : cur)); };
+    const onSpectating = () => { lateJoin = false; setSpectating(true); setStage("connected"); };
+    const onSpectateEnd = () => {
+      // เข้าห้องตอนคนอื่นเลือกโหมด/เลือกตัวอยู่: ยังไม่มีแมตช์ให้ชม
+      if (lateJoin) { lateJoin = false; alert("ห้องนี้กำลังเลือกโหมดหรือตัวละครอยู่ เข้าชมได้เมื่อเกมเริ่มแล้ว"); }
+      setSpectating(false); setState(null); setStage((cur) => (cur === "connected" ? "setup" : cur));
+    };
     const onPosTaken = () => {
+      navLockRef.current = false;
       alert("ตำแหน่งนี้ถูกจองแล้ว เลือกใหม่นะ");
       setStage("setup");
     };
@@ -242,8 +256,6 @@ export default function App() {
     socket.on("tick", onTick);
     socket.on("roster", onRoster);
     socket.on("positions", onPositions);
-    socket.on("takenChars", onTakenChars);
-    socket.on("characterTaken", onCharTaken);
     socket.on("joined", onJoined);
     socket.on('connect', onConnect);
     socket.on('reconnected', onReconnected);
@@ -261,14 +273,11 @@ export default function App() {
     // ข้อมูลตอนเชื่อมต่อที่มาถึงก่อนผูก listener (ดู connectData ใน socket.js)
     if (connectData.roster) onRoster(connectData.roster);
     if (connectData.positions) onPositions(connectData.positions);
-    if (connectData.takenChars) onTakenChars(connectData.takenChars);
     return () => {
       socket.off("state", onState);
       socket.off("tick", onTick);
       socket.off("roster", onRoster);
       socket.off("positions", onPositions);
-      socket.off("takenChars", onTakenChars);
-      socket.off("characterTaken", onCharTaken);
       socket.off("joined", onJoined);
       socket.off('connect', onConnect);
       socket.off('reconnected', onReconnected);
@@ -383,26 +392,25 @@ export default function App() {
 
   }, [stage, phase, cycle, skillMusic, skillMusicSeq, onceTick, lowQ, state?.cutscene?.id, journeyNow?.scene?.active, journeyNow?.scene?.seq, fodlanNow?.scene?.active, introOn]);
 
-  const goCharacter = (n, pos, col) => {
+  // ยืนยันชื่อ/ที่นั่ง → เข้าห้องรอเลย (หน้าเดิมค้างอยู่จน server ตอบ ลูกโลกร่วมเลื่อนไปเอง) — ตัวละครเลือกหลังเลือกโหมด
+  const joinRoom = (n, pos, col) => {
+    if (navLockRef.current) return;
+    navLockRef.current = true;
+    setTimeout(() => { navLockRef.current = false; }, 4000); // server ไม่ตอบ = กดใหม่ได้
     setName(n);
     setPosition(pos);
     setColor(col || null);
-    setStage("character");
-  };
-  // extra: ตัวเลือกเพิ่มเติมตอนเลือกตัว (ส่งไปพร้อมคำสั่ง join)
-  // ต้องรอ server ตอบ (join ห้อง) เวลาไม่แน่นอน — ใช้โหมด "ค้างปิดจอ" แทนโหมดกวาดจบในตัว
-  // แล้วค่อยปล่อยม่านเปิดตอนหน้าห้องรอ/เกมพร้อมแสดงจริง (ดู TransitionCurtain + useLayoutEffect ของมัน)
-  const confirmCharacter = (characterId, extra) => {
-    if (navLockRef.current) return;
-    navLockRef.current = true;
-    // 5.1.2: ไม่ปิดจอรอ server แล้ว — หน้าเลือกตัวค้างอยู่จนเข้าห้องรอ (ลูกโลกร่วมเลื่อนไปเป็นฉากเปลี่ยนหน้า)
-    socket.emit("join", { name, position, color, characterId, ...(extra || {}) });
+    socket.emit("join", { name: n, position: pos, color: col || null });
   };
   const leaveLobby = () => {
     saveSessionToken(null);
     socket.emit('leave');
+    if (position) {
+      socket.emit('reserve', { position }); // ที่นั่งเดิมยังเป็นของเราในหน้าตั้งชื่อ
+      setTaken((list) => list.filter((n) => n !== position));
+    }
     setState(null);
-    setStage('character');
+    setStage('setup');
   };
 
   // นำทางแบบ "ปิดจอก่อน แล้วค่อยสลับเนื้อหาจริง" — ใช้กับการกดปุ่มในหน้าจอ (local, ไม่ต้องรอ server)
@@ -463,23 +471,10 @@ export default function App() {
         initialName={name}
         initialPos={position}
         initialColor={color}
-        onNext={(n, pos, col) => navigate("character", () => goCharacter(n, pos, col))}
+        onNext={joinRoom}
       />
     );
     screenKey = "setup";
-  } else if (stage === "character") {
-    screen = (
-      <CharacterSelect
-        roster={roster}
-        takenChars={takenChars}
-        position={position}
-        color={color}
-        name={name}
-        onConfirm={confirmCharacter}
-        onBack={() => navigate("setup", () => setStage("setup"))}
-      />
-    );
-    screenKey = "character";
   } else if (!state) {
     screen = (
       <OcScreen style={{ display: "grid", placeItems: "center" }}>
@@ -487,6 +482,21 @@ export default function App() {
       </OcScreen>
     );
     screenKey = "connecting";
+  } else if (state.gameState === "CHAR_SELECT") {
+    screen = (
+      <CharacterSelect
+        key="pick"
+        roster={roster}
+        state={state}
+        initialPick={wish || state.players.find((p) => p.id === state.youId)?.pick || null}
+        onPick={(pk) => { setWish(pk); socket.emit("pickCharacter", { characterId: pk?.id || null, mode: pk?.mode }); }}
+        onBack={() => socket.emit("charBackToMode")}
+      />
+    );
+    screenKey = "character";
+  } else if (state.gameState === "LOBBY" && browsing) {
+    screen = <CharacterSelect key="browse" roster={roster} initialPick={wish} onPick={setWish} onBack={() => { ghostScreen(".csg"); setBrowsing(false); }} />;
+    screenKey = "character";
   } else if (["LOBBY", "TEAM_MODE"].includes(state.gameState)) {
     screen = (
       <Lobby
@@ -495,7 +505,8 @@ export default function App() {
         onToggleLowQ={toggleLowQ}
         skillConfirmOn={skillConfirmOn}
         onToggleSkillConfirm={toggleSkillConfirm}
-        onBack={() => navigate("character", () => leaveLobby())}
+        onBrowse={() => { ghostScreen(".ocl"); setBrowsing(true); }}
+        onBack={() => navigate("setup", () => leaveLobby())}
       />
     );
     screenKey = "lobby";

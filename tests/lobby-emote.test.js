@@ -114,9 +114,13 @@ test('อีโมตห้องรอ: ส่งต่อให้ทุกค
     assert.equal(e2.playerId, st.players.find((p) => p.name === 'Bee').id);
 
     // เริ่มเกมแล้ว -> ไม่รับอีโมตอีก
-    const started = waitForEvent(a, 'state', (s) => !['LOBBY', 'TEAM_MODE'].includes(s.gameState));
+    const started = waitForEvent(a, 'state', (s) => !['LOBBY', 'TEAM_MODE', 'CHAR_SELECT'].includes(s.gameState));
+    const picking = waitForEvent(a, 'state', (s) => s.gameState === 'CHAR_SELECT');
     a.emit('selectGameMode', { mode: 'ffa' });
     b.emit('selectGameMode', { mode: 'ffa' });
+    await picking;
+    a.emit('lockCharacter', { characterId: 'muimi' });
+    b.emit('lockCharacter', { characterId: 'muimi' });
     await started;
     const before = gotA.length;
     await delay(650);

@@ -2,8 +2,8 @@
 //  LOBBY = ห้องรอ (oc/lobby/LobbyRoom) · TEAM_MODE = เลือกโหมดบนโลก (ModeVote)
 //  อีโมตปักบนโลกได้เฉพาะหน้าห้องรอ (server ส่งต่อ "lobbyEmote" ให้ทุกคนในห้อง) — หน้าเลือกโหมด/จัดทีมไม่มีอีโมต
 //  เปลี่ยนหน้า: ลูกโลกเลื่อนไปตำแหน่งใหม่ · UI หน้าเก่าค้างเป็นภาพจางหายไป (ViewLayer) · UI หน้าใหม่ลอยขึ้น (oc-enter)
-//  ปุ่มย้อนกลับถอยทีละขั้น: เลือกโหมด → ห้องรอ (modeBackToLobby) → เลือกตัว (onBack = ออกจากห้อง)
-//  มาจากหน้าเลือกตัว: ภาพตัวละครบินลงตราของเรา (oc/lobby/heroArrival)
+//  ปุ่มย้อนกลับถอยทีละขั้น: เลือกโหมด → ห้องรอ (modeBackToLobby) → ตั้งชื่อ (onBack = ออกจากห้อง)
+//  เลือกโหมดเสร็จ → หน้าเลือกตัว (CHAR_SELECT — screens/CharacterSelect) · ห้องรอเปิดดูตัวละครก่อนได้ (onBrowse)
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import GlobeCanvas from "../globe/GlobeCanvas";
 import { OcScreen } from "../oc/ui";
@@ -11,7 +11,6 @@ import { clickSound } from "../audio";
 import { useLobbyEmotes, sendEmote } from "../oc/lobby/emotes";
 import LobbyRoom from "../oc/lobby/LobbyRoom";
 import ModeVote from "../oc/lobby/ModeVote";
-import { useHeroArrival } from "../oc/lobby/heroArrival";
 import "../oc/lobby/lobby.css";
 
 const VIEW_H = 2 * 6 * Math.tan((16 * Math.PI) / 180); // ความสูงจอเป็นหน่วยฉาก (กล้อง fov 32 ห่าง 6)
@@ -88,7 +87,7 @@ function ViewLayer({ ghostRef, children }) {
   return <div ref={ref} className="ocl-view">{children}</div>;
 }
 
-export default function Lobby({ state, onBack, lowQ, onToggleLowQ, skillConfirmOn = true, onToggleSkillConfirm }) {
+export default function Lobby({ state, onBack, lowQ, onToggleLowQ, skillConfirmOn = true, onToggleSkillConfirm, onBrowse }) {
   const view = state.gameState === "TEAM_MODE" ? "TEAM_MODE" : "LOBBY";
   const vp = useViewport();
   const [core, setCore] = useState(null);
@@ -106,7 +105,6 @@ export default function Lobby({ state, onBack, lowQ, onToggleLowQ, skillConfirmO
   const interceptRef = useRef(null); // หน้าย่อยดักคลิกบนโลกก่อน (หมุดโหมด) — คืน true = กินคลิกนั้น
 
   useLobbyEmotes(core);
-  const hero = useHeroArrival(view === "LOBBY");
 
   // คลิกบนโลก (ไม่ใช่ลาก): หมุดของหน้าย่อยก่อน ไม่โดนหมุดค่อยปักอีโมตที่เลือกไว้
   useEffect(() => {
@@ -150,7 +148,7 @@ export default function Lobby({ state, onBack, lowQ, onToggleLowQ, skillConfirmO
             onToggleLowQ={onToggleLowQ}
             skillConfirmOn={skillConfirmOn}
             onToggleSkillConfirm={onToggleSkillConfirm}
-            hero={hero}
+            onBrowse={onBrowse}
             onBack={onBack}
           />
         </ViewLayer>

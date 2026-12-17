@@ -191,8 +191,11 @@ test("A fking boss!!: คนอื่นฮีลไม่ได้ · ฮีล
 });
 
 test("หมวด Boss: เลือก Master แล้วตัว Boss เลือกไม่ได้", () => {
-  setup();
-  assert.ok(view.takenUniqueChars().includes("master"));
+  const { m, b } = setup();
+  const CharSelect = require("../../server/charSelect.js");
+  m.pick = { id: "master", mode: null }; m.pickLocked = true;
+  assert.ok(CharSelect.takenFor(b.id).includes("master"));
+  assert.deepEqual(CharSelect.takenFor(m.id), [], "ตัวที่เรายืนยันเองไม่นับว่าถูกคนอื่นเลือก");
 });
 
 test("เฟส 2: ตีปกติ 2 ครั้ง · สกิล 2 ครั้งต่อตา · Twin Sword 2 ครั้งก่อนคูลดาวน์ · ครั้งที่ 3 ใหญ่ + สตั้น · อ่อนแอ/เปราะบาง Lv2", () => {

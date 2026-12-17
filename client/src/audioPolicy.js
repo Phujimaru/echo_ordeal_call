@@ -3,7 +3,7 @@
 export function musicForState(state, { lowQ = false, cycleSeq = 0, intro = false } = {}) {
   const phase = state?.gameState;
   if (!phase) return { name: "lobby5" };
-  if (["LOBBY", "TEAM_MODE"].includes(phase)) return { name: "lobby5" };
+  if (["LOBBY", "TEAM_MODE", "CHAR_SELECT"].includes(phase)) return { name: "lobby5" };
   // Fodlan (GRID_PLAN §8.5): ฉากเปิดแมตช์ — การ์ด/ลูกโลกหมุนดิ่ง = เพลงห้องรอเดิม · เห็นแผนที่ทวีปแล้ว (fodlanMap) = เพลงฉากแผนที่ (ผู้ใช้สั่ง)
   // Nautilus (§8.9): ฉากเปิดยืมฉาก Fodlan แต่ไม่มีเพลงแผนที่ — ห้องรอเงียบลงตอนเห็นแผนที่ (ชั้น 1 ไม่มีเพลง)
   if (intro) return { name: state?.world === "eos" ? "eos_intro" : "lobby5" }; // Eos: ฉากเปิด = Somnus

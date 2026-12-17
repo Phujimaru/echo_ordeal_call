@@ -1,15 +1,15 @@
-import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { clickSound } from "../audio";
+import { socket } from "../socket";
+import { useTick } from "../tickStore";
 import { FALLBACK } from "../data/avatars";
-import { POSITION_COLORS } from "../data/positions";
 import GlobeCanvas from "../globe/GlobeCanvas";
-import { SharedGlobeContext } from "../globe/SharedGlobe";
-import { setHeroHandoff } from "../oc/heroHandoff";
 import { OcScreen, OcButton } from "../oc/ui";
 import { preloadPortraits, getPortrait, portraitDone } from "../oc/charselect/portraits";
 import "../oc/charselect/charselect.css";
 import "../oc/charselect/charGrid.css";
 import CharStats from "../oc/charselect/CharStats";
+import PickStrip from "../oc/charselect/PickStrip";
 import { ELEMENTS, SKILL_ELEMENTS } from "../data/elements";
 
 // หน้าเลือกตัวละคร (ผู้ใช้เลือกแบบ "ตารางรูป + แผงใหญ่" 2026-12-04 แทนการ์ดโคจรรอบลูกโลก)
@@ -17,8 +17,9 @@ import { ELEMENTS, SKILL_ELEMENTS } from "../data/elements";
 //  ชี้ = แผงขวาแสดงตัวนั้นชั่วคราว · กด = เลือก (ค้างบนแผง + ปุ่มยืนยันใช้ได้) · กดตัวเดิม/ที่ว่าง/Esc = เลิกเลือก
 //  แผง: ภาพเต็มตัว · ชื่อ · เผ่า (เลือก/ชนะ/อัตราชนะถอดออก 2026-12-06 — ดูที่ปุ่มสถิติ) · ชุดเดียวกับแถบสถิติ) · สกิล (ชี้ = คำอธิบายลอยข้างแผง) · โหมด · ยืนยัน
 //  คีย์ลัด: Esc = ปิดสถิติ / เลิกเลือก · Enter = ยืนยัน · ลูกศร = เลื่อนตัวที่เลือกในตาราง
-//  ยืนยัน (ช่วงก่อนเข้าเกม) = ส่งกรอบภาพเต็มตัวให้ห้องรอ (heroHandoff) ทำภาพบินไปเป็นตราโปรไฟล์
-//  ลูกโลกร่วมยังอยู่ (เลื่อนไปหลังแผงขวา) เพื่อให้ฉากต่อเนื่องกับหน้าเลือกที่นั่ง/ห้องรอ
+//  ใช้ 2 ที่ (ผู้ใช้สั่ง 2026-12-17): ช่วงเลือกตัวหลังเลือกโหมด (state = CHAR_SELECT · server/charSelect.js) · เปิดดูจากห้องรอ (browse)
+//  ช่วงเลือกตัว: ตัวที่เลือกค้างส่งไป server ทันที (หมดเวลา = ใช้ตัวนั้น) · ยืนยันแล้วกดยกเลิกได้จนกว่าจะครบทุกคน
+//  ลูกโลกร่วมยังอยู่ (เลื่อนไปหลังแผงขวา) เพื่อให้ฉากต่อเนื่องกับห้องรอ/เลือกโหมด
 
 // หมวด = เผ่าพันธุ์ (characters/_race.js ผ่าน roster.race) · order = ลำดับในตาราง (ตัวที่ไม่อยู่ใน order ต่อท้าย)
 const RACE_GROUPS = [
@@ -115,8 +116,6 @@ function inkOn(hex) {
   return 0.299 * r + 0.587 * g + 0.114 * b > 165 ? "#13305a" : "#fff";
 }
 
-const nowMs = () => performance.now();
-
 // รายการสกิลที่แผงแสดง (สกิลติดตัว 2+ มีเฉพาะบางตัว)
 function skillRows(sel) {
   const skills = [];
@@ -134,13 +133,26 @@ function skillRows(sel) {
   return skills;
 }
 
-// สถิติจาก host (server/charStats.js) — ข้อมูลเก่า = { [id]: stats } ตรงๆ
+// เวลาที่เหลือ (เล่นคนเดียว = ไม่จับเวลา → server ส่ง 0)
+function PickTimer() {
+  const t = useTick();
+  if (!(t > 0)) return null;
+  return (
+    <span className="csg-timer" data-low={t <= 10 ? "true" : undefined} role="timer">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="11" r="7" /><path d="M10 7v4l2.6 1.8M8 1.8h4" /></svg>
+      <b>{t}</b>
+    </span>
+  );
+}
 
-// confirmLabel / backLabel / title: ปรับข้อความหน้าจอได้ (ค่าเริ่มต้นใช้ตอนเลือกตัวก่อนเข้าห้องรอ)
-export default function CharacterSelect({ roster, position, color: myColor, name, takenChars = [], confirmLabel = "ยืนยัน", backLabel = "ย้อนกลับ", title, onConfirm, onBack }) {
-  const color = myColor || POSITION_COLORS[position] || "#9B4F96";
-  // อยู่บนลูกโลกร่วม = ช่วงก่อนเข้าเกม (ต่อไปคือห้องรอ) → ส่งภาพหลักต่อให้ห้องรอ
-  const preGame = !!useContext(SharedGlobeContext);
+/**
+ * @param state สถานะห้อง (ช่วงเลือกตัว) · ไม่ส่ง = เปิดดูจากห้องรอ (ไม่มีปุ่มยืนยัน)
+ * @param initialPick { id, mode } ตัวที่เลือกค้างไว้ · onPick(pick) = แจ้งทุกครั้งที่เปลี่ยนตัว/โหมด
+ */
+export default function CharacterSelect({ roster, state = null, initialPick = null, onPick, onBack }) {
+  const me = state ? state.players.find((p) => p.id === state.youId) : null;
+  const locked = !!me?.pickLocked;
+  const takenChars = state?.takenChars || [];
 
   const grouped = useMemo(() => {
     const gs = RACE_GROUPS.map((g) => ({ ...g, chars: charsInGroup(roster, g) })).filter((g) => g.chars.length > 0);
@@ -156,22 +168,21 @@ export default function CharacterSelect({ roster, position, color: myColor, name
   }, [grouped]);
   useEffect(() => { preloadPortraits(orderedRoster.map((c) => c.img), { front: true }); }, [orderedRoster]);
 
-  // ไม่บอกว่าผู้เล่นคนอื่นเลือกใคร — ปิดเฉพาะตัว unique ที่ server แจ้งว่าถูกเลือกไปแล้ว
-  const isTaken = (c) => !!c && !!c.unique && takenChars.includes(c.id);
+  // ไม่บอกว่าศัตรูเลือกใคร — ปิดเฉพาะตัวที่เลือกได้คนเดียวต่อเกมซึ่งคนอื่นยืนยันไปแล้ว (server ส่งมา)
+  const isTaken = (c) => !!c && takenChars.includes(c.id);
   const blockReason = (c) => (c && isTaken(c) ? "ถูกเลือกไปแล้ว" : null);
   const statusOf = (c) => (!c ? null : blockReason(c) || (c.locked ? "ยังไม่ปลดล็อก" : null));
 
   const [race, setRace] = useState(ALL);
-  const [picked, setPicked] = useState(null);
+  const [picked, setPicked] = useState(initialPick?.id || null);
   const [hover, setHover] = useState(null);
   const [statsOpen, setStatsOpen] = useState(false);
   const [desc, setDesc] = useState(null); // { i, top } แถวสกิลที่ชี้อยู่
-  const [modeOf, setModeOf] = useState({}); // id → key โหมดที่เลือก (ไม่เลือก = โหมดแรก)
-
+  const [modeOf, setModeOf] = useState(() => (initialPick?.mode ? { [initialPick.id]: initialPick.mode } : {})); // id → key โหมดที่เลือก (ไม่เลือก = โหมดแรก)
 
   const modeKey = (c) => (c && Array.isArray(c.modes) && c.modes.length ? (modeOf[c.id] || c.modes[0].key) : null);
-  const withMode = (c) => {
-    const m = c && Array.isArray(c.modes) ? c.modes.find((x) => x.key === modeKey(c)) : null;
+  const withMode = (c, key = modeKey(c)) => {
+    const m = c && Array.isArray(c.modes) ? c.modes.find((x) => x.key === key) : null;
     if (!m || !m.charName) return c;
     return { ...c, name: m.charName, img: m.img || c.img, passive: m.passive, passive2: m.passive2, passive3: m.passive3, passive4: m.passive4, passive5: m.passive5, basic: m.basic, secondary: m.secondary, ultimate: m.ultimate };
   };
@@ -185,6 +196,7 @@ export default function CharacterSelect({ roster, position, color: myColor, name
   const shownGroup = shown ? groupOf.get(shown.id) : null;
   const shownStatus = statusOf(shown);
   const canConfirm = !!sel && !sel.locked && !blockReason(sel);
+  const imgOf = (pk) => { const c = byId.get(pk.id); return c ? withMode(c, pk.mode).img || c.img : null; };
   const skills = skillRows(shown);
 
   const activeGroup = race === ALL ? null : grouped.find((g) => g.key === race) || null;
@@ -218,12 +230,17 @@ export default function CharacterSelect({ roster, position, color: myColor, name
   const rows = [];
   for (let i = 0; i < list.length; i += cols) rows.push(list.slice(i, i + cols));
 
-  const holdUntil = useRef(0);
-  const fullRef = useRef(null);
-  const artRef = useRef(null);
+  // แจ้งตัวที่เลือกค้างไว้ (ช่วงเลือกตัว = ส่ง server · เปิดดู = จำไว้ให้ตอนเลือกจริง)
+  const onPickRef = useRef(onPick);
+  useLayoutEffect(() => { onPickRef.current = onPick; });
+  const firstPick = useRef(true);
+  useEffect(() => {
+    if (firstPick.current) { firstPick.current = false; return; }
+    onPickRef.current?.(picked ? { id: picked, mode: selMode } : null);
+  }, [picked, selMode]);
 
   const pick = (id) => {
-    if (nowMs() < holdUntil.current) return;
+    if (locked) return; // ยืนยันแล้ว: ชี้ดูตัวอื่นได้ แต่เปลี่ยนตัวต้องกดยกเลิกก่อน
     clickSound();
     setStatsOpen(false);
     setDesc(null);
@@ -236,24 +253,17 @@ export default function CharacterSelect({ roster, position, color: myColor, name
     setHover(null);
   };
 
-  // ส่งภาพเต็มตัวต่อให้ห้องรอ (ภาพเดียวกับตราโปรไฟล์ c.img) + กรอบบนจอตอนนี้
-  const handOffHero = () => {
-    if (!preGame || !sel?.img) return;
-    const el = artRef.current || fullRef.current;
-    const r = el?.getBoundingClientRect();
-    if (r && r.width > 0) { setHeroHandoff({ img: withMode(sel).img || sel.img, rect: r, color }); holdUntil.current = nowMs() + 4000; }
-  };
   const confirm = () => {
-    if (!picked || !canConfirm || nowMs() < holdUntil.current) return;
+    if (!state || locked || !canConfirm) return;
     setHover(null);
-    handOffHero();
-    onConfirm(picked, selMode ? { mode: selMode } : undefined);
+    socket.emit("lockCharacter", { characterId: picked, mode: selMode });
   };
+  const unlock = () => socket.emit("lockCharacter", { on: false });
 
   // คีย์ลัด (ผ่าน ref = ค่าล่าสุดเสมอ)
   const keyRef = useRef(null);
   useLayoutEffect(() => {
-    keyRef.current = { statsOpen, picked, list, cols, confirm, pick };
+    keyRef.current = { statsOpen, picked, list, cols, confirm, pick, locked };
   });
   useEffect(() => {
     const onKey = (e) => {
@@ -261,13 +271,13 @@ export default function CharacterSelect({ roster, position, color: myColor, name
       if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
       if (e.key === "Escape") {
         if (k.statsOpen) { e.stopPropagation(); setStatsOpen(false); return; }
-        if (k.picked && nowMs() >= holdUntil.current) { e.stopPropagation(); clickSound(); setPicked(null); }
+        if (k.picked && !k.locked) { e.stopPropagation(); clickSound(); setPicked(null); }
         return;
       }
       if (k.statsOpen) return;
       if (e.key === "Enter" && k.picked && !(e.target && e.target.closest && e.target.closest("button"))) { e.preventDefault(); k.confirm(); return; }
       const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -k.cols, ArrowDown: k.cols }[e.key];
-      if (!step || !k.list.length) return;
+      if (!step || !k.list.length || k.locked) return;
       e.preventDefault();
       const i = k.list.findIndex((c) => c.id === k.picked);
       const next = i < 0 ? 0 : Math.max(0, Math.min(k.list.length - 1, i + step));
@@ -290,17 +300,11 @@ export default function CharacterSelect({ roster, position, color: myColor, name
   const descRow = desc && skills[desc.i];
 
   return (
-    <OcScreen className="cs-screen csg">
+    <OcScreen className="cs-screen csg" data-locked={locked ? "true" : undefined}>
       <GlobeCanvas layout={GLOBE_LAYOUT} drag={false} />
 
       <header className="csg-top oc-enter" ref={topRef}>
-        {position != null && (
-          <span className="cs-me" style={{ "--pc": color }}>
-            <span className="cs-me-orb"><i>P</i>{position}</span>
-            <b>{name || "ผู้เล่น"}</b>
-          </span>
-        )}
-        {title && <h1 className="oc-h2 csg-title">{title}</h1>}
+        {state && <PickTimer />}
         <nav className="csg-tabs" aria-label="เผ่า">
           {raceTabs.map((t) => (
             <button
@@ -374,9 +378,9 @@ export default function CharacterSelect({ roster, position, color: myColor, name
           </div>
         ) : (
           <>
-            <div className="csg-full" ref={fullRef} key={`f${shown.id}${shown.img}`}>
+            <div className="csg-full" key={`f${shown.id}${shown.img}`}>
               <div className="csg-full-slab" aria-hidden="true" />
-              <div className={`csg-full-art${shownStatus ? " dim" : ""}`} ref={artRef}>
+              <div className={`csg-full-art${shownStatus ? " dim" : ""}`}>
                 <FullArt c={shown} />
               </div>
             </div>
@@ -397,6 +401,7 @@ export default function CharacterSelect({ roster, position, color: myColor, name
                     <button
                       key={m.key} type="button" role="radio" aria-checked={modeKey(shownBase) === m.key}
                       className={`csg-mode${modeKey(shownBase) === m.key ? " on" : ""}`}
+                      disabled={locked}
                       onClick={() => { clickSound(); setModeOf((o) => ({ ...o, [shownBase.id]: m.key })); }}
                     >{m.name}</button>
                   ))}
@@ -443,19 +448,23 @@ export default function CharacterSelect({ roster, position, color: myColor, name
           </div>
         )}
 
-        <div className="csg-go">
-          <button type="button" className="csg-confirm" disabled={!canConfirm} onClick={confirm}>
-            {sel && <span className="csg-confirm-who">{withMode(sel).name}</span>}
-            <span>{confirmLabel}</span>
-          </button>
-        </div>
+        {state && (
+          <div className="csg-go">
+            <button type="button" className={`csg-confirm${locked ? " locked" : ""}`} disabled={!locked && !canConfirm} data-sfx={locked ? "back" : "confirm"} onClick={locked ? unlock : confirm}>
+              {sel && <span className="csg-confirm-who">{withMode(sel).name}</span>}
+              <span>{locked ? "ยกเลิก" : "ยืนยัน"}</span>
+            </button>
+          </div>
+        )}
       </aside>
+
+      {state && <PickStrip players={state.players} youId={state.youId} imgOf={imgOf} />}
 
       {statsOpen && <CharStats groups={grouped} initialGroup={activeGroup ? activeGroup.key : null} onClose={() => setStatsOpen(false)} />}
 
       <OcButton className="cs-back oc-back oc-enter d2" onClick={onBack}>
         <span aria-hidden="true">←</span>
-        {backLabel}
+        ย้อนกลับ
       </OcButton>
     </OcScreen>
   );

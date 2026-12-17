@@ -5,7 +5,7 @@ Object.assign(module.exports, {
   resetModeVotes, resetPregameFlowToLobby, validGameMode, modeOptionsFor, normWorld,
   modeVoteSummary, voteGameMode, remainingTeamWinInfo, releaseReservation,
   reservePosition, positionsFor, positionUsedByOther, checkLobbyReady, startSoloTest, startMatch, backToLobby,
-  relayLobbyEmote, modeSelectBackToLobby, rematchVote, ntWhaleOf,
+  relayLobbyEmote, modeSelectBackToLobby, rematchVote, ntWhaleOf, openModeSelect,
 });
 
 const lazyRequire = require("./lazyRequire")(require);
@@ -22,6 +22,7 @@ const combat = require("./combat");
 const cutscene = require("./cutscene");
 const draw = require("./phases/draw");
 const shop = require("./shop");
+const charSelect = require("./charSelect");
 const socketLayer = require("./socket");
 const timers = require("./timers");
 const view = require("./view");
@@ -49,7 +50,7 @@ function isAlly(a, b) {
   return !!(teamModeActive() && a.teamId && b.teamId && a.teamId === b.teamId);
 }
 function pregameStateActive() {
-  return match.gameState === "LOBBY" || match.gameState === "TEAM_MODE";
+  return ["LOBBY", "TEAM_MODE", "CHAR_SELECT"].includes(match.gameState);
 }
 function resetTeamAssignments(resetMode = false) {
   for (const p of Object.values(match.players)) {
@@ -68,10 +69,17 @@ function resetModeVotes() {
   for (const p of Object.values(match.players)) { p.modeVote = null; p.modeWorld = null; p.eosDiff = null; p.ntWhale = null; }
 }
 function resetPregameFlowToLobby() {
+  stopCharSelect();
   match.gameState = "LOBBY";
   resetTeamAssignments(true);
   resetModeVotes();
   for (const p of Object.values(match.players)) p.ready = false;
+}
+function stopCharSelect() {
+  if (match.gameState !== "CHAR_SELECT") return;
+  timers.clearPhaseTimer();
+  match.timeLeft = 0;
+  charSelect.clear();
 }
 function validGameMode(mode, count = Object.keys(match.players).length) {
   if (mode === "ffa") return count >= 1; // 1 คน = เล่นทดสอบคนเดียว (ปุ่ม "เล่นคนเดียว" ในห้องรอ)
@@ -158,6 +166,11 @@ function enterModeSelect() {
   const list = Object.values(match.players);
   // เล่นคนเดียวก็เข้าหน้าเลือกโหมดได้ (อิสระแบบทดสอบ — โหมดทีมจะเป็นปุ่มสีเทาเอง)
   if (list.length < 1 || !list.every((p) => p.ready)) return;
+  openModeSelect();
+}
+// เปิดหน้าเลือกโหมด (จากห้องรอ / ย้อนกลับจากหน้าเลือกตัว)
+function openModeSelect() {
+  stopCharSelect();
   resetTeamAssignments(false);
   resetModeVotes();
   match.gameMode = "pending";
@@ -180,12 +193,12 @@ function startMode(mode, world = "earth") {
   match.eosDiff = mode === "eos" ? eosDiff : null;
   match.nautilusWhale = match.world === "earth" ? ntWhale : null; // Origin (ภูมิภาค Nautilus รวมเข้าแล้ว 2026-12-06): // Nautilus: ทาลัสซาเปิด/ปิด (ขั้น 2 อ่านค่านี้ — state.fodlan.whaleEnabled)
   if (mode === "eos") {
-    // Eos PVE: ทุกคนทีม A ยืนยันแล้ว → เข้าแมตช์ทันที (ไม่มีหน้าเลือกทีม)
+    // Eos PVE: ทุกคนทีม A ยืนยันแล้ว → เลือกตัวทันที (ไม่มีหน้าเลือกทีม)
     match.gameMode = mode;
     match.teamSize = count;
     match.teamCount = 1;
     for (const p of Object.values(match.players)) { p.teamId = TEAM_IDS[0]; }
-    startMatch();
+    charSelect.enter();
     return;
   }
   if (mode === "ffa") {
@@ -193,14 +206,14 @@ function startMode(mode, world = "earth") {
     match.teamSize = 1;
     match.teamCount = 0;
     resetTeamAssignments(false);
-    startMatch();
+    charSelect.enter();
     return;
   }
   match.gameMode = mode;
   match.teamSize = mode === "duo" ? 2 : 3;
   match.teamCount = Math.floor(count / match.teamSize);
-  randomTeams();
-  startMatch();
+  randomTeams(); // สุ่มทีมก่อนเลือกตัว — วางแผนกับเพื่อนร่วมทีมได้
+  charSelect.enter();
 }
 // duo / trio: สุ่มทีมให้เลย ไม่มีหน้าเลือกทีม (ผู้ใช้สั่ง 2026-11-02) — สลับลำดับผู้เล่นแล้วแบ่งทีมละ teamSize คน
 function randomTeams(random = Math.random) {
@@ -378,7 +391,7 @@ function relayLobbyEmote(playerId, payload) {
 }
 
 // ---------- เล่นอีกรอบ (หน้าจบเกม — ผู้ใช้สั่ง 2026-11-09) ----------
-//  ผู้เล่นที่ยังต่ออยู่กด "อีกรอบ" ครบทุกคน = กลับห้องรอแล้วเริ่มแมตช์ใหม่ทันทีด้วยโหมด/โลกเดิม (ไม่ต้องกดพร้อม/โหวตใหม่ · ทีม duo/trio สุ่มใหม่)
+//  ผู้เล่นที่ยังต่ออยู่กด "อีกรอบ" ครบทุกคน = กลับไปหน้าเลือกตัวด้วยโหมด/โลกเดิม ตัวเดิมเลือกค้างไว้ให้ (ไม่ต้องกดพร้อม/โหวตใหม่ · ทีม duo/trio สุ่มใหม่)
 //  คนที่หลุดอยู่ถูกตัดออกจากห้องก่อนเริ่ม · จำนวนคนไม่พอโหมดเดิม = ค้างที่ห้องรอตามปกติ · กดซ้ำ = ยกเลิก
 function rematchVote(playerId) {
   if (match.gameState !== "GAMEOVER") return;

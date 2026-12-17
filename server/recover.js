@@ -8,7 +8,7 @@ const match = require("./match");
 
 const RETRY_SECONDS = 1;
 const MAX_TRIES = 3;
-const IDLE = new Set(["LOBBY", "TEAM_MODE", "GAMEOVER"]);
+const IDLE = new Set(["LOBBY", "TEAM_MODE", "CHAR_SELECT", "GAMEOVER"]);
 let tries = { round: -1, n: 0 };
 
 function stalled() { return !IDLE.has(match.gameState) && !match.phaseTimerId; }

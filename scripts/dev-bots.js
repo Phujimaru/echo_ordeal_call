@@ -1,7 +1,7 @@
 // บอทสำหรับทดสอบกระดาน (เฉพาะ dev) — เข้าห้อง server ที่รันอยู่ แล้วเล่นแบบง่ายๆ
 //  ใช้คู่กับ ?autoplay=muimi ฝั่ง client (ผู้เล่นจริงนั่งที่ 1 · บอทนั่งที่ 2..)
 //  รัน: node scripts/dev-bots.js [จำนวนบอท=3] [url=http://localhost:3000] [โหมด=ffa|duo|trio] [สนาม=earth|fodlan|nautilus]
-//  บอท: พร้อม → โหวตโหมด (ทีม: เลือกทีมสลับกัน + ยืนยัน) → จั่วจนแต้ม ≥ 16 แล้ว "พอ"
+//  บอท: พร้อม → โหวตโหมด → ยืนยันตัวละคร → จั่วจนแต้ม ≥ 16 แล้ว "พอ"
 //   → ตาของตัวเอง: เดินก่อน (มีเหรียญ = แวะร้านบ้าง ไม่งั้นเข้าหาศัตรูใกล้สุด) แล้วสุ่มทำ (ให้ทดสอบครอบคลุม):
 //     ใช้สกิลที่แต้มพอ · ใช้ของในกระเป๋า · ซื้อของถ้ายืนติดร้าน → ตีถ้าถึง ไม่งั้น "รอ"
 const path = require("path");
@@ -25,7 +25,7 @@ function bot(i) {
   let tried = {}; // สิ่งที่ลองไปแล้วในตานี้ (กันวนซ้ำเมื่อ server ไม่รับคำสั่ง)
   let watchdog = null; // คำสั่งไม่ถูกรับ (ไม่มี state ใหม่) → "รอ" จบตา ไม่ให้ค้างจนหมดเวลา
   let shopTrip = false; // กำลังเดินไปร้าน (ข้ามหลายตา)
-  s.on("connect", () => s.emit("join", { name, position: i + 2, color: COLORS[i % COLORS.length], characterId: CHARS[i % CHARS.length] }));
+  s.on("connect", () => s.emit("join", { name, position: i + 2, color: COLORS[i % COLORS.length] }));
   s.on("state", (st) => {
     const me = st.players.find((p) => p.id === st.youId);
     if (!me) return;
@@ -34,6 +34,7 @@ function bot(i) {
     if (st.gameState === "LOBBY" && !me.ready && st.players.length >= N + 1 && !readySent) { readySent = true; s.emit("toggleReady"); }
     if (st.gameState === "LOBBY" && me.ready) readySent = false;
     if (st.gameState === "TEAM_MODE" && !me.modeVote) s.emit("selectGameMode", { mode: MODE, world: WORLD });
+    if (st.gameState === "CHAR_SELECT" && !me.pickLocked) s.emit("lockCharacter", { characterId: CHARS[i % CHARS.length] });
     // หน้าต่างถามรับการ์ด / ปัดป้อง
     if (st.cardAsk && st.cardAsk.id === me.id) s.emit("answerTakeCard", { take: true });
     if (st.parryAsk) for (const e of st.parryAsk.entries) if (e.holderId === me.id && !e.done) s.emit("answerParry", { targetId: e.targetId, cardIndex: null });

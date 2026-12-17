@@ -1,10 +1,11 @@
 // ห้องรอ (gameState LOBBY) — ลูกโลกกลางจอ (ตำแหน่งเดิม) · ที่นั่ง P1–P6 เรียงเป็นวงโคจรรอบโลก (ซ้าย/ขวา) มีเส้นโยงถึงผิวโลก
 //  มุมขวาบน = ตั้งค่า · ขวาล่าง = ปุ่มพร้อม · ซ้ายล่าง = ย้อนกลับ · กลางล่าง = อีโมต
-//  ข้อมูลลับ: ตัวละครของคนอื่นห้ามโชว์ (state ส่ง img/character ของทุกคนมา — ใช้เฉพาะของเราเอง)
+//  ยังไม่มีใครเลือกตัวในห้องรอ (เลือกหลังเลือกโหมด) — ตราที่นั่ง = ดาว Echo สีผู้เล่น · ปุ่มเจ้าหญิง Echo = เปิดดูตัวละครก่อน
 import { socket } from "../../socket";
 import { POSITIONS } from "../../data/positions";
 import { OcButton } from "../ui";
 import EmoteDock from "./EmoteDock";
+import echoPrincess from "../../assets/ui/echo_princess.webp";
 
 const DEG = Math.PI / 180;
 
@@ -42,9 +43,8 @@ function seatSpots(n, ring, h) {
   return { spots, R };
 }
 
-/** ที่นั่งหนึ่งที่ — ของเรามีภาพตัวละคร · คนอื่นเป็นตราผนึก · ว่าง = กรอบเส้นประ */
-function Seat({ n, p, me, spot, i, hero }) {
-  const img = me ? (p.character?.img || p.img) : null;
+/** ที่นั่งหนึ่งที่ — ตราดาวสีผู้เล่น · ว่าง = กรอบเส้นประ */
+function Seat({ n, p, me, spot, i }) {
   const status = !p ? "empty" : p.ready ? "ready" : "wait";
   const style = {
     top: `${spot.y}px`,
@@ -56,13 +56,11 @@ function Seat({ n, p, me, spot, i, hero }) {
       style={style}
       data-status={status}
       data-off={p?.connected === false ? "true" : undefined}
-      data-hero={me && hero?.arrival ? "true" : undefined}
-      data-hero-hide={me && hero?.hide ? "true" : undefined}
     >
       <div className="ocl-seat-in" style={{ "--c": p?.color || "var(--oc-sky)", animationDelay: `${0.12 + 0.05 * i}s` }}>
         <span className="ocl-emb" aria-hidden="true">
           <span className="ocl-emb-face">
-            {img ? <img src={img} alt="" draggable={false} /> : p ? <span className="ocl-seal">?</span> : null}
+            {p && <span className="ocl-seal" />}
           </span>
         </span>
         <span className="ocl-seat-info">
@@ -72,7 +70,6 @@ function Seat({ n, p, me, spot, i, hero }) {
             {p && <span className="ocl-seat-state">{p.ready ? "พร้อม" : "รอ"}</span>}
           </span>
           <b className="ocl-seat-name">{p ? p.name : "ว่าง"}</b>
-          {me && p.character?.name && <small className="ocl-seat-char">{p.character.name}</small>}
           {p?.connected === false && <span className="ocl-seat-warn">เชื่อมต่อใหม่…</span>}
         </span>
       </div>
@@ -80,8 +77,7 @@ function Seat({ n, p, me, spot, i, hero }) {
   );
 }
 
-/** @param hero { arrival, hide } จาก useHeroArrival — ภาพตัวละครบินจากหน้าเลือกตัวลงตราของเรา */
-export default function LobbyRoom({ state, ring, vh, armed, onArm, lowQ, onToggleLowQ, skillConfirmOn, onToggleSkillConfirm, hero, onBack }) {
+export default function LobbyRoom({ state, ring, vh, armed, onArm, lowQ, onToggleLowQ, skillConfirmOn, onToggleSkillConfirm, onBrowse, onBack }) {
   const count = state.players.length;
   const me = state.players.find((p) => p.id === state.youId);
   const myReady = !!me?.ready;
@@ -123,8 +119,15 @@ export default function LobbyRoom({ state, ring, vh, armed, onArm, lowQ, onToggl
 
       {seats.map((n, i) => {
         const p = byPos.get(n) || null;
-        return <Seat key={n} n={n} p={p} me={!!p && p.id === state.youId} spot={spots[i]} i={i} hero={hero} />;
+        return <Seat key={n} n={n} p={p} me={!!p && p.id === state.youId} spot={spots[i]} i={i} />;
       })}
+
+      {/* เปิดดูตัวละคร: เจ้าหญิง Echo (ภาพสี) ยื่นพ้นขอบปุ่ม */}
+      <button type="button" className="ocl-chars oc-enter d2" onClick={onBrowse}>
+        <span className="ocl-chars-bg" aria-hidden="true"><i /><i /><i /></span>
+        <span className="ocl-chars-art" aria-hidden="true"><img src={echoPrincess} alt="" draggable={false} /></span>
+        <b>ตัวละคร</b>
+      </button>
 
       <EmoteDock armed={armed} onArm={onArm} className="ocl-dock oc-enter d2" />
 

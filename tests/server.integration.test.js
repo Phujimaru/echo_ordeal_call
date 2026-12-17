@@ -103,8 +103,11 @@ test('authorizes game events, rate limits abuse, and reconnects the same player'
     const modeSelect = waitForEvent(reconnectClient.socket, 'state', (state) => state.gameState !== 'LOBBY');
     reconnectClient.socket.emit('startGame');
     assert.equal((await modeSelect).gameState, 'TEAM_MODE');
-    const started = waitForEvent(reconnectClient.socket, 'state', (state) => state.gameState !== 'TEAM_MODE');
+    const picking = waitForEvent(reconnectClient.socket, 'state', (state) => state.gameState === 'CHAR_SELECT');
     reconnectClient.socket.emit('selectGameMode', { mode: 'ffa' });
+    await picking;
+    const started = waitForEvent(reconnectClient.socket, 'state', (state) => state.gameState !== 'CHAR_SELECT');
+    reconnectClient.socket.emit('lockCharacter', { characterId: character.id });
     const firstMatchState = await started;
     assert.notEqual(firstMatchState.gameState, 'LOBBY');
     assert.equal(firstMatchState.gameMode, 'ffa');

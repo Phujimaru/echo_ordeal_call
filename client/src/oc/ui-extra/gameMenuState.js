@@ -7,8 +7,8 @@ import { socket } from "../../socket";
 export const echoApp = typeof window !== "undefined" && window.echoApp ? window.echoApp : null;
 
 // แมตช์เริ่มแล้วหรือยัง — ดูจาก state ล่าสุดที่ server ส่งมา (ฟังตั้งแต่โหลดหน้า ไม่ใช่แค่ตอนแผงเปิด)
-//  ยังไม่ได้เข้าห้อง (เลือกที่นั่ง/ตัวละคร) = ไม่มี state = ยังไม่เริ่ม · ห้องรอ/โหวตโหมด/จัดทีม = ยังไม่เริ่ม
-const PRE_MATCH = new Set(["LOBBY", "TEAM_MODE"]);
+//  ยังไม่ได้เข้าห้อง (เลือกที่นั่ง) = ไม่มี state = ยังไม่เริ่ม · ห้องรอ/โหวตโหมด/เลือกตัว = ยังไม่เริ่ม
+const PRE_MATCH = new Set(["LOBBY", "TEAM_MODE", "CHAR_SELECT"]);
 let started = false;
 const listeners = new Set();
 function set(next) {

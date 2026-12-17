@@ -50,7 +50,7 @@ tests/                           node --test (ไม่มี dep เพิ่�
 | `skills.js` | `useSkill` — ด่านเช็ค/คิดราคา/หักแต้ม แล้วเรียก hook ของตัวละคร |
 | `shop.js` | เหรียญ (`addGold`), ร้านค้ามายาบนแผนที่ (`maybeMoveShop`/`relocateShop`, `openShop`, `refreshShopForJourney`, `buyShopItem`), กระเป๋า (`bagFull`, `dropItem`, `grantInventoryItem`), ไอเทม (`useInventoryItem`) |
 | `visibility.js` | **ใครมองเห็นใคร** (พุ่มหญ้า GRID_PLAN §3.3 + ล่องหนของตัวละคร §7.5): `hiddenFrom(viewer, target)`, `concealed`, `exposeBush`, `onHostileAct` (ตี/ยิง/ไอเทมใส่คนอื่น), `onAreaHit` (สกิล `area.hostile`), `onBump` (เดินชน), `filterLog` (+ `markTurn` ต้นตาเดิน: บรรทัดที่ฝ่ายผู้ตีก่อเองก่อนเป้าปรากฏตัว ฝ่ายนั้นยังเห็น), `hiddenFromUnit` (เล็งจากตาตัวที่ลงมือ — ม่านแดง) · ผู้ใช้: `view` (pos null/เส้นทาง/บันทึก/คาดการณ์ · มองไม่เห็น = `unseenPub` ซ่อนเลือด/เกราะ/แต้ม/สถานะ/ฟิลด์เฉพาะตัวด้วย), `action.moveTo` (หยุดก่อนชน), `action.attackTarget`/`resolveArea`, `whistle` (นกหวีด), `skills` |
-| `view.js` | `displayImg`, `buildStateFor`, `broadcastState`, `broadcastPositions`, `takenUniqueChars` (`activeSkillMusic` ภายใน) |
+| `view.js` | `displayImg`, `buildStateFor`, `broadcastState`, `broadcastPositions` (`activeSkillMusic` ภายใน) |
 | `cutscene.js` | `triggerCutscene`, `queueCutscene`, `notifyTransform`, `pausePlayingForCutscene`, `runCutsceneQueue` |
 | `dayNight.js` | `isNightRound`, `morningBonusActive` |
 | `ice.js` | **น้ำแข็ง/หนามน้ำแข็ง/ไถล/ผลัก/เชื่องช้า** (§19 · Ice Spike + น้ำแข็งภูมิภาค VI): ชั้นที่สร้างระหว่างเกม (`layIce`/`undoLay`, `placeSpike`/`raiseSpike`/`lowerSpike`/`damageSpike`, `overlayOf`, `publicInfo`), `resolveEntry` (ไถล+ชน), `pushUnit`, `applySlow`, ตีหนาม (`attackSpike`, `hitSpikesInArea`), ระเบิดสะสมดาเมจ (`noteHurt`/`flushBursts`), หนามทั้งสนาม +1 Lv (`raiseAllSpikes`), `onEndTurn` |
@@ -87,7 +87,7 @@ tests/                           node --test (ไม่มี dep เพิ่�
 ## 2. State machine (`gameState`)
 
 ```
-LOBBY → TEAM_MODE → CUTSCENE (ฉากเปิดแมตช์ + การเดินทางเริ่ม) → (ต้นเทิร์น dealRound)
+LOBBY → TEAM_MODE → CHAR_SELECT → CUTSCENE (ฉากเปิดแมตช์ + การเดินทางเริ่ม) → (ต้นเทิร์น dealRound)
       → ORDER (ลำดับเดิน) → ACTION ⇄ ATTACKING / CUTSCENE (ตาเดินทีละคน) → TRANSITION (หรือ CUTSCENE ฉากเปลี่ยนภูมิภาค)
       → (วนเทิร์นใหม่) → GAMEOVER → LOBBY
 ```
@@ -95,7 +95,8 @@ LOBBY → TEAM_MODE → CUTSCENE (ฉากเปิดแมตช์ + กา�
 | state | ความหมาย | timer |
 |---|---|---|
 | `LOBBY` | ห้องรอ กดพร้อม — ทุกคนพร้อม (1 คนก็ได้ = เล่นทดสอบคนเดียว) → `enterModeSelect()` · ปุ่ม "เล่นคนเดียว" = socket `startGame` (`startSoloTest`) | – |
-| `TEAM_MODE` | โหวตโหมด ffa / duo / trio (ปุ่มเทาเมื่อจำนวนคนไม่ผ่าน `validGameMode`) · โหวตครบและมีอันดับหนึ่งเดี่ยว → `startTeamSetup` (ffa เข้า `startMatch` ทันที) · `modeBackToLobby` ถอยกลับห้องรอ | – |
+| `TEAM_MODE` | โหวตโหมด ffa / duo / trio (ปุ่มเทาเมื่อจำนวนคนไม่ผ่าน `validGameMode`) · โหวตครบและมีอันดับหนึ่งเดี่ยว → `startMode` (duo/trio สุ่มทีม) → เลือกตัว · `modeBackToLobby` ถอยกลับห้องรอ | – |
+| `CHAR_SELECT` | เลือกตัวละคร (`server/charSelect.js` — §77) · ยืนยันครบ = `startMatch` · `charBackToMode` ถอยกลับเลือกโหมด | `CHAR_SELECT_SECONDS` 90 (เล่นคนเดียว = ไม่จับ) |
 | `CUTSCENE` | เล่นวีดีโอในคิว (พัก state เดิมไว้) **หรือ** พักเกมให้ client เล่นฉากที่ไม่มีคลิป (`cutsceneInfo = null`): ฉากเปิดแมตช์ `gameIntroHoldSeconds() + JOURNEY_START_SECONDS` · ฉากเปลี่ยนภูมิภาค `JOURNEY_ADVANCE_SECONDS` · ฉากโลกแตกของ Echo `REBIRTH_SECONDS` 18 (ในตาเดินของ Echo — จบฉากแล้ว `finishActor`) | ตาม `seconds` ของแต่ละคลิป/ฉาก |
 | `ORDER` | เปิดแต้มแล้วเรียงลำดับเดิน (`match.turnOrder`) · **เหรียญตามลำดับเดิน** (ผู้ใช้ 2026-12-07 · แทนทุกคน +1 จบเทิร์น): คนแรก 3 · ปกติ 2 · คนสุดท้าย/ไพ่แตก 1 (`GOLD_ORDER_*` · `beginOrder` · ฉากลำดับโชว์ `+N เหรียญ` — `BoardScenes`) · จบเทิร์นเหลือแค่โบนัสภูมิภาค (`Journey.goldBonus`) | `ORDER_TIME` 6.5s (`ORDER_TIME_MS` 6500) → `nextActor` |
 | `ACTION` | ตาเดินของ `match.actorId`: เดิน 1 ครั้ง (ย้อนได้) · สกิล/ไอเทม/ซื้อของ (ทำแล้วเดินไม่ได้อีก) · โจมตีหรือ "รอ" = จบตา | `ACTION_TIME` 60s → `finishActor` · คนถือตาตายกลางตา (ไม่มีฉากค้าง) = `watchActorDeath` จบตาทันที (combat.instantDeath / summon.onDeath เรียก) |
@@ -513,7 +514,7 @@ cost = min(SKILL_COST_MAX /* 8 */,
 **Client → Server** — event ระหว่างเกมผ่าน `onPlayerEvent()` (try/catch + rate-limit ต่อ event + แปลง socket เป็น `playerId`) ·
 event ก่อนเข้าห้อง/การเชื่อมต่อใช้ `safeOn()` ตรงพร้อมโควตาของตัวเอง
 ```
-safeOn:        reconnectSession {sessionToken}   reserve {position}   join {name,position,characterId,color}   leave   disconnect
+safeOn:        reconnectSession {sessionToken}   reserve {position}   join {name,position,color}   leave   disconnect
 ห้องรอ:        startGame   toggleReady   selectGameMode {mode}   modeBackToLobby   teamBackToMode
                chooseTeam {teamId}   confirmTeam {confirmed}   lobbyEmote {emoji,dir}
 จั่วไพ่:        hit   lock
@@ -530,9 +531,9 @@ safeOn:        reconnectSession {sessionToken}   reserve {position}   join {name
 |---|---|
 | `state` | **snapshot ทั้งเกม ต่อผู้ชมแต่ละคน** — `buildStateFor(viewerId)` (`server/view.js`) ซ่อนไพ่/แต้มคนอื่นตอน PLAYING · กระดาน: `board` (แผนที่ภูมิภาค + `special`/`flow`/`healKind`), `turnOrder`, `actorId`, `action` {from,moved,locked,path}, `forecast` (คนที่กำลังเดิน: {[id]:{dmg,back,hit,crit,backHit,backCrit}} — hit/crit เป็น % จาก `estimateHitOn`/`estimateCritOf`), `shopPos`, `shopTurnsLeft`, `bagSlots`, ต่อผู้เล่น `pos`/`mov`/`baseMov`/`range` |
 | `tick` | ตัวเลขเวลาที่เหลือทุกวินาที (state ตัวเต็มส่งทุก `RESYNC_EVERY` วิ) |
-| `roster` / `positions` / `takenChars` | หน้า setup/lobby (ส่งตอนเชื่อมต่อ + `broadcastPositions()`) |
+| `roster` / `positions` | หน้า setup/lobby (ส่งตอนเชื่อมต่อ + `broadcastPositions()`) |
 | `joined` / `reconnected` / `sessionExpired` / `sessionInUse` | session (`sessionToken`) |
-| `positionTaken` / `full` / `inProgress` / `characterTaken` | ปฏิเสธการ `join` |
+| `positionTaken` / `full` / `inProgress` | ปฏิเสธการ `join` |
 | `rateLimited` | ยิง event เกินโควตา (แจ้งครั้งแรกที่เกิน) |
 | `skillFlash` | การ์ดสกิลเด้งบนกระดาน (ไม่หยุดเกม) |
 | `transformNotice` | แจ้งแปลงร่าง/ใช้ท่าซ้ำ (ครั้งที่ 2+) |
@@ -655,8 +656,8 @@ module.exports = {
 7. **`p.seen[key]` vs `p.cutsceneShown[key]`** — อันแรกกันเอฟเฟกต์ afterReveal ทำงานซ้ำ (ล้างเมื่อสถานะหมด) อันหลังกันวีดีโอเล่นซ้ำทั้งเกม คนละเรื่องกัน
 8. `process.on("uncaughtException")` ใน `server.js` เป็น **ตาข่ายสำรอง** (ติดตั้งเฉพาะตอนรันเป็น main — ตอนเทสต์ require ต้องให้ error ระเบิดออกมา) ไม่ใช่ที่จัดการ error — handler ต้อง try/catch เอง (`safeOn`/`onPlayerEvent` ทำให้แล้ว)
 9. ไฟล์สื่อ (รูป/วีดีโอ/เพลง) ไม่ track ใน git — ไม่มีไฟล์ในเครื่อง client จะ fallback เป็นอีโมจิ (`client/src/data/avatars.js`)
-10. **ตัวละคร `unique`** (ตอนนี้: นักบินปริศนา `sliver_bullet` · Echo `echo` — ที่เหลือเลือกซ้ำได้) กันซ้ำ **2 ชั้น**: handler `join` ตอบ `characterTaken` และหน้าเลือกตัวละคร
-    ปิดการ์ดจาก event `takenChars` — ตัว unique ใหม่แค่ใส่ `unique: true` ใน `characters.js` · ตัวที่เลือกซ้ำได้ต้องเก็บสถานะแยกต่อผู้เล่น (`duplicate-safety.test.js`)
+10. **ตัวละคร `unique`** (ตอนนี้: นักบินปริศนา `sliver_bullet` · Echo `echo` — ที่เหลือเลือกซ้ำได้) กันซ้ำที่ `charSelect.lock` (ยืนยันก่อนได้ก่อน) และหน้าเลือกตัวละคร
+    ปิดการ์ดจาก `state.takenChars` (`charSelect.takenFor`) — ตัว unique ใหม่แค่ใส่ `unique: true` ใน `characters.js` · ตัวที่เลือกซ้ำได้ต้องเก็บสถานะแยกต่อผู้เล่น (`duplicate-safety.test.js`)
 11. `resetCombat(p)` (`server/combat.js`) คือรายการฟิลด์ผู้เล่นทั้งหมด — **ฟิลด์ใหม่ของตัวละครต้องรีเซ็ตที่นี่** (และใส่ค่าเริ่มใน `newPlayerRecord`) ไม่งั้นค้างข้ามแมตช์
 12. **ราคาบนปุ่ม = ราคาที่หักจริง** — สูตรอยู่ที่ `skillCostOf()` (`server/skills.js`) ที่เดียว ใช้ทั้ง `useSkill` และ `showCost()` ใน `buildStateFor`
 13. **ผลที่ "ต้องรอวีดีโอจบก่อน"** ใช้ `pausePlayingForCutscene(after)` ระหว่าง PLAYING — ลงผลก่อนแล้วค่อยเล่นคลิป ผู้เล่นจะเห็นเลือดลดก่อนวีดีโอ
@@ -1113,7 +1114,7 @@ board/boardRules.js            สำเนากติกาจาก server/bo
   · `match.kickedSides` นับรวมใน `gameOver` (`total`) — ไล่จนเหลือฝ่ายเดียว = คนที่เหลือชนะ · คนที่ถูกไล่ไม่นับในสถิติ · client ได้ `kicked` → ลบ session แล้วกลับหน้าแรก (`App.jsx`)
   · UI: เมนูมุมขวาบน (`oc/ui-extra/GameMenu.jsx` — เฉพาะ host · รายชื่อ + จุดออนไลน์/ออฟไลน์ + ปุ่มไล่ → ยืนยัน)
 - **ผู้เล่นหลุด** (กลับเข้าเกมเดิมได้ตลอดด้วย session token — ของเดิม): ตาเดินเหลือ `OFFLINE_TURN_SECONDS` 5 วิ (`phases/action.js` `nextActor`) · ช่วงจั่วนับเหมือนกด "พอ" (`phases/draw.js` `checkAllLocked` · หลุดตอนช่วงจั่ว = เช็กทันที)
-- **เล่นอีกรอบ** (`lobby.rematchVote` · socket `rematch` · `p.rematch` ใน state): หน้าจบเกม ปุ่ม "อีกรอบ n/N" · ผู้เล่นที่ยังต่ออยู่กดครบ = `backToLobby` → ตัดคนที่หลุด → `startTeamSetup(โหมดเดิม, โลกเดิม)` (duo/trio สุ่มทีมใหม่) · คนไม่พอโหมดเดิม = ค้างห้องรอ · กดซ้ำ = ยกเลิก
+- **เล่นอีกรอบ** (`lobby.rematchVote` · socket `rematch` · `p.rematch` ใน state): หน้าจบเกม ปุ่ม "อีกรอบ n/N" · ผู้เล่นที่ยังต่ออยู่กดครบ = `backToLobby` → ตัดคนที่หลุด → `startMode(โหมดเดิม, โลกเดิม)` (duo/trio สุ่มทีมใหม่) → หน้าเลือกตัว ตัวเดิมเลือกค้างไว้ · คนไม่พอโหมดเดิม = ค้างห้องรอ · กดซ้ำ = ยกเลิก
 - **ปุ่มลัด** (จอคอม · `Game.jsx`): กดปุ่มบนจอที่มี `data-hotkey` ตรงกัน (ปุ่ม disabled / มีอะไรบัง = ไม่กด) — 1/2/3 สกิล · F โจมตี/จั่ว · Enter จบตา/พอ · Z ย้อน · B กระเป๋า · ป้าย `<kbd class="hk">` บนปุ่ม · Tab/Shift+Tab = กล้องไปหมากถัดไป (`BoardStage.jsx`)
   · ปุ่มใหม่ที่อยากให้มีปุ่มลัด: ใส่ `data-hotkey` + `aria-keyshortcuts` + `<kbd className="hk">` · ห้ามซ้ำกับ WASD (เดิน) Q/E (หมุน) R (หมุนกำแพง)
 - **เสียงแยกช่อง** (`client/src/audio.js`): `music` / `sfx` / `voice` / `video` คูณต่อจากหลอดหลัก (`channelGain` · localStorage `echo_vol_ch`) · เสียงพากย์ = socket `sfx` ที่มี `voice` (Game.jsx ส่ง `{ voice: true }`) หรือไฟล์ใต้ `/voice/` · แผงเสียงมุมขวาบนมีหลอดแยก
@@ -1280,7 +1281,7 @@ board/boardRules.js            สำเนากติกาจาก server/bo
   · ยูนิตที่ถูกเรียกตายได้ช้า: `combat.instantDeath` ถามฮุค `deathless` ของ characterId ยูนิตก่อน `Summon.onDeath` (Undead ฟื้นครั้งเดียว)
 - **ฮุคใหม่**: broadcast `onRoundDealt(engine)` (ต้นเทิร์นหลังลูปผู้เล่น ก่อนช่วงจั่ว — ผลที่ลงกับคนอื่น) · `noCards(p)` (dealHand ไม่แจกไพ่ ล็อกทันที) · `orderLast(p)` (turnOrderOf ท้ายสุดหลังคนไพ่แตก) · `blocksHealFrom(engine, p, ผู้ฮีล)` (combat.healHp) · `masterState` → state `players[].master` (ภาพตัวเต็ม/เฟส)
 - **พื้นที่ `line` + `fan`** (`Board.lineTiles` พารามิเตอร์ที่ 10): แนวกว้างเท่าตัวยาว len + แฉกเฉียงจากมุมหน้าตัวแฉกละ fan (`fan: 0` = แนวกว้างเท่าตัวอย่างเดียว) · client ป้าย "คลื่น 3 ทิศ" / "ทิศทาง N"
-- หมวดความยาก `boss`: `view.takenUniqueChars` + socket join — มีตัว boss แล้ว ตัว boss อื่นเลือกไม่ได้
+- หมวดความยาก `boss`: `charSelect.takenFor` — มีตัว boss แล้ว ตัว boss อื่นเลือกไม่ได้
 - client: `masterFx.js` (ตัวเต็มขยับ/ออร่า/ท่า `masterPose` · เหตุการณ์ socket `masterFx` → `useCharSocketFx` จอสั่น + ซูมกระแทก (`canvas.animate` transform) · ท่าตีปกติ `MASTER_MS`) · หน้าทดสอบ `?board=1&master=1` (`window.__masterFx(kind)` · `__mfxAt` ค้างเฟรม · `__mfxFoot` กรอบช่องที่ยืน)
 
 ## 59. โซ่ Soul Chain — สองคนแยกจากทุกคน / แต้มกองกลาง / สายจูงจากผลของคนอื่น / ป้ายสกิลเคลื่อนที่ (`server/soulChain.js` · แม็กน่า สวิง `characters/magna.js` · GRID_PLAN §7.35)
@@ -1485,3 +1486,14 @@ board/boardRules.js            สำเนากติกาจาก server/bo
 - ห้องว่าง (ผู้เล่นจริงออกหมดหลังจบแมตช์) = คืนห้องรอเสมอ แม้มียูนิตของสนามค้าง (`socket.js roomEmpty`)
 - เทสต์: `tests/eos-reactions.test.js` · `tests/audit-playtest.test.js`
 - **ของในด่านที่ผู้เล่นใช้** (ปืนใหญ่ · โซ่สมอ · ตอร์ปิโด · หิมะถล่ม · เครื่องยิงหิน · ปืนใหญ่บนเรือ Origin IV …) = การโจมตีของผู้ใช้: `strike/dodge.js stageDodge(เป้า, { by, name })` (ผ่าน `ntKit.hurt(…, { by })`) + `withEffectSource(by)` · ไม่มี `by` = ภัยของด่าน (ไม่กินผลหลบแน่นอน 1 ครั้ง) · `fodlan.charAction` ห่อด้วย `TimeStop.guard` (เป้าหยุดเวลา/ย้อนตาได้)
+
+## 77. ลำดับก่อนเกม: ตั้งชื่อ → ห้องรอ → โหมด → เลือกตัว (ผู้ใช้สั่ง 2026-12-17 · `server/charSelect.js`)
+- `join` ไม่มีตัวละคร: `p.characterId = null` จนกว่าจะเริ่มแมตช์ — โค้ดที่รันก่อนเริ่มเกมต้องรับ null ได้
+- `p.pick` { id ของการ์ด, mode } = เลือกค้างไว้ · `p.pickLocked` = ยืนยันแล้ว · `p.lastPick` = ตัวของแมตช์ก่อน
+- socket: `pickCharacter {characterId, mode}` · `lockCharacter {characterId, mode, on}` (`on: false` = ยกเลิก) · `charBackToMode`
+- ยืนยันครบ = เริ่มทันที · หมดเวลา (`CHAR_SELECT_SECONDS` · env ชื่อเดียวกัน) = ใช้ตัวที่ค้างไว้ · ไม่ได้เลือก/ถูกชิง = สุ่มตัวที่ไม่ใช่ unique/Boss
+- `socket.applyPick(p, pick)` สร้างระเบียนผู้เล่นใหม่ทั้งก้อน (ตัวแมตช์ก่อนไม่ตกค้าง) — ค่าของ "ผู้เล่น" ที่ต้องอยู่ข้ามแมตช์ ให้เพิ่มใน `keep`
+- ความลับ: ก่อนเริ่มแมตช์ `pregameHide` ซ่อนตัวละครของคนอื่นทุกเฟส · `pick` ส่งให้ตัวเองกับเพื่อนร่วมทีม · `pickLocked` ทุกคนเห็น
+- หลุดตอนเลือกตัว: ไม่พาห้องย้อนกลับ กลับมาเลือกต่อได้ · ครบ `RECONNECT_GRACE_MS` = ตัดออก → ห้องรอ · หลุดกันหมดแล้วหมดเวลา = ห้องรอ
+- client: `screens/CharacterSelect.jsx` ใช้ 2 ที่ — ส่ง `state` = เลือกจริง · ไม่ส่ง = เปิดดูจากปุ่มเจ้าหญิง Echo ในห้องรอ (ตัวที่กดไว้กลายเป็นตัวที่เลือกค้างตอนเลือกจริง)
+- ทดสอบ: `?autoplay=<id>&pick=none` = หยุดดูหน้าเลือกตัว · เทสต์ `tests/char-select.test.js`
