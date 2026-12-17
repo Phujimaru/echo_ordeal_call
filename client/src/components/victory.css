@@ -345,6 +345,6 @@
 :root[data-ui="dark"] .vic-eos-mobs li em { background: rgba(255, 255, 255, .12); }
 
 /* เจ้าหญิง Echo ชนะ: ตัวใหญ่ยืนขวาจอ ขอบจอล่างบังช่วงเท้า (model_win.webp 2 เฟรม × 2 แถว — แถวบน หันซ้าย) ประสานมือยิ้ม ↔ ถอนสายบัว */
-.vic-full { z-index: 1; --h: min(108vh, 64vw); position: absolute; right: 3vw; bottom: calc(var(--h) * -.2); height: var(--h); aspect-ratio: 642 / 1104; background-size: 200% 200%; background-position: 0 0; background-repeat: no-repeat; pointer-events: none; animation: vic-full 6s steps(1) .9s infinite, vic-full-in .8s cubic-bezier(.2, .8, .3, 1) .35s both; }
+.vic-full { z-index: 1; --h: min(100vh, 57vw); position: absolute; right: 1vw; bottom: calc(var(--h) * -.2); height: var(--h); aspect-ratio: 642 / 1104; background-size: 200% 200%; background-position: 0 0; background-repeat: no-repeat; pointer-events: none; animation: vic-full 6s steps(1) .9s infinite, vic-full-in .8s cubic-bezier(.2, .8, .3, 1) .35s both; }
 @keyframes vic-full { 0% { background-position: 0 0; } 50% { background-position: 100% 0; } }
 @keyframes vic-full-in { from { transform: translateX(60%); } to { transform: none; } }
