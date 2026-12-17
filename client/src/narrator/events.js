@@ -16,11 +16,10 @@ const RANK = {
   firstDeath: 4, death: 4, multiDeath: 4, killStreak: 4, revive: 4, lastTwo: 6, draw: 7,
 };
 export const rankOf = (kind) => RANK[kind] || (/^(win|lose)/.test(kind) ? 7 : /^(start|region)/.test(kind) ? 5 : 0);
-// เว้นจากคำพูดก่อนหน้าอย่างน้อย (ms) ตามความสำคัญ — เรื่องใหญ่พูดได้เลย
-//  ผู้ใช้ 2026-12-17: "พูดน้อยมาก" → พูดเกือบต่อเนื่อง
-const GAP = { 1: 5500, 2: 4500, 3: 3000 };
-export const QUIET_MS = 9000; // ไม่มีใครพูดอะไรนานเท่านี้ = ชวนคุย
-export const SLOW_MS = 15000;  // ตาเดียวคิดนานเท่านี้ = แซว
+// ผู้ใช้ 2026-12-17: ขึ้นตาผู้เล่น = พูด 1 ครั้ง แล้วเว้นอย่างน้อย 30 วิ (ในตาเดียวกันพูดรัวไป)
+//  เรื่องที่เกิดระหว่างช่วงเว้น (คริ/หลบ/ไพ่แตก/กลางคืน…) เก็บเรื่องเด่นสุดไว้พูดแทนคำทักตอนขึ้นตาถัดไป · เรื่องใหญ่ (ล้ม/เปลี่ยนด่าน/จบเกม) พูดได้เลย
+export const GAP_MS = 30000;
+const SAVE_MS = 45000; // เรื่องที่เก็บไว้เก่ากว่านี้ = ไม่พูดแล้ว
 // แซวเรื่องเดิมซ้ำได้อีกหลังผ่านไปกี่เทิร์น
 const COOL = { zeroHit: 1, rich: 6, shop: 4, weather: 3, day: 1, longGame: LONG_EVERY, order: 2 };
 
@@ -59,7 +58,7 @@ export function createNarrator() {
       const fresh = sawPregame && !over;
       sawPregame = false;
       matchNo++;
-      m = { was: cur, seed: `${list.map((p) => `${p.id}${p.character ? p.character.id : ""}`).join()}|${matchNo}`, death: !fresh && aliveN < list.length, two: list.length < 3 || (!fresh && aliveN <= 2), over, kills: new Map(), cool: {}, last: now, slowOf: null, actor: null, actorAt: now, long: LONG_FROM };
+      m = { was: cur, seed: `${list.map((p) => `${p.id}${p.character ? p.character.id : ""}`).join()}|${matchNo}`, death: !fresh && aliveN < list.length, two: list.length < 3 || (!fresh && aliveN <= 2), over, kills: new Map(), cool: {}, last: now, turnKey: null, saved: null, actor: null, actorAt: now, long: LONG_FROM };
       return fresh ? speak({ kind: startKind(s, list) }, now, cur.round) : null;
     }
     const was = m.was;
@@ -136,20 +135,30 @@ export function createNarrator() {
     if (!out.length) {
       const name = s.gameState === "ACTION" && s.actorId ? nameOf(s.actorId) : null;
       if (cur.phase === "ORDER" && was.phase !== "ORDER" && s.turnOrder && s.turnOrder.length > 1 && nameOf(s.turnOrder[0])) out.push({ kind: "order", name: nameOf(s.turnOrder[0]) });
-      else if (name && m.slowOf !== `${cur.round}|${s.actorId}` && now - m.actorAt > SLOW_MS) out.push({ kind: "slow", name });
-      else if (name && m.actorAt === now) out.push({ kind: "turn", name });
-      else if (now - m.last > QUIET_MS) out.push({ kind: "chat" });
+      else if (now - m.last >= GAP_MS) out.push(name && now - m.actorAt >= GAP_MS && !m.slow ? { kind: "slow", name } : { kind: "chat" });
     }
     out.sort((x, y) => rankOf(y.kind) - rankOf(x.kind));
-    for (const ev of out) { const r = speak(ev, now, cur.round); if (r) return r; }
+    // ขึ้นตาใหม่: เรื่องที่เพิ่งเกิด > เรื่องเด่นที่เก็บไว้ > ทักเจ้าของตา
+    const key = s.gameState === "ACTION" && s.actorId ? `${cur.round}|${s.actorId}` : null;
+    if (key && key !== m.turnKey) {
+      m.turnKey = key; m.slow = false;
+      const saved = m.saved && now - m.saved.at < SAVE_MS ? m.saved.ev : null, name = nameOf(s.actorId);
+      m.saved = null;
+      const ev = out.find((x) => rankOf(x.kind) >= 2) || saved || (name ? { kind: "turn", name } : { kind: "chat" });
+      return speak(ev, now, cur.round, true);
+    }
+    for (const ev of out) {
+      const r = speak(ev, now, cur.round);
+      if (r) { if (ev.kind === "slow") m.slow = true; return r; }
+      if (rankOf(ev.kind) >= 2 && (!m.saved || rankOf(ev.kind) >= rankOf(m.saved.ev.kind) || now - m.saved.at > SAVE_MS)) m.saved = { ev, at: now };
+    }
     return null;
   };
 
-  function speak(ev, now, round) {
-    const rank = rankOf(ev.kind), cool = COOL[ev.kind];
-    if (GAP[rank] && now - m.last < GAP[rank]) return null;
+  function speak(ev, now, round, turn = false) {
+    const cool = COOL[ev.kind];
+    if (!turn && rankOf(ev.kind) < 4 && now - m.last < GAP_MS) return null;
     if (cool && m.cool[ev.kind] != null && round - m.cool[ev.kind] < cool) return null;
-    if (ev.kind === "slow") m.slowOf = `${round}|${m.actor}`; // ตาละครั้ง
     m.cool[ev.kind] = round;
     m.last = now;
     return { ...ev, seed: m.seed };

@@ -9,7 +9,7 @@ const K = 2, W = 2000 * K, H = 1500 * K, C = 500 * K;
 const names = { 2: ["sleepy", "point", "comfort"], 3: ["talk", "happy", "surprise"], 4: ["wave", "excited", "proud"] };
 const geo = { 2: { e: [237, 148], m: [238, 190] }, 3: { e: [237, 140], m: [238, 180] }, 4: { e: [247, 133], m: [249, 170] } }; // กลางตา / กลางปาก ในช่อง 500
 const X0 = 70 * K, BW = 404 * K, EW = 124 * K, EH = 60 * K, MW = 84 * K, MH = 52 * K, FULL_H = C + EH;
-const { matte } = require("./greenMatte");
+const { matte, flattenEyes } = require("./greenMatte");
 // ช่อง (แถว r, คอลัมน์ c) ของแผ่น → RGBA
 function cell(a, r, c) {
   const rgb = Buffer.alloc(C * C * 3);
@@ -21,7 +21,7 @@ for (const n of [2, 3, 4]) {
   ff("-i", `${SRC}/${n}.jpg`, "-vf", `scale=${W}:${H}:flags=lanczos+accurate_rnd+full_chroma_int+full_chroma_inp`, "-f", "rawvideo", "-pix_fmt", "rgb24", `${TMP}/s.rgb`);
   const a = fs.readFileSync(`${TMP}/s.rgb`);
   for (let r = 0; r < 3; r++) {
-    const cells = [0, 1, 2, 3].map((c) => cell(a, r, c)), o = Buffer.alloc(BW * FULL_H * 4);
+    const cells = [0, 1, 2, 3].map((c) => { const d = cell(a, r, c), [ex, ey] = geo[n].e; flattenEyes(d, C, C, [(ex - 66) * K, (ey - 32) * K, (ex + 66) * K, (ey + 32) * K], 12 * K, 46 * K); return d; }), o = Buffer.alloc(BW * FULL_H * 4);
     const px = (c, x, y) => { const k = (y * C + x) * 4; return [...cells[c].subarray(k, k + 4)]; };
     const put = (x, y, p) => o.set(p, (y * BW + x) * 4);
     for (let y = 0; y < C; y++) for (let x = 0; x < BW; x++) put(x, y, px(0, x + X0, y));

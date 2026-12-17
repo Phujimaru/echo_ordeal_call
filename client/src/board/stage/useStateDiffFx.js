@@ -241,7 +241,7 @@ export default function useStateDiffFx(ctx) {
       }
       // ตีปกติเป็นลำแสง (นักบินปริศนา · byBeam = ความยาวช่อง): ยิงจากที่ยืน ลำแสงพุ่งไปหาเป้า ปลายลำแสงถึง = จังหวะปะทะ
       const beam = a.byBeam > 0 && fromPos && tPos;
-      // ท่าตีเฉพาะตัว (Echo: คลื่นเสียง / ผมฟาด / ปาหิน) — ตีจากที่ยืน เอฟเฟกต์วิ่งจากตัวไปหาเป้า
+      // ท่าตีเฉพาะตัว (Echo: ออร่าฟัน / ผมฟาด / ปาหิน) — ตีจากที่ยืน เอฟเฟกต์วิ่งจากตัวไปหาเป้า
       // โจรุโน่ (giornoFx.js): ตีปกติ = หมัดหนัก · ติดคริ = หมัดรัว
       const styleKey = a.byStyle === "gioPunch" && a.crit ? "gioRush" : a.byStyle;
       const style = !beam && styleKey && STYLE_HIT[styleKey] && fromPos && tPos ? styleKey : null;
@@ -271,7 +271,7 @@ export default function useStateDiffFx(ctx) {
       // คุรุมิ: เสียงยิงตรงไฟปากกระบอก (ก่อนเสียงอื่น — ผู้ใช้ 2026-12-14) · ปะทะ = ติ๊กนาฬิกาแทนเสียงตี
       const kuShot = style === "kurumiShot";
       if (kuShot) later(ZOOM_IN + 120, () => playSfx(a.byAttackSound || "kurumi_shot")); // 0.12 ของฉากยิง 1 วิ (kurumiFx shotFx CH)
-      if (style) later(ZOOM_IN, () => pushFx([{ kind: style, x: fromPos.x, y: fromPos.y, size: a.bySize || 1, to: { x: tPos.x, y: tPos.y }, toSize: sizeOfP(byId[a.targetId]), color: a.byColor, lane: Array.isArray(a.byLane) ? a.byLane : null, by: a.byId, tid: a.targetId, dodge: !!a.dodge }]));
+      if (style) later(ZOOM_IN, () => pushFx([{ kind: style, x: fromPos.x, y: fromPos.y, size: a.bySize || 1, to: { x: tPos.x, y: tPos.y }, toSize: sizeOfP(byId[a.targetId]), color: a.byColor, lane: Array.isArray(a.byLane) ? a.byLane : null, by: a.byId, atkIds: byId[a.byId] && byId[a.byId].echoModel ? [a.byId] : undefined, tid: a.targetId, dodge: !!a.dodge }]));
       // Zoltraak ของเฟิร์น: เสียงร่าย/ชาร์จเริ่มพร้อมวงเวท · เสียงระเบิดในไฟล์ (1.5 วิ) ตรงจังหวะปะทะ
       const fernZ = style === "fernZoltraak" || style === "fernZoltraakMax";
       if (fernZ && tPos) later(Math.max(ZOOM_IN, HIT - FERN_SFX_LEAD), () => playSfx(a.byAttackSound || "attack"));

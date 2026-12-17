@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const load = async () => ({ ...(await import('../client/src/narrator/events.js')), createNarrator: await slowClock(), ...(await import('../client/src/narrator/lines.js')), ...(await import('../client/src/narrator/typing.js')) });
 // นาฬิกาเดินทีละ 1 นาที = ไม่ติดช่วงเว้นระหว่างคำพูด (เทสต์จังหวะเวลาใช้ raw เอง)
-async function slowClock() { const { createNarrator } = await import('../client/src/narrator/events.js'); return () => { const n = createNarrator(); let t = 0; return (s) => { const e = n(s, (t += 12000)); return e && e.kind === 'chat' ? null : e; }; }; } // ตัดบทคุยเล่นตอนเงียบออก
+async function slowClock() { const { createNarrator } = await import('../client/src/narrator/events.js'); return () => { const n = createNarrator(); let t = 0; return (s) => { const e = n(s, (t += 31000)); return e && e.kind === 'chat' ? null : e; }; }; } // ตัดบทคุยเล่นตอนเงียบออก
 const P = (n, o = {}) => Array.from({ length: n }, (_, i) => ({ id: 'p' + i, name: 'P' + i, alive: true, hp: 10, character: { id: 'muimi' }, ...(o[i] || {}) }));
 const S = (o = {}) => ({ gameState: 'ACTION', gameMode: 'ffa', roundNumber: 1, cycle: 'day', journey: { area: 1 }, players: P(4), ...o });
 const dead = (...ids) => Object.fromEntries(ids.map((i) => [i, { alive: false, hp: 0 }]));
@@ -91,22 +91,22 @@ test('ข้อมูลลับ: คนที่มองไม่เห็น
     assert.equal(n(S({ ...extra, gameState: 'ATTACKING', players: players.map((p) => (p.id === 'p1' ? { ...p, hp: 1 } : p)), attack: { id: 4, byId: 'p0', targetId: 'p1', dmg: 9, crit: true } })), null);
   }
 });
-test('จังหวะเวลา: คิดนาน = แซวตาละครั้ง · เงียบนาน = ชวนคุย · ขึ้นตาใหม่ = ทัก · แซวถี่เกินไม่ได้ แต่เรื่องใหญ่พูดได้ทันที', async () => {
+test('จังหวะเวลา (ผู้ใช้): ขึ้นตา = พูด 1 ครั้ง แล้วเว้น 30 วิในตาเดียวกัน · เรื่องใหญ่พูดได้เลย · เรื่องเด่นที่เกิดช่วงเว้นเก็บไว้พูดตาถัดไป', async () => {
   const { createNarrator } = await import('../client/src/narrator/events.js');
   const pos = { pos: { x: 1, y: 1 } }, pl = (o = {}) => P(5, Object.fromEntries([0, 1, 2, 3, 4].map((i) => [i, { ...pos, ...(o[i] || {}) }])));
   const n = createNarrator(); n(S({ gameState: 'LOBBY' }), 0);
-  assert.equal(n(S({ players: pl(), actorId: 'p0' }), 1000).kind, 'start');
-  assert.equal(n(S({ players: pl(), actorId: 'p0' }), 5000), null);
-  const slow = n(S({ players: pl(), actorId: 'p0' }), 30000);
-  assert.deepEqual([slow.kind, slow.name], ['slow', 'P0']);
-  const crit = (id) => S({ players: pl(), gameState: 'ATTACKING', attack: { id, byId: 'p0', targetId: 'p1', dmg: 3, crit: true } });
-  assert.equal(n(crit(1), 33000), null, 'เพิ่งพูดไป 3 วิ');
-  assert.equal(n(S({ players: pl({ 2: { alive: false, hp: 0 } }) }), 34000).kind, 'firstDeath', 'เรื่องใหญ่ไม่ต้องรอ');
-  const late = (t, id) => n(S({ players: pl({ 2: { alive: false, hp: 0 } }), actorId: id }), t);
-  assert.equal(late(70000, 'p1').kind, 'turn');
-  assert.equal(late(86000, 'p1').kind, 'slow');
-  assert.equal(late(90000, 'p1'), null);
-  assert.equal(late(96000, 'p1').kind, 'chat', 'ตาเดิมไม่แซวคิดนานซ้ำ');
+  assert.equal(n(S({ gameState: 'CUTSCENE', players: pl() }), 1000).kind, 'start');
+  const act = (id, t, o = {}) => n(S({ players: pl(), actorId: id, ...o }), t);
+  assert.deepEqual([act('p0', 9000)].map((e) => [e.kind, e.name]), [['turn', 'P0']]);
+  for (let t = 10000; t < 39000; t += 1000) assert.equal(act('p0', t), null, t + ' ยังไม่ครบ 30 วิ');
+  assert.equal(act('p0', 39000).kind, 'slow');
+  for (let t = 40000; t < 69000; t += 1000) assert.equal(act('p0', t), null);
+  assert.equal(act('p0', 69000).kind, 'chat', 'ตาเดียวแซวคิดนานครั้งเดียว');
+  assert.equal(act('p0', 75000, { gameState: 'ATTACKING', attack: { id: 1, byId: 'p0', targetId: 'p1', dmg: 4, crit: true } }), null);
+  const c = act('p1', 80000); assert.deepEqual([c.kind, c.name, c.foe], ['crit', 'P0', 'P1'], 'คริช่วงเว้น → พูดตอนขึ้นตาถัดไปแทนคำทัก');
+  assert.equal(act('p1', 81000), null);
+  assert.equal(act('p1', 83000, { players: pl({ 2: { alive: false, hp: 0 } }) }).kind, 'firstDeath', 'เรื่องใหญ่ไม่ต้องรอ');
+  assert.equal(act('p3', 86000, { players: pl({ 2: { alive: false, hp: 0 } }) }).kind, 'turn');
 });
 test('ล้มต่อๆ มา · ล้มพร้อมกัน · คนเดียวล้มหลายคน · ฟื้น · หลุด/กลับมา · เช้า', async () => {
   const { createNarrator } = await load();

@@ -52,7 +52,7 @@ export function smashFx(g, e, now) {
 
 // =================================================================== ท่าตีปกติของ Echo (ผู้ใช้ตัดสิน 2026-10-10 · ต้นแบบ .claude/plans/echo-attack-fx.html)
 //  fx { kind: "echo" | "hair" | "rock", x, y (มุมบนซ้ายผู้ตี), size, to: { x, y } (มุมบนซ้ายเป้า), toSize, color }
-//  1×1 = คลื่นเสียง (วงเสียงวิ่งไปกระแทก แล้วสะท้อนกลับ) · 2×2–3×3 = ผมฟาด · 4×4–5×5 = ห่าง ≤ 2 ผมฟาด / ห่าง 3 ปาหิน
+//  1×1 = กวาดมือปล่อยออร่าฟัน (จันทร์เสี้ยวม่วง) · 2×2–3×3 = ผมฟาด · 4×4–5×5 = ห่าง ≤ 2 ผมฟาด / ห่าง 3 ปาหิน
 //  STYLE_HIT = ms จากเริ่มเอฟเฟกต์ถึงจังหวะปะทะ (BoardStage เล่นเสียง/ตัวเลข/จอสั่นตรงนั้น)
 //  เคท & เอมิลิโกะ: ke* อยู่ใน shadowFx.js
 //  องค์หญิงดอกไม้ เซลิน: celine* (อาวุธ 6 แบบ) อยู่ใน celineFx.js
@@ -71,41 +71,67 @@ function bodyOf(x, y, n) {
   const h = n * s * 1.32, w = h * 0.72, foot = by + s * n * 0.28;
   return { bx, by, s, n, top: [bx, foot - h * 0.6], h, w, foot };
 }
-// คลื่นเสียง: วงเสียงโค้ง ")))" 5 วงวิ่งจากหัวไปหาเป้า → กระแทกเป็นวงซ้อน → วงเล็กสะท้อนกลับครึ่งทางแล้วจาง (เสียงสะท้อน = Echo)
+// ออร่าฟัน (ผู้ใช้ 2026-12-17 แทนคลื่นเสียง): กวาดมือ = ประกายโค้งหน้าตัว → ใบมีดออร่าม่วงรูปจันทร์เสี้ยวพุ่งไปหาเป้า → ปะทะเป็นรอยฟันเฉียง + เศษออร่า
+//  หลบ (e.dodge) = ใบมีดพุ่งเลยเป้าไปจาง ไม่มีรอยฟัน · จังหวะมือ: เฟรมฟันของภาพท่า (characters/echo.js MODEL.steps.atk) เริ่มที่ AURA_GO
+const AURA_GO = 0.28;
+// จันทร์เสี้ยวนูนไปทาง +x (ยาวครึ่งละ h · หนา w) ที่จุดกำเนิดปัจจุบัน
+function crescent(g, h, w, bend) {
+  g.beginPath();
+  for (let i = 0; i <= 20; i++) { const v = i / 10 - 1; g[i ? "lineTo" : "moveTo"](bend * (1 - v * v) - bend * 0.5, v * h); }
+  for (let i = 20; i >= 0; i--) { const v = i / 10 - 1; g.lineTo((bend - w) * (1 - v * v) - bend * 0.5, v * h); }
+  g.closePath();
+}
+function auraBlade(g, x, y, ang, h, alpha) {
+  g.save(); g.translate(x, y); g.rotate(ang);
+  g.globalAlpha = alpha * 0.3; g.fillStyle = "#8f6cf0"; crescent(g, h * 1.16, h * 0.62, h * 0.8); g.fill();
+  g.globalAlpha = alpha; g.fillStyle = "#b795ff"; crescent(g, h, h * 0.42, h * 0.72); g.fill();
+  g.strokeStyle = "#6a2fc0"; g.lineWidth = Math.max(1.2, h * 0.045); g.lineJoin = "round"; g.stroke();
+  g.fillStyle = "#ffffff"; g.translate(h * 0.03, 0); crescent(g, h * 0.8, h * 0.15, h * 0.62); g.fill();
+  g.restore();
+}
 export function echoFx(g, e, now) {
   const t = (now - e.t0) / STYLE_MS.echo;
   if (t <= 0 || t >= 1) return;
   const A = bodyOf(e.x, e.y, e.size || 1), B = bodyOf(e.to.x, e.to.y, e.toSize || 1);
-  const [sx, sy] = A.top, [tx, ty] = B.top, s = A.s;
-  const ang = Math.atan2(ty - sy, tx - sx), dist = Math.hypot(tx - sx, ty - sy);
-  const rgb = rgbOf(normColor(e.color || "#9B4F96")).join(",");
-  const HIT = STYLE_HIT_P.echo;
+  const [sx, sy] = A.top, [tx, ty] = B.top, s = A.s, HIT = STYLE_HIT_P.echo;
+  const ang = Math.atan2(ty - sy, tx - sx), dist = Math.hypot(tx - sx, ty - sy), side = tx < sx ? -1 : 1;
   g.save(); g.lineCap = "round";
-  for (let i = 0; i < 5; i++) {
-    const u = (t - i * 0.06) / (HIT - 0.24);
-    if (u <= 0 || u >= 1) continue;
-    const d = dist * easeOut3(u) * 0.98, r = s * (0.16 + u * 0.32);
-    const x = sx + Math.cos(ang) * d, y = sy + Math.sin(ang) * d;
-    g.globalAlpha = (1 - u * 0.5) * (i % 2 ? 0.8 : 1);
-    g.strokeStyle = i % 2 ? "#ffffff" : `rgb(${rgb})`; g.lineWidth = Math.max(2, s * 0.07) * (1 - u * 0.4);
-    g.beginPath(); g.arc(x - Math.cos(ang) * r, y - Math.sin(ang) * r, r, ang - 0.95, ang + 0.95); g.stroke();
-  }
-  if (t >= HIT) {
-    const k = (t - HIT) / (1 - HIT);
-    for (let i = 0; i < 3; i++) {
-      const kk = Math.min(1, k * 1.6 - i * 0.18);
-      if (kk <= 0 || kk >= 1) continue;
-      g.globalAlpha = (1 - kk) * 0.9; g.strokeStyle = i === 1 ? "#ffffff" : `rgb(${rgb})`; g.lineWidth = 4 * (1 - kk) + 1;
-      g.beginPath(); g.ellipse(tx, ty, s * (0.3 + kk * 0.9), s * (0.3 + kk * 0.9) * 0.8, 0, 0, 7); g.stroke();
+  // รอยกวาดมือ: เส้นโค้งหน้าตัว ไล่จากล่างหลังขึ้นไปทางเป้า
+  const w = clamp01((t - 0.14) / (AURA_GO - 0.14)), wf = 1 - clamp01((t - AURA_GO) / 0.16);
+  if (w > 0 && wf > 0) {
+    const a0 = ang + side * 1.9, a1 = lerpN(a0, ang - side * 0.5, easeOut3(w)), r = s * 0.42;
+    for (const [col, lw, al] of [["#8f6cf0", 0.16, 0.35], ["#b795ff", 0.08, 0.95], ["#ffffff", 0.03, 1]]) {
+      g.globalAlpha = wf * al; g.strokeStyle = col; g.lineWidth = Math.max(1, s * lw);
+      g.beginPath(); g.ellipse(sx, sy + s * 0.1, r, r * 0.8, 0, a0, a1, side > 0); g.stroke();
     }
-    // เสียงสะท้อน: วงเล็กกลับทางเดิมครึ่งทาง
-    for (let i = 0; i < 3; i++) {
-      const u = Math.min(1, k * 1.5 - i * 0.12);
-      if (u <= 0 || u >= 1) continue;
-      const d = dist * 0.5 * easeOut3(u), r = s * (0.12 + u * 0.16);
-      const x = tx - Math.cos(ang) * d, y = ty - Math.sin(ang) * d;
-      g.globalAlpha = (1 - u) * 0.7; g.strokeStyle = `rgb(${rgb})`; g.lineWidth = Math.max(1.5, s * 0.045);
-      g.beginPath(); g.arc(x + Math.cos(ang) * r, y + Math.sin(ang) * r, r, ang + Math.PI - 0.9, ang + Math.PI + 0.9); g.stroke();
+  }
+  // ใบมีดออร่าพุ่ง (2 เงาตามหลัง) — หลบ = เลยเป้าไป 1.2 ช่อง
+  const end = e.dodge ? HIT + 0.16 : HIT, far = e.dodge ? dist + s * 1.2 : dist;
+  for (let i = 2; i >= 0; i--) {
+    const u = (t - AURA_GO - i * 0.022) / (end - AURA_GO);
+    if (u <= 0 || u >= 1) continue;
+    const d = s * 0.3 + (far - s * 0.3) * u, fade = e.dodge ? 1 - clamp01((d - dist) / (s * 1.2)) : 1;
+    auraBlade(g, sx + Math.cos(ang) * d, sy + Math.sin(ang) * d, ang + side * 0.22, s * lerpN(0.34, 0.56, easeOut3(u)), fade * [1, 0.38, 0.18][i]);
+  }
+  // ปะทะ: รอยฟันเฉียงเรียวสองปลาย กรีดผ่านตัว + เศษออร่า
+  if (t >= HIT && !e.dodge) {
+    const k = (t - HIT) / (1 - HIT), cut = easeOut3(clamp01(k / 0.22)), fade = 1 - clamp01((k - 0.3) / 0.5), L = Math.max(s * 0.95, B.h * 0.7);
+    if (fade > 0) {
+      g.save(); g.translate(tx, ty); g.rotate(side * 0.75 + (side < 0 ? Math.PI : 0));
+      for (const [col, th, al] of [["#8f6cf0", 0.2, 0.35], ["#b795ff", 0.11, 1], ["#ffffff", 0.05, 1]]) {
+        const x0 = -L, x1 = -L + 2 * L * cut, m = (x0 + x1) / 2, h = s * th * (0.35 + 0.65 * fade);
+        g.globalAlpha = fade * al; g.fillStyle = col;
+        g.beginPath(); g.moveTo(x0, 0); g.quadraticCurveTo(m, -h, x1, 0); g.quadraticCurveTo(m, h, x0, 0); g.fill();
+      }
+      g.restore();
+    }
+    const rnd = rngOf((e.x + 3) * 97 + (e.to.y + 5) * 31);
+    for (let i = 0; i < 10; i++) {
+      const a = ang + (rnd() - 0.5) * 2.4, sp = 0.4 + rnd() * 0.9, sz = s * (0.05 + rnd() * 0.06), life = clamp01(k * 1.5);
+      if (life >= 1) continue;
+      const d = s * sp * easeOut3(life), x = tx + Math.cos(a) * d, y = ty + Math.sin(a) * d + s * 0.25 * life * life;
+      g.save(); g.translate(x, y); g.rotate(a); g.globalAlpha = 1 - life; g.fillStyle = i % 3 ? "#b795ff" : "#ffffff"; g.strokeStyle = "#6a2fc0"; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(sz * 1.7, 0); g.lineTo(0, sz * 0.55); g.lineTo(-sz * 1.2, 0); g.lineTo(0, -sz * 0.55); g.closePath(); g.fill(); g.stroke(); g.restore();
     }
   }
   g.restore();

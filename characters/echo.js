@@ -32,7 +32,14 @@ const DIARY_IMG = "/characters/echo/echo_diary.webp";
 // โคลนตอนสวมร่างเคท & เอมิลิโกะ: ภาพ Echo กลับด้าน โทนเงาม่วงเข้ม (ผู้ใช้เลือก 2026-11-12)
 const CLONE_IMG = "/characters/echo/echo_cover_shadow.webp";
 // ตัวเต็มบนกระดาน (ลายเส้นผู้ใช้ 2026-12-17 · ตัดด้วย scripts/cut-echo-model.js) — หันซ้ายของภาพ · จุดเท้าวัดจากพิกเซลทึบ · ท่าอื่นใส่ใน poses เมื่อได้ภาพ
-const MODEL = { idle: "/characters/echo/model_idle.webp", shadow: "/characters/echo/model_idle_shadow.webp", scale: 1.18, faceLeft: true, anchors: { idle: 0.454 }, feet: { idle: 0.983 }, poses: {} };
+//  ทุกไฟล์มี 2 แถว (dual): บน = หันซ้าย · ล่าง = หันขวา — มงกุฎ/เปียอยู่ข้างเดิมของหัวเสมอ ไม่ใช้การกลับภาพ (ผู้ใช้ 2026-12-17)
+//  frames = [ไฟล์, จำนวนเฟรม] · ms = เวลาเล่นท่า · steps = จังหวะเริ่มของแต่ละเฟรม 0..1 (ตี = กวาดมือปล่อยออร่าฟัน 1100 ms · มือเหยียดสุด 0.28 ตรงจังหวะใบมีดพุ่ง · ปะทะ 0.45) · breathe = ท่ายืนหายใจด้วยโค้ด
+//  ⏳ ท่าตี: รอภาพกวาดมือจากผู้ใช้ (ชุด 02) — ได้แล้วเติม atk: ["model_atk", 4] ใน frames · model_atk ตอนนี้เป็นท่าตะโกนที่ผู้ใช้ไม่เอา
+const MODEL = {
+  dir: "/characters/echo/", idle: "/characters/echo/model_idle.webp", shadow: "/characters/echo/model_idle_shadow.webp",
+  scale: 1.18, dual: true, breathe: true, anchors: {}, feet: { idle: 0.991, move: 0.991, atk: 0.991, hit: 0.991, dodge: 0.991 },
+  frames: { move: ["model_walk", 4], hit: ["model_hit", 2], dodge: ["model_dodge", 2] }, ms: { atk: 1100, hit: 520, dodge: 620 }, steps: { atk: [0, 0.15, 0.28, 0.66] }, moveFps: 7,
+};
 // ตัวที่เลือกไม่ได้ (Claude ตัดสิน): ระบบคู่ (ผู้เล่น 1 คนคุม 2 ตัว — ตัวที่สองเกิดตอนเริ่มแมตช์เท่านั้น)
 const BLOCKED = new Set(["master"]); // Echo ต้องสวมร่างได้ทุกตัว (กฎผู้ใช้ 2026-11-12) — ข้อยกเว้นเดียว: Master (ผู้ใช้อนุญาต 2026-11-15 · GRID_PLAN §7.34) · ห้ามเพิ่มเองโดยไม่ถามผู้ใช้
 // ฟิลด์ที่ฮุค resetCombat ของบางตัวเขียนทับตอนเริ่มเกม แต่ตอนสวมร่างกลางเกมต้องคงของเดิม (ไม่งั้นเป็นช่องโกง/ล้างดีบัฟฟรี)
@@ -298,8 +305,10 @@ module.exports = {
   // ภาพเต็มตัวแทนหมาก (view.js → players[].echoModel · client standeeOf/standeeAnim) — สวมร่างใครก็ยังเป็นตัวเธอ · โคลน = โทนเงา · null = ไม่ใช่ Echo
   modelState(p) {
     if (!p || (p.summon && !isClone(p)) || (!isClone(p) && baseId(p) !== ID)) return null;
-    const { idle, shadow, scale, faceLeft, anchors, feet, poses } = MODEL;
-    return { standee: isClone(p) ? shadow : idle, scale, faceLeft, anchors, feet, poses };
+    const { dir, idle, shadow, scale, dual, breathe, anchors, feet, frames, ms, steps, moveFps } = MODEL, sfx = isClone(p) ? "_shadow" : "";
+    const poses = {}, poseFrames = {};
+    for (const k of Object.keys(frames)) { poses[k] = `${dir}${frames[k][0]}${sfx}.webp`; poseFrames[k] = frames[k][1]; }
+    return { standee: sfx ? shadow : idle, scale, dual, breathe, anchors, feet, poses, poseFrames, poseMs: ms, poseSteps: steps, moveFps };
   },
   lookOf(p) {
     if (isClone(p)) { // โคลน: Echo กลับด้าน โทนเงาม่วง · สกิลติดตัวของเอมิลิโกะ
@@ -365,7 +374,7 @@ module.exports = {
       dead.corpse = null; dead.result = "dead"; dead.locked = true;
     }
   },
-  // ตีปกติร่างตัวเอง = คลื่นเสียง (ท่าเดิมของ Echo 1×1)
+  // ตีปกติร่างตัวเอง = กวาดมือปล่อยออร่าฟัน (ผู้ใช้ 2026-12-17 — echoFx ใน boardFxBasic.js)
   attackStyle(p) { return isEchoId(p) ? "echo" : null; },
 
   // ต้นเทิร์น (ทุกโมดูล — เช็คเองว่าเป็น Echo ไหม เพราะตอนเปลี่ยนสกิล characterId เป็นของตัวอื่น)

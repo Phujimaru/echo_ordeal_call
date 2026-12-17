@@ -43,3 +43,23 @@ test('ร่างที่กลายเป็นสัตว์ทับต�
   assert.equal(echo.modelState({ characterId: 'emiliko', echoClone: true }).standee, echo.MODEL.shadow);
   assert.equal(echo.modelState({ characterId: 'muimi' }), null);
 });
+test('ท่าหลายเฟรม (2 แถว ซ้าย/ขวา ไม่กลับภาพ): เดินวน · โดนตี/หลบเล่นครั้งเดียว · ท่าตีไล่ตาม steps · ไฟล์ครบ · โคลนใช้ชุดเงา', async () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const { poseFrame, standeePose } = await import('../client/src/board/standeePose.js');
+  const s = echo.modelState({ characterId: 'echo' }), clone = echo.modelState({ characterId: 'muimi', echoClone: true });
+  assert.equal(s.dual, true);
+  assert.ok(!s.faceLeft);
+  assert.ok(Object.values(clone.poses).every((u) => u.includes('_shadow')));
+  const u = { standeeAnim: s, hitT: 5000, dodgeT: 9000 };
+  assert.deepEqual([5000, 5300].map((n) => poseFrame(u, 'hit', n)), [0, 1]);
+  assert.deepEqual([0, 150, 300, 450, 600].map((n) => poseFrame(u, 'move', n)), [0, 1, 2, 3, 0]);
+  assert.equal(standeePose(u, 5100, false), 'hit');
+  assert.equal(standeePose(u, 5600, false), null);
+  // ท่าตี (กวาดมือ): ภาพเงื้อ → เริ่มกวาด → ฟัน (ค้างถึงหลังปะทะ 0.45) → คืนท่า
+  const a = { standeeAnim: { ...s, poses: { atk: 'x' }, poseFrames: { atk: 4 } }, atkT: 1000 };
+  assert.deepEqual([1000, 1200, 1400, 1500, 1800].map((n) => poseFrame(a, 'atk', n)), [0, 1, 2, 2, 3]);
+  assert.equal(standeePose(a, 2000, false), 'atk');
+  assert.equal(standeePose(a, 2101, false), null);
+  const root = [path.join(__dirname, '../client/public'), 'C:/Echo/client/public'].find((r) => fs.existsSync(path.join(r, 'characters/echo/model_idle.webp')));
+  if (root) for (const f of [s.standee, clone.standee, ...Object.values(s.poses), ...Object.values(clone.poses)]) assert.ok(fs.existsSync(path.join(root, f)), f);
+});
