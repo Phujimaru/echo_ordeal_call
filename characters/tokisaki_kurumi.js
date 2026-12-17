@@ -66,8 +66,8 @@ const ZAFKIEL = [
   { key: "het", n: "VIII", name: "Het", th: "เฮท", area: TGT({ self: true, hostile: true }), desc: `เรียกร่างแยกจากอดีตของเป้า 2 ตัว (สภาพเมื่อ 1 และ 2 เทิร์นก่อน · เลือด/เกราะครึ่งหนึ่ง ปัดลง · คงสถานะและมือการ์ดเดิม) · ใช้สกิลได้ · ตีปกติได้ ${HET_STRIKES} ครั้ง (เก็บไว้ได้จนร่างหาย) · บนสนามไม่เกิน ${HET_MAX} ตัว · เจ้าของร่างคุม เดินต่อจากร่างหลักทีละตัว · อยู่ ${HET_TURNS} เทิร์น · 1 คนในระยะ ${RANGE} (รวมตัวเอง · ศัตรูหลบได้)` },
   { key: "tet", n: "IX", name: "Tet", th: "เทท", area: TGT({ self: true, hostile: true, count: 2 }), desc: `เชื่อม 2 เป้า (เป็นตัวเองได้): ใครเสียหายเท่าไร อีกคนเสียเท่ากัน · 1 เทิร์น · ระยะ ${RANGE}` },
   { key: "yud", n: "X", name: "Yud", th: "ยุด", area: { kind: "self" }, desc: `เรียกคนที่ตกรอบกลับมาข้างตัว 1 เทิร์น (เลือด ${YUD_HP} · เกราะ ${YUD_ARMOR} · แต้มสกิล ${YUD_SP}) · ทำอะไรคุรุมิไม่ได้ · ศัตรูที่เรียกมา (โหมดทีม) คุรุมิคุม · จบเทิร์นถัดไปตายอีกครั้ง` },
-  { key: "yudAleph", n: "XI", name: "Yud Aleph", th: "ยุด อเลฟ", area: { kind: "self" }, desc: `ทั้งโลกเดินหน้า ${TIME_JUMP} เทิร์นทันที: สถานะ/ดาเมจต่อเนื่องลงครบ · บัฟ/ดีบัฟหมดตามเวลา · ทุกคนได้เหรียญ ${GOLD_PER_TURN}/แต้มสกิลของทุกเทิร์นที่ข้าม · คูลดาวน์ ร้าน กลางวัน/กลางคืน เดินหน้า · คูลดาวน์ ${BIG_CD} เทิร์น (นับเทิร์นจริง)` },
-  { key: "yudBet", n: "XII", name: "Yud Bet", th: "ยุด เบท", area: { kind: "self" }, desc: `ทั้งเกมย้อนกลับไป ${TIME_JUMP} เทิร์นก่อน (คนที่ตกรอบช่วงนั้นกลับมา) · คูลดาวน์ ${BIG_CD} เทิร์น (ไม่ย้อน)` },
+  { key: "yudAleph", n: "XI", name: "Yud Aleph", th: "ยุด อเลฟ", area: { kind: "self" }, desc: `ทั้งโลกเดินหน้า ${TIME_JUMP} เทิร์นทันที: สถานะ/ดาเมจต่อเนื่องลงครบ · บัฟ/ดีบัฟหมดตามเวลา · ทุกคนได้เหรียญ ${GOLD_PER_TURN}/แต้มสกิลของทุกเทิร์นที่ข้าม · คูลดาวน์ ร้าน กลางวัน/กลางคืน เดินหน้า · คูลดาวน์ ${BIG_CD} เทิร์น (นับเทิร์นจริง · เริ่มเกมติดคูลดาวน์)` },
+  { key: "yudBet", n: "XII", name: "Yud Bet", th: "ยุด เบท", area: { kind: "self" }, desc: `ทั้งเกมย้อนกลับไป ${TIME_JUMP} เทิร์นก่อน (คนที่ตกรอบช่วงนั้นกลับมา) · คูลดาวน์ ${BIG_CD} เทิร์น (ไม่ย้อน · เริ่มเกมติดคูลดาวน์)` },
 ];
 const BY_KEY = Object.fromEntries(ZAFKIEL.map((z) => [z.key, z]));
 const PARRY_BULLETS = new Set(["bet", "gimmel", "dalet", "vav", "zayin", "tet"]); // ศัตรูปัดป้องได้ (ผู้ใช้ 2026-12-15) — ไม่ใช้การ์ด = แต้มลับสุ่ม
@@ -90,7 +90,7 @@ const isFoe = (engine, p, t) => !!t && t.id !== p.id && !engine.sameTeam(p, t);
 function fresh() {
   return {
     normal: Array(NORMAL_N).fill(0), special: Array(SPECIAL_N).fill(0), // เลขเทิร์นที่นัดพร้อม (0 = พร้อม)
-    cds: { yudAleph: 0, yudBet: 0 }, // เทิร์นที่เหลือ (นับเฉพาะเทิร์นที่เล่นจริง — onEndTurn · ไม่เลื่อนตามการย้อน/เดินหน้าเวลา · ผู้ใช้ 2026-12-14)
+    cds: { yudAleph: BIG_CD, yudBet: BIG_CD }, // เริ่มเกมติดคูลดาวน์เต็ม — ใช้ได้ตั้งแต่เทิร์น 11 (ผู้ใช้ 2026-12-17) · เทิร์นที่เหลือ (นับเฉพาะเทิร์นที่เล่นจริง — onEndTurn · ไม่เลื่อนตามการย้อน/เดินหน้าเวลา · ผู้ใช้ 2026-12-14)
     crit: 0, refillRound: -1, // เทิร์นที่เติมนัดพิเศษไปแล้ว
   };
 }
@@ -394,7 +394,14 @@ module.exports = {
   resetCombat(p) {
     // ผลของคุรุมิที่ติดบนคนอื่น ไม่ค้างข้ามแมตช์ (คนที่ Yud ฟื้นตายซ้ำในแมตช์ถัดไป)
     p.kuYud = null; p.kuTetWith = null; p.kuVav = null; p.kuFrom = null;
-    if (isKurumi(p) && !p.summon) p.kurumi = fresh();
+    if (isKurumi(p) && !p.summon) {
+      p.kurumi = fresh();
+      // Echo สวมร่างกลางเกม: นับจากต้นเกมเหมือนคุรุมิตัวจริง (สวมเทิร์น 4 = เหลือ 7) ไม่เริ่มนับ 10 ใหม่
+      if (require("./echo").baseId(p) === "echo") {
+        const left = Math.max(0, BIG_CD - Math.max(0, (match().roundNumber || 1) - 1));
+        p.kurumi.cds = { yudAleph: left, yudBet: left };
+      }
+    }
   },
 
   // ---------- เผ่า (characters/_race.js nightmare) · ธาตุมืด ----------
