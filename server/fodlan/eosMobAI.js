@@ -62,32 +62,33 @@ function roamMob(ctx, s, m, mov) {
   const sm = m.summon, round = ctx.match.roundNumber + 1, map = ctx.map();
   const town = SPN.lightBound(m), dark = XT.fearsLight(m);
   const ok = (x, y) => ctx.Board.inBounds(map, x, y) && tileFree(ctx, s, x, y, m.id) && !WL.gateShut(s, x, y) && !(town && DM.blockedTown(s, x, y)) && !(dark && XT.lightSafe(HH.H(), x, y));
-  const hs = heroes(ctx);
+  const hs = heroes(ctx), mobAt = mobTiles(ctx, m.id);
+  // ช่องที่เดินไปถึงจริง (ผ่านพวกเดียวกันได้) — จุดหมายต้องอยู่ในนี้ ไม่งั้นมอนยืนเฉยทั้งเทิร์น
+  const start = { x: m.pos.x, y: m.pos.y, prev: null }, reach = new Map([[K(m.pos.x, m.pos.y), start]]), q = [start];
+  for (let i = 0; i < q.length && i < 600; i++) for (const [dx, dy] of ctx.Board.DIRS) {
+    const x = q[i].x + dx, y = q[i].y + dy, k = K(x, y);
+    if (reach.has(k) || !(mobAt.has(k) ? ctx.Board.inBounds(map, x, y) : ok(x, y))) continue;
+    const node = { x, y, prev: q[i] };
+    reach.set(k, node);
+    q.push(node);
+  }
+  const canGo = (x, y) => (x !== m.pos.x || y !== m.pos.y) && reach.has(K(x, y)) && !mobAt.has(K(x, y));
   const pick = () => {
     let best = null, bs = Infinity;
     for (let i = 0; i < ROAM.tries; i++) {
       const d = ROAM.near + Math.floor(ctx.rng() * (ROAM.far - ROAM.near + 1)), a = ctx.rng() * Math.PI * 2;
       const x = Math.round(m.pos.x + Math.cos(a) * d), y = Math.round(m.pos.y + Math.sin(a) * d);
-      if (!ok(x, y)) continue;
+      if (!canGo(x, y)) continue;
       const sc = (hs.length ? Math.min(...hs.map((p) => manhattan(p.pos, { x, y }))) : 0) + ctx.rng() * 4;
       if (sc < bs) { bs = sc; best = { x, y }; }
     }
-    return best;
+    if (best) return best;
+    const near = q.filter((t) => canGo(t.x, t.y)); // ที่แคบ: สุ่มไม่โดนเลย = เอาช่องที่ไปถึงได้
+    return near.length ? { x: near[near.length - 1].x, y: near[near.length - 1].y } : null;
   };
-  if (!sm.roam || round > sm.roam.until || (sm.roam.x === m.pos.x && sm.roam.y === m.pos.y)) { const t = pick(); sm.roam = t ? { ...t, until: round + ROAM.turns } : null; }
+  if (!sm.roam || round > sm.roam.until || !canGo(sm.roam.x, sm.roam.y)) { const t = pick(); sm.roam = t ? { ...t, until: round + ROAM.turns } : null; }
   if (!sm.roam) return null;
-  const mobAt = mobTiles(ctx, m.id), goalK = K(sm.roam.x, sm.roam.y);
-  const start = { x: m.pos.x, y: m.pos.y, prev: null }, seen = new Set([K(m.pos.x, m.pos.y)]), q = [start];
-  let goal = null;
-  for (let i = 0; i < q.length && !goal && i < 600; i++) for (const [dx, dy] of ctx.Board.DIRS) {
-    const x = q[i].x + dx, y = q[i].y + dy, k = K(x, y);
-    if (seen.has(k) || !(mobAt.has(k) ? ctx.Board.inBounds(map, x, y) : ok(x, y))) continue;
-    seen.add(k);
-    const node = { x, y, prev: q[i] };
-    if (k === goalK) { goal = node; break; }
-    q.push(node);
-  }
-  if (!goal) { sm.roam = null; return null; }
+  const goal = reach.get(K(sm.roam.x, sm.roam.y));
   const path = [];
   for (let c = goal; c; c = c.prev) path.unshift({ x: c.x, y: c.y });
   let n = Math.min(mov, path.length - 1);
